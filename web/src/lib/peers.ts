@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ExternalAgentRequestError, type ExternalAgentEntry } from '@/lib/external-agents';
 
@@ -248,7 +248,7 @@ export function peerProblem(peer: Peer): PeerProblem | undefined {
     case 'command_not_found':
       return {
         text: peer.command
-          ? t`The program “${peer.command}” isn’t installed on ${agent}’s computer. Install it, or give its full path.`
+          ? t`The program “${ph({ command: peer.command })}” isn’t installed on ${agent}’s computer. Install it, or give its full path.`
           : t`Its program isn’t installed on ${agent}’s computer.`,
         detail: peer.command ? undefined : message || undefined,
         remedy: { field: 'command', label: t`Change the program` },

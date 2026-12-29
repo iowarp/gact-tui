@@ -1489,7 +1489,7 @@ msgstr "{action}はこのワークスペースでは利用できません。"
 
 #: src/components/clio/settings-peer-row.tsx
 msgid "{action}: {peer}"
-msgstr ""
+msgstr "{action}：{peer}"
 
 #: src/components/clio/subagent-card.tsx
 msgid "{action}: Technical details"
@@ -4475,19 +4475,19 @@ msgstr "{paused, plural, one {#件一時停止} other {#件一時停止}}"
 
 #: src/components/clio/settings-peers.tsx
 msgid "{peer} was added"
-msgstr ""
+msgstr "{peer}を追加しました"
 
 #: src/components/clio/settings-peers.tsx
 msgid "{peer} was removed"
-msgstr ""
+msgstr "{peer}を削除しました"
 
 #: src/components/clio/settings-peers.tsx
 msgid "{peer} was saved"
-msgstr ""
+msgstr "{peer}を保存しました"
 
 #: src/components/clio/settings-peers.tsx
 msgid "{peer} was saved, but it can’t be used yet"
-msgstr ""
+msgstr "{peer}を保存しましたが、まだ使用できません"
 
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
@@ -6348,7 +6348,7 @@ msgstr "チェックが取り下げられました"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A checkout of its own"
-msgstr ""
+msgstr "専用のチェックアウト"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "A chevron"
@@ -6364,7 +6364,7 @@ msgstr "会話"
 
 #: src/components/clio/settings-peers.tsx
 msgid "A conversation can add it from its list of plugins."
-msgstr ""
+msgstr "会話のプラグイン一覧から追加できます。"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "A direct address connects to an agent that is already running. To install one, reach the machine over SSH."
@@ -6504,11 +6504,11 @@ msgstr "プラグインがこのアドレスを自身のものとして指定し
 
 #: src/lib/peers.ts
 msgid "A plugin provides this peer. Uninstall the plugin to remove it."
-msgstr ""
+msgstr "この外部エージェントはプラグインが提供しています。削除するには、プラグインをアンインストールしてください。"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A plugin provides this peer. You can set where it is and the token it asks for."
-msgstr ""
+msgstr "この外部エージェントはプラグインが提供しています。アドレスと、求められるトークンを設定できます。"
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "A plugin with {kinds}. Adding it to a conversation brings both."
@@ -6544,7 +6544,7 @@ msgstr "{agent}が動作しているコンピューターのAWS設定にある�
 
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
-msgstr ""
+msgstr "{agent}のコンピューター上のプログラム"
 
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
@@ -6629,7 +6629,7 @@ msgstr "未達成の目標があります"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A token is saved"
-msgstr ""
+msgstr "トークンは保存済みです"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
@@ -7403,7 +7403,7 @@ msgstr "このコンピューター、別のマシン、またはクラスター
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-peers.tsx
 msgid "Add a peer"
-msgstr ""
+msgstr "外部エージェントを追加"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Add a practice API key"
@@ -7561,7 +7561,7 @@ msgstr "パッケージを追加"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Add peer"
-msgstr ""
+msgstr "追加する"
 
 #: src/components/clio/agent-tab-drill-in.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -8219,7 +8219,7 @@ msgstr "エージェントを読み込めませんでした。"
 
 #: src/components/clio/settings-peers.tsx
 msgid "Agents outside {agent} that a conversation can hand work to: an agent at an address, or a program on {agent}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins."
-msgstr ""
+msgstr "{agent}の外にあり、会話から作業を任せられるエージェントです。アドレスにあるエージェントか、{agent}のコンピューター上のプログラムです。プラグインが提供するもの、スクリプトが定義するもののほか、自分で追加することもできます。会話には、その会話のプラグイン一覧から追加します。"
 
 #: src/providers/connection-provider.tsx
 msgid "Agents started here stop when this Desktop closes unless the saved connection opted to keep them running."
@@ -8227,7 +8227,7 @@ msgstr "ここで開始したエージェントは、保存された接続で実
 
 #: src/components/clio/settings-peers.tsx
 msgid "Agents to hand work to"
-msgstr ""
+msgstr "作業を任せられるエージェント"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Agents to switch to"
@@ -8776,15 +8776,15 @@ msgstr "エージェントの回答：{answer}"
 
 #: src/lib/peers.ts
 msgid "An agent at an address"
-msgstr ""
+msgstr "アドレスにあるエージェント"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "An agent decides by this text when to hand work to the peer."
-msgstr ""
+msgstr "エージェントはこの説明をもとに、いつ作業を任せるかを判断します。"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "An agent outside {agent} that a conversation can hand work to."
-msgstr ""
+msgstr "{agent}の外にあり、会話から作業を任せられるエージェントです。"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "An agent stopped this run"
@@ -8920,7 +8920,7 @@ msgstr "別のマーケットプレイス操作が実行中です"
 
 #: src/lib/peers.ts
 msgid "Another peer or an installed plugin has this id. Choose another."
-msgstr ""
+msgstr "このIDは別の外部エージェントかインストール済みのプラグインが使っています。別のIDを選んでください。"
 
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
@@ -11297,7 +11297,7 @@ msgstr "接続できません"
 
 #: src/components/clio/settings-peer-row.tsx
 msgid "Can’t be used"
-msgstr ""
+msgstr "使用できません"
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Can't check updates"
@@ -11882,12 +11882,12 @@ msgstr "変更"
 #: src/components/clio/settings-peer-row.tsx
 msgctxt "verb: change a peer"
 msgid "Change"
-msgstr ""
+msgstr "変更"
 
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-peer-row.tsx
 msgid "Change {peer}"
-msgstr ""
+msgstr "{peer}を変更"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "Change applied"
@@ -11923,7 +11923,7 @@ msgstr "ショートカットを変更"
 
 #: src/lib/peers.ts
 msgid "Change the address"
-msgstr ""
+msgstr "アドレスを変更"
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Change the primary folder?"
@@ -11931,15 +11931,15 @@ msgstr "プライマリフォルダーを変更しますか？"
 
 #: src/lib/peers.ts
 msgid "Change the program"
-msgstr ""
+msgstr "プログラムを変更"
 
 #: src/lib/peers.ts
 msgid "Change the skills"
-msgstr ""
+msgstr "スキルを変更"
 
 #: src/lib/peers.ts
 msgid "Change the token"
-msgstr ""
+msgstr "トークンを変更"
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Change this conversation’s plugins?"
@@ -12242,7 +12242,7 @@ msgstr "対応が必要な項目は、ここにある他の行で確認してく
 
 #: src/components/clio/settings-peers.tsx
 msgid "Check the peers again"
-msgstr ""
+msgstr "外部エージェントを再確認"
 
 #: src/components/clio/model-picker.tsx
 msgid "Check the provider connection or configuration, then try discovery again."
@@ -15536,11 +15536,11 @@ msgstr "プロジェクトフォルダー外で開始された会話。このワ
 
 #: src/components/clio/settings-peers.tsx
 msgid "Conversations that use this peer keep working without it."
-msgstr ""
+msgstr "この外部エージェントを使っている会話は、削除後もそのまま続けられます。"
 
 #: src/components/clio/settings-peers.tsx
 msgid "Conversations that use this peer keep working without it. Its saved token is removed too."
-msgstr ""
+msgstr "この外部エージェントを使っている会話は、削除後もそのまま続けられます。保存済みのトークンも削除されます。"
 
 #: src/components/clio/resource-pipeline-status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
@@ -17610,10 +17610,6 @@ msgstr "既定ではインターフェースの言語を使用します。"
 #: src/components/clio/science-log-model.ts
 msgid "Deferred"
 msgstr "保留"
-
-#: src/components/clio/settings-peer-row.tsx
-msgid "Defined by the script of {agentId}"
-msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -19948,7 +19944,7 @@ msgstr "整数を入力してください。"
 
 #: src/lib/peers.ts
 msgid "Enter an address that starts with https:// or http://, without a user name, “?” or “#”."
-msgstr ""
+msgstr "https://またはhttp://で始まり、ユーザー名、「?」、「#」を含まないアドレスを入力してください。"
 
 #: src/components/clio/provider-actions.ts
 msgid "Enter an API key."
@@ -19993,7 +19989,7 @@ msgstr "MCPサーバーのURLを入力してください"
 
 #: src/lib/peers.ts
 msgid "Enter the program to start."
-msgstr ""
+msgstr "起動するプログラムを入力してください。"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to add one."
@@ -22332,7 +22328,11 @@ msgstr "マーケットプレイスから"
 
 #: src/components/clio/settings-peer-row.tsx
 msgid "From the plugin {plugin}"
-msgstr ""
+msgstr "プラグイン{plugin}が提供"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "From the script of agent {agentId}"
+msgstr "エージェント{agentId}のスクリプトで定義"
 
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "From these packages"
@@ -22617,7 +22617,7 @@ msgstr "この試行に渡されたもの"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Gives the weather forecast for a place and a date."
-msgstr ""
+msgstr "場所と日付を指定すると、天気予報を返します。"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "GLB"
@@ -23538,7 +23538,7 @@ msgstr "アイコン: {rawName}"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Id"
-msgstr ""
+msgstr "ID"
 
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-log-explore.tsx
@@ -25018,7 +25018,7 @@ msgstr "拡張機能で有効にしたコネクターに属しています。"
 
 #: src/lib/peers.ts
 msgid "It can’t be used now."
-msgstr ""
+msgstr "現在は使用できません。"
 
 #: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
@@ -25045,8 +25045,8 @@ msgid "It finished in an earlier conversation load or was removed."
 msgstr "以前の会話の読み込み時に終了したか、削除されました。"
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "It gets a separate Git checkout, so its changes stay apart until you take them."
-msgstr ""
+msgid "It gets a separate Git checkout, so its changes stay apart from the folder."
+msgstr "別のGitチェックアウトで作業するため、変更はフォルダーとは分かれたままです。"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
@@ -25062,7 +25062,7 @@ msgstr "すでに終了したか、移動済みでした。"
 
 #: src/lib/peers.ts
 msgid "It has no address yet."
-msgstr ""
+msgstr "アドレスがまだ設定されていません。"
 
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
@@ -25119,7 +25119,7 @@ msgstr "まだ実行中か、最終更新が欠落している可能性があり
 
 #: src/lib/peers.ts
 msgid "It names no program."
-msgstr ""
+msgstr "プログラムが指定されていません。"
 
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
@@ -25135,7 +25135,7 @@ msgstr "エージェントが書き込んだ後にファイルが変更されて
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It replaces the saved token when you save."
-msgstr ""
+msgstr "保存すると、保存済みのトークンを置き換えます。"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It returned no output"
@@ -25191,7 +25191,7 @@ msgstr "{agent}に同梱されていたものです。後で「復元」で元�
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
-msgstr ""
+msgstr "会話のフォルダーで作業し、そこにあるファイルを変更します。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "it-security@example.org"
@@ -25263,7 +25263,7 @@ msgstr "そのメニュー"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Its name or full path. It must speak the Agent Client Protocol (ACP)."
-msgstr ""
+msgstr "プログラム名またはフルパス。Agent Client Protocol（ACP）に対応している必要があります。"
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Its own choice"
@@ -25324,7 +25324,7 @@ msgstr "その優先設定"
 
 #: src/lib/peers.ts
 msgid "Its program isn’t installed on {agent}’s computer."
-msgstr ""
+msgstr "プログラムが{agent}のコンピューターにインストールされていません。"
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
@@ -25336,7 +25336,7 @@ msgstr "その実行はこの会話にはもうありません。"
 
 #: src/components/clio/settings-peer-details.tsx
 msgid "Its script gives the token with each run"
-msgstr ""
+msgstr "実行のたびにスクリプトがトークンを渡します"
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its server could not provide the tab's content."
@@ -25364,7 +25364,7 @@ msgstr "出所は不明です、バージョン{version}"
 
 #: src/lib/peers.ts
 msgid "Its token can’t be used. Save the token again, or check that the address starts with https://."
-msgstr ""
+msgstr "トークンを使用できません。トークンを保存し直すか、アドレスがhttps://で始まっているか確認してください。"
 
 #: src/components/clio/connector-offer-response.tsx
 msgid "Its tools join the tool list now; the prompt cache is rebuilt on the next call."
@@ -25521,7 +25521,7 @@ msgstr "保持"
 #: src/components/clio/settings-peer-dialog.tsx
 msgctxt "a saved token"
 msgid "Keep"
-msgstr ""
+msgstr "保持"
 
 #: src/components/clio/search-source-row.tsx
 msgctxt "verb: keep the saved key"
@@ -25655,11 +25655,11 @@ msgstr "変更を保持"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Keep the saved one"
-msgstr ""
+msgstr "保存済みのものを使う"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Keep the token"
-msgstr ""
+msgstr "トークンを保持"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Keep this remote agent running when {product} closes"
@@ -25769,7 +25769,7 @@ msgstr "種類"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Kind of peer"
-msgstr ""
+msgstr "外部エージェントの種類"
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/settings-data-sources.tsx
@@ -26046,7 +26046,7 @@ msgstr "メンバーが残っていないため除外"
 
 #: src/lib/plugin-presentation.ts
 msgid "Left because this peer was removed in Settings"
-msgstr ""
+msgstr "この外部エージェントが設定で削除されたため外れました"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Left Plan mode"
@@ -27038,7 +27038,7 @@ msgstr "PDFプレビューを読み込み中…"
 
 #: src/components/clio/settings-peers.tsx
 msgid "Loading peers…"
-msgstr ""
+msgstr "外部エージェントを読み込み中…"
 
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
@@ -29619,7 +29619,7 @@ msgstr "管理者権限が必要です"
 
 #: src/components/clio/settings-peer-row.tsx
 msgid "Needs an address"
-msgstr ""
+msgstr "アドレスが必要"
 
 #: src/lib/provider-availability.ts
 msgid "Needs API key"
@@ -30159,7 +30159,7 @@ msgstr "追加のフォルダーはありません。コマンドはプライマ
 
 #: src/lib/peers.ts
 msgid "No agent answered at its address. Check the address, and that the agent is running."
-msgstr ""
+msgstr "このアドレスでエージェントが応答しませんでした。アドレスと、エージェントが実行中であることを確認してください。"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
@@ -31120,7 +31120,7 @@ msgstr "PDFなし：PDFを作成する前にビルドが停止しました"
 
 #: src/components/clio/settings-peers.tsx
 msgid "No peers yet"
-msgstr ""
+msgstr "外部エージェントはまだありません"
 
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
@@ -31552,7 +31552,7 @@ msgstr "このリストに ToDo はありません"
 
 #: src/components/clio/settings-peer-details.tsx
 msgid "No token"
-msgstr ""
+msgstr "トークンなし"
 
 #: src/components/clio/session-settings-tools.tsx
 msgid "No tool matches."
@@ -33097,7 +33097,7 @@ msgstr "Python スクリプトのみ。スキーマはプロンプトに含め�
 
 #: src/components/clio/settings-peer-details.tsx
 msgid "Only the conversations of its script can use this peer. Change it in the script."
-msgstr ""
+msgstr "この外部エージェントを使えるのは、そのスクリプトの会話だけです。変更はスクリプトで行います。"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
@@ -34284,7 +34284,7 @@ msgstr "任意。最近の返信の結果を追加します。"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Optional. It is stored securely and never shown again."
-msgstr ""
+msgstr "任意。安全に保存され、再び表示されることはありません。"
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Optional. Leave unchanged to use {placeholder}."
@@ -34296,11 +34296,11 @@ msgstr "任意。サービスのデフォルトを使用する場合は変更し
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Optional. One argument on each line, without quotes."
-msgstr ""
+msgstr "任意。1行に1つずつ、引用符なしで入力します。"
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "Optional. One skill id on each line. Without one of them, the peer isn’t used."
-msgstr ""
+msgid "Optional. One skill id on each line. The peer isn’t used if it lacks one."
+msgstr "任意。スキルIDを1行に1つずつ入力します。1つでも欠けていると、この外部エージェントは使われません。"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Optional. The source keeps its own name without one."
@@ -34488,7 +34488,7 @@ msgstr "その他"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Other agents and scripts call the peer by this id. It can’t be changed later."
-msgstr ""
+msgstr "ほかのエージェントやスクリプトは、このIDで呼び出します。後から変更することはできません。"
 
 #: src/components/clio/question-bundle-response.tsx
 msgid "Other answer"
@@ -35151,11 +35151,11 @@ msgstr "PDFのズーム"
 #: src/lib/application-destinations.ts
 #: src/lib/extension-library-entries.ts
 msgid "Peers"
-msgstr ""
+msgstr "外部エージェント"
 
 #: src/components/clio/settings-peers.tsx
 msgid "Peers could not be loaded"
-msgstr ""
+msgstr "外部エージェントを読み込めませんでした"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "pending"
@@ -36485,7 +36485,7 @@ msgstr "プロファイル"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Program"
-msgstr ""
+msgstr "プログラム"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically."
@@ -36789,7 +36789,7 @@ msgstr "このコンピューターでは保護が検証されていません。
 
 #: src/components/clio/settings-peer-details.tsx
 msgid "Protocol"
-msgstr ""
+msgstr "プロトコル"
 
 #: src/components/clio/service-management-facts.tsx
 #: src/components/clio/workspace-resource-view.tsx
@@ -39130,11 +39130,11 @@ msgstr "{name}を削除しますか？"
 
 #: src/components/clio/settings-peer-row.tsx
 msgid "Remove {peer}"
-msgstr ""
+msgstr "{peer}を削除"
 
 #: src/components/clio/settings-peers.tsx
 msgid "Remove {peer}?"
-msgstr ""
+msgstr "{peer}を削除しますか？"
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Remove {target}"
@@ -39341,7 +39341,7 @@ msgstr "キーを削除しますか?"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Remove the token"
-msgstr ""
+msgstr "トークンを削除"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the workspace copy? Originals are kept."
@@ -39718,7 +39718,7 @@ msgstr "古いコンテキストを要約に置き換えます。会話と保存
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Replace the token"
-msgstr ""
+msgstr "トークンを置き換え"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
@@ -44142,11 +44142,11 @@ msgstr "{agent}を再起動せずに子エージェントの上限を設定し�
 
 #: src/lib/peers.ts
 msgid "Set the address"
-msgstr ""
+msgstr "アドレスを設定"
 
 #: src/lib/peers.ts
 msgid "Set the program"
-msgstr ""
+msgstr "プログラムを設定"
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Set up"
@@ -45878,7 +45878,7 @@ msgstr "スキルとプラグイン"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Skills it must offer"
-msgstr ""
+msgstr "必須のスキル"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
@@ -48643,7 +48643,7 @@ msgstr "アドレスをコピーできませんでした。"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "The address of its agent card (A2A), or of the server that has one."
-msgstr ""
+msgstr "エージェントカード（A2A）、またはそれを公開しているサーバーのアドレス。"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
@@ -48663,7 +48663,7 @@ msgstr "エージェントからの質問"
 
 #: src/lib/peers.ts
 msgid "The agent at this address sends work to another server, so it isn’t used."
-msgstr ""
+msgstr "このアドレスのエージェントは作業を別のサーバーに送るため、使用されません。"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "The agent calls it. Its scripts can't."
@@ -48736,7 +48736,7 @@ msgstr "エージェントはコピーしたファイルを登録しませんで
 
 #: src/lib/peers.ts
 msgid "The agent doesn’t offer every skill this peer must have."
-msgstr ""
+msgstr "必須のスキルの一部を、このエージェントは提供していません。"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "The agent had not recorded its system prompt when this compaction ran"
@@ -49028,11 +49028,11 @@ msgstr "変更は元に戻されませんでした"
 
 #: src/lib/peers.ts
 msgid "The change wasn’t saved. Check the connection and try again."
-msgstr ""
+msgstr "変更は保存されませんでした。接続を確認して、もう一度お試しください。"
 
 #: src/lib/peers.ts
 msgid "The change wasn’t saved. Try again."
-msgstr ""
+msgstr "変更は保存されませんでした。もう一度お試しください。"
 
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
@@ -49498,7 +49498,7 @@ msgstr "フローがキャンセルされました"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "The folder"
-msgstr ""
+msgstr "フォルダー"
 
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/source-fields.tsx
@@ -49694,7 +49694,7 @@ msgstr "リストを読み込めませんでした。"
 
 #: src/components/clio/settings-peers.tsx
 msgid "The list says why."
-msgstr ""
+msgstr "理由は一覧に表示されています。"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "The list wasn’t saved."
@@ -49875,7 +49875,7 @@ msgstr "NDPカタログを読み込めませんでした"
 
 #: src/lib/peers.ts
 msgid "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
-msgstr ""
+msgstr "新しいアドレスは別のサーバーにあり、保存済みのトークンはそこには送られません。トークンを置き換えるか、削除してください。"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The note could not be opened"
@@ -49963,15 +49963,15 @@ msgstr "PDFを読み取れませんでした。"
 
 #: src/lib/peers.ts
 msgid "The peers are set in the environment {agent} runs in, so they can’t be changed here."
-msgstr ""
+msgstr "外部エージェントは{agent}の実行環境で設定されているため、ここでは変更できません。"
 
 #: src/lib/peers.ts
 msgid "The peers are set outside this app, so they can’t be changed here."
-msgstr ""
+msgstr "外部エージェントはこのアプリの外で設定されているため、ここでは変更できません。"
 
 #: src/lib/peers.ts
 msgid "The peers were set when {agent} was started, so they can’t be changed here."
-msgstr ""
+msgstr "外部エージェントは{agent}の起動時に設定されたため、ここでは変更できません。"
 
 #: src/lib/variant-runs.ts
 msgid "The pick closed. {unused}"
@@ -50050,10 +50050,9 @@ msgstr "プロセッサーは、このドキュメントの構造化コレクシ
 msgid "The profiles could not be read"
 msgstr "プロファイルを読み込めませんでした"
 
-#. placeholder {0}: peer.command
 #: src/lib/peers.ts
-msgid "The program “{0}” isn’t installed on {agent}’s computer. Install it, or give its full path."
-msgstr ""
+msgid "The program “{command}” isn’t installed on {agent}’s computer. Install it, or give its full path."
+msgstr "プログラム「{command}」が{agent}のコンピューターにインストールされていません。インストールするか、フルパスを指定してください。"
 
 #: src/lib/mcp-preparation.ts
 msgid "The program that runs this server is not installed on the agent’s computer."
@@ -50586,11 +50585,11 @@ msgstr "サービスは開始しませんでした。"
 
 #: src/lib/peers.ts
 msgid "The service didn’t accept these details."
-msgstr ""
+msgstr "サービスがこの内容を受け付けませんでした。"
 
 #: src/lib/peers.ts
 msgid "The service didn’t accept this value."
-msgstr ""
+msgstr "サービスがこの値を受け付けませんでした。"
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "The service didn't return where this file came from. The file is unchanged and Render and Source still show it."
@@ -50787,7 +50786,7 @@ msgstr "設定を読み込めませんでした"
 
 #: src/lib/peers.ts
 msgid "The settings file on {agent}’s computer couldn’t be read or changed. Check the file and its permissions, then try again."
-msgstr ""
+msgstr "{agent}のコンピューターにある設定ファイルを読み取りまたは変更できませんでした。ファイルとその権限を確認して、もう一度お試しください。"
 
 #: src/lib/credential-location.ts
 msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
@@ -50973,15 +50972,15 @@ msgstr "選択の時間切れになりました。{unused}"
 
 #: src/lib/peers.ts
 msgid "The token couldn’t be stored securely, so nothing was saved. Check Security in Settings, then try again."
-msgstr ""
+msgstr "トークンを安全に保存できなかったため、何も保存されていません。設定の「セキュリティ」を確認して、もう一度お試しください。"
 
 #: src/lib/peers.ts
 msgid "The token has characters that can’t be sent. Copy it again, without line breaks."
-msgstr ""
+msgstr "トークンに送信できない文字が含まれています。改行を入れずにコピーし直してください。"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "The token is removed when you save"
-msgstr ""
+msgstr "保存するとトークンが削除されます"
 
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "The tool answered with an error."
@@ -51508,7 +51507,7 @@ msgstr "この呼び出しでは、このファイルの個別のコピーは保
 
 #: src/lib/peers.ts
 msgid "This can’t be changed for this peer."
-msgstr ""
+msgstr "この外部エージェントでは変更できません。"
 
 #. placeholder {0}: job.label
 #. placeholder {1}: job.site_label
@@ -51989,7 +51988,7 @@ msgstr "このページはエージェントサービスのコンピュータ上
 
 #: src/lib/peers.ts
 msgid "This peer no longer exists."
-msgstr ""
+msgstr "この外部エージェントは存在しません。"
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."
@@ -52184,7 +52183,7 @@ msgstr "このサービス"
 
 #: src/lib/peers.ts
 msgid "This service can’t change peers. Update it, then try again."
-msgstr ""
+msgstr "このサービスでは外部エージェントを変更できません。サービスを更新して、もう一度お試しください。"
 
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
@@ -52230,7 +52229,7 @@ msgstr "このサービスにはヘルスチェックがありません。"
 #: src/components/clio/settings-peers.tsx
 #: src/hooks/use-unavailable-settings-sections.ts
 msgid "This service doesn’t offer peers."
-msgstr ""
+msgstr "このサービスは外部エージェントを提供していません。"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "This service doesn’t offer plugin tools."
@@ -52791,7 +52790,7 @@ msgstr "ワークベンチの表示を切り替え"
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Token"
-msgstr ""
+msgstr "トークン"
 
 #: src/components/clio/connect-address.tsx
 msgid "Token kept in memory only."
@@ -54934,7 +54933,7 @@ msgstr "小文字、数字、ハイフンを最大32文字まで使用し、先�
 
 #: src/lib/peers.ts
 msgid "Use up to 64 lowercase letters and digits, joined by single hyphens. “self” is reserved."
-msgstr ""
+msgstr "英小文字と数字を単独のハイフンでつなぎ、64文字以内で入力してください。「self」は予約されています。"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Use valid NAME=value process settings"
@@ -56092,7 +56091,7 @@ msgstr "使用できるもの"
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "What it does"
-msgstr ""
+msgstr "できること"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "What it is"
@@ -56482,7 +56481,7 @@ msgstr "引数"
 
 #: src/lib/peers.ts
 msgid "With a token, the address must start with https://, unless the agent is on {agent}’s own computer."
-msgstr ""
+msgstr "トークンを使う場合、エージェントが{agent}と同じコンピューターにあるときを除き、アドレスはhttps://で始まる必要があります。"
 
 #: src/components/clio/document-open-menu.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -56692,7 +56691,7 @@ msgstr "あらゆる分野の文献。引用とオープンアクセスのリン
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Works in"
-msgstr ""
+msgstr "作業場所"
 
 #: src/lib/credential-location.ts
 msgid "Works on any machine"
@@ -57415,7 +57414,7 @@ msgstr "組織は誰が送信したかを確認できます。"
 
 #: src/lib/peers.ts
 msgid "Your organization sets the peers for this service, so they can’t be changed here."
-msgstr ""
+msgstr "このサービスの外部エージェントは組織が設定しているため、ここでは変更できません。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."

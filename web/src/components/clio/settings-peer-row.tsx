@@ -23,7 +23,7 @@ const ACTIONS_WIDTH = 84;
 export function peerSourceLabel(peer: Peer, pluginName: (id: string) => string): string {
   if (peer.source === 'person') return t`Added by you`;
   if (peer.source === 'script')
-    return t`Defined by the script of ${ph({ agentId: peer.agent.replace(/^script\//u, '') })}`;
+    return t`From the script of agent ${ph({ agentId: peer.agent.replace(/^script\//u, '') })}`;
   return t`From the plugin ${ph({ plugin: pluginName(peer.pluginId) })}`;
 }
 

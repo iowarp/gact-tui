@@ -30,7 +30,7 @@ import { ph, t } from '@lingui/core/macro';
 const { agent } = vocab;
 
 const TEXTAREA =
-  'min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-pre-wrap md:text-menu';
+  'min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-pre-wrap md:text-menu dark:bg-sidebar';
 
 const fieldId = (field: PeerField) => `peer-${field.replaceAll('_', '-')}`;
 
@@ -285,7 +285,7 @@ export function PeerDialog({
           >
             <Hinted
               field="required_skills"
-              hint={t`Optional. One skill id on each line. Without one of them, the peer isn’t used.`}
+              hint={t`Optional. One skill id on each line. The peer isn’t used if it lacks one.`}
             >
               <Textarea
                 {...identifierInputProps}
@@ -345,7 +345,7 @@ export function PeerDialog({
               field="workspace_mode"
               hint={
                 draft.workspaceMode === 'worktree'
-                  ? t`It gets a separate Git checkout, so its changes stay apart until you take them.`
+                  ? t`It gets a separate Git checkout, so its changes stay apart from the folder.`
                   : t`It works in the conversation’s folder and changes the files there.`
               }
             >
@@ -397,12 +397,12 @@ function TokenControl({
             : t`Optional. It is stored securely and never shown again.`
         }
       >
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
           <Input
             {...control}
             // Replacing a token is asked for here, so the field takes focus as it appears.
             autoFocus={saved}
-            className="flex-1"
+            className="flex-1 basis-40"
             onChange={(event) => onChange({ mode: 'set', value: event.target.value })}
             type="password"
             value={token.value}
@@ -426,31 +426,33 @@ function TokenControl({
       <span className="min-w-0 flex-1 basis-32 text-menu whitespace-normal" role="status">
         {kept ? t`A token is saved` : t`The token is removed when you save`}
       </span>
-      {/* An error about the token lands here, on the control that answers it. */}
-      <Button
-        aria-label={kept ? t`Replace the token` : t`Keep the token`}
-        id={control.id}
-        onClick={() => onChange(kept ? { mode: 'set', value: '' } : { mode: 'keep' })}
-        size="sm"
-        type="button"
-        variant="outline"
-        {...('data-initial-focus' in control
-          ? { 'data-initial-focus': control['data-initial-focus'] as string | undefined }
-          : {})}
-      >
-        {kept ? t`Replace` : t({ message: 'Keep', context: 'a saved token' })}
-      </Button>
-      {kept ? (
+      <span className="flex shrink-0 items-center gap-1">
+        {/* An error about the token lands here, on the control that answers it. */}
         <Button
-          aria-label={t`Remove the token`}
-          onClick={() => onChange({ mode: 'remove' })}
+          aria-label={kept ? t`Replace the token` : t`Keep the token`}
+          id={control.id}
+          onClick={() => onChange(kept ? { mode: 'set', value: '' } : { mode: 'keep' })}
           size="sm"
           type="button"
-          variant="ghost"
+          variant="outline"
+          {...('data-initial-focus' in control
+            ? { 'data-initial-focus': control['data-initial-focus'] as string | undefined }
+            : {})}
         >
-          {t`Remove`}
+          {kept ? t`Replace` : t({ message: 'Keep', context: 'a saved token' })}
         </Button>
-      ) : null}
+        {kept ? (
+          <Button
+            aria-label={t`Remove the token`}
+            onClick={() => onChange({ mode: 'remove' })}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            {t`Remove`}
+          </Button>
+        ) : null}
+      </span>
     </div>
   );
 }

@@ -6543,7 +6543,7 @@ msgstr "A profile in the AWS configuration of the computer {agentNameType, selec
 
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
-msgstr "A program on {agent}’s computer"
+msgstr "A program on {agentNameType, select, common {the agent} other {{agent}}}’s computer"
 
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
@@ -8218,7 +8218,7 @@ msgstr "Agents couldn’t be loaded."
 
 #: src/components/clio/settings-peers.tsx
 msgid "Agents outside {agent} that a conversation can hand work to: an agent at an address, or a program on {agent}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins."
-msgstr "Agents outside {agent} that a conversation can hand work to: an agent at an address, or a program on {agent}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins."
+msgstr "Agents outside {agentNameType, select, common {the agent} other {{agent}}} that a conversation can hand work to: an agent at an address, or a program on {agentNameType, select, common {the agent} other {{agent}}}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins."
 
 #: src/providers/connection-provider.tsx
 msgid "Agents started here stop when this Desktop closes unless the saved connection opted to keep them running."
@@ -8783,7 +8783,7 @@ msgstr "An agent decides by this text when to hand work to the peer."
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "An agent outside {agent} that a conversation can hand work to."
-msgstr "An agent outside {agent} that a conversation can hand work to."
+msgstr "An agent outside {agentNameType, select, common {the agent} other {{agent}}} that a conversation can hand work to."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "An agent stopped this run"
@@ -17610,10 +17610,6 @@ msgstr "Defaults to your interface language."
 msgid "Deferred"
 msgstr "Deferred"
 
-#: src/components/clio/settings-peer-row.tsx
-msgid "Defined by the script of {agentId}"
-msgstr "Defined by the script of {agentId}"
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -22333,6 +22329,10 @@ msgstr "From the marketplace"
 msgid "From the plugin {plugin}"
 msgstr "From the plugin {plugin}"
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "From the script of agent {agentId}"
+msgstr "From the script of agent {agentId}"
+
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "From these packages"
 msgstr "From these packages"
@@ -25044,8 +25044,8 @@ msgid "It finished in an earlier conversation load or was removed."
 msgstr "It finished in an earlier conversation load or was removed."
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "It gets a separate Git checkout, so its changes stay apart until you take them."
-msgstr "It gets a separate Git checkout, so its changes stay apart until you take them."
+msgid "It gets a separate Git checkout, so its changes stay apart from the folder."
+msgstr "It gets a separate Git checkout, so its changes stay apart from the folder."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
@@ -25323,7 +25323,7 @@ msgstr "its preference"
 
 #: src/lib/peers.ts
 msgid "Its program isn’t installed on {agent}’s computer."
-msgstr "Its program isn’t installed on {agent}’s computer."
+msgstr "Its program isn’t installed on {agentNameType, select, common {the agent} other {{agent}}}’s computer."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
@@ -34298,8 +34298,8 @@ msgid "Optional. One argument on each line, without quotes."
 msgstr "Optional. One argument on each line, without quotes."
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "Optional. One skill id on each line. Without one of them, the peer isn’t used."
-msgstr "Optional. One skill id on each line. Without one of them, the peer isn’t used."
+msgid "Optional. One skill id on each line. The peer isn’t used if it lacks one."
+msgstr "Optional. One skill id on each line. The peer isn’t used if it lacks one."
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Optional. The source keeps its own name without one."
@@ -49962,7 +49962,7 @@ msgstr "The PDF could not be read."
 
 #: src/lib/peers.ts
 msgid "The peers are set in the environment {agent} runs in, so they can’t be changed here."
-msgstr "The peers are set in the environment {agent} runs in, so they can’t be changed here."
+msgstr "The peers are set in the environment {agentNameType, select, common {the agent} other {{agent}}} runs in, so they can’t be changed here."
 
 #: src/lib/peers.ts
 msgid "The peers are set outside this app, so they can’t be changed here."
@@ -49970,7 +49970,7 @@ msgstr "The peers are set outside this app, so they can’t be changed here."
 
 #: src/lib/peers.ts
 msgid "The peers were set when {agent} was started, so they can’t be changed here."
-msgstr "The peers were set when {agent} was started, so they can’t be changed here."
+msgstr "The peers were set when {agentNameType, select, common {the agent} other {{agent}}} was started, so they can’t be changed here."
 
 #: src/lib/variant-runs.ts
 msgid "The pick closed. {unused}"
@@ -50049,10 +50049,9 @@ msgstr "The processor completed without publishing any structured collections fo
 msgid "The profiles could not be read"
 msgstr "The profiles could not be read"
 
-#. placeholder {0}: peer.command
 #: src/lib/peers.ts
-msgid "The program “{0}” isn’t installed on {agent}’s computer. Install it, or give its full path."
-msgstr "The program “{0}” isn’t installed on {agent}’s computer. Install it, or give its full path."
+msgid "The program “{command}” isn’t installed on {agent}’s computer. Install it, or give its full path."
+msgstr "The program “{command}” isn’t installed on {agentNameType, select, common {the agent} other {{agent}}}’s computer. Install it, or give its full path."
 
 #: src/lib/mcp-preparation.ts
 msgid "The program that runs this server is not installed on the agent’s computer."
@@ -50786,7 +50785,7 @@ msgstr "The settings couldn’t be loaded"
 
 #: src/lib/peers.ts
 msgid "The settings file on {agent}’s computer couldn’t be read or changed. Check the file and its permissions, then try again."
-msgstr "The settings file on {agent}’s computer couldn’t be read or changed. Check the file and its permissions, then try again."
+msgstr "The settings file on {agentNameType, select, common {the agent} other {{agent}}}’s computer couldn’t be read or changed. Check the file and its permissions, then try again."
 
 #: src/lib/credential-location.ts
 msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
@@ -56481,7 +56480,7 @@ msgstr "With"
 
 #: src/lib/peers.ts
 msgid "With a token, the address must start with https://, unless the agent is on {agent}’s own computer."
-msgstr "With a token, the address must start with https://, unless the agent is on {agent}’s own computer."
+msgstr "With a token, the address must start with https://, unless the agent is on {agentNameType, select, common {the agent} other {{agent}}}’s own computer."
 
 #: src/components/clio/document-open-menu.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx

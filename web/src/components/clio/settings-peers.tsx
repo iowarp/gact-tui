@@ -36,6 +36,7 @@ export function PeersSettings() {
   const [open, setOpen] = useState<Open>();
   // The service says so only when a change is refused, and the page stays read-only from then.
   const [locked, setLocked] = useState<string>();
+  const page = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const peers = useMemo(() => listedPeers(query.data), [query.data]);
   const pluginName = useMemo(
@@ -53,6 +54,14 @@ export function PeersSettings() {
   const saved = (peer: Peer | undefined, added: boolean) => {
     close();
     if (!peer) return;
+    // The control that opened the form may be gone with the problem it solved.
+    requestAnimationFrame(() =>
+      page.current
+        ?.querySelector<HTMLElement>(
+          `[data-peer="${CSS.escape(peer.key)}"] [data-slot="item-row-trigger"]`,
+        )
+        ?.focus(),
+    );
     if (!peer.availability.available)
       toast.warning(t`${ph({ peer: peer.title })} was saved, but it can’t be used yet`, {
         description: t`The list says why.`,
@@ -67,7 +76,7 @@ export function PeersSettings() {
   const removalError = actions.remove.error ? peerFailure(actions.remove.error) : undefined;
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" ref={page}>
       <SettingsSectionHeading
         info={t`Agents outside ${agent} that a conversation can hand work to: an agent at an address, or a program on ${agent}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins.`}
         title={t`Peers`}
@@ -88,6 +97,7 @@ export function PeersSettings() {
               />
               <Button
                 disabled={Boolean(locked)}
+                className="text-foreground"
                 onClick={() => setOpen({ kind: 'add' })}
                 ref={addButton}
                 size="sm"

@@ -17603,10 +17603,6 @@ msgstr ""
 msgid "Deferred"
 msgstr ""
 
-#: src/components/clio/settings-peer-row.tsx
-msgid "Defined by the script of {agentId}"
-msgstr ""
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -22326,6 +22322,10 @@ msgstr ""
 msgid "From the plugin {plugin}"
 msgstr ""
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "From the script of agent {agentId}"
+msgstr ""
+
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "From these packages"
 msgstr ""
@@ -25028,7 +25028,7 @@ msgid "It finished in an earlier conversation load or was removed."
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "It gets a separate Git checkout, so its changes stay apart until you take them."
+msgid "It gets a separate Git checkout, so its changes stay apart from the folder."
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -34282,7 +34282,7 @@ msgid "Optional. One argument on each line, without quotes."
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
-msgid "Optional. One skill id on each line. Without one of them, the peer isn’t used."
+msgid "Optional. One skill id on each line. The peer isn’t used if it lacks one."
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -50032,9 +50032,8 @@ msgstr ""
 msgid "The profiles could not be read"
 msgstr ""
 
-#. placeholder {0}: peer.command
 #: src/lib/peers.ts
-msgid "The program “{0}” isn’t installed on {agent}’s computer. Install it, or give its full path."
+msgid "The program “{command}” isn’t installed on {agent}’s computer. Install it, or give its full path."
 msgstr ""
 
 #: src/lib/mcp-preparation.ts
