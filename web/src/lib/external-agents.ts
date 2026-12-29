@@ -62,6 +62,21 @@ export interface ExternalAgentEntry {
     description?: string;
   } | null;
   availability: ExternalAgentAvailability;
+  /** The peer fields below are absent on a service from before peers could be edited. */
+  marketplace?: string;
+  source?: 'plugin' | 'person' | 'script' | string;
+  /** For `script`: the agent whose script defines the peer. */
+  agent?: string | null;
+  /** The fields `PATCH` takes for this peer. */
+  editable?: string[];
+  removable?: boolean;
+  token_set?: boolean;
+  /** A2A: the address as it was entered; `null` when there is none yet. */
+  card?: string | null;
+  required_skills?: string[];
+  /** ACP, for a person's or a script's peer. */
+  command?: string;
+  args?: string[];
 }
 
 export interface ExternalAgentSettingsState {

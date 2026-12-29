@@ -323,6 +323,8 @@ export function removedPluginReason(row: RemovedPlugin): string {
       return t`Left because its connector ${ph({ connector: row.because })} no longer exists`;
     case 'pack_empty':
       return t`Left because none of its members remain`;
+    case 'peer_removed':
+      return t`Left because this peer was removed in Settings`;
     case 'removed':
       return row.because ? t`Left with its pack ${ph({ because: row.because })}` : t`Removed`;
     default:

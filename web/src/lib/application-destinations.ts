@@ -13,6 +13,7 @@ import {
   GaugeIcon,
   GlobeIcon,
   GraduationCapIcon,
+  HandshakeIcon,
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
@@ -187,6 +188,14 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     group: 'Agent',
     keywords:
       'connectors connector apps views services plugins packs marketplace install trust update skills tools',
+  },
+  {
+    id: 'peers',
+    label: t`Peers`,
+    icon: HandshakeIcon,
+    group: 'Agent',
+    keywords:
+      'peers external agents outside delegate connect add acp a2a agent card address program coder',
   },
   {
     id: 'tools',

@@ -43,7 +43,12 @@ export const PLUGIN_DEPENDENT_READS = [
 ] as const satisfies readonly ClioQueryNamespace[];
 
 /** Reads keyed by the connection scope alone (it already carries the endpoint). */
-const SCOPED_PLUGIN_READS = ['plugin-pages', 'plugin-tabs', 'tool-settings'] as const;
+const SCOPED_PLUGIN_READS = [
+  'plugin-pages',
+  'plugin-tabs',
+  'tool-settings',
+  'external-agents',
+] as const;
 
 export interface InvalidatePluginDependentsOptions {
   /**

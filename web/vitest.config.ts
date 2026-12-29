@@ -16,6 +16,7 @@ const nodeContracts = [
   'src/lib/a2ui/kernel-catalog-bounds-parity.test.ts',
   'src/lib/pending-interaction-contract.test.ts',
   'src/lib/accepted-parameters-decoding.test.ts',
+  'src/lib/peers.test.ts',
   'src/lib/transport/browser-transport.test.ts',
   'src/lib/transport/tauri-transport.test.ts',
   'src/tauri/secure-credentials.test.ts',

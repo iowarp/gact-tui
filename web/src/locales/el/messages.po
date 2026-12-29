@@ -1487,6 +1487,10 @@ msgstr "{action} σε έναν χώρο εργασίας"
 msgid "{action} is unavailable in this workspace."
 msgstr "Η ενέργεια {action} δεν είναι διαθέσιμη σε αυτόν τον χώρο εργασίας."
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "{action}: {peer}"
+msgstr ""
+
 #: src/components/clio/subagent-card.tsx
 msgid "{action}: Technical details"
 msgstr "{action}: Τεχνικές λεπτομέρειες"
@@ -4469,6 +4473,22 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {# σε παύση} other {# σε παύση}}"
 
+#: src/components/clio/settings-peers.tsx
+msgid "{peer} was added"
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "{peer} was removed"
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "{peer} was saved"
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "{peer} was saved, but it can’t be used yet"
+msgstr ""
+
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {# ενημέρωση αναμένει εμπιστοσύνη} other {# ενημερώσεις αναμένουν εμπιστοσύνη}}"
@@ -6325,6 +6345,11 @@ msgstr "Έγινε απαλλαγή ελέγχου"
 msgid "A check was withdrawn"
 msgstr "Αποσύρθηκε έλεγχος"
 
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "A checkout of its own"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "A chevron"
 msgstr "Ένα σιρίτι"
@@ -6336,6 +6361,10 @@ msgstr "Απαιτείται πλήρης πηγή για την αποθήκε�
 #: src/components/clio/memory-inbox.tsx
 msgid "a conversation"
 msgstr "μια συνομιλία"
+
+#: src/components/clio/settings-peers.tsx
+msgid "A conversation can add it from its list of plugins."
+msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "A direct address connects to an agent that is already running. To install one, reach the machine over SSH."
@@ -6473,6 +6502,14 @@ msgstr "Υπάρχει ήδη πρόσθετο με όνομα \"{plugin}\" στ
 msgid "A plugin names this address as its own"
 msgstr "Ένα πρόσθετο δηλώνει αυτή τη διεύθυνση ως δική του"
 
+#: src/lib/peers.ts
+msgid "A plugin provides this peer. Uninstall the plugin to remove it."
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "A plugin provides this peer. You can set where it is and the token it asks for."
+msgstr ""
+
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "A plugin with {kinds}. Adding it to a conversation brings both."
 msgstr "Ένα πρόσθετο με {kinds}. Η προσθήκη του σε μια συζήτηση φέρνει και τα δύο."
@@ -6504,6 +6541,10 @@ msgstr "Ένα ιδιωτικό όριο και λίστες επιτρεπόμ�
 #: src/components/clio/source-s3-fields.tsx
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
 msgstr "{agentNameType, select, common {Ένα προφίλ στη διαμόρφωση AWS του υπολογιστή όπου εκτελείται ο πράκτορας.} other {Ένα προφίλ στη διαμόρφωση AWS του υπολογιστή όπου εκτελείται ο πράκτορας {agent}.}}"
+
+#: src/lib/peers.ts
+msgid "A program on {agent}’s computer"
+msgstr ""
 
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
@@ -6584,6 +6625,11 @@ msgstr "Μια ειδοποίηση συστήματος και ένας ήχο�
 #: src/components/clio/science-study-view.ts
 msgid "a target is not met"
 msgstr "ένας στόχος δεν έχει επιτευχθεί"
+
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "A token is saved"
+msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
@@ -7354,6 +7400,11 @@ msgstr "Προσθήκη διακομιστή μοντέλων"
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "Προσθέστε έναν διακομιστή μοντέλων σε αυτόν τον υπολογιστή, σε άλλο μηχάνημα ή σε κόμβο συστοιχίας."
 
+#: src/components/clio/settings-peer-dialog.tsx
+#: src/components/clio/settings-peers.tsx
+msgid "Add a peer"
+msgstr ""
+
 #: src/lib/school/tutorials/providers.ts
 msgid "Add a practice API key"
 msgstr "Προσθήκη δοκιμαστικού κλειδιού API"
@@ -7507,6 +7558,10 @@ msgstr "Προσθέστε ή αφαιρέστε πρώτα ένα πρόσθε�
 #: src/components/clio/agent-packages.tsx
 msgid "Add package"
 msgstr "Προσθήκη πακέτου"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Add peer"
+msgstr ""
 
 #: src/components/clio/agent-tab-drill-in.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -7737,6 +7792,7 @@ msgstr "Προστέθηκε από {editor} για {original}"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -7795,6 +7851,8 @@ msgstr "Πρόσθετοι φάκελοι"
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Address"
@@ -8159,9 +8217,17 @@ msgstr "Δεν ήταν δυνατή η αναζήτηση πρακτόρων. �
 msgid "Agents couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των πρακτόρων."
 
+#: src/components/clio/settings-peers.tsx
+msgid "Agents outside {agent} that a conversation can hand work to: an agent at an address, or a program on {agent}’s computer. Plugins bring some, scripts define some, and you can add your own. Add a peer to a conversation from its list of plugins."
+msgstr ""
+
 #: src/providers/connection-provider.tsx
 msgid "Agents started here stop when this Desktop closes unless the saved connection opted to keep them running."
 msgstr "Οι πράκτορες που ξεκινούν εδώ σταματούν όταν κλείσει αυτή η εφαρμογή υπολογιστή, εκτός αν η αποθηκευμένη σύνδεση έχει οριστεί να τους διατηρεί σε εκτέλεση."
+
+#: src/components/clio/settings-peers.tsx
+msgid "Agents to hand work to"
+msgstr ""
 
 #: src/components/clio/settings-connection.tsx
 msgid "Agents to switch to"
@@ -8708,6 +8774,18 @@ msgstr "Ένας πράκτορας απάντησε χωρίς καταγεγρ
 msgid "An agent answered: {answer}"
 msgstr "Ένας πράκτορας απάντησε: {answer}"
 
+#: src/lib/peers.ts
+msgid "An agent at an address"
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "An agent decides by this text when to hand work to the peer."
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "An agent outside {agent} that a conversation can hand work to."
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "An agent stopped this run"
 msgstr "Ένας πράκτορας σταμάτησε αυτή την εκτέλεση"
@@ -8839,6 +8917,10 @@ msgstr "Εκτελείται ήδη μια άλλη λειτουργία Git"
 #: src/components/clio/settings-plugins.tsx
 msgid "Another marketplace action is running"
 msgstr "Εκτελείται άλλη ενέργεια αγοράς"
+
+#: src/lib/peers.ts
+msgid "Another peer or an installed plugin has this id. Choose another."
+msgstr ""
 
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
@@ -9458,6 +9540,7 @@ msgstr "Όρισμα {key}"
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Arguments"
 msgstr "Ορίσματα"
@@ -11212,6 +11295,10 @@ msgstr "Μπορεί να χρησιμοποιεί εργαλεία."
 msgid "Can’t be reached"
 msgstr "Δεν είναι προσβάσιμο"
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "Can’t be used"
+msgstr ""
+
 #: src/components/clio/provider-component-status.tsx
 msgid "Can't check updates"
 msgstr "Δεν είναι δυνατός ο έλεγχος για ενημερώσεις"
@@ -11791,6 +11878,17 @@ msgctxt "noun"
 msgid "Change"
 msgstr "Αλλαγή"
 
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-row.tsx
+msgctxt "verb: change a peer"
+msgid "Change"
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+#: src/components/clio/settings-peer-row.tsx
+msgid "Change {peer}"
+msgstr ""
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Change applied"
 msgstr "Η αλλαγή εφαρμόστηκε"
@@ -11823,9 +11921,25 @@ msgstr "Έλεγχος αλλαγών"
 msgid "Change shortcut"
 msgstr "Αλλαγή συντόμευσης"
 
+#: src/lib/peers.ts
+msgid "Change the address"
+msgstr ""
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Change the primary folder?"
 msgstr "Αλλαγή του κύριου φακέλου;"
+
+#: src/lib/peers.ts
+msgid "Change the program"
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "Change the skills"
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "Change the token"
+msgstr ""
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Change this conversation’s plugins?"
@@ -11865,6 +11979,7 @@ msgstr "τροποποιημένο αρχείο"
 msgid "Changed file"
 msgstr "Τροποποιημένο αρχείο"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/composer-references.tsx
 msgid "Changed files"
 msgstr "Αρχεία που άλλαξαν"
@@ -12124,6 +12239,10 @@ msgstr "Ελέγξτε την εγγραφή του Fresno και προγραμ
 #: src/lib/health-messages.ts
 msgid "Check the other rows here for what needs attention."
 msgstr "Δείτε τις άλλες γραμμές εδώ για ό,τι χρειάζεται προσοχή."
+
+#: src/components/clio/settings-peers.tsx
+msgid "Check the peers again"
+msgstr ""
 
 #: src/components/clio/model-picker.tsx
 msgid "Check the provider connection or configuration, then try discovery again."
@@ -12823,6 +12942,7 @@ msgstr "Επιλέξτε τον όταν ξεκινάτε μια συνομιλ�
 msgid "Choose key file"
 msgstr "Επιλογή αρχείου κλειδιού"
 
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Choose model"
 msgstr "Επιλογή μοντέλου"
@@ -13262,6 +13382,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -13661,6 +13782,7 @@ msgid "Combine installed capabilities and saved connections. Credentials stay wi
 msgstr "Συνδυάστε εγκατεστημένες δυνατότητες και αποθηκευμένες συνδέσεις. Τα διαπιστευτήρια παραμένουν στη σύνδεσή τους."
 
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/settings-peer-details.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Comes from"
 msgstr "Προέλευση"
@@ -15411,6 +15533,14 @@ msgstr "Οι συνομιλίες ξεκινούν εδώ. Η αλλαγή το�
 #: src/components/clio/settings-folders.tsx
 msgid "Conversations started outside a project folder. This workspace can’t be renamed."
 msgstr "Συνομιλίες που ξεκίνησαν εκτός φακέλου έργου. Αυτός ο χώρος εργασίας δεν μπορεί να μετονομαστεί."
+
+#: src/components/clio/settings-peers.tsx
+msgid "Conversations that use this peer keep working without it."
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "Conversations that use this peer keep working without it. Its saved token is removed too."
+msgstr ""
 
 #: src/components/clio/resource-pipeline-status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
@@ -17481,6 +17611,10 @@ msgstr "Χρησιμοποιεί από προεπιλογή τη γλώσσα �
 msgid "Deferred"
 msgstr "Σε αναμονή"
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "Defined by the script of {agentId}"
+msgstr ""
+
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -17982,6 +18116,7 @@ msgstr "Λεπτομέρεια"
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -19811,6 +19946,10 @@ msgstr "Εισαγάγετε μια διεύθυνση ιστού, όπως exam
 msgid "Enter a whole number."
 msgstr "Εισαγάγετε έναν ακέραιο αριθμό."
 
+#: src/lib/peers.ts
+msgid "Enter an address that starts with https:// or http://, without a user name, “?” or “#”."
+msgstr ""
+
 #: src/components/clio/provider-actions.ts
 msgid "Enter an API key."
 msgstr "Εισαγάγετε ένα κλειδί API."
@@ -19851,6 +19990,10 @@ msgstr "Εισαγάγετε την εντολή που εκκινεί τον δ
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "Εισαγάγετε το URL του διακομιστή MCP"
+
+#: src/lib/peers.ts
+msgid "Enter the program to start."
+msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to add one."
@@ -22187,6 +22330,10 @@ msgstr "Από τον πράκτορα"
 msgid "From the marketplace"
 msgstr "Από την αγορά πρόσθετων"
 
+#: src/components/clio/settings-peer-row.tsx
+msgid "From the plugin {plugin}"
+msgstr ""
+
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "From these packages"
 msgstr "Από αυτά τα πακέτα"
@@ -22467,6 +22614,10 @@ msgstr "Δώστε όνομα σε αυτή την υπηρεσία."
 #: src/components/clio/variant-try-steps.tsx
 msgid "Given to this try"
 msgstr "Δόθηκε σε αυτήν την απόπειρα"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Gives the weather forecast for a place and a date."
+msgstr ""
 
 #: src/components/clio/cad-model-view.tsx
 msgid "GLB"
@@ -22965,6 +23116,7 @@ msgstr "Απόκρυψη διεύθυνσης"
 msgid "Hide example"
 msgstr "Απόκρυψη παραδείγματος"
 
+#: src/components/clio/rail-runs.tsx
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Hide finished work"
 msgstr "Απόκρυψη ολοκληρωμένης εργασίας"
@@ -23382,6 +23534,11 @@ msgstr "Εικονίδιο"
 #: src/lib/a2ui/kernel-catalog-icon.tsx
 msgid "Icon: {rawName}"
 msgstr "Εικονίδιο: {rawName}"
+
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Id"
+msgstr ""
 
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-log-explore.tsx
@@ -24859,6 +25016,10 @@ msgstr "Ζητά σύνδεση λογαριασμού την πρώτη φορ�
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε στις Επεκτάσεις."
 
+#: src/lib/peers.ts
+msgid "It can’t be used now."
+msgstr ""
+
 #: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
 msgstr "Δεν μπορεί να εκτελεστεί εδώ αυτή τη στιγμή."
@@ -24883,6 +25044,10 @@ msgstr "Δεν εκτελέστηκε."
 msgid "It finished in an earlier conversation load or was removed."
 msgstr "Ολοκληρώθηκε σε προηγούμενη φόρτωση της συνομιλίας ή αφαιρέθηκε."
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "It gets a separate Git checkout, so its changes stay apart until you take them."
+msgstr ""
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
 msgstr "{agentNameType, select, common {Εγκαθίσταται στο δικό περιβάλλον εκτέλεσης του πράκτορα, όπου μπορούν να το χρησιμοποιούν τα εργαλεία του, και διατηρείται στις ενημερώσεις. Μπορείτε να το αφαιρέσετε εδώ.} other {Εγκαθίσταται στο δικό περιβάλλον εκτέλεσης του πράκτορα {agent}, όπου μπορούν να το χρησιμοποιούν τα εργαλεία του, και διατηρείται στις ενημερώσεις. Μπορείτε να το αφαιρέσετε εδώ.}}"
@@ -24894,6 +25059,10 @@ msgstr "Συνεχίζει στο παρασκήνιο."
 #: src/components/clio/send-script-to-background.tsx
 msgid "It had already finished or moved."
 msgstr "Είχε ήδη τελειώσει ή μετακινηθεί."
+
+#: src/lib/peers.ts
+msgid "It has no address yet."
+msgstr ""
 
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
@@ -24948,6 +25117,10 @@ msgstr "Μπορεί να έχει αφαιρεθεί ή να ανήκει σε 
 msgid "It may still be running, or its final update may be missing."
 msgstr "Μπορεί να εκτελείται ακόμη ή να λείπει η τελική του ενημέρωση."
 
+#: src/lib/peers.ts
+msgid "It names no program."
+msgstr ""
+
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
 msgstr "Δεν χρειάζεται τίποτα από εσάς."
@@ -24959,6 +25132,10 @@ msgstr "Χρειάζεται το περιβάλλον Python, το οποίο �
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
 msgstr "Απορρίπτεται αν το αρχείο άλλαξε αφού το έγραψε ο πράκτορας."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "It replaces the saved token when you save."
+msgstr ""
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It returned no output"
@@ -25011,6 +25188,10 @@ msgstr "Χρησιμοποιεί μια έκδοση A2UI που δεν υποσ
 #: src/components/clio/runtime-package-row.tsx
 msgid "It was shipped with {agent}. You can put it back later with Restore."
 msgstr "{agentNameType, select, common {Περιλαμβανόταν στον πράκτορα. Μπορείτε να το επαναφέρετε αργότερα με την Επαναφορά.} other {Περιλαμβανόταν στον πράκτορα {agent}. Μπορείτε να το επαναφέρετε αργότερα με την Επαναφορά.}}"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "It works in the conversation’s folder and changes the files there."
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "it-security@example.org"
@@ -25080,6 +25261,10 @@ msgstr "Οι είσοδοί του γίνονται γνωστές όταν μι
 msgid "Its menu"
 msgstr "Το μενού του"
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Its name or full path. It must speak the Agent Client Protocol (ACP)."
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Its own choice"
 msgstr "Δική του επιλογή"
@@ -25137,6 +25322,10 @@ msgstr "τη θύρα της σε αυτόν τον κεντρικό υπολο�
 msgid "its preference"
 msgstr "η προτίμησή του"
 
+#: src/lib/peers.ts
+msgid "Its program isn’t installed on {agent}’s computer."
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
 msgstr "Οι απαντήσεις του είναι προκαθορισμένες. Οι πραγματικές συνομιλίες σας ανοίγουν σε αυτόν τον ίδιο χώρο."
@@ -25144,6 +25333,10 @@ msgstr "Οι απαντήσεις του είναι προκαθορισμένε
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "Its run is no longer in this conversation."
 msgstr "Η εκτέλεσή του δεν βρίσκεται πλέον σε αυτή τη συνομιλία."
+
+#: src/components/clio/settings-peer-details.tsx
+msgid "Its script gives the token with each run"
+msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its server could not provide the tab's content."
@@ -25168,6 +25361,10 @@ msgstr "Η προέλευσή του είναι άγνωστη"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its source is not known, version {version}"
 msgstr "Η προέλευσή του είναι άγνωστη, έκδοση {version}"
+
+#: src/lib/peers.ts
+msgid "Its token can’t be used. Save the token again, or check that the address starts with https://."
+msgstr ""
 
 #: src/components/clio/connector-offer-response.tsx
 msgid "Its tools join the tool list now; the prompt cache is rebuilt on the next call."
@@ -25321,6 +25518,11 @@ msgstr "KDE Wallet"
 msgid "Keep"
 msgstr "Διατήρηση"
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgctxt "a saved token"
+msgid "Keep"
+msgstr ""
+
 #: src/components/clio/search-source-row.tsx
 msgctxt "verb: keep the saved key"
 msgid "Keep"
@@ -25451,6 +25653,14 @@ msgstr "Διατήρηση του αναλυτικού ιστορικού εκτ
 msgid "Keep the change"
 msgstr "Διατήρηση της αλλαγής"
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Keep the saved one"
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Keep the token"
+msgstr ""
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Keep this remote agent running when {product} closes"
 msgstr "Να συνεχίζει να εκτελείται αυτός ο απομακρυσμένος πράκτορας όταν κλείνει η εφαρμογή {product}"
@@ -25549,11 +25759,17 @@ msgstr "Κλειδιά και συνδέσεις"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Kind"
 msgstr "Είδος"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Kind of peer"
+msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/settings-data-sources.tsx
@@ -25827,6 +26043,10 @@ msgstr "Αφαιρέθηκε επειδή ο σύνδεσμός του ({connect
 #: src/lib/plugin-presentation.ts
 msgid "Left because none of its members remain"
 msgstr "Αποσύρθηκε επειδή δεν απομένει κανένα από τα μέλη του"
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this peer was removed in Settings"
+msgstr ""
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Left Plan mode"
@@ -26256,6 +26476,8 @@ msgstr "Φόρτωση περισσότερων συνομιλιών"
 msgid "Load more files"
 msgstr "Φόρτωση περισσότερων αρχείων"
 
+#: src/components/clio/activity-timeline-list.tsx
+#: src/components/clio/rail-runs.tsx
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Load more finished work"
 msgstr "Φόρτωση περισσότερης ολοκληρωμένης εργασίας"
@@ -26277,6 +26499,7 @@ msgstr "Φόρτωση περισσότερων εργασιών"
 msgid "Load more threads"
 msgstr "Φόρτωση περισσότερων νημάτων"
 
+#: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Load more work"
@@ -26812,6 +27035,10 @@ msgstr "Φόρτωση σελίδων"
 #: src/components/clio/document-workspace.tsx
 msgid "Loading PDF preview…"
 msgstr "Φόρτωση προεπισκόπησης PDF…"
+
+#: src/components/clio/settings-peers.tsx
+msgid "Loading peers…"
+msgstr ""
 
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
@@ -28656,6 +28883,7 @@ msgstr "Λειτουργία: {modeLabel}"
 
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/agent-tab-run-settings.tsx
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/message-reply-facts.tsx
@@ -28998,6 +29226,7 @@ msgstr "Περισσότερα για {group}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-peer-row.tsx
 msgid "More for {label}"
 msgstr "Περισσότερα για {label}"
 
@@ -29245,6 +29474,7 @@ msgstr "Ο χώρος εργασίας μου"
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/source-fields.tsx
@@ -29386,6 +29616,10 @@ msgstr "Απαιτεί νεότερη υπηρεσία πράκτορα"
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Needs administrator rights"
 msgstr "Απαιτούνται δικαιώματα διαχειριστή"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "Needs an address"
+msgstr ""
 
 #: src/lib/provider-availability.ts
 msgid "Needs API key"
@@ -29922,6 +30156,10 @@ msgstr "Δεν υπάρχει ακόμη δραστηριότητα"
 #: src/components/clio/settings-folders.tsx
 msgid "No additional folders. Commands write only in the primary folder."
 msgstr "Δεν υπάρχουν πρόσθετοι φάκελοι. Οι εντολές γράφουν μόνο στον κύριο φάκελο."
+
+#: src/lib/peers.ts
+msgid "No agent answered at its address. Check the address, and that the agent is running."
+msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
@@ -30880,6 +31118,10 @@ msgstr "Κανένα τμήμα αυτού του μοντέλου δεν ονο
 msgid "No PDF: the build stopped before making one"
 msgstr "Χωρίς PDF: η μεταγλώττιση σταμάτησε πριν δημιουργήσει ένα"
 
+#: src/components/clio/settings-peers.tsx
+msgid "No peers yet"
+msgstr ""
+
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
 msgstr "Δεν υπάρχουν εκκρεμή ή καταγεγραμμένα αιτήματα σε αυτή τη σύνδεση."
@@ -31308,6 +31550,10 @@ msgstr "Δεν υπάρχουν διαθέσιμες διαφορές κειμέ
 msgid "No todos in this list"
 msgstr "Δεν υπάρχουν εκκρεμότητες σε αυτή τη λίστα"
 
+#: src/components/clio/settings-peer-details.tsx
+msgid "No token"
+msgstr ""
+
 #: src/components/clio/session-settings-tools.tsx
 msgid "No tool matches."
 msgstr "Κανένα εργαλείο δεν ταιριάζει."
@@ -31632,6 +31878,7 @@ msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/provider-availability.ts
@@ -31967,6 +32214,7 @@ msgstr "Δεν στάλθηκε"
 #: src/components/clio/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
 #: src/lib/session-settings.ts
@@ -32846,6 +33094,10 @@ msgstr "Μόνο μέρος του σχεδίου έφτασε σε αυτόν �
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Only Python scripts. Its schema stays out of the prompt."
 msgstr "Μόνο scripts Python. Το σχήμα του μένει εκτός του prompt."
+
+#: src/components/clio/settings-peer-details.tsx
+msgid "Only the conversations of its script can use this peer. Change it in the script."
+msgstr ""
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
@@ -34030,6 +34282,10 @@ msgstr "Προαιρετικό όνομα κοινόχρηστου προφίλ 
 msgid "Optional. Adds the outcome of its recent replies."
 msgstr "Προαιρετικό. Προσθέτει το αποτέλεσμα των πρόσφατων απαντήσεών της."
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. It is stored securely and never shown again."
+msgstr ""
+
 #: src/components/clio/managed-service-form.tsx
 msgid "Optional. Leave unchanged to use {placeholder}."
 msgstr "Προαιρετικό. Αφήστε το αμετάβλητο για να χρησιμοποιηθεί η τιμή {placeholder}."
@@ -34037,6 +34293,14 @@ msgstr "Προαιρετικό. Αφήστε το αμετάβλητο για ν
 #: src/components/clio/managed-service-form.tsx
 msgid "Optional. Leave unchanged to use the service default."
 msgstr "Προαιρετικό. Αφήστε το αμετάβλητο για να χρησιμοποιηθεί η προεπιλογή της υπηρεσίας."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. One argument on each line, without quotes."
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. One skill id on each line. Without one of them, the peer isn’t used."
+msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Optional. The source keeps its own name without one."
@@ -34221,6 +34485,10 @@ msgstr "Ορθογραφική"
 #: src/lib/model-facets.ts
 msgid "Other"
 msgstr "Άλλα"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Other agents and scripts call the peer by this id. It can’t be changed later."
+msgstr ""
 
 #: src/components/clio/question-bundle-response.tsx
 msgid "Other answer"
@@ -34878,6 +35146,16 @@ msgstr "Οι προεπισκοπήσεις PDF δεν υποστηρίζοντ�
 #: src/components/clio/workspace-file-view.tsx
 msgid "PDF zoom"
 msgstr "Ζουμ PDF"
+
+#: src/components/clio/settings-peers.tsx
+#: src/lib/application-destinations.ts
+#: src/lib/extension-library-entries.ts
+msgid "Peers"
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "Peers could not be loaded"
+msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "pending"
@@ -36204,6 +36482,11 @@ msgstr "Στοίβα προφίλ"
 msgid "Profiles"
 msgstr "Προφίλ"
 
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Program"
+msgstr ""
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically."
 msgstr "Πρόγραμμα προς εκτέλεση στον συνδεδεμένο κεντρικό υπολογιστή του πράκτορα. Η επικόλληση πλήρους εντολής διαχωρίζει αυτόματα τα ορίσματα στο πεδίο Ορίσματα."
@@ -36503,6 +36786,10 @@ msgstr "Προστατευμένο SSH"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
 msgstr "Η προστασία δεν έχει επαληθευτεί σε αυτόν τον υπολογιστή. Ολοκληρώστε τη ρύθμιση πριν επαναλάβετε τις εντολές."
+
+#: src/components/clio/settings-peer-details.tsx
+msgid "Protocol"
+msgstr ""
 
 #: src/components/clio/service-management-facts.tsx
 #: src/components/clio/workspace-resource-view.tsx
@@ -37677,6 +37964,7 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -38765,6 +39053,9 @@ msgstr "Η αφαίρεση απέτυχε"
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+#: src/components/clio/settings-peer-row.tsx
+#: src/components/clio/settings-peers.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
@@ -38836,6 +39127,14 @@ msgstr "Αφαίρεση του πόρου «{name}» από αυτόν τον �
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "Αφαίρεση: {name};"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "Remove {peer}"
+msgstr ""
+
+#: src/components/clio/settings-peers.tsx
+msgid "Remove {peer}?"
+msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Remove {target}"
@@ -39040,6 +39339,10 @@ msgstr "Αφαίρεση του αντιγράφου και των τοπικώ�
 msgid "Remove the key?"
 msgstr "Αφαίρεση του κλειδιού;"
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Remove the token"
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the workspace copy? Originals are kept."
 msgstr "Αφαίρεση του αντιγράφου του χώρου εργασίας; Τα πρωτότυπα διατηρούνται."
@@ -39195,6 +39498,7 @@ msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-peers.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/routes/connection-page.tsx
@@ -39404,12 +39708,17 @@ msgid "Repetition penalty"
 msgstr "Ποινή επανάληψης"
 
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 msgid "Replace"
 msgstr "Αντικατάσταση"
 
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Replace the token"
+msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
@@ -40552,6 +40861,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-peers.tsx
 #: src/components/clio/settings-permissions-lines.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-providers.tsx
@@ -41814,6 +42124,7 @@ msgstr "Αποθήκευση ως πράκτορα"
 msgid "Save as default"
 msgstr "Αποθήκευση ως προεπιλογή"
 
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Save changes"
 msgstr "Αποθήκευση αλλαγών"
@@ -42204,6 +42515,7 @@ msgstr "Αποθήκευση του κλειδιού σας…"
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/search-text-setting.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -43828,6 +44140,14 @@ msgstr "Ορίζεται από τον πάροχο αυτού του μοντέ
 msgid "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
 msgstr "{agentNameType, select, common {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του πράκτορα. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.} other {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του πράκτορα {agent}. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.}}"
 
+#: src/lib/peers.ts
+msgid "Set the address"
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "Set the program"
+msgstr ""
+
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Set up"
 msgstr "Ρύθμιση"
@@ -44415,6 +44735,7 @@ msgstr "Εμφάνιση λιγότερων"
 msgid "Show fewer sampling values"
 msgstr "Εμφάνιση λιγότερων τιμών δειγματοληψίας"
 
+#: src/components/clio/rail-runs.tsx
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Show finished work"
 msgstr "Εμφάνιση ολοκληρωμένης εργασίας"
@@ -45554,6 +45875,11 @@ msgstr "Δεξιότητες και πρόσθετα"
 msgid "Skills and plugins"
 msgstr "Δεξιότητες και πρόσθετα"
 
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Skills it must offer"
+msgstr ""
+
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Skip"
@@ -46492,6 +46818,7 @@ msgid "Startup time"
 msgstr "Χρόνος εκκίνησης"
 
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -48314,6 +48641,10 @@ msgstr "Ο λογαριασμός στον οποίο εκτελείται αυ�
 msgid "The address could not be copied."
 msgstr "Δεν ήταν δυνατή η αντιγραφή της διεύθυνσης."
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "The address of its agent card (A2A), or of the server that has one."
+msgstr ""
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
 msgstr "Η διεύθυνση που δημοσιεύει ο διακομιστής MCP σας. Η σύνδεση ανοίγει στο πρόγραμμα περιήγησης όταν τη ζητήσει η υπηρεσία."
@@ -48329,6 +48660,10 @@ msgstr "Ο πράκτορας και τα σενάριά του."
 #: src/components/clio/science-findings.tsx
 msgid "The agent asks"
 msgstr "Ο πράκτορας ρωτά"
+
+#: src/lib/peers.ts
+msgid "The agent at this address sends work to another server, so it isn’t used."
+msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "The agent calls it. Its scripts can't."
@@ -48398,6 +48733,10 @@ msgstr "Ο πράκτορας δεν απάντησε. Ελέγξτε ότι ε�
 #: src/components/clio/file-copy-dialog.tsx
 msgid "The agent did not register the copied file."
 msgstr "Ο πράκτορας δεν καταχώρισε το αντιγραμμένο αρχείο."
+
+#: src/lib/peers.ts
+msgid "The agent doesn’t offer every skill this peer must have."
+msgstr ""
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "The agent had not recorded its system prompt when this compaction ran"
@@ -48686,6 +49025,14 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγή
 #: src/components/clio/diff-canvas-view.tsx
 msgid "The change was not undone"
 msgstr "Η αλλαγή δεν αναιρέθηκε"
+
+#: src/lib/peers.ts
+msgid "The change wasn’t saved. Check the connection and try again."
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "The change wasn’t saved. Try again."
+msgstr ""
 
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
@@ -49148,6 +49495,11 @@ msgstr "Η κατάσταση της εργασίας της ροής δεν έ�
 msgid "The flow was cancelled"
 msgstr "Η ροή ακυρώθηκε"
 
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "The folder"
+msgstr ""
+
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/source-fields.tsx
 msgid "The folder name"
@@ -49234,6 +49586,7 @@ msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "Το απομονωμένο περιβάλλον του διαδραστικού εργαλείου δεν είναι απομονωμένο από τον χώρο εργασίας."
 
 #: src/components/clio/code/code-git-error.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
 msgid "The isolated worktree for this code thread is no longer present on disk."
 msgstr "Το απομονωμένο δέντρο εργασίας αυτού του νήματος κώδικα δεν υπάρχει πλέον στον δίσκο."
 
@@ -49338,6 +49691,10 @@ msgstr "Η συνδεδεμένη προβολή δεν είναι διαθέσ�
 #: src/components/clio/offer-list-row.tsx
 msgid "The list couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας."
+
+#: src/components/clio/settings-peers.tsx
+msgid "The list says why."
+msgstr ""
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "The list wasn’t saved."
@@ -49516,6 +49873,10 @@ msgstr "Το όνομα που εμφανίζεται για αυτήν την �
 msgid "The NDP catalog could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση του καταλόγου NDP"
 
+#: src/lib/peers.ts
+msgid "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
+msgstr ""
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The note could not be opened"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της σημείωσης"
@@ -49600,6 +49961,18 @@ msgstr "Η διαδρομή προς ένα υπάρχον αρχείο μοντ
 msgid "The PDF could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του PDF."
 
+#: src/lib/peers.ts
+msgid "The peers are set in the environment {agent} runs in, so they can’t be changed here."
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "The peers are set outside this app, so they can’t be changed here."
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "The peers were set when {agent} was started, so they can’t be changed here."
+msgstr ""
+
 #: src/lib/variant-runs.ts
 msgid "The pick closed. {unused}"
 msgstr "Η επιλογή έκλεισε. {unused}"
@@ -49676,6 +50049,11 @@ msgstr "Ο επεξεργαστής ολοκληρώθηκε χωρίς να δ�
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "The profiles could not be read"
 msgstr "Τα προφίλ δεν μπόρεσαν να διαβαστούν"
+
+#. placeholder {0}: peer.command
+#: src/lib/peers.ts
+msgid "The program “{0}” isn’t installed on {agent}’s computer. Install it, or give its full path."
+msgstr ""
 
 #: src/lib/mcp-preparation.ts
 msgid "The program that runs this server is not installed on the agent’s computer."
@@ -50206,6 +50584,14 @@ msgstr "Η υπηρεσία δεν απάντησε εγκαίρως."
 msgid "The service did not start it."
 msgstr "Η υπηρεσία δεν το ξεκίνησε."
 
+#: src/lib/peers.ts
+msgid "The service didn’t accept these details."
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "The service didn’t accept this value."
+msgstr ""
+
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "The service didn't return where this file came from. The file is unchanged and Render and Source still show it."
 msgstr "Η υπηρεσία δεν επέστρεψε την προέλευση αυτού του αρχείου. Το αρχείο δεν άλλαξε και εξακολουθεί να εμφανίζεται στις προβολές «Απόδοση» και «Πηγή»."
@@ -50399,6 +50785,10 @@ msgstr "Η ρύθμιση δεν άλλαξε"
 msgid "The settings couldn’t be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων"
 
+#: src/lib/peers.ts
+msgid "The settings file on {agent}’s computer couldn’t be read or changed. Check the file and its permissions, then try again."
+msgstr ""
+
 #: src/lib/credential-location.ts
 msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
 msgstr "Το κοινόχρηστο αντίγραφο συνεχίζει να λειτουργεί όσο αυτός ο υπολογιστής μπορεί να επικοινωνεί με το μηχάνημα για ανανέωση (κάθε ανανέωση διαρκεί {duration})."
@@ -50580,6 +50970,18 @@ msgstr "Το κείμενο δεν είναι ακόμη διαθέσιμο."
 #: src/lib/variant-runs.ts
 msgid "The time to pick ran out. {unused}"
 msgstr "Ο χρόνος για επιλογή εξαντλήθηκε. {unused}"
+
+#: src/lib/peers.ts
+msgid "The token couldn’t be stored securely, so nothing was saved. Check Security in Settings, then try again."
+msgstr ""
+
+#: src/lib/peers.ts
+msgid "The token has characters that can’t be sent. Copy it again, without line breaks."
+msgstr ""
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "The token is removed when you save"
+msgstr ""
 
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "The tool answered with an error."
@@ -51104,6 +51506,10 @@ msgstr "Αυτή η έκδοση δεν έχει σύστημα αναφορών
 msgid "This call did not retain a separate copy of this file."
 msgstr "Αυτή η κλήση δεν διατήρησε ξεχωριστό αντίγραφο αυτού του αρχείου."
 
+#: src/lib/peers.ts
+msgid "This can’t be changed for this peer."
+msgstr ""
+
 #. placeholder {0}: job.label
 #. placeholder {1}: job.site_label
 #: src/components/clio/compute-job-components.tsx
@@ -51581,6 +51987,10 @@ msgstr "Αυτή η σελίδα βρίσκεται στον υπολογιστ�
 msgid "This page runs on the agent service's computer"
 msgstr "Αυτή η σελίδα εκτελείται στον υπολογιστή της υπηρεσίας πράκτορα"
 
+#: src/lib/peers.ts
+msgid "This peer no longer exists."
+msgstr ""
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."
 msgstr "Διαγράφει οριστικά τις βάσεις δεδομένων, την κρυφή μνήμη περιβάλλοντος, τα αρχεία καταγραφής και τα καταγεγραμμένα τεκμήρια αυτής της ανάπτυξης. Τα μοντέλα που λήφθηκαν ξεχωριστά διατηρούνται."
@@ -51772,6 +52182,10 @@ msgstr "Αυτός ο διακομιστής δεν ανέφερε εργαλε�
 msgid "this service"
 msgstr "αυτή η υπηρεσία"
 
+#: src/lib/peers.ts
+msgid "This service can’t change peers. Update it, then try again."
+msgstr ""
+
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "Αυτή η υπηρεσία δεν ανέφερε αν η κάρτα μοντέλου είναι πλήρης."
@@ -51812,6 +52226,11 @@ msgstr "Αυτή η υπηρεσία δεν προσφέρει ρυθμίσει�
 #: src/hooks/use-unavailable-settings-sections.ts
 msgid "This service doesn’t offer health checks."
 msgstr "Αυτή η υπηρεσία δεν προσφέρει ελέγχους υγείας."
+
+#: src/components/clio/settings-peers.tsx
+#: src/hooks/use-unavailable-settings-sections.ts
+msgid "This service doesn’t offer peers."
+msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "This service doesn’t offer plugin tools."
@@ -51966,7 +52385,9 @@ msgstr "Η καρτέλα δεν ήταν ενημερωμένη και διαβ
 msgid "This task has already moved on to a newer turn."
 msgstr "Αυτή η εργασία έχει ήδη προχωρήσει σε νεότερο γύρο."
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/code/code-git-error.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
 msgid "This thread needs rewind recovery before continuing."
 msgstr "Αυτό το νήμα χρειάζεται ανάκτηση επαναφοράς πριν συνεχίσει."
 
@@ -52366,6 +52787,11 @@ msgstr "Εμφάνιση/απόκρυψη πάγκου εργασίας"
 #: src/tauri/native-copy.ts
 msgid "Toggle Workbench"
 msgstr "Εναλλαγή πάγκου εργασίας"
+
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Token"
+msgstr ""
 
 #: src/components/clio/connect-address.tsx
 msgid "Token kept in memory only."
@@ -54506,6 +54932,10 @@ msgstr "Χρήση αυτής της έκδοσης"
 msgid "Use up to 32 lowercase letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr "Χρησιμοποιήστε έως 32 πεζά γράμματα, ψηφία ή παύλες, με αρχή και τέλος γράμμα ή ψηφίο."
 
+#: src/lib/peers.ts
+msgid "Use up to 64 lowercase letters and digits, joined by single hyphens. “self” is reserved."
+msgstr ""
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Use valid NAME=value process settings"
 msgstr "Χρησιμοποιήστε έγκυρες ρυθμίσεις διεργασίας ΟΝΟΜΑ=τιμή"
@@ -55206,6 +55636,7 @@ msgstr "Περιμένετε να ολοκληρωθεί η ρύθμιση κα�
 msgid "Wait for tasks"
 msgstr "Αναμονή για εργασίες"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/code/code-git-error.tsx
 msgid "Wait for the active run to finish before running Git operations."
 msgstr "Περιμένετε να ολοκληρωθεί η ενεργή εκτέλεση πριν εκτελέσετε λειτουργίες Git."
@@ -55659,6 +56090,10 @@ msgstr "Σε τι έχει πρόσβαση"
 msgid "What it can use"
 msgstr "Τι μπορεί να χρησιμοποιήσει"
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "What it does"
+msgstr ""
+
 #: src/components/clio/runtime-package-row.tsx
 msgid "What it is"
 msgstr "Τι είναι"
@@ -56045,6 +56480,10 @@ msgctxt "saved call arguments"
 msgid "With"
 msgstr "Με"
 
+#: src/lib/peers.ts
+msgid "With a token, the address must start with https://, unless the agent is on {agent}’s own computer."
+msgstr ""
+
 #: src/components/clio/document-open-menu.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "With another app"
@@ -56249,6 +56688,11 @@ msgstr "Σε εξέλιξη…"
 #: src/lib/search-source-text.ts
 msgid "Works across every field, with citations and open-access links."
 msgstr "Έργα από κάθε πεδίο, με παραπομπές και συνδέσμους ανοιχτής πρόσβασης."
+
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Works in"
+msgstr ""
 
 #: src/lib/credential-location.ts
 msgid "Works on any machine"
@@ -56968,6 +57412,10 @@ msgstr "Ο οργανισμός σας μπορεί να δει ποιο άτο�
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your organization can see which person sent it."
 msgstr "Ο οργανισμός σας μπορεί να δει ποιο άτομο το έστειλε."
+
+#: src/lib/peers.ts
+msgid "Your organization sets the peers for this service, so they can’t be changed here."
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."

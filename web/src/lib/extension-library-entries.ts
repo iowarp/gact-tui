@@ -61,6 +61,8 @@ export function defaultAdd(type: ExtensionType): ExtensionAdd {
 }
 
 export const LOCAL_MARKETPLACE = 'private-local';
+/** The marketplace name of the plugins the service builds for peers added in Settings. */
+const PEER_MARKETPLACE = 'clio-peers';
 
 /** The private local marketplace before anything is saved to it. */
 export const LOCAL_PLACEHOLDER: PluginMarketplace = {
@@ -133,6 +135,7 @@ export type ExtensionEntry =
 
 /** Where a plugin comes from, in the words of the list: your library reads "Yours". */
 export function sourceName(marketplace: string): string {
+  if (marketplace === PEER_MARKETPLACE) return t`Peers`;
   return marketplace === LOCAL_MARKETPLACE ? t`Yours` : marketplace;
 }
 

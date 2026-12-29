@@ -6,6 +6,7 @@ import { ExtensionLibrary as PluginSettings } from '@/components/clio/extension-
 import { RelaySettings } from '@/components/clio/relay-settings';
 import { AgentSettings } from '@/components/clio/settings-agents';
 import { SystemSettings } from '@/components/clio/settings-operations';
+import { PeersSettings } from '@/components/clio/settings-peers';
 import { PermissionsSettings } from '@/components/clio/settings-permissions';
 import { SecuritySettings } from '@/components/clio/settings-security';
 import { ToolsSettings } from '@/components/clio/settings-tools';
@@ -61,6 +62,7 @@ export function SettingsSection({
   if (section === 'agents') return <AgentSettings />;
   if (section === 'plugins')
     return <PluginSettings initialWorkspaceId={workspaceId} initialSessionId={sessionId} />;
+  if (section === 'peers') return <PeersSettings />;
   if (section === 'tools' || section === 'relays' || section === 'tool-permissions')
     return (
       <ToolsSettingsTabs
