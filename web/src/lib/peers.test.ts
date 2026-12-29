@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { externalAgentRequest, type ExternalAgentEntry } from './external-agents';
+import { decodeLivePeerCard, peerCardChanges } from './peer-card';
 import {
+  cardCheckBody,
   decodePeer,
   listedPeers,
   newPeerBody,
   peerChanges,
   peerDraft,
   peerFailure,
+  proposedCardId,
   proposedPeerId,
 } from './peers';
 
@@ -83,6 +86,63 @@ describe('peers over /v1/external-agents', () => {
     });
   });
 
+  it('leaves to the card what the person did not write', () => {
+    const agentCard = {
+      name: 'Weather station',
+      description: 'Gives the forecast.',
+      version: '1.0',
+      provider: null,
+      skills: [{ id: 'forecast', name: 'Forecast', description: '', tags: [], examples: [] }],
+      fetched_at: '2026-12-29T10:00:00Z',
+    };
+    const peer = decodePeer({
+      ...station,
+      agent_card: agentCard,
+      title_source: 'card',
+      description_source: 'card',
+      card_changed: true,
+      subagent: { id: 'station', description: 'Gives the forecast.\nForecast' },
+    });
+    expect(peer).toMatchObject({ card: station.card, cardChanged: true });
+    expect(peer.description).toBe('Gives the forecast.');
+    const draft = peerDraft(peer);
+    expect([draft.title, draft.description]).toEqual(['', '']);
+    expect(peerChanges(peer, draft)).toEqual({});
+    expect(
+      newPeerBody('a2a', { ...peerDraft(), id: 'station', card: ' https://a.example ' }),
+    ).toEqual({ id: 'station', protocol: 'a2a', card: 'https://a.example', required_skills: [] });
+
+    const live = decodeLivePeerCard({
+      ...agentCard,
+      version: '2.0',
+      skills: [{ id: 'storms', name: 'Storms' }],
+      auth: { required: true, schemes: ['bearer'], supported: true, token_given: true },
+      usable: true,
+      problems: [],
+    });
+    expect(peerCardChanges(peer.keptCard!, live)).toMatchObject({
+      version: { was: '1.0', now: '2.0' },
+      added: [{ id: 'storms' }],
+      removed: [{ id: 'forecast' }],
+      changed: [],
+    });
+    expect(proposedCardId(live, 'https://a.example')).toBe('weather-station');
+    expect(proposedCardId({ ...live, name: '天気' }, 'https://a.example/x')).toBe('a-example');
+  });
+
+  it('checks a saved token only at the peer’s own address', () => {
+    const peer = decodePeer(station);
+    const draft = peerDraft(peer);
+    expect(cardCheckBody(draft, peer)).toEqual({ id: 'station' });
+    expect(cardCheckBody({ ...draft, card: 'https://b.example' }, peer)).toEqual({
+      card: 'https://b.example',
+    });
+    expect(cardCheckBody({ ...draft, token: { mode: 'set', value: 'abc ' } }, peer)).toEqual({
+      card: station.card,
+      token: 'abc',
+    });
+  });
+
   it('keeps two scripts’ peers of one id apart, and an older service’s rows read-only', () => {
     const script = { ...station, source: 'script', editable: [], removable: false };
     const { source: _source, editable: _editable, removable: _removable, ...older } = station;
@@ -126,6 +186,12 @@ describe('peers over /v1/external-agents', () => {
       field: 'card',
     });
     expect(await refuse('peer_token_needed', 422, { field: 'token' })).toMatchObject({
+      field: 'token',
+    });
+    expect(await refuse('a2a_card_invalid', 502, { field: 'card' })).toMatchObject({
+      field: 'card',
+    });
+    expect(await refuse('a2a_token_refused', 401, { field: 'token' })).toMatchObject({
       field: 'token',
     });
     expect(await refuse('peer_id_taken', 409, { id: 'station' })).toMatchObject({ field: 'id' });

@@ -73,6 +73,13 @@ export interface ExternalAgentEntry {
   token_set?: boolean;
   /** A2A: the address as it was entered; `null` when there is none yet. */
   card?: string | null;
+  /** A2A: the kept copy of the agent's card; `null` when there is none. */
+  agent_card?: Record<string, unknown> | null;
+  /** A2A: whether the name and the description are the person's or the card's. */
+  title_source?: 'person' | 'card' | string;
+  description_source?: 'person' | 'card' | string;
+  /** The card the agent shows now differs from the kept copy. */
+  card_changed?: boolean;
   required_skills?: string[];
   /** ACP, for a person's or a script's peer. */
   command?: string;

@@ -20,6 +20,7 @@ import {
 import { IconButton } from './primitives/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { StatusIndicator } from './primitives/status-indicator';
+import { TruncatedText } from './primitives/truncated-text';
 import { ph, t } from '@lingui/core/macro';
 
 const STATUS_WIDTH = 158;
@@ -114,13 +115,24 @@ export function PeerRow({
         foldActions
         icon={peer.protocol === 'acp' ? <TerminalIcon /> : <GlobeIcon />}
         meta={
-          <span className="flex flex-wrap gap-x-3.5">
-            <span>
-              {peerKindLabel(peer.protocol)}
-              <span className="sr-only">, </span>
+          <>
+            {peer.description && peer.description !== peer.title ? (
+              <TruncatedText
+                className="block text-foreground/80 [overflow-wrap:anywhere]"
+                dir="auto"
+                lines={2}
+              >
+                {peer.description}
+              </TruncatedText>
+            ) : null}
+            <span className="flex flex-wrap gap-x-3.5">
+              <span>
+                {peerKindLabel(peer.protocol)}
+                <span className="sr-only">, </span>
+              </span>
+              <span>{peerSourceLabel(peer, pluginName)}</span>
             </span>
-            <span>{peerSourceLabel(peer, pluginName)}</span>
-          </span>
+          </>
         }
         role="group"
         status={<StatusIndicator label={status.label} tone={status.tone} />}
@@ -150,6 +162,23 @@ export function PeerRow({
               {remedy.label}
             </Button>
           ) : null}
+        </div>
+      ) : null}
+      {peer.cardChanged ? (
+        <div
+          className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pr-2 pb-2.5 pl-[2.375rem] text-xs"
+          data-slot="peer-card-changed"
+        >
+          <p className="min-w-0 flex-[1_1_16rem] text-pretty">{t`The agent changed its card.`}</p>
+          <Button
+            aria-label={t`See what changed: ${ph({ peer: peer.title })}`}
+            onClick={onOpen}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t`See what changed`}
+          </Button>
         </div>
       ) : null}
     </div>

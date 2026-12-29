@@ -53,7 +53,15 @@ export function PeersSettings() {
   const notOffered =
     query.error instanceof ExternalAgentRequestError &&
     [404, 405, 501].includes(query.error.status);
-  const close = () => setOpen(undefined);
+  const close = () => {
+    actions.change.reset();
+    setOpen(undefined);
+  };
+  // The open peer as the list has it now: a new card is taken with its details open.
+  const openPeer =
+    open && open.kind !== 'add'
+      ? (peers.find((peer) => peer.key === open.peer.key) ?? open.peer)
+      : undefined;
   const lock = (reason: string) => {
     setLocked(reason);
     close();
@@ -156,15 +164,18 @@ export function PeersSettings() {
           />
         ))}
       </ItemList>
-      {open?.kind === 'details' ? (
+      {open?.kind === 'details' && openPeer ? (
         <PeerDetailsDialog
+          actions={actions}
+          locked={Boolean(locked)}
+          onLocked={lock}
           onChange={
-            !locked && open.peer.editable.size
-              ? () => setOpen({ kind: 'change', peer: open.peer })
+            !locked && openPeer.editable.size
+              ? () => setOpen({ kind: 'change', peer: openPeer })
               : undefined
           }
           onClose={close}
-          peer={open.peer}
+          peer={openPeer}
           pluginName={pluginName}
         />
       ) : null}
@@ -175,7 +186,7 @@ export function PeersSettings() {
           onClose={close}
           onLocked={lock}
           onSaved={(peer) => saved(peer, open.kind === 'add')}
-          peer={open.kind === 'change' ? open.peer : undefined}
+          peer={openPeer}
         />
       ) : null}
       <DialogFrame
