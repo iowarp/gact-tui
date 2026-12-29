@@ -75,9 +75,9 @@ export interface ExternalAgentEntry {
   card?: string | null;
   /** A2A: the kept copy of the agent's card; `null` when there is none. */
   agent_card?: Record<string, unknown> | null;
-  /** A2A: whether the name and the description are the person's or the card's. */
-  title_source?: 'person' | 'card' | string;
-  description_source?: 'person' | 'card' | string;
+  /** A2A: whether the name and the description are the person's or the card's; `null`: nobody's. */
+  title_source?: 'person' | 'card' | string | null;
+  description_source?: 'person' | 'card' | string | null;
   /** The card the agent shows now differs from the kept copy. */
   card_changed?: boolean;
   required_skills?: string[];

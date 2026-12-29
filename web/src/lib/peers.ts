@@ -58,6 +58,8 @@ export interface Peer {
   /** The name shown is the one on the agent's card. */
   titleFromCard: boolean;
   descriptionFromCard: boolean;
+  /** Neither the person nor a card gave a name: the id stands in for it. */
+  unnamed: boolean;
   pluginId: string;
   marketplace: string;
   /** For a script's peer: the agent whose script defines it. */
@@ -96,6 +98,7 @@ export function decodePeer(row: ExternalAgentEntry): Peer {
       ? (keptCard?.description ?? '')
       : ((source === 'person' ? row.subagent?.description : undefined) ?? row.description),
     titleFromCard: row.title_source === 'card',
+    unnamed: row.title_source === null,
     descriptionFromCard,
     pluginId: row.plugin_id,
     marketplace: row.marketplace ?? '',
@@ -148,7 +151,7 @@ export interface PeerDraft {
 export function peerDraft(peer?: Peer): PeerDraft {
   return {
     id: peer?.id ?? '',
-    title: peer && !peer.titleFromCard ? peer.title : '',
+    title: peer && !peer.titleFromCard && !peer.unnamed ? peer.title : '',
     description: peer && !peer.descriptionFromCard ? peer.description : '',
     card: peer?.card ?? '',
     token: peer?.tokenSet ? { mode: 'keep' } : { mode: 'set', value: '' },

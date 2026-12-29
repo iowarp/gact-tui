@@ -73,7 +73,11 @@ export function PeerDetailsDialog({
     items.push(
       {
         label: t`Name`,
-        value: <Sourced fromCard={peer.titleFromCard}>{peer.title}</Sourced>,
+        value: peer.unnamed ? (
+          t`Not said`
+        ) : (
+          <Sourced fromCard={peer.titleFromCard}>{peer.title}</Sourced>
+        ),
         wrap: true,
       },
       {
