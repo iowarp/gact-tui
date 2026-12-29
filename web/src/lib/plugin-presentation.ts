@@ -325,6 +325,8 @@ export function removedPluginReason(row: RemovedPlugin): string {
       return t`Left because none of its members remain`;
     case 'peer_removed':
       return t`Left because this peer was removed in Settings`;
+    case 'plugin_uninstalled':
+      return t`Left because this plugin is no longer installed`;
     case 'removed':
       return row.because ? t`Left with its pack ${ph({ because: row.because })}` : t`Removed`;
     default:
