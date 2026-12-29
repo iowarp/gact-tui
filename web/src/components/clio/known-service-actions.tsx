@@ -36,6 +36,7 @@ export function KnownServiceActions({
   canForget,
   known,
   name,
+  onActionOpen,
   onForget,
   onRename,
   service,
@@ -44,6 +45,7 @@ export function KnownServiceActions({
   canForget: boolean;
   known: readonly KnownServiceName[];
   name: string;
+  onActionOpen?: () => void;
   onForget: () => Promise<void>;
   onRename: (name: string) => RenameConnectionResult | void;
   service: KnownServiceName;
@@ -89,7 +91,11 @@ export function KnownServiceActions({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(open) => {
+          if (open) onActionOpen?.();
+        }}
+      >
         <DropdownMenuTrigger asChild>
           <Button
             aria-label={t`Service actions for ${name}`}
@@ -104,6 +110,7 @@ export function KnownServiceActions({
         <DropdownMenuContent align="end" className="min-w-52">
           <DropdownMenuItem
             onSelect={() => {
+              onActionOpen?.();
               setDraft(name);
               setError(undefined);
               setRenaming(true);
@@ -114,6 +121,7 @@ export function KnownServiceActions({
           {canForget ? (
             <DropdownMenuItem
               onSelect={() => {
+                onActionOpen?.();
                 setForgetError(undefined);
                 setForgetting(true);
               }}

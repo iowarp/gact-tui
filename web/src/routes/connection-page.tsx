@@ -299,24 +299,62 @@ export function ConnectionPage() {
   useLayoutEffect(() => {
     mutationSubmittedAtRef.current = mutation.submittedAt;
   }, [mutation.submittedAt]);
+  // Monotonic intent counter: any selection change, manual edit, row action,
+  // retry, or new submit invalidates an in-flight Remove-and-redeploy even if
+  // the user later returns to the same row.
+  const redeployIntentRef = useRef(0);
+  const activeRedeployAttemptRef = useRef<number | null>(null);
+  const inFlightRemovalsRef = useRef<Map<string, Promise<boolean>>>(new Map());
   const removeAndRedeploy = useMutation({
     mutationFn: async (input: {
+      attempt: number;
       connection: KnownConnection;
       rowKey: string;
       submittedAt: number;
       initiatedInManualMode: boolean;
       initiatedSelectedKey: string | undefined;
     }) => {
-      const removed = await forget(input.connection);
+      const existing = inFlightRemovalsRef.current.get(input.rowKey);
+      const pending =
+        existing ??
+        forget(input.connection).finally(() => {
+          if (inFlightRemovalsRef.current.get(input.rowKey) === pending) {
+            inFlightRemovalsRef.current.delete(input.rowKey);
+          }
+        });
+      if (!existing) {
+        inFlightRemovalsRef.current.set(input.rowKey, pending);
+      }
+      const removed = await pending;
       return { ...input, removed };
     },
-    onSuccess: ({ removed, rowKey, submittedAt, initiatedInManualMode, initiatedSelectedKey }) => {
+    onSuccess: ({
+      attempt,
+      removed,
+      rowKey,
+      submittedAt,
+      initiatedInManualMode,
+      initiatedSelectedKey,
+    }) => {
+      if (activeRedeployAttemptRef.current === attempt) {
+        activeRedeployAttemptRef.current = null;
+      }
+      if (!removed) return;
+      if (redeployIntentRef.current !== attempt) {
+        if (
+          activeRedeployAttemptRef.current === null &&
+          mutationSubmittedAtRef.current === submittedAt
+        ) {
+          mutation.reset();
+        }
+        return;
+      }
       if (mutationSubmittedAtRef.current !== submittedAt) return;
+      mutation.reset();
       const stillIntended = initiatedInManualMode
         ? manualModeRef.current
         : !manualModeRef.current && selectedKeyRef.current === initiatedSelectedKey;
-      mutation.reset();
-      if (!stillIntended || !removed) return;
+      if (!stillIntended) return;
       setManualModeRequested(false);
       if (selectedKeyRef.current === rowKey) {
         const next = knownConnectionsRef.current.find(
@@ -326,7 +364,17 @@ export function ConnectionPage() {
       }
       setDeployOpen(true);
     },
+    onError: (_error, variables) => {
+      if (activeRedeployAttemptRef.current === variables.attempt) {
+        activeRedeployAttemptRef.current = null;
+      }
+    },
   });
+  const cancelRemoveAndRedeploy = () => {
+    redeployIntentRef.current += 1;
+    activeRedeployAttemptRef.current = null;
+    removeAndRedeploy.reset();
+  };
   const setup = useMutation({
     mutationFn: async (input: {
       workspaceId?: string;
@@ -441,7 +489,7 @@ export function ConnectionPage() {
     event.preventDefault();
     if (mutation.isPending || connectingInRow || resolvedRoute) return;
     markAutoConnectHandled();
-    removeAndRedeploy.reset();
+    cancelRemoveAndRedeploy();
     const candidate: ConnectionSettings =
       !showManualForm && selectedConnection
         ? knownCandidate(selectedConnection)
@@ -585,7 +633,7 @@ export function ConnectionPage() {
   const stopConnecting = () => {
     cancelCurrentAttempt();
     markAutoConnectHandled();
-    removeAndRedeploy.reset();
+    cancelRemoveAndRedeploy();
     mutation.reset();
   };
 
@@ -600,7 +648,7 @@ export function ConnectionPage() {
   const backToKnown = () => {
     if (mutation.isPending) cancelCurrentAttempt();
     setManualModeRequested(false);
-    removeAndRedeploy.reset();
+    cancelRemoveAndRedeploy();
     mutation.reset();
   };
   const cancelManual = backToKnown;
@@ -641,7 +689,7 @@ export function ConnectionPage() {
         : '';
   const retryKnown = (connection: KnownConnection) => {
     markAutoConnectHandled();
-    removeAndRedeploy.reset();
+    cancelRemoveAndRedeploy();
     setSelectedKey(knownConnectionKey(connection));
     void queryClient.invalidateQueries({
       queryKey: connectionAvailabilityKey(connection),
@@ -669,7 +717,10 @@ export function ConnectionPage() {
             {inTauri() ? (
               <Button
                 className={buttonClass}
-                onClick={() => setDeployOpen(true)}
+                onClick={() => {
+                  cancelRemoveAndRedeploy();
+                  setDeployOpen(true);
+                }}
                 type="button"
                 variant="ghost"
               >
@@ -723,6 +774,7 @@ export function ConnectionPage() {
           onReady={async (candidate, signal) => {
             if (signal?.aborted) return;
             markAutoConnectHandled();
+            cancelRemoveAndRedeploy();
             const onAbort = () => cancelCurrentAttempt();
             signal?.addEventListener('abort', onAbort, { once: true });
             try {
@@ -853,6 +905,7 @@ export function ConnectionPage() {
                             canForget={connection.source === 'recent'}
                             known={knownConnections}
                             name={name}
+                            onActionOpen={cancelRemoveAndRedeploy}
                             onForget={async () => {
                               const removed = await forget(connection);
                               if (!removed) return;
@@ -865,7 +918,7 @@ export function ConnectionPage() {
                                   managedContext,
                                 )
                               ) {
-                                removeAndRedeploy.reset();
+                                cancelRemoveAndRedeploy();
                                 mutation.reset();
                               }
                               if (selectedKeyRef.current === rowKey) {
@@ -892,7 +945,7 @@ export function ConnectionPage() {
                         aria-pressed={selected}
                         className="text-left outline-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                         onClick={() => {
-                          removeAndRedeploy.reset();
+                          cancelRemoveAndRedeploy();
                           setSelectedKey(rowKey);
                         }}
                         type="button"
@@ -913,7 +966,7 @@ export function ConnectionPage() {
                   setEndpointDraft('');
                   setServiceNameDraft('');
                   setToken('');
-                  removeAndRedeploy.reset();
+                  cancelRemoveAndRedeploy();
                   mutation.reset();
                 }}
                 type="button"
@@ -926,9 +979,18 @@ export function ConnectionPage() {
             <ConnectAddressFields
               endpoint={endpointDraft}
               name={serviceNameDraft}
-              onEndpointChange={setEndpointDraft}
-              onNameChange={setServiceNameDraft}
-              onTokenChange={setToken}
+              onEndpointChange={(value) => {
+                cancelRemoveAndRedeploy();
+                setEndpointDraft(value);
+              }}
+              onNameChange={(value) => {
+                cancelRemoveAndRedeploy();
+                setServiceNameDraft(value);
+              }}
+              onTokenChange={(value) => {
+                cancelRemoveAndRedeploy();
+                setToken(value);
+              }}
               token={token}
             />
           )}
@@ -943,7 +1005,7 @@ export function ConnectionPage() {
                 onRetry={
                   mutation.variables
                     ? () => {
-                        removeAndRedeploy.reset();
+                        cancelRemoveAndRedeploy();
                         mutation.mutate(mutation.variables);
                       }
                     : undefined
@@ -952,15 +1014,18 @@ export function ConnectionPage() {
                   goneRow ? (
                     <Button
                       disabled={removeAndRedeploy.isPending}
-                      onClick={() =>
+                      onClick={() => {
+                        const attempt = ++redeployIntentRef.current;
+                        activeRedeployAttemptRef.current = attempt;
                         removeAndRedeploy.mutate({
+                          attempt,
                           connection: goneRow,
                           rowKey: knownConnectionKey(goneRow),
                           submittedAt: mutation.submittedAt,
                           initiatedInManualMode: manualModeRequested,
                           initiatedSelectedKey: selectedKeyRef.current,
-                        })
-                      }
+                        });
+                      }}
                       size="compact"
                       type="button"
                       variant="outline"
@@ -970,7 +1035,7 @@ export function ConnectionPage() {
                   ) : goneEndpoint && inTauri() ? (
                     <Button
                       onClick={() => {
-                        removeAndRedeploy.reset();
+                        cancelRemoveAndRedeploy();
                         mutation.reset();
                         setManualModeRequested(false);
                         setDeployOpen(true);
