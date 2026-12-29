@@ -200,7 +200,7 @@ export function ClioMoreDetailsPanel({
     // panel; only the close button (or Escape) dismisses it.
     <Sheet modal={false} onOpenChange={(next) => (next ? undefined : onClose())} open={open}>
       <SheetContent
-        className="w-full gap-0 p-0 data-[side=right]:sm:max-w-lg"
+        className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
         onInteractOutside={(event) => event.preventDefault()}
         side="right"
       >
@@ -252,7 +252,7 @@ export function ClioMoreDetailsPanel({
             </p>
           )}
         </div>
-        <form className="grid gap-2 border-t p-3" onSubmit={(event) => void submit(event)}>
+        <form className="grid min-w-0 gap-2 border-t p-3" onSubmit={(event) => void submit(event)}>
           {visibleAskError ? (
             <p className="break-words text-xs text-destructive" role="alert">
               {visibleAskError}
@@ -260,7 +260,7 @@ export function ClioMoreDetailsPanel({
           ) : null}
           <Textarea
             aria-label={t`Ask a follow-up question`}
-            className="min-h-16 resize-none text-sm"
+            className="min-h-16 min-w-0 w-full resize-none text-sm"
             disabled={!side}
             onChange={(event) => {
               if (!activeAsideKey) return;
@@ -275,8 +275,9 @@ export function ClioMoreDetailsPanel({
             placeholder={t`Ask a follow-up about this passage…`}
             value={draft}
           />
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <Button
+              className="max-w-full"
               disabled={!latestAnswerText || answering || recoveryIncomplete}
               onClick={() => {
                 if (!recoveryIncomplete && latestAnswerText) onAddToChat(latestAnswerText);
@@ -286,9 +287,9 @@ export function ClioMoreDetailsPanel({
               variant="outline"
             >
               <MessageSquareQuoteIcon aria-hidden="true" />
-              {t`Add answer to chat`}
+              <span className="truncate">{t`Add answer to chat`}</span>
             </Button>
-            <Button disabled={!canAsk} size="sm" type="submit">
+            <Button className="ml-auto shrink-0" disabled={!canAsk} size="sm" type="submit">
               <SendIcon aria-hidden="true" />
               {t`Ask`}
             </Button>
