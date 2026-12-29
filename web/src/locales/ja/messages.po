@@ -7792,9 +7792,9 @@ msgstr "{editor}が{original}用に追加"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/peers.ts
 #: src/lib/plugin-presentation.ts
 msgid "Added by you"
 msgstr "自分で追加"
@@ -11295,7 +11295,7 @@ msgstr "ツールを使用できます。"
 msgid "Can’t be reached"
 msgstr "接続できません"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Can’t be used"
 msgstr "使用できません"
 
@@ -22326,11 +22326,11 @@ msgstr "エージェントから"
 msgid "From the marketplace"
 msgstr "マーケットプレイスから"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the plugin {plugin}"
 msgstr "プラグイン{plugin}が提供"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the script of agent {agentId}"
 msgstr "エージェント{agentId}のスクリプトで定義"
 
@@ -29617,7 +29617,7 @@ msgstr "新しいエージェントサービスが必要です"
 msgid "Needs administrator rights"
 msgstr "管理者権限が必要です"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Needs an address"
 msgstr "アドレスが必要"
 
@@ -31878,9 +31878,9 @@ msgstr "未ビルド"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
+#: src/lib/peers.ts
 #: src/lib/provider-availability.ts
 msgid "Not checked"
 msgstr "未確認"
@@ -37964,7 +37964,6 @@ msgstr "一度に最大{tokens}トークンを読み取ります。モデル自�
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -37976,6 +37975,7 @@ msgstr "一度に最大{tokens}トークンを読み取ります。モデル自�
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/lib/peers.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"

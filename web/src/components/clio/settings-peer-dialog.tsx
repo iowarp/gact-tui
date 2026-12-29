@@ -161,7 +161,7 @@ export function PeerDialog({
         }}
       >
         {peer ? null : (
-          <SettingsRow fullWidth title={t`Kind`}>
+          <SettingsRow fullWidth stacked title={t`Kind`}>
             <SettingsChoice
               id="peer-kind"
               label={t`Kind of peer`}

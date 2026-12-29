@@ -1,8 +1,7 @@
 import { HandshakeIcon } from 'lucide-react';
-import { peerKindLabel, peerProblem, type Peer } from '@/lib/peers';
+import { peerKindLabel, peerProblem, peerSourceLabel, peerStatus, type Peer } from '@/lib/peers';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { peerSourceLabel, peerStatus } from './settings-peer-row';
 import { t } from '@lingui/core/macro';
 
 /** Everything the service says of one peer, with a way to change what may be changed. */

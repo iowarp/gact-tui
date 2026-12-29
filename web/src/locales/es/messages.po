@@ -7792,9 +7792,9 @@ msgstr "Añadido por {editor} para {original}"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/peers.ts
 #: src/lib/plugin-presentation.ts
 msgid "Added by you"
 msgstr "Añadido por ti"
@@ -11295,7 +11295,7 @@ msgstr "Puede usar herramientas."
 msgid "Can’t be reached"
 msgstr "No se puede contactar"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Can’t be used"
 msgstr "No se puede usar"
 
@@ -22326,11 +22326,11 @@ msgstr "Del agente"
 msgid "From the marketplace"
 msgstr "Del catálogo de complementos"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the plugin {plugin}"
 msgstr "Del plugin {plugin}"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the script of agent {agentId}"
 msgstr "Del script del agente {agentId}"
 
@@ -29617,7 +29617,7 @@ msgstr "Requiere un servicio de agente más reciente"
 msgid "Needs administrator rights"
 msgstr "Requiere permisos de administrador"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Needs an address"
 msgstr "Necesita una dirección"
 
@@ -31878,9 +31878,9 @@ msgstr "Aún no compilado"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
+#: src/lib/peers.ts
 #: src/lib/provider-availability.ts
 msgid "Not checked"
 msgstr "No comprobado"
@@ -37964,7 +37964,6 @@ msgstr "Lee hasta {tokens} tokens a la vez. El propio modelo lee hasta {native}.
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -37976,6 +37975,7 @@ msgstr "Lee hasta {tokens} tokens a la vez. El propio modelo lee hasta {native}.
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/lib/peers.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"

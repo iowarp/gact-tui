@@ -7792,9 +7792,9 @@ msgstr "Προστέθηκε από {editor} για {original}"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/peers.ts
 #: src/lib/plugin-presentation.ts
 msgid "Added by you"
 msgstr "Προστέθηκε από εσάς"
@@ -11295,7 +11295,7 @@ msgstr "Μπορεί να χρησιμοποιεί εργαλεία."
 msgid "Can’t be reached"
 msgstr "Δεν είναι προσβάσιμο"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Can’t be used"
 msgstr "Δεν μπορεί να χρησιμοποιηθεί"
 
@@ -22326,11 +22326,11 @@ msgstr "Από τον πράκτορα"
 msgid "From the marketplace"
 msgstr "Από την αγορά πρόσθετων"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the plugin {plugin}"
 msgstr "Από το πρόσθετο {plugin}"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the script of agent {agentId}"
 msgstr "Από το σενάριο του πράκτορα {agentId}"
 
@@ -29617,7 +29617,7 @@ msgstr "Απαιτεί νεότερη υπηρεσία πράκτορα"
 msgid "Needs administrator rights"
 msgstr "Απαιτούνται δικαιώματα διαχειριστή"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Needs an address"
 msgstr "Χρειάζεται διεύθυνση"
 
@@ -31878,9 +31878,9 @@ msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
+#: src/lib/peers.ts
 #: src/lib/provider-availability.ts
 msgid "Not checked"
 msgstr "Δεν ελέγχθηκε"
@@ -37964,7 +37964,6 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -37976,6 +37975,7 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/lib/peers.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"

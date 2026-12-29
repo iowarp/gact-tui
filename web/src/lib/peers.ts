@@ -1,4 +1,5 @@
 import { ph, t } from '@lingui/core/macro';
+import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ExternalAgentRequestError, type ExternalAgentEntry } from '@/lib/external-agents';
 
@@ -195,6 +196,25 @@ export function peerKindLabel(protocol: string): string {
   if (protocol === 'a2a') return t`An agent at an address`;
   if (protocol === 'acp') return t`A program on ${agent}’s computer`;
   return protocol;
+}
+
+/** Where a peer comes from, in words. */
+export function peerSourceLabel(peer: Peer, pluginName: (id: string) => string): string {
+  if (peer.source === 'person') return t`Added by you`;
+  if (peer.source === 'script')
+    return t`From the script of agent ${ph({ agentId: peer.agent.replace(/^script\//u, '') })}`;
+  return t`From the plugin ${ph({ plugin: pluginName(peer.pluginId) })}`;
+}
+
+/** Whether a peer can be used now, as one status word or two. */
+export function peerStatus(peer: Peer): { tone: StatusTone; label: string } {
+  const { available, reason, details } = peer.availability;
+  if (!available)
+    return reason === 'a2a_url_missing'
+      ? { tone: 'warning', label: t`Needs an address` }
+      : { tone: 'warning', label: t`Can’t be used` };
+  if (details?.checked === false) return { tone: 'idle', label: t`Not checked` };
+  return { tone: 'success', label: t`Ready` };
 }
 
 /** Why a peer can't be used now, and the field that puts it right, if one does. */

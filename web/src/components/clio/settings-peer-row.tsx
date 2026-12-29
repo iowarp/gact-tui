@@ -9,34 +9,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { DeleteIcon, EditIcon, InfoIcon, MoreIcon } from '@/lib/icon-vocabulary';
-import { peerKindLabel, peerProblem, type Peer, type PeerField } from '@/lib/peers';
+import {
+  peerKindLabel,
+  peerProblem,
+  peerSourceLabel,
+  peerStatus,
+  type Peer,
+  type PeerField,
+} from '@/lib/peers';
 import { IconButton } from './primitives/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
-import { MetaGap } from './settings-schedule-fields';
+import { StatusIndicator } from './primitives/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 
 const STATUS_WIDTH = 158;
 const ACTIONS_WIDTH = 84;
-
-/** Where a peer comes from, in words. */
-export function peerSourceLabel(peer: Peer, pluginName: (id: string) => string): string {
-  if (peer.source === 'person') return t`Added by you`;
-  if (peer.source === 'script')
-    return t`From the script of agent ${ph({ agentId: peer.agent.replace(/^script\//u, '') })}`;
-  return t`From the plugin ${ph({ plugin: pluginName(peer.pluginId) })}`;
-}
-
-/** Whether a peer can be used now, as one status word or two. */
-export function peerStatus(peer: Peer): { tone: StatusTone; label: string } {
-  const { available, reason, details } = peer.availability;
-  if (!available)
-    return reason === 'a2a_url_missing'
-      ? { tone: 'warning', label: t`Needs an address` }
-      : { tone: 'warning', label: t`Can’t be used` };
-  if (details?.checked === false) return { tone: 'idle', label: t`Not checked` };
-  return { tone: 'success', label: t`Ready` };
-}
 
 /**
  * One peer: its name, what it is and where it comes from, and whether it can be used. A
@@ -127,11 +114,13 @@ export function PeerRow({
         foldActions
         icon={peer.protocol === 'acp' ? <TerminalIcon /> : <GlobeIcon />}
         meta={
-          <>
-            {peerKindLabel(peer.protocol)}
-            <MetaGap />
-            {peerSourceLabel(peer, pluginName)}
-          </>
+          <span className="flex flex-wrap gap-x-3.5">
+            <span>
+              {peerKindLabel(peer.protocol)}
+              <span className="sr-only">, </span>
+            </span>
+            <span>{peerSourceLabel(peer, pluginName)}</span>
+          </span>
         }
         role="group"
         status={<StatusIndicator label={status.label} tone={status.tone} />}

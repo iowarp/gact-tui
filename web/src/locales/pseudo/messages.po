@@ -7784,9 +7784,9 @@ msgstr ""
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/peers.ts
 #: src/lib/plugin-presentation.ts
 msgid "Added by you"
 msgstr ""
@@ -11287,7 +11287,7 @@ msgstr ""
 msgid "Can’t be reached"
 msgstr ""
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Can’t be used"
 msgstr ""
 
@@ -22318,11 +22318,11 @@ msgstr ""
 msgid "From the marketplace"
 msgstr ""
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the plugin {plugin}"
 msgstr ""
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the script of agent {agentId}"
 msgstr ""
 
@@ -29600,7 +29600,7 @@ msgstr ""
 msgid "Needs administrator rights"
 msgstr ""
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Needs an address"
 msgstr ""
 
@@ -31861,9 +31861,9 @@ msgstr ""
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
+#: src/lib/peers.ts
 #: src/lib/provider-availability.ts
 msgid "Not checked"
 msgstr ""
@@ -37947,7 +37947,6 @@ msgstr ""
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -37959,6 +37958,7 @@ msgstr ""
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/lib/peers.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"

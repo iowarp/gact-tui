@@ -7791,9 +7791,9 @@ msgstr "Added by {editor} for {original}"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/peers.ts
 #: src/lib/plugin-presentation.ts
 msgid "Added by you"
 msgstr "Added by you"
@@ -11294,7 +11294,7 @@ msgstr "Can use tools."
 msgid "Can’t be reached"
 msgstr "Can’t be reached"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Can’t be used"
 msgstr "Can’t be used"
 
@@ -22325,11 +22325,11 @@ msgstr "From the agent"
 msgid "From the marketplace"
 msgstr "From the marketplace"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the plugin {plugin}"
 msgstr "From the plugin {plugin}"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "From the script of agent {agentId}"
 msgstr "From the script of agent {agentId}"
 
@@ -29616,7 +29616,7 @@ msgstr "Needs a newer agent service"
 msgid "Needs administrator rights"
 msgstr "Needs administrator rights"
 
-#: src/components/clio/settings-peer-row.tsx
+#: src/lib/peers.ts
 msgid "Needs an address"
 msgstr "Needs an address"
 
@@ -31877,9 +31877,9 @@ msgstr "Not built yet"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-peer-row.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
+#: src/lib/peers.ts
 #: src/lib/provider-availability.ts
 msgid "Not checked"
 msgstr "Not checked"
@@ -37963,7 +37963,6 @@ msgstr "Reads up to {tokens} tokens at once. The model itself reads up to {nativ
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -37975,6 +37974,7 @@ msgstr "Reads up to {tokens} tokens at once. The model itself reads up to {nativ
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/lib/peers.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"
