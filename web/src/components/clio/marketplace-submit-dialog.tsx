@@ -81,15 +81,18 @@ function PullRequestCard({
 }) {
   const presentation = prPresentation(submission);
   return (
-    <div className="grid gap-2.5 rounded-md border border-border p-3" data-slot="marketplace-pr-card">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <StatusIndicator label={presentation.label} tone={presentation.tone} />
-        <Button disabled={refreshing} size="sm" variant="ghost" onClick={onRefresh}>
+    <div
+      className="grid min-w-0 grid-cols-1 gap-2.5 rounded-md border border-border p-3"
+      data-slot="marketplace-pr-card"
+    >
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <StatusIndicator label={presentation.label} tone={presentation.tone} wrap />
+        <Button className="shrink-0" disabled={refreshing} size="sm" variant="ghost" onClick={onRefresh}>
           <RefreshIcon aria-hidden="true" className="size-3.5" />
           {refreshing ? t`Refreshing…` : t`Refresh status`}
         </Button>
       </div>
-      <div className="text-ui">
+      <div className="min-w-0 text-ui [overflow-wrap:anywhere]">
         <ExternalLink
           className="font-medium underline underline-offset-4"
           href={submission.pr_url}
@@ -97,7 +100,9 @@ function PullRequestCard({
           {t`Pull request #${ph({ number: submission.pr_number })}`}
         </ExternalLink>
         {submission.title ? (
-          <p className="mt-0.5 text-xs text-muted-foreground">{submission.title}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            {submission.title}
+          </p>
         ) : null}
       </div>
       <KeyValueGrid
@@ -106,17 +111,21 @@ function PullRequestCard({
             label: t`Target`,
             value: `${submission.target_repo} (${submission.base_branch})`,
             mono: true,
+            wrap: true,
           },
           {
             label: t`Branch`,
             value: `${submission.fork_repo}:${submission.head_branch}`,
             mono: true,
+            wrap: true,
           },
-          ...(submission.version ? [{ label: t`Version`, value: submission.version }] : []),
+          ...(submission.version
+            ? [{ label: t`Version`, value: submission.version, wrap: true }]
+            : []),
         ]}
       />
       {submission.refresh_error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="min-w-0 text-xs text-destructive [overflow-wrap:anywhere]" role="alert">
           {submission.refresh_error}
         </p>
       ) : null}
@@ -232,7 +241,7 @@ export function MarketplaceSubmitDialog({
       open
       title={t`Submit ${ph({ plugin: pluginId })} to the public marketplace`}
     >
-      <div className="clio-scrollbar grid max-h-[58dvh] gap-4 overflow-y-auto pr-1">
+      <div className="clio-scrollbar -mx-0.5 grid max-h-[58dvh] min-w-0 grid-cols-1 gap-4 overflow-x-hidden overflow-y-auto px-0.5 pr-1.5">
         {status.isPending ? (
           <StateView
             kind="loading"
@@ -256,7 +265,7 @@ export function MarketplaceSubmitDialog({
 
         {data ? (
           <>
-            <section className="grid gap-2">
+            <section className="grid min-w-0 grid-cols-1 gap-2">
               {data.github.signed_in ? (
                 <StatusIndicator
                   label={
@@ -265,14 +274,15 @@ export function MarketplaceSubmitDialog({
                       : t`Signed in to GitHub`
                   }
                   tone="success"
+                  wrap
                 />
               ) : (
                 <div
-                  className="grid justify-items-start gap-2 rounded-md border border-border p-3"
+                  className="grid min-w-0 grid-cols-1 justify-items-start gap-2 rounded-md border border-border p-3"
                   role="alert"
                 >
-                  <StatusIndicator label={t`GitHub sign-in required`} tone="warning" />
-                  <p className="text-xs leading-5 text-muted-foreground">
+                  <StatusIndicator label={t`GitHub sign-in required`} tone="warning" wrap />
+                  <p className="min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
                     {t`Sign in to GitHub once in ${ph({ agent: vocab.agent })} Settings so it can fork ${ph({ repo: targetRepo })} and open the pull request from your account.`}
                   </p>
                   <Button size="sm" variant="outline" onClick={() => void status.refetch()}>
@@ -292,17 +302,20 @@ export function MarketplaceSubmitDialog({
 
             {!submitted ? (
               <>
-                <section className="grid gap-2 rounded-md border border-border p-3">
-                  <div className="flex items-center justify-between gap-2">
+                <section className="grid min-w-0 grid-cols-1 gap-2 rounded-md border border-border p-3">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                     <StatusIndicator
+                      className="min-w-0 flex-1"
                       label={
                         checksPassed
                           ? t`Standalone and marketplace checks passed`
                           : t`Checks found issues to fix before submitting`
                       }
                       tone={checksPassed ? 'success' : 'error'}
+                      wrap
                     />
                     <Button
+                      className="shrink-0"
                       disabled={status.isFetching}
                       size="sm"
                       variant="ghost"
@@ -323,6 +336,7 @@ export function MarketplaceSubmitDialog({
                                 label: t`Plugin skills`,
                                 value: data.validation.own_skills.join(', '),
                                 mono: true,
+                                wrap: true,
                               },
                             ]
                           : []),
@@ -332,6 +346,7 @@ export function MarketplaceSubmitDialog({
                                 label: t`Declared dependencies`,
                                 value: data.validation.declared_requires.join(', '),
                                 mono: true,
+                                wrap: true,
                               },
                             ]
                           : []),
@@ -340,39 +355,54 @@ export function MarketplaceSubmitDialog({
                   ) : null}
 
                   {nameTaken ? (
-                    <p className="text-xs leading-5 text-destructive" role="alert">
+                    <p
+                      className="min-w-0 text-xs leading-5 text-destructive [overflow-wrap:anywhere]"
+                      role="alert"
+                    >
                       {data.name_check_error ||
                         t`A plugin named "${ph({ plugin: pluginId })}" already exists in ${ph({ repo: targetRepo })}.`}
                     </p>
                   ) : data.name_check_error ? (
-                    <p className="text-xs leading-5 text-warning" role="status">
+                    <p
+                      className="min-w-0 text-xs leading-5 text-warning [overflow-wrap:anywhere]"
+                      role="status"
+                    >
                       {data.name_check_error}
                     </p>
                   ) : null}
 
                   {data.validation.errors.length > 0 ? (
                     <ul
-                      className="grid gap-1.5 pl-4 text-xs leading-5 text-destructive list-disc"
+                      className="grid min-w-0 grid-cols-1 gap-1.5 pl-4 text-xs leading-5 text-destructive list-disc [overflow-wrap:anywhere]"
                       role="alert"
                     >
                       {data.validation.errors.map((issue, idx) => (
-                        <li key={`${issue.code}-${idx}`}>{formatIssue(issue)}</li>
+                        <li className="min-w-0" key={`${issue.code}-${idx}`}>
+                          {formatIssue(issue)}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
 
                   {data.validation.warnings.length > 0 ? (
-                    <ul className="grid gap-1 pl-4 text-xs leading-5 text-muted-foreground list-disc">
+                    <ul className="grid min-w-0 grid-cols-1 gap-1 pl-4 text-xs leading-5 text-muted-foreground list-disc [overflow-wrap:anywhere]">
                       {data.validation.warnings.map((issue, idx) => (
-                        <li key={`${issue.code}-${idx}`}>{formatIssue(issue)}</li>
+                        <li className="min-w-0" key={`${issue.code}-${idx}`}>
+                          {formatIssue(issue)}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
                 </section>
 
-                <section className="grid gap-3">
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={titleId}>{t`Pull request title`}</Label>
+                <section className="grid min-w-0 grid-cols-1 gap-3">
+                  <div className="grid min-w-0 grid-cols-1 gap-1.5">
+                    <Label
+                      className="min-w-0 leading-snug whitespace-normal [overflow-wrap:anywhere]"
+                      htmlFor={titleId}
+                    >
+                      {t`Pull request title`}
+                    </Label>
                     <Input
                       id={titleId}
                       value={title}
@@ -382,10 +412,15 @@ export function MarketplaceSubmitDialog({
                       }}
                     />
                   </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={bodyId}>{t`Pull request description`}</Label>
+                  <div className="grid min-w-0 grid-cols-1 gap-1.5">
+                    <Label
+                      className="min-w-0 leading-snug whitespace-normal [overflow-wrap:anywhere]"
+                      htmlFor={bodyId}
+                    >
+                      {t`Pull request description`}
+                    </Label>
                     <Textarea
-                      className="min-h-36 font-mono text-xs leading-5"
+                      className="min-h-36 min-w-0 font-mono text-xs leading-5 [overflow-wrap:anywhere]"
                       id={bodyId}
                       rows={8}
                       value={body}
@@ -398,30 +433,32 @@ export function MarketplaceSubmitDialog({
                 </section>
 
                 <label
-                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border p-3 text-ui"
+                  className="flex min-w-0 cursor-pointer items-start gap-2.5 rounded-md border border-border p-3 text-ui"
                   htmlFor={approveId}
                 >
                   <Checkbox
                     checked={approved}
-                    className="mt-0.5"
+                    className="mt-0.5 shrink-0"
                     id={approveId}
                     onCheckedChange={(checked) => setApproved(checked === true)}
                   />
-                  <span className="leading-5">
+                  <span className="min-w-0 flex-1 leading-5 [overflow-wrap:anywhere]">
                     {t`I reviewed this plugin and pull request description and approve opening a pull request to ${ph({ repo: targetRepo })} from my GitHub account.`}
                   </span>
                 </label>
 
                 {failure ? (
                   <div
-                    className="grid gap-2 rounded-md border border-destructive/40 p-3 text-xs leading-5 text-destructive"
+                    className="grid min-w-0 grid-cols-1 gap-2 rounded-md border border-destructive/40 p-3 text-xs leading-5 text-destructive [overflow-wrap:anywhere]"
                     role="alert"
                   >
-                    <p className="font-medium">{failure.message}</p>
+                    <p className="min-w-0 font-medium">{failure.message}</p>
                     {failure.issues.length > 0 ? (
-                      <ul className="grid gap-1 pl-4 list-disc">
+                      <ul className="grid min-w-0 grid-cols-1 gap-1 pl-4 list-disc">
                         {failure.issues.map((issue, idx) => (
-                          <li key={`${issue.code}-${idx}`}>{formatIssue(issue)}</li>
+                          <li className="min-w-0" key={`${issue.code}-${idx}`}>
+                            {formatIssue(issue)}
+                          </li>
                         ))}
                       </ul>
                     ) : null}
@@ -476,18 +513,20 @@ export function PrivatePluginReleaseSection({ pluginId }: { pluginId: string }) 
   const submission = submissionStatus.data?.submission ?? null;
 
   return (
-    <div className="mt-4 grid gap-3" data-slot="private-plugin-release">
+    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3" data-slot="private-plugin-release">
       <SettingsGroupLabel>{t`Publish and share`}</SettingsGroupLabel>
 
-      <section className="grid gap-2 rounded-md border border-border p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-ui font-medium">{t`Publish to your GitHub repository`}</h3>
-          <Button size="sm" variant="outline" onClick={() => setPublishOpen(true)}>
+      <section className="grid min-w-0 grid-cols-1 gap-2 rounded-md border border-border p-3">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <h3 className="min-w-0 text-ui font-medium [overflow-wrap:anywhere]">
+            {t`Publish to your GitHub repository`}
+          </h3>
+          <Button className="shrink-0" size="sm" variant="outline" onClick={() => setPublishOpen(true)}>
             <UploadCloudIcon aria-hidden="true" className="size-3.5" />
             {t`Publish to GitHub…`}
           </Button>
         </div>
-        <p className="text-xs leading-5 text-muted-foreground">
+        <p className="min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
           {last
             ? publishStatus.data?.changed_since
               ? t`Changed since you last published to ${ph({ repository: last.repository })}.`
@@ -496,10 +535,12 @@ export function PrivatePluginReleaseSection({ pluginId }: { pluginId: string }) 
         </p>
       </section>
 
-      <section className="grid gap-2.5 rounded-md border border-border p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-ui font-medium">{t`Submit to the public marketplace`}</h3>
-          <Button size="sm" variant="outline" onClick={() => setSubmitOpen(true)}>
+      <section className="grid min-w-0 grid-cols-1 gap-2.5 rounded-md border border-border p-3">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <h3 className="min-w-0 text-ui font-medium [overflow-wrap:anywhere]">
+            {t`Submit to the public marketplace`}
+          </h3>
+          <Button className="shrink-0" size="sm" variant="outline" onClick={() => setSubmitOpen(true)}>
             <GitPullRequestIcon aria-hidden="true" className="size-3.5" />
             {submission ? t`Review submission…` : t`Submit to public marketplace…`}
           </Button>
@@ -511,7 +552,7 @@ export function PrivatePluginReleaseSection({ pluginId }: { pluginId: string }) 
             submission={submission}
           />
         ) : (
-          <p className="text-xs leading-5 text-muted-foreground">
+          <p className="min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
             {t`Validate that this plugin stands on its own and open a pull request to iowarp/clio-agent-marketplace from your GitHub account.`}
           </p>
         )}
