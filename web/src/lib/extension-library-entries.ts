@@ -62,7 +62,7 @@ export function defaultAdd(type: ExtensionType): ExtensionAdd {
 
 export const LOCAL_MARKETPLACE = 'private-local';
 /** The marketplace name of the plugins the service builds for peers added in Settings. */
-const PEER_MARKETPLACE = 'clio-peers';
+export const PEER_MARKETPLACE = 'clio-peers';
 
 /** The private local marketplace before anything is saved to it. */
 export const LOCAL_PLACEHOLDER: PluginMarketplace = {
