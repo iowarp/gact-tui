@@ -288,7 +288,8 @@ export interface PeerFailure {
   gone?: boolean;
 }
 
-function lockedSentence(source: unknown): string {
+/** Why the list of peers can't be changed here, by who fixed it. */
+export function lockedSentence(source: unknown): string {
   switch (source) {
     case 'managed':
     case 'managed_default':

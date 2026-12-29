@@ -360,6 +360,7 @@ export async function externalAgentRequest<T>(
 
 export const externalAgentQueryKeys = {
   list: (scope: string) => ['external-agents', scope] as const,
+  listLock: (scope: string) => ['external-agents-lock', scope] as const,
   sessionsPrefix: (scope: string) => ['external-agent-sessions', scope] as const,
   sessions: (scope: string, agentId: string, workspaceId: string, limit: number) =>
     ['external-agent-sessions', scope, agentId, workspaceId, limit] as const,
@@ -404,6 +405,7 @@ export function findCodeExternalAgent(
 export function useExternalAgents(enabled = true) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: externalAgentQueryKeys.list(scope),
     enabled: enabled && Boolean(settings.endpoint),
@@ -416,12 +418,31 @@ export function useExternalAgents(enabled = true) {
           externalAgentRequest<{
             agents?: ExternalAgentEntry[];
             external_agents?: ExternalAgentEntry[];
+            locked?: { source?: string } | null;
           }>(settings.endpoint, settings.token, '/v1/external-agents', { signal }),
         'normal',
+      );
+      // The list also says whether someone fixed it; the rows stay a plain array.
+      queryClient.setQueryData(
+        externalAgentQueryKeys.listLock(scope),
+        payload.locked ? (payload.locked.source ?? 'unknown') : null,
       );
       return payload.agents ?? payload.external_agents ?? [];
     },
   });
+}
+
+/** Who fixed the list of peers so it can't be changed here, as the last list read said. */
+export function useExternalAgentsLock(): string | null {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const lock = useQuery<string | null>({
+    queryKey: externalAgentQueryKeys.listLock(scope),
+    queryFn: () => null,
+    enabled: false,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  return lock.data ?? null;
 }
 
 export interface ExternalAgentSessionSummary {

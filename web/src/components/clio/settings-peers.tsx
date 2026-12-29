@@ -4,9 +4,13 @@ import { Button } from '@/components/ui/button';
 import { usePeerActions } from '@/hooks/use-peer-actions';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import { vocab } from '@/lib/brand-vocabulary';
-import { ExternalAgentRequestError, useExternalAgents } from '@/lib/external-agents';
+import {
+  ExternalAgentRequestError,
+  useExternalAgents,
+  useExternalAgentsLock,
+} from '@/lib/external-agents';
 import { AddIcon, DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { listedPeers, peerFailure, type Peer, type PeerField } from '@/lib/peers';
+import { listedPeers, lockedSentence, peerFailure, type Peer, type PeerField } from '@/lib/peers';
 import { pluginNameResolver } from '@/lib/plugin-presentation';
 import { ROW_STATE_WRAP } from '@/lib/settings-fold';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -34,8 +38,11 @@ export function PeersSettings() {
   const catalog = usePluginCatalog();
   const actions = usePeerActions();
   const [open, setOpen] = useState<Open>();
-  // The service says so only when a change is refused, and the page stays read-only from then.
-  const [locked, setLocked] = useState<string>();
+  // The list says when someone fixed the peers. A refused change says so too, for a service
+  // whose list does not, and the page stays read-only from then.
+  const lockSource = useExternalAgentsLock();
+  const [refusedAs, setLocked] = useState<string>();
+  const locked = refusedAs ?? (lockSource ? lockedSentence(lockSource) : undefined);
   const page = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const peers = useMemo(() => listedPeers(query.data), [query.data]);
