@@ -411,6 +411,7 @@ export type {
   ArtifactVersion,
   ArtifactRecord,
   SessionArtifactListing,
+  SessionArtifactsScope,
   ArtifactDetail,
   ArtifactLineageNode,
   ArtifactLineageEdge,
@@ -838,6 +839,10 @@ export interface EntityState {
   deleted_message_cursors?: Record<string, number>;
   /** Highest stream clear cursor confirming pre-clear messages of `sessionId` were cleared. */
   cleared_session_cursors?: Record<string, number>;
+  /** Highest stream rollback cursor (`session.rewind`/`session.undo`/`message.deleted`) for `sessionId`. */
+  rollback_session_cursors?: Record<string, number>;
+  /** Stream timeline cursor at which each stream-delivered `artifact.upserted` was applied. */
+  artifact_cursors?: Record<string, number>;
   /** Highest authoritative reconcile cursor per session; older queued frames are ignored. */
   reconciled_session_cursors?: Record<string, number>;
   /** Highest consumed or reconciled stream cursor per session so switching sessions never leaks Last-Event-ID. */

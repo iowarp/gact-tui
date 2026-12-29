@@ -177,7 +177,24 @@ export async function captureSessionReview(
         (path, body) => json(path, body),
         sid,
         orchestration,
-        (path, message) => snapshot.failures.push({ path, message }),
+        (path, message) => {
+          const key = sessionReviewRequestKey('GET', path);
+          const recorded = snapshot.responses[key];
+          if (
+            recorded?.json !== undefined &&
+            path.includes('/artifacts?') &&
+            new URLSearchParams(path.split('?')[1] ?? '').get('scope') === 'active' &&
+            !(
+              typeof recorded.json === 'object' &&
+              recorded.json !== null &&
+              !Array.isArray(recorded.json) &&
+              (recorded.json as Record<string, unknown>).scope === 'active'
+            )
+          ) {
+            delete snapshot.responses[key];
+          }
+          snapshot.failures.push({ path, message });
+        },
         (path, sameAs) => {
           snapshot.responses[sessionReviewRequestKey('GET', path)] = {
             same_as: sessionReviewRequestKey('GET', sameAs),

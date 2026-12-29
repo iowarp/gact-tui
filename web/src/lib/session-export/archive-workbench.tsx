@@ -425,8 +425,9 @@ export function ArchiveWorkbench({
     retry: false,
   });
   const artifactsQuery = useQuery({
-    queryKey: ['archive-artifacts', activeSessionId],
-    queryFn: ({ signal }) => repository.sessionArtifacts(activeSessionId, signal),
+    queryKey: ['archive-artifacts', activeSessionId, 'active'],
+    queryFn: ({ signal }) =>
+      repository.sessionArtifacts(activeSessionId, signal, { scope: 'active' }),
     enabled: Boolean(activeSessionId),
     retry: false,
   });
@@ -458,7 +459,9 @@ export function ArchiveWorkbench({
   );
   const sessionArtifacts = useMemo(() => {
     const transcriptArtifacts = (activeView?.artifacts ?? []) as unknown as Artifact[];
-    return sessionArtifactEntities(artifactsQuery.data, transcriptArtifacts, activeSessionId);
+    const activeListing =
+      artifactsQuery.data?.scope === 'active' ? artifactsQuery.data : undefined;
+    return sessionArtifactEntities(activeListing, transcriptArtifacts, activeSessionId);
   }, [activeView, artifactsQuery.data, activeSessionId]);
 
   const workspaceFiles = filesQuery.data?.entries ?? [];

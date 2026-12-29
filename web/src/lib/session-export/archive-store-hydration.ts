@@ -39,11 +39,10 @@ function collectCapturedSessionArtifacts(
   for (const [key, entry] of Object.entries(snapshot.responses)) {
     if (entry.json === undefined || !key.startsWith(prefix)) continue;
     const body = entry.json;
-    const items = Array.isArray(body)
-      ? body
-      : isRecord(body) && Array.isArray(body.artifacts)
-        ? body.artifacts
-        : [];
+    // Never hydrate unscoped durable artifact listings into the active store;
+    // `view.artifacts` already supplies active-branch transcript artifacts.
+    if (!isRecord(body) || body.scope !== 'active') continue;
+    const items = Array.isArray(body.artifacts) ? body.artifacts : [];
     for (const item of items) {
       if (isRecord(item) && typeof item.id === 'string' && !artifacts[item.id]) {
         artifacts[item.id] = item as unknown as Artifact;

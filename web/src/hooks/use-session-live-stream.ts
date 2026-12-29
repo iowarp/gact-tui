@@ -491,7 +491,11 @@ export function useSessionLiveStream({
             cursor: reconciledCursor,
             revisions: {},
           },
-          { sessionId, resetTimelineEpoch: false },
+          {
+            sessionId,
+            resetTimelineEpoch: false,
+            partialArtifacts: Boolean(transcript.next_cursor) || transcript.messages.length > 0,
+          },
         );
         gapPendingOnReconnect = false;
         if (transcript.cursor !== undefined) {
@@ -713,7 +717,11 @@ export function useSessionLiveStream({
             cursor: reconciledCursor,
             revisions: {},
           },
-          { sessionId, resetTimelineEpoch },
+          {
+            sessionId,
+            resetTimelineEpoch,
+            partialArtifacts: Boolean(transcript.next_cursor) || transcript.messages.length > 0,
+          },
         );
         if (resetTimelineEpoch) {
           gapEpochResetPending = false;

@@ -54,7 +54,14 @@ export interface ArtifactRecord {
   producing_session_ids?: string[];
 }
 
+/**
+ * Whether a session artifact listing covers the full durable history (`durable`)
+ * or only the authoritative active branch (`active`).
+ */
+export type SessionArtifactsScope = 'durable' | 'active';
+
 export interface SessionArtifactListing {
+  scope?: SessionArtifactsScope;
   artifacts: ArtifactRecord[];
   used: ArtifactRecord[];
   count: number;

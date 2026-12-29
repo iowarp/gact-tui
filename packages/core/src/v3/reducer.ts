@@ -3,6 +3,7 @@ import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
 import {
+  artifactProducerString,
   parseTimelineCursor,
   pruneSessionTranscriptWindow,
   removeSessionMessagesFromState,
@@ -80,6 +81,8 @@ export function createEntityState(): EntityState {
     message_snapshot_cursors: {},
     deleted_message_cursors: {},
     cleared_session_cursors: {},
+    rollback_session_cursors: {},
+    artifact_cursors: {},
     reconciled_session_cursors: {},
     session_cursors: {},
     processed_cursors: [],
@@ -305,7 +308,9 @@ function applyDeletedMessageIds(
     (id) => id.length > 0 && !isMessageAliveAtOrAfter(base, sessionId, id, framePos),
   );
   if (eligible.length === 0) return base;
-  const pruned = removeSessionMessagesFromState(base, sessionId, eligible);
+  const pruned = removeSessionMessagesFromState(base, sessionId, eligible, {
+    rollbackCursor: framePos,
+  });
   if (framePos === null) return pruned;
   const deletedCursors = { ...pruned.deleted_message_cursors };
   for (const id of eligible) {
@@ -315,7 +320,16 @@ function applyDeletedMessageIds(
       deletedCursors[key] = framePos;
     }
   }
-  return { ...pruned, deleted_message_cursors: deletedCursors };
+  const previousRollback = pruned.rollback_session_cursors?.[sessionId];
+  const rollbackCursors =
+    previousRollback === undefined || framePos > previousRollback
+      ? { ...pruned.rollback_session_cursors, [sessionId]: framePos }
+      : pruned.rollback_session_cursors;
+  return {
+    ...pruned,
+    deleted_message_cursors: deletedCursors,
+    rollback_session_cursors: rollbackCursors,
+  };
 }
 
 function applySessionCleared(
@@ -328,23 +342,65 @@ function applySessionCleared(
     return base;
   }
   const keepIds = new Set<string>();
+  const referencedByKept = new Set<string>();
   for (const message of Object.values(base.messages)) {
     if (
       message.session_id === sessionId &&
       isMessageAliveAtOrAfter(base, sessionId, message.id, framePos)
     ) {
       keepIds.add(message.id);
+      for (const block of message.blocks) {
+        for (const [field, fieldValue] of Object.entries(block)) {
+          if (field.endsWith('_id') && typeof fieldValue === 'string') {
+            referencedByKept.add(fieldValue);
+          }
+        }
+      }
     }
   }
   // Clear removes pre-clear messages and settled owned entities (including
   // message-owned surfaces), while keeping independent live work (active
   // tasks/subagents/tools and their revisions) observable.
-  const pruned = pruneSessionTranscriptWindow(base, sessionId, keepIds);
-  if (framePos === null) return pruned;
+  let next = pruneSessionTranscriptWindow(base, sessionId, keepIds);
+
+  // Clear wipes pre-clear session outputs (not just a page) while keeping
+  // post-clear concurrent artifacts and unrelated sessions intact.
+  const evictedArtifactIds = new Set<string>();
+  const keptArtifacts: EntityState['artifacts'] = {};
+  for (const [id, artifact] of Object.entries(next.artifacts)) {
+    if (artifact.session_id !== sessionId || referencedByKept.has(id)) {
+      keptArtifacts[id] = artifact;
+      continue;
+    }
+    const artifactCursor = next.artifact_cursors?.[id];
+    if (framePos !== null && artifactCursor !== undefined && artifactCursor > framePos) {
+      keptArtifacts[id] = artifact;
+      continue;
+    }
+    evictedArtifactIds.add(id);
+  }
+  if (evictedArtifactIds.size > 0) {
+    const nextRevisions = Object.fromEntries(
+      Object.entries(next.revisions).filter(([id]) => !evictedArtifactIds.has(id)),
+    );
+    const nextArtifactCursors = next.artifact_cursors
+      ? Object.fromEntries(
+          Object.entries(next.artifact_cursors).filter(([id]) => !evictedArtifactIds.has(id)),
+        )
+      : undefined;
+    next = {
+      ...next,
+      artifacts: keptArtifacts,
+      revisions: nextRevisions,
+      ...(nextArtifactCursors !== undefined ? { artifact_cursors: nextArtifactCursors } : {}),
+    };
+  }
+
+  if (framePos === null) return next;
   return {
-    ...pruned,
+    ...next,
     cleared_session_cursors: {
-      ...pruned.cleared_session_cursors,
+      ...next.cleared_session_cursors,
       [sessionId]: framePos,
     },
   };
@@ -1097,7 +1153,38 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'artifact.upserted': {
       const artifact = artifactSchema.parse(envelope.payload);
-      return { ...base, revisions, artifacts: { ...base.artifacts, [artifact.id]: artifact } };
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (isStaleClearedSessionFrame(base, artifact.session_id, framePos)) {
+        return base;
+      }
+      const producerMessageId = artifactProducerString(artifact, 'message_id');
+      if (
+        producerMessageId !== undefined &&
+        isStaleDeletedMessageFrame(base, artifact.session_id, producerMessageId, framePos)
+      ) {
+        return base;
+      }
+      const timelinePos = parseTimelineCursor(frame.cursor);
+      const rollbackCursor = base.rollback_session_cursors?.[artifact.session_id];
+      if (
+        rollbackCursor !== undefined &&
+        timelinePos !== null &&
+        timelinePos <= rollbackCursor
+      ) {
+        return base;
+      }
+      const nextArtifactCursors =
+        timelinePos !== null
+          ? { ...base.artifact_cursors, [artifact.id]: timelinePos }
+          : base.artifact_cursors;
+      return {
+        ...base,
+        revisions,
+        ...(nextArtifactCursors !== base.artifact_cursors
+          ? { artifact_cursors: nextArtifactCursors }
+          : {}),
+        artifacts: { ...base.artifacts, [artifact.id]: artifact },
+      };
     }
     case 'turn.started': {
       const sessionId = envelope.scope.session_id;

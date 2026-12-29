@@ -155,7 +155,9 @@ export const artifactRecordSchema = z.object({
   versions: z.array(artifactVersionSchema).default([]),
   producing_session_ids: z.array(z.string()).optional(),
 });
+export const sessionArtifactsScopeSchema = z.enum(['durable', 'active']);
 export const sessionArtifactListingSchema = z.object({
+  scope: sessionArtifactsScopeSchema.optional(),
   artifacts: z.array(artifactRecordSchema).default([]),
   used: z.array(artifactRecordSchema).default([]),
   count: z.number().int().nonnegative(),

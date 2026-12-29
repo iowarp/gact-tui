@@ -1,8 +1,10 @@
 import { pruneSessionTranscriptWindow, withoutSessionData } from '@/lib/session-entity-retention';
 import {
+  artifactProducerString,
   compareIsoTimestamps,
   createEntityState,
   isActiveWorkEntity,
+  isArtifactOwnedByMessages,
   mergeVariantRuns,
   isToolExecutionSnapshot,
   parseTimelineCursor,
@@ -27,6 +29,11 @@ import { withoutEntitySessionModelReferences } from '@/lib/session-model-state';
  */
 export const MAX_RETAINED_FRAME_GAPS = 100;
 
+export interface MergeSnapshotsOptions {
+  /** Session whose authoritative snapshot is being merged (prevents empty snapshots from pruning other sessions). */
+  sessionId?: string;
+}
+
 export interface ReconcileSnapshotsOptions {
   /** Session whose authoritative snapshot is being applied. */
   sessionId?: string;
@@ -37,6 +44,14 @@ export interface ReconcileSnapshotsOptions {
    * other sessions' protection and ordinary stale-snapshot guards.
    */
   resetTimelineEpoch?: boolean;
+  /**
+   * True when `snapshot.artifacts` is page-scoped (e.g. a transcript tail page
+   * that omits older pages or delegated child artifacts). Evicts artifacts
+   * owned by vanished tail turns and clears `sessionId` stream revisions so the
+   * follow-up authoritative active listing reconciles them, without erasing
+   * retained older-page outputs on reconnect.
+   */
+  partialArtifacts?: boolean;
 }
 
 interface LiveStore {
@@ -58,7 +73,7 @@ interface LiveStore {
   /** Applies a batch and returns the frames it could not apply, so callers can report them. */
   applyFrames: (frames: readonly TransportFrame[]) => TransportGap[];
   replaceSnapshots: (snapshot: Partial<EntityState>) => void;
-  mergeSnapshots: (snapshot: Partial<EntityState>) => void;
+  mergeSnapshots: (snapshot: Partial<EntityState>, options?: MergeSnapshotsOptions) => void;
   /**
    * Like `mergeSnapshots`, but adds rows without dropping those the snapshot
    * does not list: an older transcript page extends the held history.
@@ -104,6 +119,11 @@ interface LiveStore {
    * `message.deleted` / `session.undo` / `session.rewind` events.
    */
   removeSessionMessages: (sessionId: string, messageIds: readonly string[]) => void;
+  /**
+   * Evict all cached artifacts (and their revision/cursor entries) for `sessionId`
+   * without touching messages, tools, tasks, subagents, surfaces, or other sessions.
+   */
+  clearSessionArtifacts: (sessionId: string) => void;
   dropSessionData: (sessionId: string) => void;
   reset: () => void;
 }
@@ -165,6 +185,7 @@ function mergeEntityMap(
   mapKey: string,
   retainUnlisted = false,
   clearedSessionCursors?: Readonly<Record<string, number>>,
+  scopedSessionIds?: ReadonlySet<string>,
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = {};
   for (const [id, entity] of Object.entries(snapshot)) {
@@ -225,10 +246,20 @@ function mergeEntityMap(
         : entity;
   }
   for (const [id, entity] of Object.entries(current)) {
+    const belongsToOtherScopedSession =
+      mapKey === 'artifacts' &&
+      scopedSessionIds !== undefined &&
+      scopedSessionIds.size > 0 &&
+      typeof entity === 'object' &&
+      entity !== null &&
+      'session_id' in entity &&
+      typeof entity.session_id === 'string' &&
+      !scopedSessionIds.has(entity.session_id);
     if (
       !(id in merged) &&
       (retainUnlisted ||
         streamOwned.has(id) ||
+        belongsToOtherScopedSession ||
         shouldRetainClearedLiveWork(mapKey, entity, clearedSessionCursors))
     ) {
       merged[id] = entity;
@@ -391,6 +422,204 @@ function reconcileMessageSnapshotCursors(
   return merged;
 }
 
+function collectSkippedChildSessionIds(
+  subagents: EntityState['subagents'] | undefined,
+  ownedBySkipped: ReadonlySet<string>,
+  referencedByAccepted: ReadonlySet<string>,
+): Set<string> {
+  const skippedChildSessionIds = new Set<string>();
+  if (!subagents) return skippedChildSessionIds;
+  const keptChildSessionIds = new Set<string>();
+  for (const subagent of Object.values(subagents)) {
+    if (!subagent.child_session_id) continue;
+    if (!ownedBySkipped.has(subagent.id) || referencedByAccepted.has(subagent.id)) {
+      keptChildSessionIds.add(subagent.child_session_id);
+    }
+  }
+  for (const subagent of Object.values(subagents)) {
+    if (!subagent.child_session_id) continue;
+    if (
+      ownedBySkipped.has(subagent.id) &&
+      !referencedByAccepted.has(subagent.id) &&
+      !keptChildSessionIds.has(subagent.child_session_id)
+    ) {
+      skippedChildSessionIds.add(subagent.child_session_id);
+    }
+  }
+  return skippedChildSessionIds;
+}
+
+function markSkippedSnapshotArtifacts(
+  artifacts: EntityState['artifacts'] | undefined,
+  skippedMessageIds: ReadonlySet<string>,
+  ownedBySkipped: Set<string>,
+  skippedChildSessionIds: ReadonlySet<string>,
+): void {
+  if (!artifacts) return;
+  for (const artifact of Object.values(artifacts)) {
+    if (
+      isArtifactOwnedByMessages(
+        artifact,
+        skippedMessageIds,
+        ownedBySkipped,
+        skippedChildSessionIds,
+      )
+    ) {
+      ownedBySkipped.add(artifact.id);
+    }
+  }
+}
+
+function filterArtifactsFromDeletedMessages(
+  artifacts: EntityState['artifacts'],
+  deletedCursors: Readonly<Record<string, number>> | undefined,
+  snapshotCursors: Readonly<Record<string, number>> | undefined,
+): EntityState['artifacts'] {
+  if (!deletedCursors || Object.keys(deletedCursors).length === 0) return artifacts;
+  let filtered = false;
+  const kept: EntityState['artifacts'] = {};
+  for (const [id, artifact] of Object.entries(artifacts)) {
+    const producerMessageId = artifactProducerString(artifact, 'message_id');
+    if (producerMessageId !== undefined) {
+      const key = sessionMessageCursorKey(artifact.session_id, producerMessageId);
+      const delCursor = deletedCursors[key];
+      const aliveCursor = snapshotCursors?.[key];
+      if (delCursor !== undefined && (aliveCursor === undefined || aliveCursor < delCursor)) {
+        filtered = true;
+        continue;
+      }
+    }
+    kept[id] = artifact;
+  }
+  return filtered ? kept : artifacts;
+}
+
+function reconcileRollbackSessionCursors(
+  existing: Readonly<Record<string, number>> | undefined,
+  reconciledSessionCursors: Readonly<Record<string, number>> | undefined,
+  resetEpochSessionId?: string,
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  if (existing) {
+    for (const [sessionId, rollbackCursor] of Object.entries(existing)) {
+      if (resetEpochSessionId && sessionId === resetEpochSessionId) continue;
+      const reconciledFloor = reconciledSessionCursors?.[sessionId];
+      if (reconciledFloor !== undefined && rollbackCursor <= reconciledFloor) continue;
+      merged[sessionId] = rollbackCursor;
+    }
+  }
+  return merged;
+}
+
+function reconcileSessionArtifacts(
+  currentEntities: EntityState,
+  effectiveSnapshot: Partial<EntityState>,
+  targetSessionId: string | undefined,
+  partialArtifacts: boolean,
+  nextClearedCursors: Readonly<Record<string, number>>,
+  nextDeletedCursors: Readonly<Record<string, number>>,
+  acceptedCursors: Readonly<Record<string, number>>,
+): EntityState['artifacts'] {
+  const incoming = filterArtifactsFromDeletedMessages(
+    effectiveSnapshot.artifacts ?? {},
+    nextDeletedCursors,
+    acceptedCursors,
+  );
+  if (!targetSessionId) return { ...incoming };
+
+  const nextArtifacts: EntityState['artifacts'] = { ...incoming };
+
+  let vanishedMessageIds: Set<string> | undefined;
+  let ownedByVanished: Set<string> | undefined;
+  let vanishedChildSessionIds: Set<string> | undefined;
+  if (partialArtifacts) {
+    vanishedMessageIds = new Set<string>();
+    ownedByVanished = new Set<string>();
+    const incomingMessages = effectiveSnapshot.messages ?? {};
+    let tailFloor: string | undefined;
+    for (const message of Object.values(incomingMessages)) {
+      if (message.session_id !== targetSessionId) continue;
+      const order = tailFloor === undefined ? -1 : compareIsoTimestamps(message.created_at, tailFloor);
+      if (order !== null && order < 0) {
+        tailFloor = message.created_at;
+      }
+    }
+    for (const message of Object.values(currentEntities.messages)) {
+      if (message.session_id !== targetSessionId) continue;
+      if (message.id in incomingMessages) continue;
+      const order = tailFloor === undefined ? 0 : compareIsoTimestamps(message.created_at, tailFloor);
+      if (order !== null && order >= 0) {
+        vanishedMessageIds.add(message.id);
+        for (const block of message.blocks) {
+          for (const [field, fieldValue] of Object.entries(block)) {
+            if (field.endsWith('_id') && typeof fieldValue === 'string') {
+              ownedByVanished.add(fieldValue);
+            }
+          }
+        }
+      }
+    }
+    vanishedChildSessionIds = new Set<string>();
+    const keptChildSessionIds = new Set<string>();
+    for (const subagent of Object.values(effectiveSnapshot.subagents ?? {})) {
+      if (subagent.session_id === targetSessionId && subagent.child_session_id) {
+        keptChildSessionIds.add(subagent.child_session_id);
+      }
+    }
+    for (const subagent of Object.values(currentEntities.subagents)) {
+      if (subagent.session_id !== targetSessionId || !subagent.child_session_id) continue;
+      if (
+        ownedByVanished.has(subagent.id) &&
+        !(subagent.id in (effectiveSnapshot.subagents ?? {})) &&
+        !keptChildSessionIds.has(subagent.child_session_id)
+      ) {
+        vanishedChildSessionIds.add(subagent.child_session_id);
+      }
+    }
+  }
+
+  const clearedCursor = nextClearedCursors[targetSessionId];
+  for (const [id, artifact] of Object.entries(currentEntities.artifacts)) {
+    if (id in nextArtifacts) continue;
+    if (artifact.session_id !== targetSessionId) {
+      // Never erase unrelated sessions' artifacts during a single-session reconcile.
+      nextArtifacts[id] = artifact;
+      continue;
+    }
+    if (!partialArtifacts) continue;
+    const artifactCursor = currentEntities.artifact_cursors?.[id];
+    if (
+      clearedCursor !== undefined &&
+      (artifactCursor === undefined || artifactCursor <= clearedCursor)
+    ) {
+      continue;
+    }
+    const producerMessageId = artifactProducerString(artifact, 'message_id');
+    if (
+      producerMessageId !== undefined &&
+      sessionMessageCursorKey(targetSessionId, producerMessageId) in nextDeletedCursors
+    ) {
+      continue;
+    }
+    if (
+      vanishedMessageIds &&
+      ownedByVanished &&
+      vanishedChildSessionIds &&
+      isArtifactOwnedByMessages(
+        artifact,
+        vanishedMessageIds,
+        ownedByVanished,
+        vanishedChildSessionIds,
+      )
+    ) {
+      continue;
+    }
+    nextArtifacts[id] = artifact;
+  }
+
+  return nextArtifacts;
+}
+
 function filterStaleReconcileMessages(
   snapshot: Partial<EntityState>,
   clearedCursors: Readonly<Record<string, number>>,
@@ -454,6 +683,17 @@ function filterStaleReconcileMessages(
       }
     }
   }
+  const skippedChildSessionIds = collectSkippedChildSessionIds(
+    snapshot.subagents,
+    ownedBySkipped,
+    referencedByAccepted,
+  );
+  markSkippedSnapshotArtifacts(
+    snapshot.artifacts,
+    skippedMessageIds,
+    ownedBySkipped,
+    skippedChildSessionIds,
+  );
   const filteredSnapshot: Partial<EntityState> = {
     ...snapshot,
     messages: filteredMessages,
@@ -494,12 +734,13 @@ function reconcileSessionMap(
 /** `a2ui.action.*` statuses that will never change again — see below. */
 const TERMINAL_A2UI_LIFECYCLE_STATUSES = new Set(['consumed', 'failed', 'duplicate']);
 
-const MESSAGE_OWNED_SNAPSHOT_MAPS = ['tools', 'tasks', 'subagents', 'surfaces'] as const;
+const MESSAGE_OWNED_SNAPSHOT_MAPS = ['tools', 'tasks', 'subagents', 'artifacts', 'surfaces'] as const;
 
 function mergedState(
   state: LiveStore,
   snapshot: Partial<EntityState>,
   retainUnlisted: boolean,
+  options?: MergeSnapshotsOptions,
 ): Partial<LiveStore> {
   const streamOwned = streamOwnedIds(state.entities.revisions);
   const entities: EntityState = { ...state.entities };
@@ -579,6 +820,17 @@ function mergedState(
             }
           }
         }
+        const skippedChildSessionIds = collectSkippedChildSessionIds(
+          snapshot.subagents,
+          ownedBySkipped,
+          referencedByAccepted,
+        );
+        markSkippedSnapshotArtifacts(
+          snapshot.artifacts,
+          skippedMessageIds,
+          ownedBySkipped,
+          skippedChildSessionIds,
+        );
         const filteredSnapshot: Partial<EntityState> = {
           ...snapshot,
           messages: filteredMessages,
@@ -635,11 +887,40 @@ function mergedState(
     }
   }
 
+  if (effectiveSnapshot.artifacts) {
+    const filteredArtifacts = filterArtifactsFromDeletedMessages(
+      effectiveSnapshot.artifacts,
+      entities.deleted_message_cursors,
+      entities.message_snapshot_cursors,
+    );
+    if (filteredArtifacts !== effectiveSnapshot.artifacts) {
+      effectiveSnapshot = { ...effectiveSnapshot, artifacts: filteredArtifacts };
+    }
+  }
+
+  let artifactScopeSessionIds: Set<string> | undefined;
+  if (!retainUnlisted && effectiveSnapshot.artifacts !== undefined) {
+    const inferred = new Set<string>();
+    if (options?.sessionId) {
+      inferred.add(options.sessionId);
+    } else {
+      for (const message of Object.values(effectiveSnapshot.messages ?? {})) {
+        inferred.add(message.session_id);
+      }
+      for (const artifact of Object.values(effectiveSnapshot.artifacts)) {
+        inferred.add(artifact.session_id);
+      }
+    }
+    if (inferred.size > 0) artifactScopeSessionIds = inferred;
+  }
+
   for (const [key, value] of Object.entries(effectiveSnapshot)) {
     if (
       key === 'message_snapshot_cursors' ||
       key === 'deleted_message_cursors' ||
-      key === 'cleared_session_cursors'
+      key === 'cleared_session_cursors' ||
+      key === 'rollback_session_cursors' ||
+      key === 'artifact_cursors'
     ) {
       continue;
     }
@@ -654,6 +935,7 @@ function mergedState(
           key,
           retainUnlisted,
           state.entities.cleared_session_cursors,
+          key === 'artifacts' ? artifactScopeSessionIds : undefined,
         ),
       );
     } else {
@@ -905,9 +1187,9 @@ export const useLiveStore = create<LiveStore>((set) => ({
           }
         : {}),
     })),
-  mergeSnapshots: (snapshot) =>
+  mergeSnapshots: (snapshot, options) =>
     set((state) => ({
-      ...mergedState(state, snapshot, false),
+      ...mergedState(state, snapshot, false, options),
       ...(snapshot.messages !== undefined
         ? {
             transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
@@ -967,6 +1249,11 @@ export const useLiveStore = create<LiveStore>((set) => ({
         nextReconciledCursors,
         resetEpochSessionId,
       );
+      const nextRollbackCursors = reconcileRollbackSessionCursors(
+        state.entities.rollback_session_cursors,
+        nextReconciledCursors,
+        resetEpochSessionId,
+      );
       const nextSessionCursors = reconcileStreamCursors(
         state.entities.session_cursors,
         snapshot.session_cursors,
@@ -1014,6 +1301,48 @@ export const useLiveStore = create<LiveStore>((set) => ({
               nextSessions,
             )
           : state.entities.tools;
+      const nextArtifacts =
+        effectiveSnapshot.artifacts !== undefined
+          ? reconcileSessionArtifacts(
+              state.entities,
+              effectiveSnapshot,
+              targetSessionId,
+              options?.partialArtifacts ?? false,
+              nextClearedCursors,
+              nextDeletedCursors,
+              acceptedCursors,
+            )
+          : state.entities.artifacts;
+      const nextRevisions =
+        effectiveSnapshot.revisions !== undefined
+          ? (() => {
+              if (!targetSessionId) return effectiveSnapshot.revisions;
+              const mergedRevisions: Record<string, number> = { ...effectiveSnapshot.revisions };
+              for (const [id, artifact] of Object.entries(nextArtifacts)) {
+                if (
+                  artifact.session_id !== targetSessionId &&
+                  !(id in mergedRevisions) &&
+                  id in state.entities.revisions
+                ) {
+                  mergedRevisions[id] = state.entities.revisions[id]!;
+                }
+              }
+              return mergedRevisions;
+            })()
+          : state.entities.revisions;
+      const nextArtifactCursors = (() => {
+        const existing = state.entities.artifact_cursors;
+        if (!existing || Object.keys(existing).length === 0) return {};
+        if (!targetSessionId) return {};
+        const kept: Record<string, number> = {};
+        for (const [id, cursor] of Object.entries(existing)) {
+          const artifact = nextArtifacts[id];
+          if (artifact && artifact.session_id !== targetSessionId) {
+            kept[id] = cursor;
+          }
+        }
+        return kept;
+      })();
       const nextProcessedCursors = targetSessionId
         ? state.entities.processed_cursors.filter(
             (entry) => entry.includes('\0') && !entry.startsWith(`${targetSessionId}\0`),
@@ -1027,6 +1356,8 @@ export const useLiveStore = create<LiveStore>((set) => ({
           tasks: nextTasks,
           subagents: nextSubagents,
           tools: nextTools,
+          artifacts: nextArtifacts,
+          revisions: nextRevisions,
           message_snapshot_cursors: reconcileMessageSnapshotCursors(
             state.entities.message_snapshot_cursors,
             acceptedCursors,
@@ -1034,6 +1365,8 @@ export const useLiveStore = create<LiveStore>((set) => ({
           ),
           deleted_message_cursors: nextDeletedCursors,
           cleared_session_cursors: nextClearedCursors,
+          rollback_session_cursors: nextRollbackCursors,
+          artifact_cursors: nextArtifactCursors,
           reconciled_session_cursors: nextReconciledCursors,
           session_cursors: nextSessionCursors,
           // Drop transient connecting/retrying infrastructure spinners on reconnect so
@@ -1099,6 +1432,36 @@ export const useLiveStore = create<LiveStore>((set) => ({
       return next === state.entities
         ? { sessionTranscriptReconcileVersions: nextVersions }
         : { entities: next, sessionTranscriptReconcileVersions: nextVersions };
+    }),
+  clearSessionArtifacts: (sessionId) =>
+    set((state) => {
+      if (!sessionId) return state;
+      let changed = false;
+      const nextArtifacts: EntityState['artifacts'] = {};
+      const removedIds = new Set<string>();
+      for (const [id, artifact] of Object.entries(state.entities.artifacts)) {
+        if (artifact.session_id === sessionId) {
+          removedIds.add(id);
+          changed = true;
+        } else {
+          nextArtifacts[id] = artifact;
+        }
+      }
+      if (!changed) return state;
+      const nextRevisions = { ...state.entities.revisions };
+      const nextArtifactCursors = { ...state.entities.artifact_cursors };
+      for (const id of removedIds) {
+        delete nextRevisions[id];
+        delete nextArtifactCursors[id];
+      }
+      return {
+        entities: {
+          ...state.entities,
+          artifacts: nextArtifacts,
+          revisions: nextRevisions,
+          artifact_cursors: nextArtifactCursors,
+        },
+      };
     }),
   dropSessionData: (sessionId) =>
     set((state) => {
