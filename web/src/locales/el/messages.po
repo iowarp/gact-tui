@@ -62,6 +62,10 @@ msgstr "Η εντολή «{command}» δεν είναι εγκατεστημέν
 msgid "“{control}”"
 msgstr "«{control}»"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "“{example}”"
+msgstr "«{example}»"
+
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "Το πεδίο «{label}» ορίζεται ανά κόμβο· ένα κατώφλι χρειάζεται τιμές ανά στοιχείο, οπότε το κατώφλι είναι απενεργοποιημένο."
@@ -373,11 +377,6 @@ msgstr "{0, plural, one {# καταχώριση} other {# καταχωρίσει
 #: src/lib/session-export/archive-evidence.tsx
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {# συμβάν} other {# συμβάντα}}"
-
-#. placeholder {0}: skill.examples.length
-#: src/components/clio/settings-peer-card.tsx
-msgid "{0, plural, one {# example} other {# examples}}"
-msgstr "{0, plural, one {# παράδειγμα} other {# παραδείγματα}}"
 
 #. placeholder {0}: runtime.degradations.length
 #: src/components/clio/settings-connection.tsx
@@ -1268,6 +1267,11 @@ msgstr "{0, plural, one {Εμφάνιση του # πεδίου} other {Εμφά
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{0, plural, one {Show all # plugin} other {Show all # plugins}}"
 msgstr "{0, plural, one {Εμφάνιση # πρόσθετου} other {Εμφάνιση και των # πρόσθετων}}"
+
+#. placeholder {0}: rows.length
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "{0, plural, one {Show the # change} other {Show all # changes}}"
+msgstr "{0, plural, one {Εμφάνιση # αλλαγής} other {Εμφάνιση και των # αλλαγών}}"
 
 #. placeholder {0}: skills.length
 #: src/components/clio/settings-peer-card.tsx
@@ -2566,7 +2570,6 @@ msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
 msgstr "{count, plural, one {# διακριτικό σύνδεσης} other {# διακριτικά σύνδεσης}}"
 
 #: src/components/clio/agent-package-items.ts
-#: src/components/clio/settings-peer-card.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {# δεξιότητα} other {# δεξιότητες}}"
@@ -4882,6 +4885,10 @@ msgstr "{responseCount, plural, one {{sessionCount} συνεδρίες χρει�
 msgid "{responseCount, plural, one {Notifications, # need you} other {Notifications, # need you}}"
 msgstr "{responseCount, plural, one {Ειδοποιήσεις, # σας χρειάζεται} other {Ειδοποιήσεις, # σας χρειάζονται}}"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "{rest, plural, one {# more example} other {# more examples}}"
+msgstr "{rest, plural, one {# ακόμη παράδειγμα} other {# ακόμη παραδείγματα}}"
+
 #: src/components/clio/science-log-model.ts
 msgid "{rest, plural, one {+# more result} other {+# more results}}"
 msgstr "{rest, plural, one {+# ακόμη αποτέλεσμα} other {+# ακόμη αποτελέσματα}}"
@@ -6621,14 +6628,6 @@ msgstr "Μια σύντομη ειδοποίηση για ένα αποτέλε�
 msgid "a sign-in"
 msgstr "σύνδεση λογαριασμού"
 
-#: src/lib/peer-card.ts
-msgid "A sign-in that isn’t supported here"
-msgstr "Τρόπο σύνδεσης που δεν υποστηρίζεται εδώ"
-
-#: src/lib/peer-card.ts
-msgid "A sign-in that isn’t supported here: {schemes}"
-msgstr "Τρόπο σύνδεσης που δεν υποστηρίζεται εδώ: {schemes}"
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A skill folder containing SKILL.md and its references."
 msgstr "Φάκελος δεξιότητας που περιέχει SKILL.md και τις αναφορές του."
@@ -6657,14 +6656,6 @@ msgstr "token"
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A token is saved"
 msgstr "Υπάρχει αποθηκευμένο token"
-
-#: src/lib/peer-card.ts
-msgid "A token. None was given."
-msgstr "Token. Δεν έχει δοθεί."
-
-#: src/lib/peer-card.ts
-msgid "A token. One was given."
-msgstr "Token. Έχει δοθεί."
 
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
@@ -8095,6 +8086,7 @@ msgid "Agent can't call it"
 msgstr "Ο πράκτορας δεν μπορεί να το καλέσει"
 
 #: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "Agent card"
 msgstr "Κάρτα πράκτορα"
 
@@ -10662,6 +10654,14 @@ msgstr "Πριν τον αλλάξετε"
 msgid "Before, version {artifact_version}"
 msgstr "Πριν, έκδοση {artifact_version}"
 
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Before: {text}"
+msgstr "Πριν: {text}"
+
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Before: nothing"
+msgstr "Πριν: τίποτα"
+
 #: src/components/clio/science-map.tsx
 msgid "Behind the answer"
 msgstr "Πίσω από την απάντηση"
@@ -11224,6 +11224,14 @@ msgstr "από κλάδο {branch}"
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "από {by}"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "By {provider}"
+msgstr "Πάροχος: {provider}"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "By {provider}, version {version}"
+msgstr "Πάροχος: {provider}, έκδοση {version}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "By model"
@@ -11803,6 +11811,10 @@ msgstr "Καταγράφηκε ενώ ήταν ζωντανό· εμφανίζο
 msgid "Capturing…"
 msgstr "Λήψη στιγμιότυπου…"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Card read"
+msgstr "Ανάγνωση κάρτας"
+
 #: src/components/clio/registry-model-card.tsx
 msgid "Card: {repository}, revision {revision}"
 msgstr "Κάρτα: {repository}, αναθεώρηση {revision}"
@@ -12078,9 +12090,9 @@ msgstr "Άλλαξε από τότε που το ανοίξατε"
 msgid "Changed since you trusted it"
 msgstr "Αλλαγές από τότε που το εμπιστευτήκατε"
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "Changed skills"
-msgstr "Δεξιότητες που άλλαξαν"
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Changed skill"
+msgstr "Δεξιότητα που άλλαξε"
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Changed while the archive was being made"
@@ -12190,7 +12202,6 @@ msgstr "Έλεγχος κατάστασης {label}"
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-peer-card.tsx
-#: src/components/clio/settings-peer-dialog.tsx
 msgid "Check again"
 msgstr "Νέος έλεγχος"
 
@@ -18081,6 +18092,10 @@ msgstr "Φθίν."
 msgid "Describe what changed and why..."
 msgstr "Περιγράψτε τι άλλαξε και γιατί..."
 
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Describes itself differently"
+msgstr "Περιγράφεται διαφορετικά"
+
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/code/code-diff-inspector.tsx
@@ -20444,6 +20459,10 @@ msgstr "Παράδειγμα πρότασης"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Example University"
 msgstr "Πανεπιστήμιο Παραδείγματος"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Examples: {name}"
+msgstr "Παραδείγματα: {name}"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Excel workbook"
@@ -25107,6 +25126,10 @@ msgstr "Ζητά σύνδεση λογαριασμού την πρώτη φορ�
 msgid "It asks for an addition to A2A that isn’t supported here."
 msgstr "Ζητά μια επέκταση του A2A που δεν υποστηρίζεται εδώ."
 
+#: src/lib/peer-card.ts
+msgid "It asks for this kind of sign-in: {schemes}. Only a token can be sent."
+msgstr "Ζητά αυτόν τον τρόπο σύνδεσης: {schemes}. Μόνο token μπορεί να σταλεί."
+
 #: src/lib/plugin-presentation.ts
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε στις Επεκτάσεις."
@@ -25115,6 +25138,10 @@ msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε �
 #: src/lib/peers.ts
 msgid "It can’t be used now."
 msgstr "Δεν μπορεί να χρησιμοποιηθεί τώρα."
+
+#: src/lib/peer-card.ts
+msgid "It can’t be used without one."
+msgstr "Χωρίς αυτό δεν μπορεί να χρησιμοποιηθεί."
 
 #: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
@@ -25172,6 +25199,17 @@ msgstr "Είναι αξιόπιστη διεύθυνση στις ρυθμίσε
 msgid "It is installed while its environment is prepared."
 msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
 
+#. placeholder {0}: version.now
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "It is now version {0}."
+msgstr "Τώρα είναι στην έκδοση {0}."
+
+#. placeholder {0}: version.now
+#. placeholder {1}: version.was
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "It is now version {0}. The saved card is of version {1}."
+msgstr "Τώρα είναι στην έκδοση {0}. Η αποθηκευμένη κάρτα είναι για την έκδοση {1}."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "Βρίσκεται σε αυτόν τον υπολογιστή και την εξυπηρετεί το πρόσθετο {name}"
@@ -25218,8 +25256,16 @@ msgid "It names no program."
 msgstr "Δεν ορίζει κάποιο πρόγραμμα."
 
 #: src/lib/peer-card.ts
+msgid "It needs a token, and has one."
+msgstr "Χρειάζεται token και έχει δοθεί."
+
+#: src/lib/peer-card.ts
 msgid "It needs a token."
 msgstr "Χρειάζεται token."
+
+#: src/lib/peer-card.ts
+msgid "It needs no token."
+msgstr "Δεν χρειάζεται token."
 
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
@@ -25228,6 +25274,10 @@ msgstr "Δεν χρειάζεται τίποτα από εσάς."
 #: src/components/clio/runtime-package-row.tsx
 msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
 msgstr "Χρειάζεται το περιβάλλον Python, το οποίο λείπει. Η επισκευή της Python το επαναφέρει."
+
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "It no longer says its version."
+msgstr "Δεν αναφέρει πια την έκδοσή του."
 
 #: src/lib/peer-card.ts
 msgid "It offers no kind of connection that is supported here."
@@ -25485,6 +25535,10 @@ msgstr "Η προέλευσή του είναι άγνωστη, έκδοση {ve
 #: src/lib/peers.ts
 msgid "Its token can’t be used. Save the token again, or check that the address starts with https://."
 msgstr "Το token του δεν μπορεί να χρησιμοποιηθεί. Αποθηκεύστε το ξανά ή ελέγξτε ότι η διεύθυνση αρχίζει με https://."
+
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Its token is saved."
+msgstr "Το token του είναι αποθηκευμένο."
 
 #: src/components/clio/connector-offer-response.tsx
 msgid "Its tools join the tool list now; the prompt cache is rebuilt on the next call."
@@ -29594,7 +29648,6 @@ msgstr "Ο χώρος εργασίας μου"
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
-#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-profile.tsx
@@ -29705,10 +29758,6 @@ msgstr "Το χρειάζεται: {packages}."
 msgid "Needed by the agent"
 msgstr "Απαιτείται από τον πράκτορα"
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "Needs"
-msgstr "Χρειάζεται"
-
 #: src/lib/agent-needs.ts
 msgid "needs {missing}"
 msgstr "χρειάζεται {missing}"
@@ -29738,6 +29787,10 @@ msgstr "Χρειάζεται σύνδεση"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Needs a newer agent service"
 msgstr "Απαιτεί νεότερη υπηρεσία πράκτορα"
+
+#: src/lib/peer-card.ts
+msgid "Needs a token"
+msgstr "Χρειάζεται token"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Needs administrator rights"
@@ -30033,6 +30086,10 @@ msgstr "Νέο περιεχόμενο μηνύματος"
 msgid "New messages wait here until the queue resumes. Send now still works."
 msgstr "Τα νέα μηνύματα περιμένουν εδώ μέχρι να συνεχιστεί η ουρά. Η Αποστολή τώρα εξακολουθεί να λειτουργεί."
 
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "New name"
+msgstr "Νέο όνομα"
+
 #: src/components/clio/browser-new-page.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-tab-storage.ts
@@ -30047,9 +30104,9 @@ msgstr "Νέα προτροπή"
 msgid "New sessions follow the model in Models settings. Choose a model here to pin it for new sessions."
 msgstr "Οι νέες συνεδρίες ακολουθούν το μοντέλο των ρυθμίσεων Μοντέλων. Επιλέξτε ένα μοντέλο εδώ για να το καρφιτσώσετε για τις νέες συνεδρίες."
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "New skills"
-msgstr "Νέες δεξιότητες"
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "New skill"
+msgstr "Νέα δεξιότητα"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "New terminal"
@@ -30424,7 +30481,7 @@ msgstr "Δεν υπάρχουν κλήσεις ακόμη"
 msgid "No capability choices in these results."
 msgstr "Δεν υπάρχουν επιλογές δυνατοτήτων σε αυτά τα αποτελέσματα."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "No card of this agent is saved."
 msgstr "Δεν υπάρχει αποθηκευμένη κάρτα αυτού του πράκτορα."
 
@@ -30903,6 +30960,10 @@ msgstr "Δεν είναι πλέον διαθέσιμο στον χώρο εργ
 #: src/components/clio/workspace-image-thumbnail.tsx
 msgid "No longer in the workspace"
 msgstr "Δεν υπάρχει πλέον στον χώρο εργασίας"
+
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "No longer offered"
+msgstr "Δεν προσφέρεται πια"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "No machine matches"
@@ -31689,7 +31750,6 @@ msgid "No todos in this list"
 msgstr "Δεν υπάρχουν εκκρεμότητες σε αυτή τη λίστα"
 
 #: src/components/clio/settings-peer-details.tsx
-#: src/lib/peer-card.ts
 msgid "No token"
 msgstr "Χωρίς token"
 
@@ -32017,6 +32077,7 @@ msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-peer-kept-card.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/peers.ts
@@ -32541,7 +32602,6 @@ msgid "Notes included with this build"
 msgstr "Σημειώσεις που περιλαμβάνονται σε αυτήν τη μεταγλώττιση"
 
 #: src/components/clio/save-user-agent-dialog.tsx
-#: src/components/clio/settings-peer-card.tsx
 msgid "Nothing"
 msgstr "Τίποτα"
 
@@ -32689,7 +32749,7 @@ msgstr "Τίποτα δεν σας χρειάζεται."
 msgid "Nothing new can be recorded"
 msgstr "Δεν μπορεί να καταγραφεί τίποτα νέο"
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "Nothing now"
 msgstr "Τώρα τίποτα"
 
@@ -33286,6 +33346,10 @@ msgstr "Μόνο μη καταχωρισμένες αλλαγές μπορούν
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
 msgstr "Μόνο η έκδοση {version}"
+
+#: src/lib/peer-card.ts
+msgid "Only whoever runs the agent can change this. Check again when they have."
+msgstr "Μόνο όποιος διαχειρίζεται τον πράκτορα μπορεί να το αλλάξει. Κάντε νέο έλεγχο όταν το αλλάξει."
 
 #: src/components/clio/science-map.tsx
 msgid "open"
@@ -34457,6 +34521,10 @@ msgstr "Προαιρετικό. Αν μείνει κενό, χρησιμοποι
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Optional. One argument on each line, without quotes."
 msgstr "Προαιρετικό. Ένα όρισμα σε κάθε γραμμή, χωρίς εισαγωγικά."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. One skill id on each line, as the card’s connection details list them. The peer isn’t used if it lacks one."
+msgstr "Προαιρετικό. Ένα id δεξιότητας σε κάθε γραμμή, όπως αναφέρονται στις λεπτομέρειες σύνδεσης της κάρτας. Αν λείπει κάποια, δεν χρησιμοποιείται."
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Optional. One skill id on each line. The peer isn’t used if it lacks one."
@@ -36989,10 +37057,6 @@ msgstr "Η προέλευση επαληθεύτηκε"
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
 msgstr "{agentNameType, select, common {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή του πράκτορα. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.} other {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή {agent}. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.}}"
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "Provided by"
-msgstr "Παρέχεται από"
-
 #: src/lib/credential-location.ts
 msgid "Provided by the {variableName} environment variable."
 msgstr "Παρέχεται από τη μεταβλητή περιβάλλοντος {variableName}."
@@ -37701,10 +37765,6 @@ msgstr "Ανάγνωση"
 msgid "read {count}×"
 msgstr "διαβάστηκε {count}×"
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "Read {date}"
-msgstr "Ανάγνωση: {date}"
-
 #: src/components/clio/workbench-activity-model.ts
 msgid "Read {file}"
 msgstr "Ανάγνωση του αρχείου «{file}»"
@@ -37971,7 +38031,7 @@ msgstr "διαβάζει αρχεία"
 msgid "Reading history…"
 msgstr "Ανάγνωση ιστορικού…"
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "Reading its card…"
 msgstr "Ανάγνωση της κάρτας του…"
 
@@ -38178,6 +38238,12 @@ msgstr "Έτοιμο για αλλαγή ανά πάσα στιγμή"
 #: src/components/clio/connected-source-picker.tsx
 msgid "Ready to use"
 msgstr "Έτοιμο για χρήση"
+
+#: src/components/clio/settings-peer-kept-card.tsx
+#: src/lib/peer-card.ts
+msgctxt "an agent that can be used"
+msgid "Ready to use"
+msgstr "Έτοιμος για χρήση"
 
 #: src/components/clio/resource-availability.ts
 msgid "Ready; converted content is available to the agent."
@@ -42391,7 +42457,7 @@ msgstr "Αποθήκευση δοκιμαστικού relay"
 msgid "Save the study report"
 msgstr "Αποθήκευση της αναφοράς μελέτης"
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "Save this card"
 msgstr "Αποθήκευση αυτής της κάρτας"
 
@@ -42693,8 +42759,8 @@ msgstr "Αποθήκευση του κλειδιού σας…"
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/search-text-setting.tsx
 #: src/components/clio/settings-models.tsx
-#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-dialog.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -44156,6 +44222,10 @@ msgstr "Η υπηρεσία δεν είναι διαθέσιμη"
 msgid "Service URL from this {agent}"
 msgstr "{agentNameType, select, common {URL υπηρεσίας από αυτόν τον πράκτορα} other {URL υπηρεσίας από αυτόν τον πράκτορα {agent}}}"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Service’s report"
+msgstr "Αναφορά της υπηρεσίας"
+
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/lib/application-destinations.ts
@@ -44917,6 +44987,10 @@ msgstr "Εμφάνιση των ακριβών εγγραφών για ό,τι �
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Show fewer"
 msgstr "Εμφάνιση λιγότερων"
+
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "Show fewer changes"
+msgstr "Εμφάνιση λιγότερων αλλαγών"
 
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Show fewer sampling values"
@@ -46017,6 +46091,10 @@ msgstr "Κατάλογος δεξιότητας"
 msgid "Skill extraction"
 msgstr "Εξαγωγή δεξιοτήτων"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Skill ids and tags"
+msgstr "Id και ετικέτες δεξιοτήτων"
+
 #: src/components/clio/skill-tool-result.tsx
 msgid "Skill instructions"
 msgstr "Οδηγίες δεξιότητας"
@@ -46072,10 +46150,6 @@ msgstr "Δεξιότητες και πρόσθετα"
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Skills it must offer"
 msgstr "Δεξιότητες που πρέπει να προσφέρει"
-
-#: src/components/clio/settings-peer-card.tsx
-msgid "Skills it no longer has"
-msgstr "Δεξιότητες που δεν έχει πια"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
@@ -48305,10 +48379,6 @@ msgstr "Ο πίνακας δεν είναι διαθέσιμος"
 msgid "Tag"
 msgstr "Ετικέτα"
 
-#: src/components/clio/settings-peer-card.tsx
-msgid "Tags"
-msgstr "Ετικέτες"
-
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Οι ετικέτες και τα commit καθηλώνουν μια έκδοση. Επιλέξτε κλάδο για να δημοσιεύσετε αλλαγές."
@@ -48886,7 +48956,7 @@ msgstr "Ο πράκτορας μπορεί τώρα να καλέσει αυτά
 msgid "The agent can set this."
 msgstr "Ο πράκτορας μπορεί να το ορίσει."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "The agent changed its card"
 msgstr "Ο πράκτορας άλλαξε την κάρτα του"
 
@@ -48894,7 +48964,7 @@ msgstr "Ο πράκτορας άλλαξε την κάρτα του"
 msgid "The agent changed its card."
 msgstr "Ο πράκτορας άλλαξε την κάρτα του."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "The agent changed its card. Check again to see what is new."
 msgstr "Ο πράκτορας άλλαξε την κάρτα του. Κάντε νέο έλεγχο για να δείτε τι νέο υπάρχει."
 
@@ -49230,7 +49300,7 @@ msgstr "το μοντέλο του καλούντος"
 msgid "The calls behind this result wrote no files"
 msgstr "Οι κλήσεις πίσω από αυτό το αποτέλεσμα δεν έγραψαν αρχεία"
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "The card hasn’t changed."
 msgstr "Η κάρτα δεν έχει αλλάξει."
 
@@ -50606,7 +50676,7 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε το �
 msgid "The sandbox blocked a command from writing there."
 msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια εντολή να γράψει εκεί."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "The saved card, below, stays in use until you take the new one."
 msgstr "Η αποθηκευμένη κάρτα, παρακάτω, ισχύει μέχρι να χρησιμοποιήσετε τη νέα."
 
@@ -51616,7 +51686,8 @@ msgstr "αυτός ο πράκτορας"
 msgid "This agent"
 msgstr "Αυτός ο πράκτορας"
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
+#: src/lib/peer-card.ts
 msgid "This agent can’t be used"
 msgstr "Αυτός ο πράκτορας δεν μπορεί να χρησιμοποιηθεί"
 
@@ -51725,7 +51796,7 @@ msgstr "Αυτή η αρχειοθήκη είναι μόνο για ανάγνω
 msgid "This artifact has no embedded byte preview in the standalone HTML."
 msgstr "Αυτό το τεχνούργημα δεν διαθέτει ενσωματωμένη προεπισκόπηση στο αυτόνομο HTML."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "This becomes the saved card when you save."
 msgstr "Αυτή γίνεται η αποθηκευμένη κάρτα όταν αποθηκεύσετε."
 
@@ -51777,7 +51848,7 @@ msgstr "Αυτό ακυρώνει την εργασία «{0}». Η μη απο�
 msgid "This canvas item failed to render. The workspace and your draft are still available."
 msgstr "Η απόδοση αυτού του στοιχείου του καμβά απέτυχε. Ο χώρος εργασίας και το πρόχειρό σας παραμένουν διαθέσιμα."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "This card isn’t saved yet."
 msgstr "Αυτή η κάρτα δεν έχει αποθηκευτεί ακόμη."
 
@@ -55132,7 +55203,7 @@ msgstr "Χρησιμοποιήστε το πλήκτρο Αριστερό βέλ
 msgid "Use the NDP streaming SDK installed on the connected computer. Broker credentials stay in its private profile."
 msgstr "Χρήση του SDK ροής δεδομένων NDP που είναι εγκατεστημένο στον συνδεδεμένο υπολογιστή. Τα διαπιστευτήρια του broker παραμένουν στο ιδιωτικό του προφίλ."
 
-#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-kept-card.tsx
 msgid "Use the new card"
 msgstr "Χρήση της νέας κάρτας"
 
@@ -55529,7 +55600,6 @@ msgstr "Επαλήθευση…"
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/runtime-package-row.tsx
-#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr "Έκδοση"
@@ -55547,6 +55617,7 @@ msgstr "Έκδοση {artifact_version}"
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-component-status.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/whats-new-release-changes.tsx
 msgid "Version {version}"
 msgstr "Έκδοση {version}"
@@ -56190,11 +56261,6 @@ msgstr "Προειδοποιήσεις"
 msgid "was {statusText} when checked"
 msgstr "ήταν {statusText} κατά τον έλεγχο"
 
-#: src/components/clio/settings-peer-card.tsx
-msgctxt "a value before it changed"
-msgid "Was:"
-msgstr "Πριν:"
-
 #: src/components/clio/variant-pick-card.tsx
 msgid "Watch the drafts"
 msgstr "Παρακολούθηση των προχείρων"
@@ -56331,6 +56397,10 @@ msgstr "Τι λαμβάνει μια νέα συνομιλία σε αυτόν �
 msgid "What answers at this address isn’t an agent card. Check the address."
 msgstr "Αυτό που απαντά σε αυτή τη διεύθυνση δεν είναι κάρτα πράκτορα. Ελέγξτε τη διεύθυνση."
 
+#: src/components/clio/settings-peer-kept-card.tsx
+msgid "What changed"
+msgstr "Τι άλλαξε"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
 msgstr "Τι άλλαξε με την ενημέρωσή σας."
@@ -56368,7 +56438,6 @@ msgstr "Σε τι έχει πρόσβαση"
 msgid "What it can use"
 msgstr "Τι μπορεί να χρησιμοποιήσει"
 
-#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "What it does"
 msgstr "Τι κάνει"
@@ -56490,6 +56559,10 @@ msgstr "Τι πήγε στραβά, με λίγα λόγια"
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "What you allow"
 msgstr "Τι επιτρέπετε"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "What you can ask it"
+msgstr "Τι μπορείτε να του ζητήσετε"
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"

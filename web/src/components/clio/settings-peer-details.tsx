@@ -10,9 +10,10 @@ import {
   peerStatus,
   type Peer,
 } from '@/lib/peers';
+import { cn } from '@/lib/utils';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { PeerKeptCard } from './settings-peer-card';
+import { PeerKeptCard } from './settings-peer-kept-card';
 import { t } from '@lingui/core/macro';
 
 /** A value and whose words it is: the person's, or the card's. */
@@ -69,37 +70,37 @@ export function PeerDetailsDialog({
       ? peerFailure(change.error)
       : undefined;
   const items: KeyValueItem[] = [];
+  // The card shows its own name and whether the agent can be used.
+  const hasCard = peer.protocol === 'a2a' && Boolean(peer.keptCard ?? check.data);
+  if (ownA2a && !(hasCard && peer.titleFromCard))
+    items.push({
+      label: t`Name`,
+      value: peer.unnamed ? (
+        t`Not said`
+      ) : (
+        <Sourced fromCard={peer.titleFromCard}>{peer.title}</Sourced>
+      ),
+      wrap: true,
+    });
   if (ownA2a)
-    items.push(
-      {
-        label: t`Name`,
-        value: peer.unnamed ? (
-          t`Not said`
+    items.push({
+      label: t`When to use it`,
+      value:
+        peer.descriptionFromCard || peer.description ? (
+          <Sourced fromCard={peer.descriptionFromCard}>
+            {peer.descriptionFromCard ? t`What it says it does, and its skills` : peer.description}
+          </Sourced>
         ) : (
-          <Sourced fromCard={peer.titleFromCard}>{peer.title}</Sourced>
+          t`Not said`
         ),
-        wrap: true,
-      },
-      {
-        label: t`When to use it`,
-        value:
-          peer.descriptionFromCard || peer.description ? (
-            <Sourced fromCard={peer.descriptionFromCard}>
-              {peer.descriptionFromCard
-                ? t`What it says it does, and its skills`
-                : peer.description}
-            </Sourced>
-          ) : (
-            t`Not said`
-          ),
-        wrap: true,
-      },
-    );
+      wrap: true,
+    });
   items.push(
     { label: t`Kind`, value: peerKindLabel(peer.protocol), wrap: true },
     { label: t`Comes from`, value: peerSourceLabel(peer, pluginName), wrap: true },
-    { label: t`State`, value: problem?.text ?? peerStatus(peer).label, wrap: true },
   );
+  if (!hasCard)
+    items.push({ label: t`State`, value: problem?.text ?? peerStatus(peer).label, wrap: true });
   if (peer.availability.reason === 'token_given_with_run')
     items.push({ label: t`Token`, value: t`Its script gives the token with each run`, wrap: true });
   else if (peer.protocol === 'a2a')
@@ -165,9 +166,6 @@ export function PeerDetailsDialog({
           {t`Only the conversations of its script can use this peer. Change it in the script.`}
         </p>
       ) : null}
-      <div className="@container">
-        <KeyValueGrid items={items} variant="facts" />
-      </div>
       {peer.protocol === 'a2a' ? (
         <PeerKeptCard
           checking={check.isPending}
@@ -196,6 +194,9 @@ export function PeerDetailsDialog({
           }
         />
       ) : null}
+      <div className={cn('@container', hasCard && 'mt-4')}>
+        <KeyValueGrid items={items} variant="facts" />
+      </div>
     </DialogFrame>
   );
 }

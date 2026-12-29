@@ -7,7 +7,7 @@ import { usePeerCardCheck, type usePeerActions } from '@/hooks/use-peer-actions'
 import { vocab } from '@/lib/brand-vocabulary';
 import type { ExternalAgentEntry } from '@/lib/external-agents';
 import { identifierInputProps, proseInputProps } from '@/lib/identifier-input';
-import type { PeerCard } from '@/lib/peer-card';
+import { PEER_TOKEN_REQUIRED, type PeerCard } from '@/lib/peer-card';
 import {
   cardCheckBody,
   decodePeer,
@@ -28,7 +28,8 @@ import {
   type TokenDraft,
 } from '@/lib/peers';
 import { DialogFrame } from './primitives/dialog-frame';
-import { PeerCardView, PeerKeptCard } from './settings-peer-card';
+import { PeerCardCheckButton, PeerCardView } from './settings-peer-card';
+import { PeerKeptCard } from './settings-peer-kept-card';
 import { SettingsChoice, SettingsRow } from './settings-row';
 import { ph, t } from '@lingui/core/macro';
 
@@ -36,9 +37,6 @@ const { agent } = vocab;
 
 const TEXTAREA =
   'min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-pre-wrap md:text-menu dark:bg-sidebar';
-
-/** The problem of a card that belongs at the token's field. */
-const TOKEN_REQUIRED = 'a2a_token_required';
 
 const fieldId = (field: PeerField) => `peer-${field.replaceAll('_', '-')}`;
 
@@ -181,7 +179,7 @@ export function PeerDialog({
           setDraft((current) => ({ ...current, id: proposedCardId(read, current.card) }));
         if (
           readWith(latest.current) === checking &&
-          read.live?.problems.some(({ code }) => code === TOKEN_REQUIRED)
+          read.live?.problems.some(({ code }) => code === PEER_TOKEN_REQUIRED)
         )
           setFailure({
             field: 'token',
@@ -196,7 +194,10 @@ export function PeerDialog({
     });
   };
   useEffect(() => {
-    if (!checked?.asked || checked.card.live?.problems.some(({ code }) => code === TOKEN_REQUIRED))
+    if (
+      !checked?.asked ||
+      checked.card.live?.problems.some(({ code }) => code === PEER_TOKEN_REQUIRED)
+    )
       return;
     cardHeading.current?.focus({ preventScroll: true });
     cardHeading.current?.closest('section')?.scrollIntoView({ block: 'nearest' });
@@ -334,7 +335,6 @@ export function PeerDialog({
             live={live}
             onCheck={address ? () => runCheck(false) : undefined}
             peer={peer}
-            problemAtField={failedField === 'token' ? TOKEN_REQUIRED : undefined}
             stale={mustCheck}
             take={
               peer.source === 'person'
@@ -345,20 +345,13 @@ export function PeerDialog({
           />
         ) : checked ? (
           <PeerCardView
-            actions={
-              <Button
-                disabled={check.isPending}
-                onClick={() => runCheck(false)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {check.isPending ? t`Checking…` : t`Check again`}
-              </Button>
+            action={
+              mustCheck ? null : (
+                <PeerCardCheckButton checking={check.isPending} onCheck={() => runCheck(false)} />
+              )
             }
             card={checked.card}
             headingRef={cardHeading}
-            problemAtField={failedField === 'token' ? TOKEN_REQUIRED : undefined}
             stale={mustCheck}
           />
         ) : null}
@@ -457,7 +450,11 @@ export function PeerDialog({
           >
             <Hinted
               field="required_skills"
-              hint={t`Optional. One skill id on each line. The peer isn’t used if it lacks one.`}
+              hint={
+                fromCard?.skills.length
+                  ? t`Optional. One skill id on each line, as the card’s connection details list them. The peer isn’t used if it lacks one.`
+                  : t`Optional. One skill id on each line. The peer isn’t used if it lacks one.`
+              }
             >
               <Textarea
                 {...identifierInputProps}

@@ -1,37 +1,50 @@
-import { ChevronRightIcon } from 'lucide-react';
+import { Trans } from '@lingui/react/macro';
+import {
+  BotIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+  CircleDashedIcon,
+  KeyRoundIcon,
+} from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ExternalLink } from '@/components/ui/external-link';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import {
-  peerCardChanges,
-  peerCardNeeds,
-  peerCardProblemText,
+  peerCardStanding,
   type PeerCard,
-  type PeerCardChanges,
   type PeerCardSkill,
+  type PeerCardStanding,
 } from '@/lib/peer-card';
-import type { Peer } from '@/lib/peers';
 import { cn } from '@/lib/utils';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
-import { Tag } from './primitives/tag';
+import { Monogram } from './primitives/monogram';
 import { TruncatedText } from './primitives/truncated-text';
 import { useHasTruncatedText } from './primitives/use-has-truncated-text';
-import { ph, plural, t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 
 /** Skills shown before the rest is asked for; a card may have fifty. */
 const FIRST_SKILLS = 6;
-/** Up to this many skills, their examples are open from the start. */
+/** Up to this many skills, each shows several of its examples; past it, one. */
 const FEW_SKILLS = 3;
 const LINK =
-  'rounded-sm text-accent-foreground underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'rounded-sm text-accent-foreground underline decoration-accent-foreground/40 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring';
 const QUIET_BUTTON =
   'w-fit rounded-sm text-left text-label text-accent-foreground underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring';
 
 /** Another party's words, as they are: a few lines, and the rest on request. */
-function CardText({ text, lines, className }: { text: string; lines: number; className?: string }) {
+export function CardText({
+  text,
+  lines,
+  className,
+}: {
+  text: string;
+  lines: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const cut = useHasTruncatedText(ref, expanded);
@@ -59,244 +72,359 @@ function CardText({ text, lines, className }: { text: string; lines: number; cla
   );
 }
 
-function Disclosure({
-  label,
-  name,
-  defaultOpen = false,
-  children,
-}: {
-  label: string;
-  /** The whole name for a screen reader, when the label alone is ambiguous in a list. */
-  name?: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
+/** Things a person would say to the agent, drawn as what they are: messages to it. */
+function Examples({ skill, first }: { skill: PeerCardSkill; first: number }) {
+  const [all, setAll] = useState(false);
+  const { name, examples } = skill;
+  const shown = all ? examples : examples.slice(0, first);
+  const rest = examples.length - first;
   return (
-    <Collapsible onOpenChange={setOpen} open={open}>
-      <CollapsibleTrigger asChild>
+    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+      <ul aria-label={t`Examples: ${name}`} className="contents">
+        {shown.map((example, index) => (
+          <li
+            className="max-w-full min-w-0 rounded-[13px] rounded-bl-[3px] border border-border bg-popover px-2.5 py-[3px] text-foreground"
+            data-slot="peer-card-example"
+            key={`${index}:${example}`}
+          >
+            <CardText lines={2} text={t`“${example}”`} />
+          </li>
+        ))}
+      </ul>
+      {rest > 0 ? (
         <button
-          aria-label={name}
-          className="flex w-fit max-w-full items-center gap-1 rounded-sm text-left text-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          aria-expanded={all}
+          className={QUIET_BUTTON}
+          onClick={() => setAll(!all)}
           type="button"
         >
-          <ChevronRightIcon
-            aria-hidden="true"
-            className={cn(
-              'size-3 shrink-0 transition-transform motion-reduce:transition-none',
-              open && 'rotate-90',
-            )}
-          />
-          {label}
+          {all ? t`Show less` : plural(rest, { one: '# more example', other: '# more examples' })}
         </button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="min-w-0 pt-1 pl-4">{children}</CollapsibleContent>
-    </Collapsible>
+      ) : null}
+    </div>
   );
 }
 
-function Skill({ skill, examplesOpen }: { skill: PeerCardSkill; examplesOpen: boolean }) {
-  const count = plural(skill.examples.length, { one: '# example', other: '# examples' });
+/** One thing the agent can do: its name, what it does, and how one asks for it. */
+export function PeerCardSkillText({
+  skill,
+  examples = 1,
+  isNew = false,
+  children,
+}: {
+  skill: PeerCardSkill;
+  /** Examples shown before the rest is asked for. */
+  examples?: number;
+  /** The words are new to the person: they lead, and what they were follows. */
+  isNew?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <li className="grid min-w-0 gap-1 py-2 last:pb-0" data-slot="peer-card-skill">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">
-        <span className="min-w-0 font-medium" dir="auto">
-          {skill.name}
-        </span>
-        {skill.id && skill.id !== skill.name ? (
-          <span className="min-w-0 font-mono text-caption text-muted-foreground">{skill.id}</span>
-        ) : null}
-      </div>
+    <>
+      <h5 className="font-medium text-foreground [overflow-wrap:anywhere]" dir="auto">
+        {skill.name}
+      </h5>
       {skill.description ? (
-        <CardText className="text-muted-foreground" lines={3} text={skill.description} />
+        <CardText
+          className={isNew ? undefined : 'text-muted-foreground'}
+          lines={2}
+          text={skill.description}
+        />
       ) : null}
-      {skill.tags.length ? (
-        <ul aria-label={t`Tags`} className="flex min-w-0 flex-wrap gap-1">
-          {skill.tags.map((tag, index) => (
-            <li className="flex min-w-0" key={`${index}:${tag}`}>
-              <Tag className="max-w-full shrink" tone="chip" width="auto">
-                {tag}
-              </Tag>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {skill.examples.length ? (
-        <Disclosure defaultOpen={examplesOpen} label={count} name={`${count}: ${skill.name}`}>
-          <ul className="grid min-w-0 gap-1">
-            {skill.examples.map((example, index) => (
-              <li
-                className="min-w-0 border-l-2 border-border pl-2 [overflow-wrap:anywhere]"
-                dir="auto"
-                key={`${index}:${example}`}
-              >
-                {example}
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
-      ) : null}
-    </li>
+      {children}
+      {skill.examples.length ? <Examples first={examples} skill={skill} /> : null}
+    </>
   );
 }
 
-function Skills({ skills, label }: { skills: readonly PeerCardSkill[]; label: string }) {
+function Skills({ skills }: { skills: readonly PeerCardSkill[] }) {
   const [all, setAll] = useState(false);
   const headingId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const shown = all ? skills : skills.slice(0, FIRST_SKILLS);
+  const few = skills.length <= FEW_SKILLS;
   return (
-    <div className="min-w-0">
+    <div className="grid min-w-0 gap-2.5 border-t border-border px-4 py-3.5">
       <h4 className="text-label font-normal text-muted-foreground" id={headingId}>
-        {label}
+        {t`What you can ask it`}
       </h4>
-      <ul aria-labelledby={headingId} className="divide-y divide-border/70" ref={listRef}>
+      <ul
+        aria-labelledby={headingId}
+        className={cn('grid min-w-0', few ? 'gap-3.5' : '-mt-2 divide-y divide-border/70')}
+        ref={listRef}
+      >
         {shown.map((skill, index) => (
-          <Skill
-            examplesOpen={skills.length <= FEW_SKILLS}
+          <li
+            className={cn('grid min-w-0 gap-0.5', !few && 'py-2.5')}
+            data-slot="peer-card-skill"
             key={`${index}:${skill.id}`}
-            skill={skill}
-          />
+          >
+            <PeerCardSkillText examples={few ? 3 : 1} skill={skill} />
+          </li>
         ))}
       </ul>
       {skills.length > FIRST_SKILLS ? (
-        <button
+        <Button
           aria-expanded={all}
-          className={QUIET_BUTTON}
+          className="w-full"
           onClick={() => {
             setAll(!all);
             if (all) listRef.current?.scrollIntoView({ block: 'nearest' });
           }}
+          size="sm"
           type="button"
+          variant="outline"
         >
           {all
             ? t`Show fewer skills`
             : plural(skills.length, { one: 'Show the # skill', other: 'Show all # skills' })}
-        </button>
+        </Button>
       ) : null}
     </div>
   );
 }
 
-const skillsLabel = (count: number) => plural(count, { one: '# skill', other: '# skills' });
+const STANDING = {
+  ready: { icon: CheckIcon, className: 'bg-primary/10', iconClassName: 'text-primary' },
+  token: { icon: KeyRoundIcon, className: 'bg-warning/12', iconClassName: 'text-warning' },
+  blocked: {
+    icon: CircleAlertIcon,
+    className: 'bg-destructive/12',
+    iconClassName: 'text-destructive',
+  },
+  unchecked: {
+    icon: CircleDashedIcon,
+    className: 'bg-muted',
+    iconClassName: 'text-muted-foreground',
+  },
+} as const;
 
-function cardFacts(card: PeerCard): KeyValueItem[] {
-  const { organization, url } = card.provider;
-  const items: KeyValueItem[] = [];
-  if (organization || url)
-    items.push({
-      label: t`Provided by`,
-      value: url ? (
-        <ExternalLink className={LINK} href={url}>
-          {organization || url}
-        </ExternalLink>
-      ) : (
-        organization
-      ),
-      wrap: true,
-    });
-  if (card.version) items.push({ label: t`Version`, value: card.version, mono: true, wrap: true });
-  if (card.live) items.push({ label: t`Needs`, value: peerCardNeeds(card.live), wrap: true });
-  if (card.live?.documentationUrl)
-    items.push({
-      label: t`Documentation`,
-      value: (
-        <ExternalLink className={LINK} href={card.live.documentationUrl}>
-          {card.live.documentationUrl}
-        </ExternalLink>
-      ),
-      wrap: true,
-    });
-  return items;
-}
-
-function connectionFacts(card: PeerCard): KeyValueItem[] {
-  const { live } = card;
-  if (!live) return [];
-  const items: KeyValueItem[] = [];
-  if (live.protocol) {
-    items.push(
-      {
-        label: t`Protocol`,
-        // i18n-ignore: protocol names, identical in every language
-        value: `A2A ${live.protocol.version} ${live.protocol.binding}`,
-        mono: true,
-        wrap: true,
-      },
-      { label: t`Work goes to`, value: live.protocol.url, mono: true, wrap: true },
-    );
-  } else if (live.offered.length)
-    items.push({
-      label: t`Connections offered`,
-      value: formatList(live.offered),
-      mono: true,
-      wrap: true,
-    });
-  items.push({
-    label: t({ message: 'Answers', context: 'verb: how an agent replies' }),
-    value: live.streaming ? t`Bit by bit, while it works` : t`Once, when it is done`,
-    wrap: true,
-  });
-  if (live.inputModes.length)
-    items.push({ label: t`Takes`, value: formatList(live.inputModes), mono: true, wrap: true });
-  if (live.outputModes.length)
-    items.push({ label: t`Returns`, value: formatList(live.outputModes), mono: true, wrap: true });
-  return items;
-}
-
-/** Why the service can't use the agent; `except` is a reason already said at its field. */
-function CardProblems({ card, except }: { card: PeerCard; except?: string }) {
-  const problems = (card.live?.problems ?? []).filter(({ code }) => code !== except);
-  if (!card.live || card.live.usable || (!problems.length && card.live.problems.length))
-    return null;
+/** Whether the agent can be used, in words: the first thing to know after its name. */
+export function PeerCardStandingLine({ standing }: { standing: PeerCardStanding }) {
+  const { icon: Icon, className, iconClassName } = STANDING[standing.kind];
   return (
     <div
-      className="grid gap-1 rounded-md border border-warning/45 px-2.5 py-2 text-pretty [overflow-wrap:anywhere]"
-      data-slot="peer-card-problems"
-      role="alert"
+      className={cn('flex min-w-0 gap-2 px-4 py-2 text-pretty [overflow-wrap:anywhere]', className)}
+      data-slot="peer-card-standing"
+      data-standing={standing.kind}
+      role={standing.kind === 'blocked' ? 'alert' : undefined}
     >
-      <p className="font-medium">{t`This agent can’t be used`}</p>
-      {problems.map((problem, index) => {
-        const text = peerCardProblemText(problem);
-        return (
-          <div key={`${index}:${problem.code}`}>
-            <p>{text}</p>
-            {problem.message && problem.message !== text ? (
-              <p className="text-muted-foreground">{problem.message}</p>
-            ) : null}
-          </div>
-        );
-      })}
+      <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center">
+        <Icon className={cn('size-3.5', iconClassName)} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap gap-x-2">
+          <span className="font-medium">{standing.title}</span>
+          {standing.note ? <span className="text-muted-foreground">{standing.note}</span> : null}
+        </p>
+        {standing.reasons.map((reason) => (
+          <p key={reason}>{reason}</p>
+        ))}
+        {standing.remedy ? <p className="mt-0.5 text-muted-foreground">{standing.remedy}</p> : null}
+      </div>
     </div>
   );
 }
 
-/** An agent's card, as its owner wrote it: what it is, what it can do and what it needs. */
+/** Who provides the agent and its version, as one sentence. */
+function Provenance({ card }: { card: PeerCard }) {
+  const { organization, url } = card.provider;
+  const { version } = card;
+  const documentation = card.live?.documentationUrl;
+  const name = organization || url;
+  const provider = url ? (
+    <ExternalLink className={LINK} href={url}>
+      {name}
+    </ExternalLink>
+  ) : (
+    <span dir="auto">{name}</span>
+  );
+  if (!name && !version && !documentation) return null;
+  return (
+    <p className="flex min-w-0 flex-wrap gap-x-3 text-label text-muted-foreground [overflow-wrap:anywhere]">
+      {name && version ? (
+        <span>
+          <Trans>
+            By {provider}, version {version}
+          </Trans>
+        </span>
+      ) : name ? (
+        <span>
+          <Trans>By {provider}</Trans>
+        </span>
+      ) : version ? (
+        <span>{t`Version ${version}`}</span>
+      ) : null}
+      {documentation ? (
+        <ExternalLink className={LINK} href={documentation}>
+          {t`Documentation`}
+        </ExternalLink>
+      ) : null}
+    </p>
+  );
+}
+
+function connectionFacts(card: PeerCard): KeyValueItem[] {
+  const { live } = card;
+  const items: KeyValueItem[] = [];
+  if (card.fetchedAt)
+    items.push({ label: t`Card read`, value: formatDateTime(card.fetchedAt), wrap: true });
+  if (live) {
+    if (live.protocol) {
+      items.push(
+        {
+          label: t`Protocol`,
+          // i18n-ignore: protocol names, identical in every language
+          value: `A2A ${live.protocol.version} ${live.protocol.binding}`,
+          mono: true,
+          wrap: true,
+        },
+        { label: t`Work goes to`, value: live.protocol.url, mono: true, wrap: true },
+      );
+    } else if (live.offered.length)
+      items.push({
+        label: t`Connections offered`,
+        value: formatList(live.offered),
+        mono: true,
+        wrap: true,
+      });
+    items.push({
+      label: t({ message: 'Answers', context: 'verb: how an agent replies' }),
+      value: live.streaming ? t`Bit by bit, while it works` : t`Once, when it is done`,
+      wrap: true,
+    });
+    if (live.inputModes.length)
+      items.push({ label: t`Takes`, value: formatList(live.inputModes), mono: true, wrap: true });
+    if (live.outputModes.length)
+      items.push({
+        label: t`Returns`,
+        value: formatList(live.outputModes),
+        mono: true,
+        wrap: true,
+      });
+    const reported = live.problems.map(({ message }) => message).filter(Boolean);
+    if (reported.length)
+      items.push({
+        label: t`Service’s report`,
+        value: <span className="whitespace-pre-line">{reported.join('\n')}</span>,
+        wrap: true,
+      });
+  }
+  if (card.skills.length)
+    items.push({
+      label: t`Skill ids and tags`,
+      value: (
+        <ul className="grid min-w-0 gap-1">
+          {card.skills.map((skill, index) => (
+            <li key={`${index}:${skill.id}`}>
+              <span className="font-mono text-caption">{skill.id || skill.name}</span>
+              {skill.tags.length ? (
+                <span className="ml-2 text-muted-foreground">{formatList(skill.tags)}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ),
+      wrap: true,
+    });
+  return items;
+}
+
+/** What only a developer needs, behind one control, beside the quiet card actions. */
+function CardFooter({ card, action }: { card: PeerCard; action?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const facts = connectionFacts(card);
+  if (!facts.length && !action) return null;
+  return (
+    <Collapsible
+      className="min-w-0 border-t border-border px-4 py-1.5"
+      onOpenChange={setOpen}
+      open={open}
+    >
+      <div className="flex min-h-7 min-w-0 flex-wrap items-center justify-between gap-x-3">
+        {facts.length ? (
+          <CollapsibleTrigger asChild>
+            <button
+              className="-ml-0.5 flex w-fit max-w-full items-center gap-1 rounded-sm text-left text-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              type="button"
+            >
+              <ChevronRightIcon
+                aria-hidden="true"
+                className={cn(
+                  'size-3 shrink-0 transition-transform motion-reduce:transition-none',
+                  open && 'rotate-90',
+                )}
+              />
+              {t`Connection details`}
+            </button>
+          </CollapsibleTrigger>
+        ) : null}
+        {action}
+      </div>
+      <CollapsibleContent className="min-w-0 pt-1.5 pb-2">
+        <div className="@container">
+          <KeyValueGrid items={facts} variant="facts" />
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+/** Reads the agent's card again; quiet, since the card is what matters. */
+export function PeerCardCheckButton({
+  checking,
+  first = false,
+  onCheck,
+}: {
+  checking: boolean;
+  /** No card was read yet. */
+  first?: boolean;
+  onCheck: () => void;
+}) {
+  return (
+    <Button
+      className="-mr-2 text-label font-normal text-muted-foreground"
+      disabled={checking}
+      onClick={onCheck}
+      size="sm"
+      type="button"
+      variant="ghost"
+    >
+      <RefreshIcon aria-hidden="true" className="size-3" />
+      {checking
+        ? t`Checking…`
+        : first
+          ? t({ message: 'Check', context: 'verb: read an agent’s card' })
+          : t`Check again`}
+    </Button>
+  );
+}
+
+/** An agent's card: who it is, whether it can be used, and what one can ask it. */
 export function PeerCardView({
   card,
-  problemAtField,
+  standing = card.live ? peerCardStanding(card.live) : undefined,
   stale = false,
   notice,
-  actions,
+  action,
   headingRef,
 }: {
   card: PeerCard;
-  /** The code of a problem the form shows at its field. */
-  problemAtField?: string;
+  /** Whether it can be used; a card read just now says so itself. */
+  standing?: PeerCardStanding;
   /** The card of another address or token than the form has now. */
   stale?: boolean;
   /** What a check of a kept card found, over the card. */
   notice?: ReactNode;
-  /** Controls at the end of the card's title line. */
-  actions?: ReactNode;
+  /** A quiet control at the end of the card. */
+  action?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
-  const facts = cardFacts(card);
-  const connection = connectionFacts(card);
+  const unusable = standing?.kind === 'blocked';
   return (
     <section
       aria-label={t`Agent card`}
-      className="my-3 grid min-w-0 gap-2.5 rounded-lg border border-border bg-muted/30 p-3 text-menu"
+      className="my-3 grid min-w-0 gap-2.5 text-menu"
       data-slot="peer-card"
     >
       {stale ? (
@@ -306,219 +434,51 @@ export function PeerCardView({
       ) : null}
       {notice}
       <div
-        className={cn('grid min-w-0 gap-2.5', stale && 'opacity-45')}
+        className={cn(
+          'grid min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-xs',
+          stale && 'opacity-45',
+        )}
         data-slot="peer-card-body"
         inert={stale}
       >
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-          <div className="min-w-0 flex-[1_1_10rem]">
+        <div className="flex min-w-0 items-center gap-3 px-4 py-3.5">
+          <Monogram
+            className={cn(
+              'size-10 self-start rounded-[11px] text-ui',
+              unusable && 'bg-muted text-muted-foreground',
+            )}
+            fallback={<BotIcon className="size-5" />}
+            name={card.name}
+          />
+          <div className="grid min-w-0 flex-1 gap-0.5">
             <h3
-              className="text-ui leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
+              className="font-heading text-title font-semibold text-pretty outline-none [overflow-wrap:anywhere]"
               dir="auto"
               ref={headingRef}
               tabIndex={-1}
             >
               {card.name || t`An agent without a name`}
             </h3>
-            {card.fetchedAt ? (
-              <p className="text-label text-muted-foreground">
-                {t`Read ${ph({ date: formatDateTime(card.fetchedAt) })}`}
-              </p>
-            ) : null}
+            <Provenance card={card} />
           </div>
-          {actions}
         </div>
-        <CardProblems card={card} except={problemAtField} />
-        {card.description ? (
-          <CardText lines={6} text={card.description} />
-        ) : (
-          <p className="text-muted-foreground">{t`Its card doesn’t say what it does.`}</p>
-        )}
-        {facts.length ? (
-          <div className="@container">
-            <KeyValueGrid items={facts} variant="facts" />
-          </div>
-        ) : null}
+        {standing ? <PeerCardStandingLine standing={standing} /> : null}
+        <div className="px-4 py-3.5">
+          {card.description ? (
+            <CardText className="text-ui leading-relaxed" lines={5} text={card.description} />
+          ) : (
+            <p className="text-muted-foreground">{t`Its card doesn’t say what it does.`}</p>
+          )}
+        </div>
         {card.skills.length ? (
-          <Skills label={skillsLabel(card.skills.length)} skills={card.skills} />
+          <Skills skills={card.skills} />
         ) : (
-          <p className="text-muted-foreground">{t`Its card lists no skills.`}</p>
+          <p className="border-t border-border px-4 py-3 text-muted-foreground">
+            {t`Its card lists no skills.`}
+          </p>
         )}
-        {connection.length ? (
-          <Disclosure label={t`Connection details`}>
-            <div className="@container">
-              <KeyValueGrid items={connection} variant="facts" />
-            </div>
-          </Disclosure>
-        ) : null}
+        <CardFooter action={action} card={card} />
       </div>
     </section>
-  );
-}
-
-function WasNow({ label, was, now }: { label: string; was: string; now: string }) {
-  return (
-    <div className="grid min-w-0 gap-0.5">
-      <h4 className="text-label font-normal text-muted-foreground">{label}</h4>
-      <CardText lines={4} text={now || t`Nothing now`} />
-      <div className="flex min-w-0 gap-1.5 text-muted-foreground">
-        <span className="shrink-0">
-          {t({ message: 'Was:', context: 'a value before it changed' })}
-        </span>
-        <div className="min-w-0 flex-1">
-          <CardText lines={2} text={was || t`Nothing`} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CardChanges({ changes }: { changes: PeerCardChanges }) {
-  return (
-    <>
-      {changes.name ? <WasNow label={t`Name`} {...changes.name} /> : null}
-      {changes.version ? <WasNow label={t`Version`} {...changes.version} /> : null}
-      {changes.description ? <WasNow label={t`What it does`} {...changes.description} /> : null}
-      {changes.added.length ? <Skills label={t`New skills`} skills={changes.added} /> : null}
-      {changes.changed.length ? (
-        <Skills label={t`Changed skills`} skills={changes.changed} />
-      ) : null}
-      {changes.removed.length ? (
-        <div className="min-w-0">
-          <h4 className="text-label font-normal text-muted-foreground">{t`Skills it no longer has`}</h4>
-          <p className="[overflow-wrap:anywhere]">
-            {formatList(changes.removed.map((skill) => skill.name))}
-          </p>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-/**
- * The card a peer keeps, a way to read the agent's card again, and what differs. The kept
- * card stays until the person takes the new one.
- */
-export function PeerKeptCard({
-  peer,
-  live,
-  checking,
-  failure,
-  problemAtField,
-  stale,
-  onCheck,
-  take,
-  headingRef,
-}: {
-  peer: Peer;
-  /** The agent's card as it is now, once it was read. */
-  live?: PeerCard;
-  checking: boolean;
-  /** Why the card couldn't be read. */
-  failure?: string;
-  problemAtField?: string;
-  stale?: boolean;
-  /** Absent where the service can't read the card for the person. */
-  onCheck?: () => void;
-  /** Keep the new card in place of the old; `chosen` when a form does it on saving. */
-  take?: { onTake: () => void; pending: boolean; chosen?: boolean };
-  headingRef?: Ref<HTMLHeadingElement>;
-}) {
-  const kept = peer.keptCard;
-  const changes = live && kept ? peerCardChanges(kept, live) : undefined;
-  const chosen = Boolean(live && take?.chosen);
-  // Unchanged, the fresh read says more: what it needs and how it is called.
-  const shown =
-    (chosen || !kept) && live
-      ? live
-      : kept && live && !changes
-        ? { ...live, fetchedAt: kept.fetchedAt }
-        : kept;
-  const check = onCheck ? (
-    <Button disabled={checking} onClick={onCheck} size="sm" type="button" variant="outline">
-      {checking
-        ? t`Checking…`
-        : kept || live
-          ? t`Check again`
-          : t({ message: 'Check', context: 'verb: read an agent’s card' })}
-    </Button>
-  ) : null;
-  const takeButton =
-    take && live && !chosen && (changes || !kept) ? (
-      <Button
-        className="w-fit"
-        disabled={take.pending}
-        onClick={take.onTake}
-        size="sm"
-        type="button"
-      >
-        {take.pending ? t`Saving…` : kept ? t`Use the new card` : t`Save this card`}
-      </Button>
-    ) : null;
-  const notice = (
-    <>
-      {failure ? (
-        <p className="text-pretty text-destructive" role="alert">
-          {failure}
-        </p>
-      ) : null}
-      {chosen ? (
-        <p className="text-pretty" role="status">
-          {t`This becomes the saved card when you save.`}
-        </p>
-      ) : changes && live ? (
-        <div
-          className="grid min-w-0 gap-2.5 rounded-md border border-warning/45 bg-popover p-2.5"
-          data-slot="peer-card-changes"
-        >
-          <div className="grid gap-0.5" role="status">
-            <p className="font-medium">{t`The agent changed its card`}</p>
-            <p className="text-pretty text-muted-foreground">
-              {t`The saved card, below, stays in use until you take the new one.`}
-            </p>
-          </div>
-          <CardChanges changes={changes} />
-          <CardProblems card={live} except={problemAtField} />
-          {takeButton}
-        </div>
-      ) : live && kept ? (
-        <p role="status">{t`The card hasn’t changed.`}</p>
-      ) : peer.cardChanged && !live && !checking ? (
-        <p className="text-pretty">{t`The agent changed its card. Check again to see what is new.`}</p>
-      ) : live && take && !kept ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="min-w-0 flex-[1_1_12rem] text-pretty">{t`This card isn’t saved yet.`}</p>
-          {takeButton}
-        </div>
-      ) : null}
-    </>
-  );
-  if (!shown)
-    return failure || check ? (
-      <section
-        aria-label={t`Agent card`}
-        className="my-3 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 p-3 text-menu"
-        data-slot="peer-card"
-      >
-        <div className="min-w-0 flex-[1_1_12rem]">
-          {failure ? null : checking ? (
-            <StateView className="px-0" kind="loading" size="row" title={t`Reading its card…`} />
-          ) : (
-            <p>{t`No card of this agent is saved.`}</p>
-          )}
-          {notice}
-        </div>
-        {check}
-      </section>
-    ) : null;
-  return (
-    <PeerCardView
-      actions={stale ? null : check}
-      card={shown}
-      headingRef={headingRef}
-      notice={stale ? null : notice}
-      problemAtField={problemAtField}
-      stale={stale}
-    />
   );
 }

@@ -123,7 +123,7 @@ export interface PeerCardChanges {
   version?: { was: string; now: string };
   description?: { was: string; now: string };
   added: PeerCardSkill[];
-  changed: PeerCardSkill[];
+  changed: { was: PeerCardSkill; now: PeerCardSkill }[];
   removed: PeerCardSkill[];
 }
 
@@ -134,9 +134,11 @@ export function peerCardChanges(kept: PeerCard, now: PeerCard): PeerCardChanges 
   const before = new Map(kept.skills.map((skill) => [skill.id || skill.name, skill]));
   const after = new Set(now.skills.map((skill) => skill.id || skill.name));
   const added = now.skills.filter((skill) => !before.has(skill.id || skill.name));
-  const changed = now.skills.filter((skill) => {
+  const changed = now.skills.flatMap((skill) => {
     const old = before.get(skill.id || skill.name);
-    return old !== undefined && JSON.stringify(old) !== JSON.stringify(skill);
+    return old !== undefined && JSON.stringify(old) !== JSON.stringify(skill)
+      ? [{ was: old, now: skill }]
+      : [];
   });
   const removed = kept.skills.filter((skill) => !after.has(skill.id || skill.name));
   const changes: PeerCardChanges = {
@@ -178,22 +180,72 @@ function schemeLabel(scheme: string): string {
   }
 }
 
-/** What the agent asks for before it takes work, and whether the service can give it. */
-export function peerCardNeeds({ auth }: LivePeerCard): string {
-  if (!auth.required) return t`No token`;
-  if (!auth.supported) {
-    const schemes = formatList(auth.schemes.map(schemeLabel));
-    return schemes
-      ? t`A sign-in that isn’t supported here: ${schemes}`
-      : t`A sign-in that isn’t supported here`;
-  }
-  return auth.tokenGiven ? t`A token. One was given.` : t`A token. None was given.`;
+/** Whether an agent can be used, as its card shows it. */
+export interface PeerCardStanding {
+  kind: 'ready' | 'token' | 'blocked' | 'unchecked';
+  title: string;
+  /** A few quiet words beside the title. */
+  note?: string;
+  /** Why it can't be used. */
+  reasons: string[];
+  /** What to do about it. */
+  remedy?: string;
+}
+
+/** The code of a problem that a token puts right. */
+export const PEER_TOKEN_REQUIRED = 'a2a_token_required';
+
+/** What only the agent's own operator can put right. */
+const OPERATOR_PROBLEMS = new Set([
+  'a2a_auth_unsupported',
+  'a2a_binding_unsupported',
+  'a2a_version_unsupported',
+  'a2a_extension_required',
+  'a2a_invalid_endpoint',
+]);
+
+export const peerNeedsToken = (): PeerCardStanding => ({
+  kind: 'token',
+  title: t`Needs a token`,
+  note: t`It can’t be used without one.`,
+  reasons: [],
+});
+
+/** Whether the service can use the agent of a card read just now, and what to do if not. */
+export function peerCardStanding({ auth, usable, problems }: LivePeerCard): PeerCardStanding {
+  if (usable)
+    return {
+      kind: 'ready',
+      title: t({ message: 'Ready to use', context: 'an agent that can be used' }),
+      note: !auth.required
+        ? t`It needs no token.`
+        : auth.tokenGiven
+          ? t`It needs a token, and has one.`
+          : undefined,
+      reasons: [],
+    };
+  // A missing token is worth saying only when giving one would be enough.
+  const blocking = problems.filter(({ code }) => code !== PEER_TOKEN_REQUIRED);
+  if (problems.length && !blocking.length) return peerNeedsToken();
+  const schemes = formatList(auth.schemes.map(schemeLabel));
+  return {
+    kind: 'blocked',
+    title: t`This agent can’t be used`,
+    reasons: blocking.map((problem) =>
+      problem.code === 'a2a_auth_unsupported' && schemes
+        ? t`It asks for this kind of sign-in: ${schemes}. Only a token can be sent.`
+        : peerCardProblemText(problem),
+    ),
+    remedy: blocking.some(({ code }) => OPERATOR_PROBLEMS.has(code))
+      ? t`Only whoever runs the agent can change this. Check again when they have.`
+      : undefined,
+  };
 }
 
 /** Why the service can't use the agent, in the app's words where it knows the reason. */
 export function peerCardProblemText({ code, message }: PeerCardProblem): string {
   switch (code) {
-    case 'a2a_token_required':
+    case PEER_TOKEN_REQUIRED:
       return t`It needs a token.`;
     case 'a2a_auth_unsupported':
       return t`It asks for a kind of sign-in that isn’t supported here. Only a token can be sent.`;
