@@ -57750,6 +57750,10 @@ msgstr "組織のセキュリティポリシーにより、このデバイスで
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "専用の月間利用枠と、より詳しい検索モード。"
 
+#: src/components/clio/connector-offer-response.tsx
+msgid "Your peer"
+msgstr "あなたの外部エージェント"
+
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr "あなたのプラグイン"

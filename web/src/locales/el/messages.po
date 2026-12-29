@@ -57750,6 +57750,10 @@ msgstr "Η πολιτική ασφαλείας του οργανισμού σα�
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Το δικό σας μηνιαίο όριο και πιο εις βάθος λειτουργίες αναζήτησης."
 
+#: src/components/clio/connector-offer-response.tsx
+msgid "Your peer"
+msgstr "Δικός σας εξωτερικός πράκτορας"
+
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr "Τα πρόσθετά σας"

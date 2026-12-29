@@ -25,6 +25,7 @@ const ENDPOINT_SCOPED_PLUGIN_READS = [
 const ENDPOINT_ONLY_PLUGIN_READS = [
   'agent-draft',
   'session-agent',
+  'summon-targets',
   'tools',
   'hook-inspection',
   'mcp-servers',
@@ -34,7 +35,7 @@ const ENDPOINT_ONLY_PLUGIN_READS = [
  * Reads, keyed by endpoint (and connection scope where supported), that a
  * marketplace or plugin change makes stale: the sources and their revisions
  * (About reads the installed commit from capabilities), the catalog, agents and
- * their resolutions, a plugin's inspection, offers, tools, hooks and the MCP
+ * their resolutions, what `@` can name, a plugin's inspection, offers, tools, hooks and the MCP
  * servers plugins declare.
  */
 export const PLUGIN_DEPENDENT_READS = [

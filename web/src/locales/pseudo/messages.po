@@ -57732,6 +57732,10 @@ msgstr ""
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr ""
 
+#: src/components/clio/connector-offer-response.tsx
+msgid "Your peer"
+msgstr ""
+
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr ""

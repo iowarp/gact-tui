@@ -23,6 +23,7 @@ export const CONNECTOR_DEPENDENT_READS = [
   'agents',
   'agent-resolution',
   'session-agent',
+  'summon-targets',
 ] as const;
 
 /**

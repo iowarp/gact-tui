@@ -1314,6 +1314,9 @@ export function queryInvalidationKeysForEvent({
       queryKeys.pendingApprovals(scope),
       queryKeys.pendingQuestions(scope),
       queryKeys.key('flow-questions', scope, sessionId),
+      // Adding an offered plugin changes the agent, and what `@` can name.
+      queryKeys.key('session-agent', endpoint, sessionId),
+      queryKeys.key('summon-targets', endpoint, sessionId),
     );
   }
   if (isProcessEvent(eventName)) {
@@ -1430,6 +1433,7 @@ export function queryInvalidationKeysForEvent({
     if ((eventName === 'session.upserted' || eventName === 'session.updated') && sessionId) {
       keys.push(queryKeys.key('session', endpoint, sessionId));
       keys.push(queryKeys.key('session-agent', endpoint, sessionId));
+      keys.push(queryKeys.key('summon-targets', endpoint, sessionId));
     }
   }
   // Execution provenance is a durable projection over the semantic ledger,

@@ -9,6 +9,7 @@ import { useConnector, useSessionConnector } from '@/hooks/use-connectors';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import { conversationAnswer, unfilledRequired, type ConnectorDraft } from '@/lib/connector-draft';
 import { bringsMoreThanItsServer } from '@/lib/connector-plugin';
+import { PEER_MARKETPLACE } from '@/lib/extension-library-entries';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { offerContentsLine } from '@/lib/plugin-offer-contents';
 import { cn } from '@/lib/utils';
@@ -169,9 +170,11 @@ export function ConnectorOfferResponse({
   };
   const marketplace = payload?.plugin_ref?.split('/')[0];
   const state = plugin
-    ? marketplace
-      ? t`Plugin from ${marketplace}`
-      : t`Plugin`
+    ? marketplace === PEER_MARKETPLACE
+      ? t`Your peer`
+      : marketplace
+        ? t`Plugin from ${marketplace}`
+        : t`Plugin`
     : on
       ? t`Enabled`
       : t`Not enabled (Add turns it on)`;

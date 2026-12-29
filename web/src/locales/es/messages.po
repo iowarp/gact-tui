@@ -57750,6 +57750,10 @@ msgstr "La política de seguridad de tu organización bloquea el almacenamiento 
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Tu propia cuota mensual y modos de búsqueda más profundos."
 
+#: src/components/clio/connector-offer-response.tsx
+msgid "Your peer"
+msgstr "Tu agente externo"
+
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr "Tus complementos"

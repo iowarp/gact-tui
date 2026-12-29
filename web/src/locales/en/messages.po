@@ -57749,6 +57749,10 @@ msgstr "Your organization's security policy blocks storing credentials with the 
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Your own monthly allowance, and deeper search modes."
 
+#: src/components/clio/connector-offer-response.tsx
+msgid "Your peer"
+msgstr "Your peer"
+
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr "Your plugins"
