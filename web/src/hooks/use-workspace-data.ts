@@ -949,6 +949,7 @@ export function useWorkspaceData({
   useA2uiSessionRegistry(a2uiReferencedSessionIds, {
     ...surrounding,
     immediateIds: [sessionId, ...a2uiOwnerIds],
+    negotiateIds: sessionId ? [sessionId] : [],
   });
   // Every pending approval is rendered. A blocked descendant this view has not
   // discovered yet is labelled by the interaction surface, never hidden.

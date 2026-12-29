@@ -8,11 +8,12 @@ import {
 import {
   a2uiCapabilitiesResponseSchema,
   decodeA2uiCatalogRows,
-  mergeA2uiClientMetadata,
+  prepareA2uiClientMetadata,
 } from './a2ui/index.js';
 import type {
   A2uiCapabilitiesResponse,
   A2uiCatalogListDecodeResult,
+  A2uiClientCapabilitiesMetadata,
   A2uiReferenceResolution,
 } from './a2ui/index.js';
 import { resolveSessionReference, readResolvedReferenceBytes } from './a2ui/reference-transport.js';
@@ -211,27 +212,31 @@ export class A2uiRepository extends PresentationRepository {
     });
   }
 
-  public a2uiAction(
+  public async a2uiAction(
     sessionId: string,
     message: unknown,
     correlation?: { run_id?: string; message_id?: string; part_id?: string; question_id?: string },
     signal?: AbortSignal,
   ): Promise<A2uiActionReply> {
-    return this.transport.request({
+    signal?.throwIfAborted();
+    const prepared = await prepareA2uiClientMetadata(sessionId, undefined, {
+      includeDataModel: true,
+      scope: this.clientMetadataScope,
+      signal,
+    });
+    signal?.throwIfAborted();
+    const result = await this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/actions`,
       headers: A2UI_ACTION_HEADERS,
-      body: {
-        message,
-        correlation,
-        metadata: mergeA2uiClientMetadata(sessionId, undefined, {
-          includeDataModel: true,
-          scope: this.clientMetadataScope,
-        }),
-      },
+      body: prepared.metadata
+        ? { message, correlation, metadata: prepared.metadata }
+        : { message, correlation },
       decode: (value) => a2uiActionReplySchema.parse(value),
       signal,
     });
+    prepared.confirm();
+    return result;
   }
 
   /** HS3: the tabs the plugins mounted in this conversation offer. */
@@ -270,27 +275,30 @@ export class A2uiRepository extends PresentationRepository {
   }
 
   /** HS2 on a tab's surface: the action goes to the server that owns the tab. */
-  public pluginTabAction(
+  public async pluginTabAction(
     sessionId: string,
     tabId: string,
     message: unknown,
     signal?: AbortSignal,
   ): Promise<A2uiActionReply> {
-    return this.transport.request({
+    signal?.throwIfAborted();
+    const prepared = await prepareA2uiClientMetadata(sessionId, undefined, {
+      includeDataModel: true,
+      scope: this.clientMetadataScope,
+      signal,
+    });
+    signal?.throwIfAborted();
+    const result = await this.transport.request({
       method: 'POST',
       path: `${pluginTabPath(sessionId, tabId)}/actions`,
       headers: A2UI_ACTION_HEADERS,
       timeoutMs: PLUGIN_SURFACE_TIMEOUT_MS,
-      body: {
-        message,
-        metadata: mergeA2uiClientMetadata(sessionId, undefined, {
-          includeDataModel: true,
-          scope: this.clientMetadataScope,
-        }),
-      },
+      body: prepared.metadata ? { message, metadata: prepared.metadata } : { message },
       decode: (value) => a2uiActionReplySchema.parse(value),
       signal,
     });
+    prepared.confirm();
+    return result;
   }
 
   /** The primary navigation pages every installed plugin declares (global). */
@@ -390,6 +398,24 @@ export class A2uiRepository extends PresentationRepository {
     return this.transport.request({
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/capabilities`,
+      decode: (value) => a2uiCapabilitiesResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /**
+   * Advertises or clears the active client's A2UI catalog capabilities for a
+   * session once on attach or change (`PUT /v1/sessions/{sid}/a2ui/capabilities`).
+   */
+  public updateA2uiCapabilities(
+    sessionId: string,
+    client: A2uiClientCapabilitiesMetadata | null,
+    signal?: AbortSignal,
+  ): Promise<A2uiCapabilitiesResponse> {
+    return this.transport.request({
+      method: 'PUT',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/capabilities`,
+      body: { client },
       decode: (value) => a2uiCapabilitiesResponseSchema.parse(value),
       signal,
     });

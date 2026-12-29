@@ -1,5 +1,8 @@
 import { SESSION_CACHE_POLICY } from '@/lib/session-cache-retention';
-import { setA2uiClientMetadataResolver } from '@clio/core/v3';
+import {
+  resetA2uiClientCapabilities,
+  setA2uiClientMetadataResolver,
+} from '@clio/core/v3';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type PropsWithChildren } from 'react';
 import { ClioMotionProvider } from '@/components/clio/motion';
@@ -26,10 +29,14 @@ function A2uiClientMetadataRegistrar() {
   const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   useEffect(() => {
-    return setA2uiClientMetadataResolver(async (sessionId) => {
+    const dispose = setA2uiClientMetadataResolver(async (sessionId, signal) => {
       const { firstMessageMetadata } = await import('@/lib/a2ui/first-message-metadata');
-      return firstMessageMetadata(repository, queryClient, sessionId, scope);
+      return firstMessageMetadata(repository, queryClient, sessionId, scope, signal);
     }, scope);
+    return () => {
+      dispose();
+      resetA2uiClientCapabilities(undefined, scope);
+    };
   }, [repository, queryClient, scope]);
   return null;
 }

@@ -40,6 +40,7 @@ import {
   a2uiCapabilitiesQueryKey,
   a2uiCatalogsQueryKey,
   invalidateA2uiSessionCatalogs,
+  renegotiateA2uiSessionCapabilities,
   useA2uiCatalogRegistry,
   useA2uiSessionRegistry,
 } from '@/lib/a2ui/processor-store';
@@ -100,6 +101,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
           if (!first) {
             rereadPluginPages(scope);
             notifyA2uiViewersReconnected();
+            renegotiateA2uiSessionCapabilities(queryClient, scope, contextSessionId);
           }
           first = false;
           for await (const frame of repository.stream(
@@ -114,6 +116,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
             if (frame.eventName === 'stream.gap') {
               rereadPluginPages(scope);
               notifyA2uiViewersReconnected();
+              renegotiateA2uiSessionCapabilities(queryClient, scope, contextSessionId);
             }
             if (pluginsUpdatedByFrame(frame)) {
               invalidatePluginPages(queryClient, scope);
@@ -254,7 +257,9 @@ export function PluginPageView({
     if (contextIsNew) invalidatePluginPages(queryClient, scope);
   }, [contextIsNew, queryClient, scope]);
   // The page is its context's only view, so it owns that context's catalogs.
-  useA2uiSessionRegistry(contextSessionId ? [contextSessionId] : []);
+  useA2uiSessionRegistry(contextSessionId ? [contextSessionId] : [], {
+    negotiateIds: contextSessionId ? [contextSessionId] : [],
+  });
   // A cached read can predate a plugin update made while the page was away.
   useEffect(() => {
     if (contextSessionId) invalidateA2uiSessionCatalogs(queryClient, scope, contextSessionId);
