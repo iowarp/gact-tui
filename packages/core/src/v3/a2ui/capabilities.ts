@@ -23,6 +23,25 @@ export const a2uiCapabilitiesResponseSchema = z
 export type A2uiCapabilitiesResponse = z.infer<typeof a2uiCapabilitiesResponseSchema>;
 
 /**
+ * Extracts the server's currently active client `supportedCatalogIds` from a
+ * `GET` or `PUT /v1/sessions/{sid}/a2ui/capabilities` response, or `undefined`
+ * when no active renderer capabilities are attached (`client: null` or absent).
+ */
+export function serverA2uiClientCatalogIds(
+  response: A2uiCapabilitiesResponse | undefined,
+): readonly string[] | undefined {
+  const client = response?.client;
+  if (!client || typeof client !== 'object') return undefined;
+  const v09 = (client as Record<string, unknown>)['v0.9'];
+  if (!v09 || typeof v09 !== 'object') return undefined;
+  const ids = (v09 as Record<string, unknown>).supportedCatalogIds;
+  if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === 'string')) {
+    return undefined;
+  }
+  return ids;
+}
+
+/**
  * Orders a resolved id list to match the server's own preference order
  * (owner decision, adversarial S6 review): the session agent's plugin
  * catalogs first, then the builtins, exactly as

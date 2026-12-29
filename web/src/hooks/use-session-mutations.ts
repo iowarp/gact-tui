@@ -35,7 +35,6 @@ import {
 } from '@/lib/upload-workspace-resources';
 import { respondToLegacyInteraction } from '@/lib/pending-interaction-contract';
 import { rememberWorkspaceRoute } from '@/lib/workspace-route-memory';
-import { firstMessageMetadata } from '@/lib/a2ui/first-message-metadata';
 import { connectionScope } from '@/lib/connection-scope';
 import type { DraftBrowserPageState } from '@/lib/html-in-browser';
 import {
@@ -539,12 +538,6 @@ export function useSessionMutations({
         return result;
       }
       if (value.delivery === 'start') await reconcileTurnMode(value.behavior, target, origin);
-      const initialMetadata = await firstMessageMetadata(
-        repository,
-        queryClient,
-        targetId,
-        origin.scope,
-      );
       const result = await repository.submitMessage(targetId, {
         behavior: value.behavior,
         client_message_id: identity.clientMessageId,
@@ -552,13 +545,10 @@ export function useSessionMutations({
         idempotency_key: identity.idempotencyKey,
         model: route,
         parts,
-        ...(initialMetadata || value.answersQuestionId
+        ...(value.answersQuestionId
           ? {
               metadata: {
-                ...initialMetadata,
-                ...(value.answersQuestionId
-                  ? { answers_question_id: value.answersQuestionId }
-                  : {}),
+                answers_question_id: value.answersQuestionId,
               },
             }
           : {}),
@@ -623,26 +613,13 @@ export function useSessionMutations({
   const runDraftCommand = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'runDraftCommand'),
     mutationFn: async ({ commandId, input }: { commandId: string; input: string }) => {
-      const origin = captureMutationOrigin();
       const controller = uploadController.current;
       const target = await draftTarget({
         ...(activeProvider && activeModel
           ? { provider_id: activeProvider, model_id: activeModel }
           : {}),
       });
-      const initialMetadata = await firstMessageMetadata(
-        repository,
-        queryClient,
-        target.id,
-        origin.scope,
-      );
-      const result = await repository.dispatchCommand(
-        target.id,
-        commandId,
-        input,
-        undefined,
-        initialMetadata,
-      );
+      const result = await repository.dispatchCommand(target.id, commandId, input);
       openStartedSession(target, controller);
       return result;
     },

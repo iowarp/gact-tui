@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resolveA2uiClientMetadata } from './a2ui/index.js';
+import { prepareA2uiClientMetadata } from './a2ui/index.js';
 import type {
   CommandDefinition,
   PromptDefinition,
@@ -200,17 +200,17 @@ export class PromptRepository extends FleetRepository {
     metadata?: Record<string, unknown>,
   ): Promise<{ command: string; session_id: string; result?: unknown }> {
     signal?.throwIfAborted();
-    const resolvedMetadata = await resolveA2uiClientMetadata(sessionId, metadata, {
+    const prepared = await prepareA2uiClientMetadata(sessionId, metadata, {
       includeDataModel: true,
       scope: this.clientMetadataScope,
       signal,
     });
     signal?.throwIfAborted();
-    return this.transport.request({
+    const result = await this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/commands/${encodeURIComponent(commandId.replace(/^\//, ''))}`,
-      body: resolvedMetadata
-        ? { input, caller: { type: 'user' }, metadata: resolvedMetadata }
+      body: prepared.metadata
+        ? { input, caller: { type: 'user' }, metadata: prepared.metadata }
         : { input, caller: { type: 'user' } },
       decode: (value) =>
         z
@@ -222,5 +222,7 @@ export class PromptRepository extends FleetRepository {
           .parse(value),
       signal,
     });
+    prepared.confirm();
+    return result;
   }
 }

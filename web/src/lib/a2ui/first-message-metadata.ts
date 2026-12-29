@@ -2,6 +2,8 @@ import {
   A2uiCatalogRegistry,
   buildA2uiClientCapabilities,
   orderSupportedCatalogIds,
+  serverA2uiClientCatalogIds,
+  type A2uiClientMetadataSnapshot,
   type ClioRepository,
 } from '@clio/core/v3';
 import type { QueryClient } from '@tanstack/react-query';
@@ -45,7 +47,7 @@ export async function firstMessageMetadata(
   sessionId: string,
   scope: string,
   signal?: AbortSignal,
-) {
+): Promise<A2uiClientMetadataSnapshot> {
   signal?.throwIfAborted();
   const [catalogs, capabilities] = await awaitWithAbortSignal(
     Promise.allSettled([
@@ -76,6 +78,7 @@ export async function firstMessageMetadata(
     wrapKernelComponentWithPresets,
   );
   registry.load(catalogs.value.rows, catalogs.value.rejected);
+  const serverIds = serverA2uiClientCatalogIds(capabilities.value);
   return {
     a2uiClientCapabilities: buildA2uiClientCapabilities(
       orderSupportedCatalogIds(
@@ -83,5 +86,8 @@ export async function firstMessageMetadata(
         capabilities.value.agent['v0.9'].supportedCatalogIds,
       ),
     ),
+    ...(serverIds !== undefined
+      ? { serverA2uiClientCapabilities: buildA2uiClientCapabilities(serverIds) }
+      : {}),
   };
 }

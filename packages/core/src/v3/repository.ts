@@ -66,7 +66,7 @@ import {
   type CursorPage,
   type CursorPageOptions,
 } from './transport.js';
-import { resolveA2uiClientMetadata } from './a2ui/index.js';
+import { prepareA2uiClientMetadata } from './a2ui/index.js';
 import { PolicyTelemetryRepository } from './policy-telemetry-repository.js';
 import { decodeCapabilities } from './capability-negotiation.js';
 import { decodeTranscript } from './transcript-decoder.js';
@@ -752,16 +752,21 @@ export class ClioRepository extends PolicyTelemetryRepository {
     } = {},
     signal?: AbortSignal,
   ): Promise<TurnAttempt> {
-    const metadata = await resolveA2uiClientMetadata(sessionId, undefined, {
+    signal?.throwIfAborted();
+    const prepared = await prepareA2uiClientMetadata(sessionId, undefined, {
       scope: this.clientMetadataScope,
+      signal,
     });
-    return this.transport.request({
+    signal?.throwIfAborted();
+    const result = await this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/retry`,
-      body: metadata ? { ...input, metadata } : input,
+      body: prepared.metadata ? { ...input, metadata: prepared.metadata } : input,
       decode: (value) => turnAttemptSchema.parse(value),
       signal,
     });
+    prepared.confirm();
+    return result;
   }
 
   /**
