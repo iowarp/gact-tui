@@ -119,6 +119,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
       data-slot="key-value-grid"
       data-variant={variant}
       className={cn(
+        'min-w-0',
         facts
           ? 'grid auto-rows-[minmax(24px,auto)] items-center gap-x-2.5 text-menu'
           : card

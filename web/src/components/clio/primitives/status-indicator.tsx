@@ -47,6 +47,8 @@ export interface StatusIndicatorProps {
    * leads); `false` when a parent already shows the line's hover name.
    */
   hoverName?: string | false;
+  /** Wrap long status sentences onto multiple lines instead of truncating to one line. */
+  wrap?: boolean;
   className?: string;
 }
 
@@ -104,6 +106,7 @@ export const StatusIndicator = memo(function StatusIndicator({
   mark: markStyle = 'compact',
   icon,
   hoverName,
+  wrap = false,
   className,
 }: StatusIndicatorProps) {
   const glyph = icon ?? (markStyle === 'glyph' ? GLYPH[tone] : undefined);
@@ -145,7 +148,8 @@ export const StatusIndicator = memo(function StatusIndicator({
       data-slot="status-indicator"
       data-tone={tone}
       className={cn(
-        'inline-flex max-w-full min-w-0 items-center gap-1 text-meta whitespace-nowrap text-muted-foreground',
+        'inline-flex max-w-full min-w-0 gap-1 text-meta text-muted-foreground',
+        wrap ? 'items-start whitespace-normal' : 'items-center whitespace-nowrap',
         statusWordClass(tone),
         className,
       )}
@@ -155,7 +159,7 @@ export const StatusIndicator = memo(function StatusIndicator({
           {wordMark}
         </span>
       ) : null}
-      <span className="truncate">{label}</span>
+      <span className={wrap ? 'min-w-0 [overflow-wrap:anywhere]' : 'truncate'}>{label}</span>
     </span>
   );
 });
