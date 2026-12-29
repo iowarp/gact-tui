@@ -1,8 +1,17 @@
 import {
+  a2uiClientCapabilitiesSignature,
   buildA2uiClientCapabilities,
   buildA2uiClientDataModel,
+  confirmA2uiClientCapabilities,
+  hasAcknowledgedA2uiClientCapabilities,
+  isA2uiCapabilitiesPutUnsupported,
+  markA2uiCapabilitiesPutUnsupported,
   orderSupportedCatalogIds,
+  resetA2uiClientCapabilities,
+  serverA2uiClientCatalogIds,
   setA2uiClientMetadataProvider,
+  trackA2uiCapabilitiesNegotiation,
+  TransportError,
 } from '@clio/core/v3';
 import type { A2UISurface } from '@clio/core/v3';
 import {
@@ -14,8 +23,8 @@ import {
   type SurfaceModel,
 } from '@a2ui/web_core/v0_9';
 import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
-import { useQueries, type QueryClient } from '@tanstack/react-query';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useQueries, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-resource-loading';
@@ -57,8 +66,33 @@ export function invalidateA2uiSessionCatalogs(
   scope: string,
   sessionId: string,
 ): void {
+  resetA2uiClientCapabilities(sessionId, scope);
   void queryClient.invalidateQueries({ queryKey: a2uiCatalogsQueryKey(scope, sessionId) });
   void queryClient.invalidateQueries({ queryKey: a2uiCapabilitiesQueryKey(scope, sessionId) });
+}
+
+/**
+ * Re-checks live server A2UI capability state after an SSE reconnect or gap
+ * (where the backend may have detached the live renderer or restarted).
+ */
+export function renegotiateA2uiSessionCapabilities(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): void {
+  resetA2uiClientCapabilities(sessionId, scope, { clearPutUnsupported: true });
+  void queryClient.invalidateQueries({ queryKey: a2uiCapabilitiesQueryKey(scope, sessionId) });
+}
+
+function isCapabilitiesPutUnsupportedError(error: unknown): boolean {
+  if (error instanceof TransportError) {
+    return error.status === 404 || error.status === 405;
+  }
+  if (error && typeof error === 'object' && 'status' in error) {
+    const status = (error as { status?: unknown }).status;
+    return status === 404 || status === 405;
+  }
+  return false;
 }
 
 /** The catalogs a processor was built from: their ids and the components each declares. */
@@ -94,14 +128,27 @@ export function a2uiCatalogsKey(
  */
 export function useA2uiSessionRegistry(
   sessionIds: readonly string[],
-  loading: SessionResourceLoading & { immediateIds?: readonly string[] } = {},
+  loading: SessionResourceLoading & {
+    immediateIds?: readonly string[];
+    /**
+     * Active sessions with a live SSE attachment whose client capabilities
+     * should be proactively negotiated via `PUT /v1/sessions/{sid}/a2ui/capabilities`
+     * on attach, reconnect, or catalog change, and cleared locally on detach.
+     */
+    negotiateIds?: readonly string[];
+  } = {},
 ): void {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const uniqueIds = [...new Set(sessionIds.filter((id): id is string => Boolean(id)))];
   const uniqueIdsKey = uniqueIds.join('\u0000');
   const immediate = new Set(loading.immediateIds ?? uniqueIds);
+  const negotiateIds = [
+    ...new Set((loading.negotiateIds ?? []).filter((id) => uniqueIds.includes(id))),
+  ];
+  const negotiateIdsKey = negotiateIds.join('\u0000');
 
   // `retry: shouldRetryA2uiRegistryFailure` (S1 adversarial follow-up): a
   // transient network blip must not stick for the session's whole
@@ -146,7 +193,18 @@ export function useA2uiSessionRegistry(
     .map((id, i) => `${id}:${rowsQueries[i]?.status}:${rowsQueries[i]?.dataUpdatedAt ?? 0}`)
     .join('|');
   const capsFingerprint = uniqueIds
-    .map((id, i) => `${id}:${capsQueries[i]?.status}:${capsQueries[i]?.dataUpdatedAt ?? 0}`)
+    .map(
+      (id, i) =>
+        `${id}:${capsQueries[i]?.status}:${capsQueries[i]?.dataUpdatedAt ?? 0}:${capsQueries[i]?.isFetching ? 1 : 0}:${capsQueries[i]?.isStale ? 1 : 0}`,
+    )
+    .join('|');
+  const negotiateFingerprint = negotiateIds
+    .map((id) => {
+      const index = uniqueIds.indexOf(id);
+      const rq = rowsQueries[index];
+      const cq = capsQueries[index];
+      return `${id}:${rq?.status}:${rq?.dataUpdatedAt ?? 0}:${rq?.isFetching ? 1 : 0}:${cq?.status}:${cq?.dataUpdatedAt ?? 0}:${cq?.isFetching ? 1 : 0}:${cq?.isStale ? 1 : 0}`;
+    })
     .join('|');
 
   useLayoutEffect(() => {
@@ -206,6 +264,143 @@ export function useA2uiSessionRegistry(
     [],
   );
 
+  // When an actively negotiated session detaches (route switch, scope change,
+  // or unmount), its live SSE stream closes and the server detaches the live
+  // renderer. Clear local acknowledgement and mark cached capabilities stale
+  // so re-opening fetches fresh server state instead of assuming prior ack.
+  const ownedNegotiateRef = useRef<{ scope: string; ids: string[] }>({ scope, ids: [] });
+  useLayoutEffect(() => {
+    const prev = ownedNegotiateRef.current;
+    const current = new Set(negotiateIds);
+    for (const id of prev.ids) {
+      if (prev.scope !== scope || !current.has(id)) {
+        resetA2uiClientCapabilities(id, prev.scope);
+        void queryClient.invalidateQueries({
+          queryKey: a2uiCapabilitiesQueryKey(prev.scope, id),
+        });
+      }
+    }
+    ownedNegotiateRef.current = { scope, ids: negotiateIds };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, negotiateIdsKey, queryClient]);
+  useLayoutEffect(
+    () => () => {
+      for (const id of ownedNegotiateRef.current.ids) {
+        resetA2uiClientCapabilities(id, ownedNegotiateRef.current.scope);
+        void queryClient.invalidateQueries({
+          queryKey: a2uiCapabilitiesQueryKey(ownedNegotiateRef.current.scope, id),
+        });
+      }
+    },
+    [queryClient],
+  );
+
+  // Proactive once-on-attach / on-change negotiation for live sessions:
+  // compares fresh `GET .../a2ui/capabilities` `client` state against local
+  // resolved catalogs and sends one `PUT` only when `client` is null or differs.
+  const activePutControllersRef = useRef<
+    Map<string, { signature: string; controller: AbortController }>
+  >(new Map());
+  useEffect(() => {
+    const activeSet = new Set(negotiateIds.map((id) => `${scope}\u0000${id}`));
+    for (const [key, entry] of activePutControllersRef.current) {
+      if (!activeSet.has(key)) {
+        entry.controller.abort();
+        activePutControllersRef.current.delete(key);
+      }
+    }
+
+    for (const id of negotiateIds) {
+      const index = uniqueIds.indexOf(id);
+      if (index === -1) continue;
+      const rowsQuery = rowsQueries[index];
+      const capsQuery = capsQueries[index];
+      if (!rowsQuery || !capsQuery) continue;
+      // Wait for fresh catalog & capability reads before judging server state.
+      if (
+        rowsQuery.isPending ||
+        rowsQuery.isFetching ||
+        capsQuery.isPending ||
+        capsQuery.isFetching ||
+        capsQuery.isStale
+      ) {
+        continue;
+      }
+      // If `GET .../a2ui/capabilities` itself failed, do not attempt `PUT`.
+      if (capsQuery.isError) continue;
+
+      const preferenceOrder = capsQuery.data?.agent['v0.9'].supportedCatalogIds ?? [];
+      const resolvedIds = registrySnapshotSync(id, scope).registry.supportedCatalogIds();
+      const orderedIds = rowsQuery.isError
+        ? []
+        : orderSupportedCatalogIds(resolvedIds, preferenceOrder);
+      const caps = buildA2uiClientCapabilities(orderedIds);
+      const desiredSignature = a2uiClientCapabilitiesSignature(caps);
+
+      const serverIds = serverA2uiClientCatalogIds(capsQuery.data);
+      const serverSignature =
+        serverIds !== undefined
+          ? a2uiClientCapabilitiesSignature(buildA2uiClientCapabilities(serverIds))
+          : undefined;
+
+      if (serverSignature === desiredSignature) {
+        confirmA2uiClientCapabilities(id, caps, scope);
+        continue;
+      }
+      if (hasAcknowledgedA2uiClientCapabilities(id, caps, scope)) {
+        continue;
+      }
+      if (isA2uiCapabilitiesPutUnsupported(scope)) {
+        continue;
+      }
+
+      const key = `${scope}\u0000${id}`;
+      const existing = activePutControllersRef.current.get(key);
+      if (existing) {
+        if (existing.signature === desiredSignature) continue;
+        existing.controller.abort();
+        activePutControllersRef.current.delete(key);
+      }
+
+      const controller = new AbortController();
+      activePutControllersRef.current.set(key, { signature: desiredSignature, controller });
+
+      void trackA2uiCapabilitiesNegotiation(
+        id,
+        caps,
+        async () => {
+          try {
+            const updated = await repository.updateA2uiCapabilities(id, caps, controller.signal);
+            if (controller.signal.aborted) return false;
+            queryClient.setQueryData(a2uiCapabilitiesQueryKey(scope, id), updated);
+            return true;
+          } catch (error) {
+            if (isCapabilitiesPutUnsupportedError(error)) {
+              markA2uiCapabilitiesPutUnsupported(scope);
+            }
+            return false;
+          } finally {
+            if (activePutControllersRef.current.get(key)?.controller === controller) {
+              activePutControllersRef.current.delete(key);
+            }
+          }
+        },
+        scope,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, negotiateIdsKey, negotiateFingerprint, repository, queryClient]);
+
+  useEffect(
+    () => () => {
+      for (const entry of activePutControllersRef.current.values()) {
+        entry.controller.abort();
+      }
+      activePutControllersRef.current.clear();
+    },
+    [],
+  );
+
   useLayoutEffect(() => {
     if (uniqueIds.length === 0) return;
     return setA2uiClientMetadataProvider((requestedSessionId) => {
@@ -217,7 +412,7 @@ export function useA2uiSessionRegistry(
       const dataModelSurfaces = collectA2uiClientDataModelSurfaces(requestedSessionId, scope);
       const a2uiClientDataModel = buildA2uiClientDataModel(dataModelSurfaces);
       // While the initial catalog or capability reads are still in flight,
-      // omit `a2uiClientCapabilities` so `resolveA2uiClientMetadata` awaits
+      // omit `a2uiClientCapabilities` so `prepareA2uiClientMetadata` awaits
       // negotiation instead of sending an empty premature list.
       if (!routeUnavailable && (rowsQuery?.isPending || capsQuery?.isPending)) {
         return a2uiClientDataModel ? { a2uiClientDataModel } : {};
@@ -239,9 +434,17 @@ export function useA2uiSessionRegistry(
       const orderedIds = routeUnavailable
         ? []
         : orderSupportedCatalogIds(resolvedIds, preferenceOrder);
+      // Only trust `capsQuery.data.client` when the capability read is fresh.
+      const freshServerIds =
+        !capsQuery?.isError && !capsQuery?.isFetching && !capsQuery?.isStale
+          ? serverA2uiClientCatalogIds(capsQuery?.data)
+          : undefined;
       return {
         a2uiClientCapabilities: buildA2uiClientCapabilities(orderedIds),
         a2uiClientDataModel,
+        ...(freshServerIds !== undefined
+          ? { serverA2uiClientCapabilities: buildA2uiClientCapabilities(freshServerIds) }
+          : {}),
       };
     }, scope);
     // eslint-disable-next-line react-hooks/exhaustive-deps

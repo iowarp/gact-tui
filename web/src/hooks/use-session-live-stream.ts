@@ -4,6 +4,7 @@ import {
   messageSnapshotCursors,
   parseSnapshotCursor,
   parseTimelineCursor,
+  resetA2uiClientCapabilities,
   TransportError,
   type AgentTaskRecord,
   type FlowRun,
@@ -80,7 +81,10 @@ import {
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
-import { invalidateA2uiSessionCatalogs } from '@/lib/a2ui/processor-store';
+import {
+  invalidateA2uiSessionCatalogs,
+  renegotiateA2uiSessionCapabilities,
+} from '@/lib/a2ui/processor-store';
 import { useRepository } from './use-repository';
 import { ph, t } from '@lingui/core/macro';
 
@@ -506,6 +510,8 @@ export function useSessionLiveStream({
       rereadPluginTabs(sessionId);
       // So may A2UI viewers a capture request event named, or live WebGL viewports.
       notifyA2uiViewersReconnected();
+      // Backend may have detached live renderer capabilities while the SSE stream was down.
+      renegotiateA2uiSessionCapabilities(queryClient, scope, sessionId);
       const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
       void queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, scope, sessionId),
@@ -785,6 +791,7 @@ export function useSessionLiveStream({
         invalidations.dropKey(queryKeys.key('execution-provenance', scope));
         rereadPluginTabs(sessionId);
         notifyA2uiViewersReconnected();
+        renegotiateA2uiSessionCapabilities(queryClient, scope, sessionId);
         resetConditionalInteractions(queryClient, scope);
         const replayedHistorySessionIds = new Set<string>();
         for (const candidate of framesToReplay) {
@@ -994,6 +1001,7 @@ export function useSessionLiveStream({
               batcher.flush();
               rereadPluginTabs(sessionId);
               notifyA2uiViewersReconnected();
+              resetA2uiClientCapabilities(sessionId, scope, { clearPutUnsupported: true });
               startGapReconcile(connectedAt, streamLive, isCursorEpochResetGap(frame));
               const notice = streamNoticeForFrame(frame);
               if (notice)

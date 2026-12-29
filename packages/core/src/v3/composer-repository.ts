@@ -38,7 +38,7 @@ import {
 import { ArtifactPreviewRepository } from './artifact-preview-repository.js';
 import { QueuedMessageReorderConflictError } from './composer-conflicts.js';
 import { decodeComposerRows } from './composer-decoding.js';
-import { resolveA2uiClientMetadata } from './a2ui/index.js';
+import { prepareA2uiClientMetadata } from './a2ui/index.js';
 import { TransportError } from './transport.js';
 
 export interface CreateQueuedMessageInput {
@@ -79,17 +79,22 @@ export class ComposerRepository extends ArtifactPreviewRepository {
     input: MessageSubmissionInput,
     signal?: AbortSignal,
   ): Promise<MessageAcceptance> {
-    const metadata = await resolveA2uiClientMetadata(sessionId, input.metadata, {
+    signal?.throwIfAborted();
+    const prepared = await prepareA2uiClientMetadata(sessionId, input.metadata, {
       includeDataModel: true,
       scope: this.clientMetadataScope,
+      signal,
     });
-    return this.transport.request({
+    signal?.throwIfAborted();
+    const result = await this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages`,
-      body: metadata ? { ...input, metadata } : input,
+      body: prepared.metadata ? { ...input, metadata: prepared.metadata } : input,
       decode: (value) => messageAcceptanceSchema.parse(value),
       signal,
     });
+    prepared.confirm();
+    return result;
   }
 
   public async pendingSteers(sessionId: string, signal?: AbortSignal): Promise<PendingSteer[]> {
