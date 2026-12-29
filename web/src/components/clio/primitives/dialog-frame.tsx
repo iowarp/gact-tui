@@ -1,4 +1,12 @@
-import { memo, useCallback, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -33,15 +41,16 @@ function focusSafeButton(event: Event) {
   if (target instanceof HTMLInputElement) target.select();
 }
 
+const PINNED = ['top', 'max-height', '--tw-translate-y', '--dialog-frame-top'] as const;
+
 /**
  * Pins a centred frame's top edge where it opened, so content that appears
  * later (an Advanced section) grows the frame downward instead of moving it.
  * `--dialog-frame-top` lets a scrolling body cap itself to the space below.
  */
-function pinTopEdge(node: HTMLDivElement | null) {
-  if (!node) return;
+function pinTopEdge(node: HTMLDivElement): () => void {
   const place = () => {
-    for (const name of ['top', 'max-height', '--tw-translate-y', '--dialog-frame-top']) {
+    for (const name of PINNED) {
       node.style.removeProperty(name);
     }
     if (window.innerWidth < 600) return;
@@ -64,7 +73,10 @@ function pinTopEdge(node: HTMLDivElement | null) {
   };
   place();
   window.addEventListener('resize', place);
-  return () => window.removeEventListener('resize', place);
+  return () => {
+    window.removeEventListener('resize', place);
+    for (const name of PINNED) node.style.removeProperty(name);
+  };
 }
 
 function preventDefault(event: Event) {
@@ -215,6 +227,21 @@ export const DialogFrame = memo(function DialogFrame({
   className,
   contentProps,
 }: DialogFrameProps) {
+  // The frame's own ref does not run again while it is open, so the pin is let go here:
+  // a frame that stops growing down goes back to the middle of the window.
+  const unpin = useRef<() => void>(undefined);
+  const frame = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node || !growDown) return;
+      const release = pinTopEdge(node);
+      unpin.current = release;
+      return release;
+    },
+    [growDown],
+  );
+  useEffect(() => {
+    if (!growDown) unpin.current?.();
+  }, [growDown]);
   const fullWindow = narrow === 'window';
   const cancelLabel = cancelProp === undefined ? (confirm ? t`Cancel` : t`Close`) : cancelProp;
   const confirmOnly = cancelLabel === null && Boolean(confirm);
@@ -244,7 +271,7 @@ export const DialogFrame = memo(function DialogFrame({
         onOpenAutoFocus={focusSafeButton}
         onKeyDown={onKeyDown}
         onPointerDownOutside={alert ? preventDefault : undefined}
-        ref={growDown ? pinTopEdge : undefined}
+        ref={frame}
         // Radix sets role="dialog"; pass a role only to replace it.
         {...(alert ? { role: 'alertdialog' } : {})}
         {...contentProps}

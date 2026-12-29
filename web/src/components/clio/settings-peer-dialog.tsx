@@ -1,19 +1,23 @@
 import { HandshakeIcon } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import type { usePeerActions } from '@/hooks/use-peer-actions';
+import { usePeerCardCheck, type usePeerActions } from '@/hooks/use-peer-actions';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { ExternalAgentEntry } from '@/lib/external-agents';
 import { identifierInputProps, proseInputProps } from '@/lib/identifier-input';
+import type { PeerCard } from '@/lib/peer-card';
 import {
+  cardCheckBody,
   decodePeer,
   newPeerBody,
   peerChanges,
+  peerCheckFailure,
   peerDraft,
   peerFailure,
   peerKindLabel,
+  proposedCardId,
   proposedPeerId,
   type Peer,
   type PeerDraft,
@@ -24,6 +28,7 @@ import {
   type TokenDraft,
 } from '@/lib/peers';
 import { DialogFrame } from './primitives/dialog-frame';
+import { PeerCardView, PeerKeptCard } from './settings-peer-card';
 import { SettingsChoice, SettingsRow } from './settings-row';
 import { ph, t } from '@lingui/core/macro';
 
@@ -31,6 +36,9 @@ const { agent } = vocab;
 
 const TEXTAREA =
   'min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-pre-wrap md:text-menu dark:bg-sidebar';
+
+/** The problem of a card that belongs at the token's field. */
+const TOKEN_REQUIRED = 'a2a_token_required';
 
 const fieldId = (field: PeerField) => `peer-${field.replaceAll('_', '-')}`;
 
@@ -57,9 +65,38 @@ function Hinted({
   );
 }
 
+function OptionalHint({
+  hint,
+  field,
+  children,
+}: {
+  hint?: ReactNode;
+  field: PeerField;
+  children: ReactNode;
+}) {
+  return hint ? (
+    <Hinted field={field} hint={hint}>
+      {children}
+    </Hinted>
+  ) : (
+    children
+  );
+}
+
+/** What a card was read with: with another address or token it says nothing. */
+const readWith = (draft: PeerDraft) =>
+  JSON.stringify([draft.card.trim(), draft.token.mode, tokenText(draft.token)]);
+const tokenText = (token: TokenDraft) => (token.mode === 'set' ? token.value.trim() : '');
+
+/** A long text shortened to what a field's placeholder can show. */
+const brief = (text: string) => (text.length > 160 ? `${text.slice(0, 159).trimEnd()}…` : text);
+
 /**
  * Add a peer, or change what the service lets a person change of one. A refused change
  * is explained at the field it is about, and the form keeps what was typed.
+ *
+ * An agent at an address is described by its own card, so its address is checked first:
+ * the person sees the card, then adds the peer. Another address is checked again.
  */
 export function PeerDialog({
   peer,
@@ -82,12 +119,33 @@ export function PeerDialog({
   const [draft, setDraft] = useState<PeerDraft>(() => peerDraft(peer));
   const [idEdited, setIdEdited] = useState(false);
   const [failure, setFailure] = useState<PeerFailure>();
+  const check = usePeerCardCheck();
+  const [checked, setChecked] = useState<{ card: PeerCard; with: string; asked: boolean }>();
+  const [takesCard, setTakesCard] = useState(false);
+  const cardHeading = useRef<HTMLHeadingElement>(null);
+  const latest = useRef(draft);
+  useEffect(() => {
+    latest.current = draft;
+  }, [draft]);
   const pending = actions.add.isPending || actions.change.isPending;
-  const changes = peer ? peerChanges(peer, draft) : undefined;
+  const address = draft.card.trim();
+  const moved = kind === 'a2a' && Boolean(address) && address !== (peer?.card ?? '');
+  const live = checked?.with === readWith(draft) ? checked.card : undefined;
+  // The card a new address is about is seen before it is saved.
+  const mustCheck = kind === 'a2a' && !live && (peer ? moved : true);
+  const newCard = Boolean(live) && peer?.source === 'person' && (moved || takesCard);
+  const changes = peer
+    ? { ...peerChanges(peer, draft), ...(newCard ? { refresh_card: true } : {}) }
+    : undefined;
+  const card = live ?? checked?.card ?? peer?.keptCard;
+  const fromCard = kind === 'a2a' && (!peer || peer.source === 'person') ? card : undefined;
 
   const shows = (field: PeerField): boolean => {
     if (peer) return peer.editable.has(field);
-    if (field === 'card' || field === 'token' || field === 'required_skills') return kind === 'a2a';
+    if (field === 'card' || field === 'token') return kind === 'a2a';
+    if (field === 'required_skills') return kind === 'a2a' && Boolean(checked);
+    // What the card says is asked for once there is a card to say it.
+    if (field === 'title' || field === 'description') return kind === 'acp' || Boolean(checked);
     if (field === 'command' || field === 'args' || field === 'workspace_mode')
       return kind === 'acp';
     return true;
@@ -107,13 +165,56 @@ export function PeerDialog({
     'aria-invalid': failedField === field || undefined,
     'aria-describedby': options.hinted ? `${fieldId(field)}-hint` : undefined,
     'data-initial-focus':
-      field === (focusField ?? (peer?.source === 'plugin' ? 'card' : 'title')) ? '' : undefined,
+      field === (focusField ?? (kind === 'a2a' ? 'card' : 'title')) ? '' : undefined,
   });
 
+  /** Read the card. `asked`: the form's own button did, so focus goes on to the card. */
+  const runCheck = (asked: boolean) => {
+    if (!address || check.isPending || pending) return;
+    setFailure(undefined);
+    const checking = readWith(draft);
+    check.mutate(cardCheckBody(draft, peer), {
+      onSuccess: (read) => {
+        setTakesCard(false);
+        setChecked({ card: read, with: checking, asked });
+        if (!idEdited && !peer)
+          setDraft((current) => ({ ...current, id: proposedCardId(read, current.card) }));
+        if (
+          readWith(latest.current) === checking &&
+          read.live?.problems.some(({ code }) => code === TOKEN_REQUIRED)
+        )
+          setFailure({
+            field: 'token',
+            text: t`This agent needs a token. Enter it, then check again.`,
+          });
+      },
+      onError: (error) => {
+        // Something else was typed meanwhile: what was refused is no longer there.
+        if (readWith(latest.current) !== checking) return;
+        setFailure(peerCheckFailure(error));
+      },
+    });
+  };
+  useEffect(() => {
+    if (!checked?.asked || checked.card.live?.problems.some(({ code }) => code === TOKEN_REQUIRED))
+      return;
+    cardHeading.current?.focus({ preventScroll: true });
+    cardHeading.current?.closest('section')?.scrollIntoView({ block: 'nearest' });
+  }, [checked]);
+  // The list says the card changed: what is new shows without being asked for.
+  const readOnOpen = useRef(peer?.cardChanged === true && !focusField);
+  useEffect(() => {
+    if (!readOnOpen.current) return;
+    readOnOpen.current = false;
+    runCheck(false);
+  });
+
+  const usable = kind === 'acp' || !live || live.live?.usable !== false;
   const complete = peer
-    ? Object.keys(changes ?? {}).length > 0
-    : Boolean(draft.id.trim() && (kind === 'a2a' ? draft.card.trim() : draft.command.trim()));
+    ? Object.keys(changes ?? {}).length > 0 && (usable || !moved)
+    : Boolean(draft.id.trim() && usable && (kind === 'a2a' || draft.command.trim()));
   const submit = () => {
+    if (mustCheck) return runCheck(true);
     if (!complete || pending) return;
     setFailure(undefined);
     const callbacks = {
@@ -131,19 +232,30 @@ export function PeerDialog({
 
   return (
     <DialogFrame
-      confirm={{
-        label: peer ? t`Save changes` : t`Add peer`,
-        pending,
-        pendingLabel: t`Saving…`,
-        onConfirm: submit,
-        disabled: !complete || pending,
-      }}
+      confirm={
+        mustCheck
+          ? {
+              label: t({ message: 'Check', context: 'verb: read an agent’s card' }),
+              pending: check.isPending,
+              pendingLabel: t`Checking…`,
+              onConfirm: submit,
+              disabled: !address || check.isPending,
+            }
+          : {
+              label: peer ? t`Save changes` : t`Add peer`,
+              pending,
+              pendingLabel: t`Saving…`,
+              onConfirm: submit,
+              disabled: !complete || pending,
+            }
+      }
       description={
         peer?.source === 'plugin'
           ? t`A plugin provides this peer. You can set where it is and the token it asks for.`
           : undefined
       }
-      growDown
+      // With a card the form is tall: it takes the window's height from the top.
+      growDown={Boolean(peer) || !checked}
       icon={<HandshakeIcon className="size-4" />}
       onOpenChange={(open) => {
         if (!open && !pending) onClose();
@@ -177,66 +289,6 @@ export function PeerDialog({
             />
           </SettingsRow>
         )}
-        {shows('title') ? (
-          <SettingsRow
-            error={errorAt('title')}
-            fullWidth
-            htmlFor={fieldId('title')}
-            title={t`Name`}
-          >
-            <Input
-              {...proseInputProps}
-              {...control('title')}
-              onChange={(event) => {
-                const title = event.target.value;
-                update('title', idEdited ? { title } : { title, id: proposedPeerId(title) });
-              }}
-              value={draft.title}
-            />
-          </SettingsRow>
-        ) : null}
-        {peer ? null : (
-          <SettingsRow error={errorAt('id')} fullWidth htmlFor={fieldId('id')} title={t`Id`}>
-            <Hinted
-              field="id"
-              hint={t`Other agents and scripts call the peer by this id. It can’t be changed later.`}
-            >
-              <Input
-                {...control('id', { hinted: true })}
-                className="font-mono"
-                maxLength={64}
-                onChange={(event) => {
-                  // Cleared, the id follows the name again.
-                  setIdEdited(Boolean(event.target.value));
-                  update('id', { id: event.target.value });
-                }}
-                value={draft.id}
-              />
-            </Hinted>
-          </SettingsRow>
-        )}
-        {shows('description') ? (
-          <SettingsRow
-            error={errorAt('description')}
-            fullWidth
-            htmlFor={fieldId('description')}
-            title={t`What it does`}
-          >
-            <Hinted
-              field="description"
-              hint={t`An agent decides by this text when to hand work to the peer.`}
-            >
-              <Textarea
-                {...control('description', { hinted: true })}
-                className={TEXTAREA}
-                onChange={(event) => update('description', { description: event.target.value })}
-                placeholder={t`Gives the weather forecast for a place and a date.`}
-                rows={2}
-                value={draft.description}
-              />
-            </Hinted>
-          </SettingsRow>
-        ) : null}
         {shows('card') ? (
           <SettingsRow
             error={errorAt('card')}
@@ -274,6 +326,126 @@ export function PeerDialog({
               saved={peer?.tokenSet ?? false}
               token={draft.token}
             />
+          </SettingsRow>
+        ) : null}
+        {kind === 'acp' ? null : peer ? (
+          <PeerKeptCard
+            checking={check.isPending}
+            live={live}
+            onCheck={address ? () => runCheck(false) : undefined}
+            peer={peer}
+            problemAtField={failedField === 'token' ? TOKEN_REQUIRED : undefined}
+            stale={mustCheck}
+            take={
+              peer.source === 'person'
+                ? { onTake: () => setTakesCard(true), pending: false, chosen: moved || takesCard }
+                : undefined
+            }
+            headingRef={cardHeading}
+          />
+        ) : checked ? (
+          <PeerCardView
+            actions={
+              <Button
+                disabled={check.isPending}
+                onClick={() => runCheck(false)}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {check.isPending ? t`Checking…` : t`Check again`}
+              </Button>
+            }
+            card={checked.card}
+            headingRef={cardHeading}
+            problemAtField={failedField === 'token' ? TOKEN_REQUIRED : undefined}
+            stale={mustCheck}
+          />
+        ) : null}
+        {shows('title') ? (
+          <SettingsRow
+            error={errorAt('title')}
+            fullWidth
+            htmlFor={fieldId('title')}
+            title={t`Name`}
+          >
+            <OptionalHint
+              field="title"
+              hint={
+                fromCard
+                  ? draft.title.trim()
+                    ? t`Yours. Clear it to use the name on the card.`
+                    : t`Optional. Left empty, the name on the card is used.`
+                  : undefined
+              }
+            >
+              <Input
+                {...proseInputProps}
+                {...control('title', { hinted: Boolean(fromCard) })}
+                onChange={(event) => {
+                  const title = event.target.value;
+                  // An agent with a card has its id from the card.
+                  update(
+                    'title',
+                    idEdited || kind === 'a2a' ? { title } : { title, id: proposedPeerId(title) },
+                  );
+                }}
+                placeholder={fromCard?.name}
+                value={draft.title}
+              />
+            </OptionalHint>
+          </SettingsRow>
+        ) : null}
+        {peer || (kind === 'a2a' && !checked) ? null : (
+          <SettingsRow error={errorAt('id')} fullWidth htmlFor={fieldId('id')} title={t`Id`}>
+            <Hinted
+              field="id"
+              hint={t`Other agents and scripts call the peer by this id. It can’t be changed later.`}
+            >
+              <Input
+                {...control('id', { hinted: true })}
+                className="font-mono"
+                maxLength={64}
+                onChange={(event) => {
+                  // Cleared, the id follows the name again.
+                  setIdEdited(Boolean(event.target.value));
+                  update('id', { id: event.target.value });
+                }}
+                value={draft.id}
+              />
+            </Hinted>
+          </SettingsRow>
+        )}
+        {shows('description') ? (
+          <SettingsRow
+            error={errorAt('description')}
+            fullWidth
+            htmlFor={fieldId('description')}
+            title={kind === 'a2a' ? t`When to use it` : t`What it does`}
+          >
+            <Hinted
+              field="description"
+              hint={
+                fromCard
+                  ? draft.description.trim()
+                    ? t`Yours. Agents decide by it when to hand work over. Clear it to use the card.`
+                    : t`Optional. Left empty, agents decide by what the card says it does and by its skills.`
+                  : t`An agent decides by this text when to hand work to the peer.`
+              }
+            >
+              <Textarea
+                {...control('description', { hinted: true })}
+                className={TEXTAREA}
+                onChange={(event) => update('description', { description: event.target.value })}
+                placeholder={
+                  fromCard
+                    ? brief(fromCard.description)
+                    : t`Gives the weather forecast for a place and a date.`
+                }
+                rows={fromCard ? 3 : 2}
+                value={draft.description}
+              />
+            </Hinted>
           </SettingsRow>
         ) : null}
         {shows('required_skills') ? (

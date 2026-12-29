@@ -374,6 +374,11 @@ msgstr "{0, plural, one {# entrada} other {# entradas}}"
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {# evento} other {# eventos}}"
 
+#. placeholder {0}: skill.examples.length
+#: src/components/clio/settings-peer-card.tsx
+msgid "{0, plural, one {# example} other {# examples}}"
+msgstr "{0, plural, one {# ejemplo} other {# ejemplos}}"
+
 #. placeholder {0}: runtime.degradations.length
 #: src/components/clio/settings-connection.tsx
 msgid "{0, plural, one {# feature} other {# features}}"
@@ -1263,6 +1268,11 @@ msgstr "{0, plural, one {Mostrar el # campo} other {Mostrar los # campos}}"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{0, plural, one {Show all # plugin} other {Show all # plugins}}"
 msgstr "{0, plural, one {Mostrar # complemento} other {Mostrar los # complementos}}"
+
+#. placeholder {0}: skills.length
+#: src/components/clio/settings-peer-card.tsx
+msgid "{0, plural, one {Show the # skill} other {Show all # skills}}"
+msgstr "{0, plural, one {Mostrar la # habilidad} other {Mostrar las # habilidades}}"
 
 #. placeholder {0}: file.bytes
 #: src/components/clio/plugin-explorer.tsx
@@ -2556,6 +2566,7 @@ msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
 msgstr "{count, plural, one {# token de acceso} other {# tokens de acceso}}"
 
 #: src/components/clio/agent-package-items.ts
+#: src/components/clio/settings-peer-card.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {# habilidad} other {# habilidades}}"
@@ -6354,6 +6365,10 @@ msgstr "Una copia de trabajo propia"
 msgid "A chevron"
 msgstr "Un cheurón"
 
+#: src/lib/peer-card.ts
+msgid "a client certificate"
+msgstr "un certificado de cliente"
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "A complete source is required to save a variation."
 msgstr "Se necesita el código fuente completo para guardar una variación."
@@ -6606,6 +6621,14 @@ msgstr "Un aviso breve sobre un resultado, una advertencia o un siguiente paso q
 msgid "a sign-in"
 msgstr "un inicio de sesión"
 
+#: src/lib/peer-card.ts
+msgid "A sign-in that isn’t supported here"
+msgstr "Un inicio de sesión que aquí no se admite"
+
+#: src/lib/peer-card.ts
+msgid "A sign-in that isn’t supported here: {schemes}"
+msgstr "Un inicio de sesión que aquí no se admite: {schemes}"
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A skill folder containing SKILL.md and its references."
 msgstr "Una carpeta de habilidad que contenga SKILL.md y sus referencias."
@@ -6626,10 +6649,22 @@ msgstr "Un aviso del sistema y un sonido cuando una conversación necesita tu re
 msgid "a target is not met"
 msgstr "un objetivo no se ha cumplido"
 
+#: src/lib/peer-card.ts
+msgid "a token"
+msgstr "un token"
+
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A token is saved"
 msgstr "Hay un token guardado"
+
+#: src/lib/peer-card.ts
+msgid "A token. None was given."
+msgstr "Un token. No se ha dado ninguno."
+
+#: src/lib/peer-card.ts
+msgid "A token. One was given."
+msgstr "Un token. Ya se ha dado."
 
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
@@ -6656,6 +6691,10 @@ msgstr "No se encontró una operación registrada en el sitio ({liveError}). Se 
 #: src/components/clio/settings-working-context.tsx
 msgid "A typed number of tokens"
 msgstr "Un número de tokens escrito"
+
+#: src/lib/peer-card.ts
+msgid "a user name and password"
+msgstr "un nombre de usuario y una contraseña"
 
 #: src/components/clio/server-surface-refusal-row.tsx
 msgid "A view from {name} was not shown"
@@ -8055,6 +8094,10 @@ msgstr "El agente preguntó"
 msgid "Agent can't call it"
 msgstr "El agente no puede llamarla"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Agent card"
+msgstr "Tarjeta del agente"
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "Agent card (read-only)"
 msgstr "Tarjeta del agente (solo lectura)"
@@ -8790,9 +8833,17 @@ msgstr "Un agente ajeno a {agentNameType, select, common {el agente} other {{age
 msgid "An agent stopped this run"
 msgstr "Un agente detuvo esta ejecución"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "An agent without a name"
+msgstr "Un agente sin nombre"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "An AI reviewer approves each call or asks you"
 msgstr "Un revisor de IA aprueba cada llamada o te pregunta"
+
+#: src/lib/peer-card.ts
+msgid "an API key"
+msgstr "una clave de API"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "An attachment has no Markdown"
@@ -9089,6 +9140,11 @@ msgstr "Respondiendo:"
 #: src/components/clio/question-bundle-response.tsx
 msgid "Answers"
 msgstr "Respuestas"
+
+#: src/components/clio/settings-peer-card.tsx
+msgctxt "verb: how an agent replies"
+msgid "Answers"
+msgstr "Responde"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Answers & final results"
@@ -10668,6 +10724,10 @@ msgstr "Entre {minimum} y {maximum} tokens."
 msgid "Between {minimum} tokens."
 msgstr "Entre {minimum} tokens."
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Bit by bit, while it works"
+msgstr "Poco a poco, mientras trabaja"
+
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "BKL1 rose about 4.7 mm over 90 days, with most of the uplift between days 45 and 70."
 msgstr "BKL1 se elevó unos 4,7 mm en 90 días, con la mayor parte del levantamiento entre los días 45 y 70."
@@ -12018,6 +12078,10 @@ msgstr "Cambió desde que lo abriste"
 msgid "Changed since you trusted it"
 msgstr "Cambios desde que confiaste en él"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Changed skills"
+msgstr "Habilidades modificadas"
+
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Changed while the archive was being made"
 msgstr "Cambió mientras se creaba el archivo"
@@ -12100,6 +12164,12 @@ msgctxt "verb"
 msgid "Check"
 msgstr "Comprobar"
 
+#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgctxt "verb: read an agent’s card"
+msgid "Check"
+msgstr "Comprobar"
+
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Check"
@@ -12119,6 +12189,8 @@ msgstr "Comprobar el estado de {label}"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 msgid "Check again"
 msgstr "Volver a comprobar"
 
@@ -12519,6 +12591,8 @@ msgstr "Comprobando tu clave…"
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
@@ -14892,6 +14966,10 @@ msgstr "Comprobación de la conexión"
 msgid "Connection could not be opened. {message}"
 msgstr "No se pudo abrir la conexión. {message}"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Connection details"
+msgstr "Detalles de la conexión"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "connection failed"
 msgstr "la conexión falló"
@@ -14933,6 +15011,10 @@ msgstr "Conexiones"
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Connections from this client to the agent and managed computers"
 msgstr "Conexiones de este cliente al agente y a los equipos gestionados"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Connections offered"
+msgstr "Conexiones que ofrece"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Connections to the Compute sites you added, often on a private network"
@@ -18611,6 +18693,7 @@ msgid "Document workspace"
 msgstr "Espacio de trabajo del documento"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/tauri/native-copy.ts
 msgid "Documentation"
 msgstr "Documentación"
@@ -22278,6 +22361,10 @@ msgstr "Fecha inicial de {label}"
 msgid "From evidence to a new question"
 msgstr "De la evidencia a una nueva pregunta"
 
+#: src/components/clio/settings-peer-details.tsx
+msgid "From its card"
+msgstr "De su tarjeta"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "From link: {fromLink}"
 msgstr "Del enlace: {fromLink}"
@@ -25008,14 +25095,23 @@ msgstr "Emitido para: {subject}"
 msgid "It appears once the flow starts."
 msgstr "Aparece cuando el flujo comienza."
 
+#: src/lib/peer-card.ts
+msgid "It asks for a kind of sign-in that isn’t supported here. Only a token can be sent."
+msgstr "Pide un tipo de inicio de sesión que aquí no se admite. Solo se puede enviar un token."
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "It asks for a sign-in the first time the agent uses it."
 msgstr "Pide iniciar sesión la primera vez que el agente lo usa."
+
+#: src/lib/peer-card.ts
+msgid "It asks for an addition to A2A that isn’t supported here."
+msgstr "Pide una extensión de A2A que aquí no se admite."
 
 #: src/lib/plugin-presentation.ts
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Pertenece a un conector que activaste en Extensiones."
 
+#: src/lib/peer-card.ts
 #: src/lib/peers.ts
 msgid "It can’t be used now."
 msgstr "No se puede usar ahora."
@@ -25121,6 +25217,10 @@ msgstr "Puede que siga en ejecución o que falte su actualización final."
 msgid "It names no program."
 msgstr "No indica ningún programa."
 
+#: src/lib/peer-card.ts
+msgid "It needs a token."
+msgstr "Necesita un token."
+
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
 msgstr "No necesita nada de ti."
@@ -25128,6 +25228,10 @@ msgstr "No necesita nada de ti."
 #: src/components/clio/runtime-package-row.tsx
 msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
 msgstr "Necesita el entorno de Python, que falta. Reparar Python lo devuelve."
+
+#: src/lib/peer-card.ts
+msgid "It offers no kind of connection that is supported here."
+msgstr "No ofrece ningún tipo de conexión que aquí se admita."
 
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
@@ -25156,6 +25260,10 @@ msgstr "Se ejecuta cuando todos los miembros han respondido."
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "It runs there"
 msgstr "Se ejecuta allí"
+
+#: src/lib/peer-card.ts
+msgid "It speaks a version of A2A that isn’t supported here."
+msgstr "Usa una versión de A2A que aquí no se admite."
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "It stays on commit {commit}."
@@ -25228,6 +25336,18 @@ msgstr "No se pudieron cargar sus llamadas"
 #: src/components/clio/science-checks-grid.tsx
 msgid "its calls took {duration}"
 msgstr "sus llamadas duraron {duration}"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Its card doesn’t say what it does."
+msgstr "Su tarjeta no dice qué hace."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Its card lists no skills."
+msgstr "Su tarjeta no indica ninguna habilidad."
+
+#: src/lib/peer-card.ts
+msgid "Its card sends work to another server, so it isn’t used."
+msgstr "Su tarjeta envía el trabajo a otro servidor, así que no se usa."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Its environment is missing. Repair rebuilds it."
@@ -29474,6 +29594,8 @@ msgstr "Mi espacio de trabajo"
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-peer-card.tsx
+#: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -29582,6 +29704,10 @@ msgstr "Lo necesita {packages}."
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Needed by the agent"
 msgstr "Necesario para el agente"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Needs"
+msgstr "Necesita"
 
 #: src/lib/agent-needs.ts
 msgid "needs {missing}"
@@ -29921,6 +30047,10 @@ msgstr "Nueva instrucción"
 msgid "New sessions follow the model in Models settings. Choose a model here to pin it for new sessions."
 msgstr "Las sesiones nuevas siguen el modelo de los ajustes de Modelos. Elige un modelo aquí para fijarlo en las sesiones nuevas."
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "New skills"
+msgstr "Habilidades nuevas"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "New terminal"
 msgstr "Nuevo terminal"
@@ -30161,6 +30291,10 @@ msgstr "No hay carpetas adicionales. Los comandos solo escriben en la carpeta pr
 msgid "No agent answered at its address. Check the address, and that the agent is running."
 msgstr "Ningún agente respondió en su dirección. Comprueba la dirección y que el agente esté en ejecución."
 
+#: src/lib/peer-card.ts
+msgid "No agent card was found at this address. Check the address, and that the agent is running."
+msgstr "No se encontró ninguna tarjeta de agente en esta dirección. Comprueba la dirección y que el agente esté en marcha."
+
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
 msgstr "No hay ningún agente en marcha en {destination}. Elige «Instalar {agentNameType, select, common {el agente} other {{agent}}}» para instalar uno allí."
@@ -30289,6 +30423,10 @@ msgstr "Todavía no hay llamadas"
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No capability choices in these results."
 msgstr "No hay opciones de capacidad en estos resultados."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "No card of this agent is saved."
+msgstr "No hay ninguna tarjeta guardada de este agente."
 
 #: src/gallery-skill-dialog.tsx
 msgid "No catalog entry is available for `{name}`."
@@ -31551,6 +31689,7 @@ msgid "No todos in this list"
 msgstr "No hay pendientes en esta lista"
 
 #: src/components/clio/settings-peer-details.tsx
+#: src/lib/peer-card.ts
 msgid "No token"
 msgstr "Sin token"
 
@@ -32191,6 +32330,10 @@ msgstr "No se ejecutó porque se canceló la operación"
 msgid "Not running"
 msgstr "No está en ejecución"
 
+#: src/components/clio/settings-peer-details.tsx
+msgid "Not said"
+msgstr "Sin indicar"
+
 #: src/components/clio/managed-service-target.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-tools-editor.ts
@@ -32398,6 +32541,7 @@ msgid "Notes included with this build"
 msgstr "Notas incluidas con esta compilación"
 
 #: src/components/clio/save-user-agent-dialog.tsx
+#: src/components/clio/settings-peer-card.tsx
 msgid "Nothing"
 msgstr "Nada"
 
@@ -32544,6 +32688,10 @@ msgstr "Nada te necesita."
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Nothing new can be recorded"
 msgstr "No se puede registrar nada nuevo"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Nothing now"
+msgstr "Ahora nada"
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -33020,6 +33168,10 @@ msgstr "Cuando un servidor responde, puedes cambiar a él con un solo clic."
 #: src/widget-gallery-demos.ts
 msgid "Once the row shows Connected, press Use to send Google Drive to the conversation."
 msgstr "Cuando la fila muestre Conectado, pulsa Usar para enviar Google Drive a la conversación."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Once, when it is done"
+msgstr "De una vez, cuando termina"
 
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "One band per source line"
@@ -34293,6 +34445,14 @@ msgstr "Opcional. Déjalo sin cambios para usar {placeholder}."
 #: src/components/clio/managed-service-form.tsx
 msgid "Optional. Leave unchanged to use the service default."
 msgstr "Opcional. Déjalo sin cambios para usar el valor predeterminado del servicio."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. Left empty, agents decide by what the card says it does and by its skills."
+msgstr "Opcional. Si se deja vacío, los agentes deciden por lo que la tarjeta dice que hace y por sus habilidades."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Optional. Left empty, the name on the card is used."
+msgstr "Opcional. Si se deja vacío, se usa el nombre de la tarjeta."
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Optional. One argument on each line, without quotes."
@@ -36787,6 +36947,7 @@ msgstr "SSH protegido"
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
 msgstr "La protección no se ha verificado en este equipo. Completa la configuración antes de reintentar los comandos."
 
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-details.tsx
 msgid "Protocol"
 msgstr "Protocolo"
@@ -36827,6 +36988,10 @@ msgstr "Procedencia verificada"
 #: src/components/clio/provenance-connections.tsx
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
 msgstr "Indica la URL de su API de consultas y un archivo de ajustes de Flowcept que ya esté en este host {agentNameType, select, common {del agente} other {de {agent}}}. El archivo contiene sus ajustes de conexión de Redis/Mongo. El recolector externo sigue siendo el único responsable de la persistencia; este cliente no inicia otro recolector."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Provided by"
+msgstr "Ofrecido por"
 
 #: src/lib/credential-location.ts
 msgid "Provided by the {variableName} environment variable."
@@ -37536,6 +37701,10 @@ msgstr "Leer"
 msgid "read {count}×"
 msgstr "leído {count}×"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Read {date}"
+msgstr "Leída: {date}"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "Read {file}"
 msgstr "Leyó {file}"
@@ -37801,6 +37970,10 @@ msgstr "leyendo archivos"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading history…"
 msgstr "Leyendo el historial…"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Reading its card…"
+msgstr "Leyendo su tarjeta…"
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Reading later output…"
@@ -41052,6 +41225,7 @@ msgid "Returned task results"
 msgstr "Resultados de tareas devueltos"
 
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/settings-peer-card.tsx
 msgid "Returns"
 msgstr "Devuelve"
 
@@ -42217,6 +42391,10 @@ msgstr "Guardar el relay de práctica"
 msgid "Save the study report"
 msgstr "Guardar el informe del estudio"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Save this card"
+msgstr "Guardar esta tarjeta"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
 msgstr "Guarda esta nueva instrucción antes de generarla con el contexto en vivo"
@@ -42515,6 +42693,7 @@ msgstr "Guardando tu clave…"
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/search-text-setting.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -43304,6 +43483,14 @@ msgstr "Ver script"
 #: src/components/clio/extension-discover.tsx
 msgid "See server documentation"
 msgstr "Consulta la documentación del servidor"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "See what changed"
+msgstr "Ver qué ha cambiado"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "See what changed: {peer}"
+msgstr "Ver qué ha cambiado: {peer}"
 
 #: src/lib/application-destinations.ts
 msgid "See whether telemetry is on, where it goes, who configured it, and recent send status."
@@ -44735,6 +44922,10 @@ msgstr "Mostrar menos"
 msgid "Show fewer sampling values"
 msgstr "Mostrar menos valores de muestreo"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Show fewer skills"
+msgstr "Mostrar menos habilidades"
+
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Show finished work"
@@ -44835,6 +45026,7 @@ msgstr "Mostrar últimos {count}"
 #: src/components/clio/open-question-list.tsx
 #: src/components/clio/plan-exit-interaction.tsx
 #: src/components/clio/question-prompt.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Show less"
@@ -44865,6 +45057,7 @@ msgstr "Mostrar ajustes bloqueados"
 #: src/components/clio/ndp-dataset-row.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/question-prompt.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -45879,6 +46072,10 @@ msgstr "Habilidades y complementos"
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Skills it must offer"
 msgstr "Habilidades que debe ofrecer"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Skills it no longer has"
+msgstr "Habilidades que ya no tiene"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
@@ -48108,6 +48305,10 @@ msgstr "Tabla no disponible"
 msgid "Tag"
 msgstr "Etiqueta"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Tags"
+msgstr "Etiquetas"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Las etiquetas y los commits fijan una versión. Elige una rama para publicar cambios."
@@ -48127,6 +48328,10 @@ msgstr "¿Quieres un recorrido rápido por esta página?"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Take back"
 msgstr "Recuperar"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Takes"
+msgstr "Acepta"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
@@ -48645,6 +48850,10 @@ msgstr "No se pudo copiar la dirección."
 msgid "The address of its agent card (A2A), or of the server that has one."
 msgstr "La dirección de su tarjeta de agente (A2A) o del servidor que tiene una."
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "The address or the token changed. Check it again to see its card."
+msgstr "La dirección o el token han cambiado. Vuelve a comprobarlos para ver la tarjeta."
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
 msgstr "La dirección que publica tu servidor MCP. El inicio de sesión se abre en tu navegador cuando el servicio lo solicita."
@@ -48676,6 +48885,18 @@ msgstr "El agente ya puede llamar a estas herramientas: <0>{toolList}</0>"
 #: src/components/clio/connector-need-rows.tsx
 msgid "The agent can set this."
 msgstr "El agente puede definirlo."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "The agent changed its card"
+msgstr "El agente ha cambiado su tarjeta"
+
+#: src/components/clio/settings-peer-row.tsx
+msgid "The agent changed its card."
+msgstr "El agente ha cambiado su tarjeta."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "The agent changed its card. Check again to see what is new."
+msgstr "El agente ha cambiado su tarjeta. Vuelve a comprobarla para ver las novedades."
 
 #: src/components/clio/memory-document-helpers.ts
 #: src/components/clio/settings-health-reason.ts
@@ -48733,6 +48954,10 @@ msgstr "El agente no respondió. Comprueba que esté en ejecución y vuelve a in
 #: src/components/clio/file-copy-dialog.tsx
 msgid "The agent did not register the copied file."
 msgstr "El agente no registró el archivo copiado."
+
+#: src/lib/peer-card.ts
+msgid "The agent didn’t show its card: it needs a token, or it refused this one."
+msgstr "El agente no mostró su tarjeta: necesita un token o rechazó este."
 
 #: src/lib/peers.ts
 msgid "The agent doesn’t offer every skill this peer must have."
@@ -49004,6 +49229,18 @@ msgstr "el modelo del llamador"
 #: src/components/clio/science-how-we-know.tsx
 msgid "The calls behind this result wrote no files"
 msgstr "Las llamadas que produjeron este resultado no escribieron ningún archivo"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "The card hasn’t changed."
+msgstr "La tarjeta no ha cambiado."
+
+#: src/lib/peers.ts
+msgid "The card wasn’t read. Check the connection and try again."
+msgstr "No se leyó la tarjeta. Comprueba la conexión e inténtalo de nuevo."
+
+#: src/lib/peers.ts
+msgid "The card wasn’t read. Try again."
+msgstr "No se leyó la tarjeta. Inténtalo de nuevo."
 
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "The certificate could not be trusted."
@@ -50369,6 +50606,10 @@ msgstr "El entorno aislado impidió que {program} escribiera ahí."
 msgid "The sandbox blocked a command from writing there."
 msgstr "El entorno aislado impidió que un comando escribiera ahí."
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "The saved card, below, stays in use until you take the new one."
+msgstr "La tarjeta guardada, abajo, sigue en uso hasta que uses la nueva."
+
 #: src/providers/connection-provider.tsx
 msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
 msgstr "La conexión guardada cambió antes de poder quitarla y no se pudo restaurar su inicio de sesión anterior."
@@ -51375,6 +51616,10 @@ msgstr "este agente"
 msgid "This agent"
 msgstr "Este agente"
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "This agent can’t be used"
+msgstr "Este agente no se puede usar"
+
 #: src/components/clio/settings-health-reason.ts
 msgid "This agent did not allow it."
 msgstr "Este agente no lo permitió."
@@ -51431,6 +51676,10 @@ msgstr "Este agente aún no tiene paquetes."
 msgid "This agent is already saved."
 msgstr "Este agente ya está guardado."
 
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "This agent needs a token. Enter it, then check again."
+msgstr "Este agente necesita un token. Introdúcelo y vuelve a comprobar."
+
 #: src/components/clio/composer-command-menu.tsx
 msgid "This agent’s commands couldn’t be loaded. Delete the / to send a message."
 msgstr "No se pudieron cargar los comandos de este agente. Borra la / para enviar un mensaje."
@@ -51475,6 +51724,10 @@ msgstr "Este archivo es de solo lectura. Abre una sesión activa para preguntar 
 #: src/lib/session-export/archive-workbench.tsx
 msgid "This artifact has no embedded byte preview in the standalone HTML."
 msgstr "Este artefacto no tiene vista previa incrustada en el HTML independiente."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "This becomes the saved card when you save."
+msgstr "Esta pasa a ser la tarjeta guardada cuando guardes."
 
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
@@ -51523,6 +51776,10 @@ msgstr "Esto cancela \"{0}\". Puede perderse el progreso no guardado en el clús
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "This canvas item failed to render. The workspace and your draft are still available."
 msgstr "No se pudo representar este elemento del lienzo. El espacio de trabajo y tu borrador siguen disponibles."
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "This card isn’t saved yet."
+msgstr "Esta tarjeta todavía no está guardada."
 
 #: src/lib/composer-reference-navigation.ts
 msgid "This change is no longer in the session and the reference names no file."
@@ -52185,6 +52442,10 @@ msgstr "este servicio"
 msgid "This service can’t change peers. Update it, then try again."
 msgstr "Este servicio no puede cambiar los agentes externos. Actualízalo y vuelve a intentarlo."
 
+#: src/lib/peers.ts
+msgid "This service can’t read an agent’s card. Update it, then try again."
+msgstr "Este servicio no puede leer la tarjeta de un agente. Actualízalo e inténtalo de nuevo."
+
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "Este servicio no indicó si la ficha del modelo está completa."
@@ -52393,6 +52654,10 @@ msgstr "Este hilo necesita recuperación tras retroceso antes de continuar."
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
 msgstr "Esta hora no existe en la zona horaria local. Elige otra hora."
+
+#: src/lib/peers.ts
+msgid "This token can’t be sent. Copy it again, without line breaks, and use an address that starts with https:// unless the agent is on {agent}’s own computer."
+msgstr "Este token no se puede enviar. Cópialo de nuevo, sin saltos de línea, y usa una dirección que empiece por https://, salvo que el agente esté en el mismo equipo {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/catalog-toolset.tsx
 msgid "This tool accepts no declared inputs."
@@ -54867,6 +55132,10 @@ msgstr "Usa la tecla Flecha izquierda para abrir la columna siguiente y la tecla
 msgid "Use the NDP streaming SDK installed on the connected computer. Broker credentials stay in its private profile."
 msgstr "Usa el SDK de streaming de NDP instalado en el equipo conectado. Las credenciales del broker permanecen en su perfil privado."
 
+#: src/components/clio/settings-peer-card.tsx
+msgid "Use the new card"
+msgstr "Usar la tarjeta nueva"
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Use the policy wizard to configure organization defaults, preview what gets sent, and export deployment files for managed computers."
 msgstr "Use el asistente de políticas para configurar los valores predeterminados de la organización, previsualizar qué se envía y exportar archivos de despliegue para equipos gestionados."
@@ -55260,6 +55529,7 @@ msgstr "Verificando…"
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr "Versión"
@@ -55920,6 +56190,11 @@ msgstr "Advertencias"
 msgid "was {statusText} when checked"
 msgstr "estaba {statusText} al comprobarlo"
 
+#: src/components/clio/settings-peer-card.tsx
+msgctxt "a value before it changed"
+msgid "Was:"
+msgstr "Antes:"
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Watch the drafts"
 msgstr "Seguir los borradores"
@@ -56052,6 +56327,10 @@ msgstr "Qué hace una llamada"
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
 msgstr "Lo que recibe una conversación nueva en este espacio de trabajo: los servicios integrados, los servicios que aportan los complementos de su agente y los tuyos."
 
+#: src/lib/peer-card.ts
+msgid "What answers at this address isn’t an agent card. Check the address."
+msgstr "Lo que responde en esta dirección no es una tarjeta de agente. Comprueba la dirección."
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
 msgstr "Qué cambió en tu actualización."
@@ -56089,6 +56368,7 @@ msgstr "A qué puede acceder"
 msgid "What it can use"
 msgstr "Lo que puede usar"
 
+#: src/components/clio/settings-peer-card.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "What it does"
 msgstr "Qué hace"
@@ -56100,6 +56380,10 @@ msgstr "Qué es"
 #: src/components/clio/agent-needs-response.tsx
 msgid "What it needs"
 msgstr "Lo que necesita"
+
+#: src/components/clio/settings-peer-details.tsx
+msgid "What it says it does, and its skills"
+msgstr "Lo que dice que hace y sus habilidades"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
@@ -56250,6 +56534,11 @@ msgstr "Cuándo mostrar un aviso del sistema mientras la aplicación está en se
 #: src/components/clio/skill-tool-presentation.ts
 msgid "When to use"
 msgstr "Cuándo usarla"
+
+#: src/components/clio/settings-peer-details.tsx
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "When to use it"
+msgstr "Cuándo usarlo"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "When to use this skill, what to do, and how to verify the outcome."
@@ -56552,6 +56841,10 @@ msgstr "Palabras"
 #: src/components/clio/workbench-tab-storage.ts
 msgid "Work"
 msgstr "Trabajo"
+
+#: src/components/clio/settings-peer-card.tsx
+msgid "Work goes to"
+msgstr "El trabajo va a"
 
 #: src/components/clio/code/code-workspace-shell.tsx
 msgid "Work in an isolated Git worktree with live conversation, worktree file browsing, inline diffs, and commit, land, push, and PR controls."
@@ -57024,6 +57317,10 @@ msgstr "Escrito por el agente"
 #: src/lib/plan-status.ts
 msgid "Written by the agent without plan mode. Nobody approved it."
 msgstr "Lo escribió el agente sin el modo plan. Nadie lo aprobó."
+
+#: src/components/clio/settings-peer-details.tsx
+msgid "Written by you"
+msgstr "Escrito por ti"
 
 #: src/lib/plan-status.ts
 msgid "Written in plan mode."
@@ -57548,6 +57845,14 @@ msgstr "Tuyo, comando local"
 #: src/lib/mcp-service-presentation.ts
 msgid "Yours, remote service"
 msgstr "Tuyo, servicio remoto"
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Yours. Agents decide by it when to hand work over. Clear it to use the card."
+msgstr "Es tuyo. Los agentes deciden con él cuándo encargar trabajo. Bórralo para usar la tarjeta."
+
+#: src/components/clio/settings-peer-dialog.tsx
+msgid "Yours. Clear it to use the name on the card."
+msgstr "Es tuyo. Bórralo para usar el nombre de la tarjeta."
 
 #: src/tauri/native-copy.ts
 msgctxt "macOS window menu"

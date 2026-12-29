@@ -2,6 +2,12 @@ import { ph, t } from '@lingui/core/macro';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ExternalAgentRequestError, type ExternalAgentEntry } from '@/lib/external-agents';
+import {
+  decodePeerCard,
+  peerCardProblemText,
+  peerCardRefusal,
+  type PeerCard,
+} from '@/lib/peer-card';
 
 /**
  * Peers: agents outside the service's own loop, as `/v1/external-agents` lists and
@@ -47,12 +53,23 @@ export interface Peer {
   source: 'plugin' | 'person' | 'script';
   protocol: string;
   title: string;
+  /** The person's, the plugin's or the script's text, else the card's. */
   description: string;
+  /** The name shown is the one on the agent's card. */
+  titleFromCard: boolean;
+  descriptionFromCard: boolean;
+  /** Neither the person nor a card gave a name: the id stands in for it. */
+  unnamed: boolean;
   pluginId: string;
   marketplace: string;
   /** For a script's peer: the agent whose script defines it. */
   agent: string;
+  /** A2A: the address. */
   card: string;
+  /** A2A: the copy of the agent's card that other agents are told from, when one is kept. */
+  keptCard?: PeerCard;
+  /** The agent's card is no longer the kept one. */
+  cardChanged: boolean;
   tokenSet: boolean;
   requiredSkills: string[];
   command: string;
@@ -67,6 +84,8 @@ export interface Peer {
 export function decodePeer(row: ExternalAgentEntry): Peer {
   const source = row.source === 'person' || row.source === 'script' ? row.source : 'plugin';
   const owner = row.agent ?? '';
+  const keptCard = decodePeerCard(row.agent_card);
+  const descriptionFromCard = row.description_source === 'card';
   return {
     key: `${source}:${source === 'script' ? owner : ''}:${row.id}`,
     id: row.id,
@@ -74,12 +93,19 @@ export function decodePeer(row: ExternalAgentEntry): Peer {
     protocol: row.protocol,
     title: row.title || row.id,
     // A person's peer without a description lists its title there; what they wrote is
-    // what other agents are told.
-    description: (source === 'person' ? row.subagent?.description : undefined) ?? row.description,
+    // what other agents are told. From the card, that text has every skill in it too.
+    description: descriptionFromCard
+      ? (keptCard?.description ?? '')
+      : ((source === 'person' ? row.subagent?.description : undefined) ?? row.description),
+    titleFromCard: row.title_source === 'card',
+    unnamed: row.title_source === null,
+    descriptionFromCard,
     pluginId: row.plugin_id,
     marketplace: row.marketplace ?? '',
     agent: owner,
     card: row.card ?? '',
+    keptCard,
+    cardChanged: row.card_changed === true,
     tokenSet: row.token_set === true,
     requiredSkills: row.required_skills ?? [],
     command: row.command ?? '',
@@ -125,8 +151,8 @@ export interface PeerDraft {
 export function peerDraft(peer?: Peer): PeerDraft {
   return {
     id: peer?.id ?? '',
-    title: peer?.title ?? '',
-    description: peer?.description ?? '',
+    title: peer && !peer.titleFromCard && !peer.unnamed ? peer.title : '',
+    description: peer && !peer.descriptionFromCard ? peer.description : '',
     card: peer?.card ?? '',
     token: peer?.tokenSet ? { mode: 'keep' } : { mode: 'set', value: '' },
     skills: (peer?.requiredSkills ?? []).join('\n'),
@@ -142,23 +168,47 @@ const skillLines = (text: string) => argumentLines(text).map((line) => line.trim
 
 /** The body of `POST /v1/external-agents`. */
 export function newPeerBody(protocol: PeerProtocol, draft: PeerDraft): Record<string, unknown> {
-  const body: Record<string, unknown> = {
-    id: draft.id.trim(),
-    protocol,
-    title: draft.title.trim(),
-    description: draft.description.trim(),
-  };
+  const title = draft.title.trim();
+  const description = draft.description.trim();
+  const body: Record<string, unknown> = { id: draft.id.trim(), protocol };
   if (protocol === 'a2a') {
+    // Left out, the agent's card says them.
+    if (title) body.title = title;
+    if (description) body.description = description;
     body.card = draft.card.trim();
     if (draft.token.mode === 'set' && draft.token.value.trim())
       body.token = draft.token.value.trim();
     body.required_skills = skillLines(draft.skills);
   } else {
+    body.title = title;
+    body.description = description;
     body.command = draft.command.trim();
     body.args = argumentLines(draft.args);
     body.workspace_mode = draft.workspaceMode;
   }
   return body;
+}
+
+/**
+ * The body of `POST /v1/external-agents/card` for what a form holds. A saved token never
+ * leaves the service, so it is used only with the peer's own address, by the peer's id.
+ */
+export function cardCheckBody(draft: PeerDraft, peer?: Peer): Record<string, unknown> {
+  const card = draft.card.trim();
+  if (peer && draft.token.mode === 'keep' && card === peer.card) return { id: peer.id };
+  const token = draft.token.mode === 'set' ? draft.token.value.trim() : '';
+  return token ? { card, token } : { card };
+}
+
+/** An id for the agent a card is about: from its name, else from where it is. */
+export function proposedCardId(card: PeerCard, address: string): string {
+  const named = proposedPeerId(card.name);
+  if (named) return named;
+  try {
+    return proposedPeerId(new URL(address.trim()).hostname);
+  } catch {
+    return '';
+  }
 }
 
 /** The body of `PATCH`: only what was changed, and only what this peer takes. */
@@ -254,6 +304,20 @@ export function peerProblem(peer: Peer): PeerProblem | undefined {
         text: t`Its token can’t be used. Save the token again, or check that the address starts with https://.`,
         remedy: { field: 'token', label: t`Change the token` },
       };
+    case 'a2a_token_required':
+      return {
+        text: peerCardProblemText({ code: reason, message }),
+        remedy: { field: 'token', label: t`Change the token` },
+      };
+    case 'a2a_auth_unsupported':
+    case 'a2a_binding_unsupported':
+    case 'a2a_version_unsupported':
+    case 'a2a_extension_required':
+      return {
+        ...more,
+        text: peerCardProblemText({ code: reason, message }),
+        remedy: { field: 'card', label: t`Change the address` },
+      };
     case 'a2a_skills_missing':
       return {
         ...more,
@@ -316,17 +380,29 @@ function invalidValue(field: PeerField | undefined): string {
   }
 }
 
+const invalidAddress = () =>
+  t`Enter an address that starts with https:// or http://, without a user name, “?” or “#”.`;
+
 export function peerFailure(error: unknown): PeerFailure {
   if (!(error instanceof ExternalAgentRequestError))
     return { text: t`The change wasn’t saved. Check the connection and try again.` };
   const field = isPeerField(error.details?.field) ? error.details.field : undefined;
+  const refusedCard = peerCardRefusal(error);
+  if (refusedCard) return refusedCard;
   switch (error.code) {
+    case 'peer_invalid':
+      if (field === 'token')
+        return {
+          field,
+          text: t`This token can’t be sent. Copy it again, without line breaks, and use an address that starts with https:// unless the agent is on ${agent}’s own computer.`,
+        };
+      return { field: field ?? 'card', text: invalidAddress() };
     case 'invalid_request':
       return { field, text: invalidValue(field) };
     case 'peer_card_invalid':
       return {
         field: field ?? 'card',
-        text: t`Enter an address that starts with https:// or http://, without a user name, “?” or “#”.`,
+        text: invalidAddress(),
       };
     case 'peer_auth_requires_https':
       return {
@@ -355,6 +431,7 @@ export function peerFailure(error: unknown): PeerFailure {
         field: 'id',
         text: t`Another peer or an installed plugin has this id. Choose another.`,
       };
+    case 'peer_not_found':
     case 'external_agent_not_found':
       return { gone: true, text: t`This peer no longer exists.` };
     case 'peer_not_removable':
@@ -370,4 +447,15 @@ export function peerFailure(error: unknown): PeerFailure {
         ? { text: t`This service can’t change peers. Update it, then try again.` }
         : { text: t`The change wasn’t saved. Try again.` };
   }
+}
+
+/** Why a card couldn't be read. A check saves nothing, so no text speaks of a change. */
+export function peerCheckFailure(error: unknown): PeerFailure {
+  if (!(error instanceof ExternalAgentRequestError))
+    return { text: t`The card wasn’t read. Check the connection and try again.` };
+  const failure = peerFailure(error);
+  if (failure.field || failure.gone) return failure;
+  return [404, 405, 501].includes(error.status)
+    ? { text: t`This service can’t read an agent’s card. Update it, then try again.` }
+    : { text: t`The card wasn’t read. Try again.` };
 }

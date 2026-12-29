@@ -9,6 +9,7 @@ import {
   type ExternalAgentEntry,
 } from '@/lib/external-agents';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
+import { decodeLivePeerCard, type PeerCard } from '@/lib/peer-card';
 import { peerFailure } from '@/lib/peers';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -94,4 +95,18 @@ export function usePeerActions() {
     onError,
   });
   return { add, change, remove };
+}
+
+/** Read an agent's card: `body` is an address and an optional token, or a peer's id. */
+export function usePeerCardCheck() {
+  const { settings } = useConnectionSettings();
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>): Promise<PeerCard> =>
+      decodeLivePeerCard(
+        await externalAgentRequest<unknown>(settings.endpoint, settings.token, `${PATH}/card`, {
+          method: 'POST',
+          body: JSON.stringify(body),
+        }),
+      ),
+  });
 }

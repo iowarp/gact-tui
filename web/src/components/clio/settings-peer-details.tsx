@@ -1,28 +1,105 @@
 import { HandshakeIcon } from 'lucide-react';
-import { peerKindLabel, peerProblem, peerSourceLabel, peerStatus, type Peer } from '@/lib/peers';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { usePeerCardCheck, type usePeerActions } from '@/hooks/use-peer-actions';
+import {
+  peerCheckFailure,
+  peerFailure,
+  peerKindLabel,
+  peerProblem,
+  peerSourceLabel,
+  peerStatus,
+  type Peer,
+} from '@/lib/peers';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
+import { PeerKeptCard } from './settings-peer-card';
 import { t } from '@lingui/core/macro';
+
+/** A value and whose words it is: the person's, or the card's. */
+function Sourced({ fromCard, children }: { fromCard: boolean; children: ReactNode }) {
+  return (
+    <span className="grid gap-0.5">
+      <span className="whitespace-pre-line">{children}</span>
+      <span className="text-label text-muted-foreground">
+        {fromCard ? t`From its card` : t`Written by you`}
+      </span>
+    </span>
+  );
+}
 
 /** Everything the service says of one peer, with a way to change what may be changed. */
 export function PeerDetailsDialog({
   peer,
   pluginName,
+  actions,
+  locked,
   onChange,
+  onLocked,
   onClose,
 }: {
   peer: Peer;
   pluginName: (id: string) => string;
+  actions: ReturnType<typeof usePeerActions>;
+  /** The page is read-only. */
+  locked: boolean;
+  onLocked: (reason: string) => void;
   /** Absent for a peer with nothing to change. */
   onChange?: () => void;
   onClose: () => void;
 }) {
   const problem = peerProblem(peer);
-  const items: KeyValueItem[] = [
+  const check = usePeerCardCheck();
+  const { change } = actions;
+  const ownA2a = peer.protocol === 'a2a' && peer.source === 'person';
+  const readsCard = peer.protocol === 'a2a' && peer.source !== 'script' && Boolean(peer.card);
+  const read = () => {
+    change.reset();
+    check.mutate({ id: peer.id });
+  };
+  // The list says the card changed: what is new shows without being asked for.
+  const readOnOpen = useRef(readsCard && peer.cardChanged);
+  useEffect(() => {
+    if (!readOnOpen.current) return;
+    readOnOpen.current = false;
+    read();
+  });
+  const failure = check.error
+    ? peerCheckFailure(check.error)
+    : change.error
+      ? peerFailure(change.error)
+      : undefined;
+  const items: KeyValueItem[] = [];
+  if (ownA2a)
+    items.push(
+      {
+        label: t`Name`,
+        value: peer.unnamed ? (
+          t`Not said`
+        ) : (
+          <Sourced fromCard={peer.titleFromCard}>{peer.title}</Sourced>
+        ),
+        wrap: true,
+      },
+      {
+        label: t`When to use it`,
+        value:
+          peer.descriptionFromCard || peer.description ? (
+            <Sourced fromCard={peer.descriptionFromCard}>
+              {peer.descriptionFromCard
+                ? t`What it says it does, and its skills`
+                : peer.description}
+            </Sourced>
+          ) : (
+            t`Not said`
+          ),
+        wrap: true,
+      },
+    );
+  items.push(
     { label: t`Kind`, value: peerKindLabel(peer.protocol), wrap: true },
     { label: t`Comes from`, value: peerSourceLabel(peer, pluginName), wrap: true },
     { label: t`State`, value: problem?.text ?? peerStatus(peer).label, wrap: true },
-  ];
+  );
   if (peer.availability.reason === 'token_given_with_run')
     items.push({ label: t`Token`, value: t`Its script gives the token with each run`, wrap: true });
   else if (peer.protocol === 'a2a')
@@ -72,7 +149,9 @@ export function PeerDetailsDialog({
           : undefined
       }
       description={
-        peer.description && peer.description !== peer.title ? peer.description : undefined
+        !ownA2a && peer.description && peer.description !== peer.title
+          ? peer.description
+          : undefined
       }
       icon={<HandshakeIcon className="size-4" />}
       onOpenChange={(open) => {
@@ -89,6 +168,34 @@ export function PeerDetailsDialog({
       <div className="@container">
         <KeyValueGrid items={items} variant="facts" />
       </div>
+      {peer.protocol === 'a2a' ? (
+        <PeerKeptCard
+          checking={check.isPending}
+          failure={failure?.text}
+          live={check.data}
+          onCheck={readsCard ? read : undefined}
+          peer={peer}
+          take={
+            ownA2a && !locked
+              ? {
+                  pending: change.isPending,
+                  onTake: () =>
+                    change.mutate(
+                      { id: peer.id, changes: { refresh_card: true } },
+                      {
+                        // What it now keeps is what the list says: the comparison is over.
+                        onSuccess: () => check.reset(),
+                        onError: (error) => {
+                          const refused = peerFailure(error);
+                          if (refused.locked) onLocked(refused.text);
+                        },
+                      },
+                    ),
+                }
+              : undefined
+          }
+        />
+      ) : null}
     </DialogFrame>
   );
 }
