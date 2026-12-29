@@ -1,6 +1,6 @@
 import type { ContextControls } from '@clio/core/v3';
 import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
@@ -63,13 +63,19 @@ export function useWorkingContext({
 
   const [draftEntry, setDraftEntry] = useState<DraftEntry | undefined>();
   const draftEntryRef = useRef<DraftEntry | undefined>(draftEntry);
-  draftEntryRef.current = draftEntry;
   const nextDraftVersionRef = useRef(0);
 
   const activeQueryKeyRef = useRef(queryKey);
-  activeQueryKeyRef.current = queryKey;
   const activeKeyHashRef = useRef(queryKeyHash);
-  activeKeyHashRef.current = queryKeyHash;
+
+  // What the callbacks read must be what is on screen, before anyone can act on it.
+  useLayoutEffect(() => {
+    draftEntryRef.current = draftEntry;
+  }, [draftEntry]);
+  useLayoutEffect(() => {
+    activeQueryKeyRef.current = queryKey;
+    activeKeyHashRef.current = queryKeyHash;
+  });
 
   const mountedRef = useRef(true);
   useEffect(() => {

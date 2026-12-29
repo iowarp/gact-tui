@@ -136,9 +136,8 @@ export function AsyncTaskList({
           !task.cancel_requested,
       )
     : undefined;
-  useEffect(() => {
-    if (selected && !liveSelected) setSelected(undefined);
-  }, [selected, liveSelected]);
+  // The task under confirmation settled or changed turn: close the question.
+  if (selected && !liveSelected) setSelected(undefined);
   const visibleProcesses = history?.visible
     ? [
         ...processes,

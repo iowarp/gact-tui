@@ -1,6 +1,6 @@
 import type { AsyncProcess, PendingInteraction, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { BookOpenIcon, CheckIcon, CircleStopIcon, CircleXIcon, CopyIcon } from 'lucide-react';
-import { memo, useEffect, useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -212,9 +212,8 @@ const ActivityDetailView = memo(function ActivityDetailView({
       process &&
       asyncProcessCancelKey(process) === asyncProcessCancelKey(stoppingTarget),
   );
-  useEffect(() => {
-    if (stoppingTarget && !stoppingValid) setStoppingTarget(null);
-  }, [stoppingTarget, stoppingValid]);
+  // The process under confirmation settled or changed turn: close the question.
+  if (stoppingTarget && !stoppingValid) setStoppingTarget(null);
   const fact = item.running
     ? `running${time ? ` ${time}` : ''}`
     : time && !item.status.includes(time)

@@ -688,7 +688,6 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
     [
       canApplyLiveUi,
       canApplyNavigationRoute,
-      canInvalidateEndpointCache,
       captureActionOrigin,
       isOriginConnection,
       queryClient,

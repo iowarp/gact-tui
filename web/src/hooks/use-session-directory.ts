@@ -42,7 +42,7 @@ export function useSessionDirectory(): SessionDirectory {
         const added = wanted.filter((id) => id && !current.includes(id));
         return added.length ? [...current, ...new Set(added)].toSorted() : current;
       }),
-    [],
+    [setIds],
   );
   const get = useCallback((sessionId: string) => byId.get(sessionId), [byId]);
   return { get, request };

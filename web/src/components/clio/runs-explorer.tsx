@@ -12,7 +12,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
@@ -133,6 +133,34 @@ function isRequestedCancellationStillActive(
   if (pending) return true;
   if (!isActiveCancellableTurn(row)) return false;
   return entry.authoritative || !(entry.refetched && row.updatedAt !== entry.updatedAt);
+}
+
+/**
+ * The requested cancellations the server has not answered yet. Returns the same
+ * object when every one still waits, so callers can tell that nothing changed.
+ */
+function withoutAnsweredCancellations(
+  current: Record<string, RequestedCancellationEntry>,
+  {
+    scope,
+    allIdle,
+    pendingCancellations,
+    liveRowsByHandle,
+  }: {
+    scope: string;
+    allIdle: boolean;
+    pendingCancellations: Record<string, number>;
+    liveRowsByHandle: ReadonlyMap<string, RunRow>;
+  },
+): Record<string, RequestedCancellationEntry> {
+  const waiting = Object.entries(current).filter(([key, entry]) => {
+    if (entry.scope !== scope || (pendingCancellations[key] ?? 0) > 0) return true;
+    const liveRow = liveRowsByHandle.get(entry.handleId);
+    return liveRow
+      ? isRequestedCancellationStillActive(liveRow, entry, false)
+      : !(entry.refetched && allIdle);
+  });
+  return waiting.length === Object.keys(current).length ? current : Object.fromEntries(waiting);
 }
 
 /** Rows drawn at once; more appear on request so a long history stays light. */
@@ -702,40 +730,19 @@ export function RunsExplorer({
       ? confirmedActionState
       : undefined;
 
-  useEffect(() => {
-    if (confirmedActionState && !confirmedAction) {
-      setConfirmedActionState(undefined);
-    }
-  }, [confirmedAction, confirmedActionState]);
+  // The run under confirmation settled or changed turn: close the question.
+  if (confirmedActionState && !confirmedAction) setConfirmedActionState(undefined);
 
-  useEffect(() => {
-    const allIdle = !runs.isFetching && !activeRuns.isFetching && !ownRun.isFetching;
-    setRequestedCancellation((current) => {
-      let changed = false;
-      let next: Record<string, RequestedCancellationEntry> | undefined;
-      for (const [key, entry] of Object.entries(current)) {
-        if (entry.scope !== scope) continue;
-        if ((pendingCancellations[key] ?? 0) > 0) continue;
-        const liveRow = liveRowsByHandle.get(entry.handleId);
-        const shouldPrune = liveRow
-          ? !isRequestedCancellationStillActive(liveRow, entry, false)
-          : entry.refetched && allIdle;
-        if (!shouldPrune) continue;
-        if (!next) next = { ...current };
-        delete next[key];
-        changed = true;
-      }
-      return changed && next ? next : current;
+  const allIdle = !runs.isFetching && !activeRuns.isFetching && !ownRun.isFetching;
+  const pruneCancellations = (current: Record<string, RequestedCancellationEntry>) =>
+    withoutAnsweredCancellations(current, {
+      scope,
+      allIdle,
+      pendingCancellations,
+      liveRowsByHandle,
     });
-  }, [
-    activeRuns.isFetching,
-    liveRowsByHandle,
-    ownRun.isFetching,
-    pendingCancellations,
-    requestedCancellation,
-    runs.isFetching,
-    scope,
-  ]);
+  if (pruneCancellations(requestedCancellation) !== requestedCancellation)
+    setRequestedCancellation(pruneCancellations);
   // A run asked for without its owner can only be found in the list, and it may have
   // finished: show all states. One with its owner is read directly.
   const [askedFor, setAskedFor] = useState(selected);

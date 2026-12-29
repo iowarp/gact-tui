@@ -1,5 +1,5 @@
 import { AlertCircleIcon, CheckCircle2Icon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import {
@@ -217,7 +217,9 @@ export function ExternalAgentSettings({
   const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const [pendingTargets, setPendingTargets] = useState<Record<string, number>>({});
   const currentSessionIdRef = useRef(effectiveSessionId);
-  currentSessionIdRef.current = effectiveSessionId;
+  useLayoutEffect(() => {
+    currentSessionIdRef.current = effectiveSessionId;
+  }, [effectiveSessionId]);
 
   const currentTargetKey = effectiveSessionId ? `${scope}\0${effectiveSessionId}` : '';
   const isTargetPending = currentTargetKey ? (pendingTargets[currentTargetKey] ?? 0) > 0 : false;

@@ -1007,11 +1007,8 @@ export function ActivityPage() {
         isActivityRunStoppable(liveConfirmRun)));
   const confirmStop = confirmStopValid && confirmStopEntry ? confirmStopEntry.target : null;
 
-  useEffect(() => {
-    if (confirmStopState && !confirmStopValid) {
-      setConfirmStopState(null);
-    }
-  }, [confirmStopState, confirmStopValid]);
+  // What was to be stopped settled or changed turn: close the question.
+  if (confirmStopState && !confirmStopValid) setConfirmStopState(null);
 
   const sessionTitlesById = useMemo(() => {
     const map = new Map<string, string>();
