@@ -73,6 +73,8 @@ it('preserves the authoritative custody redirect and its actual owned image byte
       if (request.path === '/v1/workspaces/ws/files/read?path=plot.png')
         return request.decode(new Uint8Array([1, 2, 3]));
       if (request.path.endsWith('/dashboards')) return request.decode([]);
+      if (request.path.startsWith('/v1/sessions/s/artifacts?'))
+        return request.decode({ artifacts: [], next_cursor: null, scope: 'active' });
       return request.decode({});
     },
     async *stream() {
@@ -218,6 +220,8 @@ it("captures the session's published dashboards and the data they read", async (
       paths.push(request.path);
       let value: unknown = {};
       if (request.path.includes('/a2ui/surfaces')) value = { scope: 'active', surfaces: [] };
+      else if (request.path.startsWith('/v1/sessions/root/artifacts?'))
+        value = { artifacts: [], next_cursor: null, scope: 'active' };
       else if (request.path.endsWith('/root/dashboards'))
         value = [{ id: 'r1', title: 'Printer', artifact_id: 'artifact_dash', created_at: 't' }];
       else if (request.path.endsWith('/root/dashboards/artifact_dash'))
