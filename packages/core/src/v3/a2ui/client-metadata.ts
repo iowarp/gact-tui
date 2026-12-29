@@ -2,10 +2,10 @@ import { isBareClioReferenceId } from './references.js';
 /**
  * `a2uiClientCapabilities` / `a2uiClientDataModel` — the official transport
  * metadata objects (`docs/gact/a2ui-binding.md`, S3), attached once here so
- * every repository door (message submit, retry, `/a2ui/actions`) sends the
- * exact same shape regardless of transport (browser fetch or Tauri IPC): the
- * transport never sees or builds this metadata, it only carries whatever the
- * repository layer merges in — "identical by construction."
+ * every repository door (message submit, retry, slash command, `/a2ui/actions`)
+ * sends the exact same shape regardless of transport (browser fetch or Tauri
+ * IPC): the transport never sees or builds this metadata, it only carries
+ * whatever the repository layer merges in — "identical by construction."
  */
 
 /** `a2uiClientCapabilities`, verbatim per the A2UI protocol's capability generation. */
@@ -49,7 +49,34 @@ export function buildA2uiClientDataModel(
 export type A2uiClientMetadataProvider = (sessionId: string) => A2uiClientMetadataSnapshot;
 export type A2uiClientMetadataResolver = (
   sessionId: string,
+  signal?: AbortSignal,
 ) => Promise<A2uiClientMetadataSnapshot>;
+
+function abortReason(signal: AbortSignal): unknown {
+  if (signal.reason !== undefined) return signal.reason;
+  const error = new Error('The operation was aborted.');
+  error.name = 'AbortError';
+  return error;
+}
+
+function awaitWithAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  signal.throwIfAborted();
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(abortReason(signal));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    );
+  });
+}
 
 const DEFAULT_CLIENT_METADATA_SCOPE = '';
 
@@ -129,6 +156,11 @@ export interface MergeA2uiClientMetadataOptions {
   scope?: string;
 }
 
+export interface ResolveA2uiClientMetadataOptions extends MergeA2uiClientMetadataOptions {
+  /** Cancels async metadata negotiation before the outbound request is sent. */
+  signal?: AbortSignal;
+}
+
 /**
  * Merges the live `a2uiClientCapabilities` (always) and `a2uiClientDataModel`
  * (only when requested and present) into an existing metadata object, without
@@ -149,7 +181,14 @@ export function mergeA2uiClientMetadata(
     additions.a2uiClientDataModel = snapshot.a2uiClientDataModel;
   }
   if (Object.keys(additions).length === 0) return base;
-  return { ...additions, ...base };
+  const merged: Record<string, unknown> = { ...additions, ...base };
+  if (
+    merged.a2uiClientCapabilities === undefined &&
+    additions.a2uiClientCapabilities !== undefined
+  ) {
+    merged.a2uiClientCapabilities = additions.a2uiClientCapabilities;
+  }
+  return merged;
 }
 
 /**
@@ -162,13 +201,18 @@ export function mergeA2uiClientMetadata(
 export async function resolveA2uiClientMetadata(
   sessionId: string,
   base: Record<string, unknown> | undefined,
-  options: MergeA2uiClientMetadataOptions = {},
+  options: ResolveA2uiClientMetadataOptions = {},
 ): Promise<Record<string, unknown> | undefined> {
+  options.signal?.throwIfAborted();
   const merged = mergeA2uiClientMetadata(sessionId, base, options);
-  if (merged && 'a2uiClientCapabilities' in merged) return merged;
+  if (merged && merged.a2uiClientCapabilities !== undefined) return merged;
   const scopedResolver = resolvers.get(options.scope ?? DEFAULT_CLIENT_METADATA_SCOPE);
   if (!scopedResolver) return merged;
-  const resolved = await scopedResolver(sessionId);
+  const resolved = await awaitWithAbortSignal(
+    scopedResolver(sessionId, options.signal),
+    options.signal,
+  );
+  options.signal?.throwIfAborted();
   const additions: Record<string, unknown> = {};
   if (resolved.a2uiClientCapabilities) {
     additions.a2uiClientCapabilities = resolved.a2uiClientCapabilities;
@@ -177,7 +221,14 @@ export async function resolveA2uiClientMetadata(
     additions.a2uiClientDataModel = resolved.a2uiClientDataModel;
   }
   if (Object.keys(additions).length === 0) return merged;
-  return { ...additions, ...merged };
+  const next: Record<string, unknown> = { ...additions, ...merged };
+  if (
+    next.a2uiClientCapabilities === undefined &&
+    additions.a2uiClientCapabilities !== undefined
+  ) {
+    next.a2uiClientCapabilities = additions.a2uiClientCapabilities;
+  }
+  return next;
 }
 
 /** URL schemes the renderer allows for a resolved (post-binding) A2UI URL value. */
