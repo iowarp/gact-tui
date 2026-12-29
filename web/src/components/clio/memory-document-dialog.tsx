@@ -71,7 +71,6 @@ export function MemoryDeleteDialog({
       repository.forgetMemoryDocument(target.name, target.sha),
     onMutate: () => captureOrigin(),
     onSuccess: (_result, target, origin) => {
-      void refreshAfterMemoryRemoval(client, origin?.scope ?? scope, target.name);
       if (isOriginConnection(origin)) {
         toast.success(t`Deleted ${ph({ title: memoryDocumentTitle(target) })}`);
       }
@@ -79,6 +78,7 @@ export function MemoryDeleteDialog({
         onOpenChange(false);
         onDeleted?.(target.name);
       }
+      void refreshAfterMemoryRemoval(client, origin?.scope ?? scope, target.name);
     },
     onError: (error, _target, origin) => {
       if (isOriginConnection(origin)) toast.error(memoryErrorText(error));

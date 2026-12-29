@@ -17,15 +17,51 @@ export const memoryQueryKeys = {
   assistantPrompt: (scope: string) => ['memory', scope, 'assistant-prompt'] as const,
 } as const;
 
-/** Refresh one connection's lists after deletion without asking an open viewer to refetch its removed document. */
+function evictRemovedQuery(client: QueryClient, queryKey: readonly unknown[]): void {
+  const cache = client.getQueryCache();
+  const target = cache.find({ queryKey, exact: true });
+  if (!target) return;
+  if (target.getObserversCount() === 0) {
+    client.removeQueries({ queryKey, exact: true, type: 'inactive' });
+    return;
+  }
+  const removedAt = target.state.dataUpdatedAt;
+  const unsubscribe = cache.subscribe((event) => {
+    if (event.query !== target) return;
+    if (
+      event.type === 'removed' ||
+      (event.type === 'updated' && target.state.dataUpdatedAt > removedAt)
+    ) {
+      unsubscribe();
+      return;
+    }
+    if (event.type === 'observerRemoved' && target.getObserversCount() === 0) {
+      unsubscribe();
+      client.removeQueries({ queryKey, exact: true, type: 'inactive' });
+    }
+  });
+}
+
+/** Refresh one connection's lists after deletion and evict the removed document/versions without refetching them. */
 export async function refreshAfterMemoryRemoval(
   client: QueryClient,
   scope: string,
   name: string,
 ): Promise<void> {
-  await client.cancelQueries({ queryKey: memoryQueryKeys.document(scope, name), exact: true });
+  const documentKey = memoryQueryKeys.document(scope, name);
+  const versionsKey = memoryQueryKeys.versions(scope, name);
+  await Promise.all([
+    client.cancelQueries({ queryKey: documentKey, exact: true }),
+    client.cancelQueries({ queryKey: versionsKey, exact: true }),
+  ]);
+  evictRemovedQuery(client, documentKey);
+  evictRemovedQuery(client, versionsKey);
   await client.invalidateQueries({
     queryKey: memoryQueryKeys.root(scope),
-    predicate: (query) => !(query.queryKey[2] === 'document' && query.queryKey[3] === name),
+    predicate: (query) =>
+      !(
+        (query.queryKey[2] === 'document' || query.queryKey[2] === 'versions') &&
+        query.queryKey[3] === name
+      ),
   });
 }
