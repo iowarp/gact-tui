@@ -30499,11 +30499,11 @@ msgstr "Δεν σχεδιάστηκε διάγραμμα για αυτήν τη 
 
 #: src/components/clio/flow-step-details.tsx
 msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Inspect Recent activity or open the transcript."
-msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Επιθεωρήστε την Πρόσφατη δραστηριότητα ή ανοίξτε τη μεταγραφή."
+msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το βήμα {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Επιθεωρήστε την Πρόσφατη δραστηριότητα ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Open the transcript to inspect it directly."
-msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Ανοίξτε τη μεταγραφή για να το επιθεωρήσετε άμεσα."
+msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το βήμα {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Ανοίξτε τη μεταγραφή για να το επιθεωρήσετε άμεσα."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "No document structure"
@@ -55702,11 +55702,11 @@ msgstr "Αναμονή για απάντηση"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Waiting for input before {name} can finish Turn {number}."
-msgstr "Αναμονή εισόδου πριν το {name} ολοκληρώσει τον Γύρο {number}."
+msgstr "Αναμονή εισόδου πριν το βήμα {name} ολοκληρώσει τον Γύρο {number}."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Waiting for input before {name} can finish."
-msgstr "Αναμονή εισόδου πριν το {name} ολοκληρώσει."
+msgstr "Αναμονή εισόδου πριν το βήμα {name} ολοκληρώσει."
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Waiting for more conversation messages"
