@@ -1,4 +1,8 @@
-import { memoryQueryKeys, refreshAfterMemoryRemoval } from '@/lib/memory-cache';
+import {
+  hasFreshSameNameMemoryDocument,
+  memoryQueryKeys,
+  refreshAfterMemoryRemoval,
+} from '@/lib/memory-cache';
 import { memoryChanges } from '@/lib/memory-changes';
 import type { MemoryDocument, MemoryFact, MemoryVersion } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -71,14 +75,25 @@ export function MemoryDeleteDialog({
       repository.forgetMemoryDocument(target.name, target.sha),
     onMutate: () => captureOrigin(),
     onSuccess: (_result, target, origin) => {
+      const targetScope = origin?.scope ?? scope;
+      const freshSameName = hasFreshSameNameMemoryDocument(
+        client,
+        targetScope,
+        target.name,
+        target.sha,
+      );
       if (isOriginConnection(origin)) {
         toast.success(t`Deleted ${ph({ title: memoryDocumentTitle(target) })}`);
       }
+      const closingViewer = canApplyLiveUi(origin) && !freshSameName && Boolean(onDeleted);
       if (canApplyLiveUi(origin)) {
         onOpenChange(false);
-        onDeleted?.(target.name);
+        if (!freshSameName) onDeleted?.(target.name);
       }
-      void refreshAfterMemoryRemoval(client, origin?.scope ?? scope, target.name);
+      void refreshAfterMemoryRemoval(client, targetScope, target.name, {
+        closingViewer,
+        removedSha: target.sha,
+      });
     },
     onError: (error, _target, origin) => {
       if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
@@ -153,9 +168,19 @@ function FactRow({
     onSuccess: (result, _variables, origin) => {
       const targetScope = origin?.scope ?? scope;
       if ('removed' in result) {
+        const freshSameName = hasFreshSameNameMemoryDocument(
+          client,
+          targetScope,
+          document.name,
+          document.sha,
+        );
         if (isOriginConnection(origin)) toast.success(t`Memory forgotten`);
-        if (canApplyLiveUi(origin)) onRemoved();
-        void refreshAfterMemoryRemoval(client, targetScope, document.name);
+        const closingViewer = canApplyLiveUi(origin) && !freshSameName;
+        if (closingViewer) onRemoved();
+        void refreshAfterMemoryRemoval(client, targetScope, document.name, {
+          closingViewer,
+          removedSha: document.sha,
+        });
       } else {
         void client.invalidateQueries({ queryKey: memoryQueryKeys.root(targetScope) });
         if (isOriginConnection(origin)) toast.success(t`Fact forgotten`);
