@@ -26,9 +26,9 @@ function A2uiClientMetadataRegistrar() {
   const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   useEffect(() => {
-    return setA2uiClientMetadataResolver(async (sessionId) => {
+    return setA2uiClientMetadataResolver(async (sessionId, signal) => {
       const { firstMessageMetadata } = await import('@/lib/a2ui/first-message-metadata');
-      return firstMessageMetadata(repository, queryClient, sessionId, scope);
+      return firstMessageMetadata(repository, queryClient, sessionId, scope, signal);
     }, scope);
   }, [repository, queryClient, scope]);
   return null;

@@ -623,13 +623,26 @@ export function useSessionMutations({
   const runDraftCommand = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'runDraftCommand'),
     mutationFn: async ({ commandId, input }: { commandId: string; input: string }) => {
+      const origin = captureMutationOrigin();
       const controller = uploadController.current;
       const target = await draftTarget({
         ...(activeProvider && activeModel
           ? { provider_id: activeProvider, model_id: activeModel }
           : {}),
       });
-      const result = await repository.dispatchCommand(target.id, commandId, input);
+      const initialMetadata = await firstMessageMetadata(
+        repository,
+        queryClient,
+        target.id,
+        origin.scope,
+      );
+      const result = await repository.dispatchCommand(
+        target.id,
+        commandId,
+        input,
+        undefined,
+        initialMetadata,
+      );
       openStartedSession(target, controller);
       return result;
     },
