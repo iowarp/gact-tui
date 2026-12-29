@@ -29,6 +29,7 @@ use crate::voice::types::{
 use bzip2::write::BzEncoder;
 use bzip2::Compression;
 use sha2::{Digest, Sha256};
+use std::cell::Cell;
 use std::f64::consts::PI;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Write};
@@ -325,12 +326,12 @@ fn startup_auto_resumes_interrupted_part_but_not_user_cancelled_download() {
     fs::write(&ml_part, &archive[..cut_point]).unwrap();
     assert!(ml_part.is_file());
 
-    let mut cancelled_state = None;
+    let cancelled_state = Cell::new(None);
     manager_cancel
-        .cancel_download(VoiceModelId::Ml, |s| cancelled_state = Some(s))
+        .cancel_download(VoiceModelId::Ml, |s| cancelled_state.set(Some(s)))
         .expect("cancel_download succeeds");
     assert_eq!(
-        cancelled_state.expect("emitted cancel state").phase,
+        cancelled_state.take().expect("emitted cancel state").phase,
         VoiceModelPhase::NotInstalled
     );
     assert!(
@@ -380,7 +381,7 @@ fn installed_model_dir_propagates_bpe_vocab_creation_failure() {
 #[test]
 fn slow_download_cancel_preserves_partial_file() {
     let (archive, sha256) = build_synthetic_model_archive(None);
-    let (url, _requests, server) = spawn_range_server(Arc::new(archive.clone()), None, 25);
+    let (url, _requests, server) = spawn_range_server(Arc::new(archive.clone()), None, 250);
 
     let root = temp_test_dir("slow-cancel");
     let entry = ModelCatalogEntry {
@@ -393,8 +394,16 @@ fn slow_download_cancel_preserves_partial_file() {
 
     let cancel = Arc::new(AtomicBool::new(false));
     let cancel_trigger = Arc::clone(&cancel);
-    thread::spawn(move || {
-        thread::sleep(Duration::from_millis(60));
+    // Cancel once the first chunk is on disk. The archive is only a few chunks long,
+    // so a fixed delay can let the whole download finish before the cancel.
+    let watched_part = model_part_path(&root, VoiceModelId::En);
+    let canceller = thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < deadline
+            && fs::metadata(&watched_part).map_or(0, |part| part.len()) == 0
+        {
+            thread::sleep(Duration::from_millis(5));
+        }
         cancel_trigger.store(true, Ordering::SeqCst);
     });
 
@@ -407,11 +416,15 @@ fn slow_download_cancel_preserves_partial_file() {
         last_state.expect("emitted state").phase,
         VoiceModelPhase::NotInstalled
     );
+    let kept = fs::metadata(model_part_path(&root, VoiceModelId::En))
+        .expect("cancelled download must retain .part for resume")
+        .len();
     assert!(
-        model_part_path(&root, VoiceModelId::En).is_file(),
-        "cancelled download must retain .part for resume"
+        kept > 0 && kept < archive.len() as u64,
+        "the retained .part holds the part received before the cancel, got {kept} bytes"
     );
 
+    canceller.join().unwrap();
     let _ = server.join();
     let _ = fs::remove_dir_all(&root);
 }
