@@ -237,6 +237,36 @@ export function matchingSummons(
     .map((entry) => entry.row);
 }
 
+/** Names that exist but cannot be summoned here, under the server's one reason for them. */
+export interface UnavailableSummonGroup {
+  message: string;
+  names: string[];
+}
+
+/**
+ * The unavailable names a typed `@query` matches, best first, one group per reason
+ * (kinds that share the server's message share a line). An empty query keeps every name.
+ */
+export function unavailableSummons(
+  targets: SummonTargets | undefined,
+  query: string,
+): UnavailableSummonGroup[] {
+  const needle = query.trim().toLocaleLowerCase();
+  const byMessage = new Map<string, Set<string>>();
+  for (const { message, targets: names } of targets?.unavailable ?? []) {
+    const matches = names.filter((name) => name.toLocaleLowerCase().includes(needle));
+    if (!matches.length) continue;
+    const known = byMessage.get(message) ?? new Set<string>();
+    for (const name of matches) known.add(name);
+    byMessage.set(message, known);
+  }
+  const startsLate = (name: string) => Number(!name.toLocaleLowerCase().startsWith(needle));
+  return [...byMessage].map(([message, names]) => ({
+    message,
+    names: [...names].sort((left, right) => startsLate(left) - startsLate(right)),
+  }));
+}
+
 const TYPED_MENTION = /(?:^|(?<=[\s([{"'“]))@([\w-]+)(?=$|[\s,;:!?)\]}"'”]|\.(?:\s|$))/gu;
 
 /**

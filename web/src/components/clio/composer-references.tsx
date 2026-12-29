@@ -1,4 +1,4 @@
-import type { WorkspaceReference } from '@clio/core/v3';
+import type { SummonTargets, WorkspaceReference } from '@clio/core/v3';
 import { onComposerRowDegraded } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRightIcon, CircleAlertIcon, SearchIcon } from 'lucide-react';
@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import {
   isSummonReference,
   matchingSummons,
+  unavailableSummons,
   workspaceReferenceIdentity,
 } from '@/lib/composer-reference-domain';
 import { hdf5DrillQuery, hdf5UpQuery, useHdf5ReferenceRows } from './composer-hdf5-references';
@@ -41,6 +42,7 @@ import {
   ROW_CUT_SLOT,
   SuggestionDetail,
 } from './composer-suggestion-popup';
+import { ComposerUnavailableSummons } from './composer-unavailable-summons';
 import { useHoveredRow } from './use-hovered-row';
 import { identifierInputProps } from '@/lib/identifier-input';
 import { plural, t, ph } from '@lingui/core/macro';
@@ -254,6 +256,7 @@ export function ClioComposerReferenceMenu({
   query: mentionQuery,
   searchInput,
   summons = NO_SUMMONS,
+  summonTargets,
   workspaceId,
 }: {
   /** Lets the composer's editor move the highlight and read it while it keeps focus. */
@@ -271,6 +274,8 @@ export function ClioComposerReferenceMenu({
   searchInput: boolean;
   /** The conversation's subagents and MCP servers, as summonable rows. */
   summons?: readonly WorkspaceReference[];
+  /** The service's answer those rows came from: it also says what cannot be named here. */
+  summonTargets?: SummonTargets;
   workspaceId: string;
 }) {
   const repository = useRepository();
@@ -592,6 +597,16 @@ export function ClioComposerReferenceMenu({
         : t`No workspace context matches.`;
   const total = hdf5.mention ? hdf5.rows.length : listing.rows.length;
   const settled = hdf5.mention ? !hdf5.listing.isFetching : !references.isFetching;
+  // A typed name that exists but cannot be summoned here is explained as soon as it
+  // matches. A menu that found nothing at all explains every such name.
+  const unavailable =
+    hdf5.mention || !trimmedQuery ? [] : unavailableSummons(summonTargets, trimmedQuery);
+  const foundNothing =
+    !hdf5.mention && !total && !loading && !failed && debouncedQuery === trimmedQuery;
+  const explained =
+    !unavailable.length && foundNothing ? unavailableSummons(summonTargets, '') : unavailable;
+  // "Nothing matches" would contradict a line that says the typed name exists.
+  const showEmpty = visibleRows.length === 0 && !(foundNothing && unavailable.length);
 
   return (
     <ComposerSuggestionPopup onDismiss={onDismiss} popupId={popoverId}>
@@ -629,12 +644,15 @@ export function ClioComposerReferenceMenu({
       </div>
       <div
         aria-label={t`Suggestions`}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-1.5 pt-0.5 pb-1.5"
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-1.5 pt-0.5 pb-1.5',
+          !showEmpty && !sections.length && 'hidden',
+        )}
         id={`${popoverId}-listbox`}
         onMouseLeave={hover.onLeave}
         role="listbox"
       >
-        {visibleRows.length === 0 ? (
+        {showEmpty ? (
           <div
             className="flex h-[30px] min-w-0 items-center gap-2 px-2 text-meta text-muted-foreground"
             data-slot={loading ? 'composer-references-loading' : undefined}
@@ -726,6 +744,7 @@ export function ClioComposerReferenceMenu({
           );
         })}
       </div>
+      <ComposerUnavailableSummons groups={explained} query={trimmedQuery} />
       {unreadable + listing.unsupported > 0 ? (
         <div
           className="flex shrink-0 flex-col gap-0.5 border-t px-2.5 py-1.5 text-caption text-muted-foreground"

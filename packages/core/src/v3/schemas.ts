@@ -636,6 +636,19 @@ export const summonTargetsSchema = z.object({
       }),
     )
     .default([]),
+  /** What exists but nothing in this conversation can start, with the server's own words on why. */
+  unavailable: z
+    .array(
+      z.object({
+        target_kind: z.string(),
+        targets: z.array(z.string()).default([]),
+        reason: z.string().default(''),
+        message: z.string(),
+        tool: z.string().default(''),
+        plugins: z.array(z.string()).default([]),
+      }),
+    )
+    .default([]),
 });
 
 export const contextStateSchema = z.object({

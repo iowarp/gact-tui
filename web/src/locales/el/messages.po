@@ -3690,6 +3690,7 @@ msgstr "{lines, plural, one {# γραμμή} other {# γραμμές}}"
 msgid "{lines, plural, one {Python, # line} other {Python, # lines}}"
 msgstr "{lines, plural, one {Python, # γραμμή} other {Python, # γραμμές}}"
 
+#: src/components/clio/composer-unavailable-summons.tsx
 #: src/components/clio/structured-result-reading.ts
 msgid "{list} and {count} more"
 msgstr "{list} και {count} ακόμη"
@@ -11708,6 +11709,10 @@ msgstr "Ακύρωση…"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Candidate facts"
 msgstr "Υποψήφια γεγονότα"
+
+#: src/components/clio/composer-unavailable-summons.tsx
+msgid "Cannot be named in this conversation"
+msgstr "Δεν μπορούν να αναφερθούν σε αυτή τη συνομιλία"
 
 #: src/components/clio/settings-reminders.tsx
 msgid "Cannot be turned off: {required}"
@@ -26221,6 +26226,10 @@ msgstr "Αποσύρθηκε επειδή δεν απομένει κανένα �
 #: src/lib/plugin-presentation.ts
 msgid "Left because this peer was removed in Settings"
 msgstr "Έφυγε επειδή αυτός ο εξωτερικός πράκτορας αφαιρέθηκε στις Ρυθμίσεις"
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this plugin is no longer installed"
+msgstr "Έφυγε επειδή αυτό το πρόσθετο δεν είναι πλέον εγκατεστημένο"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Left Plan mode"

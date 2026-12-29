@@ -415,10 +415,7 @@ export function ClioComposer({
     disabled,
   });
 
-  const summonTargetNames = useMemo(
-    () => summonRows.map((target) => target.label),
-    [summonRows],
-  );
+  const summonTargetNames = useMemo(() => summonRows.map((target) => target.label), [summonRows]);
   const resourceNames = useMemo(
     () => resources.map((resource) => resource.name ?? '').filter(Boolean),
     [resources],
@@ -555,6 +552,7 @@ export function ClioComposer({
           popoverId={composerReferences.popoverId}
           query={composerReferences.query}
           searchInput={composerReferences.pickerOpen}
+          summonTargets={summonTargets}
           summons={summonRows}
           workspaceId={workspaceId}
         />

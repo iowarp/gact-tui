@@ -95,4 +95,19 @@ export interface SummonTargets {
   flows?: { id: string; plugin: string; description: string }[];
   /** Plugins and connectors the person has that this conversation does not carry yet. */
   plugins?: { id: string; name: string; kind: string; description: string }[];
+  /** Names that exist but cannot be summoned here; they are in none of the lists above. */
+  unavailable?: UnavailableSummonTargets[];
+}
+
+/** One kind's names that this conversation cannot summon, and why. */
+export interface UnavailableSummonTargets {
+  target_kind: string;
+  targets: string[];
+  /** Typed: `tool_not_in_conversation`, `conversation_with_peer`, … */
+  reason: string;
+  /** The server's sentence for the person: why, and what to do about it. */
+  message: string;
+  /** The call that is missing, and the installed plugins that bring it. */
+  tool: string;
+  plugins: string[];
 }

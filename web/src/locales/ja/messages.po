@@ -3690,6 +3690,7 @@ msgstr "{lines, plural, one {#行} other {#行}}"
 msgid "{lines, plural, one {Python, # line} other {Python, # lines}}"
 msgstr "{lines, plural, one {Python、#行} other {Python、#行}}"
 
+#: src/components/clio/composer-unavailable-summons.tsx
 #: src/components/clio/structured-result-reading.ts
 msgid "{list} and {count} more"
 msgstr "{list} ほか {count} 件"
@@ -11708,6 +11709,10 @@ msgstr "キャンセル中…"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Candidate facts"
 msgstr "候補となる事実"
+
+#: src/components/clio/composer-unavailable-summons.tsx
+msgid "Cannot be named in this conversation"
+msgstr "この会話では指定できません"
 
 #: src/components/clio/settings-reminders.tsx
 msgid "Cannot be turned off: {required}"
@@ -26221,6 +26226,10 @@ msgstr "メンバーが残っていないため除外"
 #: src/lib/plugin-presentation.ts
 msgid "Left because this peer was removed in Settings"
 msgstr "この外部エージェントが設定で削除されたため外れました"
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this plugin is no longer installed"
+msgstr "このプラグインはインストールされていないため外れました"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Left Plan mode"
