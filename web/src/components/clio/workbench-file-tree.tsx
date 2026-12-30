@@ -74,6 +74,8 @@ export type FileTreeRow =
       icon?: ReactNode;
       /** Bytes, shown as the trailing meta when the conversation did not change it. */
       size?: number;
+      /** What became of the file ("Changed"): the trailing meta, read with its name. */
+      mark?: string;
       /** A trailing word when there is no size (an NDP resource's format). */
       meta?: string;
       /** Row actions, shown in place of the trailing meta on hover or focus. */
@@ -123,6 +125,7 @@ export function WorkbenchFileTree({
   onSelect,
   changedPaths,
   changeCounts,
+  marks,
   defaultExpanded,
   countFolders,
   label,
@@ -135,6 +138,8 @@ export function WorkbenchFileTree({
   onSelect?: (path: string) => void;
   changedPaths?: ReadonlySet<string>;
   changeCounts?: ChangeCounts;
+  /** A word of what became of a file, by its path. */
+  marks?: ReadonlyMap<string, string>;
   /** Folders open on the first render. */
   defaultExpanded?: readonly string[];
   label?: string;
@@ -162,6 +167,7 @@ export function WorkbenchFileTree({
             depth,
             alignWithFolders,
             size: node.entry.size,
+            mark: marks?.get(path),
           });
           continue;
         }
@@ -195,7 +201,7 @@ export function WorkbenchFileTree({
     };
     walk(nodes, 0);
     return result;
-  }, [countFolders, expanded, nodes, sorted]);
+  }, [countFolders, expanded, marks, nodes, sorted]);
 
   return (
     <WindowedFileTree
@@ -408,7 +414,8 @@ function TreeRowView({
       const selected = selectedPath === row.path;
       const added = changed ? changeCountFor(changeCounts, row.path) : undefined;
       const sizeKnown = row.size !== undefined && row.size >= 0;
-      const trailing = added ? `+${added}` : sizeKnown ? formatCompactBytes(row.size!) : row.meta;
+      const trailing =
+        row.mark ?? (added ? `+${added}` : sizeKnown ? formatCompactBytes(row.size!) : row.meta);
       const detail = [
         added ? plural(added, { one: '# line added', other: '# lines added' }) : undefined,
         sizeKnown ? formatBytes(row.size!) : row.meta,
@@ -418,7 +425,11 @@ function TreeRowView({
       return (
         <div
           aria-label={
-            changed ? t`${ph({ name: row.name })}, changed in this conversation` : row.name
+            row.mark
+              ? `${row.name}, ${row.mark}`
+              : changed
+                ? t`${ph({ name: row.name })}, changed in this conversation`
+                : row.name
           }
           aria-level={row.depth + 1}
           aria-selected={selected}
@@ -426,7 +437,7 @@ function TreeRowView({
             TREE_ROW_CLASS,
             'group/tree-row',
             !onSelect && 'cursor-default hover:bg-transparent',
-            changed && 'text-changed',
+            (changed || row.mark) && 'text-changed',
             selected && 'bg-accent text-accent-foreground hover:bg-accent',
           )}
           data-changed={changed || undefined}
@@ -469,14 +480,15 @@ function TreeRowView({
                       'group-focus-visible/tree-row:hidden group-has-[:focus-visible]/tree-row:hidden group-hover/tree-row:hidden',
                   )}
                 >
-                  {added || sizeKnown ? (
+                  {!row.mark && (added || sizeKnown) ? (
                     <MetaValue className={cn('text-faint', selected && 'text-accent-foreground')}>
                       {trailing}
                     </MetaValue>
                   ) : (
                     <span
                       className={cn(
-                        'max-w-40 truncate text-caption text-faint',
+                        'max-w-40 truncate text-caption',
+                        row.mark ? 'text-changed' : 'text-faint',
                         selected && 'text-accent-foreground',
                       )}
                     >

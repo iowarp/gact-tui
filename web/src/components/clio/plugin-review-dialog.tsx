@@ -10,18 +10,23 @@ import {
   TerminalIcon,
   type LucideIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useRepository } from '@/hooks/use-repository';
+import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
+import { pluginCodeFiles } from '@/lib/plugin-code-files';
 import { pluginOrigin, pluginReachLabel, pluginTitle } from '@/lib/plugin-question';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { DiffLines } from './diff-lines';
+import { PluginCodeView } from './plugin-code-view';
 import { PluginFlowShape } from './plugin-flow-shape';
+import { viewEngine } from './plugin-view/view-engine';
 import { PluginWindow } from './plugin-window';
 import { TechnicalDetails } from './technical-details';
 import { t, ph, plural } from '@lingui/core/macro';
+
+const { agent } = vocab;
 
 const REACH_ICONS: Record<string, LucideIcon> = {
   files: FileTextIcon,
@@ -36,9 +41,9 @@ export const hasPluginCode = (question: PluginQuestion): boolean =>
   Boolean(question.review_url || question.changes_url);
 
 /**
- * The code behind a question about a plugin: for a change, the text of what it changes; for a
- * new plugin, its flows drawn, what its code does by itself and its files. Read from the
- * plugin's files without running them, only while open.
+ * The code behind a question about a plugin: what its code does by itself, and its files beside
+ * the one that is open. For a change, the files it touches are marked and open on their
+ * difference. Read from the plugin's files without running them, only while open.
  */
 export function PluginCodeDialog({
   question,
@@ -53,23 +58,16 @@ export function PluginCodeDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const plugin = pluginTitle(question);
-  // A project's file has no review of its own; its first version is all new text.
-  const change = question.changes_url && (question.difference || !question.review_url);
   return (
     <PluginWindow
       description={pluginOrigin(question)}
       footer={footer}
       onOpenChange={onOpenChange}
       open={open}
+      size="files"
       title={question.difference ? t`What changed in ${plugin}` : t`The code of ${plugin}`}
     >
-      {open ? (
-        change ? (
-          <PluginChanges changesUrl={question.changes_url} />
-        ) : (
-          <PluginReviewBody question={question} />
-        )
-      ) : null}
+      {open ? <PluginQuestionCode question={question} /> : null}
     </PluginWindow>
   );
 }
@@ -106,92 +104,58 @@ function Unread({ error, onRetry }: { error: Error | null; onRetry: () => void }
   );
 }
 
-/** The text of a change, file by file, as one diff. */
-export function PluginChanges({ changesUrl }: { changesUrl: string }) {
+function useChanges(url: string, enabled = true) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
-  const changes = useQuery({
-    queryKey: ['plugin-changes', connectionScope(settings), changesUrl],
-    queryFn: ({ signal }) => repository.pluginFileChanges(changesUrl, signal),
+  return useQuery({
+    queryKey: ['plugin-changes', connectionScope(settings), url],
+    queryFn: ({ signal }) => repository.pluginFileChanges(url, signal),
+    enabled,
   });
-  if (!changes.data) {
-    return <Unread error={changes.error} onRetry={() => void changes.refetch()} />;
-  }
-  const { added, changed, removed, unified, unified_truncated: cut } = changes.data;
-  const files = [
-    { heading: t`New files`, paths: added },
-    { heading: t`Changed files`, paths: changed },
-    { heading: t`Files that are gone`, paths: removed },
-  ].filter(({ paths }) => paths.length > 0);
-  return (
-    <div className="grid min-w-0 gap-3 text-sm" data-slot="plugin-changes">
-      {files.map(({ heading, paths }) => (
-        <section aria-label={heading} className="grid min-w-0 gap-0.5" key={heading}>
-          <h3 className="font-medium">{heading}</h3>
-          <ul className="grid gap-0.5 font-mono text-xs">
-            {paths.map((path) => (
-              <li className="break-all" key={path}>
-                {path}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {unified ? (
-        <DiffLines
-          className="h-[min(36rem,60dvh)] rounded-md border border-border"
-          unified={unified}
-        />
-      ) : (
-        <p className="text-muted-foreground">{t`No text changed.`}</p>
-      )}
-      {cut > 0 ? (
-        <p className="text-muted-foreground">
-          {plural(cut, {
-            one: 'The text is long: # character is left out here.',
-            other: 'The text is long: # characters are left out here.',
-          })}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
-function PluginReviewBody({ question }: { question: PluginQuestion }) {
+function PluginQuestionCode({ question }: { question: PluginQuestion }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const { review_url: reviewUrl, changes_url: changesUrl, plugin, difference } = question;
   const review = useQuery({
-    queryKey: ['plugin-review', connectionScope(settings), question.review_url],
-    queryFn: ({ signal }) => repository.pluginReview(question.review_url, signal),
+    queryKey: ['plugin-review', connectionScope(settings), reviewUrl, plugin],
+    queryFn: async ({ signal }) =>
+      // Of a marketplace, this plugin's own files alone.
+      repository.pluginReview(reviewUrl, signal, { engine: await viewEngine(), plugin }),
+    enabled: Boolean(reviewUrl),
   });
-  if (!review.data) {
-    return <Unread error={review.error} onRetry={() => void review.refetch()} />;
-  }
-  return (
-    <PluginReviewContent focus={question.flow} focusFile={question.file} plugin={review.data} />
+  // A project's file has no review of its own: its first version is all new text.
+  const wantsChanges = Boolean(changesUrl && (difference || !reviewUrl));
+  const changes = useChanges(changesUrl, wantsChanges);
+  const files = useMemo(
+    () =>
+      pluginCodeFiles({
+        review: review.data,
+        changes: changes.data,
+        ...(difference
+          ? { marks: question.files }
+          : review.data
+            ? { marks: since(review.data) }
+            : {}),
+        made: t`Made by ${agent} from its files`,
+      }),
+    [changes.data, difference, question.files, review.data],
   );
-}
-
-/** What its code does by itself, and the code: the diagrams first, the files last. */
-function PluginReviewContent({
-  plugin,
-  focus,
-  focusFile,
-}: {
-  plugin: PluginReview;
-  focus: string;
-  /** The file the person opened the review from; its code is listed first. */
-  focusFile: string;
-}) {
+  const missing =
+    reviewUrl && !review.data ? review : wantsChanges && !changes.data ? changes : null;
+  if (missing) return <Unread error={missing.error} onRetry={() => void missing.refetch()} />;
   // The flow this question is about leads; the plugin's other flows follow.
-  const flows = [...plugin.flows].sort(
-    (left, right) => Number(right.id === focus) - Number(left.id === focus),
-  );
+  const flows = difference
+    ? []
+    : [...(review.data?.flows ?? [])].sort(
+        (left, right) => Number(right.id === question.flow) - Number(left.id === question.flow),
+      );
   return (
-    <div className="grid min-w-0 gap-5" data-slot="plugin-review">
-      <PluginChanged plugin={plugin} />
+    <>
+      {review.data ? <PluginReach plugin={review.data} /> : null}
       {flows.length ? (
-        <section aria-label={t`Its flows`} className="grid min-w-0 gap-4">
+        <section aria-label={t`Its flows`} className="grid min-w-0 shrink-0 gap-4">
           {flows.map((flow) => (
             <div className="grid min-w-0 gap-1.5" data-slot="plugin-review-flow" key={flow.id}>
               <div className="min-w-0">
@@ -205,27 +169,68 @@ function PluginReviewContent({
           ))}
         </section>
       ) : null}
-      <PluginReach plugin={plugin} />
-      <PluginCode focusFile={focusFile} plugin={plugin} />
-    </div>
+      <CodePane>
+        <PluginCodeView asked={question.file} files={files} />
+      </CodePane>
+      <LeftOut cut={changes.data?.unified_truncated} review={review.data} />
+    </>
   );
 }
 
-/** What changed in its code since the version the person trusted. */
-function PluginChanged({ plugin }: { plugin: PluginReview }) {
-  const changed = plugin.changed_since_trusted;
-  if (!changed || changed.length === 0) return null;
+/** The files a new version of a plugin the person trusted before touches. */
+const since = ({ changed_since_trusted: changed }: PluginReview) => ({
+  added: [],
+  changed: changed ?? [],
+  removed: [],
+});
+
+/** The files keep a height worth reading in, whatever stands above them. */
+function CodePane({ children }: { children: ReactNode }) {
   return (
-    <section aria-label={t`Changed since you trusted it`} className="grid min-w-0 gap-1.5">
-      <h3 className="text-sm font-medium">{t`Changed since you trusted it`}</h3>
-      <ul className="grid gap-1">
-        {changed.map((path) => (
-          <li className="break-all font-mono text-xs" key={path}>
-            {path}
-          </li>
-        ))}
-      </ul>
+    <section
+      aria-label={t`Its files`}
+      className="flex min-h-[min(28rem,65dvh)] min-w-0 flex-1 flex-col"
+    >
+      {children}
     </section>
+  );
+}
+
+function LeftOut({ review, cut = 0 }: { review?: PluginReview; cut?: number }) {
+  return (
+    <>
+      {review?.files_truncated ? (
+        <p className="shrink-0 text-xs text-muted-foreground">
+          {t`The code is long, so only its beginning is shown here.`}
+        </p>
+      ) : null}
+      {cut > 0 ? (
+        <p className="shrink-0 text-xs text-muted-foreground">
+          {plural(cut, {
+            one: 'The text is long: # character is left out here.',
+            other: 'The text is long: # characters are left out here.',
+          })}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** What a version changed, file by file, where only the change itself is at hand. */
+export function PluginChanges({ changesUrl }: { changesUrl: string }) {
+  const changes = useChanges(changesUrl);
+  const files = useMemo(() => pluginCodeFiles({ changes: changes.data, made: '' }), [changes.data]);
+  if (!changes.data) {
+    return <Unread error={changes.error} onRetry={() => void changes.refetch()} />;
+  }
+  if (!files.length) return <p className="text-muted-foreground">{t`No text changed.`}</p>;
+  return (
+    <>
+      <CodePane>
+        <PluginCodeView files={files} />
+      </CodePane>
+      <LeftOut cut={changes.data.unified_truncated} />
+    </>
   );
 }
 
@@ -246,7 +251,7 @@ function PluginReach({ plugin }: { plugin: PluginReview }) {
     });
   }
   return (
-    <section aria-label={t`What its code does by itself`} className="grid min-w-0 gap-1.5">
+    <section aria-label={t`What its code does by itself`} className="grid min-w-0 shrink-0 gap-1.5">
       <h3 className="text-sm font-medium">{t`What its code does by itself`}</h3>
       {items.length === 0 ? (
         <p className="flex items-start gap-2 text-sm">
@@ -264,34 +269,6 @@ function PluginReach({ plugin }: { plugin: PluginReview }) {
         </ul>
       )}
       <p className="text-xs text-muted-foreground">{t`Read from its code.`}</p>
-    </section>
-  );
-}
-
-function PluginCode({ plugin, focusFile }: { plugin: PluginReview; focusFile: string }) {
-  const files = Object.entries(plugin.files).sort(
-    ([left], [right]) => Number(right === focusFile) - Number(left === focusFile),
-  );
-  return (
-    <section aria-label={t`Its files`} className="grid min-w-0 gap-3 text-xs">
-      <h3 className="text-sm font-medium">{t`Its files`}</h3>
-      {files.length === 0 ? (
-        <p className="text-muted-foreground">{t`No code was included with this review.`}</p>
-      ) : (
-        files.map(([path, text]) => (
-          <figure className="m-0 grid min-w-0 gap-1" key={path}>
-            <figcaption className="break-all font-mono text-muted-foreground">{path}</figcaption>
-            <pre className="clio-scrollbar max-h-72 overflow-auto whitespace-pre rounded-md bg-muted/60 p-2 font-mono text-xs">
-              {text}
-            </pre>
-          </figure>
-        ))
-      )}
-      {plugin.files_truncated ? (
-        <p className="text-muted-foreground">
-          {t`The code is long, so only its beginning is shown here.`}
-        </p>
-      ) : null}
     </section>
   );
 }

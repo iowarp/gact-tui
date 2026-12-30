@@ -116,6 +116,7 @@ function PluginUpdateNotice({
         description={t`The version that is used now, against the one before.`}
         onOpenChange={setOpen}
         open={open}
+        size="files"
         title={t`What changed in ${title}`}
       >
         {open ? (

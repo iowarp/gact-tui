@@ -2,10 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Artifact, ClioRepository, PendingInteraction } from '@clio/core/v3';
-import {
-  MessageCircleQuestionIcon,
-  ShieldQuestionIcon,
-} from 'lucide-react';
+import { MessageCircleQuestionIcon, ShieldQuestionIcon } from 'lucide-react';
 import '../../src/index.css';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
@@ -28,7 +25,7 @@ import {
   SCENARIOS,
   type CardScenario,
 } from './conversation-cards-data';
-import { openQuestion } from './plugin-card-data';
+import { openQuestion, pluginChanges, pluginReview } from './plugin-card-data';
 
 const params = new URLSearchParams(location.search);
 const stateName = params.get('state') ?? 'permission-command';
@@ -47,6 +44,8 @@ const repository = {
   // A plugin's question as it is now, and what the person does on its card.
   pluginQuestion: async (id: string) => openQuestion(id),
   withdrawPluginHost: async () => [],
+  pluginReview: async () => pluginReview(),
+  pluginFileChanges: async () => pluginChanges(),
   connectors: async () => [],
   plugins: async () => ({ plugins: [], default_marketplace_error: null }),
 } as unknown as ClioRepository;

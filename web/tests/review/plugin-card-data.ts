@@ -1,8 +1,12 @@
 import {
   behaviorQuestionSchema,
+  pluginFileChangesSchema,
   pluginQuestionSchema,
+  pluginReviewSchema,
   type OpenPluginQuestion,
   type PendingInteraction,
+  type PluginFileChanges,
+  type PluginReview,
 } from '@clio/core/v3';
 import behaviorAsks from '../../../packages/core/src/v3/fixtures/hook-question/card.json';
 import changingCard from '../../../packages/core/src/v3/fixtures/plugin-card/changing_hook.json';
@@ -230,3 +234,89 @@ export const BEHAVIOR_QUESTIONS = {
     changed_by: [{ hook: 'dry.run', plugin: 'dry-run', title: 'Only pretend', did: 'answer' }],
   }),
 };
+
+const SOURCE = 'ai.iowarp.clio/source';
+const RULE = `    """Asks before a command that deletes files, so that a run is not lost by a slip."""`;
+const pluginPy = (confirm: string) => `from clio import On, Plugin, Power, Tab, hook
+
+from .lib import words
+
+LIMITS = {"runs": 50, "seconds": 2.5}
+
+
+@hook(On.tool_call, title="Ask before deleting files", tools="shell_bash", may=[Power.ask])
+def confirm_delete(ev):
+${RULE}
+    if "rm " in ev.arguments["command"]:
+        ${confirm}
+
+
+class LabSafety(Plugin):
+    """Asks before deleting files, and lists the runs of the lab in a tab beside the chat."""
+
+    title = "Lab Safety"
+    network = ["log.example.org"]
+    tabs = [Tab("runs", title="Runs", page="pages/runs.html")]
+    hooks = [confirm_delete]
+`;
+const BEFORE = 'return hook.ask("This deletes files. Run it?")';
+const AFTER =
+  'return hook.ask(words.DELETES, options=["Delete", "Keep them"], approves=["Delete"])';
+const PAGE = `<!doctype html>
+<html>
+  <head>
+    <title>Runs</title>
+    <link rel="stylesheet" href="runs.css" />
+  </head>
+  <body><ul id="runs"></ul><script type="module" src="runs.js"></script></body>
+</html>
+`;
+const README = `# Lab Safety
+
+Asks before a command that deletes files. See [the page](pages/runs.html).
+
+| Rule | When |
+| --- | --- |
+| Ask before deleting files | \`rm\` in a command |
+`;
+
+/** What `GET /v1/plugins/{name}/review` answers: a packaged plugin with folders of every kind. */
+export function pluginReview(): PluginReview {
+  return pluginReviewSchema.parse({
+    name: 'lab-safety',
+    reach: ['files', 'network'],
+    files: {
+      [`${SOURCE}/README.md`]: README,
+      [`${SOURCE}/lib/words.py`]: 'DELETES = "This deletes files. Run it?"\n',
+      [`${SOURCE}/pages/runs.css`]: 'li { padding: 4px; }\n',
+      [`${SOURCE}/pages/runs.html`]: PAGE,
+      [`${SOURCE}/pages/runs.js`]:
+        'const runs = await clio.data("runs");\nfor (const run of runs) add(run.title);\n',
+      [`${SOURCE}/plugin.py`]: pluginPy(AFTER),
+      'plugin.json': '{\n  "name": "lab-safety",\n  "version": "2.0.0"\n}\n',
+    },
+  });
+}
+
+/** What `GET /v1/plugins/mine/changes` answers. */
+export function pluginChanges(): PluginFileChanges {
+  return pluginFileChangesSchema.parse({
+    changed: ['plugin.py'],
+    unified: `--- a/plugin.py
++++ b/plugin.py
+@@ -1,4 +1,6 @@
+ from clio import On, Plugin, Power, Tab, hook
+ 
++from .lib import words
++
+ LIMITS = {"runs": 50, "seconds": 2.5}
+ 
+@@ -10,5 +12,5 @@
+     """Asks before a command that deletes files, so that a run is not lost by a slip."""
+     if "rm " in ev.arguments["command"]:
+-        ${BEFORE}
++        ${AFTER}
+ 
+`,
+  });
+}
