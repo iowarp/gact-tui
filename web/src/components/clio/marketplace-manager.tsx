@@ -13,9 +13,9 @@ import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { SlotButton } from './extension-parts';
+import { MarketplaceCards } from './installed-plugin-card';
 import { CheckReport } from './plugin-check-report';
 import { PluginMarketplaceDialog, type PluginMarketplaceInput } from './plugin-marketplace-dialog';
-import { MarketplaceSignIns } from './plugin-sign-ins';
 import { DialogFrame } from './primitives/dialog-frame';
 import { t, ph, plural } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -73,7 +73,7 @@ export function reportMarketplaceInstallSummary(summary: MarketplaceSummary): vo
   const description = !summary.trusted
     ? t`${ph({ summary: summaryText(summary) })}. Trust it to load its plugins.`
     : summary.pending_trust.length
-      ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
+      ? t`${ph({ summary: summaryText(summary) })}. What changed in them waits for you to trust it.`
       : summaryText(summary);
   if (problems.warnings.length) {
     toast.warning(t`Installed ${ph({ marketplace: summary.marketplace })} with warnings`, {
@@ -213,7 +213,7 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
       return;
     }
     const description = summary.pending_trust.length
-      ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
+      ? t`${ph({ summary: summaryText(summary) })}. What changed in them waits for you to trust it.`
       : summaryText(summary);
     if (warnings.length) {
       toast.warning(t`Updated ${ph({ name })} with warnings`, {
@@ -374,12 +374,12 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
           <p className="leading-5 text-muted-foreground">
             {confirm?.kind === 'trust'
               ? trustingUpdate
-                ? t`The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running.`
-                : t`Its plugins can run commands, start servers and run hooks on this service. Trust only sources you know. An update that changes executable parts asks again.`
+                ? t`Below is what the update changes. Until you trust it, the installed version keeps running.`
+                : t`Below is what each of its plugins can do. Trust only sources you know. An update that changes what runs asks again.`
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
           {confirm?.kind === 'trust' ? (
-            <MarketplaceSignIns name={confirm.marketplace.name} />
+            <MarketplaceCards name={confirm.marketplace.name} />
           ) : null}
           {target?.source ? (
             <p className="mt-2 truncate font-mono text-xs text-faint">{target.source}</p>

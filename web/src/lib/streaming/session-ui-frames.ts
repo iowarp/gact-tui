@@ -1,3 +1,4 @@
+import { dispatchPluginUpdateFrame } from '@/lib/plugin-updates';
 import type { TransportFrame } from '@clio/core/v3';
 import { dispatchA2uiVisualRequestFrame } from '@/components/clio/a2ui-viewer-reporter';
 import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
@@ -27,6 +28,7 @@ export function dispatchSessionUiFrames(
   dispatchMcpAppServiceClosedFrame(frame);
   dispatchMcpAppShownFrame(frame);
   dispatchPluginTabFrame(frame, sessionId);
+  dispatchPluginUpdateFrame(frame, sessionId, options);
   dispatchWorkbenchRevealFrame(frame, sessionId);
   dispatchServerSurfaceRefusalFrame(frame, sessionId);
   dispatchMemoryChangeFrame(frame, options);

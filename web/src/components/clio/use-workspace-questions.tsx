@@ -15,6 +15,7 @@ import {
 } from './pending-interactions';
 import { AgentQuestionDialog } from './agent-question-dialog';
 import { isInformationalInteraction, revealPendingInteraction } from './interaction-control';
+import { PluginUpdateNotices } from './plugin-update-notice';
 import { ComposerPlanDecision } from './plan-decision-dock';
 import { pendingPlanReview } from './plan-decision-view';
 import { useQuestionAnswering } from './use-question-answering';
@@ -246,6 +247,7 @@ export function useWorkspaceQuestions({
         onClose={() => setOpened(undefined)}
         onResponse={handleInteractionResponse}
       />
+      <PluginUpdateNotices sessionId={sessionId} />
       <ClioPendingInteractionsDock {...dockProps} />
     </AttentionDraftContext.Provider>
   );

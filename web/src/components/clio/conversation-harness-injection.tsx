@@ -25,6 +25,7 @@ import { PresentationLink } from './presentation-link';
 import { agentMessageName } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
 import { formatList } from '@/lib/locale-format';
+import { behaviorSource } from '@/lib/plugin-card-text';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { t, ph } from '@lingui/core/macro';
 
@@ -71,7 +72,7 @@ const INJECTION_LABELS: Record<string, string> = {
   plan_mode_short: t`Plan mode`,
   plan_truncated: t`Session plan (shortened)`,
   hook_defer: t`You chose to continue`,
-  answer_hook: t`Hook answer`,
+  answer_hook: t`Answer of a plugin’s behavior`,
   mcp_elicitation: t`Question from a tool server`,
   mcp_app_context: t`Context from a tool's view`,
   replan: t`Replanning suggestion`,
@@ -85,7 +86,7 @@ const INJECTION_LABELS: Record<string, string> = {
   path_hint: t`Path suggestion`,
   circuit_breaker: t`Repeated-failure warning`,
   result_spilled: t`Large result saved to a file`,
-  hook: t({ message: 'Hook', context: 'noun' }),
+  hook: t`Added by a plugin’s behavior`,
   summarization: t`Summarization`,
   variant_drafting: t`Drafting alternatives`,
   variant_advice: t`Advice for this draft`,
@@ -132,6 +133,20 @@ function controlNotice(text: string): {
           ]
         : [t`Assignment control`, body.startsWith('{') ? undefined : body || undefined];
   return { label, argument: assignment?.split('\n')[0], note, assignment };
+}
+
+/** What a behavior added, named by the behavior and its plugin where the record says which. */
+function behaviorLabel(block: InjectionBlock): string | undefined {
+  if (block.source !== 'hook') return undefined;
+  const { hook, title, plugin } = block.metadata ?? {};
+  if (typeof hook !== 'string' || !hook) return undefined;
+  return t`Added by ${ph({
+    behavior: behaviorSource({
+      hook,
+      title: typeof title === 'string' ? title : '',
+      plugin: typeof plugin === 'string' ? plugin : '',
+    }),
+  })}`;
 }
 
 type RunViewNotice = {
@@ -276,6 +291,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
       ? taskNoticeLabel(notice.kind, notice.status, callerName(startedBy))
       : undefined) ??
     summonServerLabel(block) ??
+    behaviorLabel(block) ??
     (presentation?.senderSessionId
       ? sender
         ? t`Received message from ${sender}`

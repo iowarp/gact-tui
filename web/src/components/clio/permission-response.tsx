@@ -2,15 +2,16 @@ import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
 import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
+import { humanizePluginId } from '@/lib/plugin-presentation';
+import { askedPlugin } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { AskBody, AskCard, AskError, AskSection, type AskFact } from './ask-card';
+import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
-import { FlowTrustDetails } from './flow-trust-details';
+import { BehaviorQuestionCard, replacedBy } from './behavior-question-card';
 import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
 import {
@@ -18,6 +19,7 @@ import {
   PermissionPaths,
   permissionSpokenSummary,
 } from './permission-operation-details';
+import { PluginQuestionCard } from './plugin-question-card';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
 import { IconButton } from './primitives/icon-button';
@@ -137,16 +139,7 @@ function askedBy(
   ];
 }
 
-/** One permission decision: the facts, the exact command, then Decline and Approve once with the scopes the server offered. */
-export function PermissionResponse({
-  disabled,
-  interaction,
-  onOpenScript,
-  onResponse,
-  ownerLabel,
-  responseError,
-  showOwner,
-}: {
+interface PermissionResponseProps {
   disabled?: boolean;
   interaction: PendingInteraction;
   onOpenScript?: ClioPendingInteractionsProps['onOpenScript'];
@@ -154,15 +147,38 @@ export function PermissionResponse({
   ownerLabel?: string;
   responseError?: Error;
   showOwner: boolean;
-}) {
-  // Running a flow from a plugin not trusted yet, or using a plugin the agent wrote: the
-  // decision is trusting the plugin, which lasts, so it is offered once ("Trust and run",
-  // "Trust and use") without a duration.
-  const flowTrust = flowTrustRequest(interaction);
+}
+
+/**
+ * One permission decision. Trusting a plugin is decided on the plugin's card, and what a
+ * plugin's behavior asks is answered in the behavior's own words; every other permission has
+ * the same card of facts and scopes.
+ */
+export function PermissionResponse(props: PermissionResponseProps) {
+  const { disabled, interaction, onResponse, ownerLabel, responseError, showOwner } = props;
+  const asker = showOwner ? (ownerLabel ?? unlistedOwnerName()) : undefined;
+  const shared = { askedBy: asker, disabled, interaction, onResponse, responseError };
+  const plugin = askedPlugin(interaction);
+  if (plugin) return <PluginQuestionCard {...shared} asked={plugin} />;
+  const behaviors = interaction.payload?.hook;
+  if (behaviors?.questions.length) return <BehaviorQuestionCard {...shared} asked={behaviors} />;
+  return <OperationPermission {...props} />;
+}
+
+/** The facts, the exact command, then Decline and Approve once with the scopes the server offered. */
+function OperationPermission({
+  disabled,
+  interaction,
+  onOpenScript,
+  onResponse,
+  ownerLabel,
+  responseError,
+  showOwner,
+}: PermissionResponseProps) {
   const offered = (action: string) => !interaction.actions || interaction.actions.includes(action);
   const scopes = surfaceScopes(
     interaction,
-    SCOPES.filter((scope) => offered(scope.action) && (!flowTrust || scope.action === 'allow')),
+    SCOPES.filter((scope) => offered(scope.action)),
   );
   const toolCall = interaction.payload?.tool_call;
   const legacyName = legacyToolCallName(interaction.title);
@@ -172,20 +188,14 @@ export function PermissionResponse({
   // The script block carries the lines run_code's own title summarises ("Run a Python script
   // (48 lines): readings = …"), so the title is the spec's plain "Run script".
   const named = permissionTitle(interaction, toolName);
-  const title = flowTrust
-    ? flowTrust.kind === 'plugin'
-      ? t`Using plugin ${ph({ plugin: flowTrust.plugin })}`
-      : t`Running flow ${ph({ flow: flowTrust.flow })}`
-    : script && !interaction.payload?.script
-      ? t`Run script`
-      : named;
+  const title = script && !interaction.payload?.script ? t`Run script` : named;
   const scriptLines = script ? script.code.replace(/\n$/u, '').split('\n').length : 0;
   // A comment rides with the decision as its note; with Decline it is the reason.
   const respond = (action: string, comment: string) =>
     onResponse(interaction, comment ? { action, answer: comment } : { action });
   const approvals = scopes.map(
-    (scope, index): ApprovalScope => ({
-      label: flowTrust && index === 0 ? trustLabel(flowTrust) : scope.label,
+    (scope): ApprovalScope => ({
+      label: scope.label,
       onApprove: (comment) => respond(scope.action, comment),
     }),
   );
@@ -215,7 +225,7 @@ export function PermissionResponse({
           },
         ]
       : []),
-    ...(toolName && !flowTrust ? [{ label: t`Tool`, value: toolName, mono: true }] : []),
+    ...(toolName ? [{ label: t`Tool`, value: toolName, mono: true }] : []),
     ...((toolName === 'web_fetch' || toolName === 'web_search') && cwd
       ? [{ label: t`Working folder`, value: cwd, mono: true }]
       : []),
@@ -246,27 +256,19 @@ export function PermissionResponse({
       icon={ShieldQuestionIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="permission"
-      spokenDetail={
-        flowTrust ? undefined : permissionSpokenSummary(interaction, named || toolName, script?.code)
-      }
+      spokenDetail={permissionSpokenSummary(interaction, named || toolName, script?.code)}
       title={title}
       titleText={title}
       wrapTitle
     >
       <AskBody>
-        {flowTrust ? (
-          <AskSection className="mt-1">
-            <FlowTrustDetails request={flowTrust} />
-          </AskSection>
-        ) : (
-          <PermissionOperationDetails
-            extraFacts={owner}
-            interaction={interaction}
-            pathsInline={false}
-            showCommand={!script}
-            title={title}
-          />
-        )}
+        <PermissionOperationDetails
+          extraFacts={[...(replacedBy(interaction, humanizePluginId) ?? []), ...owner]}
+          interaction={interaction}
+          pathsInline={false}
+          showCommand={!script}
+          title={title}
+        />
       </AskBody>
       {script ? (
         // Under a cap the script gives up height first, so the facts above stay whole. Its floor
@@ -363,9 +365,4 @@ export function PermissionResponse({
     ) : null}
     </>
   );
-}
-
-/** The one decision a trust ask offers: trusting lasts, so it has no duration. */
-function trustLabel(request: FlowTrustRequest): string {
-  return request.kind === 'plugin' ? t`Trust and use` : t`Trust and run`;
 }

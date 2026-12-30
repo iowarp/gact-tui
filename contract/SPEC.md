@@ -2848,6 +2848,7 @@ message.upserted implemented
 mcp_app_closed implemented
 mcp_app_tool_call implemented
 pending_steer.cancelled implemented
+plugin.review.updated implemented
 provider_catalog.refreshed implemented
 question.upserted implemented
 queued_message.created implemented
@@ -2901,6 +2902,10 @@ The `view.*` events are published on `/v1/events` for plugin pages: a page was k
 (`view.host.requested`), that question is over (`view.host.settled`), and a view's frame must be
 loaded again because its policy changed (`view.reload`). Their payloads are the schemas of
 `plugin-view-contract.ts`.
+
+`plugin.review.updated` is published to the conversation that was asked about a plugin, with
+`{permission_id, question_id, session_id, review}`, each time the agent's review of the plugin's
+code moves on. The question stays open.
 
 `memory.changed` is published on `/v1/events` after a memory store or proposal mutation commits.
 Its payload is `{event_id, action, origin}` plus, when known, `session_id`, `name`,

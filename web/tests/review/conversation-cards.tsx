@@ -28,13 +28,14 @@ import {
   SCENARIOS,
   type CardScenario,
 } from './conversation-cards-data';
+import { openQuestion } from './plugin-card-data';
 
 const params = new URLSearchParams(location.search);
 const stateName = params.get('state') ?? 'permission-command';
 const theme = params.get('theme') === 'light' ? 'light' : 'dark';
 const scenario: CardScenario | undefined = SCENARIOS[stateName];
 
-// Only what the A2UI question surface reads; every other call is outside this review.
+// Only what the A2UI question surface and a plugin's card read; every other call is outside this review.
 const repository = {
   a2uiAction: async () => ({ status: 'accepted' }),
   a2uiCatalogs: async () => ({ rows: [CLIO_WORKSPACE_CATALOG_ROW], rejected: [] }),
@@ -43,6 +44,11 @@ const repository = {
     client: null,
     selection: null,
   }),
+  // A plugin's question as it is now, and what the person does on its card.
+  pluginQuestion: async (id: string) => openQuestion(id),
+  withdrawPluginHost: async () => [],
+  connectors: async () => [],
+  plugins: async () => ({ plugins: [], default_marketplace_error: null }),
 } as unknown as ClioRepository;
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 

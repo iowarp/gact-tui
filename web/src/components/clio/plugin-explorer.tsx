@@ -2,16 +2,14 @@ import type { McpServerDefinition, PluginEntry, PluginInspection } from '@clio/c
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeftIcon,
-  BotIcon,
   BoxesIcon,
   FileIcon,
   LayersIcon,
   ServerIcon,
   SparklesIcon,
   TerminalIcon,
-  WorkflowIcon,
 } from 'lucide-react';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { FileTree, FileTreeFile, FileTreeFolder } from '@/components/ai-elements/file-tree';
 import { Button } from '@/components/ui/button';
@@ -41,9 +39,9 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
 import { useExternalAgentSessions } from '@/lib/external-agents';
 import { ExternalAgentSettings } from './external-agent-settings';
+import { InstalledPluginCard } from './installed-plugin-card';
 import { FileViewerShell } from './file-viewer-shell';
 import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
-import { InstalledPluginSignIns } from './plugin-sign-ins';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
 import { DetailPane } from './primitives/detail-pane';
@@ -241,7 +239,7 @@ export function PluginDetailPane({
     selected.reference.slice(selected.reference.lastIndexOf('/') + 1) ||
     selected.reference;
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'capabilities', label: t`Capabilities` },
+    { value: 'capabilities', label: t`What it can do` },
     ...(hasTools ? [{ value: 'tools' as const, label: t`Tools` }] : []),
     { value: 'files', label: files.length ? t`Files (${ph({ count: files.length })})` : t`Files` },
   ];
@@ -327,12 +325,11 @@ export function PluginDetailPane({
                 {trusting ? t`Trusting…` : t`Trust`}
               </SlotButton>
             }
-            detail={t`Trusting ${ph({ marketplace: plugin.marketplace })} lets its plugins run commands, start servers and run hooks on this service.`}
             error={trustError}
             message={
               plugin.pending_trust
-                ? t`Its update can run commands and hooks. Trust only sources you know.`
-                : t`Its plugins can run commands and hooks. Trust only sources you know.`
+                ? t`A new version waits. What it can do is below; trust its source to use it.`
+                : t`It is not used yet. What it can do is below; trust its source to use it.`
             }
           />
         ) : null}
@@ -540,15 +537,7 @@ export function PluginDetailPane({
   );
 }
 
-const OTHER_PARTS: [keyof PluginEntry, string, ReactNode][] = [
-  ['tools', t`Tools`, <WorkflowIcon key="tools" />],
-  ['subagents', t`Subagents`, <BotIcon key="subagents" />],
-  ['flows', t`Flows`, <WorkflowIcon key="flows" />],
-  ['fragments', t`Prompt fragments`, <FileIcon key="fragments" />],
-  ['hooks', t`Hooks`, <TerminalIcon key="hooks" />],
-  ['catalogs', t`UI catalogs`, <LayersIcon key="catalogs" />],
-];
-
+/** What a plugin can do, on its card, and the parts of it that open or have a state here. */
 function Capabilities({
   plugin,
   catalog,
@@ -566,19 +555,12 @@ function Capabilities({
   onMember: (plugin: PluginEntry) => void;
   onSkill: (skill: string) => void;
 }) {
-  const empty =
-    !plugin.members.length &&
-    !plugin.skills.length &&
-    !plugin.mcp_servers.length &&
-    !plugin.commands.length &&
-    OTHER_PARTS.every(([key]) => !(plugin[key] as string[]).length);
   return (
-    <div className="mt-1">
-      {plugin.description ? (
-        <p className="mt-3 leading-5 text-muted-foreground">{plugin.description}</p>
-      ) : null}
-      {skillView ? null : (
-        <InstalledPluginSignIns marketplace={plugin.marketplace} plugin={plugin.id} />
+    <div className="mt-3">
+      {skillView ? (
+        <p className="leading-5 text-muted-foreground">{plugin.description}</p>
+      ) : (
+        <InstalledPluginCard marketplace={plugin.marketplace} plugin={plugin.id} />
       )}
       {plugin.members.length ? (
         <>
@@ -621,8 +603,8 @@ function Capabilities({
       ) : null}
       {plugin.mcp_servers.length ? (
         <>
-          <SettingsGroupLabel>{t`MCP servers`}</SettingsGroupLabel>
-          <ItemList label={t`MCP servers`}>
+          <SettingsGroupLabel>{t`Its tool servers`}</SettingsGroupLabel>
+          <ItemList label={t`Its tool servers`}>
             {plugin.mcp_servers.map((name) => {
               const server = servers.find(
                 (row) => row.name === name && (!row.plugin || row.plugin === plugin.ref),
@@ -658,22 +640,6 @@ function Capabilities({
           </ItemList>
         </>
       ) : null}
-      {OTHER_PARTS.map(([key, label, icon]) => {
-        const names = plugin[key] as string[];
-        return names.length ? (
-          <div key={key}>
-            <SettingsGroupLabel>{label}</SettingsGroupLabel>
-            <ItemList label={label}>
-              {names.map((name) => (
-                <ExtensionRow icon={icon} key={name} name={name} size="sm" />
-              ))}
-            </ItemList>
-          </div>
-        ) : null;
-      })}
-      {plugin.requires.length ? (
-        <p className="mt-3 text-muted-foreground">{t`Requires ${ph({ plugins: plugin.requires.join(', ') })}`}</p>
-      ) : null}
       {plugin.diagnostics.length ? (
         <>
           <SettingsGroupLabel>{t`Notes`}</SettingsGroupLabel>
@@ -688,9 +654,6 @@ function Capabilities({
             ))}
           </ul>
         </>
-      ) : null}
-      {empty && !plugin.description ? (
-        <StateView kind="empty" size="row" title={t`This plugin declares no capabilities.`} />
       ) : null}
     </div>
   );

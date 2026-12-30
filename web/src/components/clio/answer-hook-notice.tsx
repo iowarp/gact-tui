@@ -1,6 +1,7 @@
 import type { MessageBlock } from '@clio/core/v3';
 import { CircleCheckIcon, CircleXIcon, MessageSquareTextIcon, PencilLineIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import { behaviorSource } from '@/lib/plugin-card-text';
 import { cn } from '@/lib/utils';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { t } from '@lingui/core/macro';
@@ -12,41 +13,41 @@ type TextBlock = Extract<MessageBlock, { type: 'text' }>;
 const KINDS = {
   note: {
     icon: MessageSquareTextIcon,
-    heading: (hook: ReactNode, onOriginal: boolean) =>
+    heading: (behavior: string, onOriginal: boolean) =>
       onOriginal ? (
-        <Trans>Note from {hook} on the original answer</Trans>
+        <Trans>Note from {behavior} on the original answer</Trans>
       ) : (
-        <Trans>Note from {hook}</Trans>
+        <Trans>Note from {behavior}</Trans>
       ),
     tone: 'text-muted-foreground',
   },
   check_passed: {
     icon: CircleCheckIcon,
-    heading: (hook: ReactNode, onOriginal: boolean) =>
+    heading: (behavior: string, onOriginal: boolean) =>
       onOriginal ? (
-        <Trans>Check passed, by {hook} on the original answer</Trans>
+        <Trans>Check passed, by {behavior} on the original answer</Trans>
       ) : (
-        <Trans>Check passed, by {hook}</Trans>
+        <Trans>Check passed, by {behavior}</Trans>
       ),
     tone: 'text-success',
   },
   check_failed: {
     icon: CircleXIcon,
-    heading: (hook: ReactNode, onOriginal: boolean) =>
+    heading: (behavior: string, onOriginal: boolean) =>
       onOriginal ? (
-        <Trans>Check failed, by {hook} on the original answer</Trans>
+        <Trans>Check failed, by {behavior} on the original answer</Trans>
       ) : (
-        <Trans>Check failed, by {hook}</Trans>
+        <Trans>Check failed, by {behavior}</Trans>
       ),
     tone: 'text-destructive',
   },
   revised: {
     icon: PencilLineIcon,
-    heading: (hook: ReactNode, onOriginal: boolean) =>
+    heading: (behavior: string, onOriginal: boolean) =>
       onOriginal ? (
-        <Trans>Revised by {hook} on the original answer</Trans>
+        <Trans>Revised by {behavior} on the original answer</Trans>
       ) : (
-        <Trans>Revised by {hook}</Trans>
+        <Trans>Revised by {behavior}</Trans>
       ),
     tone: 'text-muted-foreground',
   },
@@ -56,7 +57,7 @@ const toggleClassName =
   'text-xs font-medium text-primary underline-offset-2 hover:text-primary/80 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /**
- * What a hook did with the answer, attributed to it: a note, a passed or failed
+ * What a plugin's behavior did with the answer, named by its title and its plugin: a note, a passed or failed
  * check, or a revision (with the original answer one click away). Each kind says
  * itself in words; the icon and color only repeat it.
  */
@@ -73,7 +74,14 @@ export function AnswerHookNotice({
   const [open, setOpen] = useState(false);
   const kind = KINDS[block.code as keyof typeof KINDS] ?? KINDS.note;
   const Icon = kind.icon;
-  const hook = block.metadata?.hook;
+  const { hook = '', title, plugin } = block.metadata ?? {};
+  const source = hook
+    ? behaviorSource({
+        hook,
+        title: typeof title === 'string' ? title : '',
+        plugin: typeof plugin === 'string' ? plugin : '',
+      })
+    : t`a plugin’s behavior`;
   const revised = block.code === 'revised';
   return (
     <section
@@ -84,10 +92,7 @@ export function AnswerHookNotice({
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         <Icon aria-hidden="true" className={cn('size-4 shrink-0 self-center', kind.tone)} />
         <span className={cn('font-medium', kind.tone)}>
-          {kind.heading(
-            <code className="break-all font-mono text-xs">{hook || t`a hook`}</code>,
-            checkedOriginal,
-          )}
+          {kind.heading(source, checkedOriginal)}
           {block.text ? ': ' : null}
         </span>
         {block.text ? (

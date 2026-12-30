@@ -9,7 +9,7 @@ import { SplitButton } from './primitives/split-button';
 import { t } from '@lingui/core/macro';
 
 /** Approve's filled amber face (spec rev 4): the permission tone, not the brand primary. */
-const APPROVE_TONE =
+export const APPROVE_TONE =
   'border-transparent bg-warning text-background hover:bg-warning/90 focus-visible:[box-shadow:inset_0_0_0_1px_var(--background)]';
 const APPROVE_CHEVRON =
   '[&>[data-slot=split-chevron]]:border-background/30 [&>[data-slot=split-chevron]]:bg-warning [&>[data-slot=split-chevron]]:text-background/85 [&>[data-slot=split-chevron]]:hover:bg-warning/90 [&>[data-slot=split-chevron]]:hover:text-background';

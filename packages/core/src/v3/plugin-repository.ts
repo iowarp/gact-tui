@@ -36,6 +36,17 @@ import {
   type SessionAgent,
 } from './plugin-domain.js';
 import { pluginSignInsSchema, type PluginSignIns } from './plugin-card-contract.js';
+import {
+  openPluginQuestionSchema,
+  pluginFileChangesSchema,
+  pluginFilesSchema,
+  pluginReviewStartedSchema,
+  type OpenPluginQuestion,
+  type PluginFile,
+  type PluginFileChanges,
+  type PluginQuestionReview,
+} from './plugin-question-contract.js';
+import type { ViewEngine } from './plugin-view-contract.js';
 import { pluginReviewSchema, type PluginReview } from './plugin-review-schemas.js';
 import {
   sessionSettingsSchema,
@@ -54,6 +65,20 @@ const PLUGIN_REVIEW_PATH = /^\/v1\/plugins\/[^/?#]+\/review$/u;
 
 const signInsPath = (marketplace: string, plugin: string) =>
   `/v1/plugins/${encodeURIComponent(marketplace)}/${encodeURIComponent(plugin)}/sign-ins`;
+
+const PLUGIN_CHANGES_PATH = /^\/v1\/plugins\/mine\/changes\?ref=[^#]+$/u;
+
+const questionPath = (questionId: string) =>
+  `/v1/plugins/questions/${encodeURIComponent(questionId)}`;
+
+/** One plugin file; `workspace_id` for one of a project. */
+export interface PluginFileAddress {
+  ref: string;
+  workspace_id?: string;
+}
+
+const engineQuery = ({ name, version }: ViewEngine, more: Record<string, string> = {}) =>
+  new URLSearchParams({ engine: name, engine_version: version, ...more });
 
 const registrySchema = z.object({
   servers: z.array(
@@ -274,15 +299,99 @@ export class PluginRepository extends SessionObservabilityRepository {
    * permission names (`/v1/plugins/{name}/review`); any other address is
    * refused rather than fetched.
    */
-  public pluginReview(reviewUrl: string, signal?: AbortSignal): Promise<PluginReview> {
+  public pluginReview(
+    reviewUrl: string,
+    signal?: AbortSignal,
+    /** The engine this app shows pages in, and one plugin when only its card is wanted. */
+    cards?: { engine: ViewEngine; plugin?: string },
+  ): Promise<PluginReview> {
     if (!PLUGIN_REVIEW_PATH.test(reviewUrl)) {
       return Promise.reject(new Error(`Not a plugin review address: ${reviewUrl}`));
     }
     return this.transport.request({
       method: 'GET',
-      path: reviewUrl,
+      // The service answers how well this engine keeps the pages of its plugins in.
+      path: cards
+        ? `${reviewUrl}?${engineQuery(cards.engine, cards.plugin ? { plugin: cards.plugin } : {})}`
+        : reviewUrl,
       decode: (value) => pluginReviewSchema.parse(value),
       signal,
+    });
+  }
+
+  /** An open question about a plugin as it is now, for the engine this app shows pages in. */
+  public pluginQuestion(
+    questionId: string,
+    engine: ViewEngine,
+    signal?: AbortSignal,
+  ): Promise<OpenPluginQuestion> {
+    return this.transport.request({
+      method: 'GET',
+      path: `${questionPath(questionId)}?${engineQuery(engine)}`,
+      decode: (value) => openPluginQuestionSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Have the agent read the plugin's code and say what it does. The question stays open. */
+  public reviewPluginQuestion(questionId: string): Promise<PluginQuestionReview> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${questionPath(questionId)}/review`,
+      decode: (value) => pluginReviewStartedSchema.parse(value).review,
+    });
+  }
+
+  /** The text of what a waiting version changes, from the `changes_url` of its question. */
+  public pluginFileChanges(changesUrl: string, signal?: AbortSignal): Promise<PluginFileChanges> {
+    if (!PLUGIN_CHANGES_PATH.test(changesUrl)) {
+      return Promise.reject(new Error(`Not an address of a plugin's changes: ${changesUrl}`));
+    }
+    return this.transport.request({
+      method: 'GET',
+      path: changesUrl,
+      decode: (value) => pluginFileChangesSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The person's plugin files, with what runs and what waits of each. */
+  public pluginFiles(signal?: AbortSignal): Promise<PluginFile[]> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/plugins/mine',
+      decode: (value) => pluginFilesSchema.parse(value).plugins,
+      signal,
+    });
+  }
+
+  /** Have the version of a plugin file that was accepted before run again. */
+  public async undoPluginFile(file: PluginFileAddress): Promise<void> {
+    await this.transport.request({
+      method: 'POST',
+      path: '/v1/plugins/mine/undo',
+      body: file,
+      decode: () => undefined,
+    });
+  }
+
+  /** Look for newer packages of a plugin file: they wait to be accepted, like any change. */
+  public async updatePluginPackages(file: PluginFileAddress): Promise<void> {
+    await this.transport.request({
+      method: 'POST',
+      path: '/v1/plugins/mine/update-packages',
+      body: file,
+      decode: () => undefined,
+    });
+  }
+
+  /** Take back that a plugin may reach a host. Answers the hosts that are left. */
+  public withdrawPluginHost(ref: string, host: string): Promise<string[]> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: `/v1/plugins/approved-hosts?${new URLSearchParams({ ref, host })}`,
+      decode: (value) =>
+        z.object({ approved_hosts: z.array(z.string()) }).parse(value).approved_hosts,
     });
   }
 

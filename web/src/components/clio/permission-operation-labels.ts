@@ -1,5 +1,6 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { askedPlugin, pluginQuestionTitle } from '@/lib/plugin-question';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { localizedBuiltinToolTitle, readsAsDescription } from './tool-presentation';
 
@@ -100,6 +101,8 @@ export function permissionTitle(
   toolName: string | undefined = interaction.payload?.tool_call?.tool_name ??
     interaction.source.tool_name,
 ): string {
+  const plugin = askedPlugin(interaction)?.question;
+  if (plugin) return pluginQuestionTitle(plugin);
   const toolCall = interaction.payload?.tool_call as
     | { tool_name?: string; title?: string; tool_title?: string; input?: unknown }
     | undefined;

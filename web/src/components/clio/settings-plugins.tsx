@@ -147,11 +147,10 @@ export function MarketplaceDetailPane({
         {!marketplace.trusted || pendingTrust.any ? (
           <TrustBanner
             action={marketplaceSlot(marketplace, pendingUpdates, manager)}
-            detail={t`Its plugins can run commands, start servers and run hooks on this service.`}
             message={
               marketplace.trusted
-                ? t`An update changes parts that run here. The installed version keeps running until you trust it.`
-                : t`Its plugins can run commands and hooks. Trust only sources you know.`
+                ? t`An update waits. Read what it changes, and trust it to use it. The installed version keeps running until then.`
+                : t`Its plugins are not used yet. Read what each can do, and trust the source to use them.`
             }
           />
         ) : null}
