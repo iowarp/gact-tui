@@ -43,7 +43,6 @@ const repository = {
   }),
   // A plugin's question as it is now, and what the person does on its card.
   pluginQuestion: async (id: string) => openQuestion(id),
-  withdrawPluginHost: async () => [],
   withdrawPluginApproval: async () => ({
     approved_hosts: [],
     approved_methods: [],

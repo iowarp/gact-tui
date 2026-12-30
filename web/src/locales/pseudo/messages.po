@@ -5719,6 +5719,10 @@ msgstr ""
 msgid "{title} ({name})"
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "{title} (made here)"
+msgstr ""
+
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr ""
@@ -5754,6 +5758,11 @@ msgstr ""
 
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
+msgstr ""
+
+#. placeholder {0}: formatList(line.files)
+#: src/lib/plugin-card-text.ts
+msgid "{title} is under Open with… for {0} files."
 msgstr ""
 
 #: src/components/clio/plugin-update-notice.tsx
@@ -7017,6 +7026,14 @@ msgid "A yes has it used in all your conversations, from the next message."
 msgstr ""
 
 #: src/lib/plugin-question.ts
+msgid "A yes has it used in the conversations it was added to, this one included."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "A yes has it used in this conversation, from the next message."
+msgstr ""
+
+#: src/lib/plugin-question.ts
 msgid "A yes has it used in this project’s conversations, from the next message."
 msgstr ""
 
@@ -7737,6 +7754,10 @@ msgstr ""
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Add a computer"
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Add a conversation"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -8791,6 +8812,10 @@ msgstr ""
 msgid "All models"
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "All my conversations"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "All new and updated memories"
 msgstr ""
@@ -8878,6 +8903,10 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "All your conversations"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
@@ -16223,6 +16252,10 @@ msgstr ""
 
 #: src/components/clio/settings-folders.tsx
 msgid "Conversations started outside a project folder. This workspace can’t be renamed."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Conversations that use it"
 msgstr ""
 
 #: src/components/clio/settings-peers.tsx
@@ -26008,6 +26041,30 @@ msgstr ""
 msgid "It is still in the queue. Send it again once the current turn settles."
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "It is used in all your conversations, from the next message."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "It is used in all your conversations."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "It is used in its project’s conversations. Its file is in the project’s folder."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "It is used in this conversation only, from the next message. You can change that later on its page."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "It is used only in the conversations it was added to. In another one, ask for it by name."
+msgstr ""
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "It may have been deleted or moved."
 msgstr ""
@@ -26060,9 +26117,9 @@ msgstr ""
 msgid "It only watches."
 msgstr ""
 
-#. placeholder {0}: formatList(line.files)
+#. placeholder {0}: formatList(opens)
 #: src/lib/plugin-card-text.ts
-msgid "It opens {0} files in {title}."
+msgid "It opens your {0} files."
 msgstr ""
 
 #: src/components/clio/diff-canvas-view.tsx
@@ -26223,6 +26280,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Its environment is missing. Repairing the environment puts it back."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Its file is in the project’s folder now, and the project’s conversations use it. You find it with the agent of one of them."
 msgstr ""
 
 #. placeholder {0}: question.path
@@ -31538,6 +31599,10 @@ msgstr ""
 msgid "No conversation recorded"
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "No conversation uses it."
+msgstr ""
+
 #: src/components/clio/settings-schedules.tsx
 msgid "No conversations for automations yet"
 msgstr ""
@@ -34257,6 +34322,10 @@ msgstr ""
 msgid "Only Python scripts. Its schema stays out of the prompt."
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Only the conversations below"
+msgstr ""
+
 #: src/components/clio/settings-peer-details.tsx
 msgid "Only the conversations of its script can use this peer. Change it in the script."
 msgstr ""
@@ -34483,6 +34552,10 @@ msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "Open {title} to retry it there."
+msgstr ""
+
+#: src/components/clio/plugin-answers.tsx
+msgid "Open {type} files with it"
 msgstr ""
 
 #: src/components/clio/session-context-bar.tsx
@@ -35191,7 +35264,7 @@ msgstr ""
 msgid "Open with"
 msgstr ""
 
-#: src/components/clio/file-viewer-actions.tsx
+#: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open with…"
 msgstr ""
 
@@ -35377,6 +35450,10 @@ msgstr ""
 
 #: src/components/clio/comment-review-chip.tsx
 msgid "Opens this version with its comments."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "Opens your {files} files, in place of plain text."
 msgstr ""
 
 #: src/components/clio/use-remote-deployment.ts
@@ -37737,6 +37814,10 @@ msgstr ""
 msgid "Progress continues if you close this window."
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Project"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Project containing the model."
 msgstr ""
@@ -39064,6 +39145,10 @@ msgstr ""
 msgid "Reading its card…"
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Reading its conversations…"
+msgstr ""
+
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Reading later output…"
 msgstr ""
@@ -40330,6 +40415,7 @@ msgstr ""
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/installed-plugin-scope.tsx
 #: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
@@ -48601,6 +48687,10 @@ msgstr ""
 msgid "Stop this run?"
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Stop using it in {title}"
+msgstr ""
+
 #: src/components/clio/runs-load-state.tsx
 msgid "Stop waiting"
 msgstr ""
@@ -49546,12 +49636,7 @@ msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/plugin-approvals.tsx
-#: src/components/clio/plugin-card.tsx
 msgid "Take back"
-msgstr ""
-
-#: src/components/clio/plugin-card.tsx
-msgid "Take back the approval of {host}"
 msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
@@ -49710,13 +49795,13 @@ msgstr ""
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/installed-plugin-card.tsx
+#: src/components/clio/installed-plugin-scope.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-approvals.tsx
-#: src/components/clio/plugin-card.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-sign-ins.tsx
@@ -50410,7 +50495,6 @@ msgid "The application runs natively; its databases require containers."
 msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
-#: src/components/clio/plugin-card.tsx
 msgid "The approval could not be taken back. Try again."
 msgstr ""
 
@@ -50767,6 +50851,14 @@ msgstr ""
 
 #: src/components/clio/agent-window.tsx
 msgid "The conversation's agent appears after you send your first message."
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "The conversations of a project"
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "The conversations that use it could not be read."
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -52925,6 +53017,14 @@ msgstr ""
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "They open in {title} now."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "They open in the app’s own viewer now."
+msgstr ""
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -53321,6 +53421,7 @@ msgstr ""
 #: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/session-settings-tools.tsx
 #: src/components/clio/workbench-list-column.tsx
+#: src/lib/plugin-question.ts
 #: src/lib/session-settings.ts
 msgid "This conversation"
 msgstr ""
@@ -53715,6 +53816,10 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "This plugin has no tools"
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "This project"
 msgstr ""
 
 #: src/lib/auth-delegations.ts
@@ -54439,7 +54544,6 @@ msgid "To"
 msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
-#: src/components/clio/plugin-card.tsx
 msgid "To connect to {host}"
 msgstr ""
 
@@ -55124,6 +55228,7 @@ msgstr ""
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/installed-plugin-card.tsx
+#: src/components/clio/installed-plugin-scope.tsx
 #: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
@@ -55867,6 +55972,7 @@ msgstr ""
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
+#: src/components/clio/installed-plugin-scope.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -56512,6 +56618,10 @@ msgstr ""
 
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Use inherited {setting}"
+msgstr ""
+
+#: src/components/clio/plugin-answers.tsx
+msgid "Use it in:"
 msgstr ""
 
 #: src/components/clio/sftp-authentication-fields.tsx
@@ -58162,6 +58272,14 @@ msgstr ""
 msgid "Where it is sent"
 msgstr ""
 
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Where it is used"
+msgstr ""
+
+#: src/components/clio/installed-plugin-scope.tsx
+msgid "Where it is used was not changed"
+msgstr ""
+
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "where it was asked"
 msgstr ""
@@ -59016,7 +59134,6 @@ msgstr ""
 
 #: src/components/clio/permission-request-text.ts
 #: src/components/clio/plugin-approvals.tsx
-#: src/components/clio/plugin-card.tsx
 msgid "You allowed it"
 msgstr ""
 

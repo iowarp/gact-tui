@@ -114,7 +114,7 @@ export function InstalledPluginCard({
   return (
     <div className="grid min-w-0 gap-2.5">
       <PluginCard
-        approvedHosts={file?.approved_hosts ?? found.approved_hosts}
+        approvals={file ?? found}
         card={file?.card ?? found.card}
         className={className}
         marketplace={marketplace}
@@ -257,7 +257,7 @@ export function MarketplaceCards({ name }: { name: string }) {
             </div>
             {open ? (
               <PluginCard
-                approvedHosts={row.approved_hosts}
+                approvals={row}
                 card={card}
                 containment={row.containment}
                 difference={difference}

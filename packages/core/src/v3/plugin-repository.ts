@@ -416,16 +416,6 @@ export class PluginRepository extends SessionObservabilityRepository {
     });
   }
 
-  /** Take back that a plugin may reach a host. Answers the hosts that are left. */
-  public withdrawPluginHost(ref: string, host: string): Promise<string[]> {
-    return this.transport.request({
-      method: 'DELETE',
-      path: `/v1/plugins/approved-hosts?${new URLSearchParams({ ref, host })}`,
-      decode: (value) =>
-        z.object({ approved_hosts: z.array(z.string()) }).parse(value).approved_hosts,
-    });
-  }
-
   /**
    * Take back a host, or with `method` or `sign_in` only that at the host. Answers what the
    * plugin may still do of what the person allowed it.

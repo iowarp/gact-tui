@@ -1,10 +1,10 @@
 import type {
+  PluginApprovals as PluginApprovalLists,
   PluginCard as PluginCardData,
   PluginCardDifference,
   PluginSignIn,
   ViewContainment,
 } from '@clio/core/v3';
-import { useMutation } from '@tanstack/react-query';
 import {
   AppWindowIcon,
   BellIcon,
@@ -30,9 +30,7 @@ import {
   WandSparklesIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { useRepository } from '@/hooks/use-repository';
+import { useId, type ReactNode } from 'react';
 import { formatList } from '@/lib/locale-format';
 import {
   authorSays,
@@ -48,6 +46,7 @@ import {
   type CardRowId,
 } from '@/lib/plugin-card-text';
 import { cn } from '@/lib/utils';
+import { PluginApprovals } from './plugin-approvals';
 import { PluginSignIns } from './plugin-sign-ins';
 import { TechnicalDetails } from './technical-details';
 import { ph, t } from '@lingui/core/macro';
@@ -209,59 +208,6 @@ function Difference({
   );
 }
 
-/** The hosts the person let it reach themselves, each with a way to take that back. */
-function ApprovedHosts({
-  reference,
-  hosts,
-  onChanged,
-}: {
-  reference: string;
-  hosts: readonly string[];
-  onChanged: () => void;
-}) {
-  const repository = useRepository();
-  // The question keeps the hosts it was asked with, so one taken back leaves here at once.
-  const [left, setLeft] = useState<readonly string[]>();
-  const withdraw = useMutation({
-    mutationFn: (host: string) => repository.withdrawPluginHost(reference, host),
-    onSuccess: (rest) => {
-      setLeft(rest);
-      onChanged();
-    },
-  });
-  const shown = left ? hosts.filter((host) => left.includes(host)) : hosts;
-  if (!shown.length && !withdraw.isError) return null;
-  return (
-    <CardFact heading={t`You allowed it`} icon={ShieldCheckIcon}>
-      <ul className="grid gap-1">
-        {shown.map((host) => (
-          <li className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" key={host}>
-            <span className="min-w-0">{t`To connect to ${host}`}</span>
-            <Button
-              aria-label={t`Take back the approval of ${host}`}
-              disabled={withdraw.isPending}
-              onClick={() => withdraw.mutate(host)}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              {t`Take back`}
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {withdraw.isError ? (
-        <div className="text-destructive" role="alert">
-          <p>{t`The approval could not be taken back. Try again.`}</p>
-          <TechnicalDetails title={t`Technical details`}>
-            <p>{withdraw.error.message}</p>
-          </TechnicalDetails>
-        </div>
-      ) : null}
-    </CardFact>
-  );
-}
-
 export interface PluginCardProps {
   marketplace: string;
   /** `null`: it comes in another host's format, which states nothing to show. */
@@ -271,7 +217,8 @@ export interface PluginCardProps {
   difference?: PluginCardDifference | null;
   codeChanged?: boolean;
   signIns: readonly PluginSignIn[];
-  approvedHosts: readonly string[];
+  /** What the person let it do apart from the card. */
+  approvals: PluginApprovalLists;
   /** How well this app keeps its page in: said where the person decides to trust it. */
   containment?: ViewContainment | null;
   /** It has a page, and how well this app keeps it in is not known. */
@@ -296,7 +243,7 @@ export function PluginCard({
   difference = null,
   codeChanged = true,
   signIns,
-  approvedHosts,
+  approvals,
   containment = null,
   containmentUnknown = false,
   packages = [],
@@ -318,8 +265,8 @@ export function PluginCard({
   const fields = whole ? signIns : signIns.filter(({ state }) => state !== 'ready');
   const facts = (
     <>
-      <ApprovedHosts
-        hosts={approvedHosts}
+      <PluginApprovals
+        approvals={approvals}
         onChanged={onChanged}
         reference={`${marketplace}/${plugin}`}
       />

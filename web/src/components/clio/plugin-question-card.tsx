@@ -137,7 +137,7 @@ function ReadQuestion({
             {opensAs ? <p data-slot="plugin-opens-files">{opensAs}</p> : null}
             {question.problem ? <Problem problem={question.problem} question={question} /> : null}
             <PluginCard
-              approvedHosts={question.approved_hosts}
+              approvals={question}
               card={question.card}
               codeChanged={question.code_changed}
               containment={question.containment}
