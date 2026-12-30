@@ -3426,6 +3426,7 @@ msgstr "Σύνδεση {label}"
 
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
 msgid "{label} could not be opened"
 msgstr "Δεν ήταν δυνατό να ανοίξει η σελίδα «{label}»"
 
@@ -4601,6 +4602,10 @@ msgstr "Υποπράκτορες {plugin}"
 msgid "{plugin} tools"
 msgstr "Εργαλεία {plugin}"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{plugin} wants to open a link"
+msgstr ""
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{plugins, plural, one {# plugin} other {# plugins}}"
 msgstr "{plugins, plural, one {# πρόσθετο} other {# πρόσθετα}}"
@@ -5540,6 +5545,10 @@ msgstr "{title} {file}: εισαγωγή \"{after}\""
 msgid "{title} {file}: replace \"{before}\" with \"{after}\""
 msgstr "{title} {file}: αντικατάσταση \"{before}\" με \"{after}\""
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "{title} could not be opened"
+msgstr ""
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{title} deleted"
 msgstr "Διαγράφηκε: {title}"
@@ -5988,6 +5997,14 @@ msgstr "Η λειτουργία {via} προσθέτει αυτό το πρόσ�
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "Το πρόσθετο {via} χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{view} tried to connect to it, and the plugin does not list it."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-file-view.tsx
+msgid "{viewer} cannot show this file"
+msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "{waiting, plural, one {# waiting for input} other {# waiting for input}}"
@@ -7627,6 +7644,10 @@ msgstr "Προσθήκη απομακρυσμένης αγοράς πρόσθε�
 msgid "Add selection to attention set"
 msgstr "Προσθήκη επιλογής στο σύνολο προσοχής"
 
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Add selection to message: {selection}"
+msgstr ""
+
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-tools.tsx
@@ -8522,6 +8543,7 @@ msgid "Allot more vertical space"
 msgstr "Διάθεση περισσότερου κατακόρυφου χώρου"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow"
@@ -9545,6 +9567,10 @@ msgstr "Εγκεκριμένοι από την πολιτική του οργα�
 #: src/lib/plan-status.ts
 msgid "Approved, being worked on"
 msgstr "Εγκρίθηκε, σε εξέλιξη"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Approving adds it to what {plugin} may reach, until the plugin is removed."
+msgstr ""
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/reui/file-type.tsx
@@ -18764,6 +18790,10 @@ msgstr "Τομέας ή μοτίβο, όπως *.earthscope.org ή github.com:22
 msgid "Domain rules apply per {workspace}."
 msgstr "Οι κανόνες τομέα ισχύουν ανά {workspace}."
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Don't allow"
+msgstr ""
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't ask again for {machine}"
 msgstr "Να μην ερωτηθώ ξανά για το μηχάνημα «{machine}»"
@@ -20798,6 +20828,11 @@ msgstr "Εξαγωγή μετρήσεων"
 #: src/widget-gallery-demos.ts
 msgid "Export the conversation when you need a saved review to share."
 msgstr "Εξαγάγετε τη συνομιλία όταν χρειάζεστε μια αποθηκευμένη ανασκόπηση για κοινή χρήση."
+
+#. placeholder {0}: action.label
+#: src/components/clio/plugin-view/view-tab-frame.tsx
+msgid "Export to {0}"
+msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Export to {label}"
@@ -25232,6 +25267,10 @@ msgstr "Τώρα είναι στην έκδοση {0}."
 msgid "It is now version {0}. The saved card is of version {1}."
 msgstr "Τώρα είναι στην έκδοση {0}. Η αποθηκευμένη κάρτα είναι για την έκδοση {1}."
 
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on the internet."
+msgstr ""
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "Βρίσκεται σε αυτόν τον υπολογιστή και την εξυπηρετεί το πρόσθετο {name}"
@@ -25239,6 +25278,14 @@ msgstr "Βρίσκεται σε αυτόν τον υπολογιστή και τ
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by a plugin"
 msgstr "Βρίσκεται σε αυτόν τον υπολογιστή και την εξυπηρετεί ένα πρόσθετο"
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on this computer, the one you are using now."
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on your local network."
+msgstr ""
 
 #: src/components/clio/known-service-actions.tsx
 msgid "It is removed from this device’s list. The service itself keeps running."
@@ -25488,6 +25535,10 @@ msgstr "Αποφασίζει το πρόσθετό του"
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
 msgstr "Το πρόσθετό της δεν δηλώνει τον κατάλογο στοιχείων που χρησιμοποιεί."
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin is turned off, removed or not trusted."
+msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end."
@@ -26107,6 +26158,10 @@ msgstr "Τελευταία επιτυχής αποστολή"
 msgid "Last updated at"
 msgstr "Τελευταία ενημέρωση στις"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Lasts"
+msgstr ""
+
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Μεταγενέστερη παραγωγή: {share} διατηρούμενη μάζα πηγής"
@@ -26280,6 +26335,10 @@ msgstr "Παλαιά αρχεία διαπιστευτηρίων"
 msgid "Length"
 msgstr "Μήκος"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Let {plugin} connect to {host}?"
+msgstr ""
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Let AI review each action."
 msgstr "Αφήστε την ΤΝ να ελέγχει κάθε ενέργεια."
@@ -26291,6 +26350,10 @@ msgstr "Επιτρέπει στη μνήμη παρασκηνίου να κρα�
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Let running conversations finish"
 msgstr "Αφήστε τις συνομιλίες που εκτελούνται να ολοκληρωθούν"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let the {view} view connect to {host}"
+msgstr ""
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Let the browser load {host}"
@@ -26840,6 +26903,7 @@ msgid "Loading {provider} models…"
 msgstr "Φόρτωση μοντέλων {provider}…"
 
 #: src/components/clio/a2ui-mermaid-catalog.tsx
+#: src/components/clio/plugin-view/page-frame.tsx
 msgid "Loading {title}"
 msgstr "Φόρτωση {title}"
 
@@ -32308,6 +32372,7 @@ msgstr "{agentNameType, select, common {Δεν χρειάζεται: επανα�
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/lib/agent-needs.ts
 msgid "Not now"
 msgstr "Όχι τώρα"
@@ -33391,6 +33456,7 @@ msgstr "ανοιχτό"
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
@@ -34312,6 +34378,7 @@ msgstr "Άνοιγμα"
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
 msgid "Opening {label}"
 msgstr "Άνοιγμα {label}"
 
@@ -34320,6 +34387,10 @@ msgstr "Άνοιγμα {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Άνοιγμα {name}"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Opening {title}"
+msgstr ""
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -39130,6 +39201,7 @@ msgid "Reload the conversation if anything looks out of date."
 msgstr "Επαναφορτώστε τη συνομιλία αν κάτι δεν φαίνεται ενημερωμένο."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
+#: src/components/clio/plugin-view/page-controls.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
 msgstr "Επαναφόρτωση προβολής"
@@ -41108,6 +41180,8 @@ msgstr "Ανάκτηση"
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 #: src/components/clio/plugin-tool-settings.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
+#: src/components/clio/plugin-view/plugin-view.tsx
 #: src/components/clio/primitives/state-view.tsx
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
@@ -48939,6 +49013,10 @@ msgstr "Η μεταβλητή περιβάλλοντος {variable} αγνοεί
 msgid "The {via} agent layer selects this plugin."
 msgstr "Το επίπεδο πράκτορα {via} επιλέγει αυτό το πρόσθετο."
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "The {view} view tried to connect to it, and {plugin} does not list it."
+msgstr ""
+
 #: src/lib/school/tutorials/marketplace.ts
 msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
 msgstr "Το + σε μια κάρτα το ενεργοποιεί. Αν χρειάζεται σύνδεση ή κλειδί, ρωτάει πρώτα. Μια συνομιλία μπορεί επίσης να προσθέσει ένα από την Προσθήκη πακέτου."
@@ -49709,6 +49787,10 @@ msgstr "Οι κανόνες πρόσβασης αρχείων έχουν πρό�
 msgid "The file has no cells."
 msgstr "Το αρχείο δεν έχει κελιά."
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "The file is no longer there."
+msgstr ""
+
 #: src/lib/notebook.ts
 msgid "The file isn’t a notebook object."
 msgstr "Το αρχείο δεν είναι αντικείμενο σημειωματαρίου."
@@ -50278,6 +50360,10 @@ msgstr "Η σελίδα δεν άνοιξε."
 #: src/components/clio/browser-frame.tsx
 msgid "The page has not drawn yet"
 msgstr "Η σελίδα δεν έχει σχεδιαστεί ακόμη"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "The page is missing from the installed plugin. Update the plugin, or install it again."
+msgstr ""
 
 #: src/components/clio/browser-surface.tsx
 msgid "The page is not live"
@@ -52352,6 +52438,10 @@ msgstr "Αυτή η σελίδα δεν είναι διαθέσιμη"
 #: src/lib/open-link.ts
 msgid "This page is on {name}'s computer. Open it from a conversation."
 msgstr "Αυτή η σελίδα βρίσκεται στον υπολογιστή του πράκτορα {name}. Ανοίξτε την από μια συνομιλία."
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
+msgstr ""
 
 #: src/components/clio/browser-frame.tsx
 msgid "This page runs on the agent service's computer"
@@ -55777,6 +55867,7 @@ msgstr "Το βίντεο δεν είναι διαθέσιμο"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/memory-event-notification.tsx
+#: src/components/clio/plugin-view/view-tab-frame.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -57718,6 +57809,10 @@ msgstr "Η συνεδρία σας ALCF πρέπει να επαληθευτεί
 #: src/components/clio/question-answer-presentation.ts
 msgid "Your answer"
 msgstr "Η απάντησή σας"
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Your answer holds for the whole plugin. Allowing loads the view again."
+msgstr ""
 
 #: src/components/clio/observability-activity.tsx
 msgid "Your answer resumed the agent"

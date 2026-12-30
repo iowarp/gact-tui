@@ -3425,6 +3425,7 @@ msgstr "{label} connection"
 
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
 msgid "{label} could not be opened"
 msgstr "{label} could not be opened"
 
@@ -4600,6 +4601,10 @@ msgstr "{plugin} subagents"
 msgid "{plugin} tools"
 msgstr "{plugin} tools"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{plugin} wants to open a link"
+msgstr "{plugin} wants to open a link"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{plugins, plural, one {# plugin} other {# plugins}}"
 msgstr "{plugins, plural, one {# plugin} other {# plugins}}"
@@ -5539,6 +5544,10 @@ msgstr "{title} {file}: insert \"{after}\""
 msgid "{title} {file}: replace \"{before}\" with \"{after}\""
 msgstr "{title} {file}: replace \"{before}\" with \"{after}\""
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "{title} could not be opened"
+msgstr "{title} could not be opened"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{title} deleted"
 msgstr "{title} deleted"
@@ -5987,6 +5996,14 @@ msgstr "{via} mode adds this plugin to the conversation."
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via} needs this plugin. Removing it also removes what needs it."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{view} tried to connect to it, and the plugin does not list it."
+msgstr "{view} tried to connect to it, and the plugin does not list it."
+
+#: src/components/clio/plugin-view/plugin-file-view.tsx
+msgid "{viewer} cannot show this file"
+msgstr "{viewer} cannot show this file"
 
 #: src/components/clio/tool-operation.ts
 msgid "{waiting, plural, one {# waiting for input} other {# waiting for input}}"
@@ -7626,6 +7643,10 @@ msgstr "Add remote marketplace…"
 msgid "Add selection to attention set"
 msgstr "Add selection to attention set"
 
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Add selection to message: {selection}"
+msgstr "Add selection to message: {selection}"
+
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-tools.tsx
@@ -8521,6 +8542,7 @@ msgid "Allot more vertical space"
 msgstr "Allot more vertical space"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow"
@@ -9544,6 +9566,10 @@ msgstr "Approved under your organization policy: {providers}."
 #: src/lib/plan-status.ts
 msgid "Approved, being worked on"
 msgstr "Approved, being worked on"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Approving adds it to what {plugin} may reach, until the plugin is removed."
+msgstr "Approving adds it to what {plugin} may reach, until the plugin is removed."
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/reui/file-type.tsx
@@ -18763,6 +18789,10 @@ msgstr "Domain or pattern, like *.earthscope.org or github.com:22"
 msgid "Domain rules apply per {workspace}."
 msgstr "Domain rules apply per {workspace}."
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Don't allow"
+msgstr "Don't allow"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't ask again for {machine}"
 msgstr "Don't ask again for {machine}"
@@ -20797,6 +20827,11 @@ msgstr "Export measurements"
 #: src/widget-gallery-demos.ts
 msgid "Export the conversation when you need a saved review to share."
 msgstr "Export the conversation when you need a saved review to share."
+
+#. placeholder {0}: action.label
+#: src/components/clio/plugin-view/view-tab-frame.tsx
+msgid "Export to {0}"
+msgstr "Export to {0}"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Export to {label}"
@@ -25231,6 +25266,10 @@ msgstr "It is now version {0}."
 msgid "It is now version {0}. The saved card is of version {1}."
 msgstr "It is now version {0}. The saved card is of version {1}."
 
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on the internet."
+msgstr "It is on the internet."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "It is on this computer, served by {name}"
@@ -25238,6 +25277,14 @@ msgstr "It is on this computer, served by {name}"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by a plugin"
 msgstr "It is on this computer, served by a plugin"
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on this computer, the one you are using now."
+msgstr "It is on this computer, the one you are using now."
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "It is on your local network."
+msgstr "It is on your local network."
 
 #: src/components/clio/known-service-actions.tsx
 msgid "It is removed from this device’s list. The service itself keeps running."
@@ -25487,6 +25534,10 @@ msgstr "Its plugin decides"
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
 msgstr "Its plugin does not declare the component catalog it uses."
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin is turned off, removed or not trusted."
+msgstr "Its plugin is turned off, removed or not trusted."
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end."
@@ -26106,6 +26157,10 @@ msgstr "Last successful send"
 msgid "Last updated at"
 msgstr "Last updated at"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Lasts"
+msgstr "Lasts"
+
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Later generation: {share} retained source mass"
@@ -26279,6 +26334,10 @@ msgstr "Legacy credential files"
 msgid "Length"
 msgstr "Length"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Let {plugin} connect to {host}?"
+msgstr "Let {plugin} connect to {host}?"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Let AI review each action."
 msgstr "Let AI review each action."
@@ -26290,6 +26349,10 @@ msgstr "Let background memory keep facts about health, finances, beliefs and sim
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Let running conversations finish"
 msgstr "Let running conversations finish"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let the {view} view connect to {host}"
+msgstr "Let the {view} view connect to {host}"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Let the browser load {host}"
@@ -26839,6 +26902,7 @@ msgid "Loading {provider} models…"
 msgstr "Loading {provider} models…"
 
 #: src/components/clio/a2ui-mermaid-catalog.tsx
+#: src/components/clio/plugin-view/page-frame.tsx
 msgid "Loading {title}"
 msgstr "Loading {title}"
 
@@ -32307,6 +32371,7 @@ msgstr "Not needed: the {agentNameType, select, common {agent} other {{agent}}} 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/lib/agent-needs.ts
 msgid "Not now"
 msgstr "Not now"
@@ -33390,6 +33455,7 @@ msgstr "open"
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
@@ -34311,6 +34377,7 @@ msgstr "Opening"
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
 msgid "Opening {label}"
 msgstr "Opening {label}"
 
@@ -34319,6 +34386,10 @@ msgstr "Opening {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Opening {name}"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Opening {title}"
+msgstr "Opening {title}"
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -39129,6 +39200,7 @@ msgid "Reload the conversation if anything looks out of date."
 msgstr "Reload the conversation if anything looks out of date."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
+#: src/components/clio/plugin-view/page-controls.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
 msgstr "Reload view"
@@ -41107,6 +41179,8 @@ msgstr "Retrieval"
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 #: src/components/clio/plugin-tool-settings.tsx
+#: src/components/clio/plugin-view/plugin-page-tab.tsx
+#: src/components/clio/plugin-view/plugin-view.tsx
 #: src/components/clio/primitives/state-view.tsx
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
@@ -48938,6 +49012,10 @@ msgstr "The {variable} environment variable is ignored by your organization's po
 msgid "The {via} agent layer selects this plugin."
 msgstr "The {via} agent layer selects this plugin."
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "The {view} view tried to connect to it, and {plugin} does not list it."
+msgstr "The {view} view tried to connect to it, and {plugin} does not list it."
+
 #: src/lib/school/tutorials/marketplace.ts
 msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
 msgstr "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
@@ -49708,6 +49786,10 @@ msgstr "The file access rules have a problem, so file tools may not work."
 msgid "The file has no cells."
 msgstr "The file has no cells."
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "The file is no longer there."
+msgstr "The file is no longer there."
+
 #: src/lib/notebook.ts
 msgid "The file isn’t a notebook object."
 msgstr "The file isn’t a notebook object."
@@ -50277,6 +50359,10 @@ msgstr "The page did not open."
 #: src/components/clio/browser-frame.tsx
 msgid "The page has not drawn yet"
 msgstr "The page has not drawn yet"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "The page is missing from the installed plugin. Update the plugin, or install it again."
+msgstr "The page is missing from the installed plugin. Update the plugin, or install it again."
 
 #: src/components/clio/browser-surface.tsx
 msgid "The page is not live"
@@ -52351,6 +52437,10 @@ msgstr "This page is not available"
 #: src/lib/open-link.ts
 msgid "This page is on {name}'s computer. Open it from a conversation."
 msgstr "This page is on {name}'s computer. Open it from a conversation."
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
+msgstr "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
 
 #: src/components/clio/browser-frame.tsx
 msgid "This page runs on the agent service's computer"
@@ -55776,6 +55866,7 @@ msgstr "Video unavailable"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/memory-event-notification.tsx
+#: src/components/clio/plugin-view/view-tab-frame.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -57717,6 +57808,10 @@ msgstr "Your ALCF session needs to be verified again. Sign in again to continue.
 #: src/components/clio/question-answer-presentation.ts
 msgid "Your answer"
 msgstr "Your answer"
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Your answer holds for the whole plugin. Allowing loads the view again."
+msgstr "Your answer holds for the whole plugin. Allowing loads the view again."
 
 #: src/components/clio/observability-activity.tsx
 msgid "Your answer resumed the agent"
