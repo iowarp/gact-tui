@@ -69,7 +69,7 @@ function changedArguments({ original_input: before }: BehaviorQuestion, input: u
  */
 export function BehaviorQuestionCard({
   asked,
-  askedOnPage,
+  askedBy,
   disabled,
   interaction,
   onResponse,
@@ -77,7 +77,7 @@ export function BehaviorQuestionCard({
 }: {
   asked: BehaviorQuestion;
   /** Who asked, when it is not the conversation on screen. */
-  askedOnPage?: string;
+  askedBy?: string;
   disabled?: boolean;
   interaction: PendingInteraction;
   onResponse: ClioPendingInteractionsProps['onResponse'];
@@ -100,7 +100,8 @@ export function BehaviorQuestionCard({
   const title = single?.question || t`Your plugins ask about: ${operation}`;
   const facts: AskFact[] = [
     ...(single ? [{ label: t`Asked by`, icon: <PlugIcon />, value: by(single), wrap: true }] : []),
-    ...(askedOnPage ? [{ label: t`In`, icon: <PlugIcon />, value: askedBy }] : []),
+    ...(askedBy ? [{ label: t`In`, icon: <PlugIcon />, value: askedBy }] : []),
+    ...(askedOnPage(interaction) ?? []),
     ...(replacedBy(interaction, nameOf) ?? []),
   ];
   const answer = (choices: Record<string, string>) => {

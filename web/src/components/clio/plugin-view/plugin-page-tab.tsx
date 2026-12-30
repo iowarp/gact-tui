@@ -8,6 +8,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { StateView } from '../primitives/state-view';
 import type { WorkbenchTab } from '../workbench-shared';
+import { PageQuestions } from './page-questions';
 import { PluginView } from './plugin-view';
 import { ViewTabFrame } from './view-tab-frame';
 import { ph, t } from '@lingui/core/macro';
@@ -44,7 +45,14 @@ function TabView({
     () => ({ workspaceId, view, placement, sessionId, file: null }),
     [placement, sessionId, view, workspaceId],
   );
-  return <PluginView target={target} title={label} />;
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <PageQuestions leftBar={placement === 'page'} sessionId={sessionId} view={view} />
+      <div className="min-h-0 flex-1">
+        <PluginView target={target} title={label} />
+      </div>
+    </div>
+  );
 }
 
 /** A plugin's own page in the left bar, in the context CLIO keeps for it. */

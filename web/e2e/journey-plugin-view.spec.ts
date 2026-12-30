@@ -167,6 +167,86 @@ test('a tab of a plugin follows its data, and its controls are CLIO’s', async 
   await shot(page, 'tab-390-dark');
 });
 
+test('a button of a page runs the plugin’s tool, and the agent sees the tab', async ({
+  page,
+  request,
+}) => {
+  const conversation = await newConversation(request, 'Field work by hand');
+  await carryFieldLab(request, conversation.sessionId);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  await send(page, 'good morning');
+  await expect(page.getByText('Ready.')).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
+  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+  await strip.getByRole('button', { name: 'Field notes', exact: true }).click();
+  const notes = pageOf(page, 'Field notes');
+  await expect(notes.getByText('Nothing has been noted yet.')).toBeVisible();
+
+  // The page has the result, and hears of the call as it hears of the agent's.
+  await notes.getByRole('textbox', { name: 'New note' }).fill('The dune moved.');
+  await notes.getByRole('button', { name: 'Keep it', exact: true }).click();
+  await expect(notes.locator('#said')).toHaveText('Kept');
+  await expect(notes.getByRole('listitem')).toHaveText(['The dune moved.']);
+
+  // Where the tool asks, the card says which page asked. A no is the page's to show.
+  const card = decisionCard(page, 'permission');
+  await notes.getByRole('button', { name: 'Sign off', exact: true }).click();
+  await expect(card).toContainText('Sign the notes off');
+  await expect(card).toContainText('The page Field notes of the plugin Field lab');
+  await shot(page, 'page-tool-card-1440');
+  await card.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(notes.locator('#said')).toContainText('refused:');
+  // On a phone the tab covers the conversation, so the card is above the page.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await notes.getByRole('button', { name: 'Sign off', exact: true }).click();
+  const above = canvasOf(page).locator('[data-interaction-kind="permission"]');
+  await expect(above).toBeVisible();
+  await shot(page, 'page-tool-card-390');
+  await above.getByRole('button', { name: 'Approve once', exact: true }).click();
+  await expect(notes.locator('#said')).toHaveText('Signed by Ada');
+  await expect(card).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // The conversation has the calls, and says who made them.
+  const log = page.getByRole('log', { name: 'Conversation' });
+  await log.getByRole('button', { name: /Called 3 tools/u }).click();
+  await expect(log).toContainText('Note down');
+  await log
+    .getByRole('button', { name: /Note down/u })
+    .first()
+    .click();
+  await log.getByRole('button', { name: /Technical details for Note down/u }).click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'You, on the page Field notes of the plugin Field lab',
+  );
+  await shot(page, 'page-tool-details-1440');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await shot(page, 'page-tool-conversation-1440');
+
+  // What the tab shows is beside the person's next message, and the agent can look at it.
+  await scriptModel(
+    request,
+    [
+      { when: { after_tool: 'search_tools' }, reply: { calls: [{ name: 'look_at_view' }] } },
+      {
+        when: { user: 'how does the tab look' },
+        reply: { calls: [{ name: 'search_tools', arguments: { query: 'select:look_at_view' } }] },
+      },
+    ],
+    'The tab lists one note.',
+  );
+  await send(page, 'how does the tab look');
+  await expect(page.getByText('The tab lists one note.')).toBeVisible({ timeout: 60_000 });
+  const journal = JSON.stringify(await modelJournal(request));
+  expect(journal).toContain('has the tab Field notes open on screen');
+  expect(journal).toContain('Field notes: 1');
+  expect(journal).toContain('This image is what the view');
+  expect(journal).not.toContain('snapshot_failed');
+  await shot(page, 'tab-looked-at-1440');
+});
+
 test('a viewer of a plugin reads its file by range and follows it', async ({ page, request }) => {
   const conversation = await newConversation(request, 'Tracks');
   await carryFieldLab(request);
@@ -270,7 +350,7 @@ test('a viewer of a plugin reads its file by range and follows it', async ({ pag
   await expect(canvas.getByRole('tab', { name: 'walk.marks' })).toBeVisible();
 });
 
-test('with no conversation open, the view asks about a host itself', async ({ page, request }) => {
+test('with no conversation open, what a view asks is above it', async ({ page, request }) => {
   const conversation = await newConversation(request, 'Tracks alone');
   await carryFieldLab(request);
   await pickTrackViewer(request, conversation);
@@ -305,4 +385,14 @@ test('with no conversation open, the view asks about a host itself', async ({ pa
   await expect(pageOf(page, 'Bench').getByText('Nothing has been noted yet.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Bench', exact: true })).toBeVisible();
   await shot(page, 'left-bar-page-1440');
+
+  // No conversation shows what its tool asks, so the page's frame does.
+  const bench = pageOf(page, 'Bench');
+  await bench.getByRole('button', { name: 'Sign off', exact: true }).click();
+  const card = decisionCard(page, 'permission');
+  await expect(card).toContainText('The page Bench of the plugin Field lab');
+  await shot(page, 'left-bar-tool-card-1440');
+  await card.getByRole('button', { name: 'Approve once', exact: true }).click();
+  await expect(bench.locator('#said')).toHaveText('Signed by Ada');
+  await expect(card).toHaveCount(0);
 });
