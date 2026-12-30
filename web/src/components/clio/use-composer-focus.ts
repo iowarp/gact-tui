@@ -1,17 +1,26 @@
-import { useEffect, useRef, type RefObject } from 'react';
-import { focusEditorAtOffset as focusComposerEditor } from './composer-editor-model';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import {
+  editorCaretOffset,
+  focusEditorAtOffset as focusComposerEditor,
+} from './composer-editor-model';
+
+/** The session each mounted composer editor writes to. */
+const editorSessions = new WeakMap<Element, string>();
 
 /**
  * Where the composer's caret goes on its own: on a focus request, on mount
- * (`autoFocus`), and back into the editor once a submit has settled.
+ * (`autoFocus`), back into the editor once a submit has settled, and from a
+ * session's composer to the one that replaces it, so typing is not interrupted.
  */
 export function useComposerFocus({
   inputRef,
+  sessionId,
   focusRequestKey,
   autoFocus,
   disabled,
 }: {
   inputRef: RefObject<HTMLDivElement | null>;
+  sessionId?: string;
   focusRequestKey?: number;
   autoFocus: boolean;
   disabled?: boolean;
@@ -26,6 +35,22 @@ export function useComposerFocus({
     const frame = window.requestAnimationFrame(() => focusComposerEditor(inputRef.current));
     return () => window.cancelAnimationFrame(frame);
   }, [focusRequestKey, inputRef]);
+
+  // An empty conversation shows its docked composer while its transcript loads
+  // and its welcome composer afterwards: two editors, one draft. The leaving one
+  // is still in the page (its presence ends in a later commit) when its
+  // replacement mounts, so whoever was typing keeps the caret without losing a key.
+  useLayoutEffect(() => {
+    const editor = inputRef.current;
+    if (!editor || !sessionId) return;
+    const active = document.activeElement;
+    editorSessions.set(editor, sessionId);
+    if (!(active instanceof HTMLElement) || active === editor) return;
+    if (editorSessions.get(active) !== sessionId) return;
+    // A first message docks the composer while it is still sending.
+    if (editor.getAttribute('aria-disabled') === 'true') restoreFocusAfterSubmitRef.current = true;
+    else focusComposerEditor(editor, editorCaretOffset(active));
+  }, [inputRef, sessionId]);
 
   const autoFocusRef = useRef(autoFocus);
   useEffect(() => {

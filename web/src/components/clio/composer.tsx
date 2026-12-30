@@ -410,6 +410,7 @@ export function ClioComposer({
 
   const { restoreFocusAfterSubmitRef, restoreInputFocusWhenReady } = useComposerFocus({
     inputRef,
+    sessionId,
     focusRequestKey,
     autoFocus,
     disabled,
