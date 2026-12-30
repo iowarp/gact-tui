@@ -53,7 +53,26 @@ export interface DocumentAnchor {
   source?: Record<string, unknown>;
 }
 
-export interface DocumentManifest {
+/** Something of a document that its PDF does not show. */
+export interface DocumentOmission {
+  /** What it is: `chart`, `picture`, or the converter's own words for a rarer part. */
+  kind: string;
+  /** Why it was left out: the service's sentence, in English. */
+  reason: string;
+  /** What `places` names. */
+  unit: 'page' | 'sheet' | 'slide';
+  /** The pages, sheets or slides it is on; empty when that is not known. */
+  places: string[];
+}
+
+/** What a PDF made from a document lacks. Both lists are empty for any other file. */
+export interface DocumentLacks {
+  /** Characters no font of the service's computer has; the PDF shows a question mark for each. */
+  missing_characters: string[];
+  omitted: DocumentOmission[];
+}
+
+export interface DocumentManifest extends DocumentLacks {
   artifact_id: string;
   workspace_id: string;
   name: string;
@@ -133,7 +152,7 @@ export interface DocumentRendition {
 }
 
 /** A PDF of one workspace file's exact bytes, made without a conversation. */
-export interface WorkspaceFilePreview {
+export interface WorkspaceFilePreview extends DocumentLacks {
   workspace_id: string;
   path: string;
   name: string;

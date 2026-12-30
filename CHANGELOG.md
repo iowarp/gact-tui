@@ -6,6 +6,21 @@ UI aren't tracked.
 
 ## Unreleased
 
+### Added
+
+- A line above a document's PDF says which characters no font on the computer has and what the
+  document has that the PDF does not show, with the full list behind Details. A Markdown or HTML
+  file exported to PDF says the same in a notification.
+
+### Changed
+
+- Document previews no longer use LibreOffice: the setup list shows "Document previews" in its
+  place, and the installer no longer reads or stops its files.
+- A document preview that waits for the document tools shows how far they are and keeps it on
+  screen while it asks again.
+- A document that could not be converted says why: a password, a damaged or empty file, a file
+  that is too large, or a conversion that took too long.
+
 ## [0.17.0] - 2026-12-22
 
 ### Added

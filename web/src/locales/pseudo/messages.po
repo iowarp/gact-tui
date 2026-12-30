@@ -2699,6 +2699,10 @@ msgstr ""
 msgid "{count, plural, one {Open {label} with # comment} other {Open {label} with # comments}}"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Page {names}} other {Pages {names}}}"
+msgstr ""
+
 #: src/components/clio/source-review-panel.tsx
 msgid "{count, plural, one {Published # file to the originals.} other {Published # files to the originals.}}"
 msgstr ""
@@ -2709,6 +2713,14 @@ msgstr ""
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Send # comment} other {Send # comments}}"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Sheet {names}} other {Sheets {names}}}"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Slide {names}} other {Slides {names}}}"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -5829,6 +5841,10 @@ msgstr ""
 
 #: src/components/clio/permission-response.tsx
 msgid "{title}: Technical details"
+msgstr ""
+
+#: src/components/clio/document-workspace.tsx
+msgid "{title}. {detail}"
 msgstr ""
 
 #: src/components/clio/goal-notice.tsx
@@ -12597,6 +12613,10 @@ msgstr ""
 msgid "Channel"
 msgstr ""
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Characters without a font"
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgid "Charge"
 msgstr ""
@@ -12621,6 +12641,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-chart.tsx
 msgid "Chart unavailable"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "charts"
 msgstr ""
 
 #: src/lib/model-capability-tags.ts
@@ -15651,6 +15675,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "content from the network"
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -18738,6 +18766,7 @@ msgid "Detail"
 msgstr ""
 
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/document-lacks-notice.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -19203,6 +19232,15 @@ msgstr ""
 msgid "Document preview"
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews"
+msgstr ""
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews are getting ready"
+msgstr ""
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Document processing started"
 msgstr ""
@@ -19216,8 +19254,13 @@ msgstr ""
 msgid "Document structure unavailable"
 msgstr ""
 
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
 msgid "Document tools"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Document tools are getting ready in the background."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -19237,8 +19280,20 @@ msgstr ""
 msgid "Document tools couldn't be installed, so documents can't be previewed."
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools couldn't get ready"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Document tools need repair because their Python environment is missing."
+msgstr ""
+
+#: src/lib/config-source-label.ts
+msgid "Document tools setup"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools setup stopped before it finished"
 msgstr ""
 
 #: src/components/clio/a2ui-markdown.tsx
@@ -19823,6 +19878,10 @@ msgstr ""
 
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "Drawing the diagram…"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "drawings"
 msgstr ""
 
 #: src/hooks/use-flow-presentation.ts
@@ -20735,6 +20794,10 @@ msgstr ""
 
 #: src/components/clio/memory-presentation.ts
 msgid "Environments"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "equations"
 msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
@@ -22561,6 +22624,10 @@ msgstr ""
 msgid "Font substitution"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "fonts"
+msgstr ""
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "For"
 msgstr ""
@@ -23193,16 +23260,12 @@ msgid "Get notified when {agent} needs you"
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Getting Office and the document tools ready…"
-msgstr ""
-
-#: src/components/clio/document-workspace.tsx
-msgid "Getting Office ready for previews (first time only)…"
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
-#: src/routes/infrastructure-foundation-groups.tsx
-msgid "Getting ready"
+msgid "Getting the document tools ready…"
 msgstr ""
 
 #: src/components/clio/cad-tool-panels.tsx
@@ -23540,6 +23603,10 @@ msgstr ""
 
 #: src/components/clio/science-log-explore.tsx
 msgid "Group by:"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "grouped shapes"
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
@@ -24634,6 +24701,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "In the desktop app"
+msgstr ""
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "In the document but not in this PDF"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -25801,6 +25872,10 @@ msgstr ""
 msgid "It has no address yet."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "It has no cells or drawings, so there is no page to show."
+msgstr ""
+
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
 msgstr ""
@@ -26079,6 +26154,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "Its code runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Its contents could not be read. Try another copy of the file."
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -28687,6 +28766,10 @@ msgstr ""
 
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Making a copy…"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Making the PDF was stopped at its time limit. Retry, or open the document in another app."
 msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
@@ -31582,6 +31665,10 @@ msgstr ""
 msgid "No folder chosen"
 msgstr ""
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "No font on this computer has them, so the PDF shows a question mark for each. The document itself is unchanged."
+msgstr ""
+
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
 msgstr ""
@@ -32944,6 +33031,10 @@ msgstr ""
 msgid "Not in this archive: recorded version unavailable"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "Not in this PDF: {parts}."
+msgstr ""
+
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
 msgstr ""
@@ -33794,39 +33885,6 @@ msgstr ""
 msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 msgstr ""
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Office"
-msgstr ""
-
-#: src/lib/health-integration-title.ts
-msgid "Office and document tools"
-msgstr ""
-
-#: src/lib/health-messages.ts
-msgid "Office and document tools are getting ready in the background."
-msgstr ""
-
-#: src/lib/config-source-label.ts
-msgid "Office and document tools setup"
-msgstr ""
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
-msgstr ""
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office couldn't get ready"
-msgstr ""
-
-#: src/components/clio/managed-packages-progress.tsx
-#: src/lib/managed-packages-preparation.ts
-msgid "Office is getting ready"
-msgstr ""
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office setup stopped before it finished"
-msgstr ""
-
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -34660,6 +34718,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Open issues"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Open it in another app instead."
 msgstr ""
 
 #: src/components/clio/resource-states.tsx
@@ -35546,6 +35608,10 @@ msgstr ""
 msgid "Other packages need it."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "other parts"
+msgstr ""
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr ""
@@ -36163,8 +36229,7 @@ msgstr ""
 msgid "PDF opened in {app}."
 msgstr ""
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/document-rendition.ts
 msgid "PDF preview failed"
 msgstr ""
 
@@ -36403,6 +36468,14 @@ msgstr ""
 
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "pictures"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "pictures and sparklines in cells"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
@@ -37073,7 +37146,7 @@ msgid "Preparing the local runtime and packages"
 msgstr ""
 
 #: src/lib/runtime-install-progress.ts
-msgid "Preparing the managed packages and Office"
+msgid "Preparing the managed packages"
 msgstr ""
 
 #: src/components/clio/document-open-menu.tsx
@@ -42051,8 +42124,7 @@ msgstr ""
 msgid "Retry preparing {name}"
 msgstr ""
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/components/clio/rendition-failure-state.tsx
 msgid "Retry preview"
 msgstr ""
 
@@ -43202,6 +43274,10 @@ msgctxt "verb: tool action"
 msgid "Save"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "Save a copy without the password to preview it here."
+msgstr ""
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Save a finite segment, then use its completion cursor under Options to continue from the next record. Between requests the read connection is closed; no remote producer is paused."
 msgstr ""
@@ -43828,6 +43904,10 @@ msgstr ""
 
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Scripted. Nothing is sent or saved."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "scripts"
 msgstr ""
 
 #: src/lib/artifact-categories.ts
@@ -45532,6 +45612,14 @@ msgstr ""
 msgid "Shadowed"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "shadows"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "shapes"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Share {title}"
 msgstr ""
@@ -47071,6 +47159,10 @@ msgstr ""
 msgid "Skips a run while the last is still going"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "slicers"
+msgstr ""
+
 #: src/components/ui/carousel.tsx
 msgid "slide"
 msgstr ""
@@ -47081,6 +47173,10 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "slides"
 msgstr ""
 
 #: src/lib/artifact-categories.ts
@@ -47142,6 +47238,14 @@ msgstr ""
 #: src/components/clio/layered-map-category-legend.tsx
 #: src/components/clio/map-legend.tsx
 msgid "Some category colours repeat; use labels or filter to compare them."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown} and {more} more."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown}."
 msgstr ""
 
 #: src/components/clio/settings-tools.tsx
@@ -47437,6 +47541,11 @@ msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Space-separated arguments passed to the command. Use quotes for values with spaces."
+msgstr ""
+
+#. Left out of a PDF made from slides
+#: src/lib/document-rendition.ts
+msgid "speaker notes"
 msgstr ""
 
 #: src/lib/model-capability-tags.ts
@@ -48740,6 +48849,10 @@ msgstr ""
 msgid "Study view"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "style sheets"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
 msgid "Su"
@@ -49677,6 +49790,10 @@ msgctxt "interface kind"
 msgid "Text"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "text boxes"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "Text in"
 msgstr ""
@@ -50242,6 +50359,18 @@ msgstr ""
 msgid "The browser blocked this link. It has not been accepted."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "The browser is getting ready"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF failed. Retry, or open the document in another app."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF is being downloaded, once. Try again in a few minutes."
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr ""
@@ -50574,6 +50703,22 @@ msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "The document before this change, compared with the current one."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "The document converter failed on this file. Retry, or open the document in another app."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be converted"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be printed"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "The document tools could not be downloaded or set up. Other work is unaffected."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -51348,8 +51493,8 @@ msgstr ""
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr ""
 
-#: src/components/clio/document-workspace.tsx
-msgid "The preview opens by itself when it is ready."
+#: src/lib/document-rendition.ts
+msgid "The preview took too long"
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
@@ -53140,6 +53285,18 @@ msgstr ""
 msgid "This discards uncommitted changes in {0} inside this isolated worktree. This cannot be undone."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "This document has a password"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "This document is damaged"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "This document is too large to preview"
+msgstr ""
+
 #: src/widget-gallery.tsx
 msgid "This example could not be created."
 msgstr ""
@@ -53225,12 +53382,16 @@ msgstr ""
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "This format has no preview"
+msgstr ""
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr ""
 
 #: src/components/clio/managed-packages-progress.tsx
-msgid "This happens once. The preview opens by itself when Office is ready."
+msgid "This happens once. The preview opens by itself when it is ready."
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
@@ -53905,6 +54066,10 @@ msgstr ""
 msgid "This window may not open the live view of this page."
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "This workbook is empty"
+msgstr ""
+
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/turn-memory-sources.ts
@@ -54081,6 +54246,10 @@ msgstr ""
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "Timeline"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "timelines"
 msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
@@ -54499,7 +54668,7 @@ msgid "Tools without a line of their own"
 msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
-msgid "Tools: Python, Node.js, the browser and Office"
+msgid "Tools: Python, Node.js, the browser and document previews"
 msgstr ""
 
 #: src/components/clio/settings-tools-tabs.tsx
@@ -56792,6 +56961,10 @@ msgstr ""
 msgid "Video unavailable"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "videos and sounds"
+msgstr ""
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/plugin-view/view-tab-frame.tsx
@@ -57646,6 +57819,10 @@ msgstr ""
 
 #: src/components/clio/agent-window.tsx
 msgid "What this conversation’s agent is made of, and the settings of this conversation."
+msgstr ""
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "What this PDF does not show"
 msgstr ""
 
 #: src/components/clio/flow-run-usage.tsx

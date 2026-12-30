@@ -2700,6 +2700,10 @@ msgstr "{count, plural, one {Άνοιγμα της έκδοσης {version} το
 msgid "{count, plural, one {Open {label} with # comment} other {Open {label} with # comments}}"
 msgstr "{count, plural, one {Άνοιγμα του αρχείου «{label}» με # σχόλιο} other {Άνοιγμα του αρχείου «{label}» με # σχόλια}}"
 
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Page {names}} other {Pages {names}}}"
+msgstr "{count, plural, one {Σελίδα {names}} other {Σελίδες {names}}}"
+
 #: src/components/clio/source-review-panel.tsx
 msgid "{count, plural, one {Published # file to the originals.} other {Published # files to the originals.}}"
 msgstr "{count, plural, one {Δημοσιεύτηκε # αρχείο στα πρωτότυπα.} other {Δημοσιεύτηκαν # αρχεία στα πρωτότυπα.}}"
@@ -2711,6 +2715,14 @@ msgstr "{count, plural, one {Έτοιμο, # εργαλείο} other {Έτοιμ
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Send # comment} other {Send # comments}}"
 msgstr "{count, plural, one {Αποστολή # σχολίου} other {Αποστολή # σχολίων}}"
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Sheet {names}} other {Sheets {names}}}"
+msgstr "{count, plural, one {Φύλλο {names}} other {Φύλλα {names}}}"
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Slide {names}} other {Slides {names}}}"
+msgstr "{count, plural, one {Διαφάνεια {names}} other {Διαφάνειες {names}}}"
 
 #: src/lib/plugin-card-text.ts
 msgid "{count, plural, one {the command {list}} other {the commands {list}}}"
@@ -5838,6 +5850,10 @@ msgstr "{title}: Είσοδος"
 #: src/components/clio/permission-response.tsx
 msgid "{title}: Technical details"
 msgstr "{title}: Τεχνικές λεπτομέρειες"
+
+#: src/components/clio/document-workspace.tsx
+msgid "{title}. {detail}"
+msgstr "{title}. {detail}"
 
 #: src/components/clio/goal-notice.tsx
 msgid "{title}. Open Work"
@@ -12605,6 +12621,10 @@ msgstr "Αλλαγή…"
 msgid "Channel"
 msgstr "Κανάλι"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Characters without a font"
+msgstr "Χαρακτήρες χωρίς γραμματοσειρά"
+
 #: src/components/clio/job-card.tsx
 msgid "Charge"
 msgstr "Χρέωση"
@@ -12630,6 +12650,10 @@ msgstr "Παράδειγμα γραφήματος"
 #: src/components/clio/a2ui-chart.tsx
 msgid "Chart unavailable"
 msgstr "Το γράφημα δεν είναι διαθέσιμο"
+
+#: src/lib/document-rendition.ts
+msgid "charts"
+msgstr "γραφήματα"
 
 #: src/lib/model-capability-tags.ts
 msgid "Chat model"
@@ -15660,6 +15684,10 @@ msgstr "Περιέχει…"
 #: src/components/clio/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
 msgstr "Το περιεχόμενο από άλλους ιστότοπους δεν φορτώνεται αυτόματα στις προβολές πρακτόρων."
+
+#: src/lib/document-rendition.ts
+msgid "content from the network"
+msgstr "περιεχόμενο από το δίκτυο"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
@@ -18746,6 +18774,7 @@ msgid "Detail"
 msgstr "Λεπτομέρεια"
 
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/document-lacks-notice.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -19211,6 +19240,15 @@ msgstr "Μεταδεδομένα εγγράφου"
 msgid "Document preview"
 msgstr "Προεπισκόπηση εγγράφου"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews"
+msgstr "Προεπισκοπήσεις εγγράφων"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews are getting ready"
+msgstr "Οι προεπισκοπήσεις εγγράφων προετοιμάζονται"
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Document processing started"
 msgstr "Η επεξεργασία του εγγράφου ξεκίνησε"
@@ -19224,9 +19262,14 @@ msgstr "Δομή εγγράφου"
 msgid "Document structure unavailable"
 msgstr "Η δομή του εγγράφου δεν είναι διαθέσιμη"
 
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
 msgid "Document tools"
 msgstr "Εργαλεία εγγράφων"
+
+#: src/lib/health-messages.ts
+msgid "Document tools are getting ready in the background."
+msgstr "Τα εργαλεία εγγράφων προετοιμάζονται στο παρασκήνιο."
 
 #: src/lib/health-messages.ts
 msgid "Document tools are installed the first time you open a document."
@@ -19245,9 +19288,21 @@ msgstr "Τα εργαλεία εγγράφων δεν έχουν ρυθμιστ�
 msgid "Document tools couldn't be installed, so documents can't be previewed."
 msgstr "Δεν ήταν δυνατή η εγκατάσταση των εργαλείων εγγράφων, οπότε τα έγγραφα δεν μπορούν να προβληθούν."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools couldn't get ready"
+msgstr "Δεν ήταν δυνατή η προετοιμασία των εργαλείων εγγράφων"
+
 #: src/lib/health-messages.ts
 msgid "Document tools need repair because their Python environment is missing."
 msgstr "Τα εργαλεία εγγράφων χρειάζονται επισκευή επειδή λείπει το περιβάλλον Python τους."
+
+#: src/lib/config-source-label.ts
+msgid "Document tools setup"
+msgstr "Προετοιμασία των εργαλείων εγγράφων"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools setup stopped before it finished"
+msgstr "Η προετοιμασία των εργαλείων εγγράφων σταμάτησε πριν ολοκληρωθεί"
 
 #: src/components/clio/a2ui-markdown.tsx
 msgid "Document unavailable"
@@ -19832,6 +19887,10 @@ msgstr "Σχεδίαση"
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "Drawing the diagram…"
 msgstr "Σχεδίαση του διαγράμματος…"
+
+#: src/lib/document-rendition.ts
+msgid "drawings"
+msgstr "σχέδια"
 
 #: src/hooks/use-flow-presentation.ts
 msgid "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
@@ -20744,6 +20803,10 @@ msgstr "Μεταβλητές περιβάλλοντος"
 #: src/components/clio/memory-presentation.ts
 msgid "Environments"
 msgstr "Περιβάλλοντα"
+
+#: src/lib/document-rendition.ts
+msgid "equations"
+msgstr "εξισώσεις"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "error"
@@ -22569,6 +22632,10 @@ msgstr "Αρχείο γραμματοσειράς"
 msgid "Font substitution"
 msgstr "Αντικατάσταση γραμματοσειράς"
 
+#: src/lib/document-rendition.ts
+msgid "fonts"
+msgstr "γραμματοσειρές"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "For"
 msgstr "Για"
@@ -23201,17 +23268,13 @@ msgid "Get notified when {agent} needs you"
 msgstr "{agentNameType, select, common {Λάβετε ειδοποίηση όταν ο πράκτορας σας χρειάζεται} other {Λάβετε ειδοποίηση όταν ο πράκτορας {agent} σας χρειάζεται}}"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Getting Office and the document tools ready…"
-msgstr "Προετοιμασία του Office και των εργαλείων εγγράφων…"
-
-#: src/components/clio/document-workspace.tsx
-msgid "Getting Office ready for previews (first time only)…"
-msgstr "Προετοιμασία του Office για προεπισκοπήσεις (μόνο την πρώτη φορά)…"
-
-#: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation-groups.tsx
 msgid "Getting ready"
 msgstr "Προετοιμάζεται"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting the document tools ready…"
+msgstr "Προετοιμασία των εργαλείων εγγράφων…"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
@@ -23549,6 +23612,10 @@ msgstr "Γκρι: χωρίς τιμή"
 #: src/components/clio/science-log-explore.tsx
 msgid "Group by:"
 msgstr "Ομαδοποίηση κατά:"
+
+#: src/lib/document-rendition.ts
+msgid "grouped shapes"
+msgstr "ομαδοποιημένα σχήματα"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Guide"
@@ -24652,6 +24719,10 @@ msgstr "Στη συνομιλία, ανοίξτε Προσαρμογή → Πρ�
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "In the desktop app"
 msgstr "Στην εφαρμογή υπολογιστή"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "In the document but not in this PDF"
+msgstr "Στο έγγραφο αλλά όχι σε αυτό το PDF"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "In the filters"
@@ -25818,6 +25889,10 @@ msgstr "Είχε ήδη τελειώσει ή μετακινηθεί."
 msgid "It has no address yet."
 msgstr "Δεν έχει ακόμη διεύθυνση."
 
+#: src/lib/document-rendition.ts
+msgid "It has no cells or drawings, so there is no page to show."
+msgstr "Δεν έχει κελιά ούτε σχέδια, οπότε δεν υπάρχει σελίδα για εμφάνιση."
+
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
 msgstr "Δεν έχει ελεγχθεί ακόμη."
@@ -26097,6 +26172,10 @@ msgstr ""
 #: src/lib/plugin-card-text.ts
 msgid "Its code runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
 msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Its contents could not be read. Try another copy of the file."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του περιεχομένου του. Δοκιμάστε άλλο αντίγραφο του αρχείου."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Its environment is missing. Repair rebuilds it."
@@ -28705,6 +28784,10 @@ msgstr "Παράγει {modality}"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Making a copy…"
 msgstr "Δημιουργία αντιγράφου…"
+
+#: src/lib/document-rendition.ts
+msgid "Making the PDF was stopped at its time limit. Retry, or open the document in another app."
+msgstr "Η δημιουργία του PDF σταμάτησε στο χρονικό της όριο. Δοκιμάστε ξανά ή ανοίξτε το έγγραφο σε άλλη εφαρμογή."
 
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/settings-profile.tsx
@@ -31599,6 +31682,10 @@ msgstr "Δεν ξεκίνησε καμία ροή στις ευρετηριασ�
 msgid "No folder chosen"
 msgstr "Δεν επιλέχθηκε φάκελος"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "No font on this computer has them, so the PDF shows a question mark for each. The document itself is unchanged."
+msgstr "Καμία γραμματοσειρά σε αυτόν τον υπολογιστή δεν τους περιέχει, οπότε το PDF δείχνει ένα ερωτηματικό για τον καθένα. Το ίδιο το έγγραφο δεν άλλαξε."
+
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
 msgstr "Κανένα απόσπασμα δεν αναφέρει «{query}»."
@@ -32961,6 +33048,10 @@ msgstr "Εκτός αρχειοθέτησης: παραλείφθηκε από �
 msgid "Not in this archive: recorded version unavailable"
 msgstr "Εκτός αρχειοθέτησης: η καταγεγραμμένη έκδοση δεν είναι διαθέσιμη"
 
+#: src/lib/document-rendition.ts
+msgid "Not in this PDF: {parts}."
+msgstr "Δεν υπάρχουν σε αυτό το PDF: {parts}."
+
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
 msgstr "Δεν βρίσκεται σε αυτό το θησαυροφυλάκιο"
@@ -33811,39 +33902,6 @@ msgstr "Πρόταση οδηγού στην πρώτη επίσκεψη"
 msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 msgstr "Προτείνει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Office"
-msgstr "Office"
-
-#: src/lib/health-integration-title.ts
-msgid "Office and document tools"
-msgstr "Εργαλεία Office και εγγράφων"
-
-#: src/lib/health-messages.ts
-msgid "Office and document tools are getting ready in the background."
-msgstr "Το Office και τα εργαλεία εγγράφων προετοιμάζονται στο παρασκήνιο."
-
-#: src/lib/config-source-label.ts
-msgid "Office and document tools setup"
-msgstr "Προετοιμασία του Office και των εργαλείων εγγράφων"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
-msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση του Office και των εργαλείων εγγράφων. Η υπόλοιπη εργασία δεν επηρεάζεται."
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office couldn't get ready"
-msgstr "Δεν ήταν δυνατή η προετοιμασία του Office"
-
-#: src/components/clio/managed-packages-progress.tsx
-#: src/lib/managed-packages-preparation.ts
-msgid "Office is getting ready"
-msgstr "Το Office προετοιμάζεται"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office setup stopped before it finished"
-msgstr "Η προετοιμασία του Office σταμάτησε πριν ολοκληρωθεί"
-
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -34678,6 +34736,10 @@ msgstr "ανοιχτά ζητήματα"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Open issues"
 msgstr "Ανοιχτά ζητήματα"
+
+#: src/lib/document-rendition.ts
+msgid "Open it in another app instead."
+msgstr "Ανοίξτε το σε άλλη εφαρμογή."
 
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
@@ -35563,6 +35625,10 @@ msgstr "Τα άλλα μοντέλα δεν μπορούν να διεξάγου
 msgid "Other packages need it."
 msgstr "Το χρειάζονται άλλα πακέτα."
 
+#: src/lib/document-rendition.ts
+msgid "other parts"
+msgstr "άλλα μέρη"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr "Άλλα εξαρτήματα"
@@ -36180,8 +36246,7 @@ msgstr "Έγινε λήψη του PDF."
 msgid "PDF opened in {app}."
 msgstr "Το PDF άνοιξε στην εφαρμογή {app}."
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/document-rendition.ts
 msgid "PDF preview failed"
 msgstr "Η προεπισκόπηση PDF απέτυχε"
 
@@ -36421,6 +36486,14 @@ msgstr "Επιλεγμένο προφίλ"
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "Η εικόνα δεν είναι διαθέσιμη: {alt}"
+
+#: src/lib/document-rendition.ts
+msgid "pictures"
+msgstr "εικόνες"
+
+#: src/lib/document-rendition.ts
+msgid "pictures and sparklines in cells"
+msgstr "εικόνες και μικρογραφήματα σε κελιά"
 
 #: src/components/clio/run-record.tsx
 msgid "Pilot"
@@ -37090,8 +37163,8 @@ msgid "Preparing the local runtime and packages"
 msgstr "Προετοιμασία του τοπικού περιβάλλοντος εκτέλεσης και των πακέτων"
 
 #: src/lib/runtime-install-progress.ts
-msgid "Preparing the managed packages and Office"
-msgstr "Προετοιμασία των διαχειριζόμενων πακέτων και του Office"
+msgid "Preparing the managed packages"
+msgstr "Προετοιμασία των διαχειριζόμενων πακέτων"
 
 #: src/components/clio/document-open-menu.tsx
 msgid "Preparing the PDF…"
@@ -42068,8 +42141,7 @@ msgstr "Επανάληψη τώρα"
 msgid "Retry preparing {name}"
 msgstr "Επανάληψη προετοιμασίας {name}"
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/components/clio/rendition-failure-state.tsx
 msgid "Retry preview"
 msgstr "Επανάληψη προεπισκόπησης"
 
@@ -43219,6 +43291,10 @@ msgctxt "verb: tool action"
 msgid "Save"
 msgstr "Αποθήκευση"
 
+#: src/lib/document-rendition.ts
+msgid "Save a copy without the password to preview it here."
+msgstr "Αποθηκεύστε ένα αντίγραφο χωρίς τον κωδικό για να το δείτε εδώ."
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Save a finite segment, then use its completion cursor under Options to continue from the next record. Between requests the read connection is closed; no remote producer is paused."
 msgstr "Αποθηκεύστε ένα πεπερασμένο τμήμα και, στη συνέχεια, χρησιμοποιήστε τον δρομέα ολοκλήρωσής του στις Επιλογές για να συνεχίσετε από την επόμενη εγγραφή. Μεταξύ των αιτημάτων η σύνδεση ανάγνωσης κλείνει· κανένας απομακρυσμένος παραγωγός δεν τίθεται σε παύση."
@@ -43846,6 +43922,10 @@ msgstr "Προσομοιωμένο. Δεν αποθηκεύεται τίποτα
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Scripted. Nothing is sent or saved."
 msgstr "Προκαθορισμένο σενάριο. Τίποτα δεν αποστέλλεται ούτε αποθηκεύεται."
+
+#: src/lib/document-rendition.ts
+msgid "scripts"
+msgstr "σενάρια"
 
 #: src/lib/artifact-categories.ts
 msgid "Scripts"
@@ -45549,6 +45629,14 @@ msgstr "sha256 {digest}"
 msgid "Shadowed"
 msgstr "Επισκιάζεται"
 
+#: src/lib/document-rendition.ts
+msgid "shadows"
+msgstr "σκιές"
+
+#: src/lib/document-rendition.ts
+msgid "shapes"
+msgstr "σχήματα"
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Share {title}"
 msgstr "Κοινή χρήση {title}"
@@ -47088,6 +47176,10 @@ msgstr "Παραλείφθηκε"
 msgid "Skips a run while the last is still going"
 msgstr "Παραλείπει μια εκτέλεση ενώ η προηγούμενη συνεχίζεται"
 
+#: src/lib/document-rendition.ts
+msgid "slicers"
+msgstr "αναλυτές δεδομένων"
+
 #: src/components/ui/carousel.tsx
 msgid "slide"
 msgstr "διαφάνεια"
@@ -47099,6 +47191,10 @@ msgstr "Ολίσθηση φίλτρου"
 #: src/widget-gallery-demos.ts
 msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
 msgstr "Σύρετε και τις δύο τριγωνικές νευρώσεις στην εσωτερική γωνία για να ενισχύσετε τη σύνδεση."
+
+#: src/lib/document-rendition.ts
+msgid "slides"
+msgstr "διαφάνειες"
 
 #: src/lib/artifact-categories.ts
 msgid "Slides"
@@ -47160,6 +47256,14 @@ msgstr "Ορισμένες κλήσεις απορρίφθηκαν"
 #: src/components/clio/map-legend.tsx
 msgid "Some category colours repeat; use labels or filter to compare them."
 msgstr "Ορισμένα χρώματα κατηγοριών επαναλαμβάνονται· χρησιμοποιήστε τις ετικέτες ή φιλτράρετε για να τις συγκρίνετε."
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown} and {more} more."
+msgstr "Ορισμένοι χαρακτήρες δεν έχουν γραμματοσειρά σε αυτόν τον υπολογιστή: {shown} και {more} ακόμη."
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown}."
+msgstr "Ορισμένοι χαρακτήρες δεν έχουν γραμματοσειρά σε αυτόν τον υπολογιστή: {shown}."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Some contents are unavailable."
@@ -47455,6 +47559,11 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας πηγών
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Space-separated arguments passed to the command. Use quotes for values with spaces."
 msgstr "Ορίσματα διαχωρισμένα με κενά που περνούν στην εντολή. Χρησιμοποιήστε εισαγωγικά για τιμές με κενά."
+
+#. Left out of a PDF made from slides
+#: src/lib/document-rendition.ts
+msgid "speaker notes"
+msgstr "σημειώσεις ομιλητή"
 
 #: src/lib/model-capability-tags.ts
 msgid "Speech generator"
@@ -48758,6 +48867,10 @@ msgstr "Ερώτημα μελέτης"
 msgid "Study view"
 msgstr "Προβολή μελέτης"
 
+#: src/lib/document-rendition.ts
+msgid "style sheets"
+msgstr "φύλλα στυλ"
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
 msgid "Su"
@@ -49695,6 +49808,10 @@ msgctxt "interface kind"
 msgid "Text"
 msgstr "Κείμενο"
 
+#: src/lib/document-rendition.ts
+msgid "text boxes"
+msgstr "πλαίσια κειμένου"
+
 #: src/lib/model-capability-tags.ts
 msgid "Text in"
 msgstr "Είσοδος κειμένου"
@@ -50260,6 +50377,18 @@ msgstr "Το πρόγραμμα περιήγησης απέκλεισε τη ν�
 msgid "The browser blocked this link. It has not been accepted."
 msgstr "Το πρόγραμμα περιήγησης απέκλεισε αυτόν τον σύνδεσμο. Δεν έχει γίνει αποδεκτός."
 
+#: src/lib/document-rendition.ts
+msgid "The browser is getting ready"
+msgstr "Το πρόγραμμα περιήγησης προετοιμάζεται"
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF failed. Retry, or open the document in another app."
+msgstr "Το πρόγραμμα περιήγησης που δημιουργεί αυτό το PDF απέτυχε. Δοκιμάστε ξανά ή ανοίξτε το έγγραφο σε άλλη εφαρμογή."
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF is being downloaded, once. Try again in a few minutes."
+msgstr "Γίνεται λήψη του προγράμματος περιήγησης που δημιουργεί αυτό το PDF, μόνο μία φορά. Δοκιμάστε ξανά σε λίγα λεπτά."
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr "Το πρόγραμμα περιήγησης που δείχνει τις σελίδες που ανοίγει ο πράκτορας. Ένα ξεχωριστό πρόγραμμα κρατά τις δικές του συνδέσεις· το ανοιχτό σας Chrome ή Edge έχει τις δικές σας."
@@ -50593,6 +50722,22 @@ msgstr "Δεν ήταν δυνατή η απόδοση του διαγράμμα
 #: src/components/clio/memory-document-dialog.tsx
 msgid "The document before this change, compared with the current one."
 msgstr "Το έγγραφο πριν από αυτή την αλλαγή, σε σύγκριση με το τρέχον."
+
+#: src/lib/document-rendition.ts
+msgid "The document converter failed on this file. Retry, or open the document in another app."
+msgstr "Ο μετατροπέας εγγράφων απέτυχε σε αυτό το αρχείο. Δοκιμάστε ξανά ή ανοίξτε το έγγραφο σε άλλη εφαρμογή."
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be converted"
+msgstr "Δεν ήταν δυνατή η μετατροπή του εγγράφου"
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be printed"
+msgstr "Δεν ήταν δυνατή η εκτύπωση του εγγράφου"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "The document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση των εργαλείων εγγράφων. Η υπόλοιπη εργασία δεν επηρεάζεται."
 
 #: src/lib/plugin-card-text.ts
 msgid "the documents helper"
@@ -51366,9 +51511,9 @@ msgstr "Η προεπιλογή του πρόσθετου γίνεται γνω�
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "{agentNameType, select, common {Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο πράκτορας εργάζεται ακριβώς με αυτά.} other {Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο πράκτορας {agent} εργάζεται ακριβώς με αυτά.}}"
 
-#: src/components/clio/document-workspace.tsx
-msgid "The preview opens by itself when it is ready."
-msgstr "Η προεπισκόπηση ανοίγει μόνη της μόλις είναι έτοιμη."
+#: src/lib/document-rendition.ts
+msgid "The preview took too long"
+msgstr "Η προεπισκόπηση διήρκεσε υπερβολικά"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."
@@ -53158,6 +53303,18 @@ msgstr "Αυτό θα απορρίψει όλες τις μη καταχωρισ
 msgid "This discards uncommitted changes in {0} inside this isolated worktree. This cannot be undone."
 msgstr "Αυτό θα απορρίψει τις μη καταχωρισμένες αλλαγές στο αρχείο {0} μέσα σε αυτό το απομονωμένο δέντρο εργασίας. Η ενέργεια δεν μπορεί να αναιρεθεί."
 
+#: src/lib/document-rendition.ts
+msgid "This document has a password"
+msgstr "Αυτό το έγγραφο έχει κωδικό πρόσβασης"
+
+#: src/lib/document-rendition.ts
+msgid "This document is damaged"
+msgstr "Αυτό το έγγραφο είναι κατεστραμμένο"
+
+#: src/lib/document-rendition.ts
+msgid "This document is too large to preview"
+msgstr "Αυτό το έγγραφο είναι πολύ μεγάλο για προεπισκόπηση"
+
 #: src/widget-gallery.tsx
 msgid "This example could not be created."
 msgstr "Δεν ήταν δυνατή η δημιουργία αυτού του παραδείγματος."
@@ -53243,13 +53400,17 @@ msgstr "Αυτός ο φάκελος δεν είναι αποθετήριο Git.
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
 msgstr "Αυτό διαγράφει τον εισαγόμενο κεντρικό υπολογιστή από αυτή την εφαρμογή. Η διαμόρφωση OpenSSH και τα κλειδιά SSH σας παραμένουν σε αυτόν τον υπολογιστή."
 
+#: src/lib/document-rendition.ts
+msgid "This format has no preview"
+msgstr "Αυτή η μορφή δεν έχει προεπισκόπηση"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "Αυτό το glTF αναφέρεται σε εξωτερικό buffer ή εικόνα. Καταχωρίστε ένα αυτόνομο GLB ή ενσωματώστε τους πόρους ως URI δεδομένων."
 
 #: src/components/clio/managed-packages-progress.tsx
-msgid "This happens once. The preview opens by itself when Office is ready."
-msgstr "Αυτό γίνεται μόνο μία φορά. Η προεπισκόπηση θα ανοίξει μόνη της όταν το Office είναι έτοιμο."
+msgid "This happens once. The preview opens by itself when it is ready."
+msgstr "Αυτό γίνεται μόνο μία φορά. Η προεπισκόπηση θα ανοίξει μόνη της όταν είναι έτοιμη."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
@@ -53923,6 +54084,10 @@ msgstr "Αυτό θα κάνει τα ελεγμένα αποτελέσματα 
 msgid "This window may not open the live view of this page."
 msgstr "Αυτό το παράθυρο ενδέχεται να μην μπορεί να ανοίξει τη ζωντανή προβολή αυτής της σελίδας."
 
+#: src/lib/document-rendition.ts
+msgid "This workbook is empty"
+msgstr "Αυτό το βιβλίο εργασίας είναι κενό"
+
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/turn-memory-sources.ts
@@ -54100,6 +54265,10 @@ msgstr "Έληξε το χρονικό όριο στις"
 #: src/components/clio/workbench-list-column.tsx
 msgid "Timeline"
 msgstr "Χρονολόγιο"
+
+#: src/lib/document-rendition.ts
+msgid "timelines"
+msgstr "χρονολόγια"
 
 #: src/components/clio/a2ui-steps.tsx
 msgid "Timer finished"
@@ -54517,8 +54686,8 @@ msgid "Tools without a line of their own"
 msgstr "Εργαλεία χωρίς δική τους γραμμή"
 
 #: src/components/clio/local-setup-status.tsx
-msgid "Tools: Python, Node.js, the browser and Office"
-msgstr "Εργαλεία: Python, Node.js, πρόγραμμα περιήγησης και Office"
+msgid "Tools: Python, Node.js, the browser and document previews"
+msgstr "Εργαλεία: Python, Node.js, πρόγραμμα περιήγησης και προεπισκοπήσεις εγγράφων"
 
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
@@ -56810,6 +56979,10 @@ msgstr "Τα μοντέλα δημιουργίας βίντεο δεν μπορ�
 msgid "Video unavailable"
 msgstr "Το βίντεο δεν είναι διαθέσιμο"
 
+#: src/lib/document-rendition.ts
+msgid "videos and sounds"
+msgstr "βίντεο και ήχοι"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/plugin-view/view-tab-frame.tsx
@@ -57665,6 +57838,10 @@ msgstr "ό,τι χρησιμοποιεί αυτός ο πράκτορας"
 #: src/components/clio/agent-window.tsx
 msgid "What this conversation’s agent is made of, and the settings of this conversation."
 msgstr "Από τι αποτελείται ο πράκτορας αυτής της συνομιλίας και οι ρυθμίσεις της."
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "What this PDF does not show"
+msgstr "Τι δεν δείχνει αυτό το PDF"
 
 #: src/components/clio/flow-run-usage.tsx
 msgid "What this run used"

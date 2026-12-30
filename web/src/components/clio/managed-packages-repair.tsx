@@ -13,7 +13,7 @@ import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
 
 /**
- * Start Office and the document tools' preparation again after it failed or stopped,
+ * Start the document tools' preparation again after it failed or stopped,
  * without a terminal. The row reads preparing as soon as the person asks: the service
  * answers only once its worker has recorded the run, and until then health still reports
  * the failure. A failed request puts the row back and says why.

@@ -28,7 +28,7 @@ import {
   preparationStalled,
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
-import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { useHealthWhilePreparing } from '@/hooks/use-document-preparation';
 import { ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';

@@ -10,10 +10,11 @@
 !include "${__FILEDIR__}\installer-long-paths.nsh"
 
 ; Disk space (KiB) an installation occupies once its runtime is unpacked and its
-; managed packages, Office and the browser included, are prepared: the sum of
-; file sizes under a fresh 0.7.3 install folder (runtime 1.3 GB, CLIO home 3.0 GB
-; with its 1 GB store). The folder page shows it as "Space required"
-; (NSIS_HOOK_PREINSTALL). Measure again when the runtime grows.
+; managed packages, the browser included, are prepared: the sum of file sizes under
+; a fresh 0.7.3 install folder (runtime 1.3 GB, CLIO home 3.0 GB with its 1 GB
+; store). 0.7.3 also installed LibreOffice, which CLIO no longer does. The folder
+; page shows it as "Space required" (NSIS_HOOK_PREINSTALL). Measure again when the
+; runtime grows.
 !define CLIO_PREPARED_INSTALL_KB 4543149
 
 Var ClioProvidersChooseHint

@@ -8,8 +8,8 @@ import { ph, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 
 /**
- * Office and the document tools prepare in the background after install or on first
- * launch. While they do, the agent answers a PDF rendition with 503
+ * The document tools (their packages and the converter that makes PDF previews) prepare
+ * in the background after install or on first use. While they do, the agent answers a PDF rendition with 503
  * `managed_packages_preparing` and its `/v1/health` row `managed_packages` reads
  * degraded with a `progress` record. This reads both into one shape.
  */
@@ -91,11 +91,11 @@ export function preparationFromHealth(
     const interrupted = row.reason === REASON_INTERRUPTED;
     return {
       state: interrupted ? 'interrupted' : 'failed',
-      step: interrupted ? t`Office setup stopped before it finished` : t`Office couldn't get ready`,
+      step: interrupted ? t`Document tools setup stopped before it finished` : t`Document tools couldn't get ready`,
       components: [],
       summary: interrupted
         ? t`Setup was interrupted, for example when ${ph({ agent: vocab.agent })} closed. Other work is unaffected.`
-        : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
+        : t`The document tools could not be downloaded or set up. Other work is unaffected.`,
       nextAction: healthNextAction(row),
       // The probe's own report carries the raw failure and the terminal repair.
       technical: text(row.detail) ?? text(row.summary),
@@ -105,8 +105,8 @@ export function preparationFromHealth(
 }
 
 /**
- * A rendition or file preview the service could not make because Office could not be
- * set up: its next step and its folded report. Undefined for any other error, including
+ * A rendition or file preview the service could not make because its converter could
+ * not be set up: its next step and its folded report. Undefined for any other error, including
  * a service too old to name a next step (the file then reads as one with no viewer).
  */
 export function preparationFailureFromError(error: unknown): PackagePreparation | undefined {
@@ -116,7 +116,7 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
   if (error.code !== 'rendition_unavailable' || !text(details.next_action)) return undefined;
   return {
     state: 'failed',
-    step: t`Office couldn't get ready`,
+    step: t`Document tools couldn't get ready`,
     components: [],
     // The step beside the viewer's Retry button (health.next.documents_select_retry).
     nextAction: healthNextAction({
@@ -130,10 +130,10 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
 /** What Export to PDF says while a preparation keeps it from working. */
 export function preparationExportNote(preparation: PackagePreparation): string {
   return preparation.state === 'preparing'
-    ? t`Office is getting ready`
+    ? t`Document previews are getting ready`
     : preparation.state === 'interrupted'
-      ? t`Office setup stopped before it finished`
-      : t`Office couldn't get ready`;
+      ? t`Document tools setup stopped before it finished`
+      : t`Document tools couldn't get ready`;
 }
 
 /** Whether this health row says the preparation is over (ready or skipped). */
@@ -159,7 +159,7 @@ export function viewerPreparation(
 }
 
 /**
- * Office and the document tools before their environment was ever prepared: they are
+ * The document tools before their environment was ever prepared: they are
  * set up the first time a document or a Python package needs them, so this is not a
  * fault.
  */
@@ -170,7 +170,7 @@ export function preparationNotStarted(row: ServiceIntegrationHealth | undefined)
 }
 
 /**
- * Office and the document tools were ready once, but their Python environment is gone.
+ * The document tools were ready once, but their Python environment is gone.
  * Unlike a first setup, this needs a repair.
  */
 export function preparationNeedsRepair(row: ServiceIntegrationHealth | undefined): boolean {
@@ -207,7 +207,7 @@ export function preparationRetryable(row: ServiceIntegrationHealth | undefined):
 }
 
 /**
- * Health as it reads once the person selects Retry: the failed or stopped Office row
+ * Health as it reads once the person selects Retry: the failed or stopped row
  * reads preparing from that moment, until the service's own record replaces it. Health
  * without such a row returns unchanged.
  */
@@ -273,13 +273,13 @@ function currentStep(phase: string | undefined, parts: PreparationComponent[]): 
   const next = active ?? waiting;
   if (next) return t`Setting up ${ph({ part: next.label })}…`;
   if (parts.length) return t`Finishing up…`;
-  return t`Getting Office and the document tools ready…`;
+  return t`Getting the document tools ready…`;
 }
 
 function componentLabel(key: string, label: string | undefined): string {
   const known: Record<string, string> = {
-    office: t`Office`,
     packages: t`Document tools`,
+    helper: t`Document previews`,
     gh: t`GitHub command-line tool`,
     rg: t`File search`,
     tectonic: t`LaTeX`,
@@ -324,7 +324,7 @@ function instant(value: unknown): number | undefined {
 }
 
 /**
- * A health row's status while Office prepares (work in progress, not a problem) or before
+ * A health row's status while the document tools prepare (work in progress, not a problem) or before
  * its first preparation (not set up yet). Undefined in every other state, which keeps the
  * row's own status.
  */
@@ -339,7 +339,7 @@ export function preparationStatus(
 }
 
 /**
- * What Office's row says before its first preparation, from the service's own keys: its
+ * What the row says before its first preparation, from the service's own keys: its
  * sentence, and no next step because nothing needs doing. Undefined in any other state.
  */
 export function preparationNotStartedCopy(

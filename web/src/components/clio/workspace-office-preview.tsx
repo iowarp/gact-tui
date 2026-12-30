@@ -4,26 +4,30 @@ import { TransportError } from '@clio/core/v3';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileTextIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
-import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
+import {
+  useDocumentPreparation,
+  usePreparationRefetchInterval,
+} from '@/hooks/use-document-preparation';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { preparationExportNote } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { DocumentLacksNotice } from './document-lacks-notice';
 import { documentPdfFileName } from './document-pdf';
 import { PREPARING_PDF_EXPORT } from './document-open-menu';
 import { type FileViewerAction, useFileViewerActions } from './file-viewer-action-context';
-import { OfficePreparationState } from './managed-packages-progress';
+import { DocumentPreparationState } from './managed-packages-progress';
 import { ClioPdfPreview } from './pdf-preview';
-import { StateView } from './primitives/state-view';
+import { RenditionFailureState } from './rendition-failure-state';
 import { downloadBytes } from './surface-export';
 
 /**
  * An Office file opened outside a conversation: the service renders the workspace file's
  * bytes to PDF without making an artifact, and the PDF shows here. Opening asks again, and
- * the service reuses the PDF while the bytes are unchanged. While Office prepares in the
- * background this waits calmly and opens the PDF by itself.
+ * the service reuses the PDF while the bytes are unchanged. While the document tools
+ * prepare in the background this waits calmly and opens the PDF by itself.
  */
 export function WorkspaceOfficePreview({
   workspaceId,
@@ -56,7 +60,7 @@ export function WorkspaceOfficePreview({
     refetchOnReconnect: false,
     refetchInterval,
   });
-  const preparation = useOfficePreparation(preview);
+  const preparation = useDocumentPreparation(preview);
   const contentUrl = preview.data?.content_url;
   const pdf = useQuery({
     // The URL names the source bytes, so its PDF never changes.
@@ -104,28 +108,25 @@ export function WorkspaceOfficePreview({
 
   if (preparation)
     return (
-      <OfficePreparationState onRetry={() => void preview.refetch()} preparation={preparation} />
+      <DocumentPreparationState onRetry={() => void preview.refetch()} preparation={preparation} />
     );
   if (unsupported) return fallback;
   if (runtimeMissing) return unavailable;
   const error = preview.error ?? pdf.error;
   if (error && !preview.isFetching && !pdf.isFetching)
     return (
-      <StateView
-        action={{
-          label: t`Retry preview`,
-          onClick: () => void (preview.error ? preview.refetch() : pdf.refetch()),
-        }}
-        detail={error.message}
-        kind="error"
-        size="viewer"
-        title={t`PDF preview failed`}
+      <RenditionFailureState
+        error={error}
+        onRetry={() => void (preview.error ? preview.refetch() : pdf.refetch())}
       />
     );
   if (!pdf.data) return loading;
   return (
-    <div className="h-full min-h-0 w-full">
-      <ClioPdfPreview bytes={pdf.data} fit={fit} name={documentPdfFileName(path)} />
+    <div className="flex h-full min-h-0 w-full flex-col">
+      {preview.data ? <DocumentLacksNotice lacks={preview.data} /> : null}
+      <div className="min-h-0 flex-1">
+        <ClioPdfPreview bytes={pdf.data} fit={fit} name={documentPdfFileName(path)} />
+      </div>
     </div>
   );
 }

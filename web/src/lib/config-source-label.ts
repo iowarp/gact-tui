@@ -11,7 +11,7 @@ import { formatList } from '@/lib/locale-format';
 
 const RUNTIME_CHECKS: Record<string, () => string> = {
   browser: () => t`Browser setup`,
-  document_install: () => t`Office and document tools setup`,
+  document_install: () => t`Document tools setup`,
   process_census: () => t`Process check`,
   process_tree: () => t`Process check`,
   fence_ssh: () => t`Remote access check`,

@@ -45,6 +45,8 @@ const manifest: DocumentManifest = {
   native_open: true,
   rendition_formats: ['pdf'],
   provenance: {},
+  missing_characters: [],
+  omitted: [],
 };
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },

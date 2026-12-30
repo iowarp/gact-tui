@@ -75,7 +75,7 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   });
   const running = packages.data?.running.length ?? 0;
   const wasRunning = useRef(running);
-  // An operation changes health (Office reads its environment) when it starts and when
+  // An operation changes health (the document tools read their environment) when it starts and when
   // it settles; a settled one also adds its history entry. Read them at those moments.
   useEffect(() => {
     const healthKey = queryKeys.key('service-health', settings.endpoint);
