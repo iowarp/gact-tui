@@ -267,7 +267,8 @@ function permissionOperation(
       <FolderOutputIcon />,
       name === 'web_fetch' && input.to_file === true ? text('output_dir') || cwd : '',
     ),
-    ...(path
+    // A question to read one file names it once, with what the answer allows (below).
+    ...(path && !(access?.access === 'read' && access.folders.includes(path))
       ? [{ label: t`File`, icon: <FileIcon />, value: place(path), title: path, mono: true }]
       : []),
     ...(access?.folders.length
