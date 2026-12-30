@@ -279,7 +279,6 @@ function currentStep(phase: string | undefined, parts: PreparationComponent[]): 
 function componentLabel(key: string, label: string | undefined): string {
   const known: Record<string, string> = {
     packages: t`Document tools`,
-    helper: t`Document previews`,
     gh: t`GitHub command-line tool`,
     rg: t`File search`,
     tectonic: t`LaTeX`,

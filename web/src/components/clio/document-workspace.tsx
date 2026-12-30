@@ -21,7 +21,7 @@ import {
   useDocumentPreparation,
   usePreparationRefetchInterval,
 } from '@/hooks/use-document-preparation';
-import { lacksSummary, renditionFailure } from '@/lib/document-rendition';
+import { converterMissing, lacksSummary, renditionFailure } from '@/lib/document-rendition';
 import { DocumentPreparationState } from './managed-packages-progress';
 import { CommentCapture, CommentToggle } from './comments/comment-capture';
 import type { CommentSurface } from './comments/comment-model';
@@ -179,7 +179,8 @@ function ClioDocumentWorkspaceContent({
     : officeMediaType(artifact.name) !== undefined;
   // Without the document tools there is no PDF to show or export: the file reads as any
   // file with no viewer, and Export to PDF says why it is off.
-  const runtimeMissing = renditionUnavailable(previewError);
+  const noConverter = converterMissing(previewError);
+  const runtimeMissing = !noConverter && renditionUnavailable(previewError);
   const commentSurface = useMemo<CommentSurface>(
     () => documentCommentSurface(artifact, effectiveManifest, manifest.data),
     [artifact, effectiveManifest, manifest.data],
@@ -293,9 +294,11 @@ function ClioDocumentWorkspaceContent({
     pdfPending: rendition.isPending,
     pdfUnavailable: preparation
       ? preparationExportNote(preparation)
-      : runtimeMissing
-        ? t`Needs the document runtime`
-        : undefined,
+      : noConverter
+        ? t`The document converter is missing`
+        : runtimeMissing
+          ? t`Needs the document runtime`
+          : undefined,
     revealPending: revealSource.isPending,
     workingCopyActive: workingCopy?.status === 'active',
     closePending: closeWorkingCopy.isPending,
