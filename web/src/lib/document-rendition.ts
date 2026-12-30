@@ -9,7 +9,11 @@ export interface RenditionFailure {
   detail: string;
   /** The service's own report, for a folded view, when it is not about the file. */
   technical?: string;
+  /** False when asking again cannot help until someone repairs the service. */
+  canRetry?: false;
 }
+
+const HELPER_MISSING = 'helper_missing';
 
 /** The characters the line above a PDF names before it counts the rest. */
 const NAMED_CHARACTERS = 8;
@@ -64,6 +68,13 @@ export function renditionFailure(error: Error): RenditionFailure {
         detail: t`The document converter failed on this file. Retry, or open the document in another app.`,
         technical,
       };
+    case HELPER_MISSING:
+      return {
+        title: t`The document converter is missing`,
+        // The service's own sentence names what to run, which is all there is to do.
+        detail: error.message,
+        canRetry: false,
+      };
     case 'browser_sandbox_unavailable':
     case 'html_render_launch_failed':
     case 'print_failed':
@@ -81,6 +92,11 @@ export function renditionFailure(error: Error): RenditionFailure {
     default:
       return { title: t`PDF preview failed`, detail: error.message };
   }
+}
+
+/** This computer has no document converter at all: a broken install, or a source checkout. */
+export function converterMissing(error: unknown): boolean {
+  return error instanceof TransportError && typedReason(error) === HELPER_MISSING;
 }
 
 function typedReason(error: TransportError): string | undefined {

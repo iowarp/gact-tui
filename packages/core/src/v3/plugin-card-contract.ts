@@ -349,6 +349,16 @@ export const pluginSignInsSchema = z.object({
 });
 export type PluginSignIns = z.infer<typeof pluginSignInsSchema>;
 
+/** What the person let a plugin do, apart from what its card names. */
+export const pluginApprovalsSchema = z.object({
+  approved_hosts: z.array(z.string()).default([]),
+  /** Methods of code that otherwise only reads, each at a host: `POST api.example.org`. */
+  approved_methods: z.array(z.string()).default([]),
+  /** Sign-ins of the person's, each at an address: `ndp ndp.example.org`. */
+  approved_sign_ins: z.array(z.string()).default([]),
+});
+export type PluginApprovals = z.infer<typeof pluginApprovalsSchema>;
+
 /** A plugin's card in its review, with what its sign-ins lack. */
 export const pluginReviewCardSchema = z.object({
   marketplace: z.string().min(1),
@@ -356,8 +366,7 @@ export const pluginReviewCardSchema = z.object({
   /** Of an update: what it changes of the version in use. Null: none is in use. */
   difference: pluginCardDifferenceSchema.nullable().default(null),
   sign_ins: z.array(pluginSignInSchema).default([]),
-  /** The hosts the person let it reach, apart from those the card names. */
-  approved_hosts: z.array(z.string()).default([]),
+  ...pluginApprovalsSchema.shape,
   /** How well the asking app's engine keeps its page in; null: it has none. */
   containment: viewContainmentSchema.nullable().default(null),
 });

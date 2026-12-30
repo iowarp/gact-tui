@@ -1,9 +1,12 @@
 import {
+  viewAccessRequestedSchema,
+  viewAccessSettledSchema,
   viewChangedSchema,
   viewHostRequestedSchema,
   viewHostSettledSchema,
   viewReloadSchema,
   type TransportFrame,
+  type ViewAccessRequested,
   type ViewChanged,
   type ViewHostRequested,
   type ViewHostSettled,
@@ -17,6 +20,9 @@ export interface ViewEvents {
   /** The page tried to reach a host its plugin may not; the person is asked. */
   hostRequested: (question: ViewHostRequested) => void;
   hostSettled: (question: ViewHostSettled) => void;
+  /** Nothing can confine its plugin's code now; the person is asked whether it may run. */
+  accessRequested: (question: ViewAccessRequested) => void;
+  accessSettled: () => void;
   /** What the page may load has changed: load its frame again. */
   reload: () => void;
   changed: (what: ViewChanged) => void;
@@ -62,6 +68,10 @@ export function dispatchViewFrame({ eventName, data }: TransportFrame): void {
     deliver(viewHostRequestedSchema, (events, row) => events.hostRequested(row));
   else if (eventName === 'view.host.settled')
     deliver(viewHostSettledSchema, (events, row) => events.hostSettled(row));
+  else if (eventName === 'view.access.requested')
+    deliver(viewAccessRequestedSchema, (events, row) => events.accessRequested(row));
+  else if (eventName === 'view.access.settled')
+    deliver(viewAccessSettledSchema, (events) => events.accessSettled());
   else if (eventName === 'view.reload') deliver(viewReloadSchema, (events) => events.reload());
   else if (eventName === 'view.changed')
     deliver(viewChangedSchema, (events, row) => events.changed(row));

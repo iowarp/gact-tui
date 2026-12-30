@@ -35,7 +35,12 @@ import {
   type PluginChangeApply,
   type SessionAgent,
 } from './plugin-domain.js';
-import { pluginSignInsSchema, type PluginSignIns } from './plugin-card-contract.js';
+import {
+  pluginApprovalsSchema,
+  pluginSignInsSchema,
+  type PluginApprovals,
+  type PluginSignIns,
+} from './plugin-card-contract.js';
 import {
   openPluginQuestionSchema,
   pluginFileChangesSchema,
@@ -49,7 +54,9 @@ import {
 import type { ViewEngine } from './plugin-view-contract.js';
 import { pluginReviewSchema, type PluginReview } from './plugin-review-schemas.js';
 import {
+  newSessionSettingsSchema,
   sessionSettingsSchema,
+  type NewSessionSettings,
   type SessionSettings,
   type SessionSettingsPatch,
 } from './session-settings-domain.js';
@@ -395,6 +402,22 @@ export class PluginRepository extends SessionObservabilityRepository {
     });
   }
 
+  /**
+   * Take back a host, or with `method` or `sign_in` only that at the host. Answers what the
+   * plugin may still do of what the person allowed it.
+   */
+  public withdrawPluginApproval(
+    ref: string,
+    { host, method, sign_in }: { host: string; method?: string; sign_in?: string },
+  ): Promise<PluginApprovals> {
+    const about = { ref, host, ...(method ? { method } : {}), ...(sign_in ? { sign_in } : {}) };
+    return this.transport.request({
+      method: 'DELETE',
+      path: `/v1/plugins/approved-hosts?${new URLSearchParams(about)}`,
+      decode: (value) => pluginApprovalsSchema.parse(value),
+    });
+  }
+
   /** A plugin's sign-ins, each with its hosts and what it lacks. */
   public pluginSignIns(
     marketplace: string,
@@ -651,6 +674,16 @@ export class PluginRepository extends SessionObservabilityRepository {
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/settings`,
       decode: (value) => sessionSettingsSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The settings a new conversation starts with. */
+  public newSessionSettings(signal?: AbortSignal): Promise<NewSessionSettings> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/session-settings',
+      decode: (value) => newSessionSettingsSchema.parse(value),
       signal,
     });
   }

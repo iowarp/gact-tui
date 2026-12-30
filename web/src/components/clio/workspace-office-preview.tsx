@@ -10,6 +10,7 @@ import {
 } from '@/hooks/use-document-preparation';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
+import { converterMissing } from '@/lib/document-rendition';
 import { preparationExportNote } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -73,7 +74,8 @@ export function WorkspaceOfficePreview({
   });
   const code = preview.error instanceof TransportError ? preview.error.code : undefined;
   const unsupported = code === 'rendition_unsupported';
-  const runtimeMissing = !preparation && code === 'rendition_unavailable';
+  const noConverter = converterMissing(preview.error);
+  const runtimeMissing = !preparation && !noConverter && code === 'rendition_unavailable';
   const { mutate: savePdf, isPending: saving } = useMutation({
     mutationFn: async () => {
       if (!pdf.data) return;
@@ -92,18 +94,20 @@ export function WorkspaceOfficePreview({
           onSelect: () => savePdf(),
         },
       ];
-    if (preparation || runtimeMissing)
+    if (preparation || noConverter || runtimeMissing)
       return [
         {
           ...PREPARING_PDF_EXPORT,
           pending: false,
           description: preparation
             ? preparationExportNote(preparation)
-            : t`Needs the document runtime`,
+            : noConverter
+              ? t`The document converter is missing`
+              : t`Needs the document runtime`,
         },
       ];
     return [PREPARING_PDF_EXPORT];
-  }, [unsupported, pdf.data, saving, savePdf, preparation, runtimeMissing]);
+  }, [unsupported, pdf.data, saving, savePdf, preparation, noConverter, runtimeMissing]);
   useFileViewerActions(actions);
 
   if (preparation)

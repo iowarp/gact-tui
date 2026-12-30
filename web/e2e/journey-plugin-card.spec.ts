@@ -140,7 +140,12 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await card.getByRole('button', { name: 'See its code' }).click();
   const code = page.getByRole('dialog', { name: 'The code of Bench' });
   await expect(code).toContainText('What its code does by itself');
+  // Its files in their folders, the plugin itself open first; another one opens beside them.
+  await expect(code).toContainText('class Bench(Plugin)');
   await shot(page, 'code-1440');
+  await code.getByRole('treeitem', { name: 'runs.html' }).click();
+  await expect(code).toContainText('No runs yet.');
+  await expect(code).not.toContainText('class Bench(Plugin)');
   await expect(code.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
   await code.getByRole('button', { name: 'Close' }).click();
 
@@ -209,6 +214,7 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await shot(page, 'change-1440');
   await card.getByRole('button', { name: 'See what changed' }).click();
   const changes = page.getByRole('dialog', { name: 'What changed in Bench' });
+  await expect(changes.getByRole('treeitem', { name: 'plugin.py, Changed' })).toBeVisible();
   await expect(changes).toContainText('def wipe_runs');
   await shot(page, 'changes-1440');
   await changes.getByRole('button', { name: 'Close' }).click();

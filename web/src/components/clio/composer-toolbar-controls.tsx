@@ -1,5 +1,6 @@
 import type { MessageBehavior, ReasoningEffort, SpotterAvailability } from '@clio/core/v3';
 import { memo, useMemo, type ReactNode } from 'react';
+import type { UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import type { ClioModelOption } from '@/lib/model-options';
 import { ComposerAddContextButtons } from './composer-add-context-button';
 import { ClioComposerBehaviorControls } from './composer-behavior-controls';
@@ -26,6 +27,8 @@ export interface ComposerToolbarControlsProps {
   activityControl?: ReactNode;
   workSummary?: ReactNode;
   externalAgentControl?: ReactNode;
+  sessionId?: string;
+  unattendedTrust: UnattendedTrustDraft;
   spotterAvailability?: SpotterAvailability;
   spotterModel: string;
   onSpotterModelChange: (ref: string) => void;
@@ -67,6 +70,8 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   activityControl,
   workSummary,
   externalAgentControl,
+  sessionId,
+  unattendedTrust,
   spotterAvailability,
   spotterModel,
   onSpotterModelChange,
@@ -125,6 +130,8 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
             {externalAgentControl}
           </>
         }
+        sessionId={sessionId}
+        unattendedTrust={unattendedTrust}
         spotterAvailability={spotterAvailability}
         spotterModelControl={
           <ComposerSpotterModel

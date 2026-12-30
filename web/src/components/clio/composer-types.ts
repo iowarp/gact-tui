@@ -7,6 +7,7 @@ import type {
   RunState,
   WorkspaceReference,
   SummonTargets,
+  UnattendedTrust,
   WorkspaceResource,
 } from '@clio/core/v3';
 import type { ReactNode } from 'react';
@@ -87,6 +88,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
     onUploadProgress: (progress: ResourceUploadProgress) => void;
     /** The fleet model (`<account>/<model>`) SPOTTER review runs on in a new conversation. */
     spotterModel?: string;
+    /** What answers in a new conversation when a plugin needs trust and nobody is asked. */
+    unattendedTrust?: UnattendedTrust;
   }) => Promise<void>;
   onBehaviorChange?: (behavior: MessageBehavior) => Promise<void>;
   /** Keeps the mode, effort and model picks while the composer remounts (a layout change). */

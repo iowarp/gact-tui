@@ -14,6 +14,7 @@ export const SETTING_KEYS = {
   subagents: 'fleet.subagents',
   sampling: 'sampling',
   turnTimeout: 'limits.turn_timeout_s',
+  unattendedTrust: 'trust.unattended',
 } as const;
 
 const KNOWN_KEYS = new Set<string>(Object.values(SETTING_KEYS));

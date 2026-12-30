@@ -6,6 +6,7 @@ import {
   type Artifact,
   type ClioRepository,
   type OpenedViewFile,
+  type ViewAccessRequested,
   type ViewChanged,
   type ViewControls,
   type ViewFileFacts,
@@ -63,6 +64,8 @@ export interface PageState {
   lines: readonly string[];
   link: LinkQuestion | undefined;
   hosts: readonly ViewHostRequested[];
+  /** Its plugin's code cannot be confined any more, until the person says. */
+  access: ViewAccessRequested | undefined;
 }
 
 /** What surrounds the view now. It changes with a render; the page's connection does not. */
@@ -96,6 +99,16 @@ const themeNow = () => ({
   variables: mcpAppStyleVariables(),
 });
 
+/** Answered elsewhere, or the view that asked is gone: there is no question any more. */
+async function unlessOver(answer: Promise<void>): Promise<void> {
+  try {
+    await answer;
+  } catch (error) {
+    const { reason } = asViewFailure(error);
+    if (reason !== 'not_found' && reason !== 'view_closed') throw error;
+  }
+}
+
 /**
  * One opening's page and its requests. Every request of the protocol has one answer here or in
  * a module of `requests/`; what the page tells CLIO to draw comes out as {@link PageState}. It
@@ -116,6 +129,7 @@ export class PageSession {
     lines: [],
     link: undefined,
     hosts: [],
+    access: undefined,
   };
 
   constructor(
@@ -156,6 +170,8 @@ export class PageSession {
     const forget = onViewEvents(this.opening.id, {
       hostRequested: (question) => this.set({ hosts: [...this.askedBut(question), question] }),
       hostSettled: (settled) => this.set({ hosts: this.askedBut(settled) }),
+      accessRequested: (access) => this.set({ access }),
+      accessSettled: () => this.set({ access: undefined }),
       reload: () => this.reload(),
       changed: (what) => this.changed(what),
       recheck: () => {
@@ -214,14 +230,15 @@ export class PageSession {
 
   readonly answerHost = async (asked: HostAsked, allow: boolean): Promise<void> => {
     const { host, method, sign_in } = asked;
-    try {
-      await this.repository.answerViewHost(this.opening, { host, method, sign_in, allow });
-    } catch (error) {
-      const { reason } = asViewFailure(error);
-      // Answered elsewhere, or the view that asked is gone: there is no question any more.
-      if (reason !== 'not_found' && reason !== 'view_closed') throw error;
-    }
+    await unlessOver(
+      this.repository.answerViewHost(this.opening, { host, method, sign_in, allow }),
+    );
     this.set({ hosts: this.askedBut(asked) });
+  };
+
+  readonly answerAccess = async (allow: boolean): Promise<void> => {
+    await unlessOver(this.repository.answerViewAccess(this.opening, { allow }));
+    this.set({ access: undefined });
   };
 
   private set(changes: Partial<PageState>): void {

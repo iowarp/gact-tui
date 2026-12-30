@@ -1,4 +1,5 @@
 export const CONTENT_REFERENCE_PATH = '/__clio_content_reference__/';
+import { SCOPED_DOCUMENT_LINK } from '@/components/clio/scoped-document-navigation';
 import type { FileSearchLocation } from './search-matches';
 
 export type MarkdownContentReference =
@@ -178,6 +179,7 @@ interface MarkdownNode {
 function isAllowedMarkdownLink(url: string): boolean {
   return (
     url.startsWith(CONTENT_REFERENCE_PATH) ||
+    url.startsWith(SCOPED_DOCUMENT_LINK) ||
     /^https?:\/\//iu.test(url) ||
     /^mailto:/iu.test(url) ||
     url.startsWith('#')

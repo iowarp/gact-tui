@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheckIcon } from 'lucide-react';
 import { HelpIcon } from '@/lib/icon-vocabulary';
+import type { UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ import { approvalOptionViews } from './approval-option-availability';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';
 import { SESSION_APPROVAL_OPTIONS, SESSION_MODE_OPTIONS } from './session-behavior-options';
+import { UnattendedTrustMenu } from './unattended-trust-menu';
 import { t } from '@lingui/core/macro';
 
 type BehaviorMenu = 'approval' | 'effort' | 'mode';
@@ -95,6 +97,10 @@ interface ClioComposerBehaviorControlsProps {
    * the service reports it can be armed here.
    */
   spotterModelControl?: ReactNode;
+  /** The conversation these controls are for; empty before its first message. */
+  sessionId?: string;
+  /** Before the first message: what answers when a plugin needs trust and nobody is asked. */
+  unattendedTrust?: UnattendedTrustDraft;
 }
 
 /**
@@ -118,6 +124,8 @@ export function ClioComposerBehaviorControls({
   unrecognizedEffort,
   spotterAvailability,
   spotterModelControl,
+  sessionId = '',
+  unattendedTrust,
 }: ClioComposerBehaviorControlsProps) {
   const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, spotterAvailability);
   // Once an effort is chosen here the reported value is answered, so the
@@ -322,6 +330,21 @@ export function ClioComposerBehaviorControls({
               );
             })}
           </DropdownMenuRadioGroup>
+          <UnattendedTrustMenu
+            draft={unattendedTrust}
+            labelClassName={MENU_LABEL}
+            renderOption={({ value, label, description, icon: Icon }, disabled) => (
+              <DropdownMenuRadioItem
+                className={MENU_ITEM}
+                disabled={disabled}
+                key={value}
+                value={value}
+              >
+                <MenuRow description={description} icon={<Icon />} label={label} />
+              </DropdownMenuRadioItem>
+            )}
+            sessionId={sessionId}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild className={MENU_ITEM}>
             <Link to="/settings/permissions">

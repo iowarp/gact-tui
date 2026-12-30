@@ -6229,10 +6229,6 @@ msgstr "El modo {via} añade este complemento a la conversación."
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via} necesita este complemento. Quitarlo también quita lo que lo necesita."
 
-#: src/components/clio/plugin-view/view-asks.tsx
-msgid "{view} tried to connect to it, and the plugin does not list it."
-msgstr ""
-
 #: src/components/clio/plugin-view/plugin-file-view.tsx
 msgid "{viewer} cannot show this file"
 msgstr ""
@@ -6268,6 +6264,18 @@ msgstr "{where}, agente {agent}"
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
 msgstr "{where}, agente {agent}: {statusLine}"
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "{who} tried to connect to it, and {plugin} does not list it."
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "{who} wants to send a {method} request, which can change something there. This part of {plugin} only reads unless you allow more."
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "{who} wants to send your {signIn} sign-in there, and you have not connected this address yourself."
+msgstr ""
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "{window} {percent}%, near limit"
@@ -7360,6 +7368,7 @@ msgid "Accept"
 msgstr "Aceptar"
 
 #: src/components/clio/plugin-answers.tsx
+#: src/components/clio/unattended-trust-options.ts
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Accept"
@@ -9959,6 +9968,10 @@ msgstr "Aprobado, en curso"
 msgid "Approving adds it to what {plugin} may reach, until the plugin is removed."
 msgstr ""
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Approving lets {plugin} do this from now on, until the plugin is removed."
+msgstr ""
+
 #: src/components/clio/session-management-menu.tsx
 #: src/components/reui/file-type.tsx
 msgid "Archive"
@@ -10182,6 +10195,10 @@ msgstr "Pide una respuesta visual"
 #: src/lib/school/tutorials/basics.ts
 msgid "Ask for data"
 msgstr "Pide datos"
+
+#: src/components/clio/unattended-trust-options.ts
+msgid "Ask me"
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Ask people to label each workspace's sensitivity before using a model."
@@ -12544,6 +12561,11 @@ msgstr "Cambiar URL"
 msgid "Changed"
 msgstr "Modificado"
 
+#: src/components/clio/plugin-code-view.tsx
+msgctxt "a file a version changes"
+msgid "Changed"
+msgstr ""
+
 #: src/lib/transcript-message-preview.ts
 msgid "Changed {path}"
 msgstr "Se modificó {path}"
@@ -12571,7 +12593,6 @@ msgstr "Archivo modificado"
 
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/composer-references.tsx
-#: src/components/clio/plugin-review-dialog.tsx
 msgid "Changed files"
 msgstr "Archivos modificados"
 
@@ -12610,10 +12631,6 @@ msgstr "Ha cambiado desde la última vez que publicaste en {repository}."
 msgid "Changed since you opened it"
 msgstr "Cambió desde que lo abriste"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Changed since you trusted it"
-msgstr "Cambios desde que confiaste en él"
-
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Changed skill"
 msgstr "Habilidad modificada"
@@ -12623,6 +12640,7 @@ msgid "Changed while the archive was being made"
 msgstr "Cambió mientras se creaba el archivo"
 
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/use-workbench-strip.tsx
@@ -19269,10 +19287,6 @@ msgstr "Metadatos del documento"
 msgid "Document preview"
 msgstr "Vista previa del documento"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Document previews"
-msgstr "Vistas previas de documentos"
-
 #: src/components/clio/managed-packages-progress.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Document previews are getting ready"
@@ -21819,6 +21833,10 @@ msgstr "Rastreador de linaje de archivos"
 msgid "File location"
 msgstr "Ubicación de archivo"
 
+#: src/components/clio/plugin-code-view.tsx
+msgid "File of the plugin"
+msgstr ""
+
 #: src/components/clio/policy-payload-preview.tsx
 msgid "File path"
 msgstr "Ruta de archivo"
@@ -21939,10 +21957,6 @@ msgstr "Los archivos siguen compartidos."
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Files results"
 msgstr "Resultados de archivos"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Files that are gone"
-msgstr ""
 
 #: src/components/clio/session-export-menu.tsx
 msgid "files the agent made"
@@ -23566,6 +23580,11 @@ msgstr "Va a ElevenLabs, {basePrice} por hora, {vocabPrice} con tu vocabulario"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Going back…"
 msgstr "Volviendo…"
+
+#: src/components/clio/plugin-code-view.tsx
+msgctxt "a file a version removes"
+msgid "Gone"
+msgstr ""
 
 #: src/components/clio/response-feedback-comment.tsx
 #: src/components/clio/response-rating.tsx
@@ -27130,8 +27149,44 @@ msgstr "Archivos de credenciales heredados"
 msgid "Length"
 msgstr "Longitud"
 
-#: src/components/clio/plugin-view/view-asks.tsx
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} connect to {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} connect to {host}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} delete data at {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} delete data at {host}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} send {method} requests to {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} send {method} requests to {host}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} send data to {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} send data to {host}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} use your {signIn} sign-in at {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/host-question.ts
+msgid "Let {plugin} use your {signIn} sign-in at {host}?"
 msgstr ""
 
 #: src/components/clio/session-behavior-options.ts
@@ -27681,6 +27736,7 @@ msgstr "Cargando malla de {heading}"
 #: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/image-resource-view.tsx
 #: src/components/clio/pdf-preview.tsx
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
@@ -28767,6 +28823,10 @@ msgstr "Perfil de configuración MDM de macOS"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "macOS session"
 msgstr "Sesión de macOS"
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Made by {agent} from its files"
+msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -30842,6 +30902,11 @@ msgstr "Nevada"
 msgid "Never"
 msgstr "Nunca"
 
+#: src/components/clio/plugin-code-view.tsx
+msgctxt "a file a version adds"
+msgid "New"
+msgstr ""
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "New {workspace}"
 msgstr "Nuevo {workspace}"
@@ -30932,10 +30997,6 @@ msgstr "Las nuevas conversaciones comienzan con la política de permisos predete
 #: src/components/clio/connector-need-rows.tsx
 msgid "New conversations use it too."
 msgstr "Las conversaciones nuevas también lo usan."
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "New files"
-msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "New in this version"
@@ -31397,7 +31458,7 @@ msgstr "No hay clústeres conectados"
 msgid "No code threads yet"
 msgstr "Todavía no hay hilos de código"
 
-#: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-code-view.tsx
 msgid "No code was included with this review."
 msgstr "No se incluyó código con esta revisión."
 
@@ -34052,6 +34113,10 @@ msgstr "En una imagen, PDF o diagrama"
 #: src/components/clio/settings-model-server-details.tsx
 msgid "on another machine"
 msgstr "en otra máquina"
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "On Automatic, and in a script, nobody is asked whether to trust a plugin, a site it wants to reach or a sign-in it wants to use. This answers instead."
+msgstr ""
 
 #: src/components/clio/settings-voice.tsx
 msgid "On disk, {unpackedSize}"
@@ -36889,6 +36954,7 @@ msgstr "Detalles del complemento"
 msgid "Plugin details could not be loaded: {message}"
 msgstr "No se pudieron cargar los detalles del complemento: {message}"
 
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin files"
 msgstr "Archivos del complemento"
@@ -36913,6 +36979,7 @@ msgstr "Páginas de plugins"
 msgid "Plugin skills"
 msgstr "Habilidades del complemento"
 
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin source"
 msgstr "Código fuente del complemento"
@@ -39827,6 +39894,11 @@ msgstr "Actualizando organizaciones…"
 msgid "Refreshing…"
 msgstr "Actualizando…"
 
+#: src/components/clio/unattended-trust-options.ts
+msgctxt "answer to an ask"
+msgid "Refuse"
+msgstr ""
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/science-study-view.ts
@@ -41440,6 +41512,7 @@ msgstr "Cambiar el tamaño de la lista de artefactos"
 msgid "Resize detail drawer"
 msgstr "Redimensionar panel de detalles"
 
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Resize file tree"
 msgstr "Cambiar el tamaño del árbol de archivos"
@@ -42619,6 +42692,10 @@ msgstr "Ejecución {id}"
 msgid "Run {method} {path} on {name}? This can change remote state."
 msgstr "¿Ejecutar {method} {path} en {name}? Esto puede cambiar el estado remoto."
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Run {plugin} with your own access?"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Run a fast model in parallel to name new conversations from long first messages."
 msgstr "Ejecuta un modelo rápido en paralelo para nombrar conversaciones nuevas a partir de primeros mensajes largos."
@@ -43786,6 +43863,14 @@ msgstr "Guardando…"
 
 #: src/lib/plugin-card-text.ts
 msgid "say whether the answer passed a check"
+msgstr ""
+
+#: src/components/clio/unattended-trust-options.ts
+msgid "Says no for you and records it."
+msgstr ""
+
+#: src/components/clio/unattended-trust-options.ts
+msgid "Says yes for you and records it."
 msgstr ""
 
 #: src/components/clio/science-log-explorer.ts
@@ -47457,6 +47542,7 @@ msgstr "fuente"
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -49477,12 +49563,17 @@ msgid "Take a quick walkthrough of this page?"
 msgstr "¿Quieres un recorrido rápido por esta página?"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-card.tsx
 msgid "Take back"
 msgstr "Recuperar"
 
 #: src/components/clio/plugin-card.tsx
 msgid "Take back the approval of {host}"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "Take back: {sentence}"
 msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
@@ -49642,6 +49733,7 @@ msgstr "Solo equipo"
 #: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-card.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -49991,10 +50083,6 @@ msgstr "La política de tu organización ignora la variable de entorno {variable
 msgid "The {via} agent layer selects this plugin."
 msgstr "La capa de agente {via} selecciona este complemento."
 
-#: src/components/clio/permission-operation-details.tsx
-msgid "The {view} view tried to connect to it, and {plugin} does not list it."
-msgstr ""
-
 #: src/lib/school/tutorials/marketplace.ts
 msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
 msgstr "El + de una tarjeta lo activa. Si necesita un inicio de sesión o una clave, lo pide antes. Una conversación también puede añadir uno desde Añadir paquete."
@@ -50339,6 +50427,7 @@ msgstr "La clave de API fue rechazada."
 msgid "The application runs natively; its databases require containers."
 msgstr "La aplicación se ejecuta de forma nativa; sus bases de datos requieren contenedores."
 
+#: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-card.tsx
 msgid "The approval could not be taken back. Try again."
 msgstr ""
@@ -50682,6 +50771,7 @@ msgid "The conversation was compacted and the change went in with it."
 msgstr "La conversación se compactó y el cambio se incorporó con ella."
 
 #: src/components/clio/agent-tab-run-settings.tsx
+#: src/hooks/use-unattended-trust.ts
 msgid "The conversation was not changed"
 msgstr "No se cambió la conversación"
 
@@ -50772,6 +50862,12 @@ msgstr "El documento antes de este cambio, comparado con el actual."
 #: src/lib/document-rendition.ts
 msgid "The document converter failed on this file. Retry, or open the document in another app."
 msgstr "El conversor de documentos falló con este archivo. Reinténtalo o abre el documento en otra aplicación."
+
+#: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/document-rendition.ts
+msgid "The document converter is missing"
+msgstr ""
 
 #: src/lib/document-rendition.ts
 msgid "The document could not be converted"
@@ -52529,6 +52625,10 @@ msgstr "No se pudo leer el archivo de texto."
 msgid "The text is not available yet."
 msgstr "El texto aún no está disponible."
 
+#: src/components/clio/plugin-code-view.tsx
+msgid "The text of this file was not sent."
+msgstr ""
+
 #: src/lib/variant-runs.ts
 msgid "The time to pick ran out. {unused}"
 msgstr "Se agotó el tiempo para elegir. {unused}"
@@ -53208,6 +53308,10 @@ msgstr "Este equipo"
 msgid "This computer can't be removed"
 msgstr "Este equipo no se puede quitar"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
 msgstr "reloj de este equipo"
@@ -53385,9 +53489,17 @@ msgstr "Este archivo pertenece a un espacio de trabajo al que esta conversación
 msgid "This file could not be loaded."
 msgstr "No se pudo cargar este archivo."
 
+#: src/components/clio/plugin-code-view.tsx
+msgid "This file is gone in this version."
+msgstr ""
+
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "Este archivo no está registrado en el servicio conectado."
+
+#: src/components/clio/plugin-code-view.tsx
+msgid "This file is not text, so it is not shown here."
+msgstr ""
 
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is still uploading or being processed."
@@ -54344,6 +54456,7 @@ msgstr "Títulos, resúmenes y otras llamadas pequeñas. Los modelos ayudantes l
 msgid "To"
 msgstr "Para"
 
+#: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-card.tsx
 msgid "To connect to {host}"
 msgstr ""
@@ -54352,9 +54465,17 @@ msgstr ""
 msgid "To date for {label}"
 msgstr "Fecha final de {label}"
 
+#: src/components/clio/plugin-approvals.tsx
+msgid "To send {about} requests to {host}"
+msgstr ""
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "To use these on another host, add {url} from Marketplaces there."
 msgstr "Para usarlos en otro equipo, añade {url} desde Marketplaces en ese equipo."
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To use your {about} sign-in at {host}"
+msgstr ""
 
 #: src/components/clio/data-filter-popover.tsx
 msgid "To year"
@@ -54935,6 +55056,10 @@ msgstr "¿Confiar en {name}?"
 msgid "Trust {name}…"
 msgstr "Confiar en {name}…"
 
+#: src/components/clio/session-settings-trust.tsx
+msgid "Trust in plugins"
+msgstr ""
+
 #: src/components/clio/marketplace-manager.tsx
 msgid "Trust marketplace"
 msgstr "Confiar en el catálogo de complementos"
@@ -54994,6 +55119,10 @@ msgstr "De confianza, desde {branch}"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Trusted. Restarting the browser…"
 msgstr "Certificado de confianza. Reiniciando el navegador…"
+
+#: src/components/clio/unattended-trust-menu.tsx
+msgid "Trusting a plugin when you are not asked"
+msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Trusting…"
@@ -56520,6 +56649,10 @@ msgstr "Usa la tecla Flecha derecha para abrir una rama y la tecla Flecha izquie
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
 msgstr "Usa la tecla Flecha derecha para abrir la columna siguiente y la tecla Flecha izquierda para volver."
 
+#: src/components/clio/session-settings-trust.tsx
+msgid "Use the service’s choice"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Use the service’s fast model"
 msgstr "Usar el modelo rápido del servicio"
@@ -57535,6 +57668,10 @@ msgstr "Esperando para iniciar el Turno {number}."
 msgid "Waiting…"
 msgstr "Esperando…"
 
+#: src/components/clio/unattended-trust-options.ts
+msgid "Waits for you, even on Automatic."
+msgstr ""
+
 #: src/components/clio/science-study-view.ts
 msgid "Waived"
 msgstr "Dispensado"
@@ -58014,6 +58151,10 @@ msgstr "Cuándo usarla:"
 #: src/components/clio/extension-library-panes.tsx
 msgid "When used"
 msgstr "Cuándo se usa"
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "When you are not asked"
+msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "when you send a message"
@@ -58892,6 +59033,7 @@ msgid "You added this plugin to the conversation."
 msgstr "Añadiste este complemento a la conversación."
 
 #: src/components/clio/permission-request-text.ts
+#: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-card.tsx
 msgid "You allowed it"
 msgstr "Lo permitiste"
@@ -59093,7 +59235,15 @@ msgid "Your answer"
 msgstr "Tu respuesta"
 
 #: src/components/clio/plugin-view/view-asks.tsx
+msgid "Your answer holds for the whole plugin."
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
 msgid "Your answer holds for the whole plugin. Allowing loads the view again."
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Your answer holds for the whole plugin. Without it, {view} cannot show what the plugin’s code reads."
 msgstr ""
 
 #: src/components/clio/observability-activity.tsx

@@ -1,9 +1,10 @@
 import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
+import { SETTING_KEYS } from '@/lib/session-settings';
 import { ACTIVE_SESSION_POLL_MS } from '@/lib/runtime-limits';
 import { livePollInterval, useLiveStreamHealthy } from './use-live-poll-interval';
 import { SendIdentities, sendFingerprint } from '@/lib/send-identity';
-import { emptyAgentDelta, type StopChildren } from '@clio/core/v3';
+import { emptyAgentDelta, type StopChildren, type UnattendedTrust } from '@clio/core/v3';
 import type {
   ComposerMessagePart,
   MessageBehavior,
@@ -82,6 +83,8 @@ export interface SessionSendInput {
   memoryOff?: boolean;
   /** SPOTTER review's fleet model (`<account>/<model>`) for the conversation this send creates. */
   spotterModel?: string;
+  /** What answers when a plugin needs trust and nobody is asked, in the conversation this send creates. */
+  unattendedTrust?: UnattendedTrust;
 }
 
 function sessionModeForExecution(
@@ -274,11 +277,7 @@ export function useSessionMutations({
       if (!discarded) return;
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceResources(
-            origin.endpoint,
-            origin.scope,
-            origin.workspaceId,
-          ),
+          queryKey: queryKeys.workspaceResources(origin.endpoint, origin.scope, origin.workspaceId),
         }),
         ...(canInvalidateEndpointCache(origin)
           ? [
@@ -484,12 +483,7 @@ export function useSessionMutations({
     // A submitted turn may finish after navigation. Preserve its real session,
     // but never pull the person back from Settings or another conversation.
     if (!controller || controller.signal.aborted) return;
-    rememberWorkspaceRoute(
-      settings.endpoint,
-      workspaceId,
-      created.id,
-      connectionScope(settings),
-    );
+    rememberWorkspaceRoute(settings.endpoint, workspaceId, created.id, connectionScope(settings));
     void navigate(
       `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(created.id)}`,
       { replace: true, ...(state ? { state } : {}) },
@@ -517,6 +511,10 @@ export function useSessionMutations({
           ...(value.spotterModel ? { spotter_model: value.spotterModel } : {}),
         });
         if (value.memoryOff) await repository.turnMemoryOff(target.id);
+        if (value.unattendedTrust)
+          await repository.updateSessionSettings(target.id, {
+            [SETTING_KEYS.unattendedTrust]: value.unattendedTrust,
+          });
       }
       const targetId = sessionId || target?.id;
       if (!targetId) throw new Error('Open a conversation before sending.');
@@ -880,7 +878,11 @@ export function useSessionMutations({
             ]
           : []),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.transcript(target.scope, interaction.owner_session_id, 'pending-a2ui'),
+          queryKey: queryKeys.transcript(
+            target.scope,
+            interaction.owner_session_id,
+            'pending-a2ui',
+          ),
         }),
       ]);
     },
