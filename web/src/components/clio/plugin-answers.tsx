@@ -1,10 +1,12 @@
-import type { PluginQuestionAnswer } from '@clio/core/v3';
+import type { PluginAppliesTo, PluginQuestionAnswer } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
+import { APPLIES_TO, chosenSentence } from '@/lib/plugin-question';
 import { cn } from '@/lib/utils';
 import { APPROVE_TONE } from './approval-decision';
-import { AskButton, AskOptions } from './ask-card';
+import { AskButton, AskOptions, AskSection } from './ask-card';
 import { respondFromControl } from './interaction-control';
 import { t } from '@lingui/core/macro';
 
@@ -19,25 +21,37 @@ const ANSWERS: Record<string, string> = {
   decline: t({ message: 'Decline', context: 'answer to an ask' }),
 };
 
+/** Where the plugin is to be used, chosen as it is accepted. */
+export interface PluginScopeChoice {
+  choices: readonly PluginAppliesTo[];
+  value: PluginAppliesTo;
+  onChange: (value: PluginAppliesTo) => void;
+}
+
 /**
- * The buttons the service offers, the yes last and filled: on the card, and in a window opened
- * from it.
+ * What the person decides: where the plugin is to be used, when the service offers a choice, and
+ * its buttons, the yes last and filled. On the card, and in a window opened from it.
  */
 export function PluginAnswers({
   answers,
   disabled,
   onAnswer,
+  scope,
   className,
 }: {
+  scope?: PluginScopeChoice;
   answers: readonly PluginQuestionAnswer[];
   disabled?: boolean;
   onAnswer: (answer: PluginQuestionAnswer) => Promise<void> | void;
   className?: string;
 }) {
-  return (
+  const buttons = (
     <AskOptions
       aria-label={t`Decision`}
-      className={cn('justify-end @max-[420px]/ask:flex-col-reverse', className)}
+      className={cn(
+        'justify-end @max-[420px]/ask:flex-col-reverse',
+        !scope?.choices.length && className,
+      )}
     >
       {[...answers].reverse().map((answer) => {
         const props = {
@@ -57,6 +71,49 @@ export function PluginAnswers({
         );
       })}
     </AskOptions>
+  );
+  if (!scope?.choices.length) return buttons;
+  return (
+    <div className={className}>
+      <ScopeChoice {...scope} disabled={disabled} />
+      {buttons}
+    </div>
+  );
+}
+
+function ScopeChoice({
+  choices,
+  value,
+  onChange,
+  disabled,
+}: PluginScopeChoice & { disabled?: boolean }) {
+  const id = useId();
+  return (
+    <AskSection className="grid gap-1 pt-2 text-menu" data-slot="plugin-scope">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span className="font-medium" id={`${id}-label`}>
+          {t`Use it in:`}
+        </span>
+        <RadioGroup
+          aria-describedby={`${id}-means`}
+          aria-labelledby={`${id}-label`}
+          className="flex w-auto flex-wrap gap-x-4 gap-y-1.5"
+          disabled={disabled}
+          onValueChange={(next) => onChange(next as PluginAppliesTo)}
+          value={value}
+        >
+          {choices.map((choice) => (
+            <label className="flex cursor-pointer items-center gap-1.5" key={choice}>
+              <RadioGroupItem value={choice} />
+              {APPLIES_TO[choice]}
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
+      <p aria-live="polite" className="text-muted-foreground" id={`${id}-means`}>
+        {chosenSentence(value)}
+      </p>
+    </AskSection>
   );
 }
 

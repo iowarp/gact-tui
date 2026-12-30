@@ -184,10 +184,13 @@ export function useFileViewers({
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const fileKey = file ? JSON.stringify(file) : name;
-  const listKey = useMemo(() => ['plugin-viewers', scope, workspaceId], [scope, workspaceId]);
+  const listKey = useMemo(
+    () => ['plugin-viewers', scope, workspaceId, sessionId ?? ''],
+    [scope, sessionId, workspaceId],
+  );
   const list = useQuery({
     queryKey: listKey,
-    queryFn: ({ signal }) => repository.pluginViewers(workspaceId, signal),
+    queryFn: ({ signal }) => repository.pluginViewers(workspaceId, signal, sessionId),
     enabled: Boolean(workspaceId),
     retry: false,
     staleTime: CHOICES_STALE_MS,
@@ -231,11 +234,12 @@ export function useFileViewers({
 
   const remember = useCallback(
     async (viewer: string | null) => {
-      const next = await repository.chooseViewer(workspaceId, { file_type: fileType, viewer });
+      const choice = { file_type: fileType, viewer };
+      const next = await repository.chooseViewer(workspaceId, choice, sessionId);
       queryClient.setQueryData(listKey, next);
       pick('');
     },
-    [fileType, listKey, pick, queryClient, repository, workspaceId],
+    [fileType, listKey, pick, queryClient, repository, sessionId, workspaceId],
   );
   const candidates = selection.openWith.flatMap((id): ViewerCandidate[] => {
     if (id === TEXT_VIEWER) return [{ id, title: t`Plain text`, owner: t`Built in` }];

@@ -130,7 +130,9 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await expect(row(card, 'Shows you')).toContainText('Bench runs, a tab beside the conversation');
   await expect(row(card, 'Its page')).toContainText(/this card lists and the sites you approve/u);
   await expect(card).toContainText('Shows the runs of the bench.');
-  await expect(card).toContainText('A yes has it used in all your conversations');
+  // It is for this conversation, unless the person chooses more.
+  await expect(card.getByRole('radio', { name: 'This conversation' })).toBeChecked();
+  await expect(card).toContainText('It is used in this conversation only');
   await shot(page, 'new-1440');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(card.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
@@ -175,12 +177,17 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await page.setViewportSize({ width: 1440, height: 900 });
   await card.getByRole('button', { name: 'Open in a window' }).click();
   await expect(whole).toContainText('The decision is yours.');
+  await whole.getByRole('radio', { name: 'This project' }).click();
+  await expect(whole).toContainText('Its file moves into the project’s folder');
   await shot(page, 'review-window-1440');
   await whole.getByText('That is all of it.').scrollIntoViewIfNeeded();
   await whole.getByRole('button', { name: 'Accept', exact: true }).click();
   await expect(whole).toHaveCount(0);
   await expect(card).toHaveCount(0);
   await expect(log.getByText('The tab is yours.')).toBeVisible(TURN);
+  expect(existsSync(join(conversation.root, '.clio-agent/shared/plugins/bench/plugin.py'))).toBe(
+    true,
+  );
 
   // Its tab opens by itself, with nothing about trust on it.
   await expect(workbench).toHaveAttribute('aria-pressed', 'true', TURN);
@@ -230,6 +237,32 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await send(page, 'And now?');
   await expect.poll(tools, TURN).not.toContain('wipe_runs');
   expect(await tools()).toContain('count_runs');
+
+  // Later the person has it follow them, and then in this conversation alone, on its page.
+  const mine = `/v1/plugins/mine?workspace_id=${conversation.workspaceId}`;
+  const files = await apiJson<{ plugins: { ref: string; plugin: string }[] }>(request, 'GET', mine);
+  const ref = files.plugins.find(({ plugin }) => plugin === 'bench')?.ref;
+  await apiJson(request, 'PATCH', '/v1/plugins/mine', {
+    ref,
+    workspace_id: conversation.workspaceId,
+    applies_to: 'every_conversation',
+  });
+  await page.goto('/settings/plugins');
+  await settingsList(page, 'Plugins').click(TURN);
+  await page
+    .locator('[data-slot="item-row"]')
+    .filter({ has: page.getByText(/^bench$/iu) })
+    .first()
+    .click(TURN);
+  const scope = page.locator('[data-slot="plugin-scope"]');
+  await expect(scope).toContainText('It is used in all your conversations.', TURN);
+  await scope.getByRole('radio', { name: 'Only the conversations below' }).click();
+  const users = scope.getByRole('list', { name: 'Conversations that use it' });
+  await expect(users).toContainText('A tab by asking (made here)', TURN);
+  await shot(page, 'scope-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500); // the window moves to its phone place
+  await shot(page, 'scope-390');
 });
 
 const GUARD = `\

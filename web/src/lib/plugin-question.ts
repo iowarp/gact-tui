@@ -2,6 +2,7 @@ import {
   isPluginQuestion,
   pluginQuestionSchema,
   type PendingInteraction,
+  type PluginAppliesTo,
   type PluginQuestion,
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
@@ -57,7 +58,26 @@ export function pluginOrigin({
     : t`It does not say who wrote it`;
 }
 
-/** Where a yes has it used. */
+/** Where a plugin can be used, as the answers to "Use it in". */
+export const APPLIES_TO: Record<PluginAppliesTo, string> = {
+  here: t`This conversation`,
+  workspace: t`This project`,
+  every_conversation: t`All my conversations`,
+};
+
+/** What a choice of where it is used means, from the moment it is accepted. */
+export function chosenSentence(appliesTo: PluginAppliesTo): string {
+  switch (appliesTo) {
+    case 'here':
+      return t`It is used in this conversation only, from the next message. You can change that later on its page.`;
+    case 'workspace':
+      return t`It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it.`;
+    case 'every_conversation':
+      return t`It is used in all your conversations, from the next message.`;
+  }
+}
+
+/** Where a yes has it used, when there is nothing to choose. */
 export function appliesToSentence(question: PluginQuestion): string {
   if (question.applies_to === 'every_conversation') {
     return t`A yes has it used in all your conversations, from the next message.`;
@@ -65,6 +85,10 @@ export function appliesToSentence(question: PluginQuestion): string {
   if (question.applies_to === 'workspace') {
     return t`A yes has it used in this project’s conversations, from the next message.`;
   }
+  if (question.place && question.difference) {
+    return t`A yes has it used in the conversations it was added to, this one included.`;
+  }
+  if (question.place) return t`A yes has it used in this conversation, from the next message.`;
   return question.trust_kind === 'run_flow'
     ? t`A yes trusts it, and runs the flow here.`
     : t`A yes trusts it, and has it used only where it is added.`;
