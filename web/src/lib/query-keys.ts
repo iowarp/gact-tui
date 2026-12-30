@@ -138,6 +138,7 @@ export type ClioQueryNamespace =
   | 'plugin-marketplaces'
   | 'plugin-marketplace-updates'
   | 'plugin-inspection'
+  | 'plugin-sign-ins'
   | 'plugins'
   | 'queued-messages'
   | 'tools'

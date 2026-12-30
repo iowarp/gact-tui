@@ -1,4 +1,4 @@
-import type { PluginReview } from '@clio/core/v3';
+import { pluginCardHosts, type PluginReview } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import {
   CodeIcon,
@@ -25,6 +25,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { pluginReachLabel, type FlowTrustRequest } from '@/lib/plugin-review';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { PluginFlowShape } from './plugin-flow-shape';
+import { PluginSignIns } from './plugin-sign-ins';
 import { TechnicalDetails } from './technical-details';
 import { t, ph } from '@lingui/core/macro';
 
@@ -110,7 +111,14 @@ function PluginReviewBody({ request }: { request: FlowTrustRequest }) {
       </div>
     );
   }
-  return <PluginReviewContent focus={request.flow} focusFile={request.file} plugin={review.data} />;
+  return (
+    <PluginReviewContent
+      focus={request.flow}
+      focusFile={request.file}
+      onChanged={() => void review.refetch()}
+      plugin={review.data}
+    />
+  );
 }
 
 /** The review itself: description, diagrams and reach first; the code last. */
@@ -118,11 +126,14 @@ export function PluginReviewContent({
   plugin,
   focus,
   focusFile,
+  onChanged,
 }: {
   plugin: PluginReview;
   focus?: string;
   /** The file the person opened the review from; its code is listed first. */
   focusFile?: string;
+  /** A secret was given to the plugin, so what its sign-ins lack is read again. */
+  onChanged: () => void;
 }) {
   // The flow this permission is about leads; the plugin's other flows follow.
   const flows = [...plugin.flows].sort(
@@ -154,6 +165,15 @@ export function PluginReviewContent({
           ))}
         </section>
       )}
+      {plugin.cards.map(({ marketplace, card, sign_ins: signIns }) => (
+        <PluginSignIns
+          key={`${marketplace}/${card.id}`}
+          marketplace={marketplace}
+          onChanged={onChanged}
+          plugin={card.id}
+          signIns={signIns}
+        />
+      ))}
       <PluginReach plugin={plugin} />
       <PluginCode focusFile={focusFile} plugin={plugin} />
     </div>
@@ -259,6 +279,15 @@ function PluginReach({ plugin }: { plugin: PluginReview }) {
       text: pluginReachLabel(reach),
     }),
   );
+  // Its card names the hosts, also those the service reaches for it.
+  const hosts = [...new Set(plugin.cards.flatMap(({ card }) => pluginCardHosts(card)))];
+  if (hosts.length > 0) {
+    items.push({
+      key: '$hosts',
+      Icon: GlobeIcon,
+      text: t`Goes online to ${ph({ hosts: hosts.join(', ') })}`,
+    });
+  }
   // Code that could not be read is code whose reach is unknown.
   if (plugin.unreadable.length > 0) {
     items.push({
@@ -287,7 +316,9 @@ function PluginReach({ plugin }: { plugin: PluginReview }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-muted-foreground">{t`Read from its code.`}</p>
+      <p className="text-xs text-muted-foreground">
+        {hosts.length > 0 ? t`Read from its code and what it declares.` : t`Read from its code.`}
+      </p>
     </section>
   );
 }
