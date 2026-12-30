@@ -1,8 +1,8 @@
 import {
   type ClioRepository,
-  type JsonValue,
   type ViewAddress,
   type ViewDataRead,
+  type ViewParams,
   type ViewParamsInput,
   type ViewRequestId,
   type ViewResult,
@@ -11,9 +11,10 @@ import type { PageRequests } from '../view-bridge';
 import { asViewFailure } from './failure';
 
 interface Follow {
-  name: string;
-  args: Record<string, JsonValue>;
+  asked: ViewParams<'clio/data'>;
   etag: string;
+  /** What the service names it by when something it read is another; empty until then. */
+  key: string;
   /** How many results the page has had. */
   revision: number;
   reading: boolean;
@@ -24,12 +25,18 @@ interface Follow {
 function resultOf(read: ViewDataRead, revision: number): ViewResult<'clio/data'> {
   return 'value' in read
     ? { revision, value: read.value }
-    : { revision, bytes: read.bytes, mimeType: read.mimeType };
+    : {
+        revision,
+        bytes: read.bytes,
+        mimeType: read.mimeType,
+        ...(read.start === undefined ? {} : { start: read.start }),
+        ...(read.size === undefined ? {} : { size: read.size }),
+      };
 }
 
 /**
  * `clio/data`: the plugin's data functions, through the service. A followed one is read again
- * when the service says that something may have changed, and the page hears only of a result
+ * when the service says that something it read is another, and the page hears only of a result
  * that is another. One read of each runs at a time, however fast the changes come.
  */
 export class ViewData {
@@ -42,24 +49,24 @@ export class ViewData {
   ) {}
 
   readonly answer: PageRequests['clio/data'] = async (
-    { name, args, follow },
+    asked,
     { id, signal },
   ): Promise<ViewResult<'clio/data'>> => {
-    const values = args as Record<string, JsonValue>;
     // Held before the read, so that a change while it runs is not missed.
     const entry: Follow = {
-      name,
-      args: values,
+      asked,
       etag: '',
+      key: '',
       revision: 0,
       reading: true,
       again: false,
     };
-    if (follow) this.follows.set(id, entry);
+    if (asked.follow) this.follows.set(id, entry);
     try {
-      const read = await this.repository.readViewData(this.view, name, values, undefined, signal);
-      entry.etag = read!.etag;
-      return resultOf(read!, 0);
+      const read = (await this.repository.readViewData(this.view, asked, undefined, signal))!;
+      entry.etag = read.etag;
+      entry.key = read.follow ?? '';
+      return resultOf(read, 0);
     } catch (error) {
       this.follows.delete(id);
       throw asViewFailure(error);
@@ -74,9 +81,14 @@ export class ViewData {
     this.follows.delete(id);
   }
 
-  /** Something the functions read may be another now. */
-  refresh(): void {
-    for (const [id, entry] of this.follows) void this.read(id, entry);
+  /**
+   * Something the functions with these keys read is another now; without keys, any of them may
+   * be. One whose first answer is still on its way has no key yet, and is read again.
+   */
+  refresh(keys?: readonly string[]): void {
+    for (const [id, entry] of this.follows)
+      if (!keys || keys.includes(entry.key) || (entry.reading && !entry.key))
+        void this.read(id, entry);
   }
 
   /** The page is gone. */
@@ -93,12 +105,7 @@ export class ViewData {
     try {
       do {
         entry.again = false;
-        const read = await this.repository.readViewData(
-          this.view,
-          entry.name,
-          entry.args,
-          entry.etag,
-        );
+        const read = await this.repository.readViewData(this.view, entry.asked, entry.etag);
         if (this.follows.get(id) !== entry) return;
         if (!read) continue;
         entry.etag = read.etag;

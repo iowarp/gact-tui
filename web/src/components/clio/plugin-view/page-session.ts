@@ -24,6 +24,7 @@ import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
 import { recallView, rememberView } from './requests/memory';
 import { openTarget } from './requests/open';
+import { a2uiAction, toolCall } from './requests/tools';
 import { unanswered } from './requests/unanswered';
 import { ViewBridge, type PageRequests } from './view-bridge';
 import { onViewEvents } from './view-events';
@@ -233,13 +234,13 @@ export class PageSession {
     return this.state.hosts.filter((question) => !sameAsk(question, asked));
   }
 
-  private changed({ file, companions }: ViewChanged): void {
+  private changed({ file, companions, follows }: ViewChanged): void {
     if (file) {
       this.file = factsOf(file);
       this.companions = companions.map(factsOf);
       this.bridge.notify('clio/file/changed', { file: this.file, companions: this.companions });
     }
-    this.data.refresh();
+    this.data.refresh(follows);
   }
 
   /** The requests this opening does not offer are refused, whatever would answer them. */
@@ -260,8 +261,10 @@ export class PageSession {
       'clio/data': this.data.answer,
       'clio/file/read': fileRead(repository, opening),
       'clio/file/propose': unanswered('Saving'),
-      'tools/call': unanswered('A tool call'),
-      'clio/a2ui/action': unanswered('An A2UI action'),
+      'tools/call': toolCall(repository, opening, (at) =>
+        this.bridge.notify('notifications/progress', at),
+      ),
+      'clio/a2ui/action': a2uiAction(repository, opening),
       'clio/controls': (controls) => (this.set({ controls }), {}),
       'clio/state': ({ lines }) => (this.set({ lines }), {}),
       'clio/selection': ({ selection }) => (this.set({ selection }), {}),

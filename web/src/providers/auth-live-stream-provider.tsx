@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { authSubjectSchema } from '@clio/core/v3';
-import {
-  invalidateAuthDependents,
-  upsertAuthSubjectInCache,
-} from '@/hooks/use-auth-subject';
+import { invalidateAuthDependents, upsertAuthSubjectInCache } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { changesMcpServerStatus, invalidateMcpServerStatus } from '@/lib/mcp-server-status-reads';
@@ -14,11 +11,9 @@ import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
 import { clearPluginPages } from '@/lib/a2ui/plugin-tab-store';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
-import {
-  dispatchMemoryChangeFrame,
-  resetMemoryChangeSeenIds,
-} from '@/lib/streaming/memory-events';
+import { dispatchMemoryChangeFrame, resetMemoryChangeSeenIds } from '@/lib/streaming/memory-events';
 import { abortableDelay, streamReconnectStep } from '@/lib/streaming/reconnect';
+import { dispatchToolProgress } from '@/components/clio/plugin-view/requests/tools';
 import { dispatchViewFrame } from '@/components/clio/plugin-view/view-events';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
@@ -219,6 +214,7 @@ export function AuthLiveStreamSubscriber() {
             }
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             dispatchViewFrame(frame);
+            dispatchToolProgress(frame);
             dispatchMemoryChangeFrame(frame, {
               live: streamLive,
               connectedAt,

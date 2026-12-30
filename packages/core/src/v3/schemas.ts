@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { A2UI_VERSION, PROTOCOL_VERSION } from './protocol-versions.js';
+import { callingPageSchema } from './plugin-view-contract.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 import { toolPresentationSchema } from './presentation-schemas.js';
 import { toolExecutionTaskSchema, toolSubmissionSchema } from './tool-execution.js';
@@ -758,6 +759,8 @@ export const toolInvocationSchema = z.object({
   error: z.string().optional(),
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id: z.string().optional(),
+  /** The plugin's page a person made it on. */
+  page: callingPageSchema.optional(),
   /** Set when `/messages` omitted a large tool body; hydrated from `GET /v1/sessions/{sid}/tools`. */
   body: z
     .object({

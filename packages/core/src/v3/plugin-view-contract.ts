@@ -370,8 +370,33 @@ export const viewChangedSchema = z.object({
   /** The open file, when it or a companion changed. */
   file: openedFileSchema.nullable().default(null),
   companions: z.array(openedFileSchema).default([]),
+  /**
+   * The followed data functions that read something which is another now, by the key the answer
+   * to their last read had. The app reads these again, and only these.
+   */
+  follows: z.array(z.string().min(1)).default([]),
 });
 export type ViewChanged = z.infer<typeof viewChangedSchema>;
+
+/** A plugin's page a person used, in the question about the call it made and in its record. */
+export const callingPageSchema = z.object({
+  /** `<plugin>/<view>`. */
+  view: z.string(),
+  title: z.string(),
+  plugin: z.string(),
+  plugin_title: z.string(),
+});
+export type CallingPage = z.infer<typeof callingPageSchema>;
+
+/** `view.tool.progress`: how far a tool a page called is, by the id the app gave the call. */
+export const viewToolProgressSchema = z.object({
+  opening: openingId,
+  call: z.string().min(1),
+  progress: z.number(),
+  total: z.number().nullable(),
+  message: z.string().nullable(),
+});
+export type ViewToolProgress = z.infer<typeof viewToolProgressSchema>;
 
 export const viewOpeningRefusalValues = [
   /** The plugin is off, removed or not trusted. */

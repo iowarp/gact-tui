@@ -1,5 +1,6 @@
 import type { BehaviorQuestion } from './behavior-question-contract.js';
 import type { WireValue } from './domain.js';
+import type { CallingPage } from './plugin-view-contract.js';
 
 export type PendingInteractionKind = WireValue<
   'question' | 'permission' | 'a2ui' | 'mcp_task_input' | 'connector_setup'
@@ -103,6 +104,8 @@ export interface PendingInteractionPayload {
   hook?: BehaviorQuestion;
   /** The plugin's tool that runs under the name of another. */
   replaced_by?: { plugin: string; tool: string };
+  /** The plugin's page the person used, when that made the call. */
+  asked_by?: CallingPage;
   revision?: number;
   server_id?: string;
   awaiting_question?: boolean;

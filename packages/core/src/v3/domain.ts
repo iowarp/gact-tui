@@ -13,6 +13,7 @@ import type { UsageSnapshot } from './usage-domain.js';
 import type { McpServerPreparation, McpServerStderrLog } from './mcp-preparation-domain.js';
 import type { CredentialLocationInfo } from './secret-storage-domain.js';
 import type { RunState } from './run-domain.js';
+import type { CallingPage } from './plugin-view-contract.js';
 export type { RunState } from './run-domain.js';
 
 export type { ToolPresentation, ToolPresentationBlock } from './tool-presentation-domain.js';
@@ -310,6 +311,8 @@ export interface ToolInvocation {
   error?: string;
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id?: string;
+  /** The plugin's page a person made it on, when the agent did not. */
+  page?: CallingPage;
   /** The original submission RPC remains inspectable when execution is asynchronous. */
   submission?: {
     state: ToolState;
