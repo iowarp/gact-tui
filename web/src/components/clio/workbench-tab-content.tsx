@@ -260,6 +260,7 @@ export function WorkbenchTabContent({
           }
           pending={resourcesPending}
           resources={resources}
+          sessionId={sessionId}
           workspaceId={workspaceId}
         />
       );
@@ -351,6 +352,7 @@ export function WorkbenchTabContent({
           <WorkspaceResourceCarousel
             resource={tab.resource}
             resources={tab.relatedResources}
+            sessionId={sessionId}
             workspaceId={tab.workspaceId}
           />
         </Suspense>

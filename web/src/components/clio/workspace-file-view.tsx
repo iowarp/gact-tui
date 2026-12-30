@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { viewWorkspacePathSchema } from '@clio/core/v3';
+import { viewFileSourceSchema } from '@clio/core/v3';
 import {
   WorkspaceDocumentView,
   WorkspaceFileComments,
@@ -15,12 +15,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 
 import { cadFormatOf } from './cad-file-format';
 import { ClientFileViewHost } from './client-file-view';
-import {
-  fileName,
-  HDF5_MEDIA_TYPE,
-  inferredWorkspaceMediaType,
-  isSvg,
-} from './resource-media-types';
+import { fileName, isSvg } from './resource-media-types';
 import { useRepository } from '@/hooks/use-repository';
 import { useHdf5ViewerSupported } from '@/hooks/use-hdf5-viewer-supported';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -30,7 +25,6 @@ import { WorkspaceFileLineage } from './artifact-lineage-view';
 import { ClioDocumentWorkspace } from './document-workspace';
 import { PREPARING_PDF_EXPORT } from './document-open-menu';
 import { useFileViewerActions } from './file-viewer-action-context';
-import { isHtmlFile } from '@/lib/html-in-browser';
 import { ClioPdfPreview } from './pdf-preview';
 import { PendingPageReadout, PendingZoomControls } from './viewer-zoom-controls';
 import {
@@ -41,14 +35,13 @@ import {
 } from './resource-states';
 import { FileViewerShell } from './file-viewer-shell';
 import { PluginFileView } from './plugin-view/plugin-file-view';
-import { useFileViewer } from './plugin-view/use-file-viewer';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
 import { WorkspaceTextView } from './workspace-text-view';
+import { clioViewerOf, detectedMediaType, useFileViewers } from './viewer-registry';
 import { WorkspaceOfficePreview } from './workspace-office-preview';
 import { useWorkspaceTextProbe } from './use-text-sniff-probe';
 import { t, ph } from '@lingui/core/macro';
-
 
 const PREPARING_PDF_ROWS = [PREPARING_PDF_EXPORT];
 
@@ -101,37 +94,43 @@ function WorkspaceFileViewContent({
   identity,
   sessionId,
 }: WorkspaceFileViewProps & { scope: string }) {
-  // A listing's generic octet-stream says nothing: the name decides (a .tex is text), as it
-  // does for NetCDF, whose version 4 files are HDF5.
-  const detected =
-    (mediaType && !NAME_DECIDES.has(mediaType) ? mediaType : '') ||
-    inferredWorkspaceMediaType(path);
+  const detected = detectedMediaType(path, mediaType);
   const hdf5Viewer = useHdf5ViewerSupported();
   const [previewAnyway, setPreviewAnyway] = useState(false);
   // A large text file past the gate opens at its beginning or its end, as chosen.
   const [textStart, setTextStart] = useState<'head' | 'end'>();
   const [forcedText, setForcedText] = useState(false);
-  // A STEP is text and an STL can be listed as text: the name decides, before the text views.
-  const cad = cadFormatOf(path);
-  const office = officeMediaType(path);
-  const html =
-    !cad &&
-    detected !== 'application/pdf' &&
-    !detected.startsWith('image/') &&
-    isHtmlFile(path, detected);
+  const clioViewer = clioViewerOf(path, detected, { hdf5: hdf5Viewer });
+  const pluginFile = useMemo(() => {
+    const file = { kind: 'workspace_file' as const, path };
+    // A file outside the workspace is none a plugin's page may open.
+    return viewFileSourceSchema.safeParse(file).success ? file : undefined;
+  }, [path]);
+  const viewers = useFileViewers({
+    workspaceId,
+    name: fileName(path),
+    file: pluginFile,
+    clioViewer,
+    sessionId,
+  });
+  const { plugin, plainText } = viewers;
+  // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
+  const shown = plugin || plainText ? undefined : clioViewer;
+  const cad = shown === 'cad' ? cadFormatOf(path) : undefined;
+  const office = shown === 'office' ? officeMediaType(path) : undefined;
   const unknownFormat =
-    !cad &&
-    !html &&
+    !viewers.pending &&
+    !plugin &&
+    !plainText &&
+    !clioViewer &&
     !forcedText &&
-    detected !== 'application/pdf' &&
-    !detected.startsWith('image/') &&
-    !isTextMediaType(detected) &&
-    !(detected === HDF5_MEDIA_TYPE && hdf5Viewer) &&
-    !office;
+    !isTextMediaType(detected);
   const textProbe = useWorkspaceTextProbe({ workspaceId, path, size, enabled: unknownFormat });
   const resolvedMediaType =
     forcedText || (unknownFormat && textProbe.data === true) ? 'text/plain' : detected;
-  const text = html || isTextMediaType(resolvedMediaType);
+  const text =
+    plainText ||
+    (!plugin && !cad && !office && (shown === 'html' || isTextMediaType(resolvedMediaType)));
   const source: FileViewerSource = {
     kind: 'workspace',
     workspaceId,
@@ -139,36 +138,24 @@ function WorkspaceFileViewContent({
     mediaType: resolvedMediaType,
     size,
   };
-  // The app's own viewers, apart from text: what a plugin's viewer stands beside.
-  const clioViewer = Boolean(
-    cad ||
-      html ||
-      office ||
-      resolvedMediaType === 'application/pdf' ||
-      resolvedMediaType.startsWith('image/') ||
-      (resolvedMediaType === HDF5_MEDIA_TYPE && hdf5Viewer),
-  );
-  const inWorkspace = viewWorkspacePathSchema.safeParse(path).success;
-  const chosen = useFileViewer(inWorkspace ? workspaceId : '', fileName(path), clioViewer);
-  const pluginFile = useMemo(() => ({ kind: 'workspace_file' as const, path }), [path]);
   // PDFs and images are read whole, so past the inline cap they are offered, not read.
   const tooLarge =
     !previewAnyway &&
-    (cad || resolvedMediaType === 'application/pdf' || resolvedMediaType.startsWith('image/')) &&
+    (cad || shown === 'pdf' || shown === 'image') &&
     size !== undefined &&
     size > INLINE_PREVIEW_MAX_BYTES;
   // Text is read in windows, but past the inline cap nothing is fetched until a window is chosen.
   const textTooLarge =
     text && textStart === undefined && size !== undefined && size > INLINE_PREVIEW_MAX_BYTES;
-  const preview = chosen.pending ? (
+  const preview = viewers.pending ? (
     <ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />
-  ) : chosen.viewer ? (
+  ) : plugin && pluginFile ? (
     <PluginFileView
       file={pluginFile}
       locator={locator}
-      onDecline={chosen.decline}
-      sessionId={sessionId}
-      viewer={chosen.viewer}
+      onDecline={viewers.decline}
+      sessionId={viewers.sessionId}
+      viewer={plugin}
       workspaceId={workspaceId}
     />
   ) : unknownFormat && textProbe.isPending ? (
@@ -192,33 +179,26 @@ function WorkspaceFileViewContent({
     <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />}>
       <WorkspaceCadView format={cad} path={path} source={source} workspaceId={workspaceId} />
     </Suspense>
-  ) : resolvedMediaType === 'application/pdf' ? (
+  ) : shown === 'pdf' ? (
     <WorkspacePdfView
       fit={embedded ? 'width' : 'page'}
       initialPage={initialPage}
       path={path}
       workspaceId={workspaceId}
     />
-  ) : resolvedMediaType.startsWith('image/') ? (
+  ) : shown === 'image' ? (
     <WorkspaceImageView mediaType={resolvedMediaType} path={path} workspaceId={workspaceId} />
-  ) : html ? (
+  ) : text ? (
     <WorkspaceTextView
-      html={{ openOnShow: !embedded }}
+      html={shown === 'html' ? { openOnShow: !embedded } : undefined}
       path={path}
+      plain={plainText}
       size={size}
       startAtEnd={textStart === 'end'}
       workspaceId={workspaceId}
       mediaType={resolvedMediaType}
     />
-  ) : isTextMediaType(resolvedMediaType) ? (
-    <WorkspaceTextView
-      path={path}
-      size={size}
-      startAtEnd={textStart === 'end'}
-      workspaceId={workspaceId}
-      mediaType={resolvedMediaType}
-    />
-  ) : resolvedMediaType === HDF5_MEDIA_TYPE && hdf5Viewer ? (
+  ) : shown === 'hdf5' ? (
     <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />}>
       {/\.nc$/iu.test(path) ? (
         <WorkspaceNetcdfView
@@ -337,10 +317,10 @@ function WorkspaceFileViewContent({
       identity={embedded ? identity : undefined}
       tabs={[
         // An Office file reads as its document from first paint, as it will once loaded.
-        officeMediaType(path)
+        office
           ? { value: 'preview', label: t`Read document`, icon: BookOpenIcon, content: hosted }
           : { value: 'preview', label: t`Preview`, icon: EyeIcon, content: hosted },
-        ...(isSvg(resolvedMediaType) && !tooLarge
+        ...(shown === 'image' && isSvg(resolvedMediaType) && !tooLarge
           ? [
               {
                 value: 'source',
@@ -358,6 +338,7 @@ function WorkspaceFileViewContent({
             ]
           : []),
       ]}
+      openWith={viewers.openWith}
       lineage={
         embedded ? undefined : (
           <WorkspaceFileLineage path={path} sessionId={sessionId} workspaceId={workspaceId} />
@@ -366,12 +347,6 @@ function WorkspaceFileViewContent({
     />
   );
 }
-
-const NAME_DECIDES = new Set([
-  'application/octet-stream',
-  'application/x-netcdf',
-  'application/netcdf',
-]);
 
 const WorkspaceCadView = lazy(() =>
   import('./cad-file-view').then((module) => ({ default: module.WorkspaceCadView })),

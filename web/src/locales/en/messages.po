@@ -6283,6 +6283,10 @@ msgstr "32 languages and regions, {sizeLabel}"
 msgid "32 languages and regions, {unpackedSize} on disk"
 msgstr "32 languages and regions, {unpackedSize} on disk"
 
+#: src/components/clio/viewer-registry.ts
+msgid "3D model"
+msgstr "3D model"
+
 #: src/components/clio/cad-file-view.tsx
 msgid "3D view needs WebGL"
 msgstr "3D view needs WebGL"
@@ -8795,6 +8799,10 @@ msgstr "Always approved"
 msgid "Always on"
 msgstr "Always on"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Always open {type} files with this"
+msgstr "Always open {type} files with this"
+
 #: src/components/reui/time-picker.tsx
 msgid "AM"
 msgstr "AM"
@@ -10521,6 +10529,10 @@ msgstr "Back to the agent list"
 msgid "Back to the composer"
 msgstr "Back to the composer"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Back to the default"
+msgstr "Back to the default"
+
 #: src/components/clio/document-working-copy.tsx
 msgid "Back to the document"
 msgstr "Back to the document"
@@ -11184,6 +11196,7 @@ msgstr "Built from source: {source}"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/plugin-presentation.ts
 msgid "Built in"
@@ -12107,6 +12120,7 @@ msgid "Changed from {previousStatus} to {status}"
 msgstr "Changed from {previousStatus} to {status}"
 
 #: src/components/clio/diff-lines.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Changed lines"
 msgstr "Changed lines"
 
@@ -17405,6 +17419,7 @@ msgid "Dark theme"
 msgstr "Dark theme"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -17429,6 +17444,10 @@ msgstr "Data"
 #: src/widget-gallery-demos.ts
 msgid "Data and space"
 msgstr "Data and space"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Data arrays"
+msgstr "Data arrays"
 
 #: src/widget-preview-app.tsx
 msgid "Data selection"
@@ -18326,6 +18345,7 @@ msgstr "Diagnostic notes or error excerpt"
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/mermaid-diagram.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/widget-gallery-demos.ts
 msgid "Diagram"
 msgstr "Diagram"
@@ -18665,6 +18685,7 @@ msgid "Docker is ready."
 msgstr "Docker is ready."
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 msgid "Document"
@@ -22211,6 +22232,10 @@ msgstr "Format"
 msgid "Format version"
 msgstr "Format version"
 
+#: src/components/clio/viewer-registry.ts
+msgid "Formatted document"
+msgstr "Formatted document"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Formula"
 msgstr "Formula"
@@ -23764,6 +23789,7 @@ msgstr "Illustrative, dimensionless field on a specimen shaped for this gallery.
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/managed-service-parameters.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/components/reui/file-type.tsx
 msgid "Image"
 msgstr "Image"
@@ -26197,6 +26223,10 @@ msgstr "LaTeX"
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
 msgstr "LaTeX document"
+
+#: src/components/clio/viewer-registry.ts
+msgid "LaTeX paper"
+msgstr "LaTeX paper"
 
 #: src/components/clio/document-source-view.tsx
 msgid "LaTeX source"
@@ -32675,6 +32705,7 @@ msgid "Note, not sent to the agent"
 msgstr "Note, not sent to the agent"
 
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/lib/media-types.ts
 msgid "Notebook"
 msgstr "Notebook"
@@ -33455,6 +33486,7 @@ msgstr "open"
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
+#: src/components/clio/open-with-dialog.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -34317,6 +34349,14 @@ msgstr "Open web page: {url}"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open website"
 msgstr "Open website"
+
+#: src/components/clio/open-with-dialog.tsx
+msgid "Open with"
+msgstr "Open with"
+
+#: src/components/clio/file-viewer-actions.tsx
+msgid "Open with…"
+msgstr "Open with…"
 
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
@@ -35806,6 +35846,10 @@ msgstr "Placement"
 msgid "Placement for {title}: {placement}"
 msgstr "Placement for {title}: {placement}"
 
+#: src/components/clio/viewer-registry.ts
+msgid "Plain text"
+msgstr "Plain text"
+
 #: src/components/clio/settings-security.tsx
 msgid "Plaintext file fallback"
 msgstr "Plaintext file fallback"
@@ -35970,6 +36014,10 @@ msgstr "Play test sound"
 #: src/widget-preview-app.tsx
 msgid "Play walkthrough"
 msgstr "Play walkthrough"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Player"
+msgstr "Player"
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Plot"
@@ -48479,6 +48527,7 @@ msgstr "Tab to look inside"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/hdf5-viewer-frame.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Table"
 msgstr "Table"
 
@@ -56024,6 +56073,10 @@ msgstr "View visual"
 msgid "Viewer"
 msgstr "Viewer"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Viewers"
+msgstr "Viewers"
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Violet"
 msgstr "Violet"
@@ -56466,6 +56519,10 @@ msgstr "web address passwords"
 #: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "Web browser"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Web page"
+msgstr "Web page"
 
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts

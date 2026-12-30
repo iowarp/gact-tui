@@ -1,5 +1,5 @@
 import type { SubagentRun } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ActivityIcon,
   BotIcon,
@@ -16,16 +16,19 @@ import {
 import {
   useEffect,
   useEffectEvent,
+  useRef,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
 } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { useSessionAgent } from '@/hooks/use-session-agent';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { usePluginPages } from '@/lib/a2ui/plugin-pages';
 import { connectionScope } from '@/lib/connection-scope';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import { scienceLogTab } from './science-log-tab-state';
 import type { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
@@ -88,14 +91,46 @@ export function useWorkbenchStrip({
   const { settings } = useConnectionSettings();
   // The tabs the conversation's plugins offer. A server without them (or an
   // older one) has none, and the strip shows only its own lists.
+  const queryClient = useQueryClient();
+  const scope = connectionScope(settings);
   const pluginTabs = useQuery({
-    queryKey: ['plugin-tabs', connectionScope(settings), sessionId],
+    queryKey: ['plugin-tabs', scope, sessionId],
     queryFn: ({ signal }) => repository.pluginTabs(sessionId, signal),
     enabled: Boolean(sessionId),
     retry: false,
     staleTime: 30_000,
   }).data;
   const pluginPages = usePluginPages();
+  // The service says when plugins changed, not when this conversation's agent took one up. That
+  // happens with a message or a change of the agent, so the list is read again at both.
+  const agentDigest = useSessionAgent(sessionId || undefined).agent.data?.resolution.digest;
+  const turn = useLiveStore((state) => state.entities.active_turns[sessionId]);
+  const agentMoment = `${sessionId}:${agentDigest ?? ''}:${turn ?? ''}`;
+  const readAt = useRef(agentMoment);
+  useEffect(() => {
+    if (readAt.current === agentMoment) return;
+    readAt.current = agentMoment;
+    void queryClient.invalidateQueries({ queryKey: ['plugin-tabs', scope, sessionId] });
+  }, [agentMoment, queryClient, scope, sessionId]);
+  // A page whose plugin was turned off or removed closes with it. One that was not offered in
+  // this window yet is a tab from before, which waits for its plugin.
+  const offeredPages = useRef<ReadonlySet<string>>(new Set());
+  const closePages = useEffectEvent((ids: readonly string[]) => ids.forEach(closeTabOrCanvas));
+  useEffect(() => {
+    if (!pluginTabs) return;
+    const pages = new Set(
+      pluginTabs.flatMap((offered) =>
+        offered.content === 'page'
+          ? [pluginTab({ ...offered, label: offered.title, sessionId, tabId: offered.id }).id]
+          : [],
+      ),
+    );
+    const gone = [...offeredPages.current].filter(
+      (id) => id.startsWith(`plugin:${sessionId}:`) && !pages.has(id),
+    );
+    offeredPages.current = pages;
+    if (gone.length) closePages(gone);
+  }, [pluginTabs, sessionId]);
   // An open plugin tab follows the list: a plugin updated in place may rename
   // its tab, its plugin or its icon.
   useEffect(() => {

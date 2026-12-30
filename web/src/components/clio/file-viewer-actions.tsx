@@ -1,4 +1,4 @@
-import { CopyPlusIcon, Maximize2Icon, Minimize2Icon } from 'lucide-react';
+import { AppWindowIcon, CopyPlusIcon, Maximize2Icon, Minimize2Icon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import {
   DropdownMenuCheckboxItem,
@@ -19,12 +19,14 @@ import type { FileViewerAction, FileViewerContentsReader } from './file-viewer-a
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
 import { FrameTalkTake } from './file-viewer-take';
 import { useCopyTake, useOpenTake, type AddToMessage } from './file-viewer-take-hooks';
+import { OpenWithDialog } from './open-with-dialog';
 import { MenuRow, assignJumpLetters } from './primitives/menu-row';
+import type { OpenWith } from './viewer-registry';
 import { WorkspaceResourceRemoveDialog } from './workspace-resource-remove';
 import { t, ph } from '@lingui/core/macro';
 
 /** Jump letters of the … menu's own rows, and of @, Copy and Open once folded. */
-const FIXED_LETTERS = 'ACOIFWR';
+const FIXED_LETTERS = 'ACOPIFWR';
 
 /**
  * The frame bar's Talk and Take for uploads, artifacts and workspace files:
@@ -41,6 +43,7 @@ export function FileViewerActions({
   contents,
   addToMessage,
   comments,
+  openWith,
 }: {
   source: FileViewerSource;
   fullscreen: boolean;
@@ -53,8 +56,11 @@ export function FileViewerActions({
   addToMessage?: AddToMessage;
   /** The frame's Comments place. */
   comments?: ReactNode;
+  /** The other viewers of the file, when it has any. */
+  openWith?: OpenWith;
 }) {
   const [copyOpen, setCopyOpen] = useState(false);
+  const [openWithOpen, setOpenWithOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [informationOpen, setInformationOpen] = useState(false);
   const identity = fileViewerIdentity(source);
@@ -141,6 +147,11 @@ export function FileViewerActions({
               },
             )}
             {otherActions.length ? <DropdownMenuSeparator /> : null}
+            {openWith ? (
+              <DropdownMenuItem data-accelerator="P" onSelect={() => setOpenWithOpen(true)}>
+                <MenuRow icon={<AppWindowIcon />} label={t`Open with…`} accelerator="P" />
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem data-accelerator="I" onSelect={() => setInformationOpen(true)}>
               <MenuRow icon={<InfoIcon />} label={t`File information`} accelerator="I" />
             </DropdownMenuItem>
@@ -200,6 +211,9 @@ export function FileViewerActions({
           <div className="space-y-1.5" ref={onInformationHost} />
         </DialogContent>
       </Dialog>
+      {openWith ? (
+        <OpenWithDialog open={openWithOpen} onOpenChange={setOpenWithOpen} openWith={openWith} />
+      ) : null}
       <FileCopyDialog source={source} open={copyOpen} onOpenChange={setCopyOpen} />
       {source.kind === 'resource' ? (
         <WorkspaceResourceRemoveDialog

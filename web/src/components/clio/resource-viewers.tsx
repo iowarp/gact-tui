@@ -45,6 +45,8 @@ import {
 import { FileViewerShell } from './file-viewer-shell';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
+import { PluginFileView } from './plugin-view/plugin-file-view';
+import { clioViewerOf, detectedMediaType, useFileViewers } from './viewer-registry';
 import { StreamArtifactView } from './stream-artifact-view';
 import { isStreamArtifact } from './stream-artifact';
 import { DashboardResourceView } from './dashboard-view';
@@ -67,7 +69,7 @@ type ArtifactViewProps = {
   onOpenWorkspaceFile?: (path: string) => void;
   /** Opens a lineage action's row in Activity. */
   onOpenActivity?: (activity: LineageActivity) => void;
-  /** The open conversation, which holds a stream's watch lease while it is shown. */
+  /** The open conversation: it holds a stream's watch lease, and a plugin's viewer is in it. */
   sessionId?: string;
   /** Whatever frames the viewer already names the file. */
   showIdentity?: boolean;
@@ -83,6 +85,7 @@ export function ArtifactView({ sessionId, ...props }: ArtifactViewProps) {
     <ArtifactFileView
       key={`${scope}\u0000${props.workspaceId}\u0000${props.artifact.id}`}
       scope={scope}
+      sessionId={sessionId}
       {...props}
     />
   );
@@ -96,8 +99,9 @@ function ArtifactFileView({
   onOpenArtifact,
   onOpenWorkspaceFile,
   onOpenActivity,
+  sessionId,
   showIdentity,
-}: Omit<ArtifactViewProps, 'sessionId'> & { scope: string }) {
+}: ArtifactViewProps & { scope: string }) {
   const repository = useRepository();
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -127,20 +131,47 @@ function ArtifactFileView({
         : undefined,
     [artifact.session_id, onOpenArtifact, repository],
   );
-  // A registered STEP or STL opens in the 3D view, as its workspace file does: the name decides.
-  const cad = cadFormatOf(artifact.name);
+  // What the app has for the file, by its name and type, as for a workspace file.
+  const isImage = isImageArtifact(artifact.media_type, artifact.name);
+  const detected = detectedMediaType(artifact.name, artifact.media_type);
+  const imageType = detected.startsWith('image/') ? detected : imageMediaType(artifact.name);
   // A dashboard's frame draws Render, Definition (its JSON) and Lineage.
-  const isDashboard =
+  const dashboard =
     artifact.producer?.['designation'] === 'dashboard-report' ||
     artifact.name.endsWith('.dashboard.json');
-  const canPreviewImage = !cad && isImageArtifact(artifact.media_type, artifact.name);
+  const clioViewer = dashboard
+    ? 'dashboard'
+    : !isImage && detected.startsWith('image/')
+      ? undefined
+      : clioViewerOf(artifact.name, isImage ? imageType : detected);
+  const { id: artifactId, version } = artifact;
+  const pluginFile = useMemo(
+    () => (version ? { kind: 'artifact' as const, id: artifactId, version } : undefined),
+    [artifactId, version],
+  );
+  const viewers = useFileViewers({
+    workspaceId,
+    name: fileName(artifact.name),
+    file: pluginFile,
+    clioViewer,
+    sessionId,
+  });
+  const { plugin, plainText } = viewers;
+  // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
+  const shown = plugin || plainText ? undefined : clioViewer;
+  const byPlugin = viewers.pending || plugin !== undefined;
+  const cad = shown === 'cad' ? cadFormatOf(artifact.name) : undefined;
+  const isDashboard = shown === 'dashboard';
   // Images with XML syntax (SVG) open rendered by default; Source is offered one click away.
-  const isKnownText = !cad && !canPreviewImage && isTextArtifact(artifact.media_type, artifact.name);
-  const isSvgArtifact =
-    canPreviewImage && isSvg(artifact.media_type || imageMediaType(artifact.name));
-  const isDocument = isDocumentArtifact(artifact.media_type, artifact.name);
+  const canPreviewImage = shown === 'image';
+  const isSvgArtifact = canPreviewImage && isSvg(imageType);
+  const isKnownText =
+    !byPlugin &&
+    (plainText || (!cad && !canPreviewImage && isTextArtifact(artifact.media_type, artifact.name)));
+  const isDocument =
+    !byPlugin && !plainText && isDocumentArtifact(artifact.media_type, artifact.name);
   // Images and models are read whole, from the same bytes query.
-  const readsBytes = canPreviewImage || cad !== undefined;
+  const readsBytes = !byPlugin && (canPreviewImage || cad !== undefined);
   const fallbackFile = useMemo(
     () => uniqueWorkspaceArtifactFile(artifact, workspaceId, files),
     [artifact, files, workspaceId],
@@ -150,7 +181,8 @@ function ArtifactFileView({
   const [previewAnyway, setPreviewAnyway] = useState(false);
   const canLoadInline =
     previewAnyway || (previewSize !== undefined && previewSize <= INLINE_PREVIEW_MAX_BYTES);
-  const unknownArtifactFormat = !cad && !asText && !isKnownText && !canPreviewImage && !isDocument;
+  const unknownArtifactFormat =
+    !byPlugin && !cad && !asText && !isKnownText && !canPreviewImage && !isDocument;
   const canProbeArtifact = unknownArtifactFormat && (canLoadInline || Boolean(fallbackPath));
   const artifactProbe = useArtifactTextProbe({
     artifact,
@@ -161,7 +193,7 @@ function ArtifactFileView({
     enabled: canProbeArtifact,
   });
   const sniffedText = unknownArtifactFormat && artifactProbe.data?.isText === true;
-  const canPreviewText = !cad && (asText || isKnownText || sniffedText);
+  const canPreviewText = !byPlugin && !cad && (asText || isKnownText || sniffedText);
   const resolvedMediaType = asText || sniffedText ? 'text/plain' : artifact.media_type;
   const effectiveArtifact =
     resolvedMediaType === artifact.media_type
@@ -262,116 +294,119 @@ function ArtifactFileView({
     unavailable:
       payloadError instanceof ArtifactRecoveryError || isMissingArtifactPayload(payloadError),
   };
-  const preview =
-    canProbeArtifact && artifactProbe.isPending ? (
-      <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
-    ) : canProbeArtifact && artifactProbe.error ? (
-      <ViewerReadError
-        error={
-          artifactProbe.error instanceof ArtifactRecoveryError
-            ? artifactProbe.error.message
-            : t`The service remembers this result, but its saved content is no longer available. Lineage still shows where it came from.`
-        }
-        onRetry={() => void artifactProbe.refetch()}
-      />
-    ) : canPreviewText ? (
-      !canLoadInline ? (
-        <ViewerTooLarge
-          onPreview={() => setPreviewAnyway(true)}
-          size={previewSize}
-          source={source}
-        />
-      ) : textData ? (
-        isDashboard ? (
-          <DashboardResourceView content={textData.content} artifactId={artifact.id} />
-        ) : isHtmlFile(artifact.name, resolvedMediaType) ? (
-          <HtmlFileInBrowser
-            artifactId={artifact.id}
-            content={textData.content}
+  const preview = viewers.pending ? (
+    <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
+  ) : plugin && pluginFile ? (
+    <PluginFileView
+      file={pluginFile}
+      onDecline={viewers.decline}
+      sessionId={viewers.sessionId}
+      viewer={plugin}
+      workspaceId={workspaceId}
+    />
+  ) : canProbeArtifact && artifactProbe.isPending ? (
+    <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
+  ) : canProbeArtifact && artifactProbe.error ? (
+    <ViewerReadError
+      error={
+        artifactProbe.error instanceof ArtifactRecoveryError
+          ? artifactProbe.error.message
+          : t`The service remembers this result, but its saved content is no longer available. Lineage still shows where it came from.`
+      }
+      onRetry={() => void artifactProbe.refetch()}
+    />
+  ) : canPreviewText ? (
+    !canLoadInline ? (
+      <ViewerTooLarge onPreview={() => setPreviewAnyway(true)} size={previewSize} source={source} />
+    ) : textData ? (
+      isDashboard ? (
+        <DashboardResourceView content={textData.content} artifactId={artifact.id} />
+      ) : plainText ? (
+        <ArtifactVersionComments artifact={effectiveArtifact} onOpenVersion={openVersion} text>
+          <FileTextView
             name={artifact.name}
-            openOnShow
+            content={textData.content}
+            format="source"
+            mediaType={resolvedMediaType}
           />
-        ) : isMarkdownArtifact(resolvedMediaType, artifact.name) ? (
+        </ArtifactVersionComments>
+      ) : isHtmlFile(artifact.name, resolvedMediaType) ? (
+        <HtmlFileInBrowser
+          artifactId={artifact.id}
+          content={textData.content}
+          name={artifact.name}
+          openOnShow
+        />
+      ) : isMarkdownArtifact(resolvedMediaType, artifact.name) ? (
+        <FileTextView
+          name={artifact.name}
+          content={textData.content}
+          mediaType={resolvedMediaType}
+          format="markdown"
+        />
+      ) : (
+        <ArtifactVersionComments artifact={effectiveArtifact} onOpenVersion={openVersion} text>
           <FileTextView
             name={artifact.name}
             content={textData.content}
             mediaType={resolvedMediaType}
-            format="markdown"
-          />
-        ) : (
-          <ArtifactVersionComments artifact={effectiveArtifact} onOpenVersion={openVersion} text>
-            <FileTextView
-              name={artifact.name}
-              content={textData.content}
-              mediaType={resolvedMediaType}
-            />
-          </ArtifactVersionComments>
-        )
-      ) : text.error ? (
-        <ViewerReadError
-          error={
-            text.error instanceof ArtifactRecoveryError
-              ? text.error.message
-              : t`The service remembers this result, but its saved content is no longer available. Lineage still shows where it came from.`
-          }
-          onRetry={() => void text.refetch()}
-        />
-      ) : (
-        <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
-      )
-    ) : cad ? (
-      canLoadInline ? (
-        <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />}>
-          <CadFileView
-            bytes={image.data?.bytes}
-            error={image.error?.message}
-            format={cad}
-            name={fileName(artifact.name)}
-            onRetry={() => void image.refetch()}
-            source={source}
-          />
-        </Suspense>
-      ) : (
-        <ViewerTooLarge
-          onPreview={() => setPreviewAnyway(true)}
-          size={previewSize}
-          source={source}
-        />
-      )
-    ) : canPreviewImage ? (
-      canLoadInline ? (
-        <ArtifactVersionComments
-          artifact={artifact}
-          onOpenVersion={openVersion}
-          svg={
-            isSvg(artifact.media_type || imageMediaType(artifact.name))
-              ? image.data?.bytes
-              : undefined
-          }
-        >
-          <ImageResourceView
-            bytes={image.data?.bytes}
-            error={image.error?.message}
-            mediaType={artifact.media_type || imageMediaType(artifact.name)}
-            name={artifact.name}
           />
         </ArtifactVersionComments>
-      ) : (
-        <ViewerTooLarge
-          onPreview={() => setPreviewAnyway(true)}
-          size={previewSize}
+      )
+    ) : text.error ? (
+      <ViewerReadError
+        error={
+          text.error instanceof ArtifactRecoveryError
+            ? text.error.message
+            : t`The service remembers this result, but its saved content is no longer available. Lineage still shows where it came from.`
+        }
+        onRetry={() => void text.refetch()}
+      />
+    ) : (
+      <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
+    )
+  ) : cad ? (
+    canLoadInline ? (
+      <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />}>
+        <CadFileView
+          bytes={image.data?.bytes}
+          error={image.error?.message}
+          format={cad}
+          name={fileName(artifact.name)}
+          onRetry={() => void image.refetch()}
           source={source}
         />
-      )
+      </Suspense>
     ) : (
-      <ViewerNoPreview onShowText={() => setAsText(true)} source={source} />
-    );
+      <ViewerTooLarge onPreview={() => setPreviewAnyway(true)} size={previewSize} source={source} />
+    )
+  ) : canPreviewImage ? (
+    canLoadInline ? (
+      <ArtifactVersionComments
+        artifact={artifact}
+        onOpenVersion={openVersion}
+        svg={isSvg(imageType) ? image.data?.bytes : undefined}
+      >
+        <ImageResourceView
+          bytes={image.data?.bytes}
+          error={image.error?.message}
+          mediaType={imageType}
+          name={artifact.name}
+        />
+      </ArtifactVersionComments>
+    ) : (
+      <ViewerTooLarge onPreview={() => setPreviewAnyway(true)} size={previewSize} source={source} />
+    )
+  ) : (
+    <ViewerNoPreview onShowText={() => setAsText(true)} source={source} />
+  );
   return (
     <FileViewerShell
       source={source}
       showIdentity={showIdentity}
       hasDocumentActions={!canPreviewImage && isDocument}
       label={t`Artifact views`}
+      openWith={viewers.openWith}
       tabs={[
         {
           value: 'preview',
@@ -380,7 +415,9 @@ function ArtifactFileView({
           content: (
             <>
               {currentFileAction}
-              {readsBytes ? (
+              {plugin ? (
+                preview
+              ) : readsBytes ? (
                 <div className="flex h-full min-h-0 flex-col gap-2">
                   <div className="min-h-0 flex-1">{preview}</div>
                   {image.data?.recovered ? (

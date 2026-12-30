@@ -48,6 +48,7 @@ import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { useFrameModes } from './primitives/frame-modes';
 import { useRememberedView } from './remembered-view';
 import { ViewerToolbarHost } from './viewer-toolbar-context';
+import type { OpenWith } from './viewer-registry';
 import { t } from '@lingui/core/macro';
 
 export interface FileViewerTab {
@@ -95,6 +96,7 @@ export function FileViewerShell({
   showIdentity = true,
   identity: cardIdentity,
   lineage,
+  openWith,
 }: {
   source: FileViewerSource;
   tabs: readonly FileViewerTab[];
@@ -108,6 +110,8 @@ export function FileViewerShell({
   identity?: ReactNode;
   /** The file's recorded history: the frame adds Lineage beside the renderer's modes. */
   lineage?: ReactNode;
+  /** The file's other viewers, for Open with in the … menu. */
+  openWith?: OpenWith;
 }) {
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   // Line wrap is enabled by default; FileSourceView persists per-file-type overrides.
@@ -268,8 +272,7 @@ export function FileViewerShell({
   // When the active renderer owns its own Source mode (e.g. LaTeX on a failed build),
   // its registered facts (like "failed just now") remain authoritative.
   const frameSource = frameActive && isSourceMode({ value: selectedValue });
-  const positioned =
-    selectedValue === LINEAGE_VIEW || (!frameSource && rendererFacts.length > 0);
+  const positioned = selectedValue === LINEAGE_VIEW || (!frameSource && rendererFacts.length > 0);
   // A view with no mode segment (one representation) states its facts and its size.
   const what = !positioned
     ? size
@@ -380,6 +383,7 @@ export function FileViewerShell({
                                     hasDocumentActions={hasDocumentActions}
                                     contents={contents}
                                     addToMessage={addToMessage}
+                                    openWith={openWith}
                                     comments={
                                       <>
                                         <span

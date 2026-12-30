@@ -42,6 +42,8 @@ interface WorkspaceResourceBrowserProps {
   onOpenResource: (resource: WorkspaceResource) => void;
   pending?: boolean;
   resources: readonly WorkspaceResource[];
+  /** The open conversation, which a plugin's viewer is opened in. */
+  sessionId?: string;
   workspaceId: string;
 }
 
@@ -52,6 +54,7 @@ export function WorkspaceResourceBrowser({
   onOpenResource,
   pending,
   resources,
+  sessionId,
   workspaceId,
 }: WorkspaceResourceBrowserProps) {
   const hostRef = useRef<HTMLElement>(null);
@@ -161,7 +164,11 @@ export function WorkspaceResourceBrowser({
           <ResizableHandle aria-label={t`Resize workspace resource list`} withHandle />
           <ResizablePanel id="workspace-resource-preview" minSize="320px">
             <Suspense fallback={<PreviewLoading />}>
-              <WorkspaceResourceView resource={selected} workspaceId={workspaceId} />
+              <WorkspaceResourceView
+                resource={selected}
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+              />
             </Suspense>
           </ResizablePanel>
         </ResizablePanelGroup>

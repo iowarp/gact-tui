@@ -6284,6 +6284,10 @@ msgstr "32 の言語と地域、{sizeLabel}"
 msgid "32 languages and regions, {unpackedSize} on disk"
 msgstr "32 の言語と地域、ディスク上 {unpackedSize}"
 
+#: src/components/clio/viewer-registry.ts
+msgid "3D model"
+msgstr ""
+
 #: src/components/clio/cad-file-view.tsx
 msgid "3D view needs WebGL"
 msgstr "3D 表示には WebGL が必要です"
@@ -8796,6 +8800,10 @@ msgstr "常に承認"
 msgid "Always on"
 msgstr "常にオン"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Always open {type} files with this"
+msgstr ""
+
 #: src/components/reui/time-picker.tsx
 msgid "AM"
 msgstr "午前"
@@ -10522,6 +10530,10 @@ msgstr "エージェント一覧に戻る"
 msgid "Back to the composer"
 msgstr "入力欄に戻る"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Back to the default"
+msgstr ""
+
 #: src/components/clio/document-working-copy.tsx
 msgid "Back to the document"
 msgstr "ドキュメントに戻る"
@@ -11185,6 +11197,7 @@ msgstr "ソースからビルド: {source}"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/plugin-presentation.ts
 msgid "Built in"
@@ -12108,6 +12121,7 @@ msgid "Changed from {previousStatus} to {status}"
 msgstr "{previousStatus}から{status}に変更"
 
 #: src/components/clio/diff-lines.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Changed lines"
 msgstr "変更された行"
 
@@ -17406,6 +17420,7 @@ msgid "Dark theme"
 msgstr "ダークテーマ"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Dashboard"
 msgstr "ダッシュボード"
 
@@ -17430,6 +17445,10 @@ msgstr "データ"
 #: src/widget-gallery-demos.ts
 msgid "Data and space"
 msgstr "データと空間"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Data arrays"
+msgstr ""
 
 #: src/widget-preview-app.tsx
 msgid "Data selection"
@@ -18327,6 +18346,7 @@ msgstr "診断メモまたはエラー抜粋"
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/mermaid-diagram.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/widget-gallery-demos.ts
 msgid "Diagram"
 msgstr "図"
@@ -18666,6 +18686,7 @@ msgid "Docker is ready."
 msgstr "Dockerの準備ができています。"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 msgid "Document"
@@ -22212,6 +22233,10 @@ msgstr "形式"
 msgid "Format version"
 msgstr "形式バージョン"
 
+#: src/components/clio/viewer-registry.ts
+msgid "Formatted document"
+msgstr ""
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Formula"
 msgstr "数式"
@@ -23765,6 +23790,7 @@ msgstr "このギャラリー用に作成した試験片上の、説明用の無
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/managed-service-parameters.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/components/reui/file-type.tsx
 msgid "Image"
 msgstr "画像"
@@ -26198,6 +26224,10 @@ msgstr "LaTeX"
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
 msgstr "LaTeXドキュメント"
+
+#: src/components/clio/viewer-registry.ts
+msgid "LaTeX paper"
+msgstr ""
 
 #: src/components/clio/document-source-view.tsx
 msgid "LaTeX source"
@@ -32676,6 +32706,7 @@ msgid "Note, not sent to the agent"
 msgstr "メモ (エージェントには未送信)"
 
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/viewer-registry.ts
 #: src/lib/media-types.ts
 msgid "Notebook"
 msgstr "ノートブック"
@@ -33456,6 +33487,7 @@ msgstr "未解決"
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
+#: src/components/clio/open-with-dialog.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -34318,6 +34350,14 @@ msgstr "Web ページを開く: {url}"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open website"
 msgstr "Web サイトを開く"
+
+#: src/components/clio/open-with-dialog.tsx
+msgid "Open with"
+msgstr ""
+
+#: src/components/clio/file-viewer-actions.tsx
+msgid "Open with…"
+msgstr ""
 
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
@@ -35807,6 +35847,10 @@ msgstr "配置"
 msgid "Placement for {title}: {placement}"
 msgstr "{title} の配置: {placement}"
 
+#: src/components/clio/viewer-registry.ts
+msgid "Plain text"
+msgstr ""
+
 #: src/components/clio/settings-security.tsx
 msgid "Plaintext file fallback"
 msgstr "平文ファイルへのフォールバック"
@@ -35971,6 +36015,10 @@ msgstr "テストサウンドを再生"
 #: src/widget-preview-app.tsx
 msgid "Play walkthrough"
 msgstr "解説を再生"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Player"
+msgstr ""
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Plot"
@@ -48480,6 +48528,7 @@ msgstr "Tabで中を表示"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/hdf5-viewer-frame.tsx
+#: src/components/clio/viewer-registry.ts
 msgid "Table"
 msgstr "表"
 
@@ -56025,6 +56074,10 @@ msgstr "ビジュアルを表示"
 msgid "Viewer"
 msgstr "ビューアー"
 
+#: src/components/clio/open-with-dialog.tsx
+msgid "Viewers"
+msgstr ""
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Violet"
 msgstr "紫"
@@ -56467,6 +56520,10 @@ msgstr "Web アドレス内のパスワード"
 #: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "ウェブブラウザー"
+
+#: src/components/clio/viewer-registry.ts
+msgid "Web page"
+msgstr ""
 
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
