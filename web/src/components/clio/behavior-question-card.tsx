@@ -3,7 +3,16 @@ import { PencilLineIcon, PlugIcon, RepeatIcon, ShieldQuestionIcon } from 'lucide
 import { useState } from 'react';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { behaviorName } from '@/lib/plugin-card-text';
-import { AskBody, AskButton, AskCard, AskError, AskFacts, AskOptions, AskSection, type AskFact } from './ask-card';
+import {
+  AskBody,
+  AskButton,
+  AskCard,
+  AskError,
+  AskFacts,
+  AskOptions,
+  AskSection,
+  type AskFact,
+} from './ask-card';
 import { APPROVE_TONE } from './approval-decision';
 import { AskCode } from './ask-code';
 import { AskComment } from './ask-comment';
@@ -84,9 +93,7 @@ export function BehaviorQuestionCard({
   };
   const title = single?.question || t`Your plugins ask about: ${operation}`;
   const facts: AskFact[] = [
-    ...(single
-      ? [{ label: t`Asked by`, icon: <PlugIcon />, value: by(single), wrap: true }]
-      : []),
+    ...(single ? [{ label: t`Asked by`, icon: <PlugIcon />, value: by(single), wrap: true }] : []),
     ...(askedBy ? [{ label: t`In`, icon: <PlugIcon />, value: askedBy }] : []),
     ...(replacedBy(interaction, nameOf) ?? []),
   ];
@@ -238,9 +245,7 @@ function Options({
       {ask.options.map((option, index) => (
         <AskButton
           aria-pressed={numbered ? undefined : chosen === option}
-          className={
-            chosen === option ? 'border-primary bg-primary/10 text-foreground' : undefined
-          }
+          className={chosen === option ? 'border-primary bg-primary/10 text-foreground' : undefined}
           disabled={disabled}
           key={option}
           number={numbered ? index + 1 : undefined}

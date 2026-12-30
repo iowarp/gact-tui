@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { useRepository } from '@/hooks/use-repository';
-import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { pluginOrigin, pluginReachLabel, pluginTitle } from '@/lib/plugin-question';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -28,8 +27,6 @@ import { DiffLines } from './diff-lines';
 import { PluginFlowShape } from './plugin-flow-shape';
 import { TechnicalDetails } from './technical-details';
 import { t, ph, plural } from '@lingui/core/macro';
-
-const { agent } = vocab;
 
 const REACH_ICONS: Record<string, LucideIcon> = {
   files: FileTextIcon,
@@ -82,13 +79,7 @@ export function PluginCodeDialog({
 }
 
 /** Reading, or why it could not be read. */
-function Unread({
-  error,
-  onRetry,
-}: {
-  error: Error | null;
-  onRetry: () => void;
-}) {
+function Unread({ error, onRetry }: { error: Error | null; onRetry: () => void }) {
   if (!error) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
@@ -264,9 +255,7 @@ function PluginReach({ plugin }: { plugin: PluginReview }) {
       {items.length === 0 ? (
         <p className="flex items-start gap-2 text-sm">
           <ShieldCheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
-          <span>
-            {t`Works only through ${agent}'s agents: it does not open files, use the network or run commands itself.`}
-          </span>
+          <span>{t`Its code does not open files, use the network or run commands by itself.`}</span>
         </p>
       ) : (
         <ul className="grid gap-1">
@@ -288,11 +277,8 @@ function PluginCode({ plugin, focusFile }: { plugin: PluginReview; focusFile: st
     ([left], [right]) => Number(right === focusFile) - Number(left === focusFile),
   );
   return (
-    <TechnicalDetails
-      className="text-xs"
-      contentClassName="mt-2 grid min-w-0 gap-3"
-      title={t`Show the code`}
-    >
+    <section aria-label={t`Its files`} className="grid min-w-0 gap-3 text-xs">
+      <h3 className="text-sm font-medium">{t`Its files`}</h3>
       {files.length === 0 ? (
         <p className="text-muted-foreground">{t`No code was included with this review.`}</p>
       ) : (
@@ -310,6 +296,6 @@ function PluginCode({ plugin, focusFile }: { plugin: PluginReview; focusFile: st
           {t`The code is long, so only its beginning is shown here.`}
         </p>
       ) : null}
-    </TechnicalDetails>
+    </section>
   );
 }

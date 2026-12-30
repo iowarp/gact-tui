@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { insideTranslation, literalText } from './check_unlocalized_copy.mjs';
 
-const WORDS = /\b(?:hooks?|payloads?|capabilit(?:y|ies)|MCP|A2UI|manifests?|matchers?|fail[ -]closed)\b/iu;
+const WORDS =
+  /\b(?:hooks?|payloads?|capabilit(?:y|ies)|MCP|A2UI|manifests?|matchers?|fail[ -]closed)\b/iu;
 
 const FILES = [
   'web/src/lib/plugin-card-text.ts',

@@ -14,7 +14,6 @@ import {
 import { ph, plural, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
 import { formatList, formatLocale, formatNumber } from './locale-format';
-import { humanizePluginId } from './plugin-presentation';
 
 /**
  * What a plugin's card says, in words. The service sends typed lines; this writes the rows a
@@ -229,7 +228,9 @@ function secret({ name, holder, host }: Line<'secret'>): string {
 }
 
 const named = ({ title, name }: { title: string; name: string }) =>
-  title && title !== name ? t({ message: `${title} (${name})`, comment: 'A title and its id' }) : name;
+  title && title.toLowerCase() !== name.toLowerCase()
+    ? t({ message: `${title} (${name})`, comment: 'A title and its id' })
+    : title || name;
 
 function runs(line: Line<'runs'>): string {
   const name = named(line);
@@ -344,7 +345,10 @@ function added(part: string, names: readonly string[]): string {
     case 'flow':
       return plural(count, { one: `the flow ${list}`, other: `the flows ${list}` });
     case 'peer':
-      return plural(count, { one: `the outside agent ${list}`, other: `the outside agents ${list}` });
+      return plural(count, {
+        one: `the outside agent ${list}`,
+        other: `the outside agents ${list}`,
+      });
     case 'mcp_server':
       return plural(count, { one: `the tool server ${list}`, other: `the tool servers ${list}` });
     case 'data':
@@ -413,24 +417,21 @@ const MAY: Record<CardPower, string> = {
 /** The author's name of a behavior, without the plugin's id before it. */
 export function behaviorName({ title, name }: { title: string; name: string }): string {
   const bare = name.replace(/#\d+$/u, '').split('.').at(-1) ?? name;
-  return title || bare.replaceAll(/[_-]+/gu, ' ').replace(/^\p{L}/u, (first) => first.toUpperCase());
+  return (
+    title || bare.replaceAll(/[_-]+/gu, ' ').replace(/^\p{L}/u, (first) => first.toUpperCase())
+  );
 }
 
 /** A behavior with its plugin, as a record names them. A hook's id leads with its plugin's. */
-export function behaviorSource({
-  hook,
-  title,
-  plugin,
-}: {
-  hook: string;
-  title: string;
-  plugin: string;
-}): string {
+export function behaviorSource(
+  { hook, title, plugin }: { hook: string; title: string; plugin: string },
+  nameOf: (plugin: string) => string,
+): string {
   const behavior = behaviorName({ title, name: hook });
-  const from = plugin || (/^([a-z0-9][a-z0-9-]*)\.[^.]+$/u.exec(hook)?.[1] ?? '');
-  return from
-    ? t({ message: `${behavior} (${ph({ plugin: humanizePluginId(from) })})`, comment: 'A behavior and its plugin' })
-    : behavior;
+  const id = plugin || (/^([a-z0-9][a-z0-9-]*)\.[^.]+$/u.exec(hook)?.[1] ?? '');
+  if (!id) return behavior;
+  const from = nameOf(id);
+  return t({ message: `${behavior} (${from})`, comment: 'A behavior and its plugin' });
 }
 
 /** The facts of one behavior, each a sentence, by what it is about. */
@@ -593,8 +594,7 @@ export function wholeCardRows(
 ): CardRow[] {
   const rows = cardRows(
     card.lines.filter(
-      (line) =>
-        line.kind !== 'behavior' && !(line.kind === 'sign_in' && elsewhere.has(line.name)),
+      (line) => line.kind !== 'behavior' && !(line.kind === 'sign_in' && elsewhere.has(line.name)),
     ),
   );
   if (!card.confined || card.kind !== 'plugin') return rows;
@@ -624,7 +624,14 @@ export function authorSays(card: PluginCard): string[] {
     if (line.kind !== 'behavior') return [];
     const name = behaviorName(line);
     const { description } = line;
-    return [description ? t({ message: `${name}: ${description}`, comment: 'A behavior and what the author says of it' }) : name];
+    return [
+      description
+        ? t({
+            message: `${name}: ${description}`,
+            comment: 'A behavior and what the author says of it',
+          })
+        : name,
+    ];
   });
   return [...(card.description ? [card.description] : []), ...behaviors];
 }

@@ -1,4 +1,9 @@
-import type { OpenPluginQuestion, PendingInteraction, PluginQuestion } from '@clio/core/v3';
+import {
+  behaviorQuestionSchema,
+  pluginQuestionSchema,
+  type OpenPluginQuestion,
+  type PendingInteraction,
+} from '@clio/core/v3';
 import behaviorAsks from '../../../packages/core/src/v3/fixtures/hook-question/card.json';
 import changingCard from '../../../packages/core/src/v3/fixtures/plugin-card/changing_hook.json';
 import changing from '../../../packages/core/src/v3/fixtures/plugin-card/changing_hook_difference.json';
@@ -28,7 +33,7 @@ const row = (id: string, input: unknown, hook?: unknown): PendingInteraction =>
     payload: {
       permission_id: id,
       tool_call: { tool_name: hook ? 'shell_bash' : 'plugin_question', input },
-      ...(hook ? { hook } : {}),
+      ...(hook ? { hook: behaviorQuestionSchema.parse(hook) } : {}),
     },
   }) as PendingInteraction;
 
@@ -131,8 +136,8 @@ export const PLUGIN_QUESTIONS = Object.fromEntries(
 
 /** What `GET /v1/plugins/questions/{id}` answers in the review. */
 export function openQuestion(id: string): OpenPluginQuestion {
-  const question = questions[id as State] as unknown as PluginQuestion;
-  return { permission_id: id, session_id: 'sess_root', question: { ...question, question_id: id } };
+  const question = pluginQuestionSchema.parse({ ...questions[id as State], question_id: id });
+  return { permission_id: id, session_id: 'sess_root', question };
 }
 
 const call = { command: 'rm run_04/raw.h5' };

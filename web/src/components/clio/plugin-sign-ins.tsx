@@ -27,11 +27,11 @@ export function PluginSignIns({
   if (signIns.length === 0) return null;
   return (
     <section aria-label={t`Your sign-ins`} className="grid min-w-0 gap-1.5">
-      <h3 className="text-sm font-medium">{t`Your sign-ins`}</h3>
+      <h3 className="font-medium">{t`Your sign-ins`}</h3>
       <ul className="grid min-w-0 gap-3">
         {signIns.map((signIn) => (
           <li
-            className="flex min-w-0 items-start gap-2 text-sm"
+            className="flex min-w-0 items-start gap-2"
             data-slot="plugin-sign-in"
             key={signIn.name}
           >

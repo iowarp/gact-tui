@@ -388,11 +388,6 @@ msgstr "{0, plural, one {# λειτουργία} other {# λειτουργίες
 msgid "{0, plural, one {# field} other {# fields}}"
 msgstr "{0, plural, one {# πεδίο} other {# πεδία}}"
 
-#. placeholder {0}: request.changed.length
-#: src/components/clio/flow-trust-details.tsx
-msgid "{0, plural, one {# file changed since you trusted it} other {# files changed since you trusted it}}"
-msgstr "{0, plural, one {# αρχείο άλλαξε από τότε που το εμπιστευτήκατε} other {# αρχεία άλλαξαν από τότε που το εμπιστευτήκατε}}"
-
 #. placeholder {0}: parseIntCount(filesMatch[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# file matches} other {# files match}}"
@@ -1823,6 +1818,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας είναι συν�
 msgid "{agent} is not installed on that machine yet."
 msgstr "Ο πράκτορας {agent} δεν είναι ακόμη εγκατεστημένος σε εκείνο το μηχάνημα."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "{agent} is reading its code. You can decide without waiting."
+msgstr ""
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python"
 msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται με Python από το Microsoft Store} other {Ο πράκτορας {agent} εκτελείται με Python από το Microsoft Store}}"
@@ -2103,10 +2102,6 @@ msgstr "{approvals, plural, one {# έγκριση} other {# εγκρίσεις}}
 msgid "{attention, plural, one {# needs attention} other {# need attention}}"
 msgstr "{attention, plural, one {# χρειάζεται προσοχή} other {# χρειάζονται προσοχή}}"
 
-#: src/components/clio/flow-trust-details.tsx
-msgid "{author}, not trusted yet"
-msgstr "{author}, δεν είναι ακόμη αξιόπιστος"
-
 #: src/components/clio/cad-tool-panels.tsx
 msgid "{axis} at {position}"
 msgstr "{axis} στη θέση {position}"
@@ -2114,6 +2109,19 @@ msgstr "{axis} στη θέση {position}"
 #: src/components/clio/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr "{beforeLabel} έναντι {afterLabel}"
+
+#. A behavior and its plugin
+#: src/lib/plugin-card-text.ts
+msgid "{behavior} ({from})"
+msgstr ""
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "{behavior}, a behavior of the plugin {from}"
+msgstr ""
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "{behavior}, from your own settings"
+msgstr ""
 
 #: src/components/clio/composer-queue.tsx
 msgid "{below} more"
@@ -2322,6 +2330,10 @@ msgstr "{count, plural, one {# διαθέσιμο για πρόταση, επι�
 msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr "{count, plural, one {# διαθέσιμο για πρόταση} other {# διαθέσιμα για πρόταση}}"
 
+#: src/lib/plugin-presentation.ts
+msgid "{count, plural, one {# behavior} other {# behaviors}}"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# blocked} other {# blocked}}"
 msgstr "{count, plural, one {# αποκλεισμένο} other {# αποκλεισμένα}}"
@@ -2431,7 +2443,6 @@ msgid "{count, plural, one {# hit} other {# hits}}"
 msgstr "{count, plural, one {# αντιστοιχία} other {# αντιστοιχίες}}"
 
 #: src/components/clio/agent-package-items.ts
-#: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
 msgstr "{count, plural, one {# άγκιστρο} other {# άγκιστρα}}"
 
@@ -2467,7 +2478,6 @@ msgstr "{count, plural, one {# γραμμή που ταιριάζει} other {# 
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/settings-tool-permissions.tsx
-#: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{count, plural, one {# διακομιστής MCP} other {# διακομιστές MCP}}"
 
@@ -2529,6 +2539,14 @@ msgstr "{count, plural, one {# πρόβλημα} other {# προβλήματα}}
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# prompt part} other {# prompt parts}}"
 msgstr "{count, plural, one {# τμήμα προτροπής} other {# τμήματα προτροπής}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# Python package, about {size} to download} other {# Python packages, about {size} to download}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# Python package} other {# Python packages}}"
+msgstr ""
 
 #: src/components/clio/question-tool-presentation.ts
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -2603,6 +2621,10 @@ msgstr "{count, plural, one {# εργασία} other {# εργασίες}}"
 msgid "{count, plural, one {# todo changed} other {# todos changed}}"
 msgstr "{count, plural, one {# εκκρεμότητα άλλαξε} other {# εκκρεμότητες άλλαξαν}}"
 
+#: src/lib/plugin-presentation.ts
+msgid "{count, plural, one {# tool server} other {# tool servers}}"
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -2621,6 +2643,14 @@ msgstr "{count, plural, one {# σε αναμονή} other {# σε αναμονή
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# web address password} other {# web address passwords}}"
 msgstr "{count, plural, one {# κωδικός διεύθυνσης ιστού} other {# κωδικοί διευθύνσεων ιστού}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {a function its pages read from, {list}} other {functions its pages read from, {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {a model of its own to choose, {list}} other {models of its own to choose, {list}}}"
+msgstr ""
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
@@ -2681,6 +2711,46 @@ msgstr "{count, plural, one {Έτοιμο, # εργαλείο} other {Έτοιμ
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Send # comment} other {Send # comments}}"
 msgstr "{count, plural, one {Αποστολή # σχολίου} other {Αποστολή # σχολίων}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the command {list}} other {the commands {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the flow {list}} other {the flows {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the name {list} in the agent’s scripts} other {the names {list} in the agent’s scripts}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the outside agent {list}} other {the outside agents {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the reminder to the agent {list}} other {the reminders to the agent {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the setting {list}} other {the settings {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the skill {list}} other {the skills {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the subagent {list}} other {the subagents {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the tool {list}} other {the tools {list}}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {the tool server {list}} other {the tool servers {list}}}"
+msgstr ""
 
 #: src/components/clio/stop-children-dialog.tsx
 msgid "{count, plural, one {This conversation started # task that is still open. Stopping everything cancels it and anything it started; finished results are kept, and you can restart it later.} other {This conversation started # tasks that are still open. Stopping everything cancels them and anything they started; finished results are kept, and you can restart them later.}}"
@@ -2829,6 +2899,10 @@ msgstr "{current} από {total}"
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr "{cut, plural, one {Μήνυμα (η εγγραφή κράτησε την αρχή του· αποκόπηκε # ακόμη χαρακτήρας)} other {Μήνυμα (η εγγραφή κράτησε την αρχή του· αποκόπηκαν # ακόμη χαρακτήρες)}}"
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "{cut, plural, one {The text is long: # character is left out here.} other {The text is long: # characters are left out here.}}"
+msgstr ""
 
 #: src/hooks/use-execution-provenance.ts
 msgid "{danglingEdges, plural, one {# relationship references missing nodes} other {# relationships reference missing nodes}}"
@@ -3222,9 +3296,33 @@ msgstr "{hidden} ακόμη {noun}"
 msgid "{hits} hits and {misses} misses"
 msgstr "{hits} επιτυχίες και {misses} αστοχίες"
 
+#: src/lib/plugin-card-text.ts
+msgid "{host}, a program on this computer"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{host}, a program on this computer, through its tool server {server}"
+msgstr ""
+
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{host}, Models"
 msgstr "{host}, Μοντέλα"
+
+#: src/lib/plugin-card-text.ts
+msgid "{host}, on the internet"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{host}, on the internet, through its tool server {server}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{host}, on your local network"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{host}, on your local network, through its tool server {server}"
+msgstr ""
 
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{host}, Services"
@@ -3714,6 +3812,10 @@ msgstr "{list} και {item}"
 msgid "{list}, {item}"
 msgstr "{list}, {item}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{list}, a part this version of the app cannot name ({part})"
+msgstr ""
+
 #: src/components/clio/workspace-navigation.tsx
 msgid "{listedWorkspaceCount, plural, one {Show all # workspace} other {Show all # workspaces}}"
 msgstr "{listedWorkspaceCount, plural, one {Εμφάνιση # χώρου εργασίας} other {Εμφάνιση και των # χώρων εργασίας}}"
@@ -4110,6 +4212,10 @@ msgstr "Η ενέργεια {name} απέτυχε"
 msgid "{name} failed: {reason}"
 msgstr "Η ενέργεια {name} απέτυχε: {reason}"
 
+#: src/components/clio/installed-plugin-card.tsx
+msgid "{name} has no plugins with anything to read here."
+msgstr ""
+
 #: src/components/clio/provider-setup-state.ts
 msgid "{name} hasn't been checked yet."
 msgstr "Ο πάροχος {name} δεν έχει ελεγχθεί ακόμη."
@@ -4198,6 +4304,14 @@ msgstr "Το πρόσθετο {name} δηλώνει αυτή τη διεύθυν
 #: src/components/clio/new-conversation-draft.tsx
 msgid "{name} new conversation"
 msgstr "Νέα συνομιλία {name}"
+
+#: src/lib/plugin-card-text.ts
+msgid "{name} of its tool server {server}, which can change files"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name} of its tool server {server}, which can only read"
+msgstr ""
 
 #: src/components/clio/settings-reminders.tsx
 msgid "{name} on"
@@ -4311,6 +4425,22 @@ msgstr "{name}, {note}. Αντιγραφή {path}"
 msgid "{name}, {word}. Check again"
 msgstr "{name}, {word}. Νέος έλεγχος"
 
+#: src/lib/plugin-card-text.ts
+msgid "{name}, about {size}, the first time it is used here"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, an agent at {host}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, an agent at an address you choose"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, an agent that its own code starts"
+msgstr ""
+
 #: src/lib/settings-workspace-name.ts
 msgid "{name}, applies to every conversation in this workspace"
 msgstr "{name}, ισχύει για κάθε συνομιλία σε αυτόν τον χώρο εργασίας"
@@ -4323,6 +4453,14 @@ msgstr "{name}, άλλαξε σε αυτήν τη συνομιλία"
 msgid "{name}, page {currentPage} of {pageCount}"
 msgstr "{name}, σελίδα {currentPage} από {pageCount}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{name}, the first time it is used here"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, the program {command} on this computer"
+msgstr ""
+
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "{name}, tools listed once enabled"
 msgstr "{name}· τα εργαλεία εμφανίζονται μόλις ενεργοποιηθεί"
@@ -4334,6 +4472,24 @@ msgstr "{name}, Γύρος {number}: Είσοδος"
 #: src/components/clio/flow-step-details.tsx
 msgid "{name}, Turn {number}: Output"
 msgstr "{name}, Γύρος {number}: Έξοδος"
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, which can change files"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{name}, which can only read"
+msgstr ""
+
+#. A behavior and what the author says of it
+#: src/lib/plugin-card-text.ts
+msgid "{name}: {description}"
+msgstr ""
+
+#. A behavior and what it does
+#: src/lib/plugin-card-text.ts
+msgid "{name}: {said}"
+msgstr ""
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}, {attempts} attempts."
@@ -4887,6 +5043,10 @@ msgstr "{repeat} {time}"
 msgid "{repeatCaption} at {time}"
 msgstr "{repeatCaption} στις {time}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{replaced}, with its own tool {tool}"
+msgstr ""
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "{repository} already matches this host."
 msgstr "Το αποθετήριο {repository} ταιριάζει ήδη με αυτόν τον υπολογιστή."
@@ -4996,6 +5156,10 @@ msgstr "{runtime}: δεν είναι εγκατεστημένο."
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is ready."
 msgstr "{runtime}: έτοιμο."
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "{same, plural, one {# other plugin stays as it is.} other {# other plugins stay as they are.}}"
+msgstr ""
 
 #: src/components/clio/composer-queue.tsx
 msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
@@ -5406,12 +5570,12 @@ msgid "{summary} ({count})"
 msgstr "{summary} ({count})"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "{summary}. Changed executable parts wait for the trust step."
-msgstr "{summary}. Τα εκτελέσιμα μέρη που άλλαξαν περιμένουν το βήμα εμπιστοσύνης."
-
-#: src/components/clio/marketplace-manager.tsx
 msgid "{summary}. Trust it to load its plugins."
 msgstr "{summary}. Δηλώστε ότι την εμπιστεύεστε για να φορτωθούν τα πρόσθετά της."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "{summary}. What changed in them waits for you to trust it."
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "{surfaces, plural, one {# {a2ui} surface} other {# {a2ui} surfaces}}"
@@ -5533,6 +5697,11 @@ msgstr "{thoughts, plural, =1 {σκέφτηκε μία φορά} other {σκέφ
 msgid "{time} left"
 msgstr "Απομένουν {time}"
 
+#. A title and its id
+#: src/lib/plugin-card-text.ts
+msgid "{title} ({name})"
+msgstr ""
+
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title} (μη διαθέσιμο)"
@@ -5545,8 +5714,21 @@ msgstr "{title} {file}: εισαγωγή \"{after}\""
 msgid "{title} {file}: replace \"{before}\" with \"{after}\""
 msgstr "{title} {file}: αντικατάσταση \"{before}\" με \"{after}\""
 
+#: src/components/clio/plugin-update-notice.tsx
+msgid "{title} changed"
+msgstr ""
+
+#: src/components/clio/plugin-update-notice.tsx
+msgid "{title} changed. The new version is used from now on."
+msgstr ""
+
 #: src/components/clio/plugin-view/plugin-view.tsx
 msgid "{title} could not be opened"
+msgstr ""
+
+#. placeholder {0}: undo.error.message
+#: src/components/clio/plugin-update-notice.tsx
+msgid "{title} could not go back: {0}"
 msgstr ""
 
 #: src/components/clio/archived-sessions-dialog.tsx
@@ -5601,6 +5783,18 @@ msgstr "Οι ρυθμίσεις {title} αποθηκεύτηκαν"
 #: src/components/clio/settings-tools-table.tsx
 msgid "{title} tools"
 msgstr "Εργαλεία {title}"
+
+#: src/lib/plugin-card-text.ts
+msgid "{title}, a page in the left bar"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{title}, a tab beside the conversation"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{title}, a viewer for {files} files"
+msgstr ""
 
 #: src/components/clio/a2ui-step-list.tsx
 msgid "{title}, failed at step {current} of {count}"
@@ -6352,6 +6546,10 @@ msgstr "Ένα σενάριο στο παρασκήνιο δεν έχει βήμ
 msgid "A blocked tool is hidden from the agent, and a call to it is refused. The agent can call a tool itself, from a script it writes, or both."
 msgstr "Ένα αποκλεισμένο εργαλείο δεν φαίνεται στον πράκτορα και κάθε κλήση του απορρίπτεται. Ο πράκτορας μπορεί να καλεί ένα εργαλείο απευθείας, από script που γράφει ή και με τους δύο τρόπους."
 
+#: src/lib/plugin-card-text.ts
+msgid "a branch or rewind of the conversation"
+msgstr ""
+
 #: src/components/clio/model-acquisition.tsx
 msgid "A branch or tag is resolved once to a commit. Retries keep that same commit even if the branch changes."
 msgstr "Ένας κλάδος ή μια ετικέτα επιλύεται μία φορά σε commit. Οι επαναλήψεις διατηρούν το ίδιο commit ακόμη κι αν αλλάξει ο κλάδος."
@@ -6462,10 +6660,6 @@ msgstr "Μια URL αποθετηρίου git ή ένας φάκελος στο�
 msgid "A grid layer could not be read: {reason}"
 msgstr "Ένα επίπεδο πλέγματος δεν μπόρεσε να διαβαστεί: {reason}"
 
-#: src/components/clio/answer-hook-notice.tsx
-msgid "a hook"
-msgstr "ένα άγκιστρο"
-
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "A hosted or self-run model API."
 msgstr "Ένα API μοντέλων που φιλοξενείται ή εκτελείται από εσάς."
@@ -6530,6 +6724,10 @@ msgstr "Μείγμα ειδικών: {sizes} συνολικά."
 msgid "A new subagent"
 msgstr "Νέος υποπράκτορας"
 
+#: src/components/clio/plugin-explorer.tsx
+msgid "A new version waits. What it can do is below; trust its source to use it."
+msgstr ""
+
 #: src/components/clio/closed-view-card.tsx
 msgid "A newer live view replaced this one."
 msgstr "Μια νεότερη ζωντανή προβολή αντικατέστησε αυτήν."
@@ -6569,6 +6767,22 @@ msgstr "Αυτόν τον εξωτερικό πράκτορα τον παρέχ�
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "A plugin with {kinds}. Adding it to a conversation brings both."
 msgstr "Ένα πρόσθετο με {kinds}. Η προσθήκη του σε μια συζήτηση φέρνει και τα δύο."
+
+#: src/hooks/use-behavior-source.ts
+msgid "a plugin’s behavior"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "A plugin’s behavior asked, and nobody was there to answer"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "A plugin’s behavior asked, and the approval mode {mode} answered yes"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "A plugin’s behavior blocked it"
+msgstr ""
 
 #: src/components/clio/server-surface-refusal-row.tsx
 msgid "A plugin's view was not shown"
@@ -6622,6 +6836,10 @@ msgstr "Εκτελείται μια απάντηση"
 msgid "A repository URL, or a folder on the agent host."
 msgstr "Μια URL αποθετηρίου ή ένας φάκελος στον κεντρικό υπολογιστή του πράκτορα."
 
+#: src/lib/plugin-card-text.ts
+msgid "a request to the model"
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "A restart keeps the steps that finished."
 msgstr "Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
@@ -6645,6 +6863,10 @@ msgstr "Ένα σενάριο, {caller}"
 #: src/components/clio/session-behavior-options.ts
 msgid "A second AI agent reviews tool calls."
 msgstr "Ένας δεύτερος πράκτορας ΤΝ ελέγχει τις κλήσεις εργαλείων."
+
+#: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, on {hosts}"
+msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "A separate browser"
@@ -6736,6 +6958,22 @@ msgstr "Απορρίφθηκε απόσυρση"
 #: src/components/clio/document-workspace.tsx
 msgid "A working copy is open; stable saves become revisions."
 msgstr "Ένα αντίγραφο εργασίας είναι ανοιχτό· οι σταθερές αποθηκεύσεις γίνονται αναθεωρήσεις."
+
+#: src/lib/plugin-question.ts
+msgid "A yes has it used in all your conversations, from the next message."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "A yes has it used in this project’s conversations, from the next message."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "A yes trusts it, and has it used only where it is added."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "A yes trusts it, and runs the flow here."
+msgstr ""
 
 #: src/gallery-skill-dialog.tsx
 msgid "A2UI Basic"
@@ -7068,6 +7306,7 @@ msgstr "Υποσέλιδο ακαδημαϊκής δήλωσης"
 msgid "Accept"
 msgstr "Αποδοχή"
 
+#: src/components/clio/plugin-question-card.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Accept"
@@ -7464,6 +7703,14 @@ msgstr "Προσθήκη διακομιστή μοντέλων"
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "Προσθέστε έναν διακομιστή μοντέλων σε αυτόν τον υπολογιστή, σε άλλο μηχάνημα ή σε κόμβο συστοιχίας."
 
+#: src/lib/plugin-card-text.ts
+msgid "add a note"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "add a note under the answer"
+msgstr ""
+
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-peers.tsx
 msgid "Add a peer"
@@ -7674,6 +7921,14 @@ msgstr "Προσθήκη κεντρικού υπολογιστή SSH"
 msgid "Add subject"
 msgstr "Προσθήκη θέματος"
 
+#: src/lib/plugin-card-text.ts
+msgid "add text for the agent"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "add text that the agent reads"
+msgstr ""
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
 msgstr "Προσθέστε τη σύνδεση «{connection}» στις Επεκτάσεις για να χρησιμοποιήσετε τα εργαλεία αυτού του πρόσθετου."
@@ -7858,6 +8113,10 @@ msgstr "{agentNameType, select, common {Προστέθηκε από τον πρ�
 msgid "Added by {editor} for {original}"
 msgstr "Προστέθηκε από {editor} για {original}"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Added by a plugin’s behavior"
+msgstr ""
+
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
 #: src/lib/discover-card.ts
@@ -7939,6 +8198,7 @@ msgid "Address, account, route, and key for one SSH computer."
 msgstr "Διεύθυνση, λογαριασμός, διαδρομή και κλειδί για έναν υπολογιστή SSH."
 
 #: src/components/clio/save-user-agent-dialog.tsx
+#: src/lib/plugin-card-text.ts
 msgid "Adds"
 msgstr "Προσθέτει"
 
@@ -8020,9 +8280,17 @@ msgstr "μετά"
 msgid "After"
 msgstr "Μετά"
 
+#: src/lib/plugin-card-text.ts
+msgid "after a long conversation was shortened"
+msgstr ""
+
 #: src/components/clio/settings-fleet.tsx
 msgid "After a run of searches and reads, remind the agent that Explore can take over the search. It is a suggestion; the agent decides."
 msgstr "Μετά από μια σειρά αναζητήσεων και αναγνώσεων, υπενθυμίζει στον πράκτορα ότι το Explore μπορεί να αναλάβει την αναζήτηση. Είναι πρόταση· αποφασίζει ο πράκτορας."
+
+#: src/lib/plugin-card-text.ts
+msgid "after a tool has answered"
+msgstr ""
 
 #: src/components/clio/settings-health-views.tsx
 msgid "After a tool runs"
@@ -8032,6 +8300,14 @@ msgstr "Μετά την εκτέλεση ενός εργαλείου"
 msgid "After each completed turn"
 msgstr "Μετά από κάθε ολοκληρωμένο γύρο"
 
+#: src/lib/plugin-card-text.ts
+msgid "after each reply of the model"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "after each step of the agent"
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "After existing rules"
 msgstr "Μετά τους υπάρχοντες κανόνες"
@@ -8039,6 +8315,10 @@ msgstr "Μετά τους υπάρχοντες κανόνες"
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "After optimization"
 msgstr "Μετά τη βελτιστοποίηση"
+
+#: src/lib/plugin-card-text.ts
+msgid "after the agent has answered"
+msgstr ""
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "after the calls behind this result had begun"
@@ -8929,10 +9209,6 @@ msgstr "Στοιχείο της λίστας αποδοχής του εγκεκ�
 msgid "An organization setting blocks sign-in storage"
 msgstr "Μια ρύθμιση του οργανισμού αποκλείει την αποθήκευση συνδέσεων"
 
-#: src/components/clio/settings-plugins.tsx
-msgid "An update changes parts that run here. The installed version keeps running until you trust it."
-msgstr "Μια ενημέρωση αλλάζει μέρη που εκτελούνται εδώ. Η εγκατεστημένη έκδοση συνεχίζει να εκτελείται μέχρι να την εμπιστευτείτε."
-
 #: src/tauri/desktop-updater.ts
 msgid "An update is already in progress."
 msgstr "Μια ενημέρωση βρίσκεται ήδη σε εξέλιξη."
@@ -8940,6 +9216,10 @@ msgstr "Μια ενημέρωση βρίσκεται ήδη σε εξέλιξη.
 #: src/widget-gallery-demos.ts
 msgid "An update on the field data"
 msgstr "Μια ενημέρωση για τα δεδομένα πεδίου"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "An update waits. Read what it changes, and trust it to use it. The installed version keeps running until then."
+msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-folders-model.ts
@@ -9012,6 +9292,10 @@ msgstr "Ένας άλλος εξωτερικός πράκτορας ή ένα ε
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Ένα άλλο πρόσθετο χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
 
+#: src/lib/plugin-question.ts
+msgid "Another plugin you have goes by the same name."
+msgstr ""
+
 #: src/providers/connection-provider.tsx
 msgid "Another saved agent already uses this address. Remove it or connect to this one first."
 msgstr "Ένας άλλος αποθηκευμένος πράκτορας χρησιμοποιεί ήδη αυτήν τη διεύθυνση. Αφαιρέστε τον ή συνδεθείτε πρώτα σε αυτόν."
@@ -9034,6 +9318,7 @@ msgid "Another window is using this page."
 msgstr "Άλλο παράθυρο χρησιμοποιεί αυτή τη σελίδα."
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/pending-interaction-question-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
 #: src/components/clio/run-record.tsx
@@ -9065,9 +9350,25 @@ msgstr "Απαντήστε παρακάτω: {label}"
 msgid "Answer comparison"
 msgstr "Σύγκριση απαντήσεων"
 
+#: src/lib/plugin-card-text.ts
+msgid "answer in its place"
+msgstr ""
+
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer in message box"
 msgstr "Απάντηση στο πεδίο σύνταξης"
+
+#: src/lib/plugin-card-text.ts
+msgid "answer in place of {tools}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "answer in place of any tool"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "answer in place of the model"
+msgstr ""
 
 #: src/components/clio/science-findings.tsx
 msgid "Answer in the conversation"
@@ -9076,6 +9377,10 @@ msgstr "Απάντηση στη συνομιλία"
 #: src/components/clio/open-question-list.tsx
 msgid "Answer needed to continue"
 msgstr "Απαιτείται απάντηση για να συνεχίσει"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Answer of a plugin’s behavior"
+msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answer rejected by MCP schema"
@@ -9116,6 +9421,10 @@ msgstr "{agentNameType, select, common {Απαντήστε όταν είστε �
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer when ready. {agent} can continue working; your answer enters the message queue."
 msgstr "{agentNameType, select, common {Απαντήστε όταν είστε έτοιμοι. Ο πράκτορας μπορεί να συνεχίσει να εργάζεται· η απάντησή σας μπαίνει στην ουρά μηνυμάτων.} other {Απαντήστε όταν είστε έτοιμοι. Ο πράκτορας {agent} μπορεί να συνεχίσει να εργάζεται· η απάντησή σας μπαίνει στην ουρά μηνυμάτων.}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "answer your message in place of the agent"
+msgstr ""
 
 #: src/components/clio/run-record.tsx
 msgid "Answer: {answer}"
@@ -9164,6 +9473,10 @@ msgstr "Απαντήθηκε από τον πράκτορα"
 msgid "Answered by you"
 msgstr "Απαντήθηκε από εσάς"
 
+#: src/components/clio/permission-request-text.ts
+msgid "Answered in your plugins"
+msgstr ""
+
 #: src/components/clio/more-details-panel.tsx
 msgid "Answering"
 msgstr "Απάντηση σε εξέλιξη"
@@ -9172,6 +9485,7 @@ msgstr "Απάντηση σε εξέλιξη"
 msgid "Answering:"
 msgstr "Απάντηση σε:"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/question-bundle-response.tsx
 msgid "Answers"
 msgstr "Απαντήσεις"
@@ -9222,6 +9536,10 @@ msgstr "Οποιοσδήποτε ρυθμισμένος πάροχος"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any conversation"
 msgstr "Οποιαδήποτε συνομιλία"
+
+#: src/lib/plugin-card-text.ts
+msgid "any tool the agent uses"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -9631,6 +9949,7 @@ msgstr "Επιστημονικά μοντέλα φιλοξενούμενα στ�
 msgid "Argument {key}"
 msgstr "Όρισμα {key}"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/permission-response.tsx
@@ -9759,6 +10078,10 @@ msgstr "Κάντε μια συμπληρωματική ερώτηση για α�
 msgid "Ask a follow-up question"
 msgstr "Συμπληρωματική ερώτηση"
 
+#: src/lib/plugin-card-text.ts
+msgid "ask a model"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Ask a question"
 msgstr "Ερώτηση προς εσάς"
@@ -9811,6 +10134,14 @@ msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσε
 msgid "Ask the search assistant, and back"
 msgstr "Ερώτηση στον βοηθό αναζήτησης, και επιστροφή"
 
+#: src/lib/plugin-card-text.ts
+msgid "ask you"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "ask you questions"
+msgstr ""
+
 #: src/components/clio/credential-location-row.tsx
 msgid "Ask your IT team to install a system credential store, or to change this policy."
 msgstr "Ζητήστε από την ομάδα πληροφορικής να εγκαταστήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος ή να αλλάξει αυτή την πολιτική."
@@ -9833,10 +10164,15 @@ msgstr "Ρωτήθηκε {0}"
 msgid "Asked a question"
 msgstr "Έκανε μια ερώτηση"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Asked by"
 msgstr "Ζητήθηκε από"
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "Asked by {askedBy}"
+msgstr ""
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Asked for approval, {status}"
@@ -10188,10 +10524,6 @@ msgstr "Έλεγχος ταυτότητας"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Authentication: {0}"
 msgstr "Έλεγχος ταυτότητας: {0}"
-
-#: src/lib/plugin-review.ts
-msgid "Authored by {agent}"
-msgstr "{agentNameType, select, common {Δημιουργήθηκε από τον πράκτορα} other {Δημιουργήθηκε από {agent}}}"
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "Authorization code or redirect URL"
@@ -10677,6 +11009,7 @@ msgid "before"
 msgstr "πριν"
 
 #: src/components/clio/a2ui-compare.tsx
+#: src/components/clio/behavior-question-card.tsx
 #: src/widget-gallery-demos.ts
 msgid "Before"
 msgstr "Πριν"
@@ -10685,13 +11018,41 @@ msgstr "Πριν"
 msgid "Before / after compare"
 msgstr "Σύγκριση πριν / μετά"
 
+#: src/lib/plugin-card-text.ts
+msgid "before a conversation is branched or rewound"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "before a long conversation is shortened"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "before a subagent starts"
+msgstr ""
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Before a tool runs"
 msgstr "Πριν από την εκτέλεση ενός εργαλείου"
 
+#: src/lib/plugin-card-text.ts
+msgid "before each request to the model"
+msgstr ""
+
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "Before optimization"
 msgstr "Πριν από τη βελτιστοποίηση"
+
+#: src/lib/plugin-card-text.ts
+msgid "before the agent starts on your message"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "before the agent uses a tool"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "before the answer is saved"
+msgstr ""
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "before the calls behind this result began"
@@ -10705,6 +11066,10 @@ msgstr "Πριν τον αλλάξετε"
 msgid "Before, version {artifact_version}"
 msgstr "Πριν, έκδοση {artifact_version}"
 
+#: src/components/clio/plugin-card.tsx
+msgid "Before: {before}"
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Before: {text}"
 msgstr "Πριν: {text}"
@@ -10712,6 +11077,11 @@ msgstr "Πριν: {text}"
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Before: nothing"
 msgstr "Πριν: τίποτα"
+
+#. Heading: what a plugin does by itself
+#: src/lib/plugin-card-text.ts
+msgid "Behaviors"
+msgstr ""
 
 #: src/components/clio/science-map.tsx
 msgid "Behind the answer"
@@ -10728,6 +11098,14 @@ msgstr "Μόνο καμπανάκι"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Below every rule"
 msgstr "Κάτω από κάθε κανόνα"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Below is what each of its plugins can do. Trust only sources you know. An update that changes what runs asks again."
+msgstr ""
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Below is what the update changes. Until you trust it, the installed version keeps running."
+msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Berkeley"
@@ -10816,10 +11194,6 @@ msgstr "Αποκλεισμένο"
 #: src/components/clio/run-record.tsx
 msgid "Blocked automatically"
 msgstr "Αποκλείστηκε αυτόματα"
-
-#: src/components/clio/permission-request-text.ts
-msgid "Blocked by a hook"
-msgstr "Αποκλείστηκε από άγκιστρο"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Blocked by an access rule"
@@ -11163,7 +11537,7 @@ msgstr "Μεταγλώττιση της εργασίας…"
 msgid "Building…"
 msgstr "Μεταγλώττιση…"
 
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "Builds and runs code at run time, so its behaviour can't be read from the code alone"
 msgstr "Δημιουργεί και εκτελεί κώδικα κατά την εκτέλεση, επομένως η συμπεριφορά του δεν μπορεί να διαβαστεί μόνο από τον κώδικα"
 
@@ -11391,9 +11765,21 @@ msgstr "Κλήσεις: {label}"
 msgid "Camera and color scale linked with other views"
 msgstr "Κάμερα και χρωματική κλίμακα συνδεδεμένες με άλλες προβολές"
 
+#: src/lib/plugin-card-text.ts
+msgid "Can also"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Can ask you about"
+msgstr ""
+
 #: src/components/clio/session-export-menu.tsx
 msgid "can be large"
 msgstr "μπορεί να είναι μεγάλο"
+
+#: src/lib/plugin-card-text.ts
+msgid "Can change"
+msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Can change while running"
@@ -11402,6 +11788,14 @@ msgstr "Μπορεί να αλλάξει κατά την εκτέλεση"
 #: src/components/clio/flow-run-parts.tsx
 msgid "Can change while running: {detail}"
 msgstr "Μπορεί να αλλάξει κατά την εκτέλεση: {detail}"
+
+#: src/lib/plugin-card-text.ts
+msgid "Can see"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Can stop"
+msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "Can think before answering."
@@ -11786,7 +12180,6 @@ msgid "Cap how far a running workflow may grow. Unlimited leaves it to the workf
 msgstr "Περιορίστε πόσο μπορεί να επεκταθεί μια ροή εργασιών σε εκτέλεση. Με την επιλογή Απεριόριστο, αυτό εξαρτάται από τη ροή εργασιών και τα όρια των υποπρακτόρων."
 
 #: src/components/clio/model-picker-anchors.tsx
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/registry-model-details.tsx
 #: src/lib/model-facets.ts
 #: src/lib/plugin-presentation.ts
@@ -11937,10 +12330,6 @@ msgstr "Δεξιότητες καταλόγου"
 msgid "Catalog source"
 msgstr "Πηγή καταλόγου"
 
-#: src/components/clio/agent-plugin-tree.tsx
-msgid "Catalogs"
-msgstr "Κατάλογοι"
-
 #: src/components/clio/memory-create.tsx
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Category"
@@ -12029,6 +12418,10 @@ msgstr "Αλλαγή προεπιλεγμένου μοντέλου"
 msgid "Change folder"
 msgstr "Αλλαγή φακέλου"
 
+#: src/lib/plugin-card-text.ts
+msgid "change it"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Change mode"
 msgstr "Αλλαγή λειτουργίας"
@@ -12086,7 +12479,6 @@ msgid "Change URL"
 msgstr "Αλλαγή URL"
 
 #: src/components/clio/diff-canvas-view.tsx
-#: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/source-review-panel.tsx
 msgid "Changed"
 msgstr "Τροποποιήθηκε"
@@ -12099,6 +12491,15 @@ msgstr "Αλλάχτηκε το αρχείο {path}"
 msgid "Changed after a result: it replaced a check that already had a result"
 msgstr "Άλλαξε μετά από αποτέλεσμα: αντικατέστησε έλεγχο που είχε ήδη αποτέλεσμα"
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "Changed before it was asked"
+msgstr ""
+
+#. placeholder {0}: changedBy.map(by).join('; ')
+#: src/components/clio/behavior-question-card.tsx
+msgid "Changed before it was asked, by {0}"
+msgstr ""
+
 #: src/lib/composer-reference-domain.ts
 msgid "changed file"
 msgstr "τροποποιημένο αρχείο"
@@ -12109,6 +12510,7 @@ msgstr "Τροποποιημένο αρχείο"
 
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/plugin-review-dialog.tsx
 msgid "Changed files"
 msgstr "Αρχεία που άλλαξαν"
 
@@ -12119,6 +12521,10 @@ msgstr "άλλαξε για αυτή τη συνομιλία"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Changed from {previousStatus} to {status}"
 msgstr "Άλλαξε από {previousStatus} σε {status}"
+
+#: src/components/clio/plugin-card.tsx
+msgid "Changed in this version"
+msgstr ""
 
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/viewer-registry.ts
@@ -12275,12 +12681,12 @@ msgid "Check connections"
 msgstr "Έλεγχος συνδέσεων"
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Check failed, by {hook}"
-msgstr "Ο έλεγχος απέτυχε, από {hook}"
+msgid "Check failed, by {behavior}"
+msgstr ""
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Check failed, by {hook} on the original answer"
-msgstr "Ο έλεγχος απέτυχε, από {hook} στην αρχική απάντηση"
+msgid "Check failed, by {behavior} on the original answer"
+msgstr ""
 
 #: src/tauri/desktop-updater.ts
 msgid "Check for an available update before installing."
@@ -12313,12 +12719,12 @@ msgid "Check job"
 msgstr "Έλεγχος εργασίας"
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Check passed, by {hook}"
-msgstr "Ο έλεγχος πέτυχε, από {hook}"
+msgid "Check passed, by {behavior}"
+msgstr ""
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Check passed, by {hook} on the original answer"
-msgstr "Ο έλεγχος πέτυχε, από {hook} στην αρχική απάντηση"
+msgid "Check passed, by {behavior} on the original answer"
+msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-actions.tsx
@@ -12399,6 +12805,10 @@ msgstr "Έλεγχος ενημερώσεων"
 #: src/components/clio/science-checks-grid.tsx
 msgid "Check written"
 msgstr "Σύνταξη ελέγχου"
+
+#: src/lib/plugin-question.ts
+msgid "Check your connection and accept again. If it happens again, the plugin’s list of packages has to change."
+msgstr ""
 
 #: src/components/clio/openalex-key-request.tsx
 msgid "Check your email and click the activation link. The key works after that."
@@ -13161,6 +13571,10 @@ msgstr "Επιλέξτε τη μηχανή για το νέο επώνυμο σ�
 msgid "Choose the fast model"
 msgstr "Επιλογή γρήγορου μοντέλου"
 
+#: src/lib/plugin-card-text.ts
+msgid "choose the model"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Choose the model it runs on."
 msgstr "Επιλέξτε το μοντέλο με το οποίο εκτελείται."
@@ -13216,6 +13630,10 @@ msgstr "{agentNameType, select, common {Επιλέξτε αν θα συνδεθ�
 #: src/components/clio/settings-voice.tsx
 msgid "Choose whether transcription runs locally on this computer or streams directly to ElevenLabs."
 msgstr "Επιλέξτε αν η απομαγνητοφώνηση εκτελείται τοπικά σε αυτόν τον υπολογιστή ή μεταδίδεται απευθείας στο ElevenLabs."
+
+#: src/lib/plugin-card-text.ts
+msgid "choose which model answers"
+msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement and uncertain changes need review."
@@ -13928,6 +14346,10 @@ msgstr "Συνδυάστε εγκατεστημένες δυνατότητες �
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Comes from"
 msgstr "Προέλευση"
+
+#: src/lib/plugin-card-text.ts
+msgid "Comes with"
+msgstr ""
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
@@ -15067,6 +15489,34 @@ msgstr "Ρυθμίσεις σύνδεσης"
 msgid "Connection succeeded"
 msgstr "Η σύνδεση πέτυχε"
 
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} allowed by an access rule"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} allowed by approval mode: {mode}"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} allowed by its default permission"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} blocked by a plugin’s behavior"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} blocked by an access rule"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} blocked by its default permission"
+msgstr ""
+
+#: src/components/clio/permission-request-text.ts
+msgid "Connection tool {name} covered by its script’s approval"
+msgstr ""
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Connection type"
 msgstr "Τύπος σύνδεσης"
@@ -15138,6 +15588,10 @@ msgstr "Σύνδεσμοι, πρόσθετα, αγορές και δεξιότη
 msgid "Connects from {hostLabel}. A selected key or password is sent privately to this {agent} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
 msgstr "{agentNameType, select, common {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον πράκτορα και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.} other {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον πράκτορα {agent} και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.}}"
 
+#: src/lib/plugin-card-text.ts
+msgid "Connects to"
+msgstr ""
+
 #: src/components/clio/policy-payload-preview.tsx
 msgid "Contact"
 msgstr "Επικοινωνία"
@@ -15178,6 +15632,10 @@ msgstr "Εκκίνηση κοντέινερ"
 #: src/components/clio/service-installation-method.tsx
 msgid "Containers"
 msgstr "Κοντέινερ"
+
+#: src/lib/plugin-card-text.ts
+msgid "Contains"
+msgstr ""
 
 #: src/components/clio/data-table-column-filter.tsx
 msgid "Contains…"
@@ -15892,6 +16350,7 @@ msgstr "Αντιγραφή φακέλου πρακτόρων"
 msgid "Copy and attach"
 msgstr "Αντιγραφή και επισύναψη"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy arguments"
@@ -16331,6 +16790,10 @@ msgstr "Δεν ήταν δυνατή η ολοκλήρωση της σύνδεσ
 msgid "Could not generate sanitized preview."
 msgstr "Αδυναμία δημιουργίας εξυγιασμένης προεπισκόπησης."
 
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Could not go back"
+msgstr ""
+
 #: src/components/clio/managed-services.tsx
 msgid "Could not inspect {executionHostLabel}"
 msgstr "Δεν ήταν δυνατός ο έλεγχος του υπολογιστή {executionHostLabel}"
@@ -16418,6 +16881,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του υπολοίπου
 #: src/tauri/workspace-terminal.ts
 msgid "Could not load the terminal."
 msgstr "Δεν ήταν δυνατή η φόρτωση του τερματικού."
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Could not look for newer packages"
+msgstr ""
 
 #: src/components/clio/settings-security.tsx
 msgid "Could not migrate saved credentials."
@@ -17588,6 +18055,7 @@ msgstr "Αποφασίζει αν μια ενέργεια είναι χαμηλ�
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Decision"
 msgstr "Απόφαση"
@@ -17619,6 +18087,7 @@ msgid "Decline"
 msgstr "Άρνηση"
 
 #: src/components/clio/approval-decision.tsx
+#: src/components/clio/plugin-question-card.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Decline"
@@ -18628,6 +19097,7 @@ msgstr "Έλεγχος χώρου στον δίσκο"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
+#: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/voice-button.tsx
@@ -19210,6 +19680,7 @@ msgstr "Λήψη, {downloaded} από {total} MB"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/downloads-button.tsx
+#: src/lib/plugin-card-text.ts
 #: src/lib/shortcuts/catalog.ts
 msgid "Downloads"
 msgstr "Λήψεις"
@@ -19914,9 +20385,17 @@ msgstr "Η ενεργοποίηση χρειάζεται νεότερη υπηρ
 msgid "Encrypted vault"
 msgstr "Κρυπτογραφημένο θησαυροφυλάκιο"
 
+#: src/lib/plugin-card-text.ts
+msgid "end the agent’s turn"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "End the leftover processes named in the technical details, or restart this computer."
 msgstr "Τερματίστε τις διεργασίες που απέμειναν και αναφέρονται στις τεχνικές λεπτομέρειες ή επανεκκινήστε αυτόν τον υπολογιστή."
+
+#: src/lib/plugin-card-text.ts
+msgid "end the turn"
+msgstr ""
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "End time"
@@ -20421,9 +20900,21 @@ msgstr "Κάθε Πέμπτη"
 msgid "Every tool is set to {value}. Choose Per tool to return each to its default."
 msgstr "Όλα τα εργαλεία έχουν οριστεί σε {value}. Επιλέξτε Ανά εργαλείο για να επαναφέρετε το καθένα στην προεπιλογή του."
 
+#: src/lib/plugin-card-text.ts
+msgid "every tool of its tool server {name}, which can change files"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "every tool of its tool server {name}, which can only read"
+msgstr ""
+
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Every tool uses its default. Choose a value to set them all."
 msgstr "Όλα τα εργαλεία χρησιμοποιούν την προεπιλογή τους. Επιλέξτε μια τιμή για να τα ορίσετε όλα."
+
+#: src/lib/plugin-card-text.ts
+msgid "every tool whose name matches {pattern}"
+msgstr ""
 
 #: src/lib/variant-runs.ts
 msgid "Every try failed"
@@ -21337,6 +21828,10 @@ msgstr "Τα αρχεία παραμένουν κοινόχρηστα."
 msgid "Files results"
 msgstr "Αποτελέσματα αρχείων"
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Files that are gone"
+msgstr ""
+
 #: src/components/clio/session-export-menu.tsx
 msgid "files the agent made"
 msgstr "αρχεία που δημιούργησε ο πράκτορας"
@@ -21814,7 +22309,6 @@ msgstr "ροή"
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/flow-tool-presentation.ts
-#: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
@@ -21864,10 +22358,8 @@ msgid "Flow: {state} — {progress}"
 msgstr "Ροή: {state} — {progress}"
 
 #: src/components/clio/agent-package-items.ts
-#: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/composer-references.tsx
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/runs-explorer.tsx
 msgid "Flows"
 msgstr "Ροές"
@@ -22061,7 +22553,6 @@ msgstr "Αρχείο γραμματοσειράς"
 msgid "Font substitution"
 msgstr "Αντικατάσταση γραμματοσειράς"
 
-#: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "For"
 msgstr "Για"
@@ -22082,10 +22573,6 @@ msgstr "Για παράδειγμα, εργαστήριο ares"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "Για παράδειγμα, αισθητήρες πεδίου"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "for tools matching {tools}"
-msgstr "για τα εργαλεία που ταιριάζουν με {tools}"
 
 #: src/lib/model-capability-tags.ts
 msgid "Forecaster"
@@ -22340,14 +22827,13 @@ msgstr "Από"
 msgid "From {0}"
 msgstr "Από {0}"
 
-#: src/components/clio/plugin-review-dialog.tsx
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "From {author}"
 msgstr "Από {author}"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "From {author}, version {version}"
-msgstr "Από {author}, έκδοση {version}"
+#: src/lib/plugin-question.ts
+msgid "From {author}, version {known}"
+msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "From {first} and {last}."
@@ -22416,10 +22902,6 @@ msgstr "Από σενάριο"
 #: src/components/clio/memory-source.tsx
 msgid "From a tool result"
 msgstr "Από αποτέλεσμα εργαλείου"
-
-#: src/lib/plugin-review.ts
-msgid "From an unknown source"
-msgstr "Από άγνωστη πηγή"
 
 #: src/lib/session-export/archive-conversation.tsx
 msgid "From beginning"
@@ -22858,6 +23340,10 @@ msgstr "Επιστροφή στην τελευταία απάντηση που �
 msgid "Go back to the last reply that worked?"
 msgstr "Επιστροφή στην τελευταία απάντηση που λειτούργησε;"
 
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Go back to the version before"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Go forward"
 msgstr "Μπροστά"
@@ -22954,10 +23440,6 @@ msgstr "Στόχος: {title}"
 #: src/lib/tool-domain-labels.ts
 msgid "Goals"
 msgstr "Στόχοι"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Goes online to {hosts}"
-msgstr "Συνδέεται στο διαδίκτυο: {hosts}"
 
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
@@ -23079,6 +23561,10 @@ msgstr "Διακόπηκε"
 msgid "Handle"
 msgstr "Αναγνωριστικό"
 
+#: src/lib/plugin-card-text.ts
+msgid "Hands work to"
+msgstr ""
+
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Harvey, Maria and Dorian, 212 observations. The map and table share one selection."
 msgstr "Harvey, Maria και Dorian, 212 παρατηρήσεις. Ο χάρτης και ο πίνακας μοιράζονται την ίδια επιλογή."
@@ -23094,6 +23580,22 @@ msgstr "Δεν επέστρεψε ακόμα. {name} εκτελείται ακό
 #: src/components/clio/flow-step-details.tsx
 msgid "Hasn't returned yet. {name} is still working."
 msgstr "Δεν επέστρεψε ακόμα. {name} εργάζεται ακόμη."
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "Have {agent} review it"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "have a request sent to the model again"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "have it repeated"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "have the conversation shortened"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "HDF5 files can be read."
@@ -23240,6 +23742,7 @@ msgstr "Κρυφό από τον πράκτορα. Οι κλήσεις απορ�
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/composer-queue.tsx
+#: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hide"
 msgstr "Απόκρυψη"
@@ -23263,6 +23766,7 @@ msgstr "Απόκρυψη {name}"
 msgid "Hide {name} in this picker"
 msgstr "Απόκρυψη {name} σε αυτόν τον επιλογέα"
 
+#: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-tab-list.tsx
 msgid "Hide {title}"
@@ -23474,19 +23978,9 @@ msgid "Homepage layout update"
 msgstr "Ενημέρωση διάταξης αρχικής σελίδας"
 
 #: src/components/clio/agent-package-items.ts
-#: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/settings-health-views.tsx
 msgid "Hook"
 msgstr "Άγκιστρο"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgctxt "noun"
-msgid "Hook"
-msgstr "Άγκιστρο"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Hook answer"
-msgstr "Απάντηση αγκίστρου"
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "hook inspection"
@@ -23497,8 +23991,6 @@ msgid "Hook inspection unavailable."
 msgstr "Η επιθεώρηση των αγκίστρων δεν είναι διαθέσιμη."
 
 #: src/components/clio/agent-package-items.ts
-#: src/components/clio/agent-plugin-tree.tsx
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-operations.tsx
 msgid "Hooks"
@@ -23556,6 +24048,10 @@ msgstr "{agentNameType, select, common {Πώς σας ειδοποιεί ο πρ
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
 msgstr "{title}: πώς ξεκίνησε"
+
+#: src/lib/plugin-card-text.ts
+msgid "how a long conversation is shortened"
+msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "How do you reach it?"
@@ -23763,6 +24259,14 @@ msgstr "Αδρανής"
 msgid "If access requires your connected NDP account, choose Edit endpoint → Use my NDP sign-in."
 msgstr "Αν η πρόσβαση απαιτεί τον συνδεδεμένο λογαριασμό σας NDP, επιλέξτε Επεξεργασία διεύθυνσης → Χρήση της σύνδεσής μου NDP."
 
+#: src/lib/plugin-card-text.ts
+msgid "If it fails, the work goes on without it."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "If it fails, what it guards does not happen."
+msgstr ""
+
 #: src/components/clio/resource-states.tsx
 msgid "If it's text, show it as text."
 msgstr "Αν είναι κείμενο, να εμφανίζεται ως κείμενο."
@@ -23940,6 +24444,10 @@ msgstr "Εισαγόμενο: ελέγξτε το πριν εφαρμοστεί"
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Importing…"
 msgstr "Εισαγωγή…"
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "In"
+msgstr ""
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {running} running"
@@ -24924,6 +25432,10 @@ msgstr "Εγκατάσταση ενημέρωσης…"
 msgid "Installing…"
 msgstr "Εγκατάσταση…"
 
+#: src/lib/plugin-card-text.ts
+msgid "Installs"
+msgstr ""
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Installs and removals by you or {agent} appear here, with who made them and when."
 msgstr "{agentNameType, select, common {Οι εγκαταστάσεις και οι αφαιρέσεις από εσάς ή από τον πράκτορα εμφανίζονται εδώ, με το ποιος τις έκανε και πότε.} other {Οι εγκαταστάσεις και οι αφαιρέσεις από εσάς ή από τον πράκτορα {agent} εμφανίζονται εδώ, με το ποιος τις έκανε και πότε.}}"
@@ -25217,6 +25729,10 @@ msgstr "Ζητά αυτόν τον τρόπο σύνδεσης: {schemes}. Μό�
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε στις Επεκτάσεις."
 
+#: src/lib/plugin-card-text.ts
+msgid "It can {may}."
+msgstr ""
+
 #: src/lib/peer-card.ts
 #: src/lib/peers.ts
 msgid "It can’t be used now."
@@ -25230,6 +25746,10 @@ msgstr "Χωρίς αυτό δεν μπορεί να χρησιμοποιηθε�
 msgid "It can't run here right now."
 msgstr "Δεν μπορεί να εκτελεστεί εδώ αυτή τη στιγμή."
 
+#: src/lib/plugin-card-text.ts
+msgid "It cannot approve anything for you, or read your passwords, your keys or {agent}’s own files."
+msgstr ""
+
 #: src/components/clio/connector-pane.tsx
 msgid "It cannot be enabled on this computer."
 msgstr "Δεν μπορεί να ενεργοποιηθεί σε αυτόν τον υπολογιστή."
@@ -25238,6 +25758,10 @@ msgstr "Δεν μπορεί να ενεργοποιηθεί σε αυτόν το
 msgid "It changed before your edit was saved."
 msgstr "Άλλαξε πριν αποθηκευτεί η επεξεργασία σας."
 
+#: src/lib/plugin-question.ts
+msgid "It could not be accepted."
+msgstr ""
+
 #: src/lib/session-export/archive-omission-model.ts
 msgid "It could not be read"
 msgstr "Δεν ήταν δυνατή η ανάγνωσή του"
@@ -25245,6 +25769,14 @@ msgstr "Δεν ήταν δυνατή η ανάγνωσή του"
 #: src/components/clio/flow-step-details.tsx
 msgid "It did not run."
 msgstr "Δεν εκτελέστηκε."
+
+#: src/lib/plugin-question.ts
+msgid "It does not say who wrote it"
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "It does not say who wrote it, version {known}"
+msgstr ""
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It finished in an earlier conversation load or was removed."
@@ -25274,13 +25806,33 @@ msgstr "Δεν έχει ακόμη διεύθυνση."
 msgid "It has not been checked yet."
 msgstr "Δεν έχει ελεγχθεί ακόμη."
 
+#: src/components/clio/installed-plugin-card.tsx
+msgid "It is a part of {agent}, and its code is {agent}’s own."
+msgstr ""
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is a trusted address in your settings"
 msgstr "Είναι αξιόπιστη διεύθυνση στις ρυθμίσεις σας"
 
+#: src/lib/plugin-card-text.ts
+msgid "It is about {tools}."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "It is about every tool."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "It is called {title}."
+msgstr ""
+
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
 msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "It is not used yet. What it can do is below; trust its source to use it."
+msgstr ""
 
 #. placeholder {0}: version.now
 #: src/components/clio/settings-peer-kept-card.tsx
@@ -25378,6 +25930,10 @@ msgstr "Δεν αναφέρει πια την έκδοσή του."
 msgid "It offers no kind of connection that is supported here."
 msgstr "Δεν προσφέρει κανέναν τρόπο επικοινωνίας που να υποστηρίζεται εδώ."
 
+#: src/lib/plugin-card-text.ts
+msgid "It only watches."
+msgstr ""
+
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
 msgstr "Απορρίπτεται αν το αρχείο άλλαξε αφού το έγραψε ο πράκτορας."
@@ -25390,9 +25946,21 @@ msgstr "Αντικαθιστά το αποθηκευμένο token όταν απ
 msgid "It returned no output"
 msgstr "Δεν επέστρεψε έξοδο"
 
+#: src/lib/plugin-card-text.ts
+msgid "It runs {point}."
+msgstr ""
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "It runs in this conversation with the conversation’s agent, model, context and access rules."
 msgstr "Εκτελείται σε αυτή τη συνομιλία με τον πράκτορα, το μοντέλο, το πλαίσιο και τους κανόνες πρόσβασης της συνομιλίας."
+
+#: src/lib/plugin-card-text.ts
+msgid "It runs on requests to the model for {purposes}."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "It runs on the agent’s own requests to the model."
+msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
 msgid "It runs once every entry has answered."
@@ -25409,6 +25977,10 @@ msgstr "Εκτελείται εκεί"
 #: src/lib/peer-card.ts
 msgid "It speaks a version of A2A that isn’t supported here."
 msgstr "Χρησιμοποιεί μια έκδοση του A2A που δεν υποστηρίζεται εδώ."
+
+#: src/lib/plugin-card-text.ts
+msgid "It states something this version of the app cannot show ({name}). Update the app to read it."
+msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "It stays on commit {commit}."
@@ -25441,6 +26013,10 @@ msgstr "Χρησιμοποιεί μια έκδοση A2UI που δεν υποσ
 #: src/components/clio/runtime-package-row.tsx
 msgid "It was shipped with {agent}. You can put it back later with Restore."
 msgstr "{agentNameType, select, common {Περιλαμβανόταν στον πράκτορα. Μπορείτε να το επαναφέρετε αργότερα με την Επαναφορά.} other {Περιλαμβανόταν στον πράκτορα {agent}. Μπορείτε να το επαναφέρετε αργότερα με την Επαναφορά.}}"
+
+#: src/components/clio/plugin-card.tsx
+msgid "It was written for another agent and does not state what it does, so it cannot be listed here. Read its code before you decide."
+msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
@@ -25494,6 +26070,14 @@ msgstr "Η κάρτα του δεν αναφέρει δεξιότητες."
 msgid "Its card sends work to another server, so it isn’t used."
 msgstr "Η κάρτα του στέλνει την εργασία σε άλλον διακομιστή, οπότε δεν χρησιμοποιείται."
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Its code does not open files, use the network or run commands by itself."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Its code runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
+msgstr ""
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Its environment is missing. Repair rebuilds it."
 msgstr "Το περιβάλλον του λείπει. Η Επισκευή το ξαναφτιάχνει."
@@ -25502,6 +26086,15 @@ msgstr "Το περιβάλλον του λείπει. Η Επισκευή το 
 msgid "Its environment is missing. Repairing the environment puts it back."
 msgstr "Το περιβάλλον του λείπει. Η επισκευή του περιβάλλοντος το επαναφέρει."
 
+#. placeholder {0}: question.path
+#: src/components/clio/plugin-question-card.tsx
+msgid "Its file: {0}"
+msgstr ""
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Its files"
+msgstr ""
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Its files and history stay as they are."
 msgstr "Τα αρχεία και το ιστορικό του παραμένουν ως έχουν."
@@ -25509,6 +26102,10 @@ msgstr "Τα αρχεία και το ιστορικό του παραμένου
 #: src/components/clio/settings-folders.tsx
 msgid "Its files are untouched."
 msgstr "Τα αρχεία του παραμένουν ανέπαφα."
+
+#: src/lib/plugin-question.ts
+msgid "Its files changed while you were deciding, so nothing was accepted."
+msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its flows"
@@ -25546,13 +26143,25 @@ msgstr "Δικό του ευρετήριο ιστού· φίλτρα κατά η
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr "Δικό του ευρετήριο ιστού· φίλτρα κατά ημερομηνία, ιστότοπο και είδος (άρθρα, ειδήσεις, PDF)."
 
+#: src/components/clio/plugin-card.tsx
+msgid "Its packages"
+msgstr ""
+
+#: src/components/clio/plugin-card.tsx
+msgid "Its page"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Its page can load only from what this card lists and the sites you approve. This app cannot stop it from opening a bare connection to another site, which can carry a little data out, slowly."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Its page can reach only what this card lists and the sites you approve. This app stops it from reaching anything else."
+msgstr ""
+
 #: src/components/clio/extension-library-list.tsx
 msgid "Its page is currently unavailable."
 msgstr "Η σελίδα του δεν είναι διαθέσιμη αυτή τη στιγμή."
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Its parts"
-msgstr "Τα μέρη του"
 
 #: src/components/clio/session-settings-tools.tsx
 msgid "Its plugin decides"
@@ -25570,18 +26179,9 @@ msgstr ""
 msgid "Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end."
 msgstr "Τα πρόσθετα και οι πράκτορές της αφαιρούνται από το μενού +. Οι συνομιλίες που εκτελούνται ήδη διατηρούν τα καρφιτσωμένα πρόσθετά τους μέχρι να τελειώσουν."
 
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Its plugins can run commands and hooks. Trust only sources you know."
-msgstr "Τα πρόσθετά του μπορούν να εκτελούν εντολές και άγκιστρα. Εμπιστευτείτε μόνο πηγές που γνωρίζετε."
-
-#: src/components/clio/settings-plugins.tsx
-msgid "Its plugins can run commands, start servers and run hooks on this service."
-msgstr "Τα πρόσθετά του μπορούν να εκτελούν εντολές, να εκκινούν διακομιστές και να εκτελούν άγκιστρα σε αυτή την υπηρεσία."
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "Its plugins can run commands, start servers and run hooks on this service. Trust only sources you know. An update that changes executable parts asks again."
-msgstr "Τα πρόσθετά της μπορούν να εκτελούν εντολές, να εκκινούν διακομιστές και να εκτελούν άγκιστρα σε αυτή την υπηρεσία. Εμπιστευτείτε μόνο πηγές που γνωρίζετε. Μια ενημέρωση που αλλάζει εκτελέσιμα μέρη θα ζητήσει ξανά έγκριση."
+msgid "Its plugins are not used yet. Read what each can do, and trust the source to use them."
+msgstr ""
 
 #: src/components/clio/managed-service-access.tsx
 msgid "its port on this host"
@@ -25594,6 +26194,14 @@ msgstr "η προτίμησή του"
 #: src/lib/peers.ts
 msgid "Its program isn’t installed on {agent}’s computer."
 msgstr "Το πρόγραμμά του δεν είναι εγκατεστημένο στον υπολογιστή {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}."
+
+#: src/lib/plugin-question.ts
+msgid "Its Python packages could not be found, so nothing was accepted."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "Its Python packages were chosen for another version of Python."
+msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
@@ -25623,14 +26231,6 @@ msgstr "Ο διακομιστής του δεν εκτελείται σε αυτ
 msgid "Its size isn't verified, so it wasn't loaded. {ways} {agentName} can still read all of it."
 msgstr "{agentNameType, select, common {Το μέγεθός του δεν έχει επαληθευτεί, οπότε δεν φορτώθηκε. {ways} Ο πράκτορας μπορεί ακόμη να το διαβάσει ολόκληρο.} other {Το μέγεθός του δεν έχει επαληθευτεί, οπότε δεν φορτώθηκε. {ways} Ο πράκτορας {agentName} μπορεί ακόμη να το διαβάσει ολόκληρο.}}"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Its source is not known"
-msgstr "Η προέλευσή του είναι άγνωστη"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Its source is not known, version {version}"
-msgstr "Η προέλευσή του είναι άγνωστη, έκδοση {version}"
-
 #: src/lib/peers.ts
 msgid "Its token can’t be used. Save the token again, or check that the address starts with https://."
 msgstr "Το token του δεν μπορεί να χρησιμοποιηθεί. Αποθηκεύστε το ξανά ή ελέγξτε ότι η διεύθυνση αρχίζει με https://."
@@ -25639,6 +26239,10 @@ msgstr "Το token του δεν μπορεί να χρησιμοποιηθεί.
 msgid "Its token is saved."
 msgstr "Το token του είναι αποθηκευμένο."
 
+#: src/components/clio/plugin-explorer.tsx
+msgid "Its tool servers"
+msgstr ""
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "Its tools join the tool list now; the prompt cache is rebuilt on the next call."
 msgstr "Τα εργαλεία του προστίθενται τώρα στη λίστα εργαλείων· η κρυφή μνήμη προτροπών αναδημιουργείται στην επόμενη κλήση."
@@ -25646,10 +26250,6 @@ msgstr "Τα εργαλεία του προστίθενται τώρα στη λ
 #: src/components/clio/attention-away.ts
 msgid "Its turn is done"
 msgstr "Ο γύρος του ολοκληρώθηκε"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "Its update can run commands and hooks. Trust only sources you know."
-msgstr "Η ενημέρωσή του μπορεί να εκτελεί εντολές και άγκιστρα. Εμπιστευτείτε μόνο πηγές που γνωρίζετε."
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its view data is malformed."
@@ -25842,6 +26442,14 @@ msgstr "Διατήρηση αποτελέσματος"
 msgid "Keep a separate transcript file alongside conversation storage. Existing files are retained."
 msgstr "Διατήρηση ξεχωριστού αρχείου πρακτικών δίπλα στην αποθήκευση συνομιλιών. Τα υπάρχοντα αρχεία διατηρούνται."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Keep applying my changes"
+msgstr ""
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "Keep applying my changes accepts this and your later changes to its code. A change to anything this card says still asks."
+msgstr ""
+
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
@@ -25866,6 +26474,10 @@ msgstr "Διατήρηση τρέχουσας"
 msgid "Keep data"
 msgstr "Διατήρηση δεδομένων"
 
+#: src/lib/plugin-card-text.ts
+msgid "keep files in a folder of its own"
+msgstr ""
+
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Keep host"
 msgstr "Διατήρηση κεντρικού υπολογιστή"
@@ -25874,6 +26486,10 @@ msgstr "Διατήρηση κεντρικού υπολογιστή"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Keep it"
 msgstr "Διατήρηση"
+
+#: src/lib/plugin-card-text.ts
+msgid "keep its settings"
+msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Keep model"
@@ -25894,6 +26510,10 @@ msgstr "Διατήρηση ανοιχτού"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Keep reasoning supplied by the provider with the saved response, when available."
 msgstr "Διατήρηση του συλλογισμού που παρέχει ο πάροχος μαζί με την αποθηκευμένη απάντηση, όταν υπάρχει."
+
+#: src/lib/plugin-card-text.ts
+msgid "keep records of its own"
+msgstr ""
 
 #: src/components/clio/workspace-resource-remove.tsx
 msgid "Keep resource"
@@ -26047,6 +26667,10 @@ msgstr "Είδος"
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Kind of peer"
 msgstr "Είδος εξωτερικού πράκτορα"
+
+#: src/lib/plugin-card-text.ts
+msgid "know which conversation it is in"
+msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/settings-data-sources.tsx
@@ -26336,6 +26960,10 @@ msgstr "Έφυγε επειδή αυτός ο εξωτερικός πράκτο�
 #: src/lib/plugin-presentation.ts
 msgid "Left because this plugin is no longer installed"
 msgstr "Έφυγε επειδή αυτό το πρόσθετο δεν είναι πλέον εγκατεστημένο"
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "Left out"
+msgstr ""
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Left Plan mode"
@@ -28483,9 +29111,7 @@ msgstr "Ο διακομιστής MCP επανασυνδέθηκε"
 msgid "MCP server URL"
 msgstr "URL διακομιστή MCP"
 
-#: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-tools-tabs.tsx
@@ -28524,34 +29150,6 @@ msgstr "Υπηρεσίες MCP στον συνδεδεμένο υπολογισ�
 #: src/components/clio/settings-tools.tsx
 msgid "MCP services on this computer"
 msgstr "Υπηρεσίες MCP σε αυτόν τον υπολογιστή"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} allowed by an access rule"
-msgstr "Το εργαλείο MCP {name} επιτράπηκε από κανόνα πρόσβασης"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} allowed by approval mode: {mode}"
-msgstr "Το εργαλείο MCP {name} επιτράπηκε από τη λειτουργία έγκρισης: {mode}"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} allowed by its default permission"
-msgstr "Το εργαλείο MCP {name} επιτράπηκε από την προεπιλεγμένη άδειά του"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} blocked by a hook"
-msgstr "Το εργαλείο MCP {name} αποκλείστηκε από άγκιστρο"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} blocked by an access rule"
-msgstr "Το εργαλείο MCP {name} αποκλείστηκε από κανόνα πρόσβασης"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} blocked by its default permission"
-msgstr "Το εργαλείο MCP {name} αποκλείστηκε από την προεπιλεγμένη άδειά του"
-
-#: src/components/clio/permission-request-text.ts
-msgid "MCP tool {name} covered by its script’s approval"
-msgstr "Το εργαλείο MCP {name} καλύπτεται από την έγκριση του σεναρίου του"
 
 #: src/components/clio/settings-tools.tsx
 msgid "MCP tools"
@@ -29882,6 +30480,10 @@ msgstr "Το χρειάζεται: {packages}."
 msgid "Needed by the agent"
 msgstr "Απαιτείται από τον πράκτορα"
 
+#: src/lib/plugin-card-text.ts
+msgid "Needs"
+msgstr ""
+
 #: src/lib/agent-needs.ts
 msgid "needs {missing}"
 msgstr "χρειάζεται {missing}"
@@ -30190,6 +30792,14 @@ msgstr "Οι νέες συνομιλίες ξεκινούν με την προε
 msgid "New conversations use it too."
 msgstr "Το χρησιμοποιούν και οι νέες συνομιλίες."
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "New files"
+msgstr ""
+
+#: src/components/clio/plugin-card.tsx
+msgid "New in this version"
+msgstr ""
+
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "New jump host"
 msgstr "Νέος ενδιάμεσος κεντρικός υπολογιστής"
@@ -30266,6 +30876,10 @@ msgstr "Νεότερα"
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Newer messages didn’t load"
 msgstr "Τα νεότερα μηνύματα δεν φορτώθηκαν"
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Newer packages, if there are any, wait for you to accept them."
+msgstr ""
 
 #: src/components/clio/stream-artifact-view.tsx
 msgid "Newest entry"
@@ -30406,6 +31020,7 @@ msgstr "όχι"
 msgid "No"
 msgstr "Όχι"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "No"
@@ -31085,6 +31700,10 @@ msgstr "Δεν είναι πλέον διαθέσιμο στον χώρο εργ
 msgid "No longer in the workspace"
 msgstr "Δεν υπάρχει πλέον στον χώρο εργασίας"
 
+#: src/components/clio/plugin-card.tsx
+msgid "No longer in this version"
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "No longer offered"
 msgstr "Δεν προσφέρεται πια"
@@ -31644,10 +32263,6 @@ msgstr "Κανένα διατηρημένο στοιχείο πλαισίου"
 msgid "No retained excerpts"
 msgstr "Κανένα διατηρημένο απόσπασμα"
 
-#: src/components/clio/flow-trust-details.tsx
-msgid "No review available"
-msgstr "Δεν υπάρχει διαθέσιμη αξιολόγηση"
-
 #: src/components/clio/injection-presentation.ts
 msgid "No reviewer feedback was recorded."
 msgstr "Δεν καταγράφηκαν σχόλια αναθεωρητή."
@@ -31864,6 +32479,10 @@ msgstr "Δεν υπάρχει τερματικό εδώ"
 #: src/components/clio/settings-voice.tsx
 msgid "No terms yet."
 msgstr "Δεν υπάρχουν ακόμη όροι."
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "No text changed."
+msgstr ""
 
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "No textual diff available for this file."
@@ -32297,6 +32916,10 @@ msgstr "Δεν βρέθηκε"
 msgid "Not found on site"
 msgstr "Δεν βρέθηκε στον ιστότοπο"
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "Not given"
+msgstr ""
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "not in the approved plan"
 msgstr "εκτός εγκεκριμένου σχεδίου"
@@ -32560,6 +33183,10 @@ msgstr "Δεν έχει ρυθμιστεί ακόμη"
 msgid "Not shared with other machines."
 msgstr "Χωρίς κοινή χρήση με άλλα μηχανήματα."
 
+#: src/lib/plugin-card-text.ts
+msgid "Not shown here"
+msgstr ""
+
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
 msgstr "δεν εμφανίστηκε στο μοντέλο"
@@ -32681,12 +33308,12 @@ msgid "Note"
 msgstr "Σημείωση"
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Note from {hook}"
-msgstr "Σημείωση από {hook}"
+msgid "Note from {behavior}"
+msgstr ""
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Note from {hook} on the original answer"
-msgstr "Σημείωση από {hook} για την αρχική απάντηση"
+msgid "Note from {behavior} on the original answer"
+msgstr ""
 
 #: src/components/clio/knowledge-graph.tsx
 #: src/components/clio/knowledge-source-view.tsx
@@ -32944,6 +33571,10 @@ msgstr "Δεν έχει γραφτεί ακόμη τίποτα."
 msgid "Nothing yet."
 msgstr "Τίποτα ακόμη."
 
+#: src/lib/plugin-card-text.ts
+msgid "nothing, on the internet or on your network"
+msgstr ""
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Notice from a background task"
 msgstr "Ειδοποίηση από εργασία στο παρασκήνιο"
@@ -32987,6 +33618,7 @@ msgid "now"
 msgstr "τώρα"
 
 #: src/components/clio/activity-timeline-list.tsx
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/reui/time-picker.tsx
@@ -33002,6 +33634,10 @@ msgstr "Τώρα {hash}"
 #: src/components/clio/machines/use-machines.ts
 msgid "Now on {where}"
 msgstr "Τρέχον μηχάνημα: {where}"
+
+#: src/components/clio/plugin-card.tsx
+msgid "Now: {now}"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "npm package installs for skills and tools"
@@ -33387,6 +34023,10 @@ msgstr "Συγκεκριμένο μοντέλο"
 msgid "One of the first {cap}, brought in unless you untick it"
 msgstr "Ένα από τα πρώτα {cap}· συμπεριλαμβάνεται εκτός αν το αποεπιλέξετε"
 
+#: src/lib/plugin-card-text.ts
+msgid "One part, {name}, runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
+msgstr ""
+
 #: src/widget-gallery.tsx
 msgid "One plant"
 msgstr "Ένα φυτό"
@@ -33415,6 +34055,14 @@ msgstr "Μόνο αν το ζητήσει ο πράκτορας. Κρατείτ�
 #: src/components/clio/flow-step-details.tsx
 msgid "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
 msgstr "Βρέθηκε μόνο ενδιάμεση δραστηριότητα για τον σύνδεσμο εκτέλεσης εξόδου του Γύρου {number}, χωρίς ολοκληρωμένη τελική έξοδο. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/plugin-card.tsx
+msgid "Only its code changed. What it can do, as this card tells it, is the same."
+msgstr ""
+
+#: src/components/clio/plugin-card.tsx
+msgid "Only its text changed. What it can do, as this card tells it, is the same."
+msgstr ""
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -36045,7 +36693,6 @@ msgstr "πρόσθετο"
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-plugin-contents.tsx
 #: src/components/clio/extension-discover.tsx
-#: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
@@ -36938,10 +37585,6 @@ msgstr "Οικογένειες προτροπών"
 #: src/components/clio/settings-prompts.tsx
 msgid "Prompt families couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των οικογενειών προτροπών."
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "Prompt fragments"
-msgstr "Τμήματα προτροπών"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Prompt ID"
@@ -37886,9 +38529,13 @@ msgstr "Συνδέεται απευθείας στον υπολογιστή {des
 msgid "Reaches {destination} through {hops}. Your ~/.ssh/config is read, never edited."
 msgstr "Συνδέεται στον υπολογιστή {destination} μέσω {hops}. Το ~/.ssh/config διαβάζεται, δεν τροποποιείται ποτέ."
 
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "Reaches something this version cannot name ({reach})"
 msgstr "Έχει πρόσβαση σε κάτι που αυτή η έκδοση δεν μπορεί να ονομάσει ({reach})"
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Read"
+msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
 msgctxt "past tense"
@@ -37922,6 +38569,10 @@ msgstr "Ανάγνωση του αρχείου «{file}»"
 msgid "Read {name}"
 msgstr "Ανάγνωση του πόρου «{name}»"
 
+#: src/lib/plugin-card-text.ts
+msgid "read and add files of the conversation"
+msgstr ""
+
 #: src/components/clio/open-question-list.tsx
 msgid "Read and answer"
 msgstr "Ανάγνωση και απάντηση"
@@ -37933,6 +38584,10 @@ msgstr "Ανάγνωση και απάντηση στην ερώτηση {number
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Read and organize notes from an Obsidian vault"
 msgstr "Ανάγνωση και οργάνωση σημειώσεων από θησαυροφυλάκιο Obsidian"
+
+#: src/lib/plugin-card-text.ts
+msgid "read and shorten what the agent has in view"
+msgstr ""
 
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/settings-folders.tsx
@@ -38006,12 +38661,12 @@ msgid "Read from environment ({variable})"
 msgstr "Ανάγνωση από το περιβάλλον ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
-msgid "Read from its code and what it declares."
-msgstr "Διαβάστηκε από τον κώδικά του και όσα δηλώνει."
-
-#: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "Διαβάστηκε από τον κώδικά του."
+
+#: src/lib/plugin-card-text.ts
+msgid "read from the web"
+msgstr ""
 
 #: src/components/clio/catalog-toolset.tsx
 msgid "Read full description"
@@ -38095,9 +38750,17 @@ msgstr "Ανάγνωση ροής δεδομένων"
 msgid "Read task result"
 msgstr "Ανάγνωση αποτελέσματος εργασίας"
 
+#: src/lib/plugin-card-text.ts
+msgid "read the file open in its viewer"
+msgstr ""
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Read the original uploaded file"
 msgstr "Ανάγνωση του αρχικού μεταφορτωμένου αρχείου"
+
+#: src/lib/plugin-question.ts
+msgid "Read the reason below, then accept again or decline."
+msgstr ""
 
 #: src/components/clio/science-report.tsx
 msgid "Read the study and its runs"
@@ -38110,6 +38773,18 @@ msgstr "Ανάγνωση χρήσης"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Read web source"
 msgstr "Ανάγνωση πηγής ιστού"
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Read what {title} can do"
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "Read what it does now, and decide again."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "read what the agent’s tools did"
+msgstr ""
 
 #: src/components/clio/memory-used-action.tsx
 msgid "Read while answering"
@@ -38277,6 +38952,14 @@ msgstr "Ανάγνωση των δυνατοτήτων αυτού του υπο�
 msgid "Reading usage…"
 msgstr "Ανάγνωση χρήσης…"
 
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Reading what it can do…"
+msgstr ""
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "Reading what its plugins can do…"
+msgstr ""
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
 msgstr "Η ανάγνωση, η επεξεργασία και ο επανυπολογισμός υπολογιστικών φύλλων Excel (.xlsx) θα σταματήσουν να λειτουργούν."
@@ -38320,7 +39003,7 @@ msgstr "Διαβάζει κάθε συνομιλία όταν το /optimize ε�
 msgid "Reads finished conversations for facts worth keeping."
 msgstr "Διαβάζει ολοκληρωμένες συνομιλίες για στοιχεία που αξίζει να διατηρηθούν."
 
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "Reads or writes files directly"
 msgstr "Διαβάζει ή γράφει αρχεία απευθείας"
 
@@ -39929,6 +40612,10 @@ msgstr "Μετονομασία νήματος κώδικα"
 msgid "Rename conversation"
 msgstr "Μετονομασία συνομιλίας"
 
+#: src/lib/plugin-question.ts
+msgid "Rename this one, or remove the other."
+msgstr ""
+
 #: src/components/clio/session-context-bar.tsx
 msgid "Rename, pin, fork, archive"
 msgstr "Μετονομασία, καρφίτσωμα, διακλάδωση, αρχειοθέτηση"
@@ -40110,6 +40797,14 @@ msgstr "Αντικατάσταση"
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
 
+#: src/lib/plugin-card-text.ts
+msgid "replace the answer"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "replace the answer, and say so"
+msgstr ""
+
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Replace the token"
 msgstr "Αντικατάσταση του token"
@@ -40142,6 +40837,10 @@ msgstr "Τιμή που αντικαταστάθηκε"
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
 msgstr "Αντικαταστάθηκε: {0}"
+
+#: src/lib/plugin-card-text.ts
+msgid "Replaces"
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "Replaces all matches"
@@ -40198,6 +40897,10 @@ msgstr "Απάντηση"
 #: src/components/clio/settings-report-problem.tsx
 msgid "Report"
 msgstr "Αναφορά"
+
+#: src/lib/plugin-card-text.ts
+msgid "report a check"
+msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -40445,10 +41148,6 @@ msgstr "Απαιτείται για αυτήν την υπηρεσία."
 msgid "Required release group"
 msgstr "Απαιτούμενη ομάδα διάθεσης"
 
-#: src/components/clio/agent-plugin-tree.tsx
-msgid "Requires"
-msgstr "Απαιτεί"
-
 #: src/components/clio/marketplace-manager.tsx
 msgid "Requires {agent} {required} (installed: {current})."
 msgstr "{agentNameType, select, common {Απαιτεί την έκδοση πράκτορα {required} (εγκατεστημένη: {current}).} other {Απαιτεί {agent} {required} (εγκατεστημένο: {current}).}}"
@@ -40456,10 +41155,6 @@ msgstr "{agentNameType, select, common {Απαιτεί την έκδοση πρ�
 #: src/lib/plugin-presentation.ts
 msgid "requires {because}"
 msgstr "απαιτεί {because}"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "Requires {plugins}"
-msgstr "Απαιτεί {plugins}"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Requires a newer {agent} version."
@@ -41526,6 +42221,7 @@ msgstr "Επαναφορά..."
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 #: src/routes/activity-page.tsx
@@ -41536,10 +42232,6 @@ msgstr "Έλεγχος"
 msgctxt "noun: a SPOTTER review"
 msgid "Review"
 msgstr "Αξιολόγηση"
-
-#: src/components/clio/flow-trust-details.tsx
-msgid "Review {file} and its plugin"
-msgstr "Έλεγχος του αρχείου «{file}» και του πρόσθετού του"
 
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Review action"
@@ -41598,10 +42290,6 @@ msgstr "Έλεγχος αλλαγών πηγής"
 msgid "Review submission…"
 msgstr "Επισκόπηση υποβολής…"
 
-#: src/components/clio/flow-trust-details.tsx
-msgid "Review the {plugin} plugin"
-msgstr "Έλεγχος του πρόσθετου {plugin}"
-
 #: src/components/clio/observability-provenance.tsx
 msgid "Review the available activity with that limitation in mind. Technical details contain the source diagnostic."
 msgstr "Ελέγξτε τη διαθέσιμη δραστηριότητα λαμβάνοντας υπόψη αυτόν τον περιορισμό. Οι τεχνικές λεπτομέρειες περιέχουν το διαγνωστικό της πηγής."
@@ -41635,12 +42323,12 @@ msgid "Reviews agent actions for safety in the background. A conversation can ch
 msgstr "Ελέγχει την ασφάλεια των ενεργειών του πράκτορα στο παρασκήνιο. Κάθε συνομιλία μπορεί να επιλέξει το δικό της μοντέλο."
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Revised by {hook}"
-msgstr "Αναθεωρήθηκε από {hook}"
+msgid "Revised by {behavior}"
+msgstr ""
 
 #: src/components/clio/answer-hook-notice.tsx
-msgid "Revised by {hook} on the original answer"
-msgstr "Αναθεωρήθηκε από {hook} με βάση την αρχική απάντηση"
+msgid "Revised by {behavior} on the original answer"
+msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/model-acquisition.tsx
@@ -41887,6 +42575,10 @@ msgstr "Εκτέλεση τώρα"
 msgid "Run PowerShell"
 msgstr "Εκτέλεση PowerShell"
 
+#: src/lib/plugin-card-text.ts
+msgid "run programs"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
@@ -41931,6 +42623,10 @@ msgstr "Κατάσταση εκτέλεσης"
 msgid "Run status unknown"
 msgstr "Άγνωστη κατάσταση εκτέλεσης"
 
+#: src/lib/plugin-question.ts
+msgid "Run the flow {flow} of the plugin {plugin}?"
+msgstr ""
+
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
 msgstr "Εκτέλεση της συνομιλίας στο"
@@ -41965,6 +42661,10 @@ msgstr "Εκτέλεση χωρίς ερώτηση"
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Εκτέλεση χωρίς ερώτηση."
+
+#: src/lib/plugin-card-text.ts
+msgid "run work in the background"
+msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run workflow"
@@ -42036,10 +42736,6 @@ msgstr "Ανοιχτό πρόγραμμα περιήγησης για σύνδε
 #: src/components/clio/transcript-activity-summary.ts
 msgid "running commands"
 msgstr "εκτελεί εντολές"
-
-#: src/components/clio/permission-response.tsx
-msgid "Running flow {flow}"
-msgstr "Εκτέλεση της ροής {flow}"
 
 #: src/components/clio/run-list-row.tsx
 msgid "Running for {duration}"
@@ -42180,7 +42876,7 @@ msgstr "Οι εκτελέσεις αργούν περισσότερο από τ�
 msgid "Runs as"
 msgstr "Εκτελείται ως"
 
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "Runs commands"
 msgstr "Εκτελεί εντολές"
 
@@ -42212,14 +42908,14 @@ msgstr "Εκτελείται στο παρασκήνιο ως η εργασία 
 msgid "Runs in this conversation"
 msgstr "Εκτελέσεις σε αυτή τη συνομιλία"
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "Runs instead"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Runs on"
 msgstr "Εκτελείται σε"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Runs on {event}"
-msgstr "Εκτελείται στο συμβάν {event}"
 
 #: src/components/clio/subagent-model.tsx
 msgid "Runs on {ref}, {effort} effort."
@@ -42258,6 +42954,7 @@ msgid "Runs with"
 msgstr "Εκτελείται με"
 
 #: src/components/clio/plugin-tool-settings-text.ts
+#: src/lib/plugin-card-text.ts
 msgid "Runs without asking"
 msgstr "Εκτελείται χωρίς ερώτηση"
 
@@ -42929,6 +43626,10 @@ msgstr "Αποθήκευση του κλειδιού σας…"
 msgid "Saving…"
 msgstr "Αποθήκευση…"
 
+#: src/lib/plugin-card-text.ts
+msgid "say whether the answer passed a check"
+msgstr ""
+
 #: src/components/clio/science-log-explorer.ts
 msgid "Scene state check"
 msgstr "Έλεγχος κατάστασης σκηνής"
@@ -43075,10 +43776,6 @@ msgstr "Script"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script asks you"
 msgstr "Το σενάριο σας ρωτά"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Script binding"
-msgstr "Σύνδεση script"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script blocked"
@@ -43697,6 +44394,10 @@ msgstr "Δείτε κάθε βήμα"
 msgid "See how your agent, computers, and services fit together."
 msgstr "Δείτε πώς συνδέονται ο πράκτοράς σας, οι υπολογιστές και οι υπηρεσίες σας."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "See its code"
+msgstr ""
+
 #: src/widget-preview-app.tsx
 msgid "See linked views"
 msgstr "Δείτε συνδεδεμένες προβολές"
@@ -43709,6 +44410,8 @@ msgstr "Προβολή σεναρίου"
 msgid "See server documentation"
 msgstr "Δείτε την τεκμηρίωση του διακομιστή"
 
+#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-peer-row.tsx
 msgid "See what changed"
 msgstr "Δείτε τι άλλαξε"
@@ -44049,6 +44752,10 @@ msgstr "Στείλτε ένα μήνυμα"
 #: src/components/clio/conversation.tsx
 msgid "Send a message to begin. Live reasoning, tools, approvals, and artifacts will stay in causal order here."
 msgstr "Στείλτε ένα μήνυμα για να ξεκινήσετε. Ο ζωντανός συλλογισμός, τα εργαλεία, οι εγκρίσεις και τα τεχνουργήματα θα παραμένουν εδώ σε αιτιακή σειρά."
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "Send answers"
+msgstr ""
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Send as history"
@@ -44949,6 +45656,10 @@ msgstr "Σύντομη περιγραφή του προβλήματος ή τη�
 msgid "Shortcut"
 msgstr "Συντόμευση"
 
+#: src/lib/plugin-card-text.ts
+msgid "shorten the conversation"
+msgstr ""
+
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/conversation-list-groups.tsx
@@ -45442,10 +46153,6 @@ msgstr "Εμφάνιση διεύθυνσης"
 msgid "Show the beginning"
 msgstr "Εμφάνιση της αρχής"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Show the code"
-msgstr "Εμφάνιση του κώδικα"
-
 #: src/components/clio/variant-pick-card.tsx
 msgid "Show the drafts"
 msgstr "Εμφάνιση των προχείρων"
@@ -45636,6 +46343,10 @@ msgstr "Εμφανίστηκε στο μοντέλο στο επόμενο βή�
 #: src/components/clio/script-run-body.tsx
 msgid "Shown to the model on its next step, with the Python script’s result."
 msgstr "Εμφανίζεται στο μοντέλο στο επόμενο βήμα του, με το αποτέλεσμα του script Python."
+
+#: src/lib/plugin-card-text.ts
+msgid "Shows you"
+msgstr ""
 
 #: src/components/clio/latex-model.ts
 msgid "Side by side"
@@ -45900,7 +46611,6 @@ msgid "Sign-in tokens, provider API keys, and connected service credentials use 
 msgstr "Τα διακριτικά σύνδεσης, τα κλειδιά API παρόχων και τα διαπιστευτήρια συνδεδεμένων υπηρεσιών χρησιμοποιούν αυτόν τον χώρο."
 
 #: src/components/clio/auth-delegations-panel.tsx
-#: src/components/clio/flow-trust-details.tsx
 msgid "Sign-ins"
 msgstr "Συνδέσεις"
 
@@ -46501,6 +47211,10 @@ msgstr "Ορισμένοι γύροι μοιράζονται τον ίδιο σ�
 msgid "Some updates may be missing"
 msgstr "Ενδέχεται να λείπουν ορισμένες ενημερώσεις"
 
+#: src/lib/plugin-card-text.ts
+msgid "something this version of the app cannot name ({word})"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Something went wrong"
 msgstr "Κάτι πήγε στραβά"
@@ -46961,6 +47675,14 @@ msgstr "Ξεκινήστε μια συνεδρία με αυτόν τον πρά
 msgid "Start an isolated coding thread backed by a dedicated worktree for a workspace or repository folder."
 msgstr "Ξεκινήστε ένα απομονωμένο νήμα προγραμματισμού με αποκλειστικό δέντρο εργασίας για έναν χώρο εργασίας ή φάκελο αποθετηρίου."
 
+#: src/lib/plugin-card-text.ts
+msgid "start another turn"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "start another turn by itself"
+msgstr ""
+
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
 msgstr "Η εκκίνηση ολοκληρώθηκε. Δείτε τα αρχεία καταγραφής για την έξοδο του διακομιστή."
@@ -47203,6 +47925,7 @@ msgid "Starting…"
 msgstr "Εκκίνηση…"
 
 #: src/components/clio/extension-library-panes.tsx
+#: src/lib/plugin-card-text.ts
 msgid "Starts"
 msgstr "Ξεκινά"
 
@@ -47561,6 +48284,10 @@ msgstr "Διακοπή απάντησης συνομιλίας;"
 #: src/components/clio/stop-children-dialog.tsx
 msgid "Stop everything"
 msgstr "Διακοπή όλων"
+
+#: src/lib/plugin-card-text.ts
+msgid "stop it"
+msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
 msgid "Stop job"
@@ -48007,7 +48734,6 @@ msgstr "υποπράκτορας"
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/conversation-family-label.tsx
 #: src/components/clio/conversation-relationships.tsx
-#: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/task-activity-row.tsx
 msgid "Subagent"
@@ -48040,7 +48766,6 @@ msgstr "Ο γύρος του υποπράκτορα ολοκληρώθηκε"
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/agent-tab-values.ts
-#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/workbench-activity-model.ts
@@ -48557,8 +49282,13 @@ msgid "Take a quick walkthrough of this page?"
 msgstr "Θέλετε μια σύντομη ξενάγηση σε αυτήν τη σελίδα;"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/plugin-card.tsx
 msgid "Take back"
 msgstr "Ανάκληση"
+
+#: src/components/clio/plugin-card.tsx
+msgid "Take back the approval of {host}"
+msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
 msgid "Takes"
@@ -48706,15 +49436,19 @@ msgstr "Μόνο ομάδα"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/artifact-lineage-view.tsx
 #: src/components/clio/ask-card.tsx
+#: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/plugin-card.tsx
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
@@ -49050,10 +49784,6 @@ msgstr "Η ροή {id}"
 msgid "The {noun} loads when it scrolls into view."
 msgstr "Το στοιχείο ({noun}) φορτώνεται όταν εμφανιστεί με κύλιση."
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "The {plugin} plugin"
-msgstr "Το πρόσθετο {plugin}"
-
 #: src/lib/credential-location.ts
 msgid "The {variable} environment variable is ignored by your organization's policy."
 msgstr "Η μεταβλητή περιβάλλοντος {variable} αγνοείται από την πολιτική του οργανισμού σας."
@@ -49313,9 +50043,29 @@ msgstr "Η κλήση του πράκτορα περιμένει αυτό και
 msgid "The agent’s full address, including http or https."
 msgstr "Η πλήρης διεύθυνση του πράκτορα, συμπεριλαμβανομένου του http ή https."
 
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s instructions"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "The agent’s model"
 msgstr "Το μοντέλο του πράκτορα"
+
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s replies"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s replies, after you have seen them"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s replies, before you see them"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s reply"
+msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The agent's report could not be read; the issue holds only what you write."
@@ -49324,6 +50074,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση της αναφοράς
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "The agent’s turn failed"
 msgstr "Η σειρά του πράκτορα απέτυχε"
+
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s use of {tools}"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The agent's web browser can't be used."
@@ -49349,6 +50103,14 @@ msgstr "Το πρόγραμμα περιήγησης του πράκτορα ε�
 msgid "The agent's web browser needs attention."
 msgstr "Το πρόγραμμα περιήγησης του πράκτορα χρειάζεται προσοχή."
 
+#: src/lib/plugin-card-text.ts
+msgid "the agent’s work on your message"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the answer of a subagent"
+msgstr ""
+
 #. placeholder {0}: short(view.humanizeText(row.question), questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
@@ -49366,6 +50128,10 @@ msgstr "Ο γύρος απάντησης δεν ολοκληρώθηκε εγκ�
 msgid "The answer turn did not return structured values."
 msgstr "Ο γύρος απάντησης δεν επέστρεψε δομημένες τιμές."
 
+#: src/lib/plugin-card-text.ts
+msgid "the answers of its subagents"
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "The API key was rejected."
 msgstr "Το κλειδί API απορρίφθηκε."
@@ -49373,6 +50139,10 @@ msgstr "Το κλειδί API απορρίφθηκε."
 #: src/components/clio/service-installation-method.tsx
 msgid "The application runs natively; its databases require containers."
 msgstr "Η εφαρμογή εκτελείται εγγενώς· οι βάσεις δεδομένων της απαιτούν κοντέινερ."
+
+#: src/components/clio/plugin-card.tsx
+msgid "The approval could not be taken back. Try again."
+msgstr ""
 
 #: src/components/clio/table-query-rows.ts
 msgid "the artifact is not a CSV or Parquet table."
@@ -49406,6 +50176,14 @@ msgstr "Το συνημμένο μεταφορτώνεται ακόμη και �
 msgid "The attachment was quarantined and is not available to the agent."
 msgstr "Το συνημμένο τέθηκε σε καραντίνα και δεν είναι διαθέσιμο στον πράκτορα."
 
+#: src/lib/plugin-card-text.ts
+msgid "The author says nothing about it."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "The author says: {description}"
+msgstr ""
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The automatic answer path stopped before MCP accepted a response."
 msgstr "Η διαδικασία αυτόματης απάντησης σταμάτησε πριν το MCP αποδεχθεί μια απάντηση."
@@ -49413,6 +50191,10 @@ msgstr "Η διαδικασία αυτόματης απάντησης σταμά
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "The average over all of its tokens, counting the ones the capture did not keep as zero"
 msgstr "Ο μέσος όρος όλων των tokens του, μετρώντας ως μηδέν όσα δεν διατήρησε η καταγραφή"
+
+#: src/lib/plugin-card-text.ts
+msgid "the background tasks"
+msgstr ""
 
 #: src/lib/school/catalog.ts
 msgid "The basics"
@@ -49530,6 +50312,10 @@ msgstr "Το πρόχειρο δεν είναι διαθέσιμο ή το πρ�
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "The code is long, so only its beginning is shown here."
 msgstr "Ο κώδικας είναι μεγάλος, οπότε εδώ εμφανίζεται μόνο η αρχή του."
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "The code of {plugin}"
+msgstr ""
 
 #: src/components/clio/code/code-git-error.tsx
 msgid "The coding engine is currently unavailable."
@@ -49772,6 +50558,10 @@ msgstr "Δεν ήταν δυνατή η απόδοση του διαγράμμα
 msgid "The document before this change, compared with the current one."
 msgstr "Το έγγραφο πριν από αυτή την αλλαγή, σε σύγκριση με το τρέχον."
 
+#: src/lib/plugin-card-text.ts
+msgid "the documents helper"
+msgstr ""
+
 #: src/components/clio/voice-copy.ts
 msgid "The download was damaged"
 msgstr "Η λήψη ήταν κατεστραμμένη"
@@ -49807,6 +50597,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του τέλους"
 #: src/components/clio/workspace-text-view.tsx
 msgid "The end of {name} couldn't be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του τέλους του αρχείου «{name}»."
+
+#: src/lib/plugin-card-text.ts
+msgid "the end of the agent’s turn, so that it goes on working"
+msgstr ""
 
 #: src/components/clio/observability-provenance.tsx
 msgid "The evidence shown here may be limited to records available from other parts of the conversation. Technical details contain the source diagnostic."
@@ -49915,6 +50709,22 @@ msgstr "Το κείμενο του αρχείου δεν είναι ακόμη �
 #: src/lib/a2ui/reference-failure.ts
 msgid "The file was retrieved but could not be displayed here."
 msgstr "Το αρχείο ανακτήθηκε αλλά δεν ήταν δυνατή η εμφάνισή του εδώ."
+
+#: src/lib/plugin-card-text.ts
+msgid "the file you open in its viewer"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the file you open in its viewer, when you press Save"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the files made in the conversation"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the files of this project"
+msgstr ""
 
 #: src/components/clio/browser-opening-state.tsx
 msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
@@ -50490,6 +51300,15 @@ msgstr "Το πρόσθετο {target} δεν προστέθηκε: η σειρ�
 msgid "The plugin {target} was not added: you chose Not now"
 msgstr "Το πρόσθετο {target} δεν προστέθηκε: επέλεξες Όχι τώρα"
 
+#. After "Needs" or "Contains"
+#: src/lib/plugin-card-text.ts
+msgid "the plugin {wanted}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the plugin {wanted} from {marketplace}"
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The plugin changes are in the agent’s system prompt now."
 msgstr "Οι αλλαγές πρόσθετων βρίσκονται πλέον στην προτροπή συστήματος του πράκτορα."
@@ -50498,14 +51317,14 @@ msgstr "Οι αλλαγές πρόσθετων βρίσκονται πλέον �
 msgid "The plugin that added this page may have been removed."
 msgstr "Το πρόσθετο που πρόσθεσε αυτή τη σελίδα μπορεί να έχει αφαιρεθεί."
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "The plugin's code could not be loaded, so it can't be checked here."
+msgstr ""
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "The plugin's default is known once a conversation loads the tool."
 msgstr "Η προεπιλογή του πρόσθετου γίνεται γνωστή μόλις μια συνομιλία φορτώσει το εργαλείο."
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "The plugin's review could not be loaded, so it can't be checked here."
-msgstr "Δεν ήταν δυνατή η φόρτωση του ελέγχου του πρόσθετου, οπότε δεν μπορεί να ελεγχθεί εδώ."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
@@ -50534,6 +51353,14 @@ msgstr "Τα προφίλ δεν μπόρεσαν να διαβαστούν"
 #: src/lib/peers.ts
 msgid "The program “{command}” isn’t installed on {agent}’s computer. Install it, or give its full path."
 msgstr "Το πρόγραμμα «{command}» δεν είναι εγκατεστημένο στον υπολογιστή {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}. Εγκαταστήστε το ή δώστε την πλήρη διαδρομή του."
+
+#: src/lib/plugin-card-text.ts
+msgid "the program {command} on this computer, for its behavior {name}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "the program {command} on this computer, for its tool server {name}"
+msgstr ""
 
 #: src/lib/mcp-preparation.ts
 msgid "The program that runs this server is not installed on the agent’s computer."
@@ -50590,6 +51417,10 @@ msgstr "η λίστα μοντέλων του παρόχου"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The Python environment {agent}'s document and data tools run in."
 msgstr "{agentNameType, select, common {Το περιβάλλον Python όπου εκτελούνται τα εργαλεία εγγράφων και δεδομένων του πράκτορα.} other {Το περιβάλλον Python όπου εκτελούνται τα εργαλεία εγγράφων και δεδομένων του πράκτορα {agent}.}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "the Python package {package}"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the Python package index used by uv and pip"
@@ -50753,6 +51584,10 @@ msgstr "Η νέα προσπάθεια δεν ήταν δυνατή: {reason}"
 #: src/components/clio/default-agents-banner.tsx
 msgid "The retry didn’t install them."
 msgstr "Η νέα προσπάθεια δεν τους εγκατέστησε."
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "The review did not finish."
+msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
 msgid "The reviewer raised open points on the final draft, which were included with the report:"
@@ -50944,10 +51779,6 @@ msgstr "Δεν ήταν δυνατή η σύνδεση με τον διακομ�
 msgid "The server did not answer in time."
 msgstr "Ο διακομιστής δεν απάντησε εγκαίρως."
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "The server did not offer a review of this plugin."
-msgstr "Ο διακομιστής δεν παρείχε έλεγχο για αυτό το πρόσθετο."
-
 #: src/lib/mcp-preparation.ts
 msgid "The server did not start, or it closed its connection."
 msgstr "Ο διακομιστής δεν ξεκίνησε ή έκλεισε τη σύνδεσή του."
@@ -51095,6 +51926,10 @@ msgstr "Η υπηρεσία δεν βρήκε τίποτα εδώ. Ίσως με
 #: src/components/clio/session-export-download.ts
 msgid "The service gave no reason."
 msgstr "Η υπηρεσία δεν έδωσε αιτία."
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "The service has no card for this plugin."
+msgstr ""
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "The service hit an error starting it."
@@ -51285,6 +52120,10 @@ msgstr "Ο φλοιός δεν εκτελείται"
 msgid "The shipped marketplace couldn’t be installed; other marketplaces still work."
 msgstr "Δεν ήταν δυνατή η εγκατάσταση της ενσωματωμένης αγοράς πρόσθετων· οι άλλες αγορές εξακολουθούν να λειτουργούν."
 
+#: src/lib/plugin-card-text.ts
+msgid "the shortening of a long conversation"
+msgstr ""
+
 #: src/components/clio/more-details-panel.tsx
 msgid "The side conversation is not open."
 msgstr "Η παράπλευρη συνομιλία δεν είναι ανοιχτή."
@@ -51336,6 +52175,10 @@ msgstr "ο κεντρικός υπολογιστής SSH"
 #: src/gallery-skill-dialog.tsx
 msgid "The standard agent's composed prompt, the {agent} presentation skill, and component catalogs."
 msgstr "{agentNameType, select, common {Η σύνθετη προτροπή του τυπικού πράκτορα, η δεξιότητα παρουσίασης του πράκτορα και οι κατάλογοι στοιχείων.} other {Η σύνθετη προτροπή του τυπικού πράκτορα, η δεξιότητα παρουσίασης του πράκτορα {agent} και οι κατάλογοι στοιχείων.}}"
+
+#: src/lib/plugin-card-text.ts
+msgid "the start of a subagent"
+msgstr ""
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
@@ -51447,6 +52290,10 @@ msgstr "Ο κάτοχος της εργασίας δεν είναι διαθέσ
 msgid "The task the agent tracked, its state, and what it reported."
 msgstr "Η εργασία που παρακολούθησε ο πράκτορας, η κατάστασή της και όσα ανέφερε."
 
+#: src/lib/plugin-card-text.ts
+msgid "the tasks of its subagents"
+msgstr ""
+
 #: src/components/clio/composer-attachments.tsx
 msgid "The text file could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου κειμένου."
@@ -51471,9 +52318,22 @@ msgstr "Το token έχει χαρακτήρες που δεν μπορούν ν
 msgid "The token is removed when you save"
 msgstr "Το token αφαιρείται όταν αποθηκεύσετε"
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "The tool {tool} of the plugin {plugin}"
+msgstr ""
+
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "The tool answered with an error."
 msgstr "Το εργαλείο απάντησε με σφάλμα."
+
+#. placeholder {0}: answeredBy.map(by).join('; ')
+#: src/components/clio/behavior-question-card.tsx
+msgid "The tool does not run. The agent would read this in its place, from {0}:"
+msgstr ""
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "The tool does not run. The agent would read this in its place:"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The tool settings file can be read."
@@ -51486,10 +52346,6 @@ msgstr "Το εργαλείο, τι κάνει και τυχόν εξαίρεσ�
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
 msgstr "Το αρχείο καταγραφής μεταφοράς δεν είναι διαθέσιμο: {reason}"
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running."
-msgstr "Η ενημέρωση αλλάζει μέρη που εκτελούνται σε αυτή την υπηρεσία: πράκτορες, εντολές, διακομιστές ή άγκιστρα. Μέχρι να την εμπιστευτείτε, συνεχίζει να εκτελείται η εγκατεστημένη έκδοση."
 
 #: src/tauri/desktop-updater.ts
 msgid "The update channel changed. Check for updates again."
@@ -51530,6 +52386,14 @@ msgstr "Οι τιμές δεν αποθηκεύτηκαν"
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The vault could not be read"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του θησαυροφυλακίου"
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "The version from before is used again, from the next message."
+msgstr ""
+
+#: src/components/clio/plugin-update-notice.tsx
+msgid "The version that is used now, against the one before."
+msgstr ""
 
 #: src/hooks/use-open-view-runtime.ts
 msgid "The view could not be opened: {reason}"
@@ -51626,6 +52490,14 @@ msgstr "Ολόκληρη η μελέτη, με περίγραμμα στο ορ�
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "the whole workflow"
 msgstr "ολόκληρη η ροή εργασιών"
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "The words of the model {model}, which read its code. It can be wrong. The decision is yours."
+msgstr ""
+
+#: src/components/clio/plugin-question-card.tsx
+msgid "The words of the model that read its code. It can be wrong. The decision is yours."
+msgstr ""
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "The workflow {target} was not started"
@@ -52504,18 +53376,6 @@ msgstr "Αυτός ο εξωτερικός πράκτορας δεν υπάρχ�
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."
 msgstr "Διαγράφει οριστικά τις βάσεις δεδομένων, την κρυφή μνήμη περιβάλλοντος, τα αρχεία καταγραφής και τα καταγεγραμμένα τεκμήρια αυτής της ανάπτυξης. Τα μοντέλα που λήφθηκαν ξεχωριστά διατηρούνται."
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "This plugin adds no flows."
-msgstr "Αυτό το πρόσθετο δεν προσθέτει ροές."
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "This plugin declares no capabilities."
-msgstr "Αυτό το πρόσθετο δεν δηλώνει δυνατότητες."
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "This plugin does not describe itself."
-msgstr "Αυτό το πρόσθετο δεν περιγράφει τον εαυτό του."
-
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "This plugin has no tools"
 msgstr "Αυτό το πρόσθετο δεν έχει εργαλεία"
@@ -52958,6 +53818,10 @@ msgstr "Αυτή η έκδοση δεν μπορεί να εμφανίσει α�
 msgid "This version can't show this request."
 msgstr "Αυτή η έκδοση δεν μπορεί να εμφανίσει αυτό το αίτημα."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "This version of the app cannot read all of this question. Update the app, or decide by what the service says:"
+msgstr ""
+
 #: src/components/clio/session-attention-indicators.tsx
 msgid "This version of the app has no surface for this request. Update to respond to it."
 msgstr "Αυτή η έκδοση της εφαρμογής δεν διαθέτει επιφάνεια για αυτό το αίτημα. Ενημερώστε την για να απαντήσετε."
@@ -53229,6 +54093,10 @@ msgstr "Τίτλοι, περιλήψεις και άλλες μικρές κλή
 msgid "To"
 msgstr "Προς"
 
+#: src/components/clio/plugin-card.tsx
+msgid "To connect to {host}"
+msgstr ""
+
 #: src/components/clio/data-filter-popover.tsx
 msgid "To date for {label}"
 msgstr "Ημερομηνία λήξης για {label}"
@@ -53356,7 +54224,6 @@ msgstr "Διάρκεια"
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/permission-response.tsx
-#: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
@@ -53385,8 +54252,8 @@ msgid "Tool {name} allowed by its default permission"
 msgstr "Το εργαλείο {name} επιτράπηκε από την προεπιλεγμένη άδειά του"
 
 #: src/components/clio/permission-request-text.ts
-msgid "Tool {name} blocked by a hook"
-msgstr "Το εργαλείο {name} αποκλείστηκε από άγκιστρο"
+msgid "Tool {name} blocked by a plugin’s behavior"
+msgstr ""
 
 #: src/components/clio/permission-request-text.ts
 msgid "Tool {name} blocked by an access rule"
@@ -53492,10 +54359,6 @@ msgstr "Τα αποτελέσματα εργαλείων προηγούνται 
 msgid "Tool scope"
 msgstr "Εμβέλεια εργαλείου"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Tool server"
-msgstr "Διακομιστής εργαλείων"
-
 #: src/lib/health-integration-title.ts
 msgid "Tool server {subject}"
 msgstr "Διακομιστής εργαλείων {subject}"
@@ -53528,10 +54391,6 @@ msgstr "Προέλευση εργαλείου"
 #: src/components/clio/injection-presentation.ts
 msgid "Tool task"
 msgstr "Εργασία εργαλείου"
-
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Tool, reads only"
-msgstr "Εργαλείο, μόνο ανάγνωση"
 
 #: src/lib/composer-reference-domain.ts
 msgid "tools"
@@ -53587,10 +54446,6 @@ msgstr "Δεν ήταν δυνατή η εκ των προτέρων προετ�
 #: src/lib/health-messages.ts
 msgid "Tools couldn't be loaded for the agent."
 msgstr "Δεν ήταν δυνατή η φόρτωση εργαλείων για τον πράκτορα."
-
-#: src/components/clio/agent-plugin-tree.tsx
-msgid "tools loaded when needed"
-msgstr "εργαλεία που φορτώνονται όταν χρειάζονται"
 
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Tools of {plugin}"
@@ -53807,7 +54662,6 @@ msgstr "προσπάθησε να επεξεργαστεί αρχεία"
 msgid "Trigger"
 msgstr "Ενεργοποίηση"
 
-#: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-plugins.tsx
@@ -53829,14 +54683,6 @@ msgstr "Εμπιστεύεστε την αγορά πρόσθετων {name};"
 #: src/components/clio/extension-library-list.tsx
 msgid "Trust {name}…"
 msgstr "Εμπιστοσύνη στην αγορά πρόσθετων {name}…"
-
-#: src/components/clio/permission-response.tsx
-msgid "Trust and run"
-msgstr "Εμπιστοσύνη και εκτέλεση"
-
-#: src/components/clio/permission-response.tsx
-msgid "Trust and use"
-msgstr "Εμπιστοσύνη και χρήση"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Trust marketplace"
@@ -53899,10 +54745,6 @@ msgid "Trusted. Restarting the browser…"
 msgstr "Έγινε έμπιστο. Επανεκκίνηση του προγράμματος περιήγησης…"
 
 #: src/components/clio/plugin-explorer.tsx
-msgid "Trusting {marketplace} lets its plugins run commands, start servers and run hooks on this service."
-msgstr "Η εμπιστοσύνη στην αγορά πρόσθετων {marketplace} επιτρέπει στα πρόσθετά της να εκτελούν εντολές, να εκκινούν διακομιστές και να εκτελούν άγκιστρα σε αυτήν την υπηρεσία."
-
-#: src/components/clio/plugin-explorer.tsx
 msgid "Trusting…"
 msgstr "Ορισμός εμπιστοσύνης…"
 
@@ -53919,9 +54761,11 @@ msgstr "Επιλέχθηκε η προσπάθεια {number}"
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
@@ -54137,10 +54981,6 @@ msgstr "Πληκτρολογήστε, επικολλήστε ή αναζητήσ
 msgid "U.S. Department of Energy reports and papers."
 msgstr "Αναφορές και άρθρα του Υπουργείου Ενέργειας των ΗΠΑ."
 
-#: src/components/clio/plugin-explorer.tsx
-msgid "UI catalogs"
-msgstr "Κατάλογοι UI"
-
 #: src/lib/reasoning-levels.ts
 msgid "Ultra"
 msgstr "Ultra"
@@ -54314,6 +55154,7 @@ msgstr "Κατανοεί αρχεία PDF."
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/diff-canvas-view.tsx
+#: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/voice-button.tsx
@@ -54834,6 +55675,10 @@ msgstr "{agentNameType, select, common {Η ενημέρωση τέθηκε σε 
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
 msgstr "Η ενημέρωση εγκαθιστά την έκδοση αυτής της εφαρμογής στην ίδια θέση και έπειτα την εκκινεί. Η εκκίνηση νέου αφήνει ανέγγιχτη αυτή την εγκατάσταση και χρησιμοποιεί την επόμενη θύρα με ξεχωριστή εγκατάσταση."
 
+#: src/lib/plugin-question.ts
+msgid "Update its packages, and accept what they become."
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Update layout"
 msgstr "Ενημέρωση διάταξης"
@@ -54858,6 +55703,11 @@ msgstr "{agentNameType, select, common {Ενημερώστε μόνο τα αρ�
 #: src/components/clio/source-access.ts
 msgid "Update originals on save"
 msgstr "Ενημέρωση πρωτοτύπων κατά την αποθήκευση"
+
+#: src/components/clio/installed-plugin-card.tsx
+#: src/components/clio/plugin-question-card.tsx
+msgid "Update packages"
+msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Update plan"
@@ -55011,6 +55861,11 @@ msgstr "Ενημέρωση χάρτη…"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updating memory"
 msgstr "ενημερώνει τη μνήμη"
+
+#: src/components/clio/installed-plugin-card.tsx
+#: src/components/clio/plugin-question-card.tsx
+msgid "Updating packages…"
+msgstr ""
 
 #: src/components/clio/a2ui-data-table.tsx
 msgid "Updating rows…"
@@ -55389,6 +56244,15 @@ msgstr "Χρήση του SDK ροής δεδομένων NDP που είναι 
 msgid "Use the new card"
 msgstr "Χρήση της νέας κάρτας"
 
+#: src/lib/plugin-question.ts
+msgid "Use the new version of {plugin}?"
+msgstr ""
+
+#: src/components/clio/plugin-question-card.tsx
+#: src/lib/plugin-question.ts
+msgid "Use the plugin {plugin}?"
+msgstr ""
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Use the policy wizard to configure organization defaults, preview what gets sent, and export deployment files for managed computers."
 msgstr "Χρησιμοποιήστε τον οδηγό πολιτικής για να ορίσετε προεπιλογές οργανισμού, να δείτε τι αποστέλλεται και να εξαγάγετε αρχεία ανάπτυξης για διαχειριζόμενους υπολογιστές."
@@ -55448,6 +56312,10 @@ msgstr "Χρήση αυτής της σύνδεσης σε άλλα μηχανή
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Use this version"
 msgstr "Χρήση αυτής της έκδοσης"
+
+#: src/lib/plugin-card-text.ts
+msgid "use tools, which ask you as they do for the agent"
+msgstr ""
 
 #: src/components/clio/managed-service-gpus.ts
 msgid "Use up to 32 lowercase letters, digits or hyphens, starting and ending with a letter or digit."
@@ -55526,13 +56394,13 @@ msgstr "Πάροχοι επιλεγμένοι από τον χρήστη"
 msgid "Username"
 msgstr "Όνομα χρήστη"
 
+#: src/lib/plugin-card-text.ts
+msgid "Uses"
+msgstr ""
+
 #: src/components/clio/service-installation-method.tsx
 msgid "Uses a container runtime on this computer"
 msgstr "Χρησιμοποιεί περιβάλλον εκτέλεσης κοντέινερ σε αυτόν τον υπολογιστή"
-
-#: src/lib/plugin-review.ts
-msgid "Uses a secret you give it: {secret}, on {hosts}"
-msgstr "Χρησιμοποιεί μυστικό που του δίνετε: {secret} (διακομιστές: {hosts})"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Uses background model calls, which count toward model usage. Models are set in Fleet."
@@ -55554,7 +56422,7 @@ msgstr "Σύνδεση SFTP από: {hostLabel}. Η Επιλογή περιηγ�
 msgid "Uses the direct CMF server API to retain artifact lineage. No Flowcept or inference service is required."
 msgstr "Χρησιμοποιεί απευθείας το API του διακομιστή CMF για τη διατήρηση της γενεαλογίας των τεχνουργημάτων. Δεν απαιτείται Flowcept ή υπηρεσία συμπερασμού."
 
-#: src/lib/plugin-review.ts
+#: src/lib/plugin-question.ts
 msgid "Uses the network directly"
 msgstr "Χρησιμοποιεί το δίκτυο απευθείας"
 
@@ -55562,17 +56430,9 @@ msgstr "Χρησιμοποιεί το δίκτυο απευθείας"
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "Χρησιμοποιεί τα μοντέλα μνήμης παρασκηνίου και ακολουθεί την πολιτική ελέγχου της Δημιουργίας μνημών."
 
-#: src/lib/plugin-review.ts
-msgid "Uses your saved connection: {connection}, on {hosts}"
-msgstr "Χρησιμοποιεί την αποθηκευμένη σύνδεσή σας: {connection} (διακομιστές: {hosts})"
-
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Using compatibility response routes"
 msgstr "Χρήση διαδρομών απόκρισης συμβατότητας"
-
-#: src/components/clio/permission-response.tsx
-msgid "Using plugin {plugin}"
-msgstr "Χρήση του πρόσθετου {plugin}"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "using tools"
@@ -56584,6 +57444,10 @@ msgstr "Κανονικοποίηση βαρών"
 msgid "Welcome to {brandName}"
 msgstr "Καλώς ήρθατε στην εφαρμογή {brandName}"
 
+#: src/lib/plugin-card-text.ts
+msgid "what {tools} returns"
+msgstr ""
+
 #: src/components/clio/settings-tool-detail.tsx
 msgid "What a call does"
 msgstr "Τι κάνει μια κλήση"
@@ -56599,6 +57463,14 @@ msgstr "Αυτό που απαντά σε αυτή τη διεύθυνση δε�
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "What changed"
 msgstr "Τι άλλαξε"
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "What changed in {plugin}"
+msgstr ""
+
+#: src/components/clio/plugin-update-notice.tsx
+msgid "What changed in {title}"
+msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
@@ -56621,6 +57493,10 @@ msgstr "Τι συνέβη, με τη σειρά ({count})"
 msgid "What happened?"
 msgstr "Τι συνέβη;"
 
+#: src/lib/plugin-card-text.ts
+msgid "what is sent to the model"
+msgstr ""
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What is stripped"
 msgstr "Τι αφαιρείται"
@@ -56629,9 +57505,13 @@ msgstr "Τι αφαιρείται"
 msgid "What it brings"
 msgstr "Τι φέρνει"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "What it can reach"
-msgstr "Σε τι έχει πρόσβαση"
+#: src/components/clio/plugin-explorer.tsx
+msgid "What it can do"
+msgstr ""
+
+#: src/components/clio/installed-plugin-card.tsx
+msgid "What it can do could not be read."
+msgstr ""
 
 #: src/components/clio/agent-tab-overview.tsx
 msgid "What it can use"
@@ -56653,9 +57533,17 @@ msgstr "Τι χρειάζεται"
 msgid "What it says it does, and its skills"
 msgstr "Αυτό που λέει ότι κάνει και οι δεξιότητές του"
 
-#: src/components/clio/plugin-sign-ins.tsx
-msgid "What its plugins would sign in to could not be read."
-msgstr "Δεν ήταν δυνατή η ανάγνωση των υπηρεσιών όπου θα συνδέονταν τα πρόσθετά του."
+#: src/components/clio/plugin-card.tsx
+msgid "What its author says it does"
+msgstr ""
+
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "What its code does by itself"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "what its tools return"
+msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
@@ -56690,6 +57578,14 @@ msgstr "Τι κάνει η ροή {id}"
 msgid "What the {id} flow is"
 msgstr "Τι είναι η ροή {id}"
 
+#: src/lib/plugin-card-text.ts
+msgid "what the agent asks its tools to do"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "what the agent asks of {tools}"
+msgstr ""
+
 #: src/components/clio/settings-tool-detail.tsx
 msgid "What the agent is told"
 msgstr "Τι λέγεται στον πράκτορα"
@@ -56697,6 +57593,10 @@ msgstr "Τι λέγεται στον πράκτορα"
 #: src/components/clio/conversation-summarization.tsx
 msgid "What the agent kept"
 msgstr "Τι διατήρησε ο πράκτορας"
+
+#: src/lib/plugin-card-text.ts
+msgid "what the agent reads beside the conversation"
+msgstr ""
 
 #: src/widget-preview-app.tsx
 msgid "What the agent receives"
@@ -56791,13 +57691,41 @@ msgstr "Πότε"
 msgid "When {trigger}"
 msgstr "Όταν {trigger}"
 
+#: src/lib/plugin-card-text.ts
+msgid "when a command becomes a message"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "when a conversation ends"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "when a conversation starts"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "when a conversation starts, ends or is branched"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "when a request to the model fails"
+msgstr ""
+
 #: src/components/clio/settings-web-search.tsx
 msgid "When a source's free allowance runs out, use the next one without asking."
 msgstr "Όταν εξαντληθεί το δωρεάν όριο μιας πηγής, χρήση της επόμενης χωρίς ερώτηση."
 
+#: src/lib/plugin-card-text.ts
+msgid "when a subagent has finished"
+msgstr ""
+
 #: src/components/clio/flow-detail-band.tsx
 msgid "When more than one step writes the same workflow state key, the later step in the workflow definition wins and replaces the earlier value."
 msgstr "Όταν περισσότερα από ένα βήματα γράφουν το ίδιο κλειδί κατάστασης ροής εργασιών, υπερισχύει το μεταγενέστερο βήμα στον ορισμό της ροής εργασιών και αντικαθιστά την προηγούμενη τιμή."
+
+#: src/lib/plugin-card-text.ts
+msgid "when the agent wants to stop"
+msgstr ""
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "When to set an endpoint"
@@ -56827,6 +57755,10 @@ msgstr "Πότε να χρησιμοποιείται:"
 #: src/components/clio/extension-library-panes.tsx
 msgid "When used"
 msgstr "Πότε χρησιμοποιείται"
+
+#: src/lib/plugin-card-text.ts
+msgid "when you send a message"
+msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Where"
@@ -56888,6 +57820,10 @@ msgstr "Αν η αποσύνδεση επιχειρεί ανάκληση δια�
 msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
 msgstr "Αν ο πράκτορας εκτελεί αυτό το εργαλείο χωρίς ερώτηση στη λειτουργία {mode}. Επιλέξτε μια τιμή για παράκαμψη της προεπιλογής."
 
+#: src/components/clio/plugin-card.tsx
+msgid "Whether this app keeps its page to what this card lists is not known yet."
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"
 msgstr "Ποιο πρόγραμμα περιήγησης"
@@ -56900,9 +57836,17 @@ msgstr "που έκρινε"
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr "Ποια εγκατεστημένα πρόσθετα και συνδέσεις μπορούν να προταθούν όταν τα χρειάζεται μια συνομιλία."
 
+#: src/lib/plugin-card-text.ts
+msgid "which model answers"
+msgstr ""
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Which model providers are approved for your organization?"
 msgstr "Ποιοι πάροχοι μοντέλων είναι εγκεκριμένοι για τον οργανισμό σας;"
+
+#: src/lib/plugin-card-text.ts
+msgid "which tools the agent has"
+msgstr ""
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "which wrote"
@@ -57274,9 +58218,9 @@ msgstr "Λειτουργεί σε οποιοδήποτε μηχάνημα έως
 msgid "Works on this screen"
 msgstr "Λειτουργεί σε αυτή την οθόνη"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Works only through {agent}'s agents: it does not open files, use the network or run commands itself."
-msgstr "{agentNameType, select, common {Λειτουργεί μόνο μέσω των πρακτόρων του πράκτορα: δεν ανοίγει αρχεία, δεν χρησιμοποιεί το δίκτυο και δεν εκτελεί εντολές από μόνο του.} other {Λειτουργεί μόνο μέσω των πρακτόρων του πράκτορα {agent}: δεν ανοίγει αρχεία, δεν χρησιμοποιεί το δίκτυο και δεν εκτελεί εντολές από μόνο του.}}"
+#: src/lib/plugin-card-text.ts
+msgid "Works with {agent} to"
+msgstr ""
 
 #: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/command-menu-result-groups.tsx
@@ -57574,13 +58518,13 @@ msgstr "Γράφτηκε"
 msgid "Written after the calls behind a result it cites had begun"
 msgstr "Συντάχθηκε αφού είχαν ξεκινήσει οι κλήσεις πίσω από αποτέλεσμα στο οποίο παραπέμπει"
 
-#: src/components/clio/plugin-review-dialog.tsx
+#: src/lib/plugin-question.ts
 msgid "Written by {agent}"
 msgstr "{agentNameType, select, common {Γράφτηκε από τον πράκτορα} other {Γράφτηκε από τον πράκτορα {agent}}}"
 
-#: src/components/clio/plugin-review-dialog.tsx
-msgid "Written by {agent}, version {version}"
-msgstr "{agentNameType, select, common {Γράφτηκε από τον πράκτορα, έκδοση {version}} other {Γράφτηκε από τον πράκτορα {agent}, έκδοση {version}}}"
+#: src/lib/plugin-question.ts
+msgid "Written by {agent}, version {known}"
+msgstr ""
 
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by {owner}"
@@ -57639,6 +58583,7 @@ msgstr "ναι"
 msgid "Yes"
 msgstr "Ναι"
 
+#: src/components/clio/behavior-question-card.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Yes"
@@ -57684,6 +58629,7 @@ msgid "You added this plugin to the conversation."
 msgstr "Προσθέσατε αυτό το πρόσθετο στη συνομιλία."
 
 #: src/components/clio/permission-request-text.ts
+#: src/components/clio/plugin-card.tsx
 msgid "You allowed it"
 msgstr "Το επιτρέψατε"
 
@@ -57821,6 +58767,14 @@ msgstr "απαντήσατε όχι"
 msgid "You said this"
 msgstr "Το είπατε εσείς"
 
+#: src/lib/plugin-card-text.ts
+msgid "You see a reply after it changed it."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "You see a reply before it changed it."
+msgstr ""
+
 #: src/lib/variant-runs.ts
 msgid "You sent a new message instead of picking. {unused}"
 msgstr "Στείλατε νέο μήνυμα αντί να επιλέξετε. {unused}"
@@ -57836,6 +58790,14 @@ msgstr "Θα χρειάζεστε αυτήν τη φράση πρόσβασης 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
 msgstr "Θα χρειαστεί να συνδεθείτε ξανά στους λογαριασμούς, τους παρόχους και τα εργαλεία σας. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+
+#: src/lib/plugin-card-text.ts
+msgid "Your {name}, given to its program {holder}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Your {name}, sent to {host}"
+msgstr ""
 
 #: src/lib/provider-availability.ts
 msgid "Your {providerLabel} API key was rejected."
@@ -57973,6 +58935,14 @@ msgstr "Το μήνυμά σας"
 msgid "Your message was not saved."
 msgstr "Το μήνυμά σας δεν αποθηκεύτηκε."
 
+#: src/lib/plugin-card-text.ts
+msgid "your message, before the agent reads it"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "your messages"
+msgstr ""
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "Ο νέος απομακρυσμένος πράκτορας εμφανίζεται πλέον στη λίστα ως Συνδεδεμένος, έτοιμος να εκτελέσει εργαλεία απευθείας στον απομακρυσμένο υπολογιστή."
@@ -58034,6 +59004,10 @@ msgstr "Η πολιτική του οργανισμού σας απενεργο�
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."
 msgstr "Η πολιτική ασφαλείας του οργανισμού σας αποκλείει την αποθήκευση διαπιστευτηρίων με τις διαθέσιμες επιλογές σε αυτή τη συσκευή."
 
+#: src/lib/plugin-card-text.ts
+msgid "Your own access"
+msgstr ""
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Το δικό σας μηνιαίο όριο και πιο εις βάθος λειτουργίες αναζήτησης."
@@ -58045,6 +59019,10 @@ msgstr "Δικός σας εξωτερικός πράκτορας"
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr "Τα πρόσθετά σας"
+
+#: src/components/clio/behavior-question-card.tsx
+msgid "Your plugins ask about: {operation}"
+msgstr ""
 
 #: src/components/clio/navigation-footer.tsx
 msgid "Your profile"
@@ -58065,6 +59043,14 @@ msgstr "Οι κανόνες σας"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Your running Chrome or Edge"
 msgstr "Το ανοιχτό σας Chrome ή Edge"
+
+#: src/lib/plugin-card-text.ts
+msgid "Your saved connection to {connection}, in its tool server {name}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Your saved connection to {connection}, on {hosts}"
+msgstr ""
 
 #: src/components/clio/app-error-boundary.tsx
 msgid "Your service and saved work were not changed. Reload the workspace to reconnect and try the view again."

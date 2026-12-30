@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { BotIcon, CircleAlertIcon, CodeIcon, ShieldQuestionIcon, SparklesIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { usePluginQuestion } from '@/hooks/use-plugin-question';
@@ -64,6 +64,8 @@ function Frame({
 }) {
   return (
     <AskCard
+      // What the person has to read before a yes gets the room of the dock, not the usual cap.
+      className="max-h-(--ask-card-ceiling)"
       data-interaction-kind="permission"
       data-question="plugin"
       icon={ShieldQuestionIcon}
@@ -104,9 +106,7 @@ function ReadQuestion({
               ) : null}
               {askedBy ? <p>{t`Asked by ${askedBy}`}</p> : null}
             </div>
-            {question.problem ? (
-              <Problem problem={question.problem} question={question} />
-            ) : null}
+            {question.problem ? <Problem problem={question.problem} question={question} /> : null}
             <PluginCard
               approvedHosts={question.approved_hosts}
               card={question.card}
@@ -121,12 +121,14 @@ function ReadQuestion({
               plugin={question.plugin}
               signIns={question.sign_in_states}
             />
-            <Review
-              error={review.error}
-              onStart={() => review.mutate()}
-              review={question.review}
-              starting={review.isPending}
-            />
+            <InView by={review.isIdle ? undefined : question.review?.state}>
+              <Review
+                error={review.error}
+                onStart={() => review.mutate()}
+                review={question.review}
+                starting={review.isPending}
+              />
+            </InView>
           </AskSection>
         </AskBody>
         <AskSection className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -301,6 +303,19 @@ function Problem({
   );
 }
 
+/** What the person asked for here, below what they were reading: shown as it moves on. */
+function InView({ by, children }: { by: string | undefined; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (by) ref.current?.scrollIntoView({ block: 'nearest' });
+  }, [by]);
+  return (
+    <div ref={ref} className="empty:hidden">
+      {children}
+    </div>
+  );
+}
+
 /** What the model says of the plugin's code: its words, and the decision still the person's. */
 function Review({
   review,
@@ -313,7 +328,8 @@ function Review({
   starting: boolean;
   onStart: () => void;
 }) {
-  if (starting || review?.state === 'running') {
+  const state = starting ? 'running' : review?.state;
+  if (state === 'running') {
     return (
       <p className="flex items-center gap-2 text-muted-foreground" role="status">
         <Spinner aria-hidden="true" />

@@ -22,7 +22,9 @@ export function askedPlugin(interaction: PendingInteraction): AskedPlugin | unde
   const { plugin, text } = input as { plugin?: unknown; text?: unknown };
   return {
     plugin: typeof plugin === 'string' ? plugin : '',
-    text: Array.isArray(text) ? text.filter((line): line is string => typeof line === 'string') : [],
+    text: Array.isArray(text)
+      ? text.filter((line): line is string => typeof line === 'string')
+      : [],
     error: read.error,
   };
 }
@@ -50,7 +52,9 @@ export function pluginOrigin({
   const known = version && version !== '0.0.0' ? version : '';
   if (own) return known ? t`Written by ${agent}, version ${known}` : t`Written by ${agent}`;
   if (author) return known ? t`From ${author}, version ${known}` : t`From ${author}`;
-  return known ? t`It does not say who wrote it, version ${known}` : t`It does not say who wrote it`;
+  return known
+    ? t`It does not say who wrote it, version ${known}`
+    : t`It does not say who wrote it`;
 }
 
 /** Where a yes has it used. */
@@ -72,7 +76,7 @@ export function problemSentences({ code }: { code: string }): { said: string; to
     case 'requirements_failed':
       return {
         said: t`Its Python packages could not be found, so nothing was accepted.`,
-        todo: t`Check your connection and accept again. If it stays, the plugin’s list of packages has to change.`,
+        todo: t`Check your connection and accept again. If it happens again, the plugin’s list of packages has to change.`,
       };
     case 'package_lock_outdated':
       return {

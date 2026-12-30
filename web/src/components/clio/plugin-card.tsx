@@ -109,16 +109,25 @@ export function CardFact({
   );
 }
 
+/** Rows that lead with a name (a host, a tool), which keeps its own first letter. */
+const NAMED = new Set<CardRowId>([
+  'online',
+  'runs',
+  'replaces',
+  'hands_work',
+  'downloads',
+  'views',
+]);
+
 function Phrases({ row }: { row: CardRow }) {
+  const first = NAMED.has(row.id) ? undefined : 'first-letter:uppercase';
   if (LISTED.has(row.id) || row.phrases.length === 1) {
-    return (
-      <p className="first-letter:uppercase">{formatList(row.phrases, { and: true })}</p>
-    );
+    return <p className={first}>{formatList(row.phrases, { and: true })}</p>;
   }
   return (
     <ul className="grid gap-0.5">
       {row.phrases.map((phrase) => (
-        <li className="first-letter:uppercase" key={phrase}>
+        <li className={first} key={phrase}>
           {phrase}
         </li>
       ))}
@@ -130,12 +139,7 @@ function Rows({ rows, children }: { rows: readonly CardRow[]; children?: ReactNo
   return (
     <dl className="grid min-w-0 gap-1.5">
       {rows.map((row) => (
-        <CardFact
-          heading={row.heading}
-          heavy={HEAVY.has(row.id)}
-          icon={ICONS[row.id]}
-          key={row.id}
-        >
+        <CardFact heading={row.heading} heavy={HEAVY.has(row.id)} icon={ICONS[row.id]} key={row.id}>
           <Phrases row={row} />
         </CardFact>
       ))}

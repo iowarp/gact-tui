@@ -83,7 +83,9 @@ export function InstalledPluginCard({
     enabled: own,
   });
   if (builtin) {
-    return <p className={className}>{t`It is a part of ${agent}, and its code is ${agent}’s own.`}</p>;
+    return (
+      <p className={className}>{t`It is a part of ${agent}, and its code is ${agent}’s own.`}</p>
+    );
   }
   if (cards.isPending) {
     return <StateView kind="loading" size="row" title={t`Reading what it can do…`} />;

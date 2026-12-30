@@ -1004,6 +1004,7 @@ export function MessageBlockSequence({
           checkedOriginal={revisedLater && String(block.code ?? '').startsWith('check_')}
           key={`${block.id}-${keyIndex}`}
           original={original}
+          sessionId={props.messageSessionId}
         />,
       );
       index += 1;

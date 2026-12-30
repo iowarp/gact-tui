@@ -25,7 +25,6 @@ import { PresentationLink } from './presentation-link';
 import { agentMessageName } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
 import { formatList } from '@/lib/locale-format';
-import { behaviorSource } from '@/lib/plugin-card-text';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { t, ph } from '@lingui/core/macro';
 
@@ -133,20 +132,6 @@ function controlNotice(text: string): {
           ]
         : [t`Assignment control`, body.startsWith('{') ? undefined : body || undefined];
   return { label, argument: assignment?.split('\n')[0], note, assignment };
-}
-
-/** What a behavior added, named by the behavior and its plugin where the record says which. */
-function behaviorLabel(block: InjectionBlock): string | undefined {
-  if (block.source !== 'hook') return undefined;
-  const { hook, title, plugin } = block.metadata ?? {};
-  if (typeof hook !== 'string' || !hook) return undefined;
-  return t`Added by ${ph({
-    behavior: behaviorSource({
-      hook,
-      title: typeof title === 'string' ? title : '',
-      plugin: typeof plugin === 'string' ? plugin : '',
-    }),
-  })}`;
 }
 
 type RunViewNotice = {
@@ -291,7 +276,6 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
       ? taskNoticeLabel(notice.kind, notice.status, callerName(startedBy))
       : undefined) ??
     summonServerLabel(block) ??
-    behaviorLabel(block) ??
     (presentation?.senderSessionId
       ? sender
         ? t`Received message from ${sender}`

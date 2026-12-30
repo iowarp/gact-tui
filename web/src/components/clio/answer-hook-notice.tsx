@@ -1,7 +1,7 @@
 import type { MessageBlock } from '@clio/core/v3';
 import { CircleCheckIcon, CircleXIcon, MessageSquareTextIcon, PencilLineIcon } from 'lucide-react';
 import { useState } from 'react';
-import { behaviorSource } from '@/lib/plugin-card-text';
+import { useBehaviorSource } from '@/hooks/use-behavior-source';
 import { cn } from '@/lib/utils';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { t } from '@lingui/core/macro';
@@ -65,23 +65,19 @@ export function AnswerHookNotice({
   block,
   original,
   checkedOriginal = false,
+  sessionId,
 }: {
   block: NoticeBlock;
   original?: TextBlock;
   /** The check ran before a later revision, so it judged the original answer. */
   checkedOriginal?: boolean;
+  /** The conversation the answer is in. */
+  sessionId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const kind = KINDS[block.code as keyof typeof KINDS] ?? KINDS.note;
   const Icon = kind.icon;
-  const { hook = '', title, plugin } = block.metadata ?? {};
-  const source = hook
-    ? behaviorSource({
-        hook,
-        title: typeof title === 'string' ? title : '',
-        plugin: typeof plugin === 'string' ? plugin : '',
-      })
-    : t`a plugin’s behavior`;
+  const source = useBehaviorSource(block.metadata?.hook, sessionId);
   const revised = block.code === 'revised';
   return (
     <section
