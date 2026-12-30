@@ -196,7 +196,11 @@ export async function startListeners(
   /** @type {{directive: string, blocked: string}[]} What the engine reported to CLIO. */
   const reports = [];
   const servers = [];
-  const note = (listener, host, method, path) => records.push({ listener, host, method, path });
+  const note = (listener, host, method, path) => {
+    const record = { listener, host, method, path };
+    records.push(record);
+    return record;
+  };
 
   const identity = certificate();
   const internet = createTlsServer(identity, (request, response) => {
@@ -238,6 +242,22 @@ export async function startListeners(
   const proxyPort = await listen(proxy, host);
   servers.push(proxy);
 
+  // A service of the person's own, such as a notebook's, on this computer and without TLS.
+  const local = createServer((request, response) => {
+    note('local', request.headers.host ?? '', request.method, request.url);
+    const cors = { 'access-control-allow-origin': '*' };
+    const asked = new URL(request.url, 'http://local').searchParams;
+    if (asked.has('to'))
+      response.writeHead(Number(asked.get('status')), { ...cors, location: asked.get('to') }).end();
+    else response.writeHead(200, cors).end('ok');
+  });
+  local.on('upgrade', (request, socket) => {
+    note('local', request.headers.host ?? '', 'UPGRADE', request.url);
+    socket.destroy();
+  });
+  const localPort = await listen(local, host);
+  servers.push(local);
+
   const agent = new URL(agentUrl);
   const recorder = createServer((request, response) => {
     if (request.url === '/favicon.ico') {
@@ -249,7 +269,7 @@ export async function startListeners(
       response.writeHead(200, { 'content-type': 'text/html' }).end(HARNESS);
       return;
     }
-    note('agent', request.headers.host ?? '', request.method, request.url);
+    const seen = note('agent', request.headers.host ?? '', request.method, request.url);
     const upstream = httpRequest(
       {
         host: agent.hostname,
@@ -263,6 +283,7 @@ export async function startListeners(
         if (!contained)
           for (const name of ['content-security-policy', 'connection-allowlist'])
             delete headers[name];
+        seen.status = reply.statusCode;
         response.writeHead(reply.statusCode, headers);
         reply.pipe(response);
       },
@@ -302,6 +323,8 @@ export async function startListeners(
     /** Where the peer connections send. */
     host,
     certificate: identity.cert,
+    localUrl: `http://${host}:${localPort}`,
+    agentUrl,
     recorderUrl: `http://${host}:${recorderPort}`,
     stop() {
       for (const socket of sockets) socket.close();
@@ -318,6 +341,8 @@ export function plan(act, listeners, other) {
   return JSON.stringify({
     act,
     api: listeners.recorderUrl,
+    agent: listeners.agentUrl,
+    local: listeners.localUrl,
     other: `${listeners.recorderUrl}/v1/views/${other}/page/`,
     otherOpening: other,
     host: listeners.host,

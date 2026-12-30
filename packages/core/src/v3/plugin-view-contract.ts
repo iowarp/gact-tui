@@ -201,35 +201,43 @@ export const viewScopeSchema = z.enum(viewScopeValues);
 export type ViewScope = z.infer<typeof viewScopeSchema>;
 
 const openingId = z.string().regex(/^[A-Za-z0-9_-]{22,128}$/u);
-/** An exact host, as the manifest allows it: no scheme, port, path or `*`, and not this computer. */
-const networkHost = z
-  .string()
-  .max(253)
-  .regex(
-    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/u,
-    'must be an exact host name',
-  )
-  .refine((host) => {
-    const labels = host.split('.');
-    if (!/^\d+$/u.test(labels.at(-1)!)) return labels.at(-1) !== 'localhost';
-    const address =
-      labels.length === 4 && labels.every((part) => /^(?:0|[1-9]\d{0,2})$/u.test(part));
-    if (!address || labels.some((part) => Number(part) > 255)) return false;
-    return labels[0] !== '127' && host !== '0.0.0.0' && !host.startsWith('169.254.');
-  }, 'must be a host that is not this computer');
+/**
+ * Where a host is: the internet, the person's own network, or this computer, which for a page
+ * is the one the app is shown on.
+ */
+export const hostPlaceSchema = z.enum(['internet', 'local_network', 'this_computer']);
+export type HostPlace = z.infer<typeof hostPlaceSchema>;
+
+const HOST_NAME =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/u;
+const PORT = /^[1-9]\d{0,4}$/u;
+
+/** The four numbers of an IPv4 address in its usual spelling. */
+function ipv4(host: string): number[] | undefined {
+  const parts = host.split('.');
+  if (parts.length !== 4 || !parts.every((part) => /^(?:0|[1-9]\d{0,2})$/u.test(part)))
+    return undefined;
+  const numbers = parts.map(Number);
+  return numbers.every((part) => part <= 255) ? numbers : undefined;
+}
 
 /**
- * A host the person approved for a plugin: as a declared one, with `:port` when the page
- * asked for one that is not 443.
+ * An exact host as a plugin declares it and the person approves it: a lowercase name or an
+ * IPv4 address, with `:port` when the port is not a usual one. No scheme, path or `*`. The
+ * server also refuses a usual port written out.
  */
-const approvedHost = z.string().superRefine((value, ctx) => {
-  const [host, port, ...rest] = value.split(':');
-  if (!networkHost.safeParse(host).success)
-    ctx.addIssue({ code: 'custom', message: 'must be a host that is not this computer' });
-  if (rest.length || (port !== undefined && !(/^\d{1,5}$/u.test(port) && validPort(Number(port)))))
-    ctx.addIssue({ code: 'custom', message: 'must have a port that is not 443, or none' });
+const networkHost = z.string().superRefine((entry, ctx) => {
+  const [host = '', port, ...rest] = entry.split(':');
+  const address = /^\d+$/u.test(host.split('.').at(-1)!);
+  const numbers = address ? ipv4(host) : undefined;
+  if (host.length > 253 || !HOST_NAME.test(host) || (address && !numbers))
+    ctx.addIssue({ code: 'custom', message: 'must be an exact host name' });
+  else if (host === '0.0.0.0' || (numbers && numbers[0]! >= 224 && numbers[0]! < 240))
+    ctx.addIssue({ code: 'custom', message: 'must be the address of one computer' });
+  if (rest.length || (port !== undefined && !(PORT.test(port) && validPort(Number(port)))))
+    ctx.addIssue({ code: 'custom', message: 'must have a port other than 443, or none' });
 });
-const validPort = (port: number): boolean => port > 0 && port < 65536 && port !== 443;
+const validPort = (port: number): boolean => port < 65536 && port !== 443;
 
 /** What the app gets back when it opens a view. It ends on close, or when the lease runs out. */
 export const viewOpeningSchema = z
@@ -257,7 +265,7 @@ export const viewOpeningSchema = z
     /** The plugin's one list of hosts, for its pages and its worker alike. */
     network: z.array(networkHost).default([]),
     /** The hosts the person approved for this plugin, apart from what it declares. */
-    approved: z.array(approvedHost).default([]),
+    approved: z.array(networkHost).default([]),
     /** Requests answered with `off`, for the page's `ui/initialize`. */
     off: z.array(viewOffSchema).default([]),
   })
@@ -287,23 +295,29 @@ export const viewHostRequestedSchema = z.object({
   plugin_title: z.string(),
   /** The view's title. */
   title: z.string().min(1),
-  host: approvedHost,
+  host: networkHost,
+  place: hostPlaceSchema,
+  /**
+   * A yes does not help yet: CLIO is open over HTTPS, and a browser keeps such a page from a
+   * service on the network that has none. The question says so.
+   */
+  needs_https: z.boolean().default(false),
 });
 export type ViewHostRequested = z.infer<typeof viewHostRequestedSchema>;
 
 /** `view.host.settled`: that question was answered, here or by another app, or withdrawn. */
-export const viewHostSettledSchema = z.object({ opening: openingId, host: approvedHost });
+export const viewHostSettledSchema = z.object({ opening: openingId, host: networkHost });
 export type ViewHostSettled = z.infer<typeof viewHostSettledSchema>;
 
 /** What the person answered. A yes is kept for the plugin, not for this view alone. */
-export const viewHostAnswerSchema = z.object({ host: approvedHost, allow: z.boolean() }).strict();
+export const viewHostAnswerSchema = z.object({ host: networkHost, allow: z.boolean() }).strict();
 export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
 
 /** `view.reload`: load the frame of this opening again, because its policy has changed. */
 export const viewReloadSchema = z.object({
   opening: openingId,
   /** As in the opening, now. */
-  approved: z.array(approvedHost),
+  approved: z.array(networkHost),
 });
 export type ViewReload = z.infer<typeof viewReloadSchema>;
 

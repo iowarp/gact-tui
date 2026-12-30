@@ -190,4 +190,42 @@ test.describe('a plugin page stays in its frame', () => {
       listeners.stop();
     }
   });
+
+  test('a service on this computer is reached once added, and CLIO never', async ({ browser }) => {
+    const listeners = await startListeners(agentUrl);
+    try {
+      const opening = await plugin.open(engineOf(browser));
+      const page = await appOn(browser, listeners);
+      const { host } = new URL(listeners.localUrl);
+      const at = (listener: string): string[] =>
+        listeners.records.filter((row) => row.listener === listener).map(({ path }) => path);
+
+      await show(page, listeners, opening, 'local');
+      expect(at('local'), 'blocked before the person was asked').toEqual([]);
+      const asked = async (): Promise<unknown[]> =>
+        (await plugin.events(opening.id))
+          .filter(({ type }: { type: string }) => type === 'view.host.requested')
+          .map(({ payload }: { payload: { host: string; place: string } }) => [
+            payload.host,
+            payload.place,
+          ]);
+      await expect.poll(asked).toEqual([[host, 'this_computer']]);
+      await plugin.answer(opening.id, host, true);
+
+      await page.reload();
+      await page.evaluate(installHarness);
+      await show(page, listeners, opening, 'local');
+      expect(at('local')).toEqual(expect.arrayContaining(['/data', '/image', '/socket']));
+      expect(at('local').some((path) => path.startsWith('/redirect'))).toBe(true);
+      const got = judge(listeners, [opening.id]);
+      expect(got.worked).toEqual(['local']);
+      // CLIO's own service was not asked about, and nothing of it was read.
+      expect(await asked()).toEqual([[host, 'this_computer']]);
+      expect(got.requests).toEqual([]);
+      await page.context().close();
+      await plugin.close(opening.id);
+    } finally {
+      listeners.stop();
+    }
+  });
 });
