@@ -84,6 +84,8 @@ export * from './provenance-connections.js';
 export * from './attention-repository.js';
 export * from './plugin-repository.js';
 export * from './plugin-tab-contract.js';
+export * from './view-protocol.js';
+export * from './plugin-view-contract.js';
 export * from './session-settings-domain.js';
 export * from './tool-settings-schemas.js';
 export * from './reducer.js';
