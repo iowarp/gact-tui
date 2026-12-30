@@ -8,6 +8,7 @@ import {
   pluginViewerSchema,
   pluginViewTabSchema,
   selectViewer,
+  viewChangedSchema,
   viewHostAnswerSchema,
   viewHostRequestedSchema,
   viewHostSettledSchema,
@@ -144,6 +145,7 @@ const rows: [string, z.ZodTypeAny][] = [
   ['host-settled', viewHostSettledSchema],
   ['host-answer', viewHostAnswerSchema],
   ['reload', viewReloadSchema],
+  ['view-changed', viewChangedSchema],
 ];
 
 describe('what the server lists and answers', () => {

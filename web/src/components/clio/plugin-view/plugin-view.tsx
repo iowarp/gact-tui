@@ -1,0 +1,164 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import type { ViewOpening } from '@clio/core/v3';
+import { Button } from '@/components/ui/button';
+import { useRepository } from '@/hooks/use-repository';
+import { RetryIcon } from '@/lib/icon-vocabulary';
+import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';
+import type { TakeSnapshot } from '../mcp-app-look';
+import { StateView } from '../primitives/state-view';
+import { PageControls } from './page-controls';
+import { PageFrame } from './page-frame';
+import type { PageSession, PageState } from './page-session';
+import { usePageSession } from './use-page-session';
+import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
+import { ph, t } from '@lingui/core/macro';
+
+export interface PluginViewProps {
+  target: ViewTarget;
+  /** What the view is called while it opens. */
+  title: string;
+  /** What to show first: a place in the file, or an entry of the tab. */
+  locator?: string;
+  /** The page cannot show this file. The caller opens the next viewer that fits. */
+  onUnsupported?: (message: string) => void;
+}
+
+/** Why a view did not open, in the person's words; the service's own sentence otherwise. */
+function failureOf({ code, message }: Extract<OpeningState, { status: 'failed' }>): string {
+  switch (code) {
+    case 'view_plugin_off':
+      return t`Its plugin is turned off, removed or not trusted.`;
+    case 'view_page_missing':
+      return t`The page is missing from the installed plugin. Update the plugin, or install it again.`;
+    case 'view_file_not_found':
+      return t`The file is no longer there.`;
+    default:
+      return message;
+  }
+}
+
+/** Focus what surrounds the page, so that the app's own keys work again. */
+function takeKeyboard(inside: HTMLElement | null): void {
+  const frame = inside?.closest('[data-slot="file-viewer"], [data-slot="plugin-tab"]');
+  const buttons = frame?.querySelectorAll<HTMLElement>('[data-slot="frame-bar"] button') ?? [];
+  // A button that has folded away, or is disabled, refuses focus: try the next.
+  for (const place of [...buttons, inside]) {
+    place?.focus({ preventScroll: true });
+    if (place && document.activeElement === place) return;
+  }
+}
+
+/** A picture and the state of a viewer's page, for comments and for the agent's look. */
+function useAgentView(session: PageSession, { drawn, lines }: PageState, root: HTMLElement | null) {
+  const { opening } = session;
+  const declaration = useMemo<ClientFileViewDeclaration | undefined>(() => {
+    if (!root || !drawn || opening.file === null) return undefined;
+    const snapshot: TakeSnapshot = async ({ scale = 1, maxSide = 4096 }) => {
+      try {
+        const picture = await session.look({ scale, maxSide });
+        return {
+          image: await dataUrl(picture.image),
+          width: picture.width,
+          height: picture.height,
+          scale: picture.scale,
+          painted: {},
+          skipped: picture.skipped,
+        };
+      } catch (error) {
+        return {
+          error: {
+            reason: 'snapshot_failed',
+            message: error instanceof Error ? error.message : String(error),
+          },
+        };
+      }
+    };
+    return {
+      // i18n-ignore: words the agent reads; they say whose view it is
+      kind: `${opening.title} (from the plugin ${opening.plugin_title})`.slice(0, 80),
+      root,
+      snapshot,
+      state: () => [...lines],
+      stateKey: lines.join('\n'),
+    };
+  }, [drawn, lines, opening, root, session]);
+  useClientFileView(declaration);
+}
+
+function dataUrl(png: ArrayBuffer): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error ?? new Error('The picture could not be read.'));
+    reader.readAsDataURL(new Blob([png], { type: 'image/png' }));
+  });
+}
+
+function OpenView({
+  opening,
+  target,
+  locator,
+  onRecheck,
+  onUnsupported,
+}: Pick<PluginViewProps, 'target' | 'locator' | 'onUnsupported'> & {
+  opening: ViewOpening;
+  onRecheck: () => void;
+}) {
+  const repository = useRepository();
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const onLeave = useCallback(() => takeKeyboard(root), [root]);
+  const { session, page } = usePageSession(repository, opening, {
+    fileKey: target.file ? JSON.stringify(target.file) : '',
+    locator,
+    onRecheck,
+    onUnsupported,
+    onLeave,
+  });
+  useAgentView(session, page, root);
+  return (
+    <div className="relative h-full min-h-0 outline-none" ref={setRoot} tabIndex={-1}>
+      <PageControls opening={opening} page={page} session={session} />
+      <PageFrame opening={opening} page={page} session={session} />
+    </div>
+  );
+}
+
+/**
+ * A view of a plugin: its page, opened on this service and shown in a frame that holds it. The
+ * page's controls go into the file toolbar around it (`FileViewerShell`, or `ViewTabFrame` for
+ * a tab), so a view looks and works like CLIO's own.
+ */
+export function PluginView({ target, title, ...view }: PluginViewProps): ReactNode {
+  const repository = useRepository();
+  const { state, reopen, renew } = useViewOpening(repository, target);
+  if (state.status === 'opening')
+    return <StateView kind="loading" size="viewer" title={t`Opening ${ph({ title })}`} />;
+  if (state.status === 'failed')
+    return (
+      <StateView
+        detail={failureOf(state)}
+        kind={state.code === 'view_plugin_off' ? 'unavailable' : 'error'}
+        size="viewer"
+        title={t`${ph({ title })} could not be opened`}
+      >
+        <Button
+          className="rounded-[7px] border-input text-foreground"
+          onClick={reopen}
+          size="xs"
+          variant="outline"
+        >
+          <RetryIcon aria-hidden="true" className="size-3.5" />
+          {t`Retry`}
+        </Button>
+      </StateView>
+    );
+  return (
+    <OpenView
+      key={state.opening.id}
+      onRecheck={renew}
+      opening={state.opening}
+      target={target}
+      {...view}
+    />
+  );
+}

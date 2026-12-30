@@ -112,7 +112,8 @@ export function useWorkbenchStrip({
           tab.label === offered.title &&
           (tab.pluginTitle || undefined) === pluginTitle &&
           tab.icon === offered.icon &&
-          tab.plugin === offered.plugin
+          tab.plugin === offered.plugin &&
+          Boolean(tab.page) === (offered.content === 'page')
         )
           return tab;
         changed = true;
@@ -122,6 +123,7 @@ export function useWorkbenchStrip({
           pluginTitle,
           icon: offered.icon,
           plugin: offered.plugin,
+          page: offered.content === 'page',
         };
       });
       return changed ? next : current;
@@ -195,7 +197,7 @@ export function useWorkbenchStrip({
   // A plugin's page in the left bar already opens this resource; no strip launcher repeats it.
   const onPages = new Set(pluginPages.map((page) => `${page.plugin}\u0000${page.resource}`));
   for (const offered of pluginTabs ?? []) {
-    if (onPages.has(`${offered.plugin}\u0000${offered.resource}`)) continue;
+    if (offered.resource && onPages.has(`${offered.plugin}\u0000${offered.resource}`)) continue;
     const tab = pluginTab({
       label: offered.title,
       sessionId,
@@ -203,6 +205,7 @@ export function useWorkbenchStrip({
       plugin: offered.plugin,
       pluginTitle: offered.plugin_title,
       icon: offered.icon,
+      page: offered.content === 'page',
     });
     const id = `plugin:${offered.id}` as const;
     pluginTabFor.set(id, tab);

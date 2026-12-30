@@ -1,0 +1,25 @@
+{
+  "name": "@clio/view-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "What a plugin's page uses to talk to CLIO and look like it; served to the page by clio-agent",
+  "exports": {
+    ".": "./src/index.ts",
+    "./view-kit.css": "./src/view-kit.css"
+  },
+  "scripts": {
+    "build": "vite build",
+    "lint": "oxlint src --deny-warnings && node scripts/check-served.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "html-to-image": "^1.11.13"
+  },
+  "devDependencies": {
+    "@clio/core": "workspace:^",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.8"
+  }
+}

@@ -321,6 +321,18 @@ export const viewReloadSchema = z.object({
 });
 export type ViewReload = z.infer<typeof viewReloadSchema>;
 
+/**
+ * `view.changed`: what the view shows may be another now, so read the data functions the page
+ * follows again. A hint that is not kept for replay: an app that was away reads again.
+ */
+export const viewChangedSchema = z.object({
+  opening: openingId,
+  /** The open file, when it or a companion changed. */
+  file: openedFileSchema.nullable().default(null),
+  companions: z.array(openedFileSchema).default([]),
+});
+export type ViewChanged = z.infer<typeof viewChangedSchema>;
+
 export const viewOpeningRefusalValues = [
   /** The plugin is off, removed or not trusted. */
   'view_plugin_off',

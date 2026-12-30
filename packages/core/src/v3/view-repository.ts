@@ -1,0 +1,155 @@
+import {
+  pluginViewerListSchema,
+  viewOpeningSchema,
+  type PluginViewerList,
+  type ViewHostAnswer,
+  type ViewOpening,
+  type ViewOpeningRequest,
+} from './plugin-view-contract.js';
+import type { JsonValue, ViewParams, ViewResult } from './view-protocol.js';
+import { WorkspaceFileRepository } from './workspace-file-repository.js';
+import type { TransportResponseMeta } from './transport.js';
+
+/** One opening, as its routes name it. */
+export type ViewAddress = Pick<ViewOpening, 'id' | 'workspace_id'>;
+
+/** What a data function gave, with the tag that asks for it again only when it is another. */
+export type ViewDataRead = { etag: string } & (
+  | { value: JsonValue }
+  | { bytes: ArrayBuffer; mimeType: string }
+);
+
+const openingsPath = (workspaceId: string) =>
+  `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/openings`;
+const openingPath = ({ id, workspace_id }: ViewAddress) =>
+  `${openingsPath(workspace_id)}/${encodeURIComponent(id)}`;
+
+/** The bytes in a buffer of their own, which can be handed to a page without a copy. */
+function ownBuffer(value: unknown): ArrayBuffer {
+  if (!(value instanceof Uint8Array)) throw new TypeError('Expected a binary response');
+  return value.byteLength === value.buffer.byteLength
+    ? (value.buffer as ArrayBuffer)
+    : (value.slice().buffer as ArrayBuffer);
+}
+
+/** Plugin pages: opening one, keeping it open, and what the app reads for it. */
+export class ViewRepository extends WorkspaceFileRepository {
+  public openView(
+    workspaceId: string,
+    request: ViewOpeningRequest,
+    signal?: AbortSignal,
+  ): Promise<ViewOpening> {
+    return this.transport.request({
+      method: 'POST',
+      path: openingsPath(workspaceId),
+      body: request,
+      decode: (value) => viewOpeningSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Another lease. Fails with `view_closed` when the opening has ended. */
+  public renewView(view: ViewAddress): Promise<void> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/renew`,
+      decode: () => undefined,
+    });
+  }
+
+  /** End the opening. It also finishes when the window is going away. */
+  public closeView(view: ViewAddress): Promise<void> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: openingPath(view),
+      keepalive: true,
+      decode: () => undefined,
+    });
+  }
+
+  /** The person's answer about a host a page tried to reach. */
+  public answerViewHost(view: ViewAddress, answer: ViewHostAnswer): Promise<void> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/hosts`,
+      body: answer,
+      decode: () => undefined,
+    });
+  }
+
+  /** One range of a file of the view, as `clio/file/read` asks for it. */
+  public readViewFile(
+    view: ViewAddress,
+    { target, start, length, version }: ViewParams<'clio/file/read'>,
+    signal?: AbortSignal,
+  ): Promise<ViewResult<'clio/file/read'>> {
+    let meta: TransportResponseMeta | undefined;
+    return this.transport.request({
+      method: 'GET',
+      path: `${openingPath(view)}/file?${new URLSearchParams(target)}`,
+      headers: {
+        Range: `bytes=${start}-${start + length - 1}`,
+        ...(version === undefined ? {} : { 'If-Match': `"${version}"` }),
+      },
+      responseType: 'bytes',
+      onResponse: (response) => {
+        meta = response;
+      },
+      decode: (value) => {
+        const size = /\/(\d+)$/u.exec(meta?.header('Content-Range') ?? '')?.[1];
+        const tag = /^"(.+)"$/u.exec(meta?.etag ?? '')?.[1];
+        if (size === undefined || tag === undefined)
+          throw new TypeError('The file came without its size or version');
+        return {
+          // An empty body arrives as no body at all.
+          bytes: value === undefined ? new ArrayBuffer(0) : ownBuffer(value),
+          size: Number(size),
+          version: tag,
+          mimeType: meta?.header('X-Clio-Media-Type') ?? 'application/octet-stream',
+        };
+      },
+      signal,
+    });
+  }
+
+  /** A data function's result, or `undefined` when it is still the one `known` names. */
+  public readViewData(
+    view: ViewAddress,
+    name: string,
+    args: Record<string, JsonValue>,
+    known?: string,
+    signal?: AbortSignal,
+  ): Promise<ViewDataRead | undefined> {
+    let meta: TransportResponseMeta | undefined;
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/data/${encodeURIComponent(name)}`,
+      body: { args },
+      headers: known === undefined ? undefined : { 'If-None-Match': known },
+      acceptStatuses: [304],
+      responseType: 'bytes',
+      onResponse: (response) => {
+        meta = response;
+      },
+      decode: (value) => {
+        if (meta?.status === 304) return undefined;
+        const etag = meta?.etag ?? '';
+        const bytes = value === undefined ? new ArrayBuffer(0) : ownBuffer(value);
+        return meta?.header('X-Clio-Data') === 'value'
+          ? { etag, value: JSON.parse(new TextDecoder().decode(bytes)) as JsonValue }
+          : { etag, bytes, mimeType: 'application/octet-stream' };
+      },
+      signal,
+    });
+  }
+
+  /** Every viewer of the installed and trusted plugins, for `selectViewer` to pick from. */
+  public pluginViewers(workspaceId: string, signal?: AbortSignal): Promise<PluginViewerList> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/viewers`,
+      decode: (value) => pluginViewerListSchema.parse(value),
+      signal,
+    });
+  }
+}

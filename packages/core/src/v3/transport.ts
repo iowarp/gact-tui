@@ -1,3 +1,10 @@
+export interface TransportResponseMeta {
+  status: number;
+  etag?: string;
+  /** A response header, by its name in any case. */
+  header: (name: string) => string | undefined;
+}
+
 export interface TransportRequest<T> {
   // No HEAD: nothing in this client issues one, and a method the repositories
   // never use is a shape every transport has to keep answering for.
@@ -14,10 +21,11 @@ export interface TransportRequest<T> {
    */
   acceptStatuses?: readonly number[];
   /**
-   * Optional callback invoked with response status and ETag before `decode`,
-   * used by conditional reads (`If-None-Match` / `304 Not Modified`).
+   * Optional callback invoked with the response's status and headers before `decode`,
+   * used by conditional reads (`If-None-Match` / `304 Not Modified`) and by raw bodies,
+   * whose size and version are in headers.
    */
-  onResponse?: (meta: { status: number; etag?: string }) => void;
+  onResponse?: (meta: TransportResponseMeta) => void;
   decode: (value: unknown) => T;
   signal?: AbortSignal;
   /**

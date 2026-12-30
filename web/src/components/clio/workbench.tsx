@@ -52,6 +52,7 @@ import {
   changeCountMap,
   changedPathSet,
   fileName,
+  holdsItsView,
   loadResourceViewers,
   subagentTab,
   type WorkbenchTab,
@@ -760,8 +761,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                 // Every tab holds its own controls, so the panel itself is not a stop.
                 <TabsContent
                   className="isolate m-0 min-h-0 overflow-hidden data-[state=inactive]:hidden"
-                  // An App's tab stays mounted while hidden: its view must not reload.
-                  forceMount={tab.kind === 'mcp-app' || undefined}
+                  // An App's or a plugin page's tab stays mounted while hidden: its view must
+                  // not reload.
+                  forceMount={holdsItsView(tab) || undefined}
                   key={tab.id}
                   tabIndex={-1}
                   value={tab.id}
@@ -769,7 +771,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                   {/* Only the active tab: Radix Presence renders an outgoing panel once more
                     before unmounting it, which would mount a tab that is being left. */}
                   {(canvasVisible && requestsSettled && tab.id === activeTab?.id) ||
-                  tab.kind === 'mcp-app' ? (
+                  holdsItsView(tab) ? (
                     <WorkbenchTabFrame
                       artifacts={artifacts}
                       back={backFor(tab)}

@@ -55,6 +55,8 @@ export const pluginTabSchema = z
     title: z.string(),
     /** A Lucide icon name; an unknown name shows a generic icon. */
     icon: z.string().default(''),
+    /** `page` when it is a page of the plugin's own (`pluginViewTabSchema`), with no server. */
+    content: z.string().optional(),
     server: z.string().default(''),
     resource: z.string().default(''),
     available: z.boolean().default(true),

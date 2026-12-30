@@ -2,16 +2,20 @@
 //!
 //! Performs the request from native code (no CORS layer) so the
 //! cross-origin WebView can reach the localhost sidecar without a
-//! `fetch()` preflight, returning a JSON-serializable response.
+//! `fetch()` preflight.
+//!
+//! Bodies cross the bridge as they are, in both directions: Tauri carries a command's raw
+//! payload and [`tauri::ipc::Response`] as the bytes of a request to its `ipc:` address
+//! (`connect-src` in `tauri.conf.json`), so a file's bytes are never text on the way.
 
-use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
+use tauri::ipc::{InvokeBody, Request, Response};
 
-use crate::gact_http_response::{headers_from_response, response_from_parts, GactHttpResponse};
+use crate::gact_http_response::{framed, headers_from_response, ResponseHead};
 
 /// Set once desktop quit begins tearing down the owned backend so hidden
 /// WebView pollers (e.g. `/v1/health`) cannot open new sockets against a
@@ -39,8 +43,8 @@ const MAX_TIMEOUT_MS: u64 = 1_800_000;
 
 /// Largest response body this bridge will hold in memory.
 ///
-/// The body is buffered whole (and base64-encoded when binary), so an
-/// unbounded read lets one endpoint exhaust the app's memory. The frontend
+/// The body is buffered whole, so an unbounded read lets one endpoint exhaust
+/// the app's memory. The frontend
 /// never asks this bridge for more than a preview or a workspace resource, so
 /// the ceiling is generous; exceeding it is reported as its own error rather
 /// than as a transport failure, because the request reached the server and the
@@ -58,19 +62,52 @@ pub(crate) const ERROR_RESPONSE_TOO_LARGE: &str = "gact_http_response_too_large"
 pub(crate) const ERROR_RESPONSE_UNREADABLE: &str = "gact_http_response_unreadable";
 pub(crate) const ERROR_TRANSPORT: &str = "gact_http_transport_error";
 
+/// The header of an invocation that says what its raw payload is the body of: a
+/// [`GactHttpRequest`] as JSON, percent-encoded, because a header holds ASCII.
+const REQUEST_HEADER: &str = "x-gact-request";
+
 #[derive(Deserialize)]
 pub(crate) struct GactHttpRequest {
     pub(crate) method: String,
     pub(crate) url: String,
     #[serde(default)]
     pub(crate) headers: HashMap<String, String>,
+    /// A text body. Bytes come as the invocation's raw payload instead.
     #[serde(default)]
     pub(crate) body: Option<String>,
-    #[serde(default)]
-    pub(crate) body_encoding: Option<String>,
     /// Whole-request budget in milliseconds. Absent means [`DEFAULT_TIMEOUT_MS`].
     #[serde(default)]
     pub(crate) timeout_ms: Option<u64>,
+}
+
+/// The arguments of an invocation without a raw payload.
+#[derive(Deserialize)]
+struct GactHttpArguments {
+    req: GactHttpRequest,
+}
+
+/// The request an invocation asks for, and its body.
+fn read_invocation(
+    payload: &InvokeBody,
+    header: Option<&[u8]>,
+) -> Result<(GactHttpRequest, Option<Vec<u8>>), String> {
+    let refused = |error: String| format!("{ERROR_REQUEST_BODY_INVALID}: {error}");
+    match payload {
+        InvokeBody::Json(arguments) => {
+            let GactHttpArguments { mut req } =
+                GactHttpArguments::deserialize(arguments).map_err(|error| refused(error.to_string()))?;
+            let body = req.body.take().map(String::into_bytes);
+            Ok((req, body))
+        }
+        InvokeBody::Raw(bytes) => {
+            let header = header.ok_or_else(|| refused(format!("{REQUEST_HEADER} is missing")))?;
+            let text = percent_encoding::percent_decode(header)
+                .decode_utf8()
+                .map_err(|error| refused(error.to_string()))?;
+            let req = serde_json::from_str(&text).map_err(|error| refused(error.to_string()))?;
+            Ok((req, Some(bytes.clone())))
+        }
+    }
 }
 
 /// Direct HTTP bridge for the frontend.
@@ -79,15 +116,21 @@ pub(crate) struct GactHttpRequest {
 /// local sidecar (`http://127.0.0.1:17800`), and `clio-agent-gact`
 /// doesn't emit `Access-Control-Allow-Origin`, so a vanilla browser
 /// `fetch()` gets blocked at the CORS preflight. This command performs
-/// the HTTP from Rust (where there's no CORS layer) and returns a
-/// JSON-serializable response the frontend can reconstruct into a
-/// `Response`.
+/// the HTTP from Rust (where there's no CORS layer).
 ///
-/// Declared `async` so Tauri runs it off the main thread: the body it decodes
-/// and encodes is megabyte-scale for a workspace upload, and the socket blocks
-/// for the whole request, both of which freeze the window from the main thread.
+/// Answers [`framed`]: the status and headers, then the body as it came.
+///
+/// Declared `async` so Tauri runs it off the main thread: a body may hold
+/// megabytes and the socket blocks for the whole request, both of which freeze
+/// the window from the main thread.
 #[tauri::command(async)]
-pub(crate) fn gact_http(req: GactHttpRequest) -> Result<GactHttpResponse, String> {
+pub(crate) fn gact_http(request: Request<'_>) -> Result<Response, String> {
+    let header = request.headers().get(REQUEST_HEADER);
+    let (req, body) = read_invocation(request.body(), header.map(|value| value.as_bytes()))?;
+    send(&req, body).map(Response::new)
+}
+
+fn send(req: &GactHttpRequest, body: Option<Vec<u8>>) -> Result<Vec<u8>, String> {
     if is_shutting_down() {
         return Err(format!("{ERROR_TRANSPORT}: desktop is shutting down"));
     }
@@ -108,33 +151,18 @@ pub(crate) fn gact_http(req: GactHttpRequest) -> Result<GactHttpResponse, String
         builder = builder.set(k, v);
     }
     builder = builder.timeout(Duration::from_millis(resolve_timeout_ms(req.timeout_ms)));
-    let result = if let Some(b) = req.body {
-        if req.body_encoding.as_deref() == Some("base64") {
-            let bytes = BASE64_STANDARD
-                .decode(b)
-                .map_err(|error| format!("{ERROR_REQUEST_BODY_INVALID}: {error}"))?;
-            builder.send_bytes(&bytes)
-        } else {
-            builder.send_string(&b)
-        }
-    } else {
-        builder.call()
+    let result = match body {
+        Some(bytes) => builder.send_bytes(&bytes),
+        None => builder.call(),
     };
     let resp = match result {
-        Ok(r) => r,
-        Err(ureq::Error::Status(code, r)) => {
-            // Surface the error response with status + body so the
-            // frontend's HttpError lift sees the SPEC §14 envelope.
-            let headers = headers_from_response(&r);
-            let (body, body_encoding) = read_response_body(r)?;
-            return Ok(response_from_parts(code, headers, body, body_encoding));
-        }
+        // An error response keeps its status and body, so the frontend's
+        // HttpError lift sees the SPEC §14 envelope.
+        Ok(resp) | Err(ureq::Error::Status(_, resp)) => resp,
         Err(e) => return Err(format!("{ERROR_TRANSPORT}: {e}")),
     };
-    let status = resp.status();
-    let headers = headers_from_response(&resp);
-    let (body, body_encoding) = read_response_body(resp)?;
-    Ok(response_from_parts(status, headers, body, body_encoding))
+    let head = ResponseHead::new(resp.status(), headers_from_response(&resp));
+    framed(&head, resp.into_reader().take((MAX_RESPONSE_BYTES as u64) + 1))
 }
 
 /// Clamp a caller's budget into the range this bridge will honour.
@@ -145,42 +173,22 @@ pub(crate) fn resolve_timeout_ms(requested: Option<u64>) -> u64 {
     }
 }
 
-fn read_response_body(resp: ureq::Response) -> Result<(String, &'static str), String> {
-    let content_type = resp
-        .header("content-type")
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    let media_type = content_type.split(';').next().unwrap_or_default().trim();
-    // OOXML Office files are ZIP bytes, despite "openxml" in their media type.
-    let textual = media_type.starts_with("text/")
-        || media_type == "application/json"
-        || media_type.ends_with("+json")
-        || media_type == "application/xml"
-        || media_type.ends_with("+xml")
-        || matches!(
-            media_type,
-            "application/javascript"
-                | "application/ecmascript"
-                | "application/x-javascript"
-                | "application/x-www-form-urlencoded"
-        );
-    // Read one byte past the ceiling so a body that sits exactly on it still
-    // succeeds and the first oversized byte is what fails the read.
-    let mut bytes = Vec::new();
-    resp.into_reader()
-        .take((MAX_RESPONSE_BYTES as u64) + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|error| format!("{ERROR_RESPONSE_UNREADABLE}: {error}"))?;
-    if bytes.len() > MAX_RESPONSE_BYTES {
-        return Err(format!(
-            "{ERROR_RESPONSE_TOO_LARGE}: response exceeds the {MAX_RESPONSE_BYTES}-byte bridge limit"
-        ));
-    }
-    if textual {
-        let body = String::from_utf8(bytes)
-            .map_err(|error| format!("{ERROR_RESPONSE_UNREADABLE}: decode text body: {error}"))?;
-        Ok((body, "text"))
-    } else {
-        Ok((BASE64_STANDARD.encode(bytes), "base64"))
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Both ways `web/src/lib/transport/tauri-transport.ts` calls the command.
+    #[test]
+    fn a_request_comes_as_arguments_or_beside_its_bytes() {
+        let arguments = serde_json::json!({"req": {"method": "POST", "url": "u", "body": "{}"}});
+        let (req, body) = read_invocation(&InvokeBody::Json(arguments), None).unwrap();
+        assert_eq!((req.method.as_str(), body), ("POST", Some(b"{}".to_vec())));
+
+        let header = "%7B%22method%22%3A%22PUT%22%2C%22url%22%3A%22%C3%A9%22%7D";
+        let raw = InvokeBody::Raw(vec![0, 255]);
+        let (req, body) = read_invocation(&raw, Some(header.as_bytes())).unwrap();
+        assert_eq!((req.url.as_str(), body), ("é", Some(vec![0, 255])));
+        let refused = read_invocation(&raw, None).err().unwrap();
+        assert!(refused.starts_with(ERROR_REQUEST_BODY_INVALID));
     }
 }

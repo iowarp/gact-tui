@@ -114,6 +114,25 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@types/node@26.6.6)(jsdom@30.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0))
 
+  packages/view-kit:
+    dependencies:
+      html-to-image:
+        specifier: ^1.11.13
+        version: 1.11.13
+    devDependencies:
+      '@clio/core':
+        specifier: workspace:^
+        version: link:../core
+      oxlint:
+        specifier: ^1.94.0
+        version: 1.94.0
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.6)(jiti@2.7.0)
+
   web:
     dependencies:
       '@a2ui/markdown-it':

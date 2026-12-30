@@ -12,6 +12,7 @@ import {
 } from '@/lib/a2ui/plugin-tab-store';
 import { serverOwnerName, serverSurfaceReason } from '@/lib/a2ui/server-surface';
 import { ClioA2UISurface } from './a2ui-surface';
+import { PluginPageTab } from './plugin-view/plugin-page-tab';
 import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-waiting';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { IconButton } from './primitives/icon-button';
@@ -19,12 +20,19 @@ import { StateView } from './primitives/state-view';
 import type { WorkbenchTab } from './workbench-shared';
 import { t, ph } from '@lingui/core/macro';
 
+type PluginTab = Extract<WorkbenchTab, { kind: 'plugin' }>;
+
+/** A plugin's own workbench tab: a page of its own, or the surfaces its server sends. */
+export function PluginTabView({ tab }: { tab: PluginTab }) {
+  return tab.page ? <PluginPageTab tab={tab} /> : <PluginSurfacesTab tab={tab} />;
+}
+
 /**
- * A plugin's own workbench tab (HS3): the surfaces its MCP server sends for
- * this conversation. Any plugin can offer one; the content is the plugin's.
+ * A tab of surfaces (HS3): what the plugin's MCP server sends for this
+ * conversation. Any plugin can offer one; the content is the plugin's.
  * Actions on them go back to that server through the tab.
  */
-export function PluginTabView({ tab }: { tab: Extract<WorkbenchTab, { kind: 'plugin' }> }) {
+function PluginSurfacesTab({ tab }: { tab: PluginTab }) {
   const repository = useRepository();
   const state = usePluginTabState(tab.sessionId, tab.tabId);
   const reopen = useCallback(

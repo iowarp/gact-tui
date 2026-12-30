@@ -136,6 +136,7 @@ export class BrowserClioTransport implements ClioTransport {
       request.onResponse?.({
         status: response.status,
         etag: response.headers.get('ETag') ?? undefined,
+        header: (name) => response.headers.get(name) ?? undefined,
       });
       const value =
         response.status === 204 || response.status === 304

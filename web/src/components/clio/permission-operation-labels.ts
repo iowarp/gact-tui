@@ -46,6 +46,8 @@ export function permissionOperationLabel(
   if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
   if (name === 'network_egress') return egressTitle(input);
+  if (name === 'plugin_view_host' && typeof input.host === 'string')
+    return t`Let the ${ph({ view: String(input.view ?? '') })} view connect to ${ph({ host: input.host })}`;
   return OPERATIONS[name];
 }
 

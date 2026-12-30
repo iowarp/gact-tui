@@ -15,14 +15,12 @@ import {
   keepFocusInFrame,
   useFrameKeyRegion,
   type FileViewerModeSlot,
-  type RendererModes,
 } from './file-viewer-modes';
 import { FileViewerActions } from './file-viewer-actions';
 import {
   FileViewerActionRegistry,
   FileViewerContentsRegistry,
   type FileViewerAction,
-  type FileViewerContentsReader,
 } from './file-viewer-action-context';
 import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-context';
 import {
@@ -38,6 +36,13 @@ import { hdf5ObjectReference, isHdf5File } from './composer-hdf5-references';
 import { useHdf5Selection } from './hdf5-selection-store';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
 import { useAddToMessage, useFileViewerCrumbs } from './file-viewer-take-hooks';
+import {
+  sameActions,
+  sameFacts,
+  sameModes,
+  sameReader,
+  useEntryRegistry,
+} from './use-entry-registry';
 import { useElementFullscreen } from './use-element-fullscreen';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { useFrameModes } from './primitives/frame-modes';
@@ -61,33 +66,6 @@ export interface FileViewerTab {
 export const LINEAGE_VIEW = 'lineage';
 /** Folded-menu values of the renderer's modes, apart from the frame's views. */
 const RENDERER_MODE = 'renderer:';
-
-/** Keeps one entry per registering renderer, unchanged when the contents are the same. */
-function useRegistry<T>(same: (left: T, right: T) => boolean) {
-  const [entries, setEntries] = useState<ReadonlyMap<string, T>>(new Map());
-  const register = useCallback(
-    (id: string, value?: T) =>
-      setEntries((current) => {
-        const previous = current.get(id);
-        if (previous === value) return current;
-        if (previous !== undefined && value !== undefined && same(previous, value)) return current;
-        const next = new Map(current);
-        if (value === undefined) next.delete(id);
-        else next.set(id, value);
-        return next;
-      }),
-    [same],
-  );
-  return [entries, register] as const;
-}
-
-const sameFacts = (left: readonly string[], right: readonly string[]) =>
-  left.join('\u0000') === right.join('\u0000');
-const sameReader = (left: FileViewerContentsReader, right: FileViewerContentsReader) =>
-  left === right;
-const sameActions = (left: readonly FileViewerAction[], right: readonly FileViewerAction[]) =>
-  left === right;
-const sameModes = (left: RendererModes, right: RendererModes) => left === right;
 
 /** Where the comments go and whether anything claimed the place. */
 function useCommentsSlot() {
@@ -174,11 +152,11 @@ export function FileViewerShell({
     'data-workspace-id': source.workspaceId,
   };
   const [informationHost, setInformationHost] = useState<HTMLDivElement | null>(null);
-  const [formatActions, registerActions] = useRegistry(sameActions);
-  const [facts, registerFacts] = useRegistry(sameFacts);
-  const [lineageFacts, registerLineageFacts] = useRegistry(sameFacts);
-  const [readers, registerReader] = useRegistry(sameReader);
-  const [rendererEntries, registerModes] = useRegistry(sameModes);
+  const [formatActions, registerActions] = useEntryRegistry(sameActions);
+  const [facts, registerFacts] = useEntryRegistry(sameFacts);
+  const [lineageFacts, registerLineageFacts] = useEntryRegistry(sameFacts);
+  const [readers, registerReader] = useEntryRegistry(sameReader);
+  const [rendererEntries, registerModes] = useEntryRegistry(sameModes);
   const [modeHost, setModeHost] = useState<HTMLSpanElement | null>(null);
   const renderer = [...rendererEntries.values()].at(-1);
   const frameActive = selectedValue !== hostTab?.value;

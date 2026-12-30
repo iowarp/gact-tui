@@ -505,6 +505,12 @@ export const VIEW_METHODS = {
     result: nothing,
   },
 
+  /**
+   * The person pressed Escape in the page: the keyboard goes back to CLIO. A page's other keys
+   * stay its own; CLIO's shortcuts do not work while it has the keyboard.
+   */
+  'clio/leave': { from: 'page', params: nothing },
+
   /** The theme, language or time zone changed: the new values, whole. */
   'ui/notifications/host-context-changed': {
     from: 'clio',

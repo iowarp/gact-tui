@@ -1,0 +1,431 @@
+import type {
+  JsonValue,
+  ViewContext,
+  ViewControls,
+  ViewErrorReason,
+  ViewFileFacts,
+  ViewFileTarget,
+  ViewMethodFrom,
+  ViewOpenTarget,
+  ViewParams,
+  ViewParamsInput,
+  ViewRequestId,
+  ViewRequestMethod,
+  ViewResult,
+} from '@clio/core/v3';
+import { drawView, type ViewPicture } from './picture.js';
+import { applyTheme } from './theme.js';
+
+/**
+ * The page's side of a view: what a plugin's page asks of CLIO and what CLIO asks of it. A
+ * page has no origin, storage or token, so all of it goes through messages to its parent
+ * (gact-tui `packages/core/src/v3/view-protocol.ts` has every message and its limits).
+ *
+ * ```html
+ * <link rel="stylesheet" href="@clio/view-kit.css" />
+ * <script type="module" src="crystal.js"></script>
+ * ```
+ * ```js
+ * import { connect } from './@clio/view-kit.js';
+ * const view = await connect({ control: ({ id }) => { if (id === 'reset') reset(); } });
+ * draw(await view.readAll());
+ * await view.controls({ buttons: [{ id: 'reset', label: 'Reset view', icon: 'rotate-ccw' }] });
+ * view.ready();
+ * ```
+ */
+
+/**
+ * The protocol this kit speaks (`VIEW_PROTOCOL_VERSION`). The kit comes with the server and the
+ * app from somewhere else, so this version is what the two agree on.
+ */
+export const PROTOCOL_VERSION = '1';
+
+/** CLIO refused a request or could not answer it. `reason` is for code, the message for a person. */
+export class ViewRequestError extends Error {
+  public constructor(
+    public readonly reason: ViewErrorReason,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ViewRequestError';
+  }
+}
+
+type Awaitable<T> = T | Promise<T>;
+
+/** What a data function gave: a value, or bytes with their media type. */
+export type DataResult<T = JsonValue> =
+  | { revision: number; value: T; bytes?: undefined; mimeType?: undefined }
+  | { revision: number; value?: undefined; bytes: ArrayBuffer; mimeType: string };
+
+/** What CLIO asks or tells the page. Each is optional; `connect` takes them all at once. */
+export interface ViewHandlers {
+  /** The person used a control of `controls`: a mode group comes with the option as `value`. */
+  control?: (used: ViewParams<'clio/control'>) => Awaitable<void>;
+  /** Show the entry or place at `locator`. Answer `false` when there is none. */
+  focus?: (locator: string) => Awaitable<boolean>;
+  /**
+   * Draw what is on screen and answer a picture of it, for the agent and for comments. Without
+   * it the kit draws the page itself; a page with a WebGL canvas should draw its scene and then
+   * call `drawView` in the same task.
+   */
+  look?: (asked: ViewParams<'clio/look'>) => Awaitable<ViewPicture>;
+  /** The bytes of a format declared in `controls.exports`. */
+  export?: (id: string) => Awaitable<{ name: string; mimeType: string; bytes: ArrayBuffer }>;
+  /** The contents as text, for Copy, when `controls.contents` is set. */
+  contents?: () => Awaitable<string>;
+  /** The open file or a companion is another now; `view.file` and `view.companions` are too. */
+  fileChanged?: (file: ViewFileFacts, companions: readonly ViewFileFacts[]) => void;
+  /** What became of a proposal. */
+  proposal?: (outcome: ViewParams<'clio/file/proposal'>) => void;
+  /** The theme, language or time zone changed. The kit has applied it already. */
+  context?: (context: Readonly<ViewContext>) => void;
+}
+
+export interface CallOptions {
+  /** Aborting it cancels the request. */
+  signal?: AbortSignal;
+}
+
+export interface ReadOptions extends CallOptions {
+  /** Which file: the open one unless you say another. */
+  target?: ViewFileTarget;
+  /** Fail with `file_changed` when the file is no longer this version. */
+  version?: string;
+}
+
+/** A connected view. */
+export interface View {
+  /** The theme, language, time zone, the view, the place to show first, kept settings. */
+  readonly context: Readonly<ViewContext>;
+  /** The open file, in a viewer. */
+  readonly file: ViewFileFacts | undefined;
+  readonly companions: readonly ViewFileFacts[];
+  /** Whether this opening answers a request, so that its control can be left out if not. */
+  offers(request: ViewMethodFrom<'page'>): boolean;
+  /** The page has drawn: CLIO takes its loading state away. */
+  ready(): void;
+
+  /** One of the plugin's data functions, once. */
+  data<T = JsonValue>(name: string, args?: Args, options?: CallOptions): Promise<DataResult<T>>;
+  /**
+   * The function's result now and each time it is another. Answers a function that stops it.
+   * `failed` is told when following cannot start or ends by itself.
+   */
+  follow<T = JsonValue>(
+    name: string,
+    args: Args,
+    changed: (result: DataResult<T>) => void,
+    failed?: (error: ViewRequestError) => void,
+  ): () => void;
+
+  /** `length` bytes from `start`, fewer at the end of the file. At most 64 MiB. */
+  read(start: number, length: number, options?: ReadOptions): Promise<ViewResult<'clio/file/read'>>;
+  /** The whole file, read in pieces of one version. For files that fit in memory. */
+  readAll(options?: ReadOptions): Promise<ArrayBuffer>;
+  /** Offer edited files to the person's Save. `proposal` hears what became of it. */
+  propose(
+    files: { target: ViewFileTarget; bytes: ArrayBuffer }[],
+    summary: string,
+    options?: CallOptions,
+  ): Promise<string>;
+
+  /** Call one of the plugin's own tools. */
+  callTool(
+    name: string,
+    args?: Args,
+    options?: CallOptions & { progress?: (at: ViewParams<'notifications/progress'>) => void },
+  ): Promise<ViewResult<'tools/call'>>;
+
+  /** The buttons, modes, menu, facts and formats of CLIO's frame. The whole set each time. */
+  controls(controls: Partial<ViewControls>): Promise<void>;
+  /** What is on screen, as lines the agent reads. */
+  state(lines: string[]): Promise<void>;
+  /** What the person selected, offered as Add to message; `null` for nothing. */
+  selection(selection: ViewParams<'clio/selection'>['selection']): Promise<void>;
+  /** Settings to get back in `context.memory` after a reload. */
+  remember(value: JsonValue): Promise<void>;
+  /** Open something of CLIO's. */
+  open(target: ViewOpenTarget): Promise<void>;
+  /** Put text in the message box. Only the person sends it. */
+  draft(text: string): Promise<void>;
+  /** Show the person an address to open. `false`: they did not. */
+  link(url: string): Promise<boolean>;
+  /** Say that this file cannot be shown here. CLIO opens the next viewer that fits. */
+  unsupported(message: string): Promise<void>;
+  /** Any request of the protocol, for what has no method above. */
+  request<M extends ViewRequestMethod & ViewMethodFrom<'page'>>(
+    method: M,
+    params: ViewParamsInput<M>,
+    options?: CallOptions,
+  ): Promise<ViewResult<M>>;
+}
+
+type Args = { [name: string]: JsonValue };
+
+interface Waiting {
+  resolve: (result: never) => void;
+  reject: (error: ViewRequestError) => void;
+}
+
+interface Follower {
+  changed: (result: DataResult<never>) => void;
+  failed: ((error: ViewRequestError) => void) | undefined;
+}
+
+type Incoming = {
+  jsonrpc?: unknown;
+  id?: ViewRequestId;
+  method?: string;
+  params?: unknown;
+  result?: unknown;
+  error?: { message: string; data?: { reason?: ViewErrorReason } };
+};
+
+/** One piece of `readAll`. The desktop app holds a whole piece in memory a few times over. */
+const PIECE_BYTES = 8 * 1024 * 1024;
+
+const buffersOf = (value: unknown): ArrayBuffer[] => {
+  if (value instanceof ArrayBuffer) return [value];
+  if (Array.isArray(value)) return value.flatMap(buffersOf);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(buffersOf);
+  return [];
+};
+
+const errorCode = (reason: ViewErrorReason): number =>
+  reason === 'unknown_method' ? -32601 : reason === 'invalid_request' ? -32602 : -32000;
+
+/**
+ * Connect the page to CLIO: agree on the protocol, apply CLIO's look, and answer what CLIO
+ * asks with `handlers`. Call it once, first.
+ *
+ * @throws {ViewRequestError} `unavailable` when the page is not shown by CLIO, and
+ *   `protocol_version_unsupported` when the app is too old or too new for this kit.
+ */
+export async function connect(handlers: ViewHandlers = {}): Promise<View> {
+  const host = window.parent;
+  if (host === window)
+    throw new ViewRequestError('unavailable', 'Open this page as a view of its plugin in CLIO.');
+
+  const waiting = new Map<ViewRequestId, Waiting>();
+  const followers = new Map<ViewRequestId, Follower>();
+  const progress = new Map<ViewRequestId, (at: ViewParams<'notifications/progress'>) => void>();
+  let next = 1;
+  let context: ViewContext;
+  let file: ViewFileFacts | undefined;
+  let companions: readonly ViewFileFacts[] = [];
+  let off = new Set<string>();
+  let shown: string[] = [];
+
+  const post = (message: object) =>
+    host.postMessage({ jsonrpc: '2.0', ...message }, '*', buffersOf(message));
+  const tell = (method: ViewMethodFrom<'page'>, params: object = {}) => post({ method, params });
+
+  const send = <T>(method: string, params: object, { signal }: CallOptions = {}) => {
+    const id = next++;
+    const answer = new Promise<T>((resolve, reject) => {
+      const cancel = () => {
+        if (!waiting.delete(id)) return;
+        tell('notifications/cancelled', { requestId: id });
+        reject(new ViewRequestError('cancelled', `${method} was cancelled.`));
+      };
+      if (signal?.aborted) {
+        reject(new ViewRequestError('cancelled', `${method} was cancelled.`));
+        return;
+      }
+      const settled = () => signal?.removeEventListener('abort', cancel);
+      signal?.addEventListener('abort', cancel, { once: true });
+      waiting.set(id, {
+        resolve: (result) => (settled(), resolve(result)),
+        reject: (error) => (settled(), reject(error)),
+      });
+      post({ id, method, params });
+    });
+    return { id, answer };
+  };
+  const done = (method: string, params: object) =>
+    send<object>(method, params).answer.then(() => undefined);
+
+  const picture = async (asked: ViewParams<'clio/look'>) => {
+    const {
+      image,
+      width,
+      height,
+      scale,
+      skipped = [],
+    } = await (handlers.look ? handlers.look(asked) : drawView(document.body, asked));
+    return { image, width, height, scale, skipped, lines: shown };
+  };
+  const answers: Record<string, (params: never) => Awaitable<object>> = {
+    'clio/focus': async ({ locator }: ViewParams<'clio/focus'>) => ({
+      found: (await handlers.focus?.(locator)) ?? false,
+    }),
+    'clio/look': picture,
+    'clio/export': async ({ id }: ViewParams<'clio/export'>) => {
+      if (!handlers.export) throw new ViewRequestError('not_found', `This view exports no ${id}.`);
+      const { name, mimeType, bytes } = await handlers.export(id);
+      return { name, mimeType, bytes };
+    },
+    'clio/contents': async () => {
+      if (!handlers.contents)
+        throw new ViewRequestError('not_found', 'This view has no contents to copy.');
+      return { text: await handlers.contents() };
+    },
+  };
+  const told: Record<string, (params: never) => void> = {
+    'clio/control': (used: ViewParams<'clio/control'>) => void handlers.control?.(used),
+    'clio/data/changed': ({ request, ...row }: ViewParams<'clio/data/changed'>) => {
+      const follower = followers.get(request);
+      if (!follower) return;
+      if (!('error' in row)) {
+        follower.changed(row as DataResult<never>);
+        return;
+      }
+      followers.delete(request);
+      follower.failed?.(new ViewRequestError(row.error.reason, row.error.message));
+    },
+    'clio/file/changed': (now: ViewParams<'clio/file/changed'>) => {
+      ({ file, companions } = now);
+      handlers.fileChanged?.(now.file, now.companions);
+    },
+    'clio/file/proposal': (outcome: ViewParams<'clio/file/proposal'>) =>
+      handlers.proposal?.(outcome),
+    'notifications/progress': (at: ViewParams<'notifications/progress'>) =>
+      progress.get(at.progressToken)?.(at),
+    'ui/notifications/host-context-changed': (
+      changed: ViewParams<'ui/notifications/host-context-changed'>,
+    ) => {
+      context = { ...context, ...changed };
+      applyTheme(context);
+      handlers.context?.(context);
+    },
+  };
+
+  const answer = async (id: ViewRequestId, method: string, params: unknown) => {
+    try {
+      const handler = answers[method];
+      if (!handler) throw new ViewRequestError('unknown_method', `This kit has no ${method}.`);
+      post({ id, result: await handler(params as never) });
+    } catch (error) {
+      const reason = error instanceof ViewRequestError ? error.reason : 'plugin_failed';
+      const message = error instanceof Error ? error.message : String(error);
+      post({ id, error: { code: errorCode(reason), message, data: { reason } } });
+    }
+  };
+
+  window.addEventListener('message', ({ source, data }: MessageEvent<Incoming | null>) => {
+    if (source !== host || data?.jsonrpc !== '2.0') return;
+    const { id, method, params, result, error } = data;
+    if (method !== undefined) {
+      if (id === undefined) told[method]?.((params ?? {}) as never);
+      else void answer(id, method, params ?? {});
+      return;
+    }
+    const request = id === undefined ? undefined : waiting.get(id);
+    if (!request) return;
+    waiting.delete(id!);
+    if (error)
+      request.reject(new ViewRequestError(error.data?.reason ?? 'plugin_failed', error.message));
+    else request.resolve(result as never);
+  });
+  // The page has the keyboard to itself. Escape gives it back to CLIO, unless the page used it.
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) tell('clio/leave');
+  });
+
+  const started = await send<ViewResult<'ui/initialize'>>('ui/initialize', {
+    protocolVersion: PROTOCOL_VERSION,
+  }).answer;
+  context = started.hostContext;
+  file = context.file;
+  companions = context.companions ?? [];
+  off = new Set(started.off.map((row) => row.request));
+  applyTheme(context);
+
+  const read: View['read'] = (start, length, { signal, ...options } = {}) => {
+    const { target = { kind: 'open' }, version } = options;
+    const params = { target, start, length, ...(version === undefined ? {} : { version }) };
+    return send<ViewResult<'clio/file/read'>>('clio/file/read', params, { signal }).answer;
+  };
+
+  return {
+    get context() {
+      return context;
+    },
+    get file() {
+      return file;
+    },
+    get companions() {
+      return companions;
+    },
+    offers: (request) => !off.has(request),
+    ready: () => tell('ui/notifications/initialized'),
+
+    data: (name, args = {}, options) =>
+      send<never>('clio/data', { name, args, follow: false }, options).answer,
+    follow: (name, args, changed, failed) => {
+      const { id, answer: first } = send<DataResult<never>>('clio/data', {
+        name,
+        args,
+        follow: true,
+      });
+      followers.set(id, { changed: changed as Follower['changed'], failed });
+      first.then(
+        (result) => {
+          if (followers.has(id)) (changed as Follower['changed'])(result);
+        },
+        (error: ViewRequestError) => {
+          if (followers.delete(id)) failed?.(error);
+        },
+      );
+      return () => {
+        if (followers.delete(id)) tell('notifications/cancelled', { requestId: id });
+      };
+    },
+
+    read,
+    readAll: async (options = {}) => {
+      const first = await read(0, PIECE_BYTES, options);
+      const { size, version } = first;
+      if (first.bytes.byteLength >= size) return first.bytes;
+      const whole = new Uint8Array(size);
+      whole.set(new Uint8Array(first.bytes));
+      for (let at = first.bytes.byteLength; at < size; ) {
+        const { bytes } = await read(at, PIECE_BYTES, { ...options, version });
+        if (!bytes.byteLength) break;
+        whole.set(new Uint8Array(bytes), at);
+        at += bytes.byteLength;
+      }
+      return whole.buffer;
+    },
+    propose: async (files, summary, options) =>
+      (await send<{ proposal: string }>('clio/file/propose', { files, summary }, options).answer)
+        .proposal,
+
+    callTool: (name, args = {}, { progress: heard, ...options } = {}) => {
+      const token = heard ? next++ : undefined;
+      if (heard) progress.set(token!, heard);
+      const meta = heard ? { _meta: { progressToken: token } } : {};
+      return send<ViewResult<'tools/call'>>(
+        'tools/call',
+        { name, arguments: args, ...meta },
+        options,
+      ).answer.finally(() => progress.delete(token!));
+    },
+
+    controls: (controls) => done('clio/controls', controls),
+    state: (lines) => {
+      shown = lines;
+      // Without a conversation nobody reads it. A picture still carries it.
+      return off.has('clio/state') ? Promise.resolve() : done('clio/state', { lines });
+    },
+    selection: (selection) =>
+      off.has('clio/selection') ? Promise.resolve() : done('clio/selection', { selection }),
+    remember: (value) => done('clio/memory', { value }),
+    open: (target) => done('clio/open', { target }),
+    draft: (text) => done('clio/draft', { text }),
+    link: async (url) => (await send<{ opened: boolean }>('clio/link', { url }).answer).opened,
+    unsupported: (message) => done('clio/unsupported', { message }),
+    request: (method, params, options) => send<never>(method, params as object, options).answer,
+  };
+}
