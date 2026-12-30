@@ -1,9 +1,18 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import type { ViewOpening } from '@clio/core/v3';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { MAX_STATE_LINE_CHARS, MAX_STATE_LINES, type ViewOpening } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';
+import { FileViewLooks, fileViewId } from '../file-view-look';
 import type { TakeSnapshot } from '../mcp-app-look';
 import { StateView } from '../primitives/state-view';
 import { PageControls } from './page-controls';
@@ -48,12 +57,34 @@ function takeKeyboard(inside: HTMLElement | null): void {
   }
 }
 
-/** A picture and the state of a viewer's page, for comments and for the agent's look. */
-function useAgentView(session: PageSession, { drawn, lines }: PageState, root: HTMLElement | null) {
+/** How long the state settles before it is reported again (a drag changes it all the time). */
+const STATE_SETTLE_MS = 400;
+
+/** What the agent reads of the page: its own lines, then what the person has selected. */
+function reportOf({ lines, selection }: PageState): string[] {
+  if (!selection) return [...lines];
+  const { label, locator, text } = selection;
+  const said = [label, locator, text === label ? '' : text].filter(Boolean).join(': ');
+  // i18n-ignore: words the agent reads
+  const row = `Selected: ${said.replace(/\s+/gu, ' ')}`.slice(0, MAX_STATE_LINE_CHARS);
+  return [...lines.slice(0, MAX_STATE_LINES - 1), row];
+}
+
+/**
+ * The page for the agent, as it has a file CLIO draws: its state beside the next message, and a
+ * picture when it looks (`look_at_view`). A viewer declares itself to the file's frame, which
+ * offers region comments as well; a tab of a conversation says it itself.
+ */
+function useAgentView(session: PageSession, page: PageState, root: HTMLElement | null) {
   const { opening } = session;
-  const declaration = useMemo<ClientFileViewDeclaration | undefined>(() => {
-    if (!root || !drawn || opening.file === null) return undefined;
-    const snapshot: TakeSnapshot = async ({ scale = 1, maxSide = 4096 }) => {
+  const { drawn } = page;
+  const report = useMemo(() => reportOf(page), [page]);
+  const latest = useRef(report);
+  useLayoutEffect(() => {
+    latest.current = report;
+  });
+  const snapshot = useCallback<TakeSnapshot>(
+    async ({ scale = 1, maxSide = 4096 }) => {
       try {
         const picture = await session.look({ scale, maxSide });
         return {
@@ -72,17 +103,58 @@ function useAgentView(session: PageSession, { drawn, lines }: PageState, root: H
           },
         };
       }
-    };
+    },
+    [session],
+  );
+  const stateKey = report.join('\n');
+  const shown = root !== null && drawn;
+  const declaration = useMemo<ClientFileViewDeclaration | undefined>(() => {
+    if (!root || !drawn || opening.file === null) return undefined;
     return {
       // i18n-ignore: words the agent reads; they say whose view it is
       kind: `${opening.title} (from the plugin ${opening.plugin_title})`.slice(0, 80),
       root,
       snapshot,
-      state: () => [...lines],
-      stateKey: lines.join('\n'),
+      state: () => latest.current,
+      stateKey,
     };
-  }, [drawn, lines, opening, root, session]);
+  }, [drawn, opening, root, snapshot, stateKey]);
   useClientFileView(declaration);
+
+  const repository = useRepository();
+  const looks = useRef<FileViewLooks | undefined>(undefined);
+  useEffect(() => {
+    const { file, plugin_title, session_id: sessionId, title, view, workspace_id } = opening;
+    if (!shown || file !== null || !sessionId || opening.scope !== 'conversation') return;
+    const created = new FileViewLooks(
+      repository,
+      sessionId,
+      fileViewId(workspace_id, `view:${view}`),
+      // i18n-ignore: words the agent reads; they say whose tab it is
+      {
+        workspace_id,
+        path: '',
+        view,
+        name: title,
+        kind: `tab of the plugin ${plugin_title}`.slice(0, 80),
+      },
+      snapshot,
+      () => latest.current,
+    );
+    created.start();
+    looks.current = created;
+    const leave = () => created.stop();
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      created.stop();
+      looks.current = undefined;
+    };
+  }, [opening, repository, shown, snapshot]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => looks.current?.report(), STATE_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [stateKey]);
 }
 
 function dataUrl(png: ArrayBuffer): Promise<string> {

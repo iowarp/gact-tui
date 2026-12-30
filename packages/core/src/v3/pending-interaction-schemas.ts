@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { behaviorQuestionSchema, replacedBySchema } from './behavior-question-contract.js';
+import { callingPageSchema } from './plugin-view-contract.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 
 const pendingInteractionFieldSchema = z
@@ -190,6 +191,7 @@ export const pendingInteractionSchema = z.object({
       /** What plugins' behaviors ask about the call, and what they changed of it. */
       hook: behaviorQuestionSchema.optional(),
       replaced_by: replacedBySchema.optional(),
+      asked_by: callingPageSchema.optional(),
       revision: z.number().int().nonnegative().optional(),
       server_id: z.string().optional(),
       awaiting_question: z.boolean().optional(),

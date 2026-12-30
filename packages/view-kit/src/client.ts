@@ -53,10 +53,20 @@ export class ViewRequestError extends Error {
 
 type Awaitable<T> = T | Promise<T>;
 
-/** What a data function gave: a value, or bytes with their media type. */
+/**
+ * What a data function gave: a value, or bytes with their media type. Bytes that are a part of
+ * something larger say where they start in it, and its size.
+ */
 export type DataResult<T = JsonValue> =
   | { revision: number; value: T; bytes?: undefined; mimeType?: undefined }
-  | { revision: number; value?: undefined; bytes: ArrayBuffer; mimeType: string };
+  | {
+      revision: number;
+      value?: undefined;
+      bytes: ArrayBuffer;
+      mimeType: string;
+      start?: number;
+      size?: number;
+    };
 
 /** What CLIO asks or tells the page. Each is optional; `connect` takes them all at once. */
 export interface ViewHandlers {
@@ -106,10 +116,11 @@ export interface View {
   /** The page has drawn: CLIO takes its loading state away. */
   ready(): void;
 
-  /** One of the plugin's data functions, once. */
+  /** One of the plugin's data functions, once. Aborting `options.signal` stops it. */
   data<T = JsonValue>(name: string, args?: Args, options?: CallOptions): Promise<DataResult<T>>;
   /**
-   * The function's result now and each time it is another. Answers a function that stops it.
+   * The function's result now, and again when something it read is another. Answers a function
+   * that stops it.
    * `failed` is told when following cannot start or ends by itself.
    */
   follow<T = JsonValue>(
@@ -130,7 +141,12 @@ export interface View {
     options?: CallOptions,
   ): Promise<string>;
 
-  /** Call one of the plugin's own tools. */
+  /**
+   * Run a tool of the plugin, when the person uses the page. It goes where the agent's calls go:
+   * the person may be asked first, and it is kept in the conversation. `isError` is the tool's
+   * own failure, with its text in `content`; a refusal is thrown (`refused`). Check
+   * `offers('tools/call')` first: without a conversation there are no tools.
+   */
   callTool(
     name: string,
     args?: Args,

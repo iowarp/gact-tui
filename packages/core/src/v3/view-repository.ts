@@ -7,18 +7,39 @@ import {
   type ViewOpening,
   type ViewOpeningRequest,
 } from './plugin-view-contract.js';
-import type { JsonValue, ViewParams, ViewResult } from './view-protocol.js';
+import {
+  decodeViewResult,
+  type JsonValue,
+  type ViewParams,
+  type ViewResult,
+} from './view-protocol.js';
 import { WorkspaceFileRepository } from './workspace-file-repository.js';
 import type { TransportResponseMeta } from './transport.js';
 
 /** One opening, as its routes name it. */
 export type ViewAddress = Pick<ViewOpening, 'id' | 'workspace_id'>;
 
-/** What a data function gave, with the tag that asks for it again only when it is another. */
-export type ViewDataRead = { etag: string } & (
+/**
+ * What a data function gave, with the tag that asks for it again only when it is another.
+ * `follow` is the key `view.changed` names it by, when the read asked to follow it.
+ */
+export type ViewDataRead = { etag: string; follow?: string } & (
   | { value: JsonValue }
-  | { bytes: ArrayBuffer; mimeType: string }
+  | { bytes: ArrayBuffer; mimeType: string; start?: number; size?: number }
 );
+
+/**
+ * Budget for a tool a page calls: it may wait for the person's answer, or run long. The page
+ * stops it by cancelling. Unit: ms.
+ */
+const PAGE_CALL_TIMEOUT_MS = 30 * 60 * 1000;
+
+/** `X-Clio-Part` of bytes that are a part of something larger: `<start>/<size>`. */
+function partOf(header: string | undefined): { start?: number; size?: number } {
+  const [, start, size] = /^(\d+)\/(\d+|\*)$/u.exec(header ?? '') ?? [];
+  if (start === undefined) return {};
+  return { start: Number(start), ...(size === '*' ? {} : { size: Number(size) }) };
+}
 
 const openingsPath = (workspaceId: string) =>
   `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/openings`;
@@ -128,11 +149,13 @@ export class ViewRepository extends WorkspaceFileRepository {
     });
   }
 
-  /** A data function's result, or `undefined` when it is still the one `known` names. */
+  /**
+   * A data function's result, or `undefined` when it is still the one `known` names. With
+   * `follow`, `view.changed` names its key once something it read is another.
+   */
   public readViewData(
     view: ViewAddress,
-    name: string,
-    args: Record<string, JsonValue>,
+    { name, args, follow }: ViewParams<'clio/data'>,
     known?: string,
     signal?: AbortSignal,
   ): Promise<ViewDataRead | undefined> {
@@ -140,7 +163,7 @@ export class ViewRepository extends WorkspaceFileRepository {
     return this.transport.request({
       method: 'POST',
       path: `${openingPath(view)}/data/${encodeURIComponent(name)}`,
-      body: { args },
+      body: { args, follow },
       headers: known === undefined ? undefined : { 'If-None-Match': known },
       acceptStatuses: [304],
       responseType: 'bytes',
@@ -149,12 +172,53 @@ export class ViewRepository extends WorkspaceFileRepository {
       },
       decode: (value) => {
         if (meta?.status === 304) return undefined;
-        const etag = meta?.etag ?? '';
+        const read = { etag: meta?.etag ?? '', follow: meta?.header('X-Clio-Follow') || undefined };
         const bytes = value === undefined ? new ArrayBuffer(0) : ownBuffer(value);
         return meta?.header('X-Clio-Data') === 'value'
-          ? { etag, value: JSON.parse(new TextDecoder().decode(bytes)) as JsonValue }
-          : { etag, bytes, mimeType: 'application/octet-stream' };
+          ? { ...read, value: JSON.parse(new TextDecoder().decode(bytes)) as JsonValue }
+          : {
+              ...read,
+              bytes,
+              mimeType: meta?.header('X-Clio-Media-Type') || 'application/octet-stream',
+              ...partOf(meta?.header('X-Clio-Part')),
+            };
       },
+      signal,
+    });
+  }
+
+  /**
+   * A tool the page calls. It goes through the permissions of the agent's calls, so it may wait
+   * for the person. With `progress`, `view.tool.progress` tells how far it is under that id.
+   */
+  public callViewTool(
+    view: ViewAddress,
+    call: { name: string; arguments: Record<string, JsonValue>; progress?: string },
+    signal?: AbortSignal,
+  ): Promise<ViewResult<'tools/call'>> {
+    const { name, ...body } = call;
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/tools/${encodeURIComponent(name)}`,
+      body,
+      timeoutMs: PAGE_CALL_TIMEOUT_MS,
+      decode: (value) => decodeViewResult('tools/call', value),
+      signal,
+    });
+  }
+
+  /** An action of an A2UI component on the page: it runs a tool, or is text for a draft. */
+  public deliverViewAction(
+    view: ViewAddress,
+    action: ViewParams<'clio/a2ui/action'>,
+    signal?: AbortSignal,
+  ): Promise<ViewResult<'clio/a2ui/action'>> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/action`,
+      body: action,
+      timeoutMs: PAGE_CALL_TIMEOUT_MS,
+      decode: (value) => decodeViewResult('clio/a2ui/action', value),
       signal,
     });
   }

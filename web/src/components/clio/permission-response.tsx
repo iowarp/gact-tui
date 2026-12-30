@@ -17,7 +17,7 @@ import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
-import { BehaviorQuestionCard, replacedBy } from './behavior-question-card';
+import { askedOnPage, BehaviorQuestionCard, replacedBy } from './behavior-question-card';
 import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
 import {
@@ -281,6 +281,7 @@ function OperationPermission({
                     },
                   ]
                 : []),
+              ...(askedOnPage(interaction) ?? []),
               ...(replacedBy(interaction, humanizePluginId) ?? []),
               ...owner,
             ]}

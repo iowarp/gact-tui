@@ -9,6 +9,7 @@ import {
   pluginViewTabSchema,
   selectViewer,
   viewChangedSchema,
+  viewToolProgressSchema,
   viewAccessAnswerSchema,
   viewAccessRequestedSchema,
   viewAccessSettledSchema,
@@ -152,6 +153,7 @@ const rows: [string, z.ZodTypeAny][] = [
   ['access-answer', viewAccessAnswerSchema],
   ['reload', viewReloadSchema],
   ['view-changed', viewChangedSchema],
+  ['tool-progress', viewToolProgressSchema],
 ];
 
 describe('what the server lists and answers', () => {

@@ -57,6 +57,7 @@ export function mergeToolInvocation(
       : (candidate.presentation ?? previous.presentation),
     body: keepHydratedBody ? undefined : candidate.body,
     parent_call_id: candidate.parent_call_id ?? previous.parent_call_id,
+    page: candidate.page ?? previous.page,
     run_duration_ms: candidate.run_duration_ms ?? previous.run_duration_ms,
     wait_duration_ms: candidate.wait_duration_ms ?? previous.wait_duration_ms,
     approval_waits: candidate.approval_waits ?? previous.approval_waits,

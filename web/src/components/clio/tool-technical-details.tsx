@@ -389,6 +389,14 @@ export function ToolTechnicalDetailsDialog({
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const items: KeyValueItem[] = [
     { label: t`Tool`, value: tool.name, mono: true },
+    ...(tool.page
+      ? [
+          {
+            label: t`Called by`,
+            value: t`You, on the page ${ph({ title: tool.page.title })} of the plugin ${ph({ plugin: tool.page.plugin_title })}`,
+          },
+        ]
+      : []),
     ...(parent ? [{ label: t`Called by`, value: callerName(parent), title: parent.name }] : []),
     ...(timing?.waitMs || timing?.startupMs
       ? [
@@ -539,9 +547,7 @@ export function ToolTechnicalDetailsDialog({
                     <span className="font-medium text-foreground">
                       {formatApprovalTarget(wait, title)}
                     </span>
-                    <span className="text-muted-foreground">
-                      {formatApprovalGrant(wait.grant)}
-                    </span>
+                    <span className="text-muted-foreground">{formatApprovalGrant(wait.grant)}</span>
                     <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
                       {formatTimingSpan(wait.wait_ms)}
                     </span>

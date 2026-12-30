@@ -253,9 +253,7 @@ const ActivityDetailView = memo(function ActivityDetailView({
               toolName={item.tool?.name}
             />
           )}
-          <h2 className="min-w-0 truncate text-h3 font-semibold">
-            {item.name}
-          </h2>
+          <h2 className="min-w-0 truncate text-h3 font-semibold">{item.name}</h2>
           <span className="shrink-0 text-meta text-muted-foreground">{fact}</span>
         </div>
         <DetailBody
@@ -490,7 +488,9 @@ function ToolDetail({
         ? parent
           ? t`A script, ${ph({ caller: callerName(parent) })}`
           : t`A script`
-        : vocab.agent,
+        : tool.page
+          ? t`You, on the page ${ph({ title: tool.page.title })} of the plugin ${ph({ plugin: tool.page.plugin_title })}`
+          : vocab.agent,
     },
     {
       label: t`Policy`,
@@ -572,9 +572,7 @@ function ToolDetail({
                   key={`${startup.component}-${startup.started_at ?? index}`}
                   className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0"
                 >
-                  <span className="font-medium text-foreground">
-                    {formatStartupLabel(startup)}
-                  </span>
+                  <span className="font-medium text-foreground">{formatStartupLabel(startup)}</span>
                   {overlapped ? (
                     <span className="text-muted-foreground">{t`started while you decided`}</span>
                   ) : null}

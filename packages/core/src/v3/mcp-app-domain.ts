@@ -106,8 +106,8 @@ export interface McpAppLookEvent {
 }
 
 /**
- * A client-rendered file view (a 3D model the file viewer draws): the file it shows, for
- * `PUT /v1/sessions/{sid}/file-views/{view_id}` (FV-D3).
+ * What the browser draws, for `PUT /v1/sessions/{sid}/file-views/{view_id}` (FV-D3): a file (a
+ * 3D model the file viewer draws), or a plugin's tab, which has `view` in place of a path.
  */
 export interface FileViewFile {
   workspace_id: string;
@@ -115,6 +115,8 @@ export interface FileViewFile {
   name: string;
   /** The kind of view, in words the agent reads ("3D model"). */
   kind: string;
+  /** `<plugin>/<view>` of a tab. */
+  view?: string;
 }
 
 /** The agent looks at a file view: the `file_view_look` session event (FV-D3). */
@@ -201,4 +203,3 @@ export interface ClosedViewRecord {
   frames_cap?: number;
   frames_dropped?: number;
 }
-

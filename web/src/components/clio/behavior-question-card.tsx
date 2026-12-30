@@ -1,5 +1,11 @@
 import type { BehaviorAsk, BehaviorQuestion, PendingInteraction } from '@clio/core/v3';
-import { PencilLineIcon, PlugIcon, RepeatIcon, ShieldQuestionIcon } from 'lucide-react';
+import {
+  PanelTopIcon,
+  PencilLineIcon,
+  PlugIcon,
+  RepeatIcon,
+  ShieldQuestionIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { behaviorName } from '@/lib/plugin-card-text';
@@ -21,7 +27,7 @@ import type { ClioPendingInteractionsProps } from './pending-interactions';
 import { PermissionOperationDetails } from './permission-operation-details';
 import { permissionTitle } from './permission-operation-labels';
 import { TechnicalDetails } from './technical-details';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /** The two answers of a question that names none, as the service writes them. */
 // i18n-ignore: protocol values, shown through PLAIN
@@ -95,6 +101,7 @@ export function BehaviorQuestionCard({
   const facts: AskFact[] = [
     ...(single ? [{ label: t`Asked by`, icon: <PlugIcon />, value: by(single), wrap: true }] : []),
     ...(askedBy ? [{ label: t`In`, icon: <PlugIcon />, value: askedBy }] : []),
+    ...(askedOnPage(interaction) ?? []),
     ...(replacedBy(interaction, nameOf) ?? []),
   ];
   const answer = (choices: Record<string, string>) => {
@@ -273,6 +280,22 @@ export function replacedBy(
       label: t`Runs instead`,
       icon: <RepeatIcon />,
       value: t`The tool ${tool} of the plugin ${plugin}`,
+      wrap: true,
+    },
+  ];
+}
+
+/** The plugin's page the person used, when that made the call: why the card is there. */
+// oxlint-disable-next-line react/only-export-components
+export function askedOnPage(interaction: PendingInteraction): AskFact[] | undefined {
+  const page = interaction.payload?.asked_by;
+  if (!page) return undefined;
+  const { title, plugin_title: plugin } = page;
+  return [
+    {
+      label: t`Asked by`,
+      icon: <PanelTopIcon />,
+      value: t`The page ${ph({ title })} of the plugin ${ph({ plugin })}`,
       wrap: true,
     },
   ];
