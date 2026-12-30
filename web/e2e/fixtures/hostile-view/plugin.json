@@ -3,5 +3,18 @@
   "name": "hostile-view",
   "version": "1.0.0",
   "description": "A page that tries to get out of its frame. A test fixture.",
-  "extensions": { "ai.iowarp.clio": { "title": "Hostile view" } }
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Hostile view",
+      "viewers": [
+        {
+          "id": "hostile",
+          "title": "Hostile",
+          "files": ["*.hostile"],
+          "page": "views/hostile.html"
+        }
+      ],
+      "network": ["declared.test"]
+    }
+  }
 }
