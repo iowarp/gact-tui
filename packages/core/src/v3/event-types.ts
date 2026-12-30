@@ -28,6 +28,7 @@ export const GACT_V3_EVENT_TYPES = [
   'mcp_app_closed',
   'mcp_app_tool_call',
   'pending_steer.cancelled',
+  'plugin.review.updated',
   'provider_catalog.refreshed',
   'question.upserted',
   'queued_message.created',

@@ -40,7 +40,15 @@ function knownReason(code: string): string | undefined {
     case 'tool_default_deny':
       return t`Blocked by the tool’s default permission`;
     case 'hook_deny':
-      return t`Blocked by a hook`;
+      return t`A plugin’s behavior blocked it`;
+    case 'hook_ask_approval_mode_bypass':
+      return t`A plugin’s behavior asked, and the approval mode ${ph({ mode: postureLabel('bypass') })} answered yes`;
+    case 'hook_ask_unattended':
+      return t`A plugin’s behavior asked, and nobody was there to answer`;
+    case 'plugin_unconfined':
+      return t`Nothing here can confine the plugin, so its tools ask`;
+    case 'plugin_settled_elsewhere':
+      return t`Answered in your plugins`;
     case 'run_code_script_grant':
     case 'run_python_script_grant':
       return t`Covered by its script’s approval`;
@@ -73,33 +81,33 @@ export function permissionSummaryText(summary: string): string {
   if (posture) {
     const mode = postureLabel(posture);
     return external
-      ? t`MCP tool ${ph({ name })} allowed by approval mode: ${ph({ mode })}`
+      ? t`Connection tool ${ph({ name })} allowed by approval mode: ${ph({ mode })}`
       : t`Tool ${ph({ name })} allowed by approval mode: ${ph({ mode })}`;
   }
   switch (verdict) {
     case 'allowed by permission policy':
       return external
-        ? t`MCP tool ${ph({ name })} allowed by an access rule`
+        ? t`Connection tool ${ph({ name })} allowed by an access rule`
         : t`Tool ${ph({ name })} allowed by an access rule`;
     case 'allowed by its default permission':
       return external
-        ? t`MCP tool ${ph({ name })} allowed by its default permission`
+        ? t`Connection tool ${ph({ name })} allowed by its default permission`
         : t`Tool ${ph({ name })} allowed by its default permission`;
     case 'blocked by permission policy':
       return external
-        ? t`MCP tool ${ph({ name })} blocked by an access rule`
+        ? t`Connection tool ${ph({ name })} blocked by an access rule`
         : t`Tool ${ph({ name })} blocked by an access rule`;
     case 'blocked by its default permission':
       return external
-        ? t`MCP tool ${ph({ name })} blocked by its default permission`
+        ? t`Connection tool ${ph({ name })} blocked by its default permission`
         : t`Tool ${ph({ name })} blocked by its default permission`;
     case 'blocked by a PreToolUse hook':
       return external
-        ? t`MCP tool ${ph({ name })} blocked by a hook`
-        : t`Tool ${ph({ name })} blocked by a hook`;
+        ? t`Connection tool ${ph({ name })} blocked by a plugin’s behavior`
+        : t`Tool ${ph({ name })} blocked by a plugin’s behavior`;
     case "covered by its script's approval":
       return external
-        ? t`MCP tool ${ph({ name })} covered by its script’s approval`
+        ? t`Connection tool ${ph({ name })} covered by its script’s approval`
         : t`Tool ${ph({ name })} covered by its script’s approval`;
     default:
       return capitalize(summary);

@@ -25,6 +25,7 @@ import {
   type PluginContributions,
 } from '@/lib/plugin-presentation';
 import { ConnectorLogo } from './connector-need-rows';
+import { InstalledPluginCard } from './installed-plugin-card';
 import { PluginExplorer } from './plugin-explorer';
 import { PluginChangePendingNotice } from './plugin-change-pending-notice';
 import { StateView } from './primitives/state-view';
@@ -401,7 +402,7 @@ function PluginNode({
   );
 }
 
-/** One plugin's details: only what the resolution reports for it. */
+/** One plugin's details: what it can do, on its card, and what the agent has of it here. */
 function PluginDetails({
   plugin,
   contributions,
@@ -418,7 +419,7 @@ function PluginDetails({
       className="mb-1.5 ml-[1.375rem] grid gap-2 border-l py-1 pl-3 text-sm"
       role="group"
     >
-      {plugin.description ? <p className="text-muted-foreground">{plugin.description}</p> : null}
+      <InstalledPluginCard marketplace={plugin.marketplace} plugin={plugin.id} />
       <Button onClick={onInspect} size="sm" variant="outline" className="w-fit">
         {t`Explore files`}
       </Button>
@@ -461,28 +462,6 @@ function PluginDetails({
             </ul>
           </DetailRow>
         ) : null}
-        {c.mcpServers.length ? (
-          <DetailRow label={t`MCP servers`}>
-            <ul className="grid gap-0.5">
-              {c.mcpServers.map((server) => (
-                <li className="flex flex-wrap items-baseline gap-x-2" key={server.name}>
-                  <span className="font-mono text-xs">{server.name}</span>
-                  {server.type ? (
-                    <span className="text-xs text-muted-foreground">{server.type}</span>
-                  ) : null}
-                  {server.deferred ? (
-                    <span className="text-xs text-muted-foreground">{t`tools loaded when needed`}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </DetailRow>
-        ) : null}
-        {c.flows.length ? (
-          <DetailRow label={t`Flows`}>
-            <DescribedList rows={c.flows} />
-          </DetailRow>
-        ) : null}
         {c.subagents.length ? (
           <DetailRow label={t`Subagents`}>
             <DescribedList rows={c.subagents} />
@@ -491,21 +470,6 @@ function PluginDetails({
         {c.commands.length ? (
           <DetailRow label={t`Commands`}>
             <DescribedList rows={c.commands} />
-          </DetailRow>
-        ) : null}
-        {c.hooks.length ? (
-          <DetailRow label={t`Hooks`}>
-            <DescribedList rows={c.hooks} />
-          </DetailRow>
-        ) : null}
-        {c.catalogs.length ? (
-          <DetailRow label={t`Catalogs`}>
-            <NameChips names={c.catalogs.map((row) => row.id)} />
-          </DetailRow>
-        ) : null}
-        {plugin.requires.length ? (
-          <DetailRow label={t`Requires`}>
-            <NameChips names={plugin.requires} />
           </DetailRow>
         ) : null}
         {c.requiredBy.length ? (

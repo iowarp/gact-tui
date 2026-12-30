@@ -222,8 +222,7 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   });
   // Its page in the left bar needs no conversation, and its viewer none either.
   await expect(leftBar).toBeVisible();
-  // A conversation that is open takes the plugin up when its agent is pinned again.
-  await apiJson(request, 'PATCH', `/v1/sessions/${conversation.sessionId}/agent`, {});
+  // The open conversation takes the plugin up at its next message.
   await send(page, 'what can you do with tracks?');
   await expect(launcher).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText('Ready to read tracks.')).toBeVisible({ timeout: 60_000 });
@@ -263,7 +262,6 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   // Removed, its tab closes and its page and viewer go, also without a reload.
   rmSync(mine, { recursive: true });
   await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
-  await apiJson(request, 'PATCH', `/v1/sessions/${conversation.sessionId}/agent`, {});
   await expect(launcher).toHaveCount(0);
   await expect(page.locator('iframe[aria-label="Track book"]')).toHaveCount(0);
   await expect(leftBar).toHaveCount(0);

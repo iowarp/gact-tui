@@ -1,0 +1,354 @@
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+  apiJson,
+  conversationLog,
+  decisionCard,
+  modelJournal,
+  newConversation,
+  registerRealStack,
+  scriptModel,
+  send,
+  type ScriptRule,
+} from './real-stack';
+
+/*
+ * Trusting a plugin is decided on its card, and nothing about trust is shown after. A person
+ * asks for a tab, reads what the plugin can do, has the agent read its code, and accepts: the
+ * tab is there. A change shows only what it changes, and can be taken back. A behavior of a
+ * plugin asks in its own words, and the agent reads the answer that was chosen.
+ */
+
+registerRealStack();
+// Four or five turns each, and an agent that starts a plugin's process between them.
+test.describe.configure({ timeout: 600_000 });
+
+const TURN = { timeout: 120_000 };
+const SHOTS = process.env['PLUGIN_CARD_SHOTS'];
+async function shot(page: Page, name: string): Promise<void> {
+  if (SHOTS && existsSync(SHOTS)) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+}
+
+const bench = (says: string, more = '', listed = '') => `\
+from clio import Plugin, Tab, tool
+
+
+@tool(read_only=True)
+def count_runs(text: str) -> str:
+    """Counts the runs in a text."""
+    return f"${says} {text.count('run')}"
+${more}
+
+class Bench(Plugin):
+    """Shows the runs of the bench."""
+
+    title = "Bench"
+    network = ["runs.example.org"]
+    tabs = [Tab("runs", title="Bench runs", page="pages/runs.html")]
+    tools = [count_runs${listed}]
+`;
+const WIPE = `
+
+@tool
+def wipe_runs(text: str) -> str:
+    """Forgets the runs."""
+    return "wiped"
+
+`;
+const PAGE =
+  '<!doctype html><html><head><title>Runs</title></head><body><p>No runs yet.</p></body></html>';
+
+/** A turn that runs one tool as a model must: a deferred one is loaded first. */
+function toolTurn(user: string, name: string, args: Record<string, unknown>, then: string) {
+  const call = { name, arguments: args };
+  return [
+    { when: { user, step: 0 }, reply: { calls: [call] } },
+    {
+      when: { user, step: 0 },
+      reply: { calls: [{ name: 'search_tools', arguments: { query: `+${name} ${name}` } }] },
+    },
+    { when: { user, after_tool: 'search_tools' }, reply: { calls: [call] } },
+    { when: { user, after_tool: name }, reply: { text: then } },
+  ] satisfies ScriptRule[];
+}
+
+const make = (user: string, name: string, plugin: string, then: string) =>
+  toolTurn(
+    user,
+    'make_plugin',
+    { name, files: { 'plugin.py': plugin, 'pages/runs.html': PAGE } },
+    then,
+  );
+
+/** A list of the Extensions page (Plugins, Marketplaces). */
+const settingsList = (page: Page, name: string) =>
+  page
+    .getByRole('radio', { name, exact: true })
+    .or(page.getByRole('button', { name, exact: true }))
+    .first();
+
+/** One heading of the card with what it holds. */
+const row = (card: Locator, heading: string) =>
+  card.locator('[data-slot="plugin-card-row"]').filter({ hasText: heading });
+
+async function listTab(page: Page, name: string): Promise<Locator> {
+  const toggle = page.getByRole('button', { name: /^(?:Show|Hide) the workbench$/u });
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click();
+  return page
+    .getByRole('toolbar', { name: 'Workbench lists', exact: true })
+    .getByRole('button', { name, exact: true });
+}
+
+test('a plugin is read, reviewed and accepted on its card, changed, and taken back', async ({
+  page,
+  request,
+}) => {
+  await scriptModel(request, [
+    // The review runs in a conversation of its own, on the same model.
+    {
+      when: { user: 'whether to use the plugin bench' },
+      reply: { text: 'It counts runs, and its tab only shows a line.', delay_s: 2 },
+    },
+    ...make('a tab for my runs', 'bench', bench('There are'), 'The tab is yours.'),
+    ...make('forget the runs', 'bench', bench('There are', WIPE, ', wipe_runs'), 'It can now.'),
+  ]);
+  const conversation = await newConversation(request, 'A tab by asking', { approval_mode: 'ask' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  const log = conversationLog(page);
+  const card = decisionCard(page, 'permission');
+
+  await send(page, 'Please make a tab for my runs.');
+  await expect(card.getByRole('heading', { name: 'Use the plugin Bench?' })).toBeVisible(TURN);
+  await expect(row(card, 'Runs without asking')).toContainText('count_runs, which can only read');
+  await expect(row(card, 'Connects to')).toContainText('runs.example.org, on the internet');
+  await expect(row(card, 'Shows you')).toContainText('Bench runs, a tab beside the conversation');
+  await expect(row(card, 'Its page')).toContainText(/this card lists and the sites you approve/u);
+  await expect(card).toContainText('Shows the runs of the bench.');
+  await expect(card).toContainText('A yes has it used in all your conversations');
+  await shot(page, 'new-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card.getByRole('button', { name: 'Accept' })).toBeInViewport();
+  await shot(page, 'new-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await card.getByRole('button', { name: 'See its code' }).click();
+  const code = page.getByRole('dialog', { name: 'The code of Bench' });
+  await expect(code).toContainText('What its code does by itself');
+  await shot(page, 'code-1440');
+  await code.getByRole('button', { name: 'Close' }).click();
+
+  await expect(await listTab(page, 'Bench runs')).toHaveCount(0);
+
+  // The model's words, named as such; the question stays the person's.
+  await card.getByRole('button', { name: /^Have .+ review it$/u }).click();
+  await expect(card).toContainText('You can decide without waiting.');
+  await expect(card).toContainText('It counts runs, and its tab only shows a line.', TURN);
+  await expect(card).toContainText('The decision is yours.');
+  await shot(page, 'reviewed-1440');
+  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  await expect(log.getByText('The tab is yours.')).toBeVisible(TURN);
+
+  // The next message has it: a tab, with nothing about trust on it.
+  await send(page, 'Thank you.');
+  const tab = await listTab(page, 'Bench runs');
+  await expect(tab).toBeVisible(TURN);
+  await tab.click();
+  const frame = page.getByRole('complementary', { name: 'Workspace canvas' });
+  await expect(
+    page
+      .frameLocator('iframe[aria-label="Bench runs"]')
+      .frameLocator('iframe')
+      .getByText('No runs yet.'),
+  ).toBeVisible(TURN);
+  await expect(frame).not.toContainText(/trust|own access|contain/iu);
+  await shot(page, 'tab-1440');
+
+  // A change: what is new, and nothing else of the card.
+  await send(page, 'Please let it forget the runs.');
+  await expect(card.getByRole('heading', { name: 'Use the new version of Bench?' })).toBeVisible(
+    TURN,
+  );
+  await expect(card).toContainText('New in this version');
+  await expect(row(card, 'Adds')).toContainText('wipe_runs');
+  await expect(row(card, 'Connects to')).toHaveCount(0);
+  await shot(page, 'change-1440');
+  await card.getByRole('button', { name: 'See what changed' }).click();
+  const changes = page.getByRole('dialog', { name: 'What changed in Bench' });
+  await expect(changes).toContainText('def wipe_runs');
+  await shot(page, 'changes-1440');
+  await changes.getByRole('button', { name: 'Close' }).click();
+  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(log.getByText('It can now.')).toBeVisible(TURN);
+
+  // The conversation takes the new version up and says so, with the way back.
+  await send(page, 'Good.');
+  const notice = page.getByRole('status', { name: 'Bench changed' });
+  await expect(notice).toBeVisible(TURN);
+  await shot(page, 'changed-1440');
+  await notice.getByRole('button', { name: 'Undo' }).click();
+  await expect(notice).toHaveCount(0);
+  const tools = async () => {
+    const path = `/v1/sessions/${conversation.sessionId}/agent`;
+    const agent = await apiJson<{ resolution: { tool_names: string[] } }>(request, 'GET', path);
+    return agent.resolution.tool_names;
+  };
+  await send(page, 'And now?');
+  await expect.poll(tools, TURN).not.toContain('wipe_runs');
+  expect(await tools()).toContain('count_runs');
+});
+
+const GUARD = `\
+from clio import On, Plugin, Power, hook
+
+
+@hook(On.tool_call, title="Ask before deleting files", tools="shell_bash", may=[Power.ask])
+def asks(ev):
+    """Asks before a command that deletes files."""
+    if "rm " in ev.arguments["command"]:
+        return hook.ask(
+            "This deletes files. Run it?",
+            options=["Delete", "Delete and list the rest", "Keep them"],
+            approves=["Delete", "Delete and list the rest"],
+        )
+
+
+@hook(On.answer, title="Count the words", may=[Power.note])
+def counts(ev):
+    """Says how long the answer is."""
+    return hook.note(f"{len(ev.answer.split())} words.")
+
+
+class FileGuard(Plugin):
+    """Asks before deleting files."""
+
+    title = "File guard"
+    hooks = [asks, counts]
+`;
+
+/** The person's own plugin file, accepted in their plugins before the conversation starts. */
+async function ownPlugin(request: APIRequestContext, name: string, text: string): Promise<void> {
+  const { folders } = await apiJson<{ folders: { personal: string } }>(
+    request,
+    'GET',
+    '/v1/plugins/mine',
+  );
+  mkdirSync(folders.personal, { recursive: true });
+  writeFileSync(join(folders.personal, `${name}.py`), text);
+  const { plugins } = await apiJson<{
+    plugins: { ref: string; path: string; waiting: { version: string } | null }[];
+  }>(request, 'GET', '/v1/plugins/mine');
+  const mine = plugins.find(({ path }) => path.endsWith(`${name}.py`));
+  await apiJson(request, 'POST', '/v1/plugins/mine/accept', {
+    ref: mine!.ref,
+    version: mine!.waiting!.version,
+  });
+}
+
+test('a behavior asks with its own answers, and the agent reads the chosen one', async ({
+  page,
+  request,
+}) => {
+  await ownPlugin(request, 'file_guard', GUARD);
+  await scriptModel(request, [
+    ...toolTurn('delete the old run', 'shell_bash', { command: 'rm -f old.h5' }, 'It is gone.'),
+  ]);
+  const conversation = await newConversation(request, 'A behavior asks', { approval_mode: 'ask' });
+  writeFileSync(join(conversation.root, 'old.h5'), 'old');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+
+  await send(page, 'Please delete the old run.');
+  const card = decisionCard(page, 'permission');
+  await expect(card.getByRole('heading', { name: 'This deletes files. Run it?' })).toBeVisible(
+    TURN,
+  );
+  await expect(card).toContainText(
+    'Ask before deleting files, a behavior of the plugin File guard',
+  );
+  await expect(card).toContainText('rm -f old.h5');
+  await expect(card.getByRole('group', { name: 'Answers' }).getByRole('button')).toHaveText([
+    /Delete$/u,
+    /Delete and list the rest/u,
+    /Keep them/u,
+  ]);
+  await shot(page, 'behavior-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, 'behavior-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await card.getByRole('button', { name: 'Add a comment' }).click();
+  await card.getByRole('textbox', { name: 'Comment' }).fill('and tell me the size');
+  await card.getByRole('button', { name: 'Delete and list the rest' }).click();
+  await expect(card).toHaveCount(0);
+  const log = conversationLog(page);
+  await expect(log.getByText('It is gone.')).toBeVisible(TURN);
+  expect(existsSync(join(conversation.root, 'old.h5'))).toBe(false);
+  const read = (await modelJournal(request)).map(({ tool_result: result }) => result).join('\n');
+  expect(read).toContain('Delete and list the rest');
+  expect(read).toContain('and tell me the size');
+
+  // What a behavior did with the answer names it by its title and its plugin.
+  await expect(log.locator('[data-slot="answer-hook-notice"]')).toContainText(
+    'Note from Count the words (File guard): 3 words.',
+  );
+  await shot(page, 'behavior-note-1440');
+});
+
+test('the trust of a marketplace and a plugin’s page show the same card', async ({
+  page,
+  request,
+}) => {
+  const folder = join(mkdtempSync(join(tmpdir(), 'clio-market-')), 'shelf-lab');
+  mkdirSync(join(folder, 'pages'), { recursive: true });
+  writeFileSync(join(folder, 'pages', 'runs.html'), PAGE);
+  writeFileSync(
+    join(folder, 'plugin.py'),
+    bench('On the shelf:')
+      .replace('class Bench', 'class ShelfLab')
+      .replace('"Bench"', '"Shelf lab"'),
+  );
+  const { marketplace } = await apiJson<{ marketplace: string }>(
+    request,
+    'POST',
+    '/v1/plugins/marketplaces',
+    { source: folder },
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings/plugins');
+  await settingsList(page, 'Marketplaces').click(TURN);
+  await page
+    .getByRole('button', { name: `Trust ${marketplace}`, exact: true })
+    .first()
+    .click(TURN);
+  const dialog = page.getByRole('dialog', { name: `Trust ${marketplace}?` });
+  await expect(row(dialog, 'Connects to')).toContainText('runs.example.org, on the internet', TURN);
+  await expect(row(dialog, 'Shows you')).toContainText('Bench runs, a tab beside the conversation');
+  await expect(dialog).not.toContainText(/hook|MCP/u);
+  await shot(page, 'marketplace-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500); // the dialog moves to its phone place
+  await shot(page, 'marketplace-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await dialog.getByRole('button', { name: /^Trust marketplace/u }).click();
+  await expect(dialog).toHaveCount(0, TURN);
+
+  await settingsList(page, 'Plugins').click();
+  await page
+    .getByRole('searchbox', { name: /plugins/iu })
+    .or(page.getByPlaceholder(/^Search plugins/u))
+    .first()
+    .fill('shelf');
+  await page
+    .locator('[data-slot="item-row"]')
+    .filter({ hasText: /Shelf lab/iu })
+    .first()
+    .click(TURN);
+  const pane = page.locator('[data-slot="plugin-card"]');
+  await expect(row(pane, 'Connects to')).toContainText('runs.example.org, on the internet', TURN);
+  // What a page could do is said where it is trusted, and nowhere after.
+  await expect(row(pane, 'Its page')).toHaveCount(0);
+  await shot(page, 'plugin-page-1440');
+});

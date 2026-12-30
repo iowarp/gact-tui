@@ -283,7 +283,7 @@ export function capabilitySummary(contributions: PluginContributions): string {
     ],
     [
       contributions.mcpServers.length,
-      (count) => plural(count, { one: '# MCP server', other: '# MCP servers' }),
+      (count) => plural(count, { one: '# tool server', other: '# tool servers' }),
     ],
     [contributions.flows.length, (count) => plural(count, { one: '# flow', other: '# flows' })],
     [
@@ -294,7 +294,7 @@ export function capabilitySummary(contributions: PluginContributions): string {
       contributions.commands.length,
       (count) => plural(count, { one: '# command', other: '# commands' }),
     ],
-    [contributions.hooks.length, (count) => plural(count, { one: '# hook', other: '# hooks' })],
+    [contributions.hooks.length, (count) => plural(count, { one: '# behavior', other: '# behaviors' })],
     [
       contributions.catalogs.length,
       (count) => plural(count, { one: '# catalog', other: '# catalogs' }),

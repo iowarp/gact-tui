@@ -1354,6 +1354,10 @@ export function queryInvalidationKeysForEvent({
   if (eventName.startsWith('browser.page.')) {
     keys.push(['browser-pages', endpoint, sessionId]);
   }
+  // The agent's review of a plugin's code moved on, on the question about that plugin.
+  if (eventName === 'plugin.review.updated') {
+    keys.push(queryKeys.key('plugin-question', endpoint));
+  }
   // A connector's values, state or scope changed (an agent-set value included, CN6):
   // its card and everything it starts refresh.
   if (eventName.startsWith('connector.')) {

@@ -1,4 +1,5 @@
 import type { A2UISurface, PendingInteraction } from '@clio/core/v3';
+import { BEHAVIOR_QUESTIONS, PLUGIN_QUESTIONS } from './plugin-card-data';
 import { CLIO_A2UI_CATALOG_ID } from '../../src/test-fixtures/a2ui/v0_9_1/fixtures';
 
 /** Seeded decision-card data shaped after the conversation-states spec (v24). */
@@ -189,29 +190,6 @@ const webFetch = base('permission:web-fetch', {
         target: 'https://nsidc.org/data/spl3smp/versions/9',
         to_file: false,
         _clio_task_description: 'Read the SMAP L3 version 9 quality flag documentation',
-      },
-    },
-  },
-});
-
-const flowTrust = base('permission:flow-trust', {
-  title: 'Run the debate flow, written by Clio, which is not trusted yet',
-  source: { protocol: 'native', tool_name: 'run_flow' },
-  actions: ['allow', 'allow_session', 'allow_workspace', 'deny'],
-  payload: {
-    permission_id: 'flow-trust',
-    tool_call: {
-      tool_name: 'run_flow',
-      input: {
-        flow: 'debate',
-        plugin: 'debate',
-        version: '0.2.0',
-        author: 'Clio',
-        authored_by_clio: true,
-        file: 'ai.iowarp.clio/flows/debate.py',
-        review_url: '/v1/plugins/debate/review',
-        input: { question: 'Regrid to 0.25° or keep the native 36 km grid?' },
-        options: { sides: 2 },
       },
     },
   },
@@ -462,7 +440,12 @@ export const SCENARIOS: Record<string, CardScenario> = {
     interactions: [webFetch],
     ownerLabels: OWNERS,
   },
-  'permission-flow-trust': { spec: 'Permission', closest: true, interactions: [flowTrust] },
+  ...Object.fromEntries(
+    Object.entries({ ...PLUGIN_QUESTIONS, ...BEHAVIOR_QUESTIONS }).map(([state, interaction]) => [
+      state,
+      { spec: 'Permission', closest: true, interactions: [interaction] },
+    ]),
+  ),
   'permission-error': {
     spec: 'Permission',
     closest: true,

@@ -310,10 +310,11 @@ export class AdministrationRepository extends AttentionRepository {
     });
   }
 
-  public hooks(signal?: AbortSignal): Promise<HookInspection> {
+  /** The behaviors the service has; with a conversation, those of its plugins too. */
+  public hooks(signal?: AbortSignal, sessionId?: string): Promise<HookInspection> {
     return this.transport.request({
       method: 'GET',
-      path: '/v1/hooks',
+      path: sessionId ? `/v1/hooks?${new URLSearchParams({ session_id: sessionId })}` : '/v1/hooks',
       decode: (input) => hookInspectionSchema.parse(input),
       signal,
     });

@@ -1,3 +1,4 @@
+import type { BehaviorQuestion } from './behavior-question-contract.js';
 import type { WireValue } from './domain.js';
 
 export type PendingInteractionKind = WireValue<
@@ -96,6 +97,12 @@ export interface PendingInteractionPayload {
     server_title?: string;
     [key: string]: unknown;
   };
+  /** Why it is asked, as a code, where that is not the call itself. */
+  reason?: string;
+  /** What plugins' behaviors ask about the call, and what they changed of it. */
+  hook?: BehaviorQuestion;
+  /** The plugin's tool that runs under the name of another. */
+  replaced_by?: { plugin: string; tool: string };
   revision?: number;
   server_id?: string;
   awaiting_question?: boolean;

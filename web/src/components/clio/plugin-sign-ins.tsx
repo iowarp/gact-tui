@@ -1,14 +1,11 @@
 import type { PluginSignIn } from '@clio/core/v3';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { KeyRoundIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { connectionScope } from '@/lib/connection-scope';
-import { pluginSignInSentence } from '@/lib/plugin-review';
-import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
+import { signInSentence } from '@/lib/plugin-card-text';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 
@@ -30,17 +27,17 @@ export function PluginSignIns({
   if (signIns.length === 0) return null;
   return (
     <section aria-label={t`Your sign-ins`} className="grid min-w-0 gap-1.5">
-      <h3 className="text-sm font-medium">{t`Your sign-ins`}</h3>
+      <h3 className="font-medium">{t`Your sign-ins`}</h3>
       <ul className="grid min-w-0 gap-3">
         {signIns.map((signIn) => (
           <li
-            className="flex min-w-0 items-start gap-2 text-sm"
+            className="flex min-w-0 items-start gap-2"
             data-slot="plugin-sign-in"
             key={signIn.name}
           >
             <KeyRoundIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
             <div className="grid min-w-0 flex-1 gap-1">
-              <span className="min-w-0 break-words">{pluginSignInSentence(signIn)}</span>
+              <span className="min-w-0 break-words">{signInSentence(signIn)}</span>
               {signIn.views ? (
                 <span className="text-xs text-muted-foreground">
                   {t`Its views read from there with it too, when they are open.`}
@@ -162,69 +159,4 @@ function SecretField({
       ) : null}
     </form>
   );
-}
-
-/** The sign-ins of an installed plugin, read from the service. Nothing for a plugin without any. */
-export function InstalledPluginSignIns({
-  marketplace,
-  plugin,
-}: {
-  marketplace: string;
-  plugin: string;
-}) {
-  const repository = useRepository();
-  const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
-  const queryKey = queryKeys.key(
-    'plugin-sign-ins',
-    settings.endpoint,
-    connectionScope(settings),
-    marketplace,
-    plugin,
-  );
-  const signIns = useQuery({
-    queryKey,
-    queryFn: ({ signal }) => repository.pluginSignIns(marketplace, plugin, signal),
-  });
-  if (!signIns.data?.sign_ins.length) return null;
-  return (
-    <div className="mt-4">
-      <PluginSignIns
-        marketplace={marketplace}
-        onChanged={() => void queryClient.invalidateQueries({ queryKey })}
-        plugin={plugin}
-        signIns={signIns.data.sign_ins}
-      />
-    </div>
-  );
-}
-
-/** What the plugins of a marketplace would sign in to as the person, said before the yes. */
-export function MarketplaceSignIns({ name }: { name: string }) {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const review = useQuery({
-    queryKey: ['plugin-review', connectionScope(settings), name],
-    queryFn: ({ signal }) =>
-      repository.pluginReview(`/v1/plugins/${encodeURIComponent(name)}/review`, signal),
-  });
-  if (review.isError) {
-    return (
-      <p className="mt-2 text-destructive" role="alert">
-        {t`What its plugins would sign in to could not be read.`}
-      </p>
-    );
-  }
-  const cards = review.data?.cards.filter((card) => card.sign_ins.length > 0) ?? [];
-  return cards.map(({ marketplace, card, sign_ins: signIns }) => (
-    <div className="mt-3" key={card.id}>
-      <p className="font-medium">{card.title || card.id}</p>
-      <PluginSignIns
-        marketplace={marketplace}
-        onChanged={() => void review.refetch()}
-        plugin={card.id}
-        signIns={signIns}
-      />
-    </div>
-  ));
 }

@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
-import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import {
+  BotIcon,
+  FileCode2Icon,
+  ShieldAlertIcon,
+  ShieldQuestionIcon,
+  UserRoundIcon,
+} from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
+import { humanizePluginId } from '@/lib/plugin-presentation';
+import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { AskBody, AskCard, AskError, AskSection, type AskFact } from './ask-card';
+import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
-import { FlowTrustDetails } from './flow-trust-details';
+import { BehaviorQuestionCard, replacedBy } from './behavior-question-card';
 import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
 import {
@@ -18,6 +25,7 @@ import {
   PermissionPaths,
   permissionSpokenSummary,
 } from './permission-operation-details';
+import { PluginQuestionCard } from './plugin-question-card';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
 import { IconButton } from './primitives/icon-button';
@@ -137,16 +145,7 @@ function askedBy(
   ];
 }
 
-/** One permission decision: the facts, the exact command, then Decline and Approve once with the scopes the server offered. */
-export function PermissionResponse({
-  disabled,
-  interaction,
-  onOpenScript,
-  onResponse,
-  ownerLabel,
-  responseError,
-  showOwner,
-}: {
+interface PermissionResponseProps {
   disabled?: boolean;
   interaction: PendingInteraction;
   onOpenScript?: ClioPendingInteractionsProps['onOpenScript'];
@@ -154,15 +153,38 @@ export function PermissionResponse({
   ownerLabel?: string;
   responseError?: Error;
   showOwner: boolean;
-}) {
-  // Running a flow from a plugin not trusted yet, or using a plugin the agent wrote: the
-  // decision is trusting the plugin, which lasts, so it is offered once ("Trust and run",
-  // "Trust and use") without a duration.
-  const flowTrust = flowTrustRequest(interaction);
+}
+
+/**
+ * One permission decision. Trusting a plugin is decided on the plugin's card, and what a
+ * plugin's behavior asks is answered in the behavior's own words; every other permission has
+ * the same card of facts and scopes.
+ */
+export function PermissionResponse(props: PermissionResponseProps) {
+  const { disabled, interaction, onResponse, ownerLabel, responseError, showOwner } = props;
+  const asker = showOwner ? (ownerLabel ?? unlistedOwnerName()) : undefined;
+  const shared = { askedBy: asker, disabled, interaction, onResponse, responseError };
+  const plugin = askedPlugin(interaction);
+  if (plugin) return <PluginQuestionCard {...shared} asked={plugin} />;
+  const behaviors = interaction.payload?.hook;
+  if (behaviors?.questions.length) return <BehaviorQuestionCard {...shared} asked={behaviors} />;
+  return <OperationPermission {...props} />;
+}
+
+/** The facts, the exact command, then Decline and Approve once with the scopes the server offered. */
+function OperationPermission({
+  disabled,
+  interaction,
+  onOpenScript,
+  onResponse,
+  ownerLabel,
+  responseError,
+  showOwner,
+}: PermissionResponseProps) {
   const offered = (action: string) => !interaction.actions || interaction.actions.includes(action);
   const scopes = surfaceScopes(
     interaction,
-    SCOPES.filter((scope) => offered(scope.action) && (!flowTrust || scope.action === 'allow')),
+    SCOPES.filter((scope) => offered(scope.action)),
   );
   const toolCall = interaction.payload?.tool_call;
   const legacyName = legacyToolCallName(interaction.title);
@@ -172,23 +194,18 @@ export function PermissionResponse({
   // The script block carries the lines run_code's own title summarises ("Run a Python script
   // (48 lines): readings = …"), so the title is the spec's plain "Run script".
   const named = permissionTitle(interaction, toolName);
-  const title = flowTrust
-    ? flowTrust.kind === 'plugin'
-      ? t`Using plugin ${ph({ plugin: flowTrust.plugin })}`
-      : t`Running flow ${ph({ flow: flowTrust.flow })}`
-    : script && !interaction.payload?.script
-      ? t`Run script`
-      : named;
+  const title = script && !interaction.payload?.script ? t`Run script` : named;
   const scriptLines = script ? script.code.replace(/\n$/u, '').split('\n').length : 0;
   // A comment rides with the decision as its note; with Decline it is the reason.
   const respond = (action: string, comment: string) =>
     onResponse(interaction, comment ? { action, answer: comment } : { action });
   const approvals = scopes.map(
-    (scope, index): ApprovalScope => ({
-      label: flowTrust && index === 0 ? trustLabel(flowTrust) : scope.label,
+    (scope): ApprovalScope => ({
+      label: scope.label,
       onApprove: (comment) => respond(scope.action, comment),
     }),
   );
+  const unconfined = unconfinedReason(interaction);
   const owner = askedBy(interaction, ownerLabel, showOwner);
   const cwd = interaction.payload?.execution?.cwd;
   const args = toolCall?.input === undefined ? undefined : agentArguments(toolCall.input);
@@ -215,7 +232,7 @@ export function PermissionResponse({
           },
         ]
       : []),
-    ...(toolName && !flowTrust ? [{ label: t`Tool`, value: toolName, mono: true }] : []),
+    ...(toolName ? [{ label: t`Tool`, value: toolName, mono: true }] : []),
     ...((toolName === 'web_fetch' || toolName === 'web_search') && cwd
       ? [{ label: t`Working folder`, value: cwd, mono: true }]
       : []),
@@ -227,145 +244,147 @@ export function PermissionResponse({
   );
   return (
     <>
-    <AskCard
-      data-interaction-kind="permission"
-      headerActions={
-        hasTechnicalDetails ? (
-          <IconButton
-            {...askKeyAttributes(['d'])}
-            aria-expanded={detailsOpen}
-            className="text-muted-foreground hover:text-foreground"
-            data-slot="permission-info-button"
-            icon={<InfoIcon />}
-            label={t`Technical details`}
-            onClick={() => setDetailsOpen(true)}
-            size="sm"
-          />
-        ) : undefined
-      }
-      icon={ShieldQuestionIcon}
-      id={pendingInteractionDomId(interaction.id)}
-      kind="permission"
-      spokenDetail={
-        flowTrust ? undefined : permissionSpokenSummary(interaction, named || toolName, script?.code)
-      }
-      title={title}
-      titleText={title}
-      wrapTitle
-    >
-      <AskBody>
-        {flowTrust ? (
-          <AskSection className="mt-1">
-            <FlowTrustDetails request={flowTrust} />
-          </AskSection>
-        ) : (
+      <AskCard
+        data-interaction-kind="permission"
+        headerActions={
+          hasTechnicalDetails ? (
+            <IconButton
+              {...askKeyAttributes(['d'])}
+              aria-expanded={detailsOpen}
+              className="text-muted-foreground hover:text-foreground"
+              data-slot="permission-info-button"
+              icon={<InfoIcon />}
+              label={t`Technical details`}
+              onClick={() => setDetailsOpen(true)}
+              size="sm"
+            />
+          ) : undefined
+        }
+        icon={ShieldQuestionIcon}
+        id={pendingInteractionDomId(interaction.id)}
+        kind="permission"
+        spokenDetail={permissionSpokenSummary(interaction, named || toolName, script?.code)}
+        title={title}
+        titleText={title}
+        wrapTitle
+      >
+        <AskBody>
           <PermissionOperationDetails
-            extraFacts={owner}
+            extraFacts={[
+              ...(unconfined
+                ? [
+                    {
+                      label: t`Why it asks`,
+                      icon: <ShieldAlertIcon />,
+                      value: unconfined,
+                      wrap: true,
+                    },
+                  ]
+                : []),
+              ...(replacedBy(interaction, humanizePluginId) ?? []),
+              ...owner,
+            ]}
             interaction={interaction}
             pathsInline={false}
             showCommand={!script}
             title={title}
           />
-        )}
-      </AskBody>
-      {script ? (
-        // Under a cap the script gives up height first, so the facts above stay whole. Its floor
-        // counts its header and footer (a translated footer wraps to two lines when narrow), so
-        // the code itself keeps about three lines. At a card's ceiling it keeps only the whole
-        // lines that leave the first option in view (--ask-code-fit). A script of one or two
-        // lines keeps its own height: the floor would only pad it. The script stands in for the
-        // command line.
-        <AskCode
-          className={cn(
-            'flex flex-col',
-            scriptLines > 2 &&
-              'min-h-[min(calc(64px+4.5rem),var(--ask-code-fit,100dvh))] shrink-[100] @max-[420px]/ask:min-h-[min(calc(70px+4.5rem),var(--ask-code-fit,100dvh))]',
-          )}
-          code={script.code}
-          copyLabel={t`Copy script`}
-          icon={FileCode2Icon}
-          label={t`Script`}
-          language="python"
-          meta={plural(scriptLines, { one: 'Python, # line', other: 'Python, # lines' })}
-          name={t`Script`}
-          onOpen={
-            onOpenScript && scriptCallId ? () => onOpenScript(interaction, scriptCallId) : undefined
-          }
-          wrapToggle
-        />
-      ) : null}
-      <AskError error={responseError} />
-      <ApprovalDecision
-        disabled={disabled}
-        label={t`Decision`}
-        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
-        scopes={approvals}
-        unavailable={(interaction.actions ?? [])
-          .filter((action) => !KNOWN_ACTIONS.has(action))
-          .map((action) => ({
-            label: action,
-            title: t`This client cannot offer "${action}" yet.`,
-          }))}
-      />
-    </AskCard>
-    {hasTechnicalDetails ? (
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-h-[min(82vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-2xl overflow-y-auto clio-scrollbar">
-          <DialogHeader>
-            <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
-            {detailFacts.length ? (
-              <div data-slot="ask-details-facts">
-                <KeyValueGrid
-                  className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
-                  items={detailFacts}
-                  variant="facts"
-                />
-              </div>
-            ) : null}
-            <PermissionPaths paths={interaction.payload?.access?.paths ?? []} />
-            {args === undefined ? null : parts ? (
-              parts.blocks.map(([key, code]) => {
-                const lines = code.replace(/\n$/u, '').split('\n').length;
-                return (
-                  <AskCode
-                    className="mt-1 ml-0"
-                    code={code}
-                    copyLabel={t`Copy ${key}`}
-                    key={key}
-                    label={t`Argument ${key}`}
-                    language={codeLanguage}
-                    meta={
-                      codeLanguage === 'python'
-                        ? plural(lines, { one: 'Python, # line', other: 'Python, # lines' })
-                        : plural(lines, { one: '# line', other: '# lines' })
-                    }
-                    name={key}
-                    previewLines={12}
-                  />
-                );
-              })
-            ) : (
-              <AskCode
-                className="mt-1 ml-0"
-                code={JSON.stringify(args, null, 2)}
-                copyLabel={t`Copy arguments`}
-                label={t`Arguments`}
-                language="json"
-                name={t`Arguments`}
-                previewLines={12}
-              />
+        </AskBody>
+        {script ? (
+          // Under a cap the script gives up height first, so the facts above stay whole. Its floor
+          // counts its header and footer (a translated footer wraps to two lines when narrow), so
+          // the code itself keeps about three lines. At a card's ceiling it keeps only the whole
+          // lines that leave the first option in view (--ask-code-fit). A script of one or two
+          // lines keeps its own height: the floor would only pad it. The script stands in for the
+          // command line.
+          <AskCode
+            className={cn(
+              'flex flex-col',
+              scriptLines > 2 &&
+                'min-h-[min(calc(64px+4.5rem),var(--ask-code-fit,100dvh))] shrink-[100] @max-[420px]/ask:min-h-[min(calc(70px+4.5rem),var(--ask-code-fit,100dvh))]',
             )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    ) : null}
+            code={script.code}
+            copyLabel={t`Copy script`}
+            icon={FileCode2Icon}
+            label={t`Script`}
+            language="python"
+            meta={plural(scriptLines, { one: 'Python, # line', other: 'Python, # lines' })}
+            name={t`Script`}
+            onOpen={
+              onOpenScript && scriptCallId
+                ? () => onOpenScript(interaction, scriptCallId)
+                : undefined
+            }
+            wrapToggle
+          />
+        ) : null}
+        <AskError error={responseError} />
+        <ApprovalDecision
+          disabled={disabled}
+          label={t`Decision`}
+          onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
+          scopes={approvals}
+          unavailable={(interaction.actions ?? [])
+            .filter((action) => !KNOWN_ACTIONS.has(action))
+            .map((action) => ({
+              label: action,
+              title: t`This client cannot offer "${action}" yet.`,
+            }))}
+        />
+      </AskCard>
+      {hasTechnicalDetails ? (
+        <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+          <DialogContent className="max-h-[min(82vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-2xl overflow-y-auto clio-scrollbar">
+            <DialogHeader>
+              <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
+              {detailFacts.length ? (
+                <div data-slot="ask-details-facts">
+                  <KeyValueGrid
+                    className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
+                    items={detailFacts}
+                    variant="facts"
+                  />
+                </div>
+              ) : null}
+              <PermissionPaths paths={interaction.payload?.access?.paths ?? []} />
+              {args === undefined ? null : parts ? (
+                parts.blocks.map(([key, code]) => {
+                  const lines = code.replace(/\n$/u, '').split('\n').length;
+                  return (
+                    <AskCode
+                      className="mt-1 ml-0"
+                      code={code}
+                      copyLabel={t`Copy ${key}`}
+                      key={key}
+                      label={t`Argument ${key}`}
+                      language={codeLanguage}
+                      meta={
+                        codeLanguage === 'python'
+                          ? plural(lines, { one: 'Python, # line', other: 'Python, # lines' })
+                          : plural(lines, { one: '# line', other: '# lines' })
+                      }
+                      name={key}
+                      previewLines={12}
+                    />
+                  );
+                })
+              ) : (
+                <AskCode
+                  className="mt-1 ml-0"
+                  code={JSON.stringify(args, null, 2)}
+                  copyLabel={t`Copy arguments`}
+                  label={t`Arguments`}
+                  language="json"
+                  name={t`Arguments`}
+                  previewLines={12}
+                />
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </>
   );
-}
-
-/** The one decision a trust ask offers: trusting lasts, so it has no duration. */
-function trustLabel(request: FlowTrustRequest): string {
-  return request.kind === 'plugin' ? t`Trust and use` : t`Trust and run`;
 }
