@@ -96,7 +96,9 @@ function Reading({ since }: { since: string }) {
   const elapsed = Number.isNaN(started) ? 0 : Math.max(0, now - started);
   return (
     <p className="flex items-start gap-2 text-muted-foreground">
-      <Spinner aria-hidden="true" className="mt-0.5" />
+      <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center">
+        <Spinner />
+      </span>
       <span className="min-w-0">
         <span role="status">{t`${agent} is reading its code. You can decide without waiting.`}</span>{' '}
         <span className="tabular-nums">{t`${formatDuration(elapsed, 'wall')} so far.`}</span>
@@ -109,7 +111,9 @@ function Words({ review: { model, state, text } }: { review: PluginQuestionRevie
   return (
     <>
       <p className="flex items-start gap-2 text-muted-foreground">
-        <BotIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center">
+          <BotIcon className="size-4" />
+        </span>
         <span className="min-w-0">
           {model
             ? t`The words of the model ${model}, which read its code. It can be wrong. The decision is yours.`
