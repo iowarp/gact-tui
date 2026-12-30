@@ -4,7 +4,7 @@ import {
   type PendingInteraction,
   type PluginQuestion,
 } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
 
 /** The question about a plugin a permission carries: what it asks, or that it cannot be read. */
@@ -99,6 +99,21 @@ export function problemSentences({ code }: { code: string }): { said: string; to
         todo: t`Read the reason below, then accept again or decline.`,
       };
   }
+}
+
+/**
+ * Why a permission is asked because nothing on this computer can hold a plugin to its card:
+ * to let the plugin run at all, or to use one of its tools.
+ */
+export function unconfinedReason(interaction: PendingInteraction): string | undefined {
+  const { consent, reason } = interaction.payload ?? {};
+  if (consent?.scope === 'plugin_own_access') {
+    const plugin = String(consent.plugin ?? '');
+    return t`Nothing on this computer can hold ${plugin} to what its card says now. With a yes its code can read, change and send anything you can, your keys and ${ph({ agent: vocab.agent })}’s own files included.`;
+  }
+  return reason === 'plugin_unconfined'
+    ? t`Nothing on this computer can hold this plugin’s code to what its card says, so each use of its tools asks you.`
+    : undefined;
 }
 
 /** What a plugin's code does by itself, read from it. */

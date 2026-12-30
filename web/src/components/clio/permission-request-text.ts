@@ -45,6 +45,8 @@ function knownReason(code: string): string | undefined {
       return t`A plugin’s behavior asked, and the approval mode ${ph({ mode: postureLabel('bypass') })} answered yes`;
     case 'hook_ask_unattended':
       return t`A plugin’s behavior asked, and nobody was there to answer`;
+    case 'plugin_unconfined':
+      return t`Nothing here can confine the plugin, so its tools ask`;
     case 'plugin_settled_elsewhere':
       return t`Answered in your plugins`;
     case 'run_code_script_grant':

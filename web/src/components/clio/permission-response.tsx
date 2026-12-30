@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
-import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import {
+  BotIcon,
+  FileCode2Icon,
+  ShieldAlertIcon,
+  ShieldQuestionIcon,
+  UserRoundIcon,
+} from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { humanizePluginId } from '@/lib/plugin-presentation';
-import { askedPlugin } from '@/lib/plugin-question';
+import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
@@ -199,6 +205,7 @@ function OperationPermission({
       onApprove: (comment) => respond(scope.action, comment),
     }),
   );
+  const unconfined = unconfinedReason(interaction);
   const owner = askedBy(interaction, ownerLabel, showOwner);
   const cwd = interaction.payload?.execution?.cwd;
   const args = toolCall?.input === undefined ? undefined : agentArguments(toolCall.input);
@@ -237,132 +244,147 @@ function OperationPermission({
   );
   return (
     <>
-    <AskCard
-      data-interaction-kind="permission"
-      headerActions={
-        hasTechnicalDetails ? (
-          <IconButton
-            {...askKeyAttributes(['d'])}
-            aria-expanded={detailsOpen}
-            className="text-muted-foreground hover:text-foreground"
-            data-slot="permission-info-button"
-            icon={<InfoIcon />}
-            label={t`Technical details`}
-            onClick={() => setDetailsOpen(true)}
-            size="sm"
+      <AskCard
+        data-interaction-kind="permission"
+        headerActions={
+          hasTechnicalDetails ? (
+            <IconButton
+              {...askKeyAttributes(['d'])}
+              aria-expanded={detailsOpen}
+              className="text-muted-foreground hover:text-foreground"
+              data-slot="permission-info-button"
+              icon={<InfoIcon />}
+              label={t`Technical details`}
+              onClick={() => setDetailsOpen(true)}
+              size="sm"
+            />
+          ) : undefined
+        }
+        icon={ShieldQuestionIcon}
+        id={pendingInteractionDomId(interaction.id)}
+        kind="permission"
+        spokenDetail={permissionSpokenSummary(interaction, named || toolName, script?.code)}
+        title={title}
+        titleText={title}
+        wrapTitle
+      >
+        <AskBody>
+          <PermissionOperationDetails
+            extraFacts={[
+              ...(unconfined
+                ? [
+                    {
+                      label: t`Why it asks`,
+                      icon: <ShieldAlertIcon />,
+                      value: unconfined,
+                      wrap: true,
+                    },
+                  ]
+                : []),
+              ...(replacedBy(interaction, humanizePluginId) ?? []),
+              ...owner,
+            ]}
+            interaction={interaction}
+            pathsInline={false}
+            showCommand={!script}
+            title={title}
           />
-        ) : undefined
-      }
-      icon={ShieldQuestionIcon}
-      id={pendingInteractionDomId(interaction.id)}
-      kind="permission"
-      spokenDetail={permissionSpokenSummary(interaction, named || toolName, script?.code)}
-      title={title}
-      titleText={title}
-      wrapTitle
-    >
-      <AskBody>
-        <PermissionOperationDetails
-          extraFacts={[...(replacedBy(interaction, humanizePluginId) ?? []), ...owner]}
-          interaction={interaction}
-          pathsInline={false}
-          showCommand={!script}
-          title={title}
-        />
-      </AskBody>
-      {script ? (
-        // Under a cap the script gives up height first, so the facts above stay whole. Its floor
-        // counts its header and footer (a translated footer wraps to two lines when narrow), so
-        // the code itself keeps about three lines. At a card's ceiling it keeps only the whole
-        // lines that leave the first option in view (--ask-code-fit). A script of one or two
-        // lines keeps its own height: the floor would only pad it. The script stands in for the
-        // command line.
-        <AskCode
-          className={cn(
-            'flex flex-col',
-            scriptLines > 2 &&
-              'min-h-[min(calc(64px+4.5rem),var(--ask-code-fit,100dvh))] shrink-[100] @max-[420px]/ask:min-h-[min(calc(70px+4.5rem),var(--ask-code-fit,100dvh))]',
-          )}
-          code={script.code}
-          copyLabel={t`Copy script`}
-          icon={FileCode2Icon}
-          label={t`Script`}
-          language="python"
-          meta={plural(scriptLines, { one: 'Python, # line', other: 'Python, # lines' })}
-          name={t`Script`}
-          onOpen={
-            onOpenScript && scriptCallId ? () => onOpenScript(interaction, scriptCallId) : undefined
-          }
-          wrapToggle
-        />
-      ) : null}
-      <AskError error={responseError} />
-      <ApprovalDecision
-        disabled={disabled}
-        label={t`Decision`}
-        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
-        scopes={approvals}
-        unavailable={(interaction.actions ?? [])
-          .filter((action) => !KNOWN_ACTIONS.has(action))
-          .map((action) => ({
-            label: action,
-            title: t`This client cannot offer "${action}" yet.`,
-          }))}
-      />
-    </AskCard>
-    {hasTechnicalDetails ? (
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-h-[min(82vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-2xl overflow-y-auto clio-scrollbar">
-          <DialogHeader>
-            <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
-            {detailFacts.length ? (
-              <div data-slot="ask-details-facts">
-                <KeyValueGrid
-                  className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
-                  items={detailFacts}
-                  variant="facts"
-                />
-              </div>
-            ) : null}
-            <PermissionPaths paths={interaction.payload?.access?.paths ?? []} />
-            {args === undefined ? null : parts ? (
-              parts.blocks.map(([key, code]) => {
-                const lines = code.replace(/\n$/u, '').split('\n').length;
-                return (
-                  <AskCode
-                    className="mt-1 ml-0"
-                    code={code}
-                    copyLabel={t`Copy ${key}`}
-                    key={key}
-                    label={t`Argument ${key}`}
-                    language={codeLanguage}
-                    meta={
-                      codeLanguage === 'python'
-                        ? plural(lines, { one: 'Python, # line', other: 'Python, # lines' })
-                        : plural(lines, { one: '# line', other: '# lines' })
-                    }
-                    name={key}
-                    previewLines={12}
-                  />
-                );
-              })
-            ) : (
-              <AskCode
-                className="mt-1 ml-0"
-                code={JSON.stringify(args, null, 2)}
-                copyLabel={t`Copy arguments`}
-                label={t`Arguments`}
-                language="json"
-                name={t`Arguments`}
-                previewLines={12}
-              />
+        </AskBody>
+        {script ? (
+          // Under a cap the script gives up height first, so the facts above stay whole. Its floor
+          // counts its header and footer (a translated footer wraps to two lines when narrow), so
+          // the code itself keeps about three lines. At a card's ceiling it keeps only the whole
+          // lines that leave the first option in view (--ask-code-fit). A script of one or two
+          // lines keeps its own height: the floor would only pad it. The script stands in for the
+          // command line.
+          <AskCode
+            className={cn(
+              'flex flex-col',
+              scriptLines > 2 &&
+                'min-h-[min(calc(64px+4.5rem),var(--ask-code-fit,100dvh))] shrink-[100] @max-[420px]/ask:min-h-[min(calc(70px+4.5rem),var(--ask-code-fit,100dvh))]',
             )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    ) : null}
+            code={script.code}
+            copyLabel={t`Copy script`}
+            icon={FileCode2Icon}
+            label={t`Script`}
+            language="python"
+            meta={plural(scriptLines, { one: 'Python, # line', other: 'Python, # lines' })}
+            name={t`Script`}
+            onOpen={
+              onOpenScript && scriptCallId
+                ? () => onOpenScript(interaction, scriptCallId)
+                : undefined
+            }
+            wrapToggle
+          />
+        ) : null}
+        <AskError error={responseError} />
+        <ApprovalDecision
+          disabled={disabled}
+          label={t`Decision`}
+          onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
+          scopes={approvals}
+          unavailable={(interaction.actions ?? [])
+            .filter((action) => !KNOWN_ACTIONS.has(action))
+            .map((action) => ({
+              label: action,
+              title: t`This client cannot offer "${action}" yet.`,
+            }))}
+        />
+      </AskCard>
+      {hasTechnicalDetails ? (
+        <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+          <DialogContent className="max-h-[min(82vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-2xl overflow-y-auto clio-scrollbar">
+            <DialogHeader>
+              <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
+              {detailFacts.length ? (
+                <div data-slot="ask-details-facts">
+                  <KeyValueGrid
+                    className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
+                    items={detailFacts}
+                    variant="facts"
+                  />
+                </div>
+              ) : null}
+              <PermissionPaths paths={interaction.payload?.access?.paths ?? []} />
+              {args === undefined ? null : parts ? (
+                parts.blocks.map(([key, code]) => {
+                  const lines = code.replace(/\n$/u, '').split('\n').length;
+                  return (
+                    <AskCode
+                      className="mt-1 ml-0"
+                      code={code}
+                      copyLabel={t`Copy ${key}`}
+                      key={key}
+                      label={t`Argument ${key}`}
+                      language={codeLanguage}
+                      meta={
+                        codeLanguage === 'python'
+                          ? plural(lines, { one: 'Python, # line', other: 'Python, # lines' })
+                          : plural(lines, { one: '# line', other: '# lines' })
+                      }
+                      name={key}
+                      previewLines={12}
+                    />
+                  );
+                })
+              ) : (
+                <AskCode
+                  className="mt-1 ml-0"
+                  code={JSON.stringify(args, null, 2)}
+                  copyLabel={t`Copy arguments`}
+                  label={t`Arguments`}
+                  language="json"
+                  name={t`Arguments`}
+                  previewLines={12}
+                />
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </>
   );
 }

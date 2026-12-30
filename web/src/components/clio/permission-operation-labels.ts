@@ -1,5 +1,6 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, pluginQuestionTitle } from '@/lib/plugin-question';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { localizedBuiltinToolTitle, readsAsDescription } from './tool-presentation';
@@ -47,6 +48,8 @@ export function permissionOperationLabel(
   if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
   if (name === 'network_egress') return egressTitle(input);
+  if (name === 'plugin_own_access' && typeof input.plugin === 'string')
+    return t`Run the plugin ${ph({ plugin: humanizePluginId(input.plugin) })} with your own access`;
   if (name === 'plugin_view_host' && typeof input.host === 'string')
     return t`Let the ${ph({ view: String(input.view ?? '') })} view connect to ${ph({ host: input.host })}`;
   return OPERATIONS[name];

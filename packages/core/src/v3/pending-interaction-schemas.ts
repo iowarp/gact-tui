@@ -185,6 +185,8 @@ export const pendingInteractionSchema = z.object({
         })
         .passthrough()
         .optional(),
+      /** Why it is asked, as a code, where that is not the call itself. */
+      reason: z.string().optional(),
       /** What plugins' behaviors ask about the call, and what they changed of it. */
       hook: behaviorQuestionSchema.optional(),
       replaced_by: replacedBySchema.optional(),

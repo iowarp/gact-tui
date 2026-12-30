@@ -33371,6 +33371,10 @@ msgstr ""
 msgid "Nothing has run yet"
 msgstr ""
 
+#: src/components/clio/permission-request-text.ts
+msgid "Nothing here can confine the plugin, so its tools ask"
+msgstr ""
+
 #: src/components/clio/a2ui-choice-table.tsx
 #: src/components/clio/command-menu.tsx
 msgid "Nothing here yet."
@@ -33492,6 +33496,14 @@ msgstr ""
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
 msgid "Nothing of its own"
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "Nothing on this computer can hold {plugin} to what its card says now. With a yes its code can read, change and send anything you can, your keys and {agent}’s own files included."
+msgstr ""
+
+#: src/lib/plugin-question.ts
+msgid "Nothing on this computer can hold this plugin’s code to what its card says, so each use of its tools asks you."
 msgstr ""
 
 #: src/components/clio/settings-usage.tsx
@@ -42608,6 +42620,10 @@ msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "Run the flow {flow} of the plugin {plugin}?"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Run the plugin {plugin} with your own access"
 msgstr ""
 
 #: src/components/clio/new-conversation-chips.tsx
@@ -57880,6 +57896,10 @@ msgstr ""
 #: src/components/clio/question-answer-reader.tsx
 #: src/components/clio/question-tool-presentation.ts
 msgid "Why I’m asking"
+msgstr ""
+
+#: src/components/clio/permission-response.tsx
+msgid "Why it asks"
 msgstr ""
 
 #: src/components/clio/connection-attempt.tsx

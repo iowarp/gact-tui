@@ -142,7 +142,27 @@ export function openQuestion(id: string): OpenPluginQuestion {
 
 const call = { command: 'rm run_04/raw.h5' };
 const [asked] = behaviorAsks.questions;
+const plain = (id: string, tool: string, input: unknown, more: object): PendingInteraction => {
+  const asked = row(id, input);
+  return {
+    ...asked,
+    source: { protocol: 'native', tool_name: tool },
+    payload: { ...asked.payload, tool_call: { tool_name: tool, input }, ...more },
+  };
+};
 export const BEHAVIOR_QUESTIONS = {
+  'plugin-own-access': plain(
+    'plugin-own-access',
+    'plugin_own_access',
+    { plugin: 'run-board' },
+    { consent: { scope: 'plugin_own_access', plugin: 'Run board', lasting: true } },
+  ),
+  'plugin-unconfined-tool': plain(
+    'plugin-unconfined-tool',
+    'list_runs',
+    { since: '2026-12-01' },
+    { reason: 'plugin_unconfined' },
+  ),
   'behavior-options': row('behavior-options', call, behaviorAsks),
   'behavior-plain': row('behavior-plain', call, {
     ids: behaviorAsks.ids,
