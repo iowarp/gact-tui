@@ -3429,6 +3429,10 @@ msgstr "{label}接続"
 msgid "{label} could not be opened"
 msgstr "{label} を開けませんでした"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "{label} could not be saved. Check that it is one line of text, and try again."
+msgstr "「{label}」を保存できませんでした。1行のテキストか確認して、もう一度お試しください。"
+
 #: src/components/reui/date-selector.tsx
 msgid "{label} date"
 msgstr "{label}の日付"
@@ -22891,6 +22895,10 @@ msgstr "目標：{title}"
 msgid "Goals"
 msgstr "目標"
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Goes online to {hosts}"
+msgstr "オンラインの接続先: {hosts}"
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Goes to ElevenLabs, {basePrice} an hour"
@@ -25577,6 +25585,10 @@ msgstr "ビューが検証に合格しませんでした。"
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Its view was not shown. {reason}"
 msgstr "ビューは表示されませんでした。{reason}"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Its views read from there with it too, when they are open."
+msgstr "ビューも、開いている間はこれを使ってそこから読み取ります。"
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Its workspace folder was not available"
@@ -37875,6 +37887,10 @@ msgid "Read from environment ({variable})"
 msgstr "環境変数から読み取り ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
+msgid "Read from its code and what it declares."
+msgstr "コードと宣言内容から読み取りました。"
+
+#: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "コードから読み取りました。"
 
@@ -39305,6 +39321,7 @@ msgstr "削除に失敗しました"
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -42325,6 +42342,7 @@ msgstr "土曜日"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -42716,6 +42734,7 @@ msgid "Saved. Restart the connected {agent} to apply this choice."
 msgstr "保存しました。この選択を適用するには、接続中の{agent}を再起動してください。"
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 msgid "Saved. Type a new one to replace it"
 msgstr "保存済みです。置き換えるには新しい値を入力してください"
 
@@ -45759,6 +45778,7 @@ msgid "Sign-in tokens, provider API keys, and connected service credentials use 
 msgstr "サインイントークン、プロバイダー API キー、接続済みサービスの認証情報がこの保存先を使用します。"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/flow-trust-details.tsx
 msgid "Sign-ins"
 msgstr "サインイン"
 
@@ -48573,6 +48593,7 @@ msgstr "チーム単位のみ"
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -51144,6 +51165,10 @@ msgstr "サイドパネル"
 #: src/providers/connection-provider.tsx
 msgid "The sign-in could not be saved."
 msgstr "サインインを保存できませんでした。"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
+msgstr "サインイン情報はリクエストの送信時に付けられます。プラグインのコードには見えず、ほかのホストには送られません。"
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
@@ -55366,6 +55391,10 @@ msgstr "ユーザー名"
 msgid "Uses a container runtime on this computer"
 msgstr "このコンピューター上のコンテナーランタイムを使用"
 
+#: src/lib/plugin-review.ts
+msgid "Uses a secret you give it: {secret}, on {hosts}"
+msgstr "あなたが渡すシークレットを使用: {secret}（送信先: {hosts}）"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Uses background model calls, which count toward model usage. Models are set in Fleet."
 msgstr "バックグラウンドでのモデル呼び出しを使い、モデル使用量に含まれます。モデルはフリートで設定します。"
@@ -55393,6 +55422,10 @@ msgstr "ネットワークを直接使用します"
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "バックグラウンドメモリーのモデルを使用し、「メモリーの作成」のレビューポリシーに従います。"
+
+#: src/lib/plugin-review.ts
+msgid "Uses your saved connection: {connection}, on {hosts}"
+msgstr "保存済みの接続を使用: {connection}（送信先: {hosts}）"
 
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Using compatibility response routes"
@@ -56472,6 +56505,10 @@ msgstr "必要なもの"
 msgid "What it says it does, and its skills"
 msgstr "カードの説明とスキル"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "What its plugins would sign in to could not be read."
+msgstr "プラグインのサインイン先を読み取れませんでした。"
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
 msgstr "このコンピューターから送信される内容"
@@ -57522,6 +57559,14 @@ msgstr "プランを承認しました。エージェントは各操作の前に
 msgid "You are counted under your team, not by name."
 msgstr "個人名ではなくチーム単位で集計されます。"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
+msgstr "{connection}にまだサインインしていません。設定からサインインしてください"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are signed in to {connection}"
+msgstr "{connection}にサインイン済み"
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "You asked for {target} on this message"
 msgstr "このメッセージで{target}をリクエストしました"
@@ -57889,6 +57934,10 @@ msgstr "サインインの有効期限が切れました。続行するにはも
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "サインインの戻り情報は、それを開いたウィンドウに送信されました。{agent}がそこで接続を確認します。"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-in to {connection} ended. Sign in again in Settings"
+msgstr "{connection}へのサインインが終了しました。設定からもう一度サインインしてください"
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"
 msgstr "サインインボールトがロックされています"
@@ -57897,6 +57946,10 @@ msgstr "サインインボールトがロックされています"
 #: src/lib/credential-location.ts
 msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
 msgstr "サインイン保管庫がロックされています。サインインや資格情報の保存を行うには、先にロックを解除してください。"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-ins"
+msgstr "あなたのサインイン"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
