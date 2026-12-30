@@ -13,7 +13,14 @@ import { useLiveStore } from '@/store/live-store';
 import { resourceDisplayName } from './host-folder';
 import type { ObservabilityView } from './observability-view-storage';
 import { activityTab } from './workbench-activity-tab';
-import { fileName, mcpAppTab, type McpAppTabTarget, type WorkbenchTab } from './workbench-shared';
+import {
+  fileName,
+  mcpAppTab,
+  pluginTab,
+  type McpAppTabTarget,
+  type PluginTabTarget,
+  type WorkbenchTab,
+} from './workbench-shared';
 import { ph, t } from '@lingui/core/macro';
 
 export type CanvasResourceKind =
@@ -81,6 +88,8 @@ export type ClioWorkbenchOpenRequest =
   | { kind: 'tool-call'; callId: string; sessionId?: string; label: string }
   /** Ctrl K's results for a query, as a tab (Ctrl Enter on mixed results). */
   | { kind: 'search'; query: string; scope?: CommandMenuScope }
+  /** A tab one of the conversation's plugins offers. */
+  | { kind: 'plugin-tab'; tab: PluginTabTarget }
   /** An MCP App's view in a tab (its fullscreen display mode). */
   | { kind: 'mcp-app'; app: McpAppTabTarget }
   /** A variant run's tries as tabs, `tryIndex` in front. */
@@ -237,6 +246,8 @@ export function tabForOpenRequest(
       );
     case 'variant-try':
       return variantTryTab(request, request.tryIndex, sessionId, workspaceId);
+    case 'plugin-tab':
+      return pluginTab(request.tab);
     case 'mcp-app':
       return mcpAppTab(request.app);
   }

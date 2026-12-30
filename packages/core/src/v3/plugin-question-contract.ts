@@ -3,6 +3,7 @@ import {
   pluginCardDifferenceSchema,
   pluginCardSchema,
   pluginSignInSchema,
+  pluginViewLineSchema,
 } from './plugin-card-contract.js';
 import { viewContainmentSchema } from './plugin-view-contract.js';
 
@@ -15,11 +16,11 @@ import { viewContainmentSchema } from './plugin-view-contract.js';
 /** What the model says of the plugin's code. It is no answer: the person gives that. */
 export const pluginQuestionReviewSchema = z.object({
   state: z.enum(['running', 'done', 'failed']),
-  /** The read-only conversation it runs in. */
-  session_id: z.string(),
   /** `provider/model`. */
   model: z.string().default(''),
-  /** The model's words, in Markdown; empty until it is done. */
+  /** When it was asked for, as an ISO time. */
+  started_at: z.string().default(''),
+  /** The model's words, in Markdown, as far as they have arrived. */
   text: z.string().default(''),
   error: z.string().default(''),
 });
@@ -93,6 +94,12 @@ export const pluginQuestionSchema = z.object({
 });
 export type PluginQuestion = z.infer<typeof pluginQuestionSchema>;
 
+/** `plugin.review.updated`: more of a review, or its end. */
+export const pluginReviewUpdatedSchema = z.object({
+  question_id: z.string(),
+  review: pluginQuestionReviewSchema,
+});
+
 /** Whether the input of a permission request is a question about a plugin. */
 export function isPluginQuestion(input: unknown): boolean {
   const kind = (input as { trust_kind?: unknown } | null | undefined)?.trust_kind;
@@ -165,6 +172,10 @@ export const pluginFilesUpdatedSchema = z.object({
         kind: z.string().min(1),
         title: z.string().default(''),
         can_undo: z.boolean().default(false),
+        /** The views it has now and had not before, as its card's lines. */
+        views: z.array(pluginViewLineSchema).default([]),
+        /** The agent wrote it in this conversation. */
+        made_here: z.boolean().default(false),
       }),
     )
     .default([]),

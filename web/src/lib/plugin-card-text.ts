@@ -9,6 +9,7 @@ import {
   type PluginCardDifference,
   type PluginCardLine,
   type PluginSignInLine,
+  type PluginViewLine,
   type ViewContainment,
 } from '@clio/core/v3';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -253,6 +254,11 @@ const named = ({ title, name }: { title: string; name: string }) =>
 function runs(line: Line<'runs'>): string {
   const name = named(line);
   const { server } = line;
+  if (line.can_change === null) {
+    // Nothing declares whether it changes files, so nothing is said of them.
+    if (line.part === 'mcp_server') return t`every tool of its tool server ${name}`;
+    return server ? t`${name} of its tool server ${server}` : name;
+  }
   if (line.part === 'mcp_server') {
     return line.can_change
       ? t`every tool of its tool server ${name}, which can change files`
@@ -327,8 +333,21 @@ const CAPABILITIES: Record<CardCapability, string> = {
   file: t`read the file open in its viewer`,
 };
 
+/** A view's title for the person. */
+export const viewTitle = ({ name, title, titles }: PluginViewLine): string =>
+  titles[formatLocale()] || title || name;
+
+/** Where a view a plugin just brought is found. */
+export function viewPlace(line: PluginViewLine): string {
+  const title = viewTitle(line);
+  if (line.view === 'viewer') return t`It opens ${formatList(line.files)} files in ${title}.`;
+  return line.view === 'page'
+    ? t`Its page ${title} is in the left bar.`
+    : t`Its tab ${title} is in the workbench.`;
+}
+
 function view(line: Line<'view'>): string {
-  const title = line.titles[formatLocale()] || line.title || line.name;
+  const title = viewTitle(line);
   const files = formatList(line.files);
   if (line.view === 'viewer') return t`${title}, a viewer for ${files} files`;
   if (line.view === 'page') return t`${title}, a page in the left bar`;

@@ -169,6 +169,20 @@ export const pluginBehaviorLineSchema = z.object({
 });
 export type PluginBehaviorLine = z.infer<typeof pluginBehaviorLineSchema>;
 
+/** A view the plugin adds. */
+export const pluginViewLineSchema = z.object({
+  kind: z.literal('view'),
+  /** `tab`, `page` or `viewer`. */
+  view: word,
+  name: z.string().min(1),
+  title: z.string().default(''),
+  /** The title in other languages, by language tag. */
+  titles: z.record(z.string(), z.string()).default({}),
+  files: names.default([]),
+  companions: names.default([]),
+});
+export type PluginViewLine = z.infer<typeof pluginViewLineSchema>;
+
 const knownLineSchemas = [
   z.object({ kind: z.literal('sees'), ...callFilter }),
   z.object({ kind: z.literal('changes'), ...callFilter, power: word, shows }),
@@ -182,7 +196,8 @@ const knownLineSchemas = [
     title: z.string().default(''),
     /** The tool server a tool is of; empty for the plugin's own. */
     server: z.string().default(''),
-    can_change: z.boolean(),
+    /** It says that it changes files, or only reads; null: neither is declared. */
+    can_change: z.boolean().nullable().default(null),
   }),
   z.object({
     kind: z.literal('replaces'),
@@ -251,17 +266,7 @@ const knownLineSchemas = [
   }),
   z.object({ kind: z.literal('uses'), capability: word }),
   pluginBehaviorLineSchema,
-  z.object({
-    kind: z.literal('view'),
-    /** `tab`, `page` or `viewer`. */
-    view: word,
-    name: z.string().min(1),
-    title: z.string().default(''),
-    /** The title in other languages, by language tag. */
-    titles: z.record(z.string(), z.string()).default({}),
-    files: names.default([]),
-    companions: names.default([]),
-  }),
+  pluginViewLineSchema,
   z.object({
     kind: z.literal('adds'),
     part: word,

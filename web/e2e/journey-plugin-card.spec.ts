@@ -97,23 +97,22 @@ const settingsList = (page: Page, name: string) =>
 const row = (card: Locator, heading: string) =>
   card.locator('[data-slot="plugin-card-row"]').filter({ hasText: heading });
 
-async function listTab(page: Page, name: string): Promise<Locator> {
-  const toggle = page.getByRole('button', { name: /^(?:Show|Hide) the workbench$/u });
-  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click();
-  return page
-    .getByRole('toolbar', { name: 'Workbench lists', exact: true })
-    .getByRole('button', { name, exact: true });
-}
+/** Longer than the card gives it room for. */
+const REVIEW = [
+  'It counts runs, and its tab only shows a line.',
+  ...Array.from({ length: 30 }, (_, line) => `- plugin.py, line ${line + 1}: nothing to add.`),
+  'That is all of it.',
+].join('\n');
 
 test('a plugin is read, reviewed and accepted on its card, changed, and taken back', async ({
   page,
   request,
 }) => {
   await scriptModel(request, [
-    // The review runs in a conversation of its own, on the same model.
+    // The review is a request of its own, on the same model.
     {
       when: { user: 'whether to use the plugin bench' },
-      reply: { text: 'It counts runs, and its tab only shows a line.', delay_s: 2 },
+      reply: { text: REVIEW, delay_s: 3 },
     },
     ...make('a tab for my runs', 'bench', bench('There are'), 'The tab is yours.'),
     ...make('forget the runs', 'bench', bench('There are', WIPE, ', wipe_runs'), 'It can now.'),
@@ -134,7 +133,7 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await expect(card).toContainText('A yes has it used in all your conversations');
   await shot(page, 'new-1440');
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(card.getByRole('button', { name: 'Accept' })).toBeInViewport();
+  await expect(card.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
   await shot(page, 'new-390');
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -142,25 +141,53 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   const code = page.getByRole('dialog', { name: 'The code of Bench' });
   await expect(code).toContainText('What its code does by itself');
   await shot(page, 'code-1440');
+  await expect(code.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
   await code.getByRole('button', { name: 'Close' }).click();
 
-  await expect(await listTab(page, 'Bench runs')).toHaveCount(0);
+  // What the second yes does is told on it: to a pointer, a keyboard and a finger.
+  const keep = card.getByRole('button', { name: 'Accept future edits too' });
+  await expect(keep).toHaveAccessibleDescription(/later edits to its code without asking again/u);
+  const told = page.getByRole('tooltip').filter({ hasText: 'You are still asked' });
+  await keep.hover();
+  await expect(told.first()).toBeVisible();
+  await shot(page, 'keep-hint-1440');
+  await page.mouse.move(0, 0);
+  await expect(told).toHaveCount(0);
+
+  const workbench = page.getByRole('button', { name: /^(?:Show|Hide) the workbench$/u });
+  await expect(workbench).toHaveAttribute('aria-pressed', 'false');
 
   // The model's words, named as such; the question stays the person's.
   await card.getByRole('button', { name: /^Have .+ review it$/u }).click();
-  await expect(card).toContainText('You can decide without waiting.');
+  await expect(card).toContainText(/You can decide without waiting\. \d+ s so far\./u);
+  await shot(page, 'reviewing-1440');
   await expect(card).toContainText('It counts runs, and its tab only shows a line.', TURN);
   await expect(card).toContainText('The decision is yours.');
   await shot(page, 'reviewed-1440');
-  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+
+  // The whole of it in a window, where the question is answered too.
+  const whole = page.getByRole('dialog', { name: /review of Bench$/u });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card.getByRole('button', { name: 'Open in a window' }).click();
+  await expect(whole.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
+  await shot(page, 'review-window-390');
+  await whole.getByRole('button', { name: 'Close' }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await card.getByRole('button', { name: 'Open in a window' }).click();
+  await expect(whole).toContainText('The decision is yours.');
+  await shot(page, 'review-window-1440');
+  await whole.getByText('That is all of it.').scrollIntoViewIfNeeded();
+  await whole.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(whole).toHaveCount(0);
   await expect(card).toHaveCount(0);
   await expect(log.getByText('The tab is yours.')).toBeVisible(TURN);
 
-  // The next message has it: a tab, with nothing about trust on it.
-  await send(page, 'Thank you.');
-  const tab = await listTab(page, 'Bench runs');
-  await expect(tab).toBeVisible(TURN);
-  await tab.click();
+  // Its tab opens by itself, with nothing about trust on it.
+  await expect(workbench).toHaveAttribute('aria-pressed', 'true', TURN);
+  await expect(page.getByRole('tab', { name: /Bench runs/u })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const frame = page.getByRole('complementary', { name: 'Workspace canvas' });
   await expect(
     page

@@ -1,5 +1,11 @@
-import type { OpenPluginQuestion, PluginQuestion } from '@clio/core/v3';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  decodeEventEnvelope,
+  pluginReviewUpdatedSchema,
+  type OpenPluginQuestion,
+  type PluginQuestion,
+  type TransportFrame,
+} from '@clio/core/v3';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { viewEngine } from '@/components/clio/plugin-view/view-engine';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -8,6 +14,25 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 
 /** How often a running review is asked about, should its event have been missed. */
 const REVIEW_CHECK_MS = 5_000;
+
+/** Put what a live frame says of a review on the question it is about, as the words arrive. */
+export function takePluginReviewFrame(
+  queryClient: QueryClient,
+  endpoint: string,
+  frame: TransportFrame,
+): void {
+  if (frame.eventName !== 'plugin.review.updated') return;
+  const read = pluginReviewUpdatedSchema.safeParse(decodeEventEnvelope(frame.data).payload);
+  if (!read.success) return; // the question is read again by itself while a review runs
+  const { question_id: id, review } = read.data;
+  queryClient.setQueriesData<OpenPluginQuestion>(
+    { queryKey: queryKeys.key('plugin-question', endpoint) },
+    (held) =>
+      held?.question.question_id === id
+        ? { ...held, question: { ...held.question, review } }
+        : held,
+  );
+}
 
 /**
  * An open question about a plugin as it is now, for the engine this app shows pages in: what

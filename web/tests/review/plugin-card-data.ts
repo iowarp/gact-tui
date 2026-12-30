@@ -37,6 +37,18 @@ const row = (id: string, input: unknown, hook?: unknown): PendingInteraction =>
     },
   }) as PendingInteraction;
 
+const finding = (at: number) =>
+  `- **Reads:** the plugin's own "note" records and nothing else (\`plugin.py\` line ${at}).`;
+const LONG_REVIEW = [
+  '## What the plugin does',
+  'It adds a "Runs" tab beside the chat and a tool that counts runs. The tab reads the list back, the oldest first, and shows each as a row (`runs.js` lines 14-21).',
+  '## Does the code match the card, and nothing more?',
+  'I found nothing beyond the card.',
+  ...Array.from({ length: 18 }, (_, index) => finding(index + 4)),
+  '## What I could not tell',
+  'Nothing is fetched or built while it runs.',
+].join('\n\n');
+
 const calm = { problem: null, review: null };
 const questions = {
   /** A tab CLIO wrote, on a computer that cannot confine it, with a secret to give. */
@@ -118,7 +130,38 @@ const questions = {
   'plugin-reviewing': {
     ...newTab,
     containment: 'contained',
-    review: { state: 'running', session_id: 'sess_review', model: '', text: '', error: '' },
+    review: {
+      state: 'running',
+      model: '',
+      started_at: new Date(Date.now() - 12_000).toISOString(),
+      text: '',
+      error: '',
+    },
+  },
+  /** A long review, still arriving. */
+  'plugin-review-arriving': {
+    ...newTab,
+    containment: 'contained',
+    review: {
+      state: 'running',
+      model: 'claude_code/claude-sonnet-5-5',
+      started_at: new Date(Date.now() - 95_000).toISOString(),
+      text: LONG_REVIEW.slice(0, 700),
+      error: '',
+    },
+  },
+  'plugin-reviewed': {
+    ...newTab,
+    can_confine: true,
+    containment: 'contained',
+    answers: change.answers,
+    review: {
+      state: 'done',
+      model: 'claude_code/claude-sonnet-5-5',
+      started_at: '2026-12-30T12:00:00Z',
+      text: LONG_REVIEW,
+      error: '',
+    },
   },
   'plugin-flow': flow,
   'plugin-project': project,
