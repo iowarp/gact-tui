@@ -26,7 +26,7 @@
           "version": "sha256:77aa"
         }
       ],
-      "network": ["api.materialsproject.org"],
+      "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
       "off": [
         {
           "request": "tools/call",
@@ -106,7 +106,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",
@@ -159,7 +159,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",
@@ -212,7 +212,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",
@@ -291,6 +291,59 @@
       }
     },
     {
+      "why": "a name of this computer",
+      "row": {
+        "id": "q3X0f2m7Lk9_ZpR-1vBcD4eH",
+        "frame": "/v1/views/q3X0f2m7Lk9_ZpR-1vBcD4eH/frame",
+        "lease_seconds": 90,
+        "view": "cad/model",
+        "placement": "viewer",
+        "title": "3D",
+        "plugin_title": "CAD",
+        "plugin_version": "0.2.0",
+        "scope": "workspace",
+        "workspace_id": "ws_1",
+        "session_id": null,
+        "file": {
+          "name": "bracket.step",
+          "media_type": "model/step",
+          "size": 48211,
+          "version": "sha256:9f2c"
+        },
+        "companions": [
+          {
+            "name": "bracket.bin",
+            "media_type": "application/octet-stream",
+            "size": 1024,
+            "version": "sha256:77aa"
+          }
+        ],
+        "network": ["app.localhost"],
+        "off": [
+          {
+            "request": "tools/call",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/state",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/selection",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/draft",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/a2ui/action",
+            "reason": "no_conversation"
+          }
+        ]
+      }
+    },
+    {
       "why": "a numeric address",
       "row": {
         "id": "q3X0f2m7Lk9_ZpR-1vBcD4eH",
@@ -319,6 +372,59 @@
           }
         ],
         "network": ["127.0.0.1"],
+        "off": [
+          {
+            "request": "tools/call",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/state",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/selection",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/draft",
+            "reason": "no_conversation"
+          },
+          {
+            "request": "clio/a2ui/action",
+            "reason": "no_conversation"
+          }
+        ]
+      }
+    },
+    {
+      "why": "digits that are no address",
+      "row": {
+        "id": "q3X0f2m7Lk9_ZpR-1vBcD4eH",
+        "frame": "/v1/views/q3X0f2m7Lk9_ZpR-1vBcD4eH/frame",
+        "lease_seconds": 90,
+        "view": "cad/model",
+        "placement": "viewer",
+        "title": "3D",
+        "plugin_title": "CAD",
+        "plugin_version": "0.2.0",
+        "scope": "workspace",
+        "workspace_id": "ws_1",
+        "session_id": null,
+        "file": {
+          "name": "bracket.step",
+          "media_type": "model/step",
+          "size": 48211,
+          "version": "sha256:9f2c"
+        },
+        "companions": [
+          {
+            "name": "bracket.bin",
+            "media_type": "application/octet-stream",
+            "size": 1024,
+            "version": "sha256:77aa"
+          }
+        ],
+        "network": ["1.2.3"],
         "off": [
           {
             "request": "tools/call",
@@ -424,7 +530,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",
@@ -477,7 +583,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",
@@ -525,7 +631,7 @@
             "version": "sha256:77aa"
           }
         ],
-        "network": ["api.materialsproject.org"],
+        "network": ["api.materialsproject.org", "beamline-7", "192.168.1.20"],
         "off": [
           {
             "request": "tools/call",

@@ -63,7 +63,7 @@ export type ViewerOrigin = z.infer<typeof viewerOriginSchema>;
 export const viewerFilePatternSchema = z
   .string()
   .min(1)
-  .max(80)
+  .max(100)
 
   .regex(/^[^/\\\u0000-\u001f]+$/u, 'must match a file name, not a path');
 
@@ -153,13 +153,22 @@ export const viewScopeSchema = z.enum(viewScopeValues);
 export type ViewScope = z.infer<typeof viewScopeSchema>;
 
 const openingId = z.string().regex(/^[A-Za-z0-9_-]{22,128}$/u);
+/** An exact host, as the manifest allows it: no scheme, port, path or `*`, and not this computer. */
 const networkHost = z
   .string()
   .max(253)
   .regex(
-    /^(?!.*\.localhost$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/u,
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/u,
     'must be an exact host name',
-  );
+  )
+  .refine((host) => {
+    const labels = host.split('.');
+    if (!/^\d+$/u.test(labels.at(-1)!)) return labels.at(-1) !== 'localhost';
+    const address =
+      labels.length === 4 && labels.every((part) => /^(?:0|[1-9]\d{0,2})$/u.test(part));
+    if (!address || labels.some((part) => Number(part) > 255)) return false;
+    return labels[0] !== '127' && host !== '0.0.0.0' && !host.startsWith('169.254.');
+  }, 'must be a host that is not this computer');
 
 /** What the app gets back when it opens a view. It ends on close, or when the lease runs out. */
 export const viewOpeningSchema = z
