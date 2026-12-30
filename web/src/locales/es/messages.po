@@ -6212,6 +6212,10 @@ msgstr "{waiting} esperándote"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{what}: its tool server {holder} can sign in to other machines as you"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address}), agente {agent}"
@@ -6812,6 +6816,10 @@ msgstr "Una cuota privada y listas de sitios permitidos."
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
 msgstr "Un perfil de la configuración de AWS del equipo donde se ejecuta {agentNameType, select, common {el agente} other {{agent}}}."
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "A program named beside a secret receives it and can read it. No other plugin gets it."
+msgstr ""
+
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
 msgstr "Un programa en el equipo {agentNameType, select, common {del agente} other {de {agent}}}"
@@ -6865,7 +6873,15 @@ msgid "A second AI agent reviews tool calls."
 msgstr "Un segundo agente de IA revisa las llamadas a herramientas."
 
 #: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, given to its program {programs}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
 msgid "A secret you give it, {secret}, on {hosts}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, on {hosts}, through its tool server {programs}"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -25747,7 +25763,7 @@ msgid "It can't run here right now."
 msgstr "No se puede ejecutar aquí en este momento."
 
 #: src/lib/plugin-card-text.ts
-msgid "It cannot approve anything for you, or read your passwords, your keys or {agent}’s own files."
+msgid "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
@@ -26021,6 +26037,10 @@ msgstr ""
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
 msgstr "Trabaja en la carpeta de la conversación y cambia los archivos que hay en ella."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "It works without it."
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "it-security@example.org"
@@ -58931,6 +58951,10 @@ msgstr "Tu dirección de correo. OpenAlex envía allí el enlace de activación 
 msgid "Your identity is not attached to telemetry batches."
 msgstr "Tu identidad no se adjunta a los lotes de telemetría."
 
+#: src/lib/plugin-card-text.ts
+msgid "Your Kerberos ticket"
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgid "Your key"
 msgstr "Tu clave"
@@ -59120,6 +59144,10 @@ msgstr "Tus fuentes"
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
 msgstr "Tu conexión SSH se autentica por separado."
+
+#: src/lib/plugin-card-text.ts
+msgid "Your SSH keys, through your SSH agent"
+msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
