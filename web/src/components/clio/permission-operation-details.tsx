@@ -40,6 +40,7 @@ const SOURCE_ACCESS: Record<string, string> = {
 };
 
 const ACCESS_NOTE = t`${agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access.`;
+const READ_NOTE = t`${agent} can read this, not change it. You can remove the rule in Settings.`;
 
 export interface PermissionEditChange {
   oldText: string;
@@ -272,9 +273,16 @@ function permissionOperation(
     ...(access?.folders.length
       ? [
           {
-            label: access.folders.length > 1 ? t`Folders` : t`Folder`,
-            icon: <FolderIcon />,
-            title: `${access.folders.join('\n')}\n${ACCESS_NOTE}`,
+            label:
+              access.access === 'read'
+                ? access.folders.length > 1
+                  ? t`Files`
+                  : t`File`
+                : access.folders.length > 1
+                  ? t`Folders`
+                  : t`Folder`,
+            icon: access.access === 'read' ? <FileIcon /> : <FolderIcon />,
+            title: `${access.folders.join('\n')}\n${access.access === 'read' ? READ_NOTE : ACCESS_NOTE}`,
             // The lasting-access note sits under the folders it is about. It is consent text,
             // so it wraps to as many lines as it needs and is never cut.
             wrap: true,
@@ -288,12 +296,12 @@ function permissionOperation(
                   ))}
                 </span>
                 <span className="text-label leading-4 whitespace-normal text-muted-foreground">
-                  {ACCESS_NOTE}
+                  {access.access === 'read' ? READ_NOTE : ACCESS_NOTE}
                 </span>
               </span>
             ),
             narrow:
-              access.folders.length > 1 ? (
+              access.folders.length > 1 && access.access !== 'read' ? (
                 <span className="grid w-full min-w-0">
                   <span className="min-w-0 truncate">
                     {plural(access.folders.length, {

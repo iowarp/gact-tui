@@ -78,7 +78,7 @@ export interface PendingInteractionPayload {
     paths: string[];
     cwd: string;
     reason: string;
-    access: 'read_write';
+    access: 'read' | 'read_write';
     scope: 'workspace';
   };
   tool_call?: { tool_name?: string; input?: unknown };

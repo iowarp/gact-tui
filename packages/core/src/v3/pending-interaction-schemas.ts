@@ -162,7 +162,7 @@ export const pendingInteractionSchema = z.object({
           paths: z.array(z.string()),
           cwd: z.string(),
           reason: z.string(),
-          access: z.literal('read_write'),
+          access: z.enum(['read', 'read_write']),
           scope: z.literal('workspace'),
         })
         .optional(),

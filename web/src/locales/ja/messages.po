@@ -1691,6 +1691,10 @@ msgstr "これらのフォルダーを削除するまで、{agent}は再起動�
 msgid "{agent} can reach"
 msgstr "{agent} が使える計算資源"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can't reach any compute yet"
 msgstr "{agent} はまだ計算資源を使えません"
@@ -21190,6 +21194,7 @@ msgstr "ファイルの表示"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/session-rail-layout.ts
