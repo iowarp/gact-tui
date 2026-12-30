@@ -40,6 +40,7 @@ import { CHANGED_FOR_CONVERSATION } from './agent-tab-values';
 import { ClioModelPicker } from './model-picker';
 import { KeyValueGrid, KeyValueRowButton, type KeyValueItem } from './primitives/key-value-grid';
 import { SESSION_APPROVAL_OPTIONS } from './session-behavior-options';
+import { UnattendedTrustMenu } from './unattended-trust-menu';
 import { t, ph } from '@lingui/core/macro';
 
 type RunSettingsPatch = {
@@ -250,6 +251,12 @@ function RunSettingRows({
                 />
               ))}
             </DropdownMenuRadioGroup>
+            <UnattendedTrustMenu
+              renderOption={(option, disabled) => (
+                <BehaviorMenuItem disabled={disabled} key={option.value} option={option} />
+              )}
+              sessionId={sessionId!}
+            />
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (

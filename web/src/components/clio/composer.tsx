@@ -1,4 +1,4 @@
-import type { MessageDelivery, WorkspaceReference } from '@clio/core/v3';
+import type { MessageDelivery, UnattendedTrust, WorkspaceReference } from '@clio/core/v3';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useComposerBehavior } from '@/hooks/use-composer-behavior';
@@ -198,6 +198,11 @@ export function ClioComposer({
     picks,
   });
   const spotter = useSpotterModelSelection(spotterModel, onSpotterModelChange);
+  const [trustChoice, setTrustChoice] = useState<UnattendedTrust>();
+  const unattendedTrust = useMemo(
+    () => ({ value: trustChoice, onChange: setTrustChoice }),
+    [trustChoice],
+  );
   const [uploadProgress, setUploadProgress] = useState<ResourceUploadProgress>();
   const [fileUploadOpen, setFileUploadOpen] = useState(false);
   const [removingAttachment, setRemovingAttachment] = useState(false);
@@ -702,6 +707,7 @@ export function ClioComposer({
                   messageBehavior.confirmation_policy === 'spotter-ai'
                     ? { spotterModel: spotter.value }
                     : {}),
+                  ...(!sessionId && trustChoice ? { unattendedTrust: trustChoice } : {}),
                 });
               } catch (error) {
                 setRefused(storeRefusal(error));
@@ -911,6 +917,8 @@ export function ClioComposer({
               activityControl={activityControl}
               workSummary={workSummary}
               externalAgentControl={externalAgentControl}
+              sessionId={sessionId}
+              unattendedTrust={unattendedTrust}
               spotterAvailability={spotterAvailability}
               spotterModel={spotter.value}
               onSpotterModelChange={setSpotterModel}

@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { ExternalLinkIcon, NetworkIcon } from 'lucide-react';
-import type { ViewHostRequested, ViewOpening } from '@clio/core/v3';
+import { ExternalLinkIcon, KeyRoundIcon, NetworkIcon, ShieldAlertIcon } from 'lucide-react';
+import type { ViewAccessRequested, ViewHostRequested, ViewOpening } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
+import { vocab } from '@/lib/brand-vocabulary';
+import { sentenceGap } from '@/lib/locale-format';
 import { openLink } from '@/lib/open-link';
-import { hostNeedsHttpsText, hostPlaceText } from './host-question';
+import { hostAskReasons, hostAskTitle, hostNeedsHttpsText, hostPlaceText } from './host-question';
 import type { LinkQuestion } from './page-session';
 import { ph, t } from '@lingui/core/macro';
+
+const { agent } = vocab;
 
 /**
  * What a page needs the person's word for, above the page and outside it: the page cannot draw
@@ -44,7 +48,38 @@ function ViewAsk({
   );
 }
 
-/** A host the page tried to reach and its plugin does not list. */
+/** The yes and the no of a question the service waits on, and why an answer did not arrive. */
+function useAnswer(send: (allow: boolean) => Promise<void>) {
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState('');
+  const answer = (allow: boolean) => {
+    setPending(true);
+    setFailure('');
+    send(allow).catch((error: unknown) => {
+      setPending(false);
+      setFailure(error instanceof Error ? error.message : String(error));
+    });
+  };
+  return {
+    failed: failure ? (
+      <p className="text-destructive" role="alert">
+        {failure}
+      </p>
+    ) : null,
+    buttons: (
+      <>
+        <Button disabled={pending} onClick={() => answer(false)} size="xs" variant="outline">
+          {t`Don't allow`}
+        </Button>
+        <Button disabled={pending} onClick={() => answer(true)} size="xs">
+          {t`Allow`}
+        </Button>
+      </>
+    ),
+  };
+}
+
+/** A host, a method or a sign-in that the view's plugin needs the person's word for. */
 export function HostAsk({
   question,
   onAnswer,
@@ -52,44 +87,62 @@ export function HostAsk({
   question: ViewHostRequested;
   onAnswer: (asked: ViewHostRequested, allow: boolean) => Promise<void>;
 }) {
-  const [pending, setPending] = useState(false);
-  const [failure, setFailure] = useState('');
-  const { host } = question;
+  const { failed, buttons } = useAnswer((allow) => onAnswer(question, allow));
+  const { host, method, sign_in: signIn, title: view } = question;
   const plugin = question.plugin_title || question.plugin;
-  const answer = (allow: boolean) => {
-    setPending(true);
-    setFailure('');
-    onAnswer(question, allow).catch((error: unknown) => {
-      setPending(false);
-      setFailure(error instanceof Error ? error.message : String(error));
-    });
-  };
   return (
     <ViewAsk
       detail={
         <>
           <p>
-            {t`${ph({ view: question.title })} tried to connect to it, and the plugin does not list it.`}{' '}
+            {hostAskReasons({ method, signIn, plugin, view }).join(sentenceGap())}
+            {sentenceGap()}
             {hostPlaceText(question.place)}
           </p>
           {question.needs_https ? <p>{hostNeedsHttpsText()}</p> : null}
-          <p>{t`Your answer holds for the whole plugin. Allowing loads the view again.`}</p>
-          {failure ? (
-            <p className="text-destructive" role="alert">
-              {failure}
-            </p>
-          ) : null}
+          <p>
+            {method || signIn
+              ? t`Your answer holds for the whole plugin.`
+              : t`Your answer holds for the whole plugin. Allowing loads the view again.`}
+          </p>
+          {failed}
         </>
       }
-      icon={<NetworkIcon />}
-      title={t`Let ${ph({ plugin })} connect to ${ph({ host })}?`}
+      icon={signIn ? <KeyRoundIcon /> : <NetworkIcon />}
+      title={hostAskTitle({ host, method, signIn, plugin })}
     >
-      <Button disabled={pending} onClick={() => answer(false)} size="xs" variant="outline">
-        {t`Don't allow`}
-      </Button>
-      <Button disabled={pending} onClick={() => answer(true)} size="xs">
-        {t`Allow`}
-      </Button>
+      {buttons}
+    </ViewAsk>
+  );
+}
+
+/** The view's plugin was trusted where a sandbox held its code, and there is none now. */
+export function AccessAsk({
+  question,
+  onAnswer,
+}: {
+  question: ViewAccessRequested;
+  onAnswer: (allow: boolean) => Promise<void>;
+}) {
+  const { failed, buttons } = useAnswer(onAnswer);
+  const plugin = question.plugin_title || question.plugin;
+  return (
+    <ViewAsk
+      detail={
+        <>
+          <p>
+            {t`This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and ${agent}’s own files included, and go online anywhere.`}
+          </p>
+          <p>
+            {t`Your answer holds for the whole plugin. Without it, ${ph({ view: question.title })} cannot show what the plugin’s code reads.`}
+          </p>
+          {failed}
+        </>
+      }
+      icon={<ShieldAlertIcon />}
+      title={t`Run ${ph({ plugin })} with your own access?`}
+    >
+      {buttons}
     </ViewAsk>
   );
 }

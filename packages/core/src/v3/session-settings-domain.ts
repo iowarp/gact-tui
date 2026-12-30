@@ -25,6 +25,14 @@ export const sessionSettingsSchema = z.object({
 });
 export type SessionSettings = z.infer<typeof sessionSettingsSchema>;
 
+/** `GET /v1/session-settings`: what a conversation that sets nothing itself would have. */
+export const newSessionSettingsSchema = sessionSettingsSchema.pick({ settings: true });
+export type NewSessionSettings = z.infer<typeof newSessionSettingsSchema>;
+
+/** `trust.unattended`: what answers a question of trust in a plugin when nobody is asked. */
+export const unattendedTrustSchema = z.enum(['accept', 'refuse', 'ask']);
+export type UnattendedTrust = z.infer<typeof unattendedTrustSchema>;
+
 /** A named key is replaced whole; `null` gives it back to the service. */
 export type SessionSettingsPatch = Record<string, unknown>;
 

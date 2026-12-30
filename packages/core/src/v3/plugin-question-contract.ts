@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  pluginApprovalsSchema,
   pluginCardDifferenceSchema,
   pluginCardSchema,
   pluginSignInSchema,
@@ -71,8 +72,7 @@ export const pluginQuestionSchema = z.object({
   packages: z.array(z.object({ name: z.string(), version: z.string() })).default([]),
   /** What this computer downloads for them; null: not known. */
   packages_bytes: z.number().nonnegative().nullable().default(null),
-  /** Hosts the person let it reach before, apart from those the card names. */
-  approved_hosts: z.array(z.string()).default([]),
+  ...pluginApprovalsSchema.shape,
   /** Its sign-ins, and what each lacks now. */
   sign_in_states: z.array(pluginSignInSchema).default([]),
   /** This computer can confine its code. Else it runs with the person's own access. */
@@ -153,7 +153,7 @@ export const pluginFileSchema = z.object({
     })
     .nullable()
     .default(null),
-  approved_hosts: z.array(z.string()).default([]),
+  ...pluginApprovalsSchema.shape,
   /** The version accepted before the one that runs can be gone back to. */
   can_undo: z.boolean().default(false),
 });

@@ -10,7 +10,7 @@ import {
   TerminalIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useRepository } from '@/hooks/use-repository';
@@ -128,20 +128,12 @@ function PluginQuestionCode({ question }: { question: PluginQuestion }) {
   // A project's file has no review of its own: its first version is all new text.
   const wantsChanges = Boolean(changesUrl && (difference || !reviewUrl));
   const changes = useChanges(changesUrl, wantsChanges);
-  const files = useMemo(
-    () =>
-      pluginCodeFiles({
-        review: review.data,
-        changes: changes.data,
-        ...(difference
-          ? { marks: question.files }
-          : review.data
-            ? { marks: since(review.data) }
-            : {}),
-        made: t`Made by ${agent} from its files`,
-      }),
-    [changes.data, difference, question.files, review.data],
-  );
+  const files = pluginCodeFiles({
+    review: review.data,
+    changes: changes.data,
+    ...(difference ? { marks: question.files } : review.data ? { marks: since(review.data) } : {}),
+    made: t`Made by ${agent} from its files`,
+  });
   const missing =
     reviewUrl && !review.data ? review : wantsChanges && !changes.data ? changes : null;
   if (missing) return <Unread error={missing.error} onRetry={() => void missing.refetch()} />;
@@ -219,7 +211,7 @@ function LeftOut({ review, cut = 0 }: { review?: PluginReview; cut?: number }) {
 /** What a version changed, file by file, where only the change itself is at hand. */
 export function PluginChanges({ changesUrl }: { changesUrl: string }) {
   const changes = useChanges(changesUrl);
-  const files = useMemo(() => pluginCodeFiles({ changes: changes.data, made: '' }), [changes.data]);
+  const files = pluginCodeFiles({ changes: changes.data, made: '' });
   if (!changes.data) {
     return <Unread error={changes.error} onRetry={() => void changes.refetch()} />;
   }

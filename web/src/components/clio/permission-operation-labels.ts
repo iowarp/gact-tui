@@ -2,6 +2,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, pluginQuestionTitle } from '@/lib/plugin-question';
+import { hostAskAction } from './plugin-view/host-question';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { localizedBuiltinToolTitle, readsAsDescription } from './tool-presentation';
 
@@ -51,7 +52,14 @@ export function permissionOperationLabel(
   if (name === 'plugin_own_access' && typeof input.plugin === 'string')
     return t`Run the plugin ${ph({ plugin: humanizePluginId(input.plugin) })} with your own access`;
   if (name === 'plugin_view_host' && typeof input.host === 'string')
-    return t`Let the ${ph({ view: String(input.view ?? '') })} view connect to ${ph({ host: input.host })}`;
+    return input.method || input.sign_in || !input.view
+      ? hostAskAction({
+          host: input.host,
+          method: String(input.method ?? ''),
+          signIn: String(input.sign_in ?? ''),
+          plugin: humanizePluginId(String(input.plugin ?? '')),
+        })
+      : t`Let the ${ph({ view: String(input.view) })} view connect to ${ph({ host: input.host })}`;
   return OPERATIONS[name];
 }
 

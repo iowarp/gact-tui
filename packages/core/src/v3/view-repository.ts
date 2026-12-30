@@ -2,6 +2,7 @@ import {
   pluginViewerListSchema,
   viewOpeningSchema,
   type PluginViewerList,
+  type ViewAccessAnswer,
   type ViewHostAnswer,
   type ViewOpening,
   type ViewOpeningRequest,
@@ -72,6 +73,16 @@ export class ViewRepository extends WorkspaceFileRepository {
     return this.transport.request({
       method: 'POST',
       path: `${openingPath(view)}/hosts`,
+      body: answer,
+      decode: () => undefined,
+    });
+  }
+
+  /** The person's answer to whether the view's plugin may run with their own access. */
+  public answerViewAccess(view: ViewAddress, answer: ViewAccessAnswer): Promise<void> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/access`,
       body: answer,
       decode: () => undefined,
     });

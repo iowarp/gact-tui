@@ -22,7 +22,7 @@ import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
 import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
-import { hostNeedsHttpsText, hostPlaceText } from './plugin-view/host-question';
+import { hostAskReasons, hostNeedsHttpsText, hostPlaceText } from './plugin-view/host-question';
 import { TechnicalDetails } from './technical-details';
 import {
   egressDestination,
@@ -142,6 +142,8 @@ function viewHostFacts(
 ): AskFact[] {
   const view = String(input.view ?? '');
   const plugin = String(consent?.plugin ?? input.plugin ?? '');
+  const method = String(input.method ?? '');
+  const signIn = String(input.sign_in ?? '');
   const place = hostPlaceSchema.safeParse(input.place);
   const wrapped = (label: string, icon: ReactNode, value: string): AskFact => ({
     label,
@@ -153,7 +155,7 @@ function viewHostFacts(
     wrapped(
       t`Why`,
       <InfoIcon />,
-      t`The ${view} view tried to connect to it, and ${plugin} does not list it.`,
+      hostAskReasons({ method, signIn, plugin, view }).join(sentenceGap()),
     ),
     ...(place.success
       ? [
@@ -170,7 +172,9 @@ function viewHostFacts(
     wrapped(
       t`Lasts`,
       <KeyRoundIcon />,
-      t`Approving adds it to what ${plugin} may reach, until the plugin is removed.`,
+      method || signIn
+        ? t`Approving lets ${plugin} do this from now on, until the plugin is removed.`
+        : t`Approving adds it to what ${plugin} may reach, until the plugin is removed.`,
     ),
   ];
 }

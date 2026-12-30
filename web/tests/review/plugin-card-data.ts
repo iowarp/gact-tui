@@ -113,6 +113,8 @@ const questions = {
     ],
     packages_bytes: 81_000_000,
     approved_hosts: ['mirror.example.org'],
+    approved_methods: ['POST api.example.org'],
+    approved_sign_ins: ['ndp ndp.example.org'],
   },
   'plugin-change': { ...change, ...calm },
   'plugin-change-wide': { ...change, ...calm, approved_hosts: [], difference: changing },
@@ -203,6 +205,29 @@ export const BEHAVIOR_QUESTIONS = {
     'plugin_own_access',
     { plugin: 'run-board' },
     { consent: { scope: 'plugin_own_access', plugin: 'Run board', lasting: true } },
+  ),
+  /** A data function wants more than its card says: another method, or a sign-in. */
+  'plugin-view-method': plain(
+    'plugin-view-method',
+    'plugin_view_host',
+    {
+      host: 'api.example.org',
+      place: 'internet',
+      plugin: 'crystals',
+      view: 'Structures',
+      method: 'POST',
+    },
+    {
+      consent: { scope: 'plugin_host', plugin: 'Crystals', host: 'api.example.org', lasting: true },
+    },
+  ),
+  'plugin-view-sign-in': plain(
+    'plugin-view-sign-in',
+    'plugin_view_host',
+    { host: 'ndp.example.org', place: 'internet', plugin: 'crystals', view: '', sign_in: 'ndp' },
+    {
+      consent: { scope: 'plugin_host', plugin: 'Crystals', host: 'ndp.example.org', lasting: true },
+    },
   ),
   'plugin-unconfined-tool': plain(
     'plugin-unconfined-tool',

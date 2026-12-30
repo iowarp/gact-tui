@@ -5,7 +5,7 @@ import { StateView } from '../primitives/state-view';
 import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import type { PageSession, PageState } from './page-session';
-import { HostAsk, LinkAsk } from './view-asks';
+import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
 import { ph, t } from '@lingui/core/macro';
 
 /**
@@ -32,6 +32,7 @@ export function PageFrame({
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <div className="contents">
+        {page.access ? <AccessAsk onAnswer={session.answerAccess} question={page.access} /> : null}
         {page.hosts.map((question) => (
           <HostAsk
             key={`${question.host} ${question.method} ${question.sign_in}`}
