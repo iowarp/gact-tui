@@ -1,6 +1,11 @@
-import { FileCodeIcon, FileDiffIcon, ShieldAlertIcon } from 'lucide-react';
+import { FileCodeIcon, FileDiffIcon, KeyRoundIcon, ShieldAlertIcon } from 'lucide-react';
 import { useState } from 'react';
-import { fileName, flowTrustAuthor, type FlowTrustRequest } from '@/lib/plugin-review';
+import {
+  fileName,
+  flowTrustAuthor,
+  pluginSignInSentence,
+  type FlowTrustRequest,
+} from '@/lib/plugin-review';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { PluginReviewDialog } from './plugin-review-dialog';
 import { t, ph, plural } from '@lingui/core/macro';
@@ -53,6 +58,20 @@ export function FlowTrustDetails({ request }: { request: FlowTrustRequest }) {
             {t`No review available`}
           </span>
         </>
+      ),
+    });
+  }
+  if (request.signIns.length > 0) {
+    items.push({
+      label: t`Sign-ins`,
+      icon: <KeyRoundIcon />,
+      wrap: true,
+      value: (
+        <span className="grid gap-0.5">
+          {request.signIns.map((line) => (
+            <span key={line.name}>{pluginSignInSentence(line)}</span>
+          ))}
+        </span>
       ),
     });
   }

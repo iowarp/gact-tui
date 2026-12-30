@@ -1,4 +1,8 @@
-import type { PendingInteraction } from '@clio/core/v3';
+import {
+  pluginSignInLineSchema,
+  type PendingInteraction,
+  type PluginSignInLine,
+} from '@clio/core/v3';
 import { vocab } from './brand-vocabulary';
 import { t } from '@lingui/core/macro';
 
@@ -31,6 +35,8 @@ export interface FlowTrustRequest {
   where: string;
   /** Executable files changed since a version the person trusted; null: never trusted. */
   changed: string[] | null;
+  /** The person's sign-ins the plugin would use, each with the hosts it goes to. */
+  signIns: PluginSignInLine[];
 }
 
 /** The flow-trust request a permission carries, or `undefined` for any other permission. */
@@ -67,6 +73,8 @@ export function flowTrustRequest(interaction: PendingInteraction): FlowTrustRequ
     reviewUrl: text('review_url').trim(),
     where: text('where').trim(),
     changed,
+    // A server older than sign-ins names none. One that cannot be read is an error, not silence.
+    signIns: pluginSignInLineSchema.array().parse(input['sign_ins'] ?? []),
   };
 }
 
@@ -97,4 +105,17 @@ export function pluginReachLabel(reach: string): string {
     default:
       return t`Reaches something this version cannot name (${reach})`;
   }
+}
+
+/** One line of the plugin's card: which sign-in it uses, and the hosts it goes to. */
+export function pluginSignInSentence(
+  line: Pick<PluginSignInLine, 'connection' | 'connection_title' | 'title' | 'name' | 'hosts'>,
+): string {
+  const hosts = line.hosts.join(', ');
+  if (line.connection) {
+    const connection = line.connection_title || line.connection;
+    return t`Uses your saved connection: ${connection}, on ${hosts}`;
+  }
+  const secret = line.title || line.name;
+  return t`Uses a secret you give it: ${secret}, on ${hosts}`;
 }
