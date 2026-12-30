@@ -100,6 +100,9 @@ const SHELL_SELECTOR =
 // accepts either rather than pinning the a11y contract from the desktop side.
 const COMPOSER_SELECTOR =
   'div[contenteditable="true"][role="combobox"], div[contenteditable="true"][role="textbox"]';
+const SESSION_COMPOSER_SELECTOR = COMPOSER_SELECTOR.split(', ')
+  .map((selector) => `[data-slot="session-transcript"] ${selector}`)
+  .join(', ');
 // The editor mirrors its plain-text value into a hidden input so form
 // submission and any `.value` read have one authoritative source.
 const COMPOSER_VALUE_SELECTOR = 'input[name="message"]';
@@ -362,11 +365,28 @@ async function execute(sid, script, args = []) {
   return wd('POST', `/session/${sid}/execute/sync`, { script, args });
 }
 
-async function typeInto(sid, el, text) {
-  await wd('POST', `/session/${sid}/element/${el}/value`, {
-    text,
-    value: Array.from(text),
-  }).catch(() => undefined);
+/**
+ * Act on the open session's composer. An empty conversation docks its composer
+ * while the transcript loads, then shows the welcome composer in its place, so
+ * an element found a moment ago may be gone: find it again when it is.
+ */
+async function withSessionComposer(sid, act) {
+  const deadline = Date.now() + 8_000;
+  for (;;) {
+    const composer = await waitFor(sid, SESSION_COMPOSER_SELECTOR, deadline - Date.now());
+    try {
+      return await act(composer);
+    } catch (error) {
+      if (!/stale element reference/.test(String(error)) || Date.now() > deadline) throw error;
+    }
+  }
+}
+
+async function typeInComposer(sid, text) {
+  await withSessionComposer(sid, (el) => click(sid, el));
+  await withSessionComposer(sid, (el) =>
+    wd('POST', `/session/${sid}/element/${el}/value`, { text, value: Array.from(text) }),
+  ).catch(() => undefined);
 
   const typed = await waitForComposerText(sid, text, 2_500).catch(() => false);
   if (typed) return;
@@ -378,22 +398,24 @@ async function typeInto(sid, el, text) {
   // dispatching a bubbling `input` is exactly what the editor's own React
   // `onInput` handler reads, and that handler is what mirrors the text into the
   // hidden input and back into React state.
-  await execute(
-    sid,
-    'const el = arguments[0], v = arguments[1];' +
-      'el.focus();' +
-      'el.textContent = v;' +
-      'const selection = window.getSelection();' +
-      'if (selection) {' +
-      '  const range = document.createRange();' +
-      '  range.selectNodeContents(el);' +
-      '  range.collapse(false);' +
-      '  selection.removeAllRanges();' +
-      '  selection.addRange(range);' +
-      '}' +
-      "el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: v, inputType: 'insertText' }));" +
-      'return el.textContent;',
-    [{ [EL]: el }, text],
+  await withSessionComposer(sid, (el) =>
+    execute(
+      sid,
+      'const el = arguments[0], v = arguments[1];' +
+        'el.focus();' +
+        'el.textContent = v;' +
+        'const selection = window.getSelection();' +
+        'if (selection) {' +
+        '  const range = document.createRange();' +
+        '  range.selectNodeContents(el);' +
+        '  range.collapse(false);' +
+        '  selection.removeAllRanges();' +
+        '  selection.addRange(range);' +
+        '}' +
+        "el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: v, inputType: 'insertText' }));" +
+        'return el.textContent;',
+      [{ [EL]: el }, text],
+    ),
   );
   await waitForComposerText(sid, text, 5_000);
 }
@@ -732,9 +754,7 @@ test(
           await click(sid, seededRow);
           await sleep(800);
 
-          const composer = await waitFor(sid, COMPOSER_SELECTOR, 8_000);
-          await click(sid, composer);
-          await typeInto(sid, composer, `Run this shell command exactly: ${PROBE_COMMAND}`);
+          await typeInComposer(sid, `Run this shell command exactly: ${PROBE_COMMAND}`);
           await waitFor(sid, SUBMIT_SELECTOR, 4_000);
           await execute(
             sid,
