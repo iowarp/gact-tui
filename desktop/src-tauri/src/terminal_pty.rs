@@ -415,9 +415,8 @@ impl Default for TerminalRegistry {
 struct TerminalDataPayload {
     id: String,
     /// Base64-encoded pty output — a shell's bytes are not guaranteed to be
-    /// valid UTF-8 at an arbitrary chunk boundary, and the rest of this
-    /// bridge (`gact_http_response.rs`) already uses base64 for the same
-    /// reason.
+    /// valid UTF-8 at an arbitrary chunk boundary, and an event's payload is
+    /// JSON.
     data: String,
 }
 

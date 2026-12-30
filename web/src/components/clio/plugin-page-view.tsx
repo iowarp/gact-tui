@@ -61,6 +61,7 @@ import {
 } from './a2ui-viewer-reporter';
 import { ClioPendingInteractions } from './pending-interactions';
 import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-waiting';
+import { PluginLeftBarPage } from './plugin-view/plugin-page-tab';
 import { PluginOpenSteps } from './plugin-open-steps';
 import { PluginPageBrowser } from './plugin-page-browser';
 import { RingSpinner } from './primitives/ring-spinner';
@@ -164,13 +165,22 @@ function seedStoredCatalogs(
   }
 }
 
+/** A plugin's page in the left bar: a page of its own, or the surfaces its server sends. */
+export function PluginPageView(props: Parameters<typeof PluginSurfacesPage>[0]) {
+  return props.page.content === 'page' ? (
+    <PluginLeftBarPage page={props.page} />
+  ) : (
+    <PluginSurfacesPage {...props} />
+  );
+}
+
 /**
- * A plugin's own page in the main area (its left-bar entry): the surfaces its
+ * A plugin's page of surfaces in the main area (its left-bar entry): those its
  * server sends for the page, full width, with the questions and consent the
  * server asks shown on the page. Any plugin can offer one; the content is the
  * plugin's. Actions go back to the server through the page.
  */
-export function PluginPageView({
+function PluginSurfacesPage({
   page,
   keepOpen = false,
   onActionCompleted,

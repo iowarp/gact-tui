@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { viewWorkspacePathSchema } from '@clio/core/v3';
 import {
   WorkspaceDocumentView,
   WorkspaceFileComments,
@@ -10,7 +11,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpenIcon, CodeIcon, EyeIcon } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 
 import { cadFormatOf } from './cad-file-format';
 import { ClientFileViewHost } from './client-file-view';
@@ -39,6 +40,8 @@ import {
   ViewerTooLarge,
 } from './resource-states';
 import { FileViewerShell } from './file-viewer-shell';
+import { PluginFileView } from './plugin-view/plugin-file-view';
+import { useFileViewer } from './plugin-view/use-file-viewer';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
 import { WorkspaceTextView } from './workspace-text-view';
@@ -136,6 +139,18 @@ function WorkspaceFileViewContent({
     mediaType: resolvedMediaType,
     size,
   };
+  // The app's own viewers, apart from text: what a plugin's viewer stands beside.
+  const clioViewer = Boolean(
+    cad ||
+      html ||
+      office ||
+      resolvedMediaType === 'application/pdf' ||
+      resolvedMediaType.startsWith('image/') ||
+      (resolvedMediaType === HDF5_MEDIA_TYPE && hdf5Viewer),
+  );
+  const inWorkspace = viewWorkspacePathSchema.safeParse(path).success;
+  const chosen = useFileViewer(inWorkspace ? workspaceId : '', fileName(path), clioViewer);
+  const pluginFile = useMemo(() => ({ kind: 'workspace_file' as const, path }), [path]);
   // PDFs and images are read whole, so past the inline cap they are offered, not read.
   const tooLarge =
     !previewAnyway &&
@@ -145,7 +160,18 @@ function WorkspaceFileViewContent({
   // Text is read in windows, but past the inline cap nothing is fetched until a window is chosen.
   const textTooLarge =
     text && textStart === undefined && size !== undefined && size > INLINE_PREVIEW_MAX_BYTES;
-  const preview = unknownFormat && textProbe.isPending ? (
+  const preview = chosen.pending ? (
+    <ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />
+  ) : chosen.viewer ? (
+    <PluginFileView
+      file={pluginFile}
+      locator={locator}
+      onDecline={chosen.decline}
+      sessionId={sessionId}
+      viewer={chosen.viewer}
+      workspaceId={workspaceId}
+    />
+  ) : unknownFormat && textProbe.isPending ? (
     <ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />
   ) : unknownFormat && textProbe.isError ? (
     <ViewerReadError

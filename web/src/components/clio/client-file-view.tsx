@@ -42,6 +42,8 @@ export interface ClientFileViewDeclaration {
   root: HTMLElement;
   /** Draw the renderer's canvas now (a WebGL scene keeps no drawing buffer). */
   draw?: () => HTMLCanvasElement | undefined;
+  /** Takes the picture itself, for what this document cannot draw: a page in a frame. */
+  snapshot?: TakeSnapshot;
   /** The view state as readable English lines (camera, section, selection, measurements). */
   state: () => string[];
   /** Changes whenever the state lines would; the host reports the new state. */
@@ -107,6 +109,7 @@ function DeclaredFileView({
   const snapshot = useMemo<TakeSnapshot>(
     () => (options) => {
       const current = latest();
+      if (current.snapshot) return current.snapshot(options);
       return snapshotClientView(current.root, current.draw, options);
     },
     [latest],

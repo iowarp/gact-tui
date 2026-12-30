@@ -2,19 +2,62 @@ import { describe, expect, it } from 'vitest';
 import { TauriClioTransport, type TauriBridge } from './tauri-transport';
 import { GACT_HTTP_TIMEOUT_MS, GACT_HTTP_TRANSFER_TIMEOUT_MS } from '@/lib/runtime-limits';
 
+/** An answer as the native command gives it: the head's length, the head, the body. */
+function frame<T>(answer: {
+  status: number;
+  status_text: string;
+  headers: Record<string, string>;
+  body: string | Uint8Array;
+}): T {
+  const { body, ...head } = answer;
+  const [headBytes, bodyBytes] = [JSON.stringify(head), body].map((part) =>
+    typeof part === 'string' ? new TextEncoder().encode(part) : part,
+  ) as [Uint8Array, Uint8Array];
+  const whole = new Uint8Array(4 + headBytes.length + bodyBytes.length);
+  new DataView(whole.buffer).setUint32(0, headBytes.length);
+  whole.set(headBytes, 4);
+  whole.set(bodyBytes, 4 + headBytes.length);
+  return whole.buffer as T;
+}
+
+type Arguments = Record<string, unknown> | Uint8Array;
+
 class FakeBridge implements TauriBridge {
-  public calls: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  public calls: Array<{
+    command: string;
+    args?: Record<string, unknown>;
+    raw?: Uint8Array;
+  }> = [];
   private handler?: (event: { payload: unknown }) => void;
 
-  public async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
-    this.calls.push({ command, args });
+  /** A raw payload's request is in its header, percent-encoded. */
+  protected record(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): void {
+    if (!(args instanceof Uint8Array)) this.calls.push({ command, args });
+    else {
+      const req = JSON.parse(
+        decodeURIComponent(options!.headers['x-gact-request']!),
+      ) as Record<string, unknown>;
+      this.calls.push({ command, args: { req }, raw: args });
+    }
+  }
+
+  public async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
+    this.record(command, args, options);
     if (command === 'gact_http') {
-      return {
+      return frame<T>({
         status: 200,
         status_text: 'OK',
         headers: { 'content-type': 'application/json' },
         body: '{"ok":true}',
-      } as T;
+      });
     }
     if (command === 'gact_sse_open') {
       queueMicrotask(() => {
@@ -52,25 +95,33 @@ class FakeBridge implements TauriBridge {
 }
 
 class TextBridge extends FakeBridge {
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
-      return {
+      this.record(command, args, options);
+      return frame<T>({
         status: 200,
         status_text: 'OK',
         headers: { 'content-type': 'text/plain' },
         body: '# Notes\n',
-      } as T;
+      });
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
 class ErrorBridge extends FakeBridge {
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
-      return {
+      this.record(command, args, options);
+      return frame<T>({
         status: 409,
         status_text: 'Conflict',
         headers: { 'content-type': 'application/json' },
@@ -81,17 +132,21 @@ class ErrorBridge extends FakeBridge {
             details: { fetch_via: '/v1/workspaces/ws_1/files/read?path=answer.ts' },
           },
         }),
-      } as T;
+      });
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
 class StartingBridge extends FakeBridge {
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
-      return {
+      this.record(command, args, options);
+      return frame<T>({
         status: 503,
         status_text: 'Service Unavailable',
         headers: { 'content-type': 'application/json', 'retry-after': '1' },
@@ -103,17 +158,21 @@ class StartingBridge extends FakeBridge {
             retry_after_s: 1,
           },
         }),
-      } as T;
+      });
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
 class UnavailableHealthBridge extends FakeBridge {
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
-      return {
+      this.record(command, args, options);
+      return frame<T>({
         status: 503,
         status_text: 'Service Unavailable',
         headers: { 'content-type': 'application/json' },
@@ -122,25 +181,28 @@ class UnavailableHealthBridge extends FakeBridge {
           overall_status: 'unavailable',
           integrations: [],
         }),
-      } as T;
+      });
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
 class BinaryBridge extends FakeBridge {
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
-      return {
+      this.record(command, args, options);
+      return frame<T>({
         status: 200,
         status_text: 'OK',
         headers: { 'content-type': 'image/png' },
-        body: 'iVBORwD/',
-        body_encoding: 'base64',
-      } as T;
+        body: new Uint8Array([137, 80, 78, 71, 0, 255]),
+      });
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
@@ -149,12 +211,16 @@ class FailingBridge extends FakeBridge {
     super();
   }
 
-  public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  public override async invoke<T>(
+    command: string,
+    args?: Arguments,
+    options?: { headers: Record<string, string> },
+  ): Promise<T> {
     if (command === 'gact_http') {
-      this.calls.push({ command, args });
+      this.record(command, args, options);
       throw new Error(this.failure);
     }
-    return super.invoke(command, args);
+    return super.invoke(command, args, options);
   }
 }
 
@@ -272,7 +338,7 @@ describe('TauriClioTransport', () => {
     ).resolves.toEqual({ healthy: false, overall_status: 'unavailable', integrations: [] });
   });
 
-  it('decodes native base64 bodies into the original binary bytes', async () => {
+  it('gives a binary body as the bytes the service sent', async () => {
     const transport = new TauriClioTransport({
       endpoint: 'http://127.0.0.1',
       bridge: new BinaryBridge(),
@@ -309,6 +375,8 @@ describe('TauriClioTransport', () => {
       decode: () => undefined,
     });
     expect(timeoutOf(uploadBridge)).toBe(GACT_HTTP_TRANSFER_TIMEOUT_MS);
+    expect(uploadBridge.calls[0]?.raw).toEqual(new Uint8Array([1, 2, 3]));
+    expect(uploadBridge.calls[0]?.args?.req).toMatchObject({ method: 'PATCH' });
 
     const downloadBridge = new BinaryBridge();
     await new TauriClioTransport({

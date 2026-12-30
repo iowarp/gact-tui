@@ -1,0 +1,321 @@
+import type { NavigateFunction } from 'react-router-dom';
+import { brand } from '@brand';
+import {
+  VIEW_PROTOCOL_VERSION,
+  ViewProtocolError,
+  type Artifact,
+  type ClioRepository,
+  type OpenedViewFile,
+  type ViewChanged,
+  type ViewControls,
+  type ViewFileFacts,
+  type ViewHostRequested,
+  type ViewOpening,
+  type ViewParams,
+  type ViewResult,
+} from '@clio/core/v3';
+import { formatLocale } from '@/lib/locale-format';
+import { isDarkTheme } from '@/theme/runtime';
+import { mcpAppStyleVariables } from '../mcp-app-host-styles';
+import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
+import { ViewData } from './requests/data';
+import { offerDraft } from './requests/draft';
+import { asViewFailure } from './requests/failure';
+import { fileRead } from './requests/file-read';
+import { recallView, rememberView } from './requests/memory';
+import { openTarget } from './requests/open';
+import { unanswered } from './requests/unanswered';
+import { ViewBridge, type PageRequests } from './view-bridge';
+import { onViewEvents } from './view-events';
+
+const NO_CONTROLS: ViewControls = {
+  buttons: [],
+  modes: [],
+  menu: [],
+  facts: [],
+  exports: [],
+  contents: false,
+};
+
+export type ViewSelection = NonNullable<ViewParams<'clio/selection'>['selection']>;
+
+/** An address the page wants opened, until the person says. */
+export interface LinkQuestion {
+  url: string;
+  answer: (opened: boolean) => void;
+}
+
+/** What the page has told CLIO to show around it. */
+export interface PageState {
+  /** Changes with each load, for the frame's key. */
+  loads: number;
+  /** The page has drawn, so its loading state goes. */
+  drawn: boolean;
+  controls: ViewControls;
+  selection: ViewSelection | null;
+  /** What is on screen, for the agent. */
+  lines: readonly string[];
+  link: LinkQuestion | undefined;
+  hosts: readonly ViewHostRequested[];
+}
+
+/** What surrounds the view now. It changes with a render; the page's connection does not. */
+export interface PageSurroundings {
+  /** Tells a file apart from others of its name in what is remembered. */
+  memoryKey: string;
+  /** What to show first: a place in the file, or an entry of the tab. */
+  locator?: string;
+  /** The connection, for the address of a conversation. */
+  scope: string;
+  openTab: ((request: ClioWorkbenchOpenRequest, workspaceId?: string) => void) | undefined;
+  navigate: NavigateFunction;
+  artifacts: Readonly<Record<string, Artifact>>;
+  /** The opening may have ended: ask the service. */
+  onRecheck: () => void;
+  /** The page cannot show the file; the next viewer that fits opens it. */
+  onUnsupported?: (message: string) => void;
+  /** The keyboard comes back from the page. */
+  onLeave: () => void;
+}
+
+const factsOf = (file: OpenedViewFile): ViewFileFacts => ({
+  name: file.name,
+  mimeType: file.media_type,
+  size: file.size,
+  version: file.version,
+});
+
+const themeNow = () => ({
+  mode: isDarkTheme() ? ('dark' as const) : ('light' as const),
+  variables: mcpAppStyleVariables(),
+});
+
+/**
+ * One opening's page and its requests. Every request of the protocol has one answer here or in
+ * a module of `requests/`; what the page tells CLIO to draw comes out as {@link PageState}. It
+ * is no part of a render, so that nothing the app draws can cut a page off in mid-sentence.
+ */
+export class PageSession {
+  readonly data: ViewData;
+  private readonly bridge: ViewBridge;
+  private readonly listeners = new Set<() => void>();
+  private frame: HTMLIFrameElement | null = null;
+  private file: ViewFileFacts | undefined;
+  private companions: ViewFileFacts[];
+  private state: PageState = {
+    loads: 0,
+    drawn: false,
+    controls: NO_CONTROLS,
+    selection: null,
+    lines: [],
+    link: undefined,
+    hosts: [],
+  };
+
+  constructor(
+    private readonly repository: ClioRepository,
+    readonly opening: ViewOpening,
+    private around: PageSurroundings,
+  ) {
+    this.file = opening.file ? factsOf(opening.file) : undefined;
+    this.companions = opening.companions.map(factsOf);
+    this.data = new ViewData(repository, opening, (changed) =>
+      this.bridge.notify('clio/data/changed', changed),
+    );
+    this.bridge = new ViewBridge(
+      opening.id,
+      () => this.frame?.contentWindow,
+      this.withOff(this.answers()),
+      {
+        'ui/notifications/initialized': () => this.set({ drawn: true }),
+        'clio/leave': () => this.around.onLeave(),
+        'notifications/cancelled': (id) => this.data.end(id),
+      },
+    );
+  }
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+  readonly read = (): PageState => this.state;
+  /** The frame's element, for its `ref`. */
+  readonly attach = (frame: HTMLIFrameElement | null): void => {
+    this.frame = frame;
+  };
+
+  /** Answer the page and hear of what concerns it, until the returned function is called. */
+  start(): () => void {
+    const stop = this.bridge.listen();
+    const forget = onViewEvents(this.opening.id, {
+      hostRequested: (question) => this.set({ hosts: [...this.askedBut(question.host), question] }),
+      hostSettled: ({ host }) => this.set({ hosts: this.askedBut(host) }),
+      reload: () => this.reload(),
+      changed: (what) => this.changed(what),
+      recheck: () => {
+        this.around.onRecheck();
+        this.data.refresh();
+      },
+    });
+    return () => {
+      forget();
+      stop();
+      this.data.clear();
+    };
+  }
+
+  /** What surrounds the view is another now. */
+  surround(around: PageSurroundings): void {
+    const { locator } = around;
+    const moved = locator !== undefined && locator !== this.around.locator;
+    this.around = around;
+    // Before it has loaded, the page reads the newest one as it starts.
+    if (moved) this.bridge.request('clio/focus', { locator }).catch(() => undefined);
+  }
+
+  /** Load the page again, with what its policy allows now. */
+  readonly reload = (): void => {
+    this.bridge.restart();
+    this.data.clear();
+    this.set({
+      loads: this.state.loads + 1,
+      drawn: false,
+      controls: NO_CONTROLS,
+      selection: null,
+      lines: [],
+      link: undefined,
+    });
+  };
+
+  /** A page that never says it has drawn is shown anyway. */
+  readonly uncover = (): void => this.set({ drawn: true });
+
+  readonly themeChanged = (): void =>
+    this.bridge.notify('ui/notifications/host-context-changed', { theme: themeNow() });
+
+  /** The person used one of the page's controls. */
+  readonly control = (id: string, value?: string): void =>
+    this.bridge.notify('clio/control', { id, ...(value === undefined ? {} : { value }) });
+
+  readonly export = (id: string): Promise<ViewResult<'clio/export'>> =>
+    this.bridge.request('clio/export', { id });
+
+  readonly contents = async (): Promise<string> =>
+    (await this.bridge.request('clio/contents', {})).text;
+
+  readonly look = (asked: ViewParams<'clio/look'>): Promise<ViewResult<'clio/look'>> =>
+    this.bridge.request('clio/look', asked);
+
+  readonly answerHost = async (host: string, allow: boolean): Promise<void> => {
+    try {
+      await this.repository.answerViewHost(this.opening, { host, allow });
+    } catch (error) {
+      const { reason } = asViewFailure(error);
+      // Answered elsewhere, or the view that asked is gone: there is no question any more.
+      if (reason !== 'not_found' && reason !== 'view_closed') throw error;
+    }
+    this.set({ hosts: this.askedBut(host) });
+  };
+
+  private set(changes: Partial<PageState>): void {
+    this.state = { ...this.state, ...changes };
+    for (const listener of this.listeners) listener();
+  }
+
+  private askedBut(host: string): ViewHostRequested[] {
+    return this.state.hosts.filter((question) => question.host !== host);
+  }
+
+  private changed({ file, companions }: ViewChanged): void {
+    if (file) {
+      this.file = factsOf(file);
+      this.companions = companions.map(factsOf);
+      this.bridge.notify('clio/file/changed', { file: this.file, companions: this.companions });
+    }
+    this.data.refresh();
+  }
+
+  /** The requests this opening does not offer are refused, whatever would answer them. */
+  private withOff(requests: PageRequests): PageRequests {
+    const refusals = this.opening.off.map(({ request, reason }) => [
+      request,
+      () => {
+        throw new ViewProtocolError('off', `${request} is off here: ${reason}.`);
+      },
+    ]);
+    return { ...requests, ...Object.fromEntries(refusals) } as PageRequests;
+  }
+
+  private answers(): PageRequests {
+    const { opening, repository } = this;
+    return {
+      'ui/initialize': ({ protocolVersion }) => this.initialize(protocolVersion),
+      'clio/data': this.data.answer,
+      'clio/file/read': fileRead(repository, opening),
+      'clio/file/propose': unanswered('Saving'),
+      'tools/call': unanswered('A tool call'),
+      'clio/a2ui/action': unanswered('An A2UI action'),
+      'clio/controls': (controls) => (this.set({ controls }), {}),
+      'clio/state': ({ lines }) => (this.set({ lines }), {}),
+      'clio/selection': ({ selection }) => (this.set({ selection }), {}),
+      'clio/memory': ({ value }) => (rememberView(this.around.memoryKey, value), {}),
+      'clio/open': ({ target }) =>
+        openTarget(target, {
+          ...this.around,
+          repository,
+          workspaceId: opening.workspace_id,
+          sessionId: opening.session_id,
+        }),
+      'clio/draft': ({ text }) => (offerDraft(opening.view, text), {}),
+      'clio/link': ({ url }, { signal }) => this.ask(url, signal),
+      'clio/unsupported': ({ message }) => (this.around.onUnsupported?.(message), {}),
+    };
+  }
+
+  private initialize(asked: string): ViewResult<'ui/initialize'> {
+    if (asked !== VIEW_PROTOCOL_VERSION)
+      throw new ViewProtocolError(
+        'protocol_version_unsupported',
+        `This app speaks version ${VIEW_PROTOCOL_VERSION} of the view protocol, and the page ` +
+          `${asked}. Update the older of the app and the agent.`,
+      );
+    const { opening } = this;
+    const { locator, memoryKey } = this.around;
+    const memory = recallView(memoryKey);
+    const [plugin = '', id = ''] = opening.view.split('/');
+    return {
+      protocolVersion: VIEW_PROTOCOL_VERSION,
+      hostInfo: {
+        name: brand.name,
+        version: String(import.meta.env.VITE_CLIO_WORKSPACE_VERSION ?? ''),
+      },
+      hostContext: {
+        theme: themeNow(),
+        locale: formatLocale(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        view: { plugin, id, title: opening.title, placement: opening.placement },
+        companions: this.companions,
+        ...(this.file ? { file: this.file } : {}),
+        ...(locator ? { locator } : {}),
+        ...(memory === undefined ? {} : { memory }),
+      },
+      off: opening.off,
+    };
+  }
+
+  /** One link at a time: a page cannot bury the person in questions. */
+  private ask(url: string, signal: AbortSignal): Promise<{ opened: boolean }> {
+    this.state.link?.answer(false);
+    return new Promise((resolve) => {
+      const question: LinkQuestion = {
+        url,
+        answer: (opened) => {
+          if (this.state.link === question) this.set({ link: undefined });
+          resolve({ opened });
+        },
+      };
+      signal.addEventListener('abort', () => question.answer(false), { once: true });
+      this.set({ link: question });
+    });
+  }
+}

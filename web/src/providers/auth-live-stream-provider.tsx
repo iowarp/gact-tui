@@ -19,6 +19,7 @@ import {
   resetMemoryChangeSeenIds,
 } from '@/lib/streaming/memory-events';
 import { abortableDelay, streamReconnectStep } from '@/lib/streaming/reconnect';
+import { dispatchViewFrame } from '@/components/clio/plugin-view/view-events';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 
@@ -217,6 +218,7 @@ export function AuthLiveStreamSubscriber() {
               void invalidateMcpServerStatus(queryClient, settings.endpoint);
             }
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
+            dispatchViewFrame(frame);
             dispatchMemoryChangeFrame(frame, {
               live: streamLive,
               connectedAt,

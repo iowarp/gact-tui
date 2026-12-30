@@ -165,6 +165,8 @@ export interface PluginTabTarget {
   pluginTitle?: string;
   /** A Lucide icon name from the plugin's manifest. */
   icon: string;
+  /** The tab is a page of the plugin's own, not surfaces its server sends. */
+  page?: boolean;
 }
 
 export function pluginTab(target: PluginTabTarget): WorkbenchTab {
@@ -173,6 +175,11 @@ export function pluginTab(target: PluginTabTarget): WorkbenchTab {
     id: `plugin:${target.sessionId}:${target.tabId}` as const,
     kind: 'plugin',
   };
+}
+
+/** A tab whose view loads again when it is unmounted, so it stays mounted while hidden. */
+export function holdsItsView(tab: WorkbenchTab): boolean {
+  return tab.kind === 'mcp-app' || (tab.kind === 'plugin' && Boolean(tab.page));
 }
 
 /** What an `mcp-app` tab carries: the App's identity and a label from its tool. */

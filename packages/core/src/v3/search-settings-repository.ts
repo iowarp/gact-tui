@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { WorkspaceFileRepository } from './workspace-file-repository.js';
+import { ViewRepository } from './view-repository.js';
 
 /**
  * The search sources CLIO sends web and literature searches to, as the person set them
@@ -119,7 +119,7 @@ function sourceKeyPath(sourceId: string): string {
   return `/v1/search/providers/${encodeURIComponent(sourceId)}/key`;
 }
 
-export class SearchSettingsRepository extends WorkspaceFileRepository {
+export class SearchSettingsRepository extends ViewRepository {
   public searchSettings(signal?: AbortSignal): Promise<SearchSettings> {
     return this.transport.request({
       method: 'GET',

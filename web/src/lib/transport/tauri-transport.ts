@@ -12,18 +12,18 @@ import { sameOriginUrl } from './endpoint-origin';
 import { headerValue, retryAfterMs } from './retry-after';
 import { LOCALE_HEADER, requestLocale } from './request-locale';
 
-interface RustHttpResponse {
+/** What the native command answers with ahead of the body (`gact_http_response.rs`). */
+interface RustHttpResponseHead {
   status: number;
   status_text: string;
   headers: Record<string, string>;
-  body: string;
-  body_encoding?: 'text' | 'base64';
 }
 
-interface RustHttpRequestBody {
-  body?: string;
-  body_encoding?: 'text' | 'base64';
-}
+/**
+ * The header that says what a raw payload is the body of (`gact_http.rs`): the request as
+ * JSON, percent-encoded because a header holds ASCII.
+ */
+const REQUEST_HEADER = 'x-gact-request';
 
 /**
  * Leading token of every error the Rust bridge returns, mapped to the reason the
@@ -63,14 +63,23 @@ interface TauriEvent<T> {
 }
 
 export interface TauriBridge {
-  invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
+  /** `args` are a command's named arguments, or raw bytes with `headers` beside them. */
+  invoke<T>(
+    command: string,
+    args?: Record<string, unknown> | Uint8Array,
+    options?: { headers: Record<string, string> },
+  ): Promise<T>;
   listen<T>(event: string, handler: (event: TauriEvent<T>) => void): Promise<() => void>;
 }
 
 const defaultBridge: TauriBridge = {
-  invoke: async <T>(command: string, args?: Record<string, unknown>) => {
+  invoke: async <T>(
+    command: string,
+    args?: Record<string, unknown> | Uint8Array,
+    options?: { headers: Record<string, string> },
+  ) => {
     const api = await import('@tauri-apps/api/core');
-    return api.invoke<T>(command, args);
+    return api.invoke<T>(command, args, options);
   },
   listen: async <T>(event: string, handler: (event: TauriEvent<T>) => void) => {
     const api = await import('@tauri-apps/api/event');
@@ -115,19 +124,24 @@ export class TauriClioTransport implements ClioTransport {
 
   public async request<T>(request: TransportRequest<T>): Promise<T> {
     if (request.signal?.aborted) throw abortError();
-    const requestBody = encodeRequestBody(request);
-    const url = endpointUrl(this.endpoint, request.path);
-    let response: RustHttpResponse;
+    const req = {
+      method: request.method,
+      url: endpointUrl(this.endpoint, request.path),
+      headers: mergeHeaders(this.headers('application/json'), request.headers),
+      timeout_ms: requestTimeoutMs(request),
+      ...(request.rawBody || request.body === undefined
+        ? {}
+        : { body: JSON.stringify(request.body) }),
+    };
+    let response: RustHttpResponseHead;
+    let body: Uint8Array;
     try {
-      response = await this.bridge.invoke<RustHttpResponse>('gact_http', {
-        req: {
-          method: request.method,
-          url,
-          headers: mergeHeaders(this.headers('application/json'), request.headers),
-          timeout_ms: requestTimeoutMs(request),
-          ...requestBody,
-        },
-      });
+      const answer = await (request.rawBody
+        ? this.bridge.invoke<ArrayBuffer>('gact_http', request.rawBody, {
+            headers: { [REQUEST_HEADER]: encodeURIComponent(JSON.stringify(req)) },
+          })
+        : this.bridge.invoke<ArrayBuffer>('gact_http', { req }));
+      [response, body] = readFrame(answer);
     } catch (error) {
       if (request.signal?.aborted) throw abortError();
       const message = error instanceof Error ? error.message : String(error ?? '');
@@ -142,7 +156,7 @@ export class TauriClioTransport implements ClioTransport {
       (response.status < 200 || response.status >= 300) &&
       !request.acceptStatuses?.includes(response.status)
     ) {
-      const error = decodeErrorBody(decodeResponseText(response));
+      const error = decodeErrorBody(decodeText(body));
       throw new TransportError(
         error.message || `Request failed with ${response.status} ${response.status_text}`,
         response.status,
@@ -154,15 +168,16 @@ export class TauriClioTransport implements ClioTransport {
     request.onResponse?.({
       status: response.status,
       etag: headerValue(response.headers, 'ETag'),
+      header: (name) => headerValue(response.headers, name),
     });
     const value =
-      response.status === 204 || response.status === 304 || response.body === ''
+      response.status === 204 || response.status === 304 || !body.byteLength
         ? undefined
         : request.responseType === 'bytes'
-          ? decodeResponseBytes(response)
+          ? body.slice()
           : request.responseType === 'text'
-            ? decodeResponseText(response)
-            : JSON.parse(decodeResponseText(response));
+            ? decodeText(body)
+            : JSON.parse(decodeText(body));
     return request.decode(value);
   }
 
@@ -316,30 +331,22 @@ function nativeErrorReason(message: string): string {
   return NATIVE_ERROR_REASONS[token] ?? 'native_transport_failed';
 }
 
-function encodeRequestBody(request: TransportRequest<unknown>): RustHttpRequestBody {
-  if (request.rawBody) {
-    let binary = '';
-    const chunkSize = 0x8000;
-    for (let offset = 0; offset < request.rawBody.length; offset += chunkSize) {
-      binary += String.fromCharCode(...request.rawBody.subarray(offset, offset + chunkSize));
-    }
-    return { body: globalThis.btoa(binary), body_encoding: 'base64' };
-  }
-  if (request.body === undefined) return {};
-  return { body: JSON.stringify(request.body), body_encoding: 'text' };
+/**
+ * The head and body of one answer: four bytes with the head's length, the head as JSON, the
+ * body. The buffer comes from Tauri's `ipc:` address; a webview that cannot use that hands
+ * over the same bytes as an array of numbers.
+ */
+function readFrame(answer: ArrayBuffer | readonly number[]): [RustHttpResponseHead, Uint8Array] {
+  const frame = new Uint8Array(answer);
+  const end = 4 + new DataView(frame.buffer).getUint32(0);
+  return [
+    JSON.parse(decodeText(frame.subarray(4, end))) as RustHttpResponseHead,
+    frame.subarray(end),
+  ];
 }
 
-function decodeResponseBytes(response: RustHttpResponse): Uint8Array {
-  if (response.body_encoding !== 'base64') return new TextEncoder().encode(response.body);
-  const binary = globalThis.atob(response.body);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return bytes;
-}
-
-function decodeResponseText(response: RustHttpResponse): string {
-  if (response.body_encoding !== 'base64') return response.body;
-  return new TextDecoder().decode(decodeResponseBytes(response));
+function decodeText(bytes: Uint8Array): string {
+  return new TextDecoder().decode(bytes);
 }
 
 function decodeErrorBody(body: string): {

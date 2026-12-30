@@ -92,7 +92,7 @@ export function PluginPageRoute() {
       }
       navigation={<RunsNavigation workspaceId={workspaceId} />}
       statusStrip={null}
-      toolbarActions={!isCompute && page ? <ReloadPage label={label} pageId={page.id} /> : undefined}
+      toolbarActions={!isCompute && page && page.content !== 'page' ? <ReloadPage label={label} pageId={page.id} /> : undefined}
       workbench={null}
     >
       {isCompute ? (

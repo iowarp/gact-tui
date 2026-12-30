@@ -47,6 +47,7 @@ export const PLUGIN_DEPENDENT_READS = [
 const SCOPED_PLUGIN_READS = [
   'plugin-pages',
   'plugin-tabs',
+  'plugin-viewers',
   'tool-settings',
   'external-agents',
 ] as const;

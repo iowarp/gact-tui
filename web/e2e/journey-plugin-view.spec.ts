@@ -1,0 +1,263 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type FrameLocator,
+  type Locator,
+  type Page,
+} from '@playwright/test';
+import { openFrameDownloadMenu } from './file-viewer-setup';
+import {
+  agentCheckoutPath,
+  apiJson,
+  decisionCard,
+  newConversation,
+  registerRealStack,
+  scriptModel,
+  send,
+  showWorkbenchList,
+  type Conversation,
+} from './real-stack';
+
+/*
+ * A plugin's own page, end to end: clio-agent's field-lab fixture brings a tab and a file
+ * viewer, both plain HTML pages that use the kit clio-agent serves. The tab follows a data
+ * function while the agent works, the viewer reads its file by range, and both have their
+ * controls in CLIO's frame. A page that loads again shows another number, so what must not
+ * reload is seen from inside the page.
+ */
+
+registerRealStack();
+
+const FIELD_LAB = agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'field-lab');
+const SHOTS = process.env['PLUGIN_VIEW_SHOTS'];
+
+/** Install the plugin as a person does, and give it to the conversation's agent. */
+async function carryFieldLab(request: APIRequestContext, sessionId?: string): Promise<void> {
+  const { plugins } = await apiJson<{ plugins: { id: string }[] }>(request, 'GET', '/v1/plugins');
+  if (!plugins.some(({ id }) => id === 'field-lab')) {
+    const { marketplace } = await apiJson<{ marketplace: string }>(
+      request,
+      'POST',
+      '/v1/plugins/marketplaces',
+      { source: FIELD_LAB },
+    );
+    await apiJson(request, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
+  }
+  if (sessionId)
+    await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}/agent`, { add: ['field-lab'] });
+}
+
+/** Pick the plugin's viewer for `.track` files, which Open with will offer in the app. */
+async function pickTrackViewer(request: APIRequestContext, { workspaceId }: Conversation) {
+  await apiJson(request, 'PUT', `/v1/workspaces/${workspaceId}/views/viewers/choice`, {
+    file_type: '.track',
+    viewer: 'field-lab/track',
+  });
+}
+
+function writeTrack(path: string, heights: number[]): void {
+  const bytes = Buffer.alloc(heights.length * 4);
+  heights.forEach((height, index) => bytes.writeFloatLE(height, index * 4));
+  writeFileSync(path, bytes);
+}
+
+/** The plugin's page: a frame in CLIO's outer document, which is a frame in the app. */
+function pageOf(page: Page, title: string): FrameLocator {
+  return page.frameLocator(`iframe[aria-label="${title}"]`).frameLocator('iframe');
+}
+
+function canvasOf(page: Page): Locator {
+  return page.getByRole('complementary', { name: 'Workspace canvas' });
+}
+
+async function shot(page: Page, name: string): Promise<void> {
+  if (SHOTS && existsSync(SHOTS)) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+}
+
+test('a tab of a plugin follows its data, and its controls are CLIO’s', async ({
+  page,
+  request,
+}) => {
+  const conversation = await newConversation(request, 'Field work', { approval_mode: 'bypass' });
+  await carryFieldLab(request, conversation.sessionId);
+  await scriptModel(request, [
+    {
+      when: { user: 'dune', after_tool: 'note_down' },
+      reply: { text: 'Both notes are kept.' },
+    },
+    {
+      when: { user: 'dune' },
+      reply: {
+        calls: [
+          { name: 'note_down', arguments: { text: 'The dune is 4 m high.' } },
+          { name: 'note_down', arguments: { text: 'Its slope faces east.' } },
+        ],
+      },
+    },
+  ]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+
+  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
+  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+  await strip.getByRole('button', { name: 'Field notes', exact: true }).click();
+  const canvas = canvasOf(page);
+  const notes = pageOf(page, 'Field notes');
+  await expect(notes.getByText('Nothing has been noted yet.')).toBeVisible();
+  const loaded = await notes.locator('#loaded').textContent();
+  await expect(canvas.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(0);
+
+  // The agent notes two things down; the page hears of it by itself.
+  await send(page, 'note down what you see of the dune');
+  const items = notes.getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  // Made in one step, the calls may end in either order.
+  const kept = await items.allTextContents();
+  expect([...kept].sort()).toEqual(['Its slope faces east.', 'The dune is 4 m high.']);
+  const frame = canvas.getByRole('region', { name: 'Field notes', exact: true });
+  await expect(frame.getByText('2 notes', { exact: true })).toBeVisible();
+  await shot(page, 'tab-1440');
+
+  // The page's button is in CLIO's toolbar, and its press reaches the page.
+  const order = frame.getByRole('button', { name: 'Newest first', exact: true });
+  await order.click();
+  await expect(items).toHaveText([...kept].reverse());
+  await expect(order).toHaveAttribute('aria-pressed', 'true');
+
+  // Maximised, restored, left and found again: the same page all the while.
+  await canvas.getByRole('button', { name: 'Maximize canvas', exact: true }).click();
+  await expect(canvas).toHaveAttribute('data-maximized', 'true');
+  await expect(notes.locator('#loaded')).toHaveText(loaded!);
+  await shot(page, 'tab-maximised-1440');
+  await canvas
+    .getByRole('button', { name: 'Restore canvas beside conversation', exact: true })
+    .click();
+  await showWorkbenchList(page, 'Files');
+  await strip.getByRole('button', { name: 'Field notes', exact: true }).click();
+  await expect(notes.locator('#loaded')).toHaveText(loaded!);
+
+  // The page has the keyboard to itself; Escape gives it back.
+  await notes.getByText('Its slope faces east.').click();
+  const focused = () => page.evaluate(() => document.activeElement?.tagName);
+  expect(await focused()).toBe('IFRAME');
+  await page.keyboard.press('Escape');
+  await expect.poll(focused).not.toBe('IFRAME');
+
+  // Loaded again on request, the page is another and has its settings back.
+  await frame.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Reload view' }).click();
+  await expect(items).toHaveText([...kept].reverse());
+  await expect(notes.locator('#loaded')).not.toHaveText(loaded!);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(items.first()).toBeVisible();
+  await shot(page, 'tab-390-dark');
+});
+
+test('a viewer of a plugin reads its file by range and follows it', async ({ page, request }) => {
+  const conversation = await newConversation(request, 'Tracks');
+  await carryFieldLab(request);
+  await pickTrackViewer(request, conversation);
+  const track = join(conversation.root, 'walk.track');
+  writeTrack(track, [1, 4, 2.5, 3]);
+  writeFileSync(join(conversation.root, 'walk.marks'), 'start');
+  const ranges: string[] = [];
+  page.on('request', (sent) => {
+    if (/\/views\/openings\/[^/]+\/file\?/u.test(sent.url()))
+      ranges.push(sent.headers()['range'] ?? '');
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'walk.track', exact: true }).click();
+  const canvas = canvasOf(page);
+  const viewer = canvas.locator('[data-slot="file-viewer"]');
+  const view = pageOf(page, 'Track');
+  const readout = view.getByRole('status');
+  await expect(readout).toHaveText('4 points, 1 to 4 m, start to end, with walk.marks');
+  expect(ranges.slice(0, 2)).toEqual(['bytes=0-3', 'bytes=12-15']);
+  await expect(viewer.getByText('4 points', { exact: true })).toBeVisible();
+  await shot(page, 'viewer-1440');
+
+  // Its button, its bytes from a data function, and its format beside the download.
+  await viewer.getByRole('button', { name: 'Turn around', exact: true }).click();
+  await expect(readout).toHaveText('4 points, 1 to 4 m, end to start, with walk.marks');
+  await viewer.getByRole('button', { name: 'Turn around', exact: true }).click();
+  await expect(readout).toContainText('start to end');
+  await openFrameDownloadMenu(page, viewer.locator('[data-slot="frame-bar"]'));
+  const exported = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /CSV/u }).click();
+  const saved = await exported;
+  expect(saved.suggestedFilename()).toBe('walk.track.csv');
+  expect(readFileSync((await saved.path())!, 'utf8')).toBe('height\n1\n4\n2.5\n3\n');
+
+  // The file changes on disk, and the page is told.
+  writeTrack(track, [1, 4, 2.5, 3, 9]);
+  await expect(readout).toHaveText('5 points, 1 to 9 m, start to end, with walk.marks');
+
+  // A link is shown whole and waits for the person.
+  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'How to read a track' }).click();
+  const link = viewer.getByRole('group', { name: 'Field lab wants to open a link' });
+  await expect(link).toContainText('https://example.org/reading-a-track');
+  await shot(page, 'viewer-link-1440');
+  await link.getByRole('button', { name: 'Not now', exact: true }).click();
+  await expect(link).toHaveCount(0);
+
+  // In a conversation, a host the plugin does not list is asked about as any permission is.
+  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Compare with the reference' }).click();
+  await expect(readout).toHaveText('The reference could not be reached.');
+  const card = decisionCard(page, 'permission');
+  await expect(card).toContainText('reference.example.net');
+  await expect(card).toContainText('It is on the internet.');
+  await shot(page, 'host-permission-1440');
+  await card.getByRole('button', { name: 'Decline' }).click();
+  await expect(card).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(readout).toBeVisible();
+  await shot(page, 'viewer-390');
+});
+
+test('with no conversation open, the view asks about a host itself', async ({ page, request }) => {
+  const conversation = await newConversation(request, 'Tracks alone');
+  await carryFieldLab(request);
+  await pickTrackViewer(request, conversation);
+  writeTrack(join(conversation.root, 'walk.track'), [2, 1, 3]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/workspaces/${conversation.workspaceId}/new`);
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'walk.track', exact: true }).click();
+  const viewer = canvasOf(page).locator('[data-slot="file-viewer"]');
+  const readout = pageOf(page, 'Track').getByRole('status');
+  await expect(readout).toHaveText('3 points, 1 to 3 m, start to end');
+
+  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Compare with the reference' }).click();
+  const question = viewer.getByRole('group', {
+    name: 'Let Field lab connect to reference.example.net?',
+  });
+  await expect(question).toContainText('It is on the internet.');
+  await expect(readout).toHaveText('The reference could not be reached.');
+  await shot(page, 'host-question-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(question).toBeVisible();
+  await shot(page, 'host-question-390');
+  // A yes loads the page again, now with that host in what it may reach.
+  await question.getByRole('button', { name: 'Allow', exact: true }).click();
+  await expect(question).toHaveCount(0);
+  await expect(readout).toHaveText('3 points, 1 to 3 m, start to end');
+
+  // The plugin's page in the left bar is framed the same way, in a context of its own.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/plugins/field-lab/bench');
+  await expect(pageOf(page, 'Bench').getByText('Nothing has been noted yet.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Bench', exact: true })).toBeVisible();
+  await shot(page, 'left-bar-page-1440');
+});

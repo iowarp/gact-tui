@@ -1,4 +1,4 @@
-import type { PendingInteraction } from '@clio/core/v3';
+import { hostPlaceSchema, type PendingInteraction } from '@clio/core/v3';
 import {
   DatabaseIcon,
   FileIcon,
@@ -22,6 +22,7 @@ import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
 import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
+import { hostNeedsHttpsText, hostPlaceText } from './plugin-view/host-question';
 import { TechnicalDetails } from './technical-details';
 import {
   egressDestination,
@@ -29,7 +30,7 @@ import {
   permissionOperationLabel,
 } from './permission-operation-labels';
 import { plural, t } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
+import { formatList, sentenceGap } from '@/lib/locale-format';
 
 const { agent } = vocab;
 
@@ -134,6 +135,46 @@ function connectionFacts(input: Record<string, unknown>): AskFact[] {
   return facts;
 }
 
+/** What a plugin's page tried to reach, where that is, and what a yes means. */
+function viewHostFacts(
+  input: Record<string, unknown>,
+  consent: Record<string, unknown> | undefined,
+): AskFact[] {
+  const view = String(input.view ?? '');
+  const plugin = String(consent?.plugin ?? input.plugin ?? '');
+  const place = hostPlaceSchema.safeParse(input.place);
+  const wrapped = (label: string, icon: ReactNode, value: string): AskFact => ({
+    label,
+    icon,
+    value,
+    wrap: true,
+  });
+  return [
+    wrapped(
+      t`Why`,
+      <InfoIcon />,
+      t`The ${view} view tried to connect to it, and ${plugin} does not list it.`,
+    ),
+    ...(place.success
+      ? [
+          wrapped(
+            t`Network`,
+            <NetworkIcon />,
+            [
+              hostPlaceText(place.data),
+              ...(input.needs_https === true ? [hostNeedsHttpsText()] : []),
+            ].join(sentenceGap()),
+          ),
+        ]
+      : []),
+    wrapped(
+      t`Lasts`,
+      <KeyRoundIcon />,
+      t`Approving adds it to what ${plugin} may reach, until the plugin is removed.`,
+    ),
+  ];
+}
+
 /**
  * The decision in plain facts: why, what, where it runs. `title` drops the
  * Action row when the card title already says it.
@@ -167,14 +208,16 @@ function permissionOperation(
     rawText('workdir');
   const isWebRequest = name === 'web_fetch' || name === 'web_search' || name === 'browser_host';
   const isConnection = name === 'network_egress';
+  const isViewHost = name === 'plugin_view_host';
   const isSourceConnection = name === 'connected_data_connect';
   const resources = Array.isArray(input.resources)
     ? input.resources.filter((value): value is string => typeof value === 'string')
     : [];
   const action = permissionOperationLabel(name, input) ?? name;
   // A connection goes from this service, not from a folder or a command's computer.
-  const folder = isWebRequest || isConnection ? '' : cwd;
-  const runsOn = isConnection ? '' : computer;
+  // A plugin's page connects from the browser it is shown in.
+  const folder = isWebRequest || isConnection || isViewHost ? '' : cwd;
+  const runsOn = isConnection || isViewHost ? '' : computer;
   const fact = (label: string, icon: ReactNode, value: string, mono = false): AskFact[] =>
     value ? [{ label, icon, value, mono }] : [];
   const rawPrompt =
@@ -227,6 +270,7 @@ function permissionOperation(
         ]
       : []),
     ...(isConnection ? connectionFacts(input) : []),
+    ...(isViewHost ? viewHostFacts(input, interaction.payload?.consent) : []),
     ...(runsOn || folder
       ? [
           {

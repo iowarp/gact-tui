@@ -1,0 +1,68 @@
+import {
+  viewChangedSchema,
+  viewHostRequestedSchema,
+  viewHostSettledSchema,
+  viewReloadSchema,
+  type TransportFrame,
+  type ViewChanged,
+  type ViewHostRequested,
+  type ViewHostSettled,
+} from '@clio/core/v3';
+
+/**
+ * The `view.*` events of the app's one global stream, handed to the view they are about. An
+ * opening belongs to one window, so an event for one that is not mounted here is another's.
+ */
+export interface ViewEvents {
+  /** The page tried to reach a host its plugin may not; the person is asked. */
+  hostRequested: (question: ViewHostRequested) => void;
+  hostSettled: (question: ViewHostSettled) => void;
+  /** What the page may load has changed: load its frame again. */
+  reload: () => void;
+  changed: (what: ViewChanged) => void;
+  /** Events may have been missed, or the view's plugin may be gone: check. */
+  recheck: () => void;
+}
+
+const mounted = new Map<string, ViewEvents>();
+
+export function onViewEvents(opening: string, events: ViewEvents): () => void {
+  mounted.set(opening, events);
+  return () => {
+    if (mounted.get(opening) === events) mounted.delete(opening);
+  };
+}
+
+/** Hand one frame of the global stream to the view it is for. */
+export function dispatchViewFrame({ eventName, data }: TransportFrame): void {
+  if (!mounted.size) return;
+  if (
+    eventName === 'stream.live' ||
+    eventName === 'stream.gap' ||
+    eventName === 'plugins.updated'
+  ) {
+    for (const events of mounted.values()) events.recheck();
+    return;
+  }
+  if (!eventName.startsWith('view.')) return;
+  const payload = (data as { payload?: unknown } | null)?.payload;
+  const deliver = <T extends { opening: string }>(
+    schema: { safeParse: (value: unknown) => { success: boolean; data?: T; error?: unknown } },
+    tell: (events: ViewEvents, row: T) => void,
+  ) => {
+    const row = schema.safeParse(payload);
+    if (!row.success || !row.data) {
+      console.warn(`An event of a plugin's view could not be read (${eventName}):`, row.error);
+      return;
+    }
+    const events = mounted.get(row.data.opening);
+    if (events) tell(events, row.data);
+  };
+  if (eventName === 'view.host.requested')
+    deliver(viewHostRequestedSchema, (events, row) => events.hostRequested(row));
+  else if (eventName === 'view.host.settled')
+    deliver(viewHostSettledSchema, (events, row) => events.hostSettled(row));
+  else if (eventName === 'view.reload') deliver(viewReloadSchema, (events) => events.reload());
+  else if (eventName === 'view.changed')
+    deliver(viewChangedSchema, (events, row) => events.changed(row));
+}
