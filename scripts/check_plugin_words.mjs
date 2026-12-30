@@ -14,6 +14,13 @@ const WORDS =
   /\b(?:hooks?|payloads?|capabilit(?:y|ies)|MCP|A2UI|manifests?|matchers?|fail[ -]closed)\b/iu;
 
 const FILES = [
+  'web/src/components/clio/plugin-approvals.tsx',
+  'web/src/components/clio/plugin-code-view.tsx',
+  'web/src/components/clio/plugin-view/host-question.ts',
+  'web/src/components/clio/plugin-view/view-asks.tsx',
+  'web/src/components/clio/session-settings-trust.tsx',
+  'web/src/components/clio/unattended-trust-menu.tsx',
+  'web/src/components/clio/unattended-trust-options.ts',
   'web/src/lib/plugin-card-text.ts',
   'web/src/lib/plugin-question.ts',
   'web/src/components/clio/agent-plugin-tree.tsx',
