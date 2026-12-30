@@ -139,8 +139,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Production web build
         run: pnpm build
-      - name: Install Playwright Chromium
-        run: pnpm --dir web exec playwright install --with-deps chromium
+      # Firefox and WebKit run the containment proof of a plugin's page only.
+      - name: Install the Playwright browsers
+        run: pnpm --dir web exec playwright install --with-deps chromium firefox webkit
       - name: Journeys, CSP and the packaged A2UI corpus
         env:
           CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
@@ -261,6 +262,17 @@ jobs:
             CLIO_RUNTIME_STATE_DIR="$RUNNER_TEMP/real-stack/runtime" \
             CLIO_DESKTOP_SCREENSHOT_DIR="$PWD/web/screenshots/native-webview" \
             pnpm --filter @clio/desktop test:webview
+      # A plugin's page must stay in its frame, in the webview the app ships with.
+      - name: Containment of a plugin page
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a env \
+            TAURI_E2E=1 \
+            TAURI_DRIVER="$HOME/.cargo/bin/tauri-driver" \
+            TAURI_NATIVE_DRIVER="$(which WebKitWebDriver)" \
+            CLIO_DESKTOP_BACKEND_URL=http://127.0.0.1:18870 \
+            CLIO_RUNTIME_STATE_DIR="$RUNNER_TEMP/real-stack/runtime" \
+            pnpm --filter @clio/desktop test:containment
       - name: Stop the real stack
         if: always() && runner.os == 'Linux'
         run: |

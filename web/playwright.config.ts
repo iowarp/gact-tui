@@ -45,5 +45,16 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], acceptDownloads: true },
     },
+    // Only the containment proof runs in the other engines: it is about the engine.
+    {
+      name: 'firefox',
+      testMatch: 'view-containment.spec.ts',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: 'view-containment.spec.ts',
+      use: { ...devices['Desktop Safari'] },
+    },
   ],
 });

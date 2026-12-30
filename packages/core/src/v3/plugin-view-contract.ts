@@ -109,9 +109,57 @@ export const viewFileSourceSchema = z.discriminatedUnion('kind', [
 ]);
 export type ViewFileSource = z.infer<typeof viewFileSourceSchema>;
 
+/** The browser engine a view is shown in. */
+export const viewEngineNameSchema = z.enum([
+  /** Chrome, Edge and any other browser built on Chromium. */
+  'chromium',
+  /** The desktop app on Windows. */
+  'webview2',
+  /**
+   * The desktop app on Linux, with the WebKit features that open connections on a page's
+   * behalf turned off. Not named when the app could not turn them off: that is `other`.
+   */
+  'webkitgtk',
+  /** The desktop app on macOS. */
+  'wkwebview',
+  'firefox',
+  /** Safari, and every browser on an iPhone or iPad. */
+  'safari',
+  'other',
+]);
+export type ViewEngineName = z.infer<typeof viewEngineNameSchema>;
+
+/** The engine an opening is for, which decides how well it is contained. */
+export const viewEngineSchema = z
+  .object({
+    name: viewEngineNameSchema,
+    /** The engine's own version, empty when the app cannot tell. */
+    version: z
+      .string()
+      .max(40)
+      .regex(/^(?:[0-9]+(?:\.[0-9]+)*)?$/u)
+      .default(''),
+  })
+  .strict();
+export type ViewEngine = z.infer<typeof viewEngineSchema>;
+
+/** What the engine keeps a page from doing. */
+export const viewContainmentSchema = z.enum([
+  /** Requests, navigation, and connections by other means are closed, and this was proven. */
+  'contained',
+  /**
+   * Requests and navigation are closed. A page could still open a connection to a host its
+   * plugin did not declare, by a peer connection or a connection made ahead of time, and
+   * what it names or sends there leaves the computer.
+   */
+  'requests_only',
+]);
+export type ViewContainment = z.infer<typeof viewContainmentSchema>;
+
 /** The body of `POST /v1/workspaces/{workspace}/views/openings`. */
 export const viewOpeningRequestSchema = z
   .object({
+    engine: viewEngineSchema,
     /** `<plugin>/<view>`. */
     view: rowId,
     placement: viewPlacementSchema,
@@ -170,6 +218,19 @@ const networkHost = z
     return labels[0] !== '127' && host !== '0.0.0.0' && !host.startsWith('169.254.');
   }, 'must be a host that is not this computer');
 
+/**
+ * A host the person approved for a plugin: as a declared one, with `:port` when the page
+ * asked for one that is not 443.
+ */
+const approvedHost = z.string().superRefine((value, ctx) => {
+  const [host, port, ...rest] = value.split(':');
+  if (!networkHost.safeParse(host).success)
+    ctx.addIssue({ code: 'custom', message: 'must be a host that is not this computer' });
+  if (rest.length || (port !== undefined && !(/^\d{1,5}$/u.test(port) && validPort(Number(port)))))
+    ctx.addIssue({ code: 'custom', message: 'must have a port that is not 443, or none' });
+});
+const validPort = (port: number): boolean => port > 0 && port < 65536 && port !== 443;
+
 /** What the app gets back when it opens a view. It ends on close, or when the lease runs out. */
 export const viewOpeningSchema = z
   .object({
@@ -179,6 +240,8 @@ export const viewOpeningSchema = z
     frame: z.string(),
     /** The app renews the opening within this time while the view is mounted. */
     lease_seconds: z.number().int().positive(),
+    /** How well the engine that asked keeps the page in. */
+    containment: viewContainmentSchema,
     /** `<plugin>/<view>`. */
     view: rowId,
     placement: viewPlacementSchema,
@@ -193,6 +256,8 @@ export const viewOpeningSchema = z
     companions: z.array(openedFileSchema).default([]),
     /** The plugin's one list of hosts, for its pages and its worker alike. */
     network: z.array(networkHost).default([]),
+    /** The hosts the person approved for this plugin, apart from what it declares. */
+    approved: z.array(approvedHost).default([]),
     /** Requests answered with `off`, for the page's `ui/initialize`. */
     off: z.array(viewOffSchema).default([]),
   })
@@ -210,6 +275,38 @@ export const viewOpeningSchema = z
   });
 export type ViewOpening = z.infer<typeof viewOpeningSchema>;
 
+/**
+ * `view.host.requested` on `GET /v1/events`: a page tried to reach a host its plugin may
+ * not, and the app is to ask the person. Sent for a view with no conversation; in one, the
+ * question is a permission request like any other. The answer is a `ViewHostAnswer` to
+ * `POST /v1/workspaces/{workspace}/views/openings/{opening}/hosts`.
+ */
+export const viewHostRequestedSchema = z.object({
+  opening: openingId,
+  plugin: z.string().min(1),
+  plugin_title: z.string(),
+  /** The view's title. */
+  title: z.string().min(1),
+  host: approvedHost,
+});
+export type ViewHostRequested = z.infer<typeof viewHostRequestedSchema>;
+
+/** `view.host.settled`: that question was answered, here or by another app, or withdrawn. */
+export const viewHostSettledSchema = z.object({ opening: openingId, host: approvedHost });
+export type ViewHostSettled = z.infer<typeof viewHostSettledSchema>;
+
+/** What the person answered. A yes is kept for the plugin, not for this view alone. */
+export const viewHostAnswerSchema = z.object({ host: approvedHost, allow: z.boolean() }).strict();
+export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
+
+/** `view.reload`: load the frame of this opening again, because its policy has changed. */
+export const viewReloadSchema = z.object({
+  opening: openingId,
+  /** As in the opening, now. */
+  approved: z.array(approvedHost),
+});
+export type ViewReload = z.infer<typeof viewReloadSchema>;
+
 export const viewOpeningRefusalValues = [
   /** The plugin is off, removed or not trusted. */
   'view_plugin_off',
@@ -220,6 +317,8 @@ export const viewOpeningRefusalValues = [
   'view_file_not_matched',
   /** The page file is missing from the installed version. */
   'view_page_missing',
+  /** CLIO is open at an address no content policy can name, such as `[::1]`. */
+  'view_address_unsupported',
 ] as const;
 /** The error codes of the opening route. */
 export type ViewOpeningRefusal = (typeof viewOpeningRefusalValues)[number];

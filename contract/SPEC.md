@@ -2870,8 +2870,16 @@ a2ui.action.received spec-only
 artifact.upserted spec-only
 run.upserted spec-only
 task.upserted spec-only
+view.host.requested implemented
+view.host.settled implemented
+view.reload implemented
 workspace.upserted spec-only
 ```
+
+The `view.*` events are published on `/v1/events` for plugin pages: a page was kept from a host
+(`view.host.requested`), that question is over (`view.host.settled`), and a view's frame must be
+loaded again because its policy changed (`view.reload`). Their payloads are the schemas of
+`plugin-view-contract.ts`.
 
 `memory.changed` is published on `/v1/events` after a memory store or proposal mutation commits.
 Its payload is `{event_id, action, origin}` plus, when known, `session_id`, `name`,
