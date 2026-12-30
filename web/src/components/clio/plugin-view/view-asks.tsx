@@ -50,7 +50,7 @@ export function HostAsk({
   onAnswer,
 }: {
   question: ViewHostRequested;
-  onAnswer: (host: string, allow: boolean) => Promise<void>;
+  onAnswer: (asked: ViewHostRequested, allow: boolean) => Promise<void>;
 }) {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
@@ -59,7 +59,7 @@ export function HostAsk({
   const answer = (allow: boolean) => {
     setPending(true);
     setFailure('');
-    onAnswer(host, allow).catch((error: unknown) => {
+    onAnswer(question, allow).catch((error: unknown) => {
       setPending(false);
       setFailure(error instanceof Error ? error.message : String(error));
     });

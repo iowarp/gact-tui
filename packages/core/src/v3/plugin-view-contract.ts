@@ -302,16 +302,56 @@ export const viewHostRequestedSchema = z.object({
    * service on the network that has none. The question says so.
    */
   needs_https: z.boolean().default(false),
+  /** Another way of asking than reading, when that is what needs a yes; empty for the host. */
+  method: z.string().default(''),
+  /** The sign-in the request would carry, when that is what needs a yes. */
+  sign_in: z.string().default(''),
 });
 export type ViewHostRequested = z.infer<typeof viewHostRequestedSchema>;
 
 /** `view.host.settled`: that question was answered, here or by another app, or withdrawn. */
-export const viewHostSettledSchema = z.object({ opening: openingId, host: networkHost });
+export const viewHostSettledSchema = z.object({
+  opening: openingId,
+  host: networkHost,
+  /** As in the question that is over. */
+  method: z.string().default(''),
+  sign_in: z.string().default(''),
+});
 export type ViewHostSettled = z.infer<typeof viewHostSettledSchema>;
 
 /** What the person answered. A yes is kept for the plugin, not for this view alone. */
-export const viewHostAnswerSchema = z.object({ host: networkHost, allow: z.boolean() }).strict();
+export const viewHostAnswerSchema = z
+  .object({
+    host: networkHost,
+    allow: z.boolean(),
+    /** Repeated from the question, so that the yes is for what was asked. */
+    method: z.string().default(''),
+    sign_in: z.string().default(''),
+  })
+  .strict();
 export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
+
+/**
+ * `view.access.requested`: a view's plugin has to start where nothing can confine its code,
+ * and the app is to ask. The answer goes to
+ * `POST /v1/workspaces/{workspace}/views/openings/{opening}/access`.
+ */
+export const viewAccessRequestedSchema = z.object({
+  opening: openingId,
+  plugin: z.string().min(1),
+  plugin_title: z.string(),
+  /** The view's title. */
+  title: z.string().min(1),
+});
+export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
+
+/** `view.access.settled`: that question is over. */
+export const viewAccessSettledSchema = z.object({ opening: openingId });
+export type ViewAccessSettled = z.infer<typeof viewAccessSettledSchema>;
+
+/** What the person answered. A yes is kept with their trust of the plugin. */
+export const viewAccessAnswerSchema = z.object({ allow: z.boolean() }).strict();
+export type ViewAccessAnswer = z.infer<typeof viewAccessAnswerSchema>;
 
 /** `view.reload`: load the frame of this opening again, because its policy has changed. */
 export const viewReloadSchema = z.object({

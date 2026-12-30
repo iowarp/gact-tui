@@ -33,7 +33,11 @@ export function PageFrame({
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <div className="contents">
         {page.hosts.map((question) => (
-          <HostAsk key={question.host} onAnswer={session.answerHost} question={question} />
+          <HostAsk
+            key={`${question.host} ${question.method} ${question.sign_in}`}
+            onAnswer={session.answerHost}
+            question={question}
+          />
         ))}
         {page.link ? <LinkAsk key={page.link.url} opening={opening} question={page.link} /> : null}
       </div>

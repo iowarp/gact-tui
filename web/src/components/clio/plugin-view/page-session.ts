@@ -37,6 +37,12 @@ const NO_CONTROLS: ViewControls = {
   contents: false,
 };
 
+/** What one question about a host is about: the host, and the method or sign-in when that is asked. */
+export type HostAsked = Pick<ViewHostRequested, 'host' | 'method' | 'sign_in'>;
+
+const sameAsk = (one: HostAsked, other: HostAsked): boolean =>
+  one.host === other.host && one.method === other.method && one.sign_in === other.sign_in;
+
 export type ViewSelection = NonNullable<ViewParams<'clio/selection'>['selection']>;
 
 /** An address the page wants opened, until the person says. */
@@ -148,8 +154,8 @@ export class PageSession {
   start(): () => void {
     const stop = this.bridge.listen();
     const forget = onViewEvents(this.opening.id, {
-      hostRequested: (question) => this.set({ hosts: [...this.askedBut(question.host), question] }),
-      hostSettled: ({ host }) => this.set({ hosts: this.askedBut(host) }),
+      hostRequested: (question) => this.set({ hosts: [...this.askedBut(question), question] }),
+      hostSettled: (settled) => this.set({ hosts: this.askedBut(settled) }),
       reload: () => this.reload(),
       changed: (what) => this.changed(what),
       recheck: () => {
@@ -206,15 +212,16 @@ export class PageSession {
   readonly look = (asked: ViewParams<'clio/look'>): Promise<ViewResult<'clio/look'>> =>
     this.bridge.request('clio/look', asked);
 
-  readonly answerHost = async (host: string, allow: boolean): Promise<void> => {
+  readonly answerHost = async (asked: HostAsked, allow: boolean): Promise<void> => {
+    const { host, method, sign_in } = asked;
     try {
-      await this.repository.answerViewHost(this.opening, { host, allow });
+      await this.repository.answerViewHost(this.opening, { host, method, sign_in, allow });
     } catch (error) {
       const { reason } = asViewFailure(error);
       // Answered elsewhere, or the view that asked is gone: there is no question any more.
       if (reason !== 'not_found' && reason !== 'view_closed') throw error;
     }
-    this.set({ hosts: this.askedBut(host) });
+    this.set({ hosts: this.askedBut(asked) });
   };
 
   private set(changes: Partial<PageState>): void {
@@ -222,8 +229,8 @@ export class PageSession {
     for (const listener of this.listeners) listener();
   }
 
-  private askedBut(host: string): ViewHostRequested[] {
-    return this.state.hosts.filter((question) => question.host !== host);
+  private askedBut(asked: HostAsked): ViewHostRequested[] {
+    return this.state.hosts.filter((question) => !sameAsk(question, asked));
   }
 
   private changed({ file, companions }: ViewChanged): void {
