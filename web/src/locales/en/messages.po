@@ -27053,7 +27053,6 @@ msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your 
 msgstr "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
 
 #: src/components/clio/session-settings-numbers.tsx
-#: src/components/clio/session-settings-trust.tsx
 msgid "Leave {title} to the service"
 msgstr "Leave {title} to the service"
 
@@ -56648,6 +56647,10 @@ msgstr "Use the Right Arrow key to open a branch and the Left Arrow key to go ba
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
 msgstr "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "Use the service’s choice"
+msgstr "Use the service’s choice"
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Use the service’s fast model"

@@ -27037,7 +27037,6 @@ msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your 
 msgstr ""
 
 #: src/components/clio/session-settings-numbers.tsx
-#: src/components/clio/session-settings-trust.tsx
 msgid "Leave {title} to the service"
 msgstr ""
 
@@ -56630,6 +56629,10 @@ msgstr ""
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
+msgstr ""
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "Use the service’s choice"
 msgstr ""
 
 #: src/components/clio/session-settings-models.tsx

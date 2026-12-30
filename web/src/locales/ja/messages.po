@@ -27054,7 +27054,6 @@ msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your 
 msgstr "登録語彙を優先します。ElevenLabs では語彙使用時に {vocabPrice} / 時間かかります。"
 
 #: src/components/clio/session-settings-numbers.tsx
-#: src/components/clio/session-settings-trust.tsx
 msgid "Leave {title} to the service"
 msgstr "サービスに任せる: {title}"
 
@@ -56649,6 +56648,10 @@ msgstr "右矢印キーでブランチを開き、左矢印キーで戻ります
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
 msgstr "右矢印キーで次の列を開き、左矢印キーで戻ります。"
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "Use the service’s choice"
+msgstr ""
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Use the service’s fast model"

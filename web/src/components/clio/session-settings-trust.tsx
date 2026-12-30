@@ -29,7 +29,6 @@ export function UnattendedTrustSetting({
   const chosen = UNATTENDED_TRUST_OPTIONS.find((option) => option.value === value);
   if (!setting || !chosen) return null;
   const disabled = !editable(SETTING_KEYS.unattendedTrust);
-  const title = t`When you are not asked`;
   return (
     <>
       <SettingsGroupLabel>{t`Trust in plugins`}</SettingsGroupLabel>
@@ -37,7 +36,7 @@ export function UnattendedTrustSetting({
         description={t`On Automatic, and in a script, nobody is asked whether to trust a plugin, a site it wants to reach or a sign-in it wants to use. This answers instead.`}
         htmlFor="unattended-trust"
         note={`${chosen.description} ${settingSourceText(setting)}`}
-        title={title}
+        title={t`When you are not asked`}
       >
         <Select
           disabled={disabled}
@@ -59,7 +58,7 @@ export function UnattendedTrustSetting({
           <IconButton
             disabled={disabled}
             icon={<RetryIcon aria-hidden="true" />}
-            label={t`Leave ${title} to the service`}
+            label={t`Use the service’s choice`}
             onClick={() => change({ [SETTING_KEYS.unattendedTrust]: null })}
             size="sm"
           />

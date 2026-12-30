@@ -27054,7 +27054,6 @@ msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your 
 msgstr "Se inclina hacia tus términos. ElevenLabs cobra {vocabPrice} / h con tu vocabulario."
 
 #: src/components/clio/session-settings-numbers.tsx
-#: src/components/clio/session-settings-trust.tsx
 msgid "Leave {title} to the service"
 msgstr "Dejar al servicio: {title}"
 
@@ -56649,6 +56648,10 @@ msgstr "Usa la tecla Flecha derecha para abrir una rama y la tecla Flecha izquie
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
 msgstr "Usa la tecla Flecha derecha para abrir la columna siguiente y la tecla Flecha izquierda para volver."
+
+#: src/components/clio/session-settings-trust.tsx
+msgid "Use the service’s choice"
+msgstr ""
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Use the service’s fast model"
