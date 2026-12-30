@@ -19,6 +19,7 @@ import {
   invalidateFlowRunsForHistoryRestore,
   knownParentSessionId,
 } from '@/hooks/use-flow-run';
+import { takePluginReviewFrame } from '@/hooks/use-plugin-question';
 import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import {
@@ -1075,6 +1076,7 @@ export function useSessionLiveStream({
                 queryKey: externalAgentQueryKeys.diff(scope, sessionId),
               });
             }
+            takePluginReviewFrame(queryClient, settings.endpoint, frame);
             if (pluginsUpdatedByFrame(frame)) {
               void queryClient.invalidateQueries({
                 queryKey: ['plugin-tabs', scope, sessionId],
@@ -1355,7 +1357,8 @@ export function queryInvalidationKeysForEvent({
     keys.push(['browser-pages', endpoint, sessionId]);
   }
   // The agent's review of a plugin's code moved on, on the question about that plugin.
-  if (eventName === 'plugin.review.updated') {
+  // What it says while it runs comes without a cursor, and is taken from the event itself.
+  if (eventName === 'plugin.review.updated' && cursor !== '') {
     keys.push(queryKeys.key('plugin-question', endpoint));
   }
   // A connector's values, state or scope changed (an agent-set value included, CN6):

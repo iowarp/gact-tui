@@ -1,26 +1,21 @@
 import type { PluginFileUpdate } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
-import { FileDiffIcon, PencilLineIcon, Undo2Icon } from 'lucide-react';
+import { AppWindowIcon, FileDiffIcon, PencilLineIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { useRepository } from '@/hooks/use-repository';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
+import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
+import { openPluginTabHere, settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
 import { PluginChanges } from './plugin-review-dialog';
+import { PluginWindow } from './plugin-window';
 import { IconButton } from './primitives/icon-button';
 import { useLiveStore } from '@/store/live-store';
 import { t } from '@lingui/core/macro';
 
 /**
- * A plugin of the conversation changed and is used in its new version: said once above the
- * message box, with what changed and the way back.
+ * A plugin of the conversation changed and is used in its new version, or one joined with a view:
+ * said once above the message box, with what changed and the way back, and where its views are.
  */
 export function PluginUpdateNotices({ sessionId }: { sessionId: string }) {
   const updates = usePluginUpdates(sessionId);
@@ -46,63 +41,89 @@ function PluginUpdateNotice({
 }) {
   const repository = useRepository();
   const [open, setOpen] = useState(false);
-  const { ref } = update;
+  const { ref, views } = update;
+  const changed = update.kind === 'changed';
   const title = update.title || ref.slice(ref.lastIndexOf('/') + 1);
   const file = { ref, ...(workspaceId ? { workspace_id: workspaceId } : {}) };
   const undo = useMutation({
     mutationFn: () => repository.undoPluginFile(file),
     onSuccess: () => settlePluginUpdate(sessionId, ref, { wentBack: true }),
   });
+  const Icon = changed ? PencilLineIcon : AppWindowIcon;
+  const said = undo.isError
+    ? t`${title} could not go back: ${undo.error.message}`
+    : [
+        changed
+          ? t`${title} changed. The new version is used from now on.`
+          : t`${title} is used from now on.`,
+        ...views.map(viewPlace),
+      ].join(' ');
   return (
     <section
-      aria-label={t`${title} changed`}
+      aria-label={changed ? t`${title} changed` : t`${title} was added`}
       className="mx-auto mb-2 flex w-full max-w-4xl min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-border bg-card px-3 py-2 text-menu"
       data-slot="plugin-update-notice"
       role="status"
     >
-      <PencilLineIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      <p className="min-w-0 flex-1 basis-40">
-        {undo.isError
-          ? t`${title} could not go back: ${undo.error.message}`
-          : t`${title} changed. The new version is used from now on.`}
-      </p>
-      <Button onClick={() => setOpen(true)} size="xs" type="button" variant="ghost">
-        <FileDiffIcon aria-hidden="true" />
-        {t`See what changed`}
-      </Button>
-      {update.can_undo ? (
-        <Button
-          disabled={undo.isPending}
-          onClick={() => undo.mutate()}
-          size="xs"
-          type="button"
-          variant="outline"
-        >
-          <Undo2Icon aria-hidden="true" />
-          {t`Undo`}
-        </Button>
-      ) : null}
-      <IconButton
-        icon={<CloseIcon aria-hidden="true" />}
-        label={t`Dismiss`}
-        onClick={() => settlePluginUpdate(sessionId, ref)}
-        size="sm"
-      />
-      <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{t`What changed in ${title}`}</DialogTitle>
-            <DialogDescription>
-              {t`The version that is used now, against the one before.`}
-            </DialogDescription>
-          </DialogHeader>
-          {open ? (
-            <PluginChanges
-              changesUrl={`/v1/plugins/mine/changes?${new URLSearchParams({ ...file, applied: 'true' })}`}
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      <p className="min-w-0 flex-1 basis-60">{said}</p>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+        {views
+          .filter(({ view }) => view === 'tab')
+          .map((view) => {
+            const tab = viewTitle(view);
+            return (
+              <Button
+                key={view.name}
+                onClick={() => {
+                  openPluginTabHere(sessionId, ref, view.name);
+                  if (!changed) settlePluginUpdate(sessionId, ref);
+                }}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                {t`Open ${tab}`}
+              </Button>
+            );
+          })}
+        {changed ? (
+          <Button onClick={() => setOpen(true)} size="xs" type="button" variant="ghost">
+            <FileDiffIcon aria-hidden="true" />
+            {t`See what changed`}
+          </Button>
+        ) : null}
+        {changed && update.can_undo ? (
+          <Button
+            disabled={undo.isPending}
+            onClick={() => undo.mutate()}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            <Undo2Icon aria-hidden="true" />
+            {t`Undo`}
+          </Button>
+        ) : null}
+        <IconButton
+          icon={<CloseIcon aria-hidden="true" />}
+          label={t`Dismiss`}
+          onClick={() => settlePluginUpdate(sessionId, ref)}
+          size="sm"
+        />
+      </div>
+      <PluginWindow
+        description={t`The version that is used now, against the one before.`}
+        onOpenChange={setOpen}
+        open={open}
+        title={t`What changed in ${title}`}
+      >
+        {open ? (
+          <PluginChanges
+            changesUrl={`/v1/plugins/mine/changes?${new URLSearchParams({ ...file, applied: 'true' })}`}
+          />
+        ) : null}
+      </PluginWindow>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import type { Artifact, ClioRepository } from '@clio/core/v3';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
+import { useAskedPluginTab } from '@/hooks/use-asked-plugin-tab';
 import {
   activeA2uiOpenViewRuntime,
   requestViewSelection,
@@ -88,7 +89,8 @@ export function useOpenViewRuntime(
 
 /**
  * Listens for agent-requested `workbench.reveal` events on the active session stream
- * and brings the named browser tab, workspace file/folder, or artifact on screen.
+ * and brings the named browser tab, workspace file/folder, or artifact on screen. A plugin's
+ * new tab comes the same way.
  */
 export function useWorkbenchRevealRuntime(
   repository: Pick<ClioRepository, 'artifactDetail'>,
@@ -97,6 +99,7 @@ export function useWorkbenchRevealRuntime(
   openArtifact: (artifact: Artifact) => void,
   reveal: (request: ClioWorkbenchOpenRequest) => void,
 ): void {
+  useAskedPluginTab(sessionId, reveal);
   useEffect(() => {
     return subscribeWorkbenchReveal((payload) => {
       if (payload.kind === 'browser') {

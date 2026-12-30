@@ -1,0 +1,128 @@
+import type { PluginQuestion, PluginQuestionReview } from '@clio/core/v3';
+import { BotIcon, Maximize2Icon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { useNow } from '@/hooks/use-now';
+import { vocab } from '@/lib/brand-vocabulary';
+import { formatDuration } from '@/lib/format';
+import { pluginOrigin, pluginTitle } from '@/lib/plugin-question';
+import { GroundedMessageResponse } from './grounded-message-response';
+import { PluginWindow } from './plugin-window';
+import { t } from '@lingui/core/macro';
+
+const { agent } = vocab;
+
+/**
+ * What the model says of the plugin's code, as it arrives: its words, and the decision still the
+ * person's. A long one is read in a window, where the question can be answered too.
+ */
+export function PluginReviewWords({
+  question,
+  error,
+  starting,
+  onStart,
+  footer,
+}: {
+  question: PluginQuestion;
+  error: Error | null;
+  starting: boolean;
+  onStart: () => void;
+  /** The answers, for the window. */
+  footer: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const { review } = question;
+  const running = starting || review?.state === 'running';
+  const failed = error?.message ?? (review?.state === 'failed' ? review.error : '');
+  if (!running && failed) {
+    return (
+      <div className="grid gap-1" role="alert">
+        <p className="text-destructive">{t`The review did not finish.`}</p>
+        <p className="[overflow-wrap:anywhere]">{failed}</p>
+        <Button
+          className="justify-self-start"
+          onClick={onStart}
+          size="xs"
+          type="button"
+          variant="outline"
+        >
+          {t`Try again`}
+        </Button>
+      </div>
+    );
+  }
+  const text = starting ? '' : (review?.text ?? '');
+  const reading = running ? <Reading since={starting ? '' : (review?.started_at ?? '')} /> : null;
+  if (!review || !text) return reading;
+  const plugin = pluginTitle(question);
+  const words = <Words review={review} />;
+  return (
+    <section
+      aria-label={t`Review`}
+      className="grid min-w-0 gap-1.5 border-l-2 border-border pl-3"
+      data-slot="plugin-review-words"
+    >
+      {reading}
+      {words}
+      <Button
+        className="justify-self-start"
+        onClick={() => setOpen(true)}
+        size="xs"
+        type="button"
+        variant="outline"
+      >
+        <Maximize2Icon aria-hidden="true" />
+        {t`Open in a window`}
+      </Button>
+      <PluginWindow
+        description={pluginOrigin(question)}
+        footer={footer}
+        onOpenChange={setOpen}
+        open={open}
+        title={t`${agent}’s review of ${plugin}`}
+      >
+        {reading}
+        {words}
+      </PluginWindow>
+    </section>
+  );
+}
+
+/** It is read now, and for how long; the time is not read out each second. */
+function Reading({ since }: { since: string }) {
+  const now = useNow(true);
+  const started = Date.parse(since);
+  const elapsed = Number.isNaN(started) ? 0 : Math.max(0, now - started);
+  return (
+    <p className="flex items-start gap-2 text-muted-foreground">
+      <Spinner aria-hidden="true" className="mt-0.5" />
+      <span className="min-w-0">
+        <span role="status">{t`${agent} is reading its code. You can decide without waiting.`}</span>{' '}
+        <span className="tabular-nums">{t`${formatDuration(elapsed, 'wall')} so far.`}</span>
+      </span>
+    </p>
+  );
+}
+
+function Words({ review: { model, state, text } }: { review: PluginQuestionReview }) {
+  return (
+    <>
+      <p className="flex items-start gap-2 text-muted-foreground">
+        <BotIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span className="min-w-0">
+          {model
+            ? t`The words of the model ${model}, which read its code. It can be wrong. The decision is yours.`
+            : t`The words of the model that read its code. It can be wrong. The decision is yours.`}
+        </span>
+      </p>
+      <GroundedMessageResponse
+        // The model's headings stay below the card's own.
+        className="text-menu [&_:is(h1,h2,h3,h4)]:text-menu [&_:is(h1,h2,h3,h4)]:leading-5"
+        mode={state === 'running' ? 'streaming' : 'static'}
+      >
+        {text}
+      </GroundedMessageResponse>
+    </>
+  );
+}

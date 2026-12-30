@@ -1399,6 +1399,11 @@ msgstr "{0} settings"
 msgid "{0} sign-in code"
 msgstr "{0} sign-in code"
 
+#. placeholder {0}: formatDuration(elapsed, 'wall')
+#: src/components/clio/plugin-review-words.tsx
+msgid "{0} so far."
+msgstr "{0} so far."
+
 #. placeholder {0}: text(artifact['artifact'])
 #. placeholder {1}: versions.length
 #: src/components/clio/science-study-view.ts
@@ -1817,7 +1822,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is connected
 msgid "{agent} is not installed on that machine yet."
 msgstr "{agent} is not installed on that machine yet."
 
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-review-words.tsx
 msgid "{agent} is reading its code. You can decide without waiting."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} is reading its code. You can decide without waiting."
 
@@ -2034,6 +2039,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}}'s model data
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
 msgstr "{agentNameType, select, common {The agent} other {{agent}}}'s model notes"
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{agent}’s review of {plugin}"
+msgstr "{agentNameType, select, common {The agent} other {{agent}}}’s review of {plugin}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service can't be reached."
@@ -4305,6 +4314,10 @@ msgid "{name} new conversation"
 msgstr "{name} new conversation"
 
 #: src/lib/plugin-card-text.ts
+msgid "{name} of its tool server {server}"
+msgstr "{name} of its tool server {server}"
+
+#: src/lib/plugin-card-text.ts
 msgid "{name} of its tool server {server}, which can change files"
 msgstr "{name} of its tool server {server}, which can change files"
 
@@ -5738,6 +5751,10 @@ msgstr "{title} deleted"
 msgid "{title} details"
 msgstr "{title} details"
 
+#: src/components/clio/plugin-update-notice.tsx
+msgid "{title} is used from now on."
+msgstr "{title} is used from now on."
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "{title} list"
 msgstr "{title} list"
@@ -5782,6 +5799,10 @@ msgstr "{title} settings saved"
 #: src/components/clio/settings-tools-table.tsx
 msgid "{title} tools"
 msgstr "{title} tools"
+
+#: src/components/clio/plugin-update-notice.tsx
+msgid "{title} was added"
+msgstr "{title} was added"
 
 #: src/lib/plugin-card-text.ts
 msgid "{title}, a page in the left bar"
@@ -7305,11 +7326,15 @@ msgstr "Academic disclosure footer"
 msgid "Accept"
 msgstr "Accept"
 
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-answers.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Accept"
 msgstr "Accept"
+
+#: src/components/clio/plugin-answers.tsx
+msgid "Accept future edits too"
+msgstr "Accept future edits too"
 
 #. Plan summary item, mid-list
 #: src/components/clio/plan-outline.ts
@@ -7324,6 +7349,10 @@ msgstr "Accepted"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Accepted proposal"
 msgstr "Accepted proposal"
+
+#: src/components/clio/plugin-answers.tsx
+msgid "Accepts this version, and later edits to its code without asking again. You are still asked when it wants something new: another site, another power, a sign-in or a package, and when {agent} edits it."
+msgstr "Accepts this version, and later edits to its code without asking again. You are still asked when it wants something new: another site, another power, a sign-in or a package, and when {agentNameType, select, common {the agent} other {{agent}}} edits it."
 
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/host-folder-view.tsx
@@ -18054,7 +18083,7 @@ msgstr "Decides whether an action is low risk or needs your approval."
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/permission-response.tsx
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-answers.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Decision"
 msgstr "Decision"
@@ -18086,7 +18115,7 @@ msgid "Decline"
 msgstr "Decline"
 
 #: src/components/clio/approval-decision.tsx
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-answers.tsx
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Decline"
@@ -20898,6 +20927,10 @@ msgstr "Every Thursday"
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Every tool is set to {value}. Choose Per tool to return each to its default."
 msgstr "Every tool is set to {value}. Choose Per tool to return each to its default."
+
+#: src/lib/plugin-card-text.ts
+msgid "every tool of its tool server {name}"
+msgstr "every tool of its tool server {name}"
 
 #: src/lib/plugin-card-text.ts
 msgid "every tool of its tool server {name}, which can change files"
@@ -25933,6 +25966,11 @@ msgstr "It offers no kind of connection that is supported here."
 msgid "It only watches."
 msgstr "It only watches."
 
+#. placeholder {0}: formatList(line.files)
+#: src/lib/plugin-card-text.ts
+msgid "It opens {0} files in {title}."
+msgstr "It opens {0} files in {title}."
+
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
 msgstr "It refuses if the file changed after the agent wrote it."
@@ -26151,6 +26189,10 @@ msgid "Its page"
 msgstr "Its page"
 
 #: src/lib/plugin-card-text.ts
+msgid "Its page {title} is in the left bar."
+msgstr "Its page {title} is in the left bar."
+
+#: src/lib/plugin-card-text.ts
 msgid "Its page can load only from what this card lists and the sites you approve. This app cannot stop it from opening a bare connection to another site, which can carry a little data out, slowly."
 msgstr "Its page can load only from what this card lists and the sites you approve. This app cannot stop it from opening a bare connection to another site, which can carry a little data out, slowly."
 
@@ -26229,6 +26271,10 @@ msgstr "Its server is not running in this conversation."
 #: src/components/clio/resource-states.tsx
 msgid "Its size isn't verified, so it wasn't loaded. {ways} {agentName} can still read all of it."
 msgstr "Its size isn't verified, so it wasn't loaded. {ways} {agentNameType, select, common {The agent} other {{agentName}}} can still read all of it."
+
+#: src/lib/plugin-card-text.ts
+msgid "Its tab {title} is in the workbench."
+msgstr "Its tab {title} is in the workbench."
 
 #: src/lib/peers.ts
 msgid "Its token can’t be used. Save the token again, or check that the address starts with https://."
@@ -26440,14 +26486,6 @@ msgstr "Keep a result"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Keep a separate transcript file alongside conversation storage. Existing files are retained."
 msgstr "Keep a separate transcript file alongside conversation storage. Existing files are retained."
-
-#: src/components/clio/plugin-question-card.tsx
-msgid "Keep applying my changes"
-msgstr "Keep applying my changes"
-
-#: src/components/clio/plugin-question-card.tsx
-msgid "Keep applying my changes accepts this and your later changes to its code. A change to anything this card says still asks."
-msgstr "Keep applying my changes accepts this and your later changes to its code. A change to anything this card says still asks."
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
@@ -34300,6 +34338,10 @@ msgstr "Open {step}"
 msgid "Open {step}, {label}"
 msgstr "Open {step}, {label}"
 
+#: src/components/clio/plugin-update-notice.tsx
+msgid "Open {tab}"
+msgstr "Open {tab}"
+
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Open {title} in canvas"
 msgstr "Open {title} in canvas"
@@ -34549,6 +34591,10 @@ msgstr "Open in a browser tab"
 #: src/components/clio/mcp-app-card.tsx
 msgid "Open in a tab"
 msgstr "Open in a tab"
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "Open in a window"
+msgstr "Open in a window"
 
 #: src/components/clio/subagent-navigation.ts
 msgid "Open in a workspace tab. Shift-click to open in the center."
@@ -42232,7 +42278,7 @@ msgstr "Reverting..."
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 #: src/routes/activity-page.tsx
@@ -51600,7 +51646,7 @@ msgstr "The retry couldn’t run: {reason}"
 msgid "The retry didn’t install them."
 msgstr "The retry didn’t install them."
 
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-review-words.tsx
 msgid "The review did not finish."
 msgstr "The review did not finish."
 
@@ -52506,11 +52552,11 @@ msgstr "The whole study, with the part in view outlined. Drag to move the view."
 msgid "the whole workflow"
 msgstr "the whole workflow"
 
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-review-words.tsx
 msgid "The words of the model {model}, which read its code. It can be wrong. The decision is yours."
 msgstr "The words of the model {model}, which read its code. It can be wrong. The decision is yours."
 
-#: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/plugin-review-words.tsx
 msgid "The words of the model that read its code. It can be wrong. The decision is yours."
 msgstr "The words of the model that read its code. It can be wrong. The decision is yours."
 
@@ -54780,8 +54826,8 @@ msgstr "Try {number} selected"
 #: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
-#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx

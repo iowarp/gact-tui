@@ -10,14 +10,8 @@ import {
   TerminalIcon,
   type LucideIcon,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -25,6 +19,7 @@ import { pluginOrigin, pluginReachLabel, pluginTitle } from '@/lib/plugin-questi
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DiffLines } from './diff-lines';
 import { PluginFlowShape } from './plugin-flow-shape';
+import { PluginWindow } from './plugin-window';
 import { TechnicalDetails } from './technical-details';
 import { t, ph, plural } from '@lingui/core/macro';
 
@@ -47,10 +42,13 @@ export const hasPluginCode = (question: PluginQuestion): boolean =>
  */
 export function PluginCodeDialog({
   question,
+  footer,
   open,
   onOpenChange,
 }: {
   question: PluginQuestion;
+  /** The answers, so that the question can be answered from here. */
+  footer: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -58,23 +56,21 @@ export function PluginCodeDialog({
   // A project's file has no review of its own; its first version is all new text.
   const change = question.changes_url && (question.difference || !question.review_url);
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="top-[calc(50%+var(--app-banner-offset,0px)/2)] max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] w-[calc(100vw-2rem)] -translate-y-1/2 overflow-y-auto sm:max-w-3xl">
-        <DialogHeader className="min-w-0">
-          <DialogTitle className="break-words">
-            {question.difference ? t`What changed in ${plugin}` : t`The code of ${plugin}`}
-          </DialogTitle>
-          <DialogDescription>{pluginOrigin(question)}</DialogDescription>
-        </DialogHeader>
-        {open ? (
-          change ? (
-            <PluginChanges changesUrl={question.changes_url} />
-          ) : (
-            <PluginReviewBody question={question} />
-          )
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <PluginWindow
+      description={pluginOrigin(question)}
+      footer={footer}
+      onOpenChange={onOpenChange}
+      open={open}
+      title={question.difference ? t`What changed in ${plugin}` : t`The code of ${plugin}`}
+    >
+      {open ? (
+        change ? (
+          <PluginChanges changesUrl={question.changes_url} />
+        ) : (
+          <PluginReviewBody question={question} />
+        )
+      ) : null}
+    </PluginWindow>
   );
 }
 
@@ -143,7 +139,7 @@ export function PluginChanges({ changesUrl }: { changesUrl: string }) {
       ))}
       {unified ? (
         <DiffLines
-          className="h-[min(24rem,50dvh)] rounded-md border border-border"
+          className="h-[min(36rem,60dvh)] rounded-md border border-border"
           unified={unified}
         />
       ) : (

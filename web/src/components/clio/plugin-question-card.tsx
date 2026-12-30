@@ -1,14 +1,8 @@
-import type {
-  PendingInteraction,
-  PluginQuestion,
-  PluginQuestionAnswer,
-  PluginQuestionReview,
-} from '@clio/core/v3';
+import type { PendingInteraction, PluginQuestion, PluginQuestionAnswer } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
-import { BotIcon, CircleAlertIcon, CodeIcon, ShieldQuestionIcon, SparklesIcon } from 'lucide-react';
+import { CircleAlertIcon, CodeIcon, ShieldQuestionIcon, SparklesIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { usePluginQuestion } from '@/hooks/use-plugin-question';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -19,14 +13,14 @@ import {
   problemSentences,
   type AskedPlugin,
 } from '@/lib/plugin-question';
-import { AskBody, AskButton, AskCard, AskError, AskOptions, AskSection } from './ask-card';
-import { APPROVE_TONE } from './approval-decision';
+import { AskBody, AskCard, AskError, AskSection } from './ask-card';
 import { AskComment } from './ask-comment';
-import { GroundedMessageResponse } from './grounded-message-response';
-import { pendingInteractionDomId, respondFromControl } from './interaction-control';
+import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
+import { PluginAnswers } from './plugin-answers';
 import { PluginCard } from './plugin-card';
 import { hasPluginCode, PluginCodeDialog } from './plugin-review-dialog';
+import { PluginReviewWords } from './plugin-review-words';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 
@@ -90,7 +84,25 @@ function ReadQuestion({
 }: PluginQuestionCardProps & { asked: PluginQuestion }) {
   const { question, containmentUnknown, refresh, review } = usePluginQuestion(asked);
   const [codeOpen, setCodeOpen] = useState(false);
+  const [comment, setComment] = useState('');
   const code = hasPluginCode(question);
+  const answers = {
+    answers: question.answers,
+    disabled,
+    onAnswer: ({ action, input }: PluginQuestionAnswer) =>
+      onResponse(interaction, {
+        action,
+        ...(comment.trim() ? { answer: comment.trim() } : {}),
+        ...(input ? { metadata: { input } } : {}),
+      }),
+  };
+  // What is read in a window is answered there too, with the note written on the card.
+  const inWindow = (
+    <>
+      <AskError error={responseError} />
+      <PluginAnswers {...answers} />
+    </>
+  );
   return (
     <>
       <Frame interaction={interaction} title={pluginQuestionTitle(question)}>
@@ -122,10 +134,11 @@ function ReadQuestion({
               signIns={question.sign_in_states}
             />
             <InView by={review.isIdle ? undefined : question.review?.state}>
-              <Review
+              <PluginReviewWords
                 error={review.error}
+                footer={inWindow}
                 onStart={() => review.mutate()}
-                review={question.review}
+                question={question}
                 starting={review.isPending}
               />
             </InView>
@@ -152,20 +165,16 @@ function ReadQuestion({
           )}
         </AskSection>
         <AskError error={responseError} />
-        <Answers
-          answers={question.answers}
-          disabled={disabled}
-          onAnswer={({ action, input }, comment) =>
-            onResponse(interaction, {
-              action,
-              ...(comment ? { answer: comment } : {}),
-              ...(input ? { metadata: { input } } : {}),
-            })
-          }
-        />
+        <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
+        <PluginAnswers {...answers} className="sticky bottom-0 z-[1] bg-card" />
       </Frame>
       {code ? (
-        <PluginCodeDialog onOpenChange={setCodeOpen} open={codeOpen} question={question} />
+        <PluginCodeDialog
+          footer={inWindow}
+          onOpenChange={setCodeOpen}
+          open={codeOpen}
+          question={question}
+        />
       ) : null}
     </>
   );
@@ -180,6 +189,7 @@ function UnreadQuestion({
   responseError,
 }: PluginQuestionCardProps & { asked: Exclude<AskedPlugin, { question: PluginQuestion }> }) {
   const { plugin, text, error } = asked;
+  const [comment, setComment] = useState('');
   return (
     <Frame interaction={interaction} title={t`Use the plugin ${plugin}?`}>
       <AskBody>
@@ -198,64 +208,22 @@ function UnreadQuestion({
         </AskSection>
       </AskBody>
       <AskError error={responseError} />
-      <Answers
+      <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
+      <PluginAnswers
         answers={[
           { id: 'accept', action: 'allow', input: null },
           { id: 'decline', action: 'deny', input: null },
         ]}
+        className="sticky bottom-0 z-[1] bg-card"
         disabled={disabled}
-        onAnswer={({ action }, comment) =>
-          onResponse(interaction, { action, ...(comment ? { answer: comment } : {}) })
+        onAnswer={({ action }) =>
+          onResponse(interaction, {
+            action,
+            ...(comment.trim() ? { answer: comment.trim() } : {}),
+          })
         }
       />
     </Frame>
-  );
-}
-
-const ANSWERS: Record<string, string> = {
-  accept: t({ message: 'Accept', context: 'answer to an ask' }),
-  keep_applying: t`Keep applying my changes`,
-  decline: t({ message: 'Decline', context: 'answer to an ask' }),
-};
-
-/** The buttons the service offers, the yes last and filled. A comment goes with any of them. */
-function Answers({
-  answers,
-  disabled,
-  onAnswer,
-}: {
-  answers: readonly PluginQuestionAnswer[];
-  disabled?: boolean;
-  onAnswer: (answer: PluginQuestionAnswer, comment: string) => Promise<void> | void;
-}) {
-  const [comment, setComment] = useState('');
-  const order = [...answers].reverse();
-  const keeps = answers.some(({ id }) => id === 'keep_applying');
-  return (
-    <>
-      <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
-      {keeps ? (
-        <AskSection className="mt-1.5 shrink-0 text-label text-muted-foreground">
-          {t`Keep applying my changes accepts this and your later changes to its code. A change to anything this card says still asks.`}
-        </AskSection>
-      ) : null}
-      <AskOptions
-        aria-label={t`Decision`}
-        className="sticky bottom-0 z-[1] justify-end bg-card @max-[420px]/ask:flex-col-reverse"
-      >
-        {order.map((answer) => (
-          <AskButton
-            className={answer.id === 'accept' ? APPROVE_TONE : undefined}
-            disabled={disabled}
-            key={answer.id}
-            onClick={() => respondFromControl(Promise.resolve(onAnswer(answer, comment.trim())))}
-            primary={answer.id === 'accept'}
-          >
-            {ANSWERS[answer.id] ?? answer.id}
-          </AskButton>
-        ))}
-      </AskOptions>
-    </>
   );
 }
 
@@ -313,67 +281,5 @@ function InView({ by, children }: { by: string | undefined; children: ReactNode 
     <div ref={ref} className="empty:hidden">
       {children}
     </div>
-  );
-}
-
-/** What the model says of the plugin's code: its words, and the decision still the person's. */
-function Review({
-  review,
-  error,
-  starting,
-  onStart,
-}: {
-  review: PluginQuestionReview | null;
-  error: Error | null;
-  starting: boolean;
-  onStart: () => void;
-}) {
-  const state = starting ? 'running' : review?.state;
-  if (state === 'running') {
-    return (
-      <p className="flex items-center gap-2 text-muted-foreground" role="status">
-        <Spinner aria-hidden="true" />
-        {t`${agent} is reading its code. You can decide without waiting.`}
-      </p>
-    );
-  }
-  const failed = error?.message ?? (review?.state === 'failed' ? review.error : '');
-  if (failed) {
-    return (
-      <div className="grid gap-1" role="alert">
-        <p className="text-destructive">{t`The review did not finish.`}</p>
-        <p className="[overflow-wrap:anywhere]">{failed}</p>
-        <Button
-          className="justify-self-start"
-          onClick={onStart}
-          size="xs"
-          type="button"
-          variant="outline"
-        >
-          {t`Try again`}
-        </Button>
-      </div>
-    );
-  }
-  if (!review) return null;
-  const { model } = review;
-  return (
-    <section
-      aria-label={t`Review`}
-      className="grid min-w-0 gap-1 border-l-2 border-border pl-3"
-      data-slot="plugin-review-words"
-    >
-      <p className="flex items-start gap-2 text-muted-foreground">
-        <BotIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0">
-          {model
-            ? t`The words of the model ${model}, which read its code. It can be wrong. The decision is yours.`
-            : t`The words of the model that read its code. It can be wrong. The decision is yours.`}
-        </span>
-      </p>
-      <GroundedMessageResponse className="text-menu" mode="static">
-        {review.text}
-      </GroundedMessageResponse>
-    </section>
   );
 }
