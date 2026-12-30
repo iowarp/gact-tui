@@ -152,4 +152,17 @@ export class ViewRepository extends WorkspaceFileRepository {
       signal,
     });
   }
+
+  /** Keep what opens a type of file for the person; null goes back to CLIO's default. */
+  public chooseViewer(
+    workspaceId: string,
+    choice: { file_type: string; viewer: string | null },
+  ): Promise<PluginViewerList> {
+    return this.transport.request({
+      method: 'PUT',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/viewers/choice`,
+      body: choice,
+      decode: (value) => pluginViewerListSchema.parse(value),
+    });
+  }
 }

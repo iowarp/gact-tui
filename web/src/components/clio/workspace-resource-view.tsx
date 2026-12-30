@@ -35,7 +35,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { formatResourceSize } from '@/lib/format';
 import { isTextApplication, isTextMediaType } from '@/lib/media-types';
 import { queryKeys } from '@/lib/query-keys';
-import { ACTIVE_SESSION_POLL_MS } from '@/lib/runtime-limits';
+import { ACTIVE_SESSION_POLL_MS, INLINE_PREVIEW_MAX_BYTES } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
   deliveryRepresentationLabel,
@@ -49,9 +49,17 @@ import {
   ResourceUnavailable,
   ViewerNoPreview,
   ViewerReadError,
+  ViewerTooLarge,
 } from './resource-states';
 import { ImageResourceView, TextResourceView } from './resource-viewers';
 import { WorkspaceResourceDerivativesView } from './workspace-resource-derivatives';
+import { PluginFileView } from './plugin-view/plugin-file-view';
+import {
+  clioViewerOf,
+  detectedMediaType,
+  useFileViewers,
+  type ClioViewer,
+} from './viewer-registry';
 import { FileViewerShell } from './file-viewer-shell';
 import { useRememberedView } from './remembered-view';
 import { AttachmentPreviewCarousel } from './attachment-preview-carousel';
@@ -63,6 +71,8 @@ import { formatDateTime } from '@/lib/locale-format';
 interface WorkspaceResourceViewProps {
   resource: WorkspaceResource;
   workspaceId: string;
+  /** The open conversation, which a plugin's viewer is opened in. */
+  sessionId?: string;
 }
 
 interface WorkspaceResourceCarouselProps extends WorkspaceResourceViewProps {
@@ -73,6 +83,7 @@ interface WorkspaceResourceCarouselProps extends WorkspaceResourceViewProps {
 export function WorkspaceResourceCarousel({
   resource,
   resources,
+  sessionId,
   workspaceId,
 }: WorkspaceResourceCarouselProps) {
   const carouselResources = useMemo(() => {
@@ -97,6 +108,7 @@ export function WorkspaceResourceCarousel({
             <WorkspaceResourceView
               besideControls={carouselResources.length > 1}
               resource={candidate}
+              sessionId={sessionId}
               workspaceId={workspaceId}
             />
           </div>
@@ -105,7 +117,7 @@ export function WorkspaceResourceCarousel({
           <WorkspaceResourceThumbnail resource={candidate} workspaceId={workspaceId} />
         ),
       })),
-    [carouselResources, workspaceId],
+    [carouselResources, sessionId, workspaceId],
   );
 
   return (
@@ -170,6 +182,7 @@ function UploadedResourceThumbnail({ resource, workspaceId }: WorkspaceResourceV
 export function WorkspaceResourceView({
   besideControls,
   resource,
+  sessionId,
   workspaceId,
 }: WorkspaceResourceViewProps & {
   /** The carousel's arrows sit over this view's sides, so a folder's rows keep clear of them. */
@@ -185,16 +198,53 @@ export function WorkspaceResourceView({
         workspaceId={workspaceId}
       />
     );
-  return <UploadedResourceView resource={resource} workspaceId={workspaceId} />;
+  return (
+    <UploadedResourceView resource={resource} sessionId={sessionId} workspaceId={workspaceId} />
+  );
 }
 
+/** The app's own viewers that show an upload; the others need its file in a workspace. */
+const UPLOAD_VIEWERS: ReadonlySet<ClioViewer> = new Set([
+  'diagram',
+  'image',
+  'markdown',
+  'media',
+  'notebook',
+  'patch',
+  'pdf',
+  'table',
+]);
+
 /** Renders one workspace-owned upload and its structured processing provenance. */
-function UploadedResourceView({ resource, workspaceId }: WorkspaceResourceViewProps) {
+function UploadedResourceView({ resource, sessionId, workspaceId }: WorkspaceResourceViewProps) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const endpoint = settings.endpoint;
   const [activeTab, setActiveTab] = useRememberedView(`resource:${resource.id}`, 'preview');
   const selectedTab = activeTab === 'source' ? 'preview' : activeTab;
+  const mediaType = resource.detected_mime;
+  const previewable = isPreviewable(mediaType);
+  const clioViewer = clioViewerOf(
+    resource.name,
+    // The name says what a text is, and a type that says nothing is the name's to decide.
+    detectedMediaType(resource.name, mediaType),
+    { media: true },
+  );
+  const pluginFile = useMemo(
+    () => (resource.state === 'ready' ? { kind: 'resource' as const, id: resource.id } : undefined),
+    [resource.id, resource.state],
+  );
+  const viewers = useFileViewers({
+    workspaceId,
+    name: resource.name,
+    file: pluginFile,
+    clioViewer:
+      clioViewer && UPLOAD_VIEWERS.has(clioViewer) && previewable ? clioViewer : undefined,
+    sessionId,
+  });
+  const { plugin, plainText } = viewers;
+  const [previewAnyway, setPreviewAnyway] = useState(false);
+  const tooLarge = plainText && !previewAnyway && resource.received_size > INLINE_PREVIEW_MAX_BYTES;
   const preview = useQuery({
     queryKey: queryKeys.workspaceResourcePreview(
       endpoint,
@@ -202,8 +252,17 @@ function UploadedResourceView({ resource, workspaceId }: WorkspaceResourceViewPr
       resource.id,
       resource.revision,
     ),
-    queryFn: ({ signal }) => repository.resourcePreview(workspaceId, resource.id, signal),
-    enabled: resource.state === 'ready' && isPreviewable(resource.detected_mime),
+    // The service has a preview only of what it can preview; plain text is any file's own bytes.
+    queryFn: ({ signal }) =>
+      previewable
+        ? repository.resourcePreview(workspaceId, resource.id, signal)
+        : repository.resourceContent(workspaceId, resource.id, signal),
+    enabled:
+      resource.state === 'ready' &&
+      !viewers.pending &&
+      !plugin &&
+      !tooLarge &&
+      (plainText || previewable),
   });
   const derivatives = useQuery({
     queryKey: queryKeys.workspaceResourceDerivatives(
@@ -246,6 +305,7 @@ function UploadedResourceView({ resource, workspaceId }: WorkspaceResourceViewPr
       <FileViewerShell
         source={{ kind: 'resource', resource, workspaceId }}
         label={t`Resource views`}
+        openWith={viewers.openWith}
         value={selectedTab}
         onValueChange={setActiveTab}
         tabs={[
@@ -254,11 +314,28 @@ function UploadedResourceView({ resource, workspaceId }: WorkspaceResourceViewPr
             label: t`Preview`,
             icon: EyeIcon,
             title: t`Read the original uploaded file`,
-            content: (
+            content: viewers.pending ? (
+              <ResourceLoading label={t`Loading ${ph({ name: resource.name })}`} />
+            ) : plugin && pluginFile ? (
+              <PluginFileView
+                file={pluginFile}
+                onDecline={viewers.decline}
+                sessionId={viewers.sessionId}
+                viewer={plugin}
+                workspaceId={workspaceId}
+              />
+            ) : tooLarge ? (
+              <ViewerTooLarge
+                onPreview={() => setPreviewAnyway(true)}
+                size={resource.received_size}
+                source={{ kind: 'resource', resource, workspaceId }}
+              />
+            ) : (
               <ResourcePreview
                 bytes={preview.data}
                 error={preview.error?.message}
                 onRetry={() => void preview.refetch()}
+                plainText={plainText}
                 resource={resource}
                 workspaceId={workspaceId}
               />
@@ -322,12 +399,15 @@ function ResourcePreview({
   bytes,
   error,
   onRetry,
+  plainText,
   resource,
   workspaceId,
 }: {
   bytes?: Uint8Array;
   error?: string;
   onRetry: () => void;
+  /** Its text as it is, whatever its type. */
+  plainText: boolean;
   resource: WorkspaceResource;
   workspaceId: string;
 }) {
@@ -358,10 +438,10 @@ function ResourcePreview({
       />
     );
   }
-  if (!isPreviewable(resource.detected_mime)) {
+  if (!plainText && !isPreviewable(resource.detected_mime)) {
     return <ViewerNoPreview source={{ kind: 'resource', resource, workspaceId }} />;
   }
-  if (isTextMediaType(resource.detected_mime)) {
+  if (plainText || isTextMediaType(resource.detected_mime)) {
     return (
       <TextResourceView
         content={bytes ? new TextDecoder().decode(bytes) : undefined}
@@ -369,6 +449,7 @@ function ResourcePreview({
         mediaType={resource.detected_mime}
         onRetry={onRetry}
         path={resource.name}
+        plain={plainText}
       />
     );
   }

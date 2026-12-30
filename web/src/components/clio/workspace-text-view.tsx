@@ -76,6 +76,7 @@ export function WorkspaceTextView({
   size,
   mediaType,
   html,
+  plain = false,
   startAtEnd = false,
 }: {
   workspaceId: string;
@@ -84,6 +85,8 @@ export function WorkspaceTextView({
   mediaType?: string;
   /** An HTML file: shown as its source, and opened in the shared browser. */
   html?: { openOnShow: boolean };
+  /** Its text as it is, whatever the format has a view of its own for. */
+  plain?: boolean;
   /** A large file opens on its last window (the too-large state's Show the last). */
   startAtEnd?: boolean;
 }) {
@@ -110,6 +113,7 @@ export function WorkspaceTextView({
         html={html}
         mediaType={mediaType}
         path={path}
+        plain={plain}
         size={size}
         startAtEnd={startAtEnd}
         workspaceId={workspaceId}
@@ -123,6 +127,7 @@ export function WorkspaceTextView({
       mediaType={mediaType}
       onRetry={() => void content.refetch()}
       path={path}
+      plain={plain}
       workspaceId={workspaceId}
     />
   );
@@ -134,6 +139,7 @@ function WorkspaceTextContent({
   path,
   mediaType,
   html,
+  plain,
   content,
   error,
   onRetry,
@@ -142,6 +148,7 @@ function WorkspaceTextContent({
   path: string;
   mediaType?: string;
   html?: { openOnShow: boolean };
+  plain: boolean;
   content?: string;
   error?: string;
   onRetry?: () => void;
@@ -162,9 +169,11 @@ function WorkspaceTextContent({
       mediaType={mediaType}
       onRetry={onRetry}
       path={path}
+      plain={plain}
       workspaceId={workspaceId}
     />
   );
+  if (plain) return view;
   // Documents take text comments in the file view too (ledger FB22): Markdown and LaTeX.
   const format = textFileFormat(path, mediaType);
   if (format !== 'markdown' && !path.toLowerCase().endsWith('.tex')) return view;
@@ -193,6 +202,7 @@ function WorkspaceTextWindowView({
   size,
   mediaType,
   html,
+  plain,
   startAtEnd,
 }: {
   workspaceId: string;
@@ -200,11 +210,13 @@ function WorkspaceTextWindowView({
   size?: number;
   mediaType?: string;
   html?: { openOnShow: boolean };
+  plain: boolean;
   startAtEnd: boolean;
 }) {
   const [showEnd, setShowEnd] = useState(startAtEnd);
   // A table's end keeps the file's header and shows its last rows, not the end's first ones.
-  const table = textFileFormat(path, mediaType) === 'csv';
+  const table = !plain && textFileFormat(path, mediaType) === 'csv';
+  const format = plain ? ('source' as const) : undefined;
   // The end alone reads one window: the head only when a table needs its header.
   const textWindow = useWorkspaceTextWindow(workspaceId, path, {
     tail: showEnd,
@@ -232,6 +244,7 @@ function WorkspaceTextWindowView({
         html={html}
         mediaType={mediaType}
         path={path}
+        plain={plain}
         workspaceId={workspaceId}
       />
     );
@@ -291,11 +304,11 @@ function WorkspaceTextWindowView({
             ) : tail === undefined ? (
               <ResourceLoading className="p-4" label={t`Loading the end of ${name}`} />
             ) : (
-              <FileTextView content={tail} mediaType={mediaType} name={name} />
+              <FileTextView content={tail} format={format} mediaType={mediaType} name={name} />
             )
           ) : (
             <SourceWindowContext.Provider value={sourceWindow}>
-              <FileTextView content={head.text} mediaType={mediaType} name={name} />
+              <FileTextView content={head.text} format={format} mediaType={mediaType} name={name} />
             </SourceWindowContext.Provider>
           )}
         </FileWindowNoticeShown.Provider>
@@ -332,6 +345,7 @@ export function TextResourceView({
   error,
   mediaType,
   onRetry,
+  plain = false,
   workspaceId,
 }: {
   path: string;
@@ -339,6 +353,8 @@ export function TextResourceView({
   error?: string;
   mediaType?: string;
   onRetry?: () => void;
+  /** Its text as it is, whatever the format has a view of its own for. */
+  plain?: boolean;
   workspaceId?: string;
 }) {
   if (content === undefined && !error)
@@ -348,6 +364,7 @@ export function TextResourceView({
     <FileTextView
       name={fileName(path)}
       content={content ?? ''}
+      format={plain ? 'source' : undefined}
       mediaType={mediaType}
       workspaceId={workspaceId}
     />
