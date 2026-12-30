@@ -12,7 +12,9 @@ import { openFrameDownloadMenu } from './file-viewer-setup';
 import {
   agentCheckoutPath,
   apiJson,
+  composerInput,
   decisionCard,
+  modelJournal,
   newConversation,
   registerRealStack,
   scriptModel,
@@ -98,6 +100,10 @@ test('a tab of a plugin follows its data, and its controls are CLIO’s', async 
       },
     },
   ]);
+  await page.addInitScript(() => {
+    if (window === window.top)
+      localStorage.setItem('clio.appearance.v1', JSON.stringify({ theme: 'system' }));
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
 
@@ -152,7 +158,10 @@ test('a tab of a plugin follows its data, and its controls are CLIO’s', async 
   await expect(items).toHaveText([...kept].reverse());
   await expect(notes.locator('#loaded')).not.toHaveText(loaded!);
 
+  // The page follows CLIO's theme.
+  await expect(notes.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(notes.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(items.first()).toBeVisible();
   await shot(page, 'tab-390-dark');
@@ -196,6 +205,36 @@ test('a viewer of a plugin reads its file by range and follows it', async ({ pag
   expect(saved.suggestedFilename()).toBe('walk.track.csv');
   expect(readFileSync((await saved.path())!, 'utf8')).toBe('height\n1\n4\n2.5\n3\n');
 
+  // What the person picks in the page goes into their message, and so does its question.
+  await view.locator('canvas').click({ position: { x: 16, y: 100 } });
+  await viewer.getByRole('button', { name: 'Add selection to message: Point 1' }).click();
+  await expect(page.getByRole('main')).toContainText('Point 1');
+  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Ask about this track' }).click();
+  await expect(composerInput(page)).toContainText('What stands out in walk.track?');
+  await shot(page, 'viewer-message-1440');
+
+  // The agent looks at the page, and its question carries what is on screen.
+  await scriptModel(
+    request,
+    [
+      { when: { after_tool: 'search_tools' }, reply: { calls: [{ name: 'look_at_view' }] } },
+      {
+        when: { user: 'stands out' },
+        reply: { calls: [{ name: 'search_tools', arguments: { query: 'select:look_at_view' } }] },
+      },
+    ],
+    'Four points, and one stands out.',
+  );
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText('Four points, and one stands out.')).toBeVisible({
+    timeout: 60_000,
+  });
+  const journal = JSON.stringify(await modelJournal(request));
+  expect(journal).toContain('Point 1 of the track is 1 m high.');
+  expect(journal).toContain('Track of 4 points, 1 to 4 m');
+  expect(journal).not.toContain('snapshot_failed');
+
   // The file changes on disk, and the page is told.
   writeTrack(track, [1, 4, 2.5, 3, 9]);
   await expect(readout).toHaveText('5 points, 1 to 9 m, start to end, with walk.marks');
@@ -223,6 +262,12 @@ test('a viewer of a plugin reads its file by range and follows it', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(readout).toBeVisible();
   await shot(page, 'viewer-390');
+
+  // A file the page opens is a tab of CLIO's, like any other.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Open the marks' }).click();
+  await expect(canvas.getByRole('tab', { name: 'walk.marks' })).toBeVisible();
 });
 
 test('with no conversation open, the view asks about a host itself', async ({ page, request }) => {

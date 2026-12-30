@@ -51,13 +51,13 @@ export async function drawView(
       skipped.push({ what: 'canvas', reason: 'canvas_not_readable', count: 1 });
     }
   }
+  // The copy keeps the canvases too: without them, what is laid out around them would move.
   try {
     const overlay = await toCanvas(root, {
       pixelRatio: fit,
       skipFonts: true,
       // The ground is painted already; in the copy it would cover the canvases.
       style: { background: 'transparent' },
-      filter: (node) => !(node instanceof HTMLCanvasElement),
     });
     paint.drawImage(overlay, frame.left, frame.top, frame.width, frame.height);
   } catch {

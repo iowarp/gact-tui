@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useMemo, useRef } from 'react';
-import { AtSignIcon, FileDownIcon } from 'lucide-react';
+import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
@@ -96,7 +96,7 @@ function SelectionButton({
         for (const action of registry.actionsFor(target)) action.run(target);
       }}
     >
-      <AtSignIcon aria-hidden="true" />
+      <TextSelectIcon aria-hidden="true" />
     </ToolbarAction>
   );
 }
