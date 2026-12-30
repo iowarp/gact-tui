@@ -175,6 +175,7 @@ test('a button of a page runs the plugin’s tool, and the agent sees the tab', 
   await carryFieldLab(request, conversation.sessionId);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
+  await scriptModel(request, [], 'Ready.');
   await send(page, 'good morning');
   await expect(page.getByText('Ready.')).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
