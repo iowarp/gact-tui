@@ -1,7 +1,0 @@
-{
-  "title": "Hostile",
-  "placement": "viewer",
-  "page": "views/hostile.html",
-  "files": ["*.hostile"],
-  "network": ["declared.test"]
-}
