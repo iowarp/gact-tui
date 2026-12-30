@@ -123,10 +123,14 @@ export const isPathKind = (kind: PolicyKind) => kind === 'fs_root' || kind === '
 /** The read-rule subject the service expands to every stored secret. */
 export const STORED_SECRETS = ':stored_secrets';
 
+/** The read-rule subject the service expands to CLIO's own folders. */
+export const CLIO_FOLDERS = ':clio_folders';
+
 /** Read-rule subjects the service names rather than matches as a path, in words. */
 export function getNamedReadSubjects(): Readonly<Record<string, string>> {
   return {
     [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
+    [CLIO_FOLDERS]: t`${ph({ product: vocab.product })}'s own settings, conversations and logs`,
   };
 }
 
@@ -286,6 +290,8 @@ function shippedRuleReason(defaultId: string | undefined, fallback: string | und
       return t`tools read anywhere on this computer`;
     case 'read-stored-secrets':
       return t`sign-in tokens and API keys`;
+    case 'read-clio-folders':
+      return t`${ph({ product: vocab.product })}'s own settings, conversations and logs`;
     default:
       return fallback;
   }

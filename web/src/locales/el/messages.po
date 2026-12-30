@@ -4650,6 +4650,10 @@ msgstr "Η εφαρμογή {product} δεν απάντησε στο αίτημ�
 msgid "{product} updated to v{version}"
 msgstr "Η εφαρμογή {product} ενημερώθηκε στην έκδοση v{version}"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "{product}'s own settings, conversations and logs"
+msgstr ""
+
 #: src/components/clio/settings-prompts.tsx
 msgid "{profiles, plural, one {# profile} other {# profiles}}"
 msgstr "{profiles, plural, one {# προφίλ} other {# προφίλ}}"

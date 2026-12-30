@@ -4650,6 +4650,10 @@ msgstr "{product}がローカルサービスのリクエストに応答しませ
 msgid "{product} updated to v{version}"
 msgstr "{product}をv{version}にアップデートしました"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "{product}'s own settings, conversations and logs"
+msgstr ""
+
 #: src/components/clio/settings-prompts.tsx
 msgid "{profiles, plural, one {# profile} other {# profiles}}"
 msgstr "{profiles, plural, one {#個のプロファイル} other {#個のプロファイル}}"

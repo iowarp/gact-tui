@@ -4649,6 +4649,10 @@ msgstr "{product} did not respond to the local service request. Retry local star
 msgid "{product} updated to v{version}"
 msgstr "{product} updated to v{version}"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "{product}'s own settings, conversations and logs"
+msgstr "{product}'s own settings, conversations and logs"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "{profiles, plural, one {# profile} other {# profiles}}"
 msgstr "{profiles, plural, one {# profile} other {# profiles}}"
