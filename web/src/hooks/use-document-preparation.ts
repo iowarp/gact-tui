@@ -1,6 +1,6 @@
 import type { ServiceHealth } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import {
   MANAGED_PACKAGES,
@@ -18,7 +18,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 /**
- * A PDF query's `refetchInterval` while Office prepares in the background: ask again when
+ * A PDF query's `refetchInterval` while the document tools prepare in the background: ask again when
  * the service says to, unless health has since reported the preparation failed (a retry
  * would start it over unasked).
  */
@@ -39,8 +39,8 @@ export function usePreparationRefetchInterval() {
 }
 
 /**
- * Read health every few seconds while a row shows Office preparing, so its progress moves
- * on pages that otherwise read health rarely.
+ * Read health every few seconds while a row shows the document tools preparing, so their
+ * progress moves on pages that otherwise read health rarely.
  */
 export function useHealthWhilePreparing(preparing: boolean) {
   const repository = useRepository();
@@ -55,16 +55,23 @@ export function useHealthWhilePreparing(preparing: boolean) {
 
 /**
  * The preparation a PDF query is waiting on, kept current from `/v1/health` while it waits.
- * When health says Office is ready, the query asks again at once.
+ * When health says the document tools are ready, the query asks again at once.
  */
-export function useOfficePreparation(pdf: {
+export function useDocumentPreparation(pdf: {
   error: unknown;
   errorUpdatedAt: number;
+  isPending: boolean;
   refetch: () => unknown;
 }): PackagePreparation | undefined {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
-  const preparing = preparationFromError(pdf.error, pdf.errorUpdatedAt);
+  // Asking again clears the query's error until the next answer: the wait it was in still
+  // holds, so the progress stays instead of giving way to a loading page every few seconds.
+  const [waiting, setWaiting] = useState<{ error: unknown; at: number }>();
+  if (pdf.error && waiting?.at !== pdf.errorUpdatedAt)
+    setWaiting({ error: pdf.error, at: pdf.errorUpdatedAt });
+  const asking = !pdf.error && pdf.isPending && waiting?.at === pdf.errorUpdatedAt;
+  const preparing = preparationFromError(asking ? waiting?.error : pdf.error, pdf.errorUpdatedAt);
   const managedPackages = useQuery({
     queryKey: queryKeys.key('service-health', settings.endpoint),
     queryFn: ({ signal }) => repository.serviceHealth(signal),
@@ -76,7 +83,7 @@ export function useOfficePreparation(pdf: {
   // say the preparation finished or failed. Any health that still says preparing can
   // fill in the progress an answer leaves out.
   const newerHealth =
-    preparing && managedPackages.dataUpdatedAt >= pdf.errorUpdatedAt
+    preparing && !asking && managedPackages.dataUpdatedAt >= pdf.errorUpdatedAt
       ? managedPackages.data
       : undefined;
   const stillPreparing =

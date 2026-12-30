@@ -310,7 +310,7 @@ const PREPARE_TOOL_SERVERS: &str = "--prepare-tool-servers";
 const PREPARE_TOOL_SERVERS_ENV: &str = "CLIO_INSTALL_PREPARE_TOOL_SERVERS";
 
 /// The installer argument that finishes only the startup essentials during an install
-/// and prepares Office, the document tools, gh, rg and Tectonic in a detached
+/// and prepares the document tools, gh, rg and Tectonic in a detached
 /// background worker. That worker outlives the installer; the agent reports its
 /// progress, and starts it again at launch if it did not finish.
 const DEFER_OPTIONAL: &str = "--defer-optional";
@@ -406,7 +406,7 @@ fn with_install_options(
     } else if offers_argument(&help, DEFER_OPTIONAL) {
         install.arg(DEFER_OPTIONAL);
     } else {
-        log("This CLIO runtime prepares Office and the document tools during setup");
+        log("This CLIO runtime prepares the document tools during setup");
     }
     Ok(install)
 }
@@ -610,9 +610,8 @@ impl InstallerGroups {
     /// left. Returns how many installers were running.
     ///
     /// SIGINT comes first because the Python installer turns it into
-    /// `KeyboardInterrupt`: its temporary staging folders (such as an Office
-    /// extraction) and file locks are cleaned up, and the extraction tools in its
-    /// group stop with it.
+    /// `KeyboardInterrupt`: its temporary staging folders and file locks are cleaned
+    /// up, and the extraction tools in its group stop with it.
     fn stop(&self, interrupt_grace: Duration) -> usize {
         use crate::supervisor_shutdown::{terminate_process_group, unix_process_group_is_empty};
 
@@ -694,7 +693,7 @@ fn monitor_install(mut child: Child, log: &(impl Fn(&str) + Sync)) -> Result<(),
     if !status.success() {
         let detail = tail.into_inner().unwrap_or_default();
         return Err(format!(
-            "managed Python/Node/Office package installation failed ({status}): {detail}"
+            "managed Python/Node.js package installation failed ({status}): {detail}"
         ));
     }
     Ok(())

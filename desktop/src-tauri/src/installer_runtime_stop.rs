@@ -74,8 +74,6 @@ const MANAGED_PROCESS_NAMES: &[&str] = &[
     "copilot-runtime.exe",
     "codex.exe",
     "node.exe",
-    "soffice.bin",
-    "soffice.exe",
 ];
 
 /// How long a managed daemon gets to answer `stop` cleanly before this
@@ -664,7 +662,7 @@ mod tests {
                 pid: 300,
             },
             ProcessEntry {
-                name: "soffice.bin".into(),
+                name: "node.exe".into(),
                 parent_pid: 10,
                 pid: 999,
             },

@@ -2,12 +2,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { renderedFileText, textFileFormat } from '@/lib/file-presentation';
-import type {
-  Artifact,
-  CommentTarget,
-  DocumentManifest,
-  DocumentWorkingCopy,
-} from '@clio/core/v3';
+import type { Artifact, CommentTarget, DocumentManifest, DocumentWorkingCopy } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessagesSquareIcon } from 'lucide-react';
@@ -21,12 +16,13 @@ import {
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
+import { type PackagePreparation, preparationExportNote } from '@/lib/managed-packages-preparation';
 import {
-  type PackagePreparation,
-  preparationExportNote,
-} from '@/lib/managed-packages-preparation';
-import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
-import { OfficePreparationState } from './managed-packages-progress';
+  useDocumentPreparation,
+  usePreparationRefetchInterval,
+} from '@/hooks/use-document-preparation';
+import { lacksSummary, renditionFailure } from '@/lib/document-rendition';
+import { DocumentPreparationState } from './managed-packages-progress';
 import { CommentCapture, CommentToggle } from './comments/comment-capture';
 import type { CommentSurface } from './comments/comment-model';
 import {
@@ -53,6 +49,7 @@ import { DocumentViewControls } from './document-view-controls';
 import { useDocumentOpenActions, type DocumentOpenTarget } from './document-open-menu';
 import { openDocumentTarget } from './document-launch';
 import { isDocumentSourceProfile } from './document-open-policy';
+import { DocumentLacksNotice } from './document-lacks-notice';
 import { documentPdfFileName, prepareDocumentPdf } from './document-pdf';
 import { DocumentSourceView } from './document-source-view';
 import { WorkingCopyState } from './document-working-copy';
@@ -65,7 +62,7 @@ import { useOpenTake } from './file-viewer-take-hooks';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { StateView } from './primitives/state-view';
+import { RenditionFailureState } from './rendition-failure-state';
 import { ResourceLoading, ResourceUnavailable } from './resource-states';
 import { useRememberedView } from './remembered-view';
 import { downloadBytes } from './surface-export';
@@ -159,26 +156,30 @@ function ClioDocumentWorkspaceContent({
   const preparationRefetchInterval = usePreparationRefetchInterval();
   const pdfPreview = useQuery({
     ...pdfOptions,
-    // On a fresh install Office finishes setting up in the background after first launch;
-    // the preview waits for it instead of reporting a failure.
-    retry: (failures, error) => officePreparing(error) && failures < OFFICE_PREPARING_RETRIES,
-    retryDelay: (_, error) =>
-      error instanceof TransportError && error.retryAfterMs ? error.retryAfterMs : 5_000,
     enabled: needsPdfPreview,
     retryOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    // On a fresh install the document tools are prepared in the background after first
+    // launch; the preview waits for them instead of reporting a failure.
     refetchInterval: preparationRefetchInterval,
   });
-  const preparation = useOfficePreparation(pdfPreview);
+  // An export shares this query: its failure is not the body's when the body shows the file itself.
+  const previewError = needsPdfPreview ? pdfPreview.error : null;
+  const preparation = useDocumentPreparation({
+    error: previewError,
+    errorUpdatedAt: pdfPreview.errorUpdatedAt,
+    isPending: needsPdfPreview && pdfPreview.isPending,
+    refetch: pdfPreview.refetch,
+  });
   const effectiveManifest = (needsPdfPreview ? pdfPreview.data : undefined) ?? manifest.data;
   // An Office file opens as its PDF, so its loading bar already holds the PDF's zoom.
   const opensAsPdf = manifest.data
     ? needsPdfPreview || manifest.data.profile === 'pdf'
     : officeMediaType(artifact.name) !== undefined;
-  // Without the document runtime (LibreOffice) there is no PDF to show or export: the
-  // file reads as any file with no viewer, and Export to PDF says why it is off.
-  const runtimeMissing = renditionUnavailable(pdfPreview.error);
+  // Without the document tools there is no PDF to show or export: the file reads as any
+  // file with no viewer, and Export to PDF says why it is off.
+  const runtimeMissing = renditionUnavailable(previewError);
   const commentSurface = useMemo<CommentSurface>(
     () => documentCommentSurface(artifact, effectiveManifest, manifest.data),
     [artifact, effectiveManifest, manifest.data],
@@ -198,12 +199,20 @@ function ClioDocumentWorkspaceContent({
   const preparePdf = () => queryClient.fetchQuery(pdfOptions);
   const rendition = useMutation({
     mutationFn: async () => {
-      const pdf = await preparePdf();
+      const pdf = await preparePdf().catch((error: Error) => {
+        const { title, detail } = renditionFailure(error);
+        throw new Error(t`${title}. ${detail}`, { cause: error });
+      });
       const bytes = await repository.documentContent(pdf.artifact_id);
       downloadBytes(bytes, 'application/pdf', documentPdfFileName(artifact.name));
+      return pdf;
     },
-    onSuccess: () => {
-      if (mountedRef.current) setStatus(t`PDF downloaded.`);
+    onSuccess: (pdf) => {
+      if (!mountedRef.current) return;
+      setStatus(t`PDF downloaded.`);
+      // The body says what a shown PDF lacks; this one is only a file.
+      const lacks = needsPdfPreview ? undefined : lacksSummary(pdf);
+      if (lacks) toast.warning(lacks);
     },
   });
   const createWorkingCopy = useMutation({
@@ -272,7 +281,9 @@ function ClioDocumentWorkspaceContent({
   const { mutate: closeCopy } = closeWorkingCopy;
   const onOpen = useCallback((target: DocumentOpenTarget) => openCopy(target), [openCopy]);
   const onReveal = useCallback(() => reveal(), [reveal]);
-  const onPdf = useCallback(() => renderPdf(), [renderPdf]);
+  const onPdf = useCallback(async () => {
+    await renderPdf();
+  }, [renderPdf]);
   const onCloseWorkingCopy = useCallback(() => closeCopy(), [closeCopy]);
   const openActions = useDocumentOpenActions({
     artifact,
@@ -391,9 +402,7 @@ function ClioDocumentWorkspaceContent({
     <DocumentRefreshAction
       // Only a refetch is a refresh: the first load and the PDF conversion are the frame's loading.
       refreshing={
-        manifest.isRefetching ||
-        (pdfPreview.isRefetching && !preparation) ||
-        content.isRefetching
+        manifest.isRefetching || (pdfPreview.isRefetching && !preparation) || content.isRefetching
       }
       onReviews={() =>
         queryClient.invalidateQueries({
@@ -509,10 +518,9 @@ function ClioDocumentWorkspaceContent({
                         previewError={
                           runtimeMissing || preparation
                             ? undefined
-                            : ((needsPdfPreview ? pdfPreview.error?.message : undefined) ??
-                              (effectiveManifest?.profile === 'pdf'
-                                ? content.error?.message
-                                : undefined))
+                            : (previewError ??
+                              (effectiveManifest?.profile === 'pdf' ? content.error : null) ??
+                              undefined)
                         }
                         runtimeMissing={runtimeMissing}
                         unavailable={unavailablePreview}
@@ -524,11 +532,6 @@ function ClioDocumentWorkspaceContent({
                           manifest.data?.pdf_rendition_artifact_id
                             ? t`Loading PDF preview…`
                             : t`Rendering PDF preview…`
-                        }
-                        previewWaiting={
-                          officePreparing(pdfPreview.failureReason)
-                            ? t`Getting Office ready for previews (first time only)…`
-                            : undefined
                         }
                         onRetryPreview={() => {
                           if (pdfPreview.isError) void pdfPreview.refetch();
@@ -627,7 +630,6 @@ function DocumentPreview({
   previewError,
   previewPending,
   previewLabel,
-  previewWaiting,
   onRetryPreview,
   runtimeMissing,
   text,
@@ -641,13 +643,11 @@ function DocumentPreview({
   manifestPending: boolean;
   /** The body will be a PDF: while it loads, the bar already shows the PDF's zoom, off. */
   opensAsPdf?: boolean;
-  /** Office is preparing in the background (or failed to): the PDF waits for it. */
+  /** The document tools are preparing (or failed to): the PDF waits for them. */
   preparation?: PackagePreparation;
-  previewError?: string;
+  previewError?: Error;
   previewPending: boolean;
   previewLabel: string;
-  /** A first-time wait long enough to explain, shown in words instead of the skeleton. */
-  previewWaiting?: string;
   onRetryPreview: () => void;
   runtimeMissing: boolean;
   text?: string;
@@ -665,36 +665,20 @@ function DocumentPreview({
   );
   if (!manifest) return manifestPending ? loading(t`Opening the document…`) : fallback;
   if (preparation)
-    return <OfficePreparationState onRetry={onRetryPreview} preparation={preparation} />;
+    return <DocumentPreparationState onRetry={onRetryPreview} preparation={preparation} />;
   if (runtimeMissing && (unavailable ?? fallback)) return unavailable ?? fallback;
-  if (previewError && !previewPending) {
-    return (
-      <StateView
-        action={{ label: t`Retry preview`, onClick: onRetryPreview }}
-        detail={previewError}
-        kind="error"
-        size="viewer"
-        title={t`PDF preview failed`}
-      />
-    );
-  }
-  if (previewPending && !content && previewWaiting) {
-    return (
-      <StateView
-        className="h-full"
-        detail={t`The preview opens by itself when it is ready.`}
-        kind="loading"
-        title={previewWaiting}
-      />
-    );
-  }
+  if (previewError && !previewPending)
+    return <RenditionFailureState error={previewError} onRetry={onRetryPreview} />;
   if (previewPending && !content) return loading(previewLabel);
   if (manifest.profile === 'pdf') {
     return (
       // The viewer owns its own scroll region so it can mount only the pages in
       // view, which needs a bounded box to scroll inside.
-      <div className="h-full min-h-0 w-full">
-        <ClioPdfPreview bytes={content} fit={fit} name={pdfName ?? manifest.name} />
+      <div className="flex h-full min-h-0 w-full flex-col">
+        <DocumentLacksNotice lacks={manifest} />
+        <div className="min-h-0 flex-1">
+          <ClioPdfPreview bytes={content} fit={fit} name={pdfName ?? manifest.name} />
+        </div>
       </div>
     );
   }
@@ -726,13 +710,6 @@ function DocumentPreview({
     );
   }
   return fallback;
-}
-
-const OFFICE_PREPARING_RETRIES = 120;
-
-/** Office and document tools are still being set up in the background (first time only). */
-function officePreparing(error: unknown): boolean {
-  return error instanceof TransportError && error.code === 'managed_packages_preparing';
 }
 
 /** The server could not make a PDF because its document runtime is missing or still preparing. */

@@ -50,7 +50,7 @@ import {
   preparationStalled,
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
-import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { useHealthWhilePreparing } from '@/hooks/use-document-preparation';
 import { cn } from '@/lib/utils';
 import { ManagedPackagesRepair, ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';

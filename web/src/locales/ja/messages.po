@@ -2709,6 +2709,10 @@ msgstr "{count, plural, one {{label}のバージョン{version}を#件のコメ�
 msgid "{count, plural, one {Open {label} with # comment} other {Open {label} with # comments}}"
 msgstr "{count, plural, one {{label}を#件のコメントとともに開く} other {{label}を#件のコメントとともに開く}}"
 
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Page {names}} other {Pages {names}}}"
+msgstr "{count, plural, other {ページ: {names}}}"
+
 #: src/components/clio/source-review-panel.tsx
 msgid "{count, plural, one {Published # file to the originals.} other {Published # files to the originals.}}"
 msgstr "{count, plural, one {#個のファイルを元のファイルに公開しました。} other {#個のファイルを元のファイルに公開しました。}}"
@@ -2720,6 +2724,14 @@ msgstr "{count, plural, other {準備完了、ツール#個}}"
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Send # comment} other {Send # comments}}"
 msgstr "{count, plural, one {#件のコメントを送信} other {#件のコメントを送信}}"
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Sheet {names}} other {Sheets {names}}}"
+msgstr "{count, plural, other {シート: {names}}}"
+
+#: src/lib/document-rendition.ts
+msgid "{count, plural, one {Slide {names}} other {Slides {names}}}"
+msgstr "{count, plural, other {スライド: {names}}}"
 
 #: src/lib/plugin-card-text.ts
 msgid "{count, plural, one {the command {list}} other {the commands {list}}}"
@@ -5859,6 +5871,10 @@ msgstr "{title}: 入力"
 #: src/components/clio/permission-response.tsx
 msgid "{title}: Technical details"
 msgstr "{title}: 技術詳細"
+
+#: src/components/clio/document-workspace.tsx
+msgid "{title}. {detail}"
+msgstr "{title}。{detail}"
 
 #: src/components/clio/goal-notice.tsx
 msgid "{title}. Open Work"
@@ -12634,6 +12650,10 @@ msgstr "変更中…"
 msgid "Channel"
 msgstr "チャンネル"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Characters without a font"
+msgstr "フォントのない文字"
+
 #: src/components/clio/job-card.tsx
 msgid "Charge"
 msgstr "課金"
@@ -12659,6 +12679,10 @@ msgstr "グラフの例"
 #: src/components/clio/a2ui-chart.tsx
 msgid "Chart unavailable"
 msgstr "グラフを利用できません"
+
+#: src/lib/document-rendition.ts
+msgid "charts"
+msgstr "グラフ"
 
 #: src/lib/model-capability-tags.ts
 msgid "Chat model"
@@ -15689,6 +15713,10 @@ msgstr "次を含む…"
 #: src/components/clio/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
 msgstr "エージェントのビューでは、他のサイトのコンテンツは自動的に読み込まれません。"
+
+#: src/lib/document-rendition.ts
+msgid "content from the network"
+msgstr "ネットワーク上のコンテンツ"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
@@ -18775,6 +18803,7 @@ msgid "Detail"
 msgstr "詳細"
 
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/document-lacks-notice.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -19240,6 +19269,15 @@ msgstr "ドキュメントのメタデータ"
 msgid "Document preview"
 msgstr "ドキュメントのプレビュー"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews"
+msgstr "ドキュメントのプレビュー"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Document previews are getting ready"
+msgstr "ドキュメントのプレビューを準備しています"
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Document processing started"
 msgstr "ドキュメントの処理を開始しました"
@@ -19253,9 +19291,14 @@ msgstr "ドキュメントの構造"
 msgid "Document structure unavailable"
 msgstr "ドキュメント構造は利用できません"
 
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
 msgid "Document tools"
 msgstr "ドキュメントツール"
+
+#: src/lib/health-messages.ts
+msgid "Document tools are getting ready in the background."
+msgstr "ドキュメントツールをバックグラウンドで準備しています。"
 
 #: src/lib/health-messages.ts
 msgid "Document tools are installed the first time you open a document."
@@ -19274,9 +19317,21 @@ msgstr "ドキュメントツールはまだセットアップされていませ
 msgid "Document tools couldn't be installed, so documents can't be previewed."
 msgstr "ドキュメントツールをインストールできなかったため、ドキュメントをプレビューできません。"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools couldn't get ready"
+msgstr "ドキュメントツールを準備できませんでした"
+
 #: src/lib/health-messages.ts
 msgid "Document tools need repair because their Python environment is missing."
 msgstr "Python環境が見つからないため、ドキュメントツールの修復が必要です。"
+
+#: src/lib/config-source-label.ts
+msgid "Document tools setup"
+msgstr "ドキュメントツールのセットアップ"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools setup stopped before it finished"
+msgstr "ドキュメントツールの準備が完了前に止まりました"
 
 #: src/components/clio/a2ui-markdown.tsx
 msgid "Document unavailable"
@@ -19861,6 +19916,10 @@ msgstr "描画中"
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "Drawing the diagram…"
 msgstr "図を描画中…"
+
+#: src/lib/document-rendition.ts
+msgid "drawings"
+msgstr "図形描画"
 
 #: src/hooks/use-flow-presentation.ts
 msgid "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
@@ -20773,6 +20832,10 @@ msgstr "環境変数"
 #: src/components/clio/memory-presentation.ts
 msgid "Environments"
 msgstr "環境"
+
+#: src/lib/document-rendition.ts
+msgid "equations"
+msgstr "数式"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "error"
@@ -22602,6 +22665,10 @@ msgstr "フォントファイル"
 msgid "Font substitution"
 msgstr "フォントの置換"
 
+#: src/lib/document-rendition.ts
+msgid "fonts"
+msgstr "フォント"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "For"
 msgstr "期間"
@@ -23234,17 +23301,13 @@ msgid "Get notified when {agent} needs you"
 msgstr "{agent}の対応が必要なときに通知を受け取る"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Getting Office and the document tools ready…"
-msgstr "Office とドキュメントツールを準備しています…"
-
-#: src/components/clio/document-workspace.tsx
-msgid "Getting Office ready for previews (first time only)…"
-msgstr "プレビュー用に Office を準備しています（初回のみ）…"
-
-#: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation-groups.tsx
 msgid "Getting ready"
 msgstr "準備中"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting the document tools ready…"
+msgstr "ドキュメントツールを準備しています…"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
@@ -23582,6 +23645,10 @@ msgstr "グレー: 値なし"
 #: src/components/clio/science-log-explore.tsx
 msgid "Group by:"
 msgstr "グループ化:"
+
+#: src/lib/document-rendition.ts
+msgid "grouped shapes"
+msgstr "グループ化された図形"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Guide"
@@ -24685,6 +24752,10 @@ msgstr "会話で［カスタマイズ］→［プラグインを追加］を開
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "In the desktop app"
 msgstr "デスクトップアプリ内"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "In the document but not in this PDF"
+msgstr "ドキュメントにあり、このPDFにないもの"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "In the filters"
@@ -25851,6 +25922,10 @@ msgstr "すでに終了したか、移動済みでした。"
 msgid "It has no address yet."
 msgstr "アドレスがまだ設定されていません。"
 
+#: src/lib/document-rendition.ts
+msgid "It has no cells or drawings, so there is no page to show."
+msgstr "セルも図もないため、表示するページがありません。"
+
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
 msgstr "まだ確認されていません。"
@@ -26135,6 +26210,10 @@ msgstr ""
 #: src/lib/plugin-card-text.ts
 msgid "Its code runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
 msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Its contents could not be read. Try another copy of the file."
+msgstr "内容を読み取れませんでした。ファイルの別のコピーをお試しください。"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Its environment is missing. Repair rebuilds it."
@@ -28743,6 +28822,10 @@ msgstr "{modality}を生成"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Making a copy…"
 msgstr "コピーを作成しています…"
+
+#: src/lib/document-rendition.ts
+msgid "Making the PDF was stopped at its time limit. Retry, or open the document in another app."
+msgstr "PDFの作成は制限時間に達したため停止しました。再試行するか、別のアプリでドキュメントを開いてください。"
 
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/settings-profile.tsx
@@ -31637,6 +31720,10 @@ msgstr "インデックス済みの会話で開始されたフローはありま
 msgid "No folder chosen"
 msgstr "フォルダー未選択"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "No font on this computer has them, so the PDF shows a question mark for each. The document itself is unchanged."
+msgstr "このコンピューターにはこれらの文字を含むフォントがないため、PDFではそれぞれ疑問符で表示されます。ドキュメント自体は変わっていません。"
+
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
 msgstr "「{query}」に言及しているフラグメントはありません。"
@@ -32999,6 +33086,10 @@ msgstr "このアーカイブに含まれていません:エクスポートか�
 msgid "Not in this archive: recorded version unavailable"
 msgstr "このアーカイブに含まれていません:記録されたバージョンを利用できません"
 
+#: src/lib/document-rendition.ts
+msgid "Not in this PDF: {parts}."
+msgstr "このPDFにないもの: {parts}。"
+
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
 msgstr "この保管庫にはありません"
@@ -33849,39 +33940,6 @@ msgstr "初回訪問時にチュートリアルを提案"
 msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 msgstr "初めて開く画面で短いガイドを提案します。下のリストからいつでも開始・再実行できます。"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Office"
-msgstr "Office"
-
-#: src/lib/health-integration-title.ts
-msgid "Office and document tools"
-msgstr "Officeとドキュメントのツール"
-
-#: src/lib/health-messages.ts
-msgid "Office and document tools are getting ready in the background."
-msgstr "Office とドキュメントツールをバックグラウンドで準備しています。"
-
-#: src/lib/config-source-label.ts
-msgid "Office and document tools setup"
-msgstr "Office とドキュメントツールのセットアップ"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
-msgstr "Office とドキュメントツールをダウンロードまたはセットアップできませんでした。ほかの作業には影響しません。"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office couldn't get ready"
-msgstr "Office を準備できませんでした"
-
-#: src/components/clio/managed-packages-progress.tsx
-#: src/lib/managed-packages-preparation.ts
-msgid "Office is getting ready"
-msgstr "Office を準備しています"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Office setup stopped before it finished"
-msgstr "Office の準備が完了前に止まりました"
-
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -34724,6 +34782,10 @@ msgstr "未解決の指摘"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Open issues"
 msgstr "未解決の指摘"
+
+#: src/lib/document-rendition.ts
+msgid "Open it in another app instead."
+msgstr "別のアプリで開いてください。"
 
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
@@ -35609,6 +35671,10 @@ msgstr "その他のモデルは会話できません。"
 msgid "Other packages need it."
 msgstr "ほかのパッケージが必要としています。"
 
+#: src/lib/document-rendition.ts
+msgid "other parts"
+msgstr "その他の部分"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr "他の部品"
@@ -36226,8 +36292,7 @@ msgstr "PDFをダウンロードしました。"
 msgid "PDF opened in {app}."
 msgstr "PDFを{app}で開きました。"
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/document-rendition.ts
 msgid "PDF preview failed"
 msgstr "PDFプレビューに失敗しました"
 
@@ -36467,6 +36532,14 @@ msgstr "選択したプロファイル"
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "画像を表示できません: {alt}"
+
+#: src/lib/document-rendition.ts
+msgid "pictures"
+msgstr "画像"
+
+#: src/lib/document-rendition.ts
+msgid "pictures and sparklines in cells"
+msgstr "セル内の画像とスパークライン"
 
 #: src/components/clio/run-record.tsx
 msgid "Pilot"
@@ -37136,8 +37209,8 @@ msgid "Preparing the local runtime and packages"
 msgstr "ローカルのランタイムとパッケージを準備中"
 
 #: src/lib/runtime-install-progress.ts
-msgid "Preparing the managed packages and Office"
-msgstr "管理パッケージとOfficeを準備中"
+msgid "Preparing the managed packages"
+msgstr "管理パッケージを準備中"
 
 #: src/components/clio/document-open-menu.tsx
 msgid "Preparing the PDF…"
@@ -42114,8 +42187,7 @@ msgstr "今すぐ再試行"
 msgid "Retry preparing {name}"
 msgstr "{name} の準備を再試行"
 
-#: src/components/clio/document-workspace.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/components/clio/rendition-failure-state.tsx
 msgid "Retry preview"
 msgstr "プレビューを再試行"
 
@@ -43265,6 +43337,10 @@ msgctxt "verb: tool action"
 msgid "Save"
 msgstr "保存"
 
+#: src/lib/document-rendition.ts
+msgid "Save a copy without the password to preview it here."
+msgstr "ここでプレビューするには、パスワードなしのコピーを保存してください。"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Save a finite segment, then use its completion cursor under Options to continue from the next record. Between requests the read connection is closed; no remote producer is paused."
 msgstr "有限のセグメントを保存し、［オプション］でその完了カーソルを使って次のレコードから続行します。リクエストの合間は読み取り接続が閉じられます。リモートのプロデューサーは一時停止されません。"
@@ -43892,6 +43968,10 @@ msgstr "模擬動作です。何も保存されません。"
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Scripted. Nothing is sent or saved."
 msgstr "台本どおりの内容です。何も送信・保存されません。"
+
+#: src/lib/document-rendition.ts
+msgid "scripts"
+msgstr "スクリプト"
 
 #: src/lib/artifact-categories.ts
 msgid "Scripts"
@@ -45595,6 +45675,14 @@ msgstr "sha256 {digest}"
 msgid "Shadowed"
 msgstr "隠れています"
 
+#: src/lib/document-rendition.ts
+msgid "shadows"
+msgstr "影"
+
+#: src/lib/document-rendition.ts
+msgid "shapes"
+msgstr "図形"
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Share {title}"
 msgstr "{title}を共有"
@@ -47134,6 +47222,10 @@ msgstr "スキップ"
 msgid "Skips a run while the last is still going"
 msgstr "前回の実行中は次の実行をスキップします"
 
+#: src/lib/document-rendition.ts
+msgid "slicers"
+msgstr "スライサー"
+
 #: src/components/ui/carousel.tsx
 msgid "slide"
 msgstr "スライド"
@@ -47145,6 +47237,10 @@ msgstr "フィルターをスライド"
 #: src/widget-gallery-demos.ts
 msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
 msgstr "2 枚の三角リブを内側の角に差し込み、接合部を補強します。"
+
+#: src/lib/document-rendition.ts
+msgid "slides"
+msgstr "スライド"
 
 #: src/lib/artifact-categories.ts
 msgid "Slides"
@@ -47206,6 +47302,14 @@ msgstr "一部の呼び出しが拒否されました"
 #: src/components/clio/map-legend.tsx
 msgid "Some category colours repeat; use labels or filter to compare them."
 msgstr "一部のカテゴリの色が重複しています。比較するにはラベルを使うかフィルターを使用してください。"
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown} and {more} more."
+msgstr "このコンピューターにフォントのない文字があります: {shown}、ほか{more}文字。"
+
+#: src/lib/document-rendition.ts
+msgid "Some characters have no font on this computer: {shown}."
+msgstr "このコンピューターにフォントのない文字があります: {shown}。"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Some contents are unavailable."
@@ -47501,6 +47605,11 @@ msgstr "ソースを一覧表示できませんでした"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Space-separated arguments passed to the command. Use quotes for values with spaces."
 msgstr "コマンドに渡すスペース区切りの引数。スペースを含む値は引用符で囲んでください。"
+
+#. Left out of a PDF made from slides
+#: src/lib/document-rendition.ts
+msgid "speaker notes"
+msgstr "発表者ノート"
 
 #: src/lib/model-capability-tags.ts
 msgid "Speech generator"
@@ -48804,6 +48913,10 @@ msgstr "研究課題"
 msgid "Study view"
 msgstr "研究ビュー"
 
+#: src/lib/document-rendition.ts
+msgid "style sheets"
+msgstr "スタイルシート"
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
 msgid "Su"
@@ -49741,6 +49854,10 @@ msgctxt "interface kind"
 msgid "Text"
 msgstr "テキスト"
 
+#: src/lib/document-rendition.ts
+msgid "text boxes"
+msgstr "テキストボックス"
+
 #: src/lib/model-capability-tags.ts
 msgid "Text in"
 msgstr "テキスト入力"
@@ -50306,6 +50423,18 @@ msgstr "ブラウザーが新しいタブをブロックしました。"
 msgid "The browser blocked this link. It has not been accepted."
 msgstr "ブラウザーがこのリンクをブロックしました。承諾されていません。"
 
+#: src/lib/document-rendition.ts
+msgid "The browser is getting ready"
+msgstr "ブラウザーを準備しています"
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF failed. Retry, or open the document in another app."
+msgstr "このPDFを作成するブラウザーでエラーが発生しました。再試行するか、別のアプリでドキュメントを開いてください。"
+
+#: src/lib/document-rendition.ts
+msgid "The browser that makes this PDF is being downloaded, once. Try again in a few minutes."
+msgstr "このPDFを作成するブラウザーをダウンロードしています（初回のみ）。数分後にもう一度お試しください。"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr "エージェントが開くページを表示するブラウザーです。別のブラウザーは独自のサインイン情報を保持し、実行中のChromeまたはEdgeにはあなたのサインイン情報があります。"
@@ -50639,6 +50768,22 @@ msgstr "図を描画できませんでした。"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "The document before this change, compared with the current one."
 msgstr "この変更前のドキュメントと現在のドキュメントの比較です。"
+
+#: src/lib/document-rendition.ts
+msgid "The document converter failed on this file. Retry, or open the document in another app."
+msgstr "このファイルの変換中にエラーが発生しました。再試行するか、別のアプリでドキュメントを開いてください。"
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be converted"
+msgstr "ドキュメントを変換できませんでした"
+
+#: src/lib/document-rendition.ts
+msgid "The document could not be printed"
+msgstr "ドキュメントを印刷できませんでした"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "The document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "ドキュメントツールをダウンロードまたはセットアップできませんでした。ほかの作業には影響しません。"
 
 #: src/lib/plugin-card-text.ts
 msgid "the documents helper"
@@ -51412,9 +51557,9 @@ msgstr "プラグインの既定値は、会話がツールを読み込むとわ
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "選択したポイントは次のメッセージとともに送られるため、{agent}はまさにそのポイントを使って作業します。"
 
-#: src/components/clio/document-workspace.tsx
-msgid "The preview opens by itself when it is ready."
-msgstr "準備ができるとプレビューが自動的に開きます。"
+#: src/lib/document-rendition.ts
+msgid "The preview took too long"
+msgstr "プレビューに時間がかかりすぎました"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."
@@ -53204,6 +53349,18 @@ msgstr "この分離ワークツリー内の未コミットの変更をすべて
 msgid "This discards uncommitted changes in {0} inside this isolated worktree. This cannot be undone."
 msgstr "この分離ワークツリー内の {0} の未コミットの変更を破棄します。この操作は取り消せません。"
 
+#: src/lib/document-rendition.ts
+msgid "This document has a password"
+msgstr "このドキュメントにはパスワードが設定されています"
+
+#: src/lib/document-rendition.ts
+msgid "This document is damaged"
+msgstr "このドキュメントは破損しています"
+
+#: src/lib/document-rendition.ts
+msgid "This document is too large to preview"
+msgstr "このドキュメントは大きすぎてプレビューできません"
+
 #: src/widget-gallery.tsx
 msgid "This example could not be created."
 msgstr "この例を作成できませんでした。"
@@ -53289,13 +53446,17 @@ msgstr "このフォルダは Git リポジトリではありません。コー�
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
 msgstr "このアプリでインポートしたホストを消去します。OpenSSHの構成とSSHキーはこのコンピューターに残ります。"
 
+#: src/lib/document-rendition.ts
+msgid "This format has no preview"
+msgstr "この形式はプレビューできません"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "このglTFは外部のバッファーまたは画像を参照しています。自己完結型のGLBを登録するか、リソースをデータURIとして埋め込んでください。"
 
 #: src/components/clio/managed-packages-progress.tsx
-msgid "This happens once. The preview opens by itself when Office is ready."
-msgstr "これは初回のみです。Office の準備ができると、プレビューが自動的に開きます。"
+msgid "This happens once. The preview opens by itself when it is ready."
+msgstr "これは初回のみです。準備ができると、プレビューが自動的に開きます。"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
@@ -53969,6 +54130,10 @@ msgstr "確認済みの結果をチームで利用できるようにします。
 msgid "This window may not open the live view of this page."
 msgstr "このウィンドウではこのページのライブビューを開けない可能性があります。"
 
+#: src/lib/document-rendition.ts
+msgid "This workbook is empty"
+msgstr "このブックは空です"
+
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/turn-memory-sources.ts
@@ -54145,6 +54310,10 @@ msgstr "タイムアウト:"
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "Timeline"
+msgstr "タイムライン"
+
+#: src/lib/document-rendition.ts
+msgid "timelines"
 msgstr "タイムライン"
 
 #: src/components/clio/a2ui-steps.tsx
@@ -54563,8 +54732,8 @@ msgid "Tools without a line of their own"
 msgstr "個別の行がないツール"
 
 #: src/components/clio/local-setup-status.tsx
-msgid "Tools: Python, Node.js, the browser and Office"
-msgstr "ツール: Python、Node.js、ブラウザー、Office"
+msgid "Tools: Python, Node.js, the browser and document previews"
+msgstr "ツール: Python、Node.js、ブラウザー、ドキュメントのプレビュー"
 
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
@@ -56856,6 +57025,10 @@ msgstr "動画生成モデルは会話できません。"
 msgid "Video unavailable"
 msgstr "動画を利用できません"
 
+#: src/lib/document-rendition.ts
+msgid "videos and sounds"
+msgstr "動画と音声"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/plugin-view/view-tab-frame.tsx
@@ -57711,6 +57884,10 @@ msgstr "このエージェントが使うもの"
 #: src/components/clio/agent-window.tsx
 msgid "What this conversation’s agent is made of, and the settings of this conversation."
 msgstr "この会話のエージェントの構成と、この会話の設定。"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "What this PDF does not show"
+msgstr "このPDFに表示されないもの"
 
 #: src/components/clio/flow-run-usage.tsx
 msgid "What this run used"

@@ -159,7 +159,7 @@ function BackgroundSetupItem() {
         </p>
         {starting ? <BackgroundStep label={t`Finishing startup`} /> : null}
         {preparing ? (
-          <BackgroundStep label={t`Tools: Python, Node.js, the browser and Office`}>
+          <BackgroundStep label={t`Tools: Python, Node.js, the browser and document previews`}>
             <PreparationProgress integration={preparing} withProgress />
           </BackgroundStep>
         ) : null}

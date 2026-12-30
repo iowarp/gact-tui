@@ -119,7 +119,7 @@ function summaries(): Record<string, string> {
     'health.managed_packages.ready': t`Document tools are installed.`,
     'health.managed_packages.degraded': t`Document tools couldn't be installed, so documents can't be previewed.`,
     'health.managed_packages.skipped': t`Document tools are installed the first time you open a document.`,
-    'health.managed_packages.managed_packages_preparing': t`Office and document tools are getting ready in the background.`,
+    'health.managed_packages.managed_packages_preparing': t`Document tools are getting ready in the background.`,
     'health.managed_packages.managed_packages_not_prepared': t`Document tools aren't set up yet; they are installed the first time you use them.`,
     'health.managed_packages.managed_packages_python_missing': t`Document tools need repair because their Python environment is missing.`,
     'health.child_reaper.ready': t`${agent}'s background processes stop when ${agent} stops.`,

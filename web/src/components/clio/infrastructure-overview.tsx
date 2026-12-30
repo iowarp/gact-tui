@@ -63,8 +63,8 @@ const MORE = [
   },
 ] as const;
 
-/** The health row that names the Office and document tools; shown in the setup list, not under attention. */
-const OFFICE_TOOLS = 'managed_packages';
+/** The health row that names the document tools; shown in the setup list, not under attention. */
+const DOCUMENT_TOOLS = 'managed_packages';
 
 /**
  * The person's picture of their compute and the place they act from: what
@@ -129,10 +129,10 @@ export function InfrastructureOverview({
     readyGroups,
   );
   const agent = agentDetail(settings.label, settings.endpoint, settings.location);
-  const officeTools = health.data?.integrations.find(
-    (integration) => integration.name === OFFICE_TOOLS,
+  const documentTools = health.data?.integrations.find(
+    (integration) => integration.name === DOCUMENT_TOOLS,
   );
-  const needs = attention.filter((integration) => integration.name !== OFFICE_TOOLS);
+  const needs = attention.filter((integration) => integration.name !== DOCUMENT_TOOLS);
   const noModel =
     !configuration.isLoading &&
     !servers.isLoading &&
@@ -251,7 +251,7 @@ export function InfrastructureOverview({
                 }
                 title={named(t`Telemetry`)}
               />
-              {officeTools ? <FoundationRow integration={officeTools} /> : null}
+              {documentTools ? <FoundationRow integration={documentTools} /> : null}
             </InfraList>
           </OverviewSection>
           {servers.error ? (

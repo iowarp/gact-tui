@@ -119,7 +119,7 @@ export function describeInstallProgress(
       return { line: t`Unpacking the runtime: ${done} of ${total} MB`, fraction: done / total };
     }
     case 'packages':
-      return { line: t`Preparing the managed packages and Office` };
+      return { line: t`Preparing the managed packages` };
     case 'store':
       return { line: t`Updating your local data` };
     case 'finishing':

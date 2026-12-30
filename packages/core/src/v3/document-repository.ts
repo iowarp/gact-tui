@@ -84,7 +84,22 @@ export const documentAnchorSchema = z.object({
     .transform((value) => value ?? undefined),
   source: z.record(z.string(), z.unknown()).default({}),
 });
+/** A service that predates these lists sends neither. */
+const documentLacksShape = {
+  missing_characters: z.array(z.string()).default([]),
+  omitted: z
+    .array(
+      z.object({
+        kind: z.string(),
+        reason: z.string(),
+        unit: z.enum(['page', 'sheet', 'slide']),
+        places: z.array(z.string()),
+      }),
+    )
+    .default([]),
+};
 const documentManifestSchema = z.object({
+  ...documentLacksShape,
   artifact_id: z.string(),
   workspace_id: z.string(),
   name: z.string(),
@@ -226,6 +241,7 @@ export class DocumentRepository extends PluginRepository {
             pdf_bytes: z.number(),
             content_url: z.string().startsWith('/v1/'),
             reused: z.boolean().default(false),
+            ...documentLacksShape,
           })
           .parse(value),
       signal,

@@ -230,7 +230,7 @@ export class RuntimePackagesRepository extends SearchSettingsRepository {
   }
 
   /**
-   * Start Office and the document tools' preparation again after it failed or stopped.
+   * Start the document tools' preparation again after it failed or stopped.
    * Health names this route as the managed_packages endpoint; progress then shows on
    * that row while it prepares.
    */
