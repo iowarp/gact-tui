@@ -8,8 +8,12 @@ import {
   pluginViewerSchema,
   pluginViewTabSchema,
   selectViewer,
+  viewHostAnswerSchema,
+  viewHostRequestedSchema,
+  viewHostSettledSchema,
   viewOpeningRequestSchema,
   viewOpeningSchema,
+  viewReloadSchema,
   type PluginViewer,
 } from './plugin-view-contract.js';
 import {
@@ -136,6 +140,10 @@ const rows: [string, z.ZodTypeAny][] = [
   ['viewer-list', pluginViewerListSchema],
   ['opening-request', viewOpeningRequestSchema],
   ['opening', viewOpeningSchema],
+  ['host-requested', viewHostRequestedSchema],
+  ['host-settled', viewHostSettledSchema],
+  ['host-answer', viewHostAnswerSchema],
+  ['reload', viewReloadSchema],
 ];
 
 describe('what the server lists and answers', () => {

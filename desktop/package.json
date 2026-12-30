@@ -8,6 +8,7 @@
     "typecheck": "echo 'no TS to typecheck — @clio/desktop is a Rust crate; smoke tests are JS' && exit 0",
     "test": "node --test tests/macos-signing.test.mjs",
     "test:webview": "node --test tests/webview-e2e.test.mjs",
+    "test:containment": "node --test tests/view-containment.test.mjs",
     "fetch-sidecar": "bash scripts/fetch-sidecar.sh",
     "fetch-sidecar:all": "bash scripts/fetch-sidecar.sh --all",
     "build:voice-engine": "node scripts/build-voice-engine.mjs",

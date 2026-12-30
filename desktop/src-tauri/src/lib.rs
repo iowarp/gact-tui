@@ -101,6 +101,7 @@ mod text_substitution;
 mod tray;
 mod update_channel;
 mod update_lease;
+mod view_containment;
 mod viewer_origin;
 mod voice;
 mod workspace_terminal;
@@ -220,6 +221,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(downloads::plugin())
+        .plugin(view_containment::plugin())
         // Auto-update: pulls the signed latest.json marker from GitHub
         // releases, verifies it against the `plugins.updater.pubkey` in
         // tauri.conf.json, then downloads + installs on demand. The frontend
@@ -288,6 +290,7 @@ pub fn run() {
             gact_http::gact_http,
             update_channel::check_release_update,
             downloads::open_downloads,
+            view_containment::view_engine,
             sse_bridge::gact_sse_open,
             sse_bridge::gact_sse_close,
             plugins::exec_plugin,

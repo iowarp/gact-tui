@@ -64,6 +64,9 @@ export const GACT_V3_EVENT_TYPES = [
   'variant.selected',
   'variant.try.delta',
   'variant.try.upserted',
+  'view.host.requested',
+  'view.host.settled',
+  'view.reload',
   'workspace.upserted',
 ] as const;
 
