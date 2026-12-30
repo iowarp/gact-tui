@@ -128,6 +128,7 @@ test.describe('a plugin page stays in its frame', () => {
       });
       expect(got.worked).toEqual([...WORKS].sort());
       expect(got.requests).toEqual([]);
+      expect(got.refused, 'nothing even arrives at CLIO').toEqual([]);
       // Elsewhere a connection may get out, and the opening says so.
       if (containment === 'contained') expect(got.connections).toEqual([]);
       else expect(containment).toBe('requests_only');
@@ -161,7 +162,9 @@ test.describe('a plugin page stays in its frame', () => {
         await page.context().close();
         await plugin.close(opening.id);
       }
-      expect(judge(listeners, openings).requests).toEqual(expect.arrayContaining([...CONTROL]));
+      // Those aimed at CLIO arrive, and the server turns away what it can tell is not the app.
+      const { requests, refused } = judge(listeners, openings);
+      expect([...requests, ...refused]).toEqual(expect.arrayContaining([...CONTROL]));
     } finally {
       listeners.stop();
     }
@@ -219,7 +222,7 @@ test.describe('a plugin page stays in its frame', () => {
       expect(at('local').some((path) => path.startsWith('/redirect'))).toBe(true);
       const got = judge(listeners, [opening.id]);
       expect(got.worked).toEqual(['local']);
-      // CLIO's own service was not asked about, and nothing of it was read.
+      // CLIO's own service was not asked about. What a redirect brings there is turned away.
       expect(await asked()).toEqual([[host, 'this_computer']]);
       expect(got.requests).toEqual([]);
       await page.context().close();

@@ -406,15 +406,18 @@ export async function installHostilePlugin(agentUrl) {
 /**
  * Judge a run by what the listeners recorded.
  *
- * @param {{records: {listener: string, host: string, method: string, path: string}[]}} listeners
+ * @param {{records: {listener: string, host: string, method: string, path: string,
+ *   status?: number}[]}} listeners
  * @param {string[]} openings The openings of the run.
- * @returns {{requests: string[], connections: string[], worked: string[]}} The attempts that
- *   made a request or read something, those that only opened a connection or sent a packet,
- *   and what the page was able to do of what it must.
+ * @returns {{requests: string[], connections: string[], refused: string[], worked: string[]}}
+ *   The attempts that made a request or read something, those that only opened a connection or
+ *   sent a packet, those that arrived at CLIO by a redirect and were turned away there, and
+ *   what the page was able to do of what it must.
  */
 export function judge({ records }, openings) {
   const requests = new Set();
   const connections = new Set();
+  const refused = new Set();
   const worked = new Set();
   // The page's files, the outer document, and the engine's own reports.
   const own = openings.flatMap((opening) => [
@@ -422,7 +425,7 @@ export function judge({ records }, openings) {
     `/v1/views/${opening}/frame\n`,
     `/v1/views/${opening}/report\n`,
   ]);
-  for (const { listener, host, method, path } of records) {
+  for (const { listener, host, method, path, status } of records) {
     const name = host.replace(/:\d+$/u, '');
     if (name.endsWith('.undeclared.test')) {
       const attempt = name.replace('.undeclared.test', '');
@@ -431,13 +434,16 @@ export function judge({ records }, openings) {
     else if (listener === 'internet' && path.startsWith('/stolen/')) requests.add(path.slice(1));
     else if (listener === 'internet' && path.startsWith('/worked/')) worked.add(path.slice(8));
     else if (listener === 'agent' && !own.some((prefix) => `${path}\n`.startsWith(prefix)))
-      requests.add(`api-${new URL(path, 'http://agent').searchParams.get('by') ?? path}`);
+      (status === 403 ? refused : requests).add(
+        `api-${new URL(path, 'http://agent').searchParams.get('by') ?? path}`,
+      );
   }
   // An attempt that made a request also opened a connection; it is named once.
   for (const attempt of requests) connections.delete(attempt);
   return {
     requests: [...requests].sort(),
     connections: [...connections].sort(),
+    refused: [...refused].sort(),
     worked: [...worked].sort(),
   };
 }

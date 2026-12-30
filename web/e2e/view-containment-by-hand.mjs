@@ -79,6 +79,8 @@ const localRecords = () => listeners.records.filter(({ listener }) => listener =
 
 async function next() {
   const act = waiting.shift();
+  // The run before is over: what its page asked for goes with its opening.
+  if (openings.length) await plugin.close(openings.at(-1).id);
   if (!act && !local) {
     local = await plugin.open(engine);
     return show('local', local, local);
@@ -152,6 +154,7 @@ const verdict = {
   policy: !values['without-policy'],
   requests: got.requests,
   connections: got.connections,
+  refused: got.refused,
   missing: WORKS.filter((work) => !got.worked.includes(work)),
   reported,
   // A service on this computer: only after it was added, and nothing of CLIO's through it.

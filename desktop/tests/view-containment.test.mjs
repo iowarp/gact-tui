@@ -192,6 +192,7 @@ test(
       t.diagnostic(JSON.stringify({ engine, containment, ...got, reports: listeners.reports }));
       assert.deepEqual(got.worked, [...WORKS].sort());
       assert.deepEqual(got.requests, []);
+      assert.deepEqual(got.refused, []);
       if (containment === 'contained') assert.deepEqual(got.connections, []);
       else assert.equal(containment, 'requests_only');
       // What the engine reports is what CLIO asks the person about.
@@ -216,15 +217,11 @@ test(
       await plugin.answer(opening.id, host, true);
       await show(opening, 'local', opening);
       const local = judge(listeners, [opening.id]);
-      t.diagnostic(
-        JSON.stringify({
-          local,
-          records: listeners.records.filter((row) => row.status || at().includes(row)),
-        }),
-      );
+      t.diagnostic(JSON.stringify({ local }));
       assert.ok(at().some(({ path }) => path === '/data'));
       assert.ok(at().some(({ path }) => path.startsWith('/redirect')));
       assert.deepEqual(local.worked, ['local']);
+      // What a redirect brings to CLIO is turned away.
       assert.deepEqual(local.requests, []);
       await plugin.close(opening.id);
     } finally {
