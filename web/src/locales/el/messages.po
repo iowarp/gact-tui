@@ -3429,6 +3429,10 @@ msgstr "Σύνδεση {label}"
 msgid "{label} could not be opened"
 msgstr "Δεν ήταν δυνατό να ανοίξει η σελίδα «{label}»"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "{label} could not be saved. Check that it is one line of text, and try again."
+msgstr "Δεν ήταν δυνατή η αποθήκευση: {label}. Ελέγξτε ότι είναι μία γραμμή κειμένου και δοκιμάστε ξανά."
+
 #: src/components/reui/date-selector.tsx
 msgid "{label} date"
 msgstr "Ημερομηνία {label}"
@@ -22891,6 +22895,10 @@ msgstr "Στόχος: {title}"
 msgid "Goals"
 msgstr "Στόχοι"
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Goes online to {hosts}"
+msgstr "Συνδέεται στο διαδίκτυο: {hosts}"
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Goes to ElevenLabs, {basePrice} an hour"
@@ -25577,6 +25585,10 @@ msgstr "Η προβολή του δεν πέρασε τον έλεγχο εγκ�
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Its view was not shown. {reason}"
 msgstr "Η προβολή του δεν εμφανίστηκε. {reason}"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Its views read from there with it too, when they are open."
+msgstr "Οι προβολές του διαβάζουν επίσης από εκεί με αυτό όσο είναι ανοιχτές."
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Its workspace folder was not available"
@@ -37875,6 +37887,10 @@ msgid "Read from environment ({variable})"
 msgstr "Ανάγνωση από το περιβάλλον ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
+msgid "Read from its code and what it declares."
+msgstr "Διαβάστηκε από τον κώδικά του και όσα δηλώνει."
+
+#: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "Διαβάστηκε από τον κώδικά του."
 
@@ -39305,6 +39321,7 @@ msgstr "Η αφαίρεση απέτυχε"
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -42325,6 +42342,7 @@ msgstr "Σάββατο"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -42716,6 +42734,7 @@ msgid "Saved. Restart the connected {agent} to apply this choice."
 msgstr "{agentNameType, select, common {Αποθηκεύτηκε. Επανεκκινήστε τον συνδεδεμένο πράκτορα για να εφαρμοστεί αυτή η επιλογή.} other {Αποθηκεύτηκε. Επανεκκινήστε το συνδεδεμένο {agent} για να εφαρμοστεί αυτή η επιλογή.}}"
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 msgid "Saved. Type a new one to replace it"
 msgstr "Αποθηκεύτηκε. Πληκτρολογήστε νέο για αντικατάσταση"
 
@@ -45759,6 +45778,7 @@ msgid "Sign-in tokens, provider API keys, and connected service credentials use 
 msgstr "Τα διακριτικά σύνδεσης, τα κλειδιά API παρόχων και τα διαπιστευτήρια συνδεδεμένων υπηρεσιών χρησιμοποιούν αυτόν τον χώρο."
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/flow-trust-details.tsx
 msgid "Sign-ins"
 msgstr "Συνδέσεις"
 
@@ -48573,6 +48593,7 @@ msgstr "Μόνο ομάδα"
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -51144,6 +51165,10 @@ msgstr "Το πλαϊνό πλαίσιο"
 #: src/providers/connection-provider.tsx
 msgid "The sign-in could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση των στοιχείων σύνδεσης."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
+msgstr "Τα στοιχεία σύνδεσης προστίθενται όταν στέλνεται ένα αίτημα. Ο κώδικας του πρόσθετου δεν τα βλέπει ποτέ και δεν πηγαίνουν σε άλλον διακομιστή."
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
@@ -55366,6 +55391,10 @@ msgstr "Όνομα χρήστη"
 msgid "Uses a container runtime on this computer"
 msgstr "Χρησιμοποιεί περιβάλλον εκτέλεσης κοντέινερ σε αυτόν τον υπολογιστή"
 
+#: src/lib/plugin-review.ts
+msgid "Uses a secret you give it: {secret}, on {hosts}"
+msgstr "Χρησιμοποιεί μυστικό που του δίνετε: {secret} (διακομιστές: {hosts})"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Uses background model calls, which count toward model usage. Models are set in Fleet."
 msgstr "Χρησιμοποιεί κλήσεις μοντέλου στο παρασκήνιο, που μετρούν στη χρήση μοντέλου. Τα μοντέλα ορίζονται στον Στόλο."
@@ -55393,6 +55422,10 @@ msgstr "Χρησιμοποιεί το δίκτυο απευθείας"
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "Χρησιμοποιεί τα μοντέλα μνήμης παρασκηνίου και ακολουθεί την πολιτική ελέγχου της Δημιουργίας μνημών."
+
+#: src/lib/plugin-review.ts
+msgid "Uses your saved connection: {connection}, on {hosts}"
+msgstr "Χρησιμοποιεί την αποθηκευμένη σύνδεσή σας: {connection} (διακομιστές: {hosts})"
 
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Using compatibility response routes"
@@ -56472,6 +56505,10 @@ msgstr "Τι χρειάζεται"
 msgid "What it says it does, and its skills"
 msgstr "Αυτό που λέει ότι κάνει και οι δεξιότητές του"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "What its plugins would sign in to could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των υπηρεσιών όπου θα συνδέονταν τα πρόσθετά του."
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
 msgstr "Τι φεύγει από αυτόν τον υπολογιστή"
@@ -57522,6 +57559,14 @@ msgstr "Εγκρίνατε το σχέδιο. Ο πράκτορας μπορεί
 msgid "You are counted under your team, not by name."
 msgstr "Καταμετράστε στην ομάδα σας, όχι ονομαστικά."
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
+msgstr "Δεν έχετε συνδεθεί ακόμη στην υπηρεσία {connection}. Συνδεθείτε από τις Ρυθμίσεις"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are signed in to {connection}"
+msgstr "Έχετε συνδεθεί στην υπηρεσία {connection}"
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "You asked for {target} on this message"
 msgstr "Ζητήσατε {target} σε αυτό το μήνυμα"
@@ -57889,6 +57934,10 @@ msgstr "Η σύνδεσή σας έληξε. Συνδεθείτε ξανά γι�
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "{agentNameType, select, common {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο πράκτορας θα ελέγξει τη σύνδεση εκεί.} other {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο πράκτορας {agent} θα ελέγξει τη σύνδεση εκεί.}}"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-in to {connection} ended. Sign in again in Settings"
+msgstr "Η σύνδεσή σας στην υπηρεσία {connection} έληξε. Συνδεθείτε ξανά από τις Ρυθμίσεις"
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"
 msgstr "Το θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο"
@@ -57897,6 +57946,10 @@ msgstr "Το θησαυροφυλάκιο συνδέσεων είναι κλει
 #: src/lib/credential-location.ts
 msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
 msgstr "Το κρυπτογραφημένο θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο. Ξεκλειδώστε το πρώτα για να συνδεθείτε ή να αποθηκεύσετε διαπιστευτήρια."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-ins"
+msgstr "Οι συνδέσεις σας"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

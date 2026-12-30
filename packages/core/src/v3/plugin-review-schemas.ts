@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pluginReviewCardSchema } from './plugin-card-contract.js';
 
 /**
  * What a person reviews before trusting a plugin (`GET /v1/plugins/{name}/review`).
@@ -67,6 +68,8 @@ export const pluginReviewSchema = z.object({
   servers: z.array(z.string()).default([]),
   /** Executable files changed since a version the person trusted; null: never trusted. */
   changed_since_trusted: z.array(z.string()).nullable().default(null),
+  /** The card of each plugin the person's yes would let run. */
+  cards: z.array(pluginReviewCardSchema).default([]),
 });
 
 export type PluginReview = z.infer<typeof pluginReviewSchema>;

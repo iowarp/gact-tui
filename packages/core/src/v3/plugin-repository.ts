@@ -35,6 +35,7 @@ import {
   type PluginChangeApply,
   type SessionAgent,
 } from './plugin-domain.js';
+import { pluginSignInsSchema, type PluginSignIns } from './plugin-card-contract.js';
 import { pluginReviewSchema, type PluginReview } from './plugin-review-schemas.js';
 import {
   sessionSettingsSchema,
@@ -50,6 +51,9 @@ import {
 } from './tool-settings-schemas.js';
 
 const PLUGIN_REVIEW_PATH = /^\/v1\/plugins\/[^/?#]+\/review$/u;
+
+const signInsPath = (marketplace: string, plugin: string) =>
+  `/v1/plugins/${encodeURIComponent(marketplace)}/${encodeURIComponent(plugin)}/sign-ins`;
 
 const registrySchema = z.object({
   servers: z.array(
@@ -279,6 +283,35 @@ export class PluginRepository extends SessionObservabilityRepository {
       path: reviewUrl,
       decode: (value) => pluginReviewSchema.parse(value),
       signal,
+    });
+  }
+
+  /** A plugin's sign-ins, each with its hosts and what it lacks. */
+  public pluginSignIns(
+    marketplace: string,
+    plugin: string,
+    signal?: AbortSignal,
+  ): Promise<PluginSignIns> {
+    return this.transport.request({
+      method: 'GET',
+      path: signInsPath(marketplace, plugin),
+      decode: (value) => pluginSignInsSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Give a plugin a secret of its own; `null` makes the service forget it. */
+  public setPluginSecret(
+    marketplace: string,
+    plugin: string,
+    name: string,
+    secret: string | null,
+  ): Promise<PluginSignIns> {
+    return this.transport.request({
+      method: secret === null ? 'DELETE' : 'PUT',
+      path: `${signInsPath(marketplace, plugin)}/${encodeURIComponent(name)}`,
+      ...(secret === null ? {} : { body: { secret } }),
+      decode: (value) => pluginSignInsSchema.parse(value),
     });
   }
 

@@ -12,6 +12,7 @@ export * from './stop-scope.js';
 export * from './usage-domain.js';
 export * from './work-state.js';
 export * from './interaction-domain.js';
+export * from './plugin-card-contract.js';
 export * from './plugin-domain.js';
 export * from './flow-run-domain.js';
 export * from './science-log.js';

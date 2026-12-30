@@ -3429,6 +3429,10 @@ msgstr "Conexión de {label}"
 msgid "{label} could not be opened"
 msgstr "No se pudo abrir {label}"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "{label} could not be saved. Check that it is one line of text, and try again."
+msgstr "No se pudo guardar «{label}». Comprueba que sea una sola línea de texto y vuelve a intentarlo."
+
 #: src/components/reui/date-selector.tsx
 msgid "{label} date"
 msgstr "Fecha de {label}"
@@ -22891,6 +22895,10 @@ msgstr "Objetivo: {title}"
 msgid "Goals"
 msgstr "Objetivos"
 
+#: src/components/clio/plugin-review-dialog.tsx
+msgid "Goes online to {hosts}"
+msgstr "Se conecta a internet: {hosts}"
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Goes to ElevenLabs, {basePrice} an hour"
@@ -25577,6 +25585,10 @@ msgstr "Su vista no superó la validación."
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Its view was not shown. {reason}"
 msgstr "Su vista no se mostró. {reason}"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Its views read from there with it too, when they are open."
+msgstr "Sus vistas también leen de ahí con él mientras están abiertas."
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Its workspace folder was not available"
@@ -37875,6 +37887,10 @@ msgid "Read from environment ({variable})"
 msgstr "Leído del entorno ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
+msgid "Read from its code and what it declares."
+msgstr "Leído de su código y de lo que declara."
+
+#: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "Leído a partir de su código."
 
@@ -39305,6 +39321,7 @@ msgstr "Falló la eliminación"
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -42325,6 +42342,7 @@ msgstr "Sábado"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -42716,6 +42734,7 @@ msgid "Saved. Restart the connected {agent} to apply this choice."
 msgstr "Guardado. Reinicia el {agentNameType, select, common {agente} other {{agent}}} conectado para aplicar esta elección."
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 msgid "Saved. Type a new one to replace it"
 msgstr "Guardado. Escribe uno nuevo para sustituirlo"
 
@@ -45759,6 +45778,7 @@ msgid "Sign-in tokens, provider API keys, and connected service credentials use 
 msgstr "Los tokens de inicio de sesión, claves de API de proveedores y credenciales de servicios conectados usan este almacén."
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/flow-trust-details.tsx
 msgid "Sign-ins"
 msgstr "Inicios de sesión"
 
@@ -48573,6 +48593,7 @@ msgstr "Solo equipo"
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -51144,6 +51165,10 @@ msgstr "El panel lateral"
 #: src/providers/connection-provider.tsx
 msgid "The sign-in could not be saved."
 msgstr "No se pudo guardar el inicio de sesión."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
+msgstr "El inicio de sesión se añade al enviar cada solicitud. El código del complemento nunca lo ve y no va a ningún otro host."
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
@@ -55366,6 +55391,10 @@ msgstr "Nombre de usuario"
 msgid "Uses a container runtime on this computer"
 msgstr "Usa un entorno de contenedores en este equipo"
 
+#: src/lib/plugin-review.ts
+msgid "Uses a secret you give it: {secret}, on {hosts}"
+msgstr "Usa un secreto que tú le das: {secret}, en {hosts}"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Uses background model calls, which count toward model usage. Models are set in Fleet."
 msgstr "Usa llamadas al modelo en segundo plano, que cuentan para el uso del modelo. Los modelos se configuran en Flota."
@@ -55393,6 +55422,10 @@ msgstr "Usa la red directamente"
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "Usa tus modelos de memoria en segundo plano y sigue la política de revisión de Crear memorias."
+
+#: src/lib/plugin-review.ts
+msgid "Uses your saved connection: {connection}, on {hosts}"
+msgstr "Usa tu conexión guardada: {connection}, en {hosts}"
 
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Using compatibility response routes"
@@ -56472,6 +56505,10 @@ msgstr "Lo que necesita"
 msgid "What it says it does, and its skills"
 msgstr "Lo que dice que hace y sus habilidades"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "What its plugins would sign in to could not be read."
+msgstr "No se pudo leer dónde iniciarían sesión sus complementos."
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
 msgstr "Qué sale de este equipo"
@@ -57522,6 +57559,14 @@ msgstr "Aprobaste el plan. El agente ya puede modificar archivos, preguntando an
 msgid "You are counted under your team, not by name."
 msgstr "Se te cuenta dentro de tu equipo, no por nombre."
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
+msgstr "Aún no has iniciado sesión en {connection}. Hazlo en Ajustes"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "You are signed in to {connection}"
+msgstr "Has iniciado sesión en {connection}"
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "You asked for {target} on this message"
 msgstr "Pediste {target} en este mensaje"
@@ -57889,6 +57934,10 @@ msgstr "Tu inicio de sesión caducó. Inicia sesión de nuevo para continuar."
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "El retorno de tu inicio de sesión se envió a la ventana que lo abrió. {agentNameType, select, common {El agente} other {{agent}}} comprobará la conexión allí."
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-in to {connection} ended. Sign in again in Settings"
+msgstr "Tu inicio de sesión en {connection} terminó. Vuelve a iniciar sesión en Ajustes"
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"
 msgstr "Tu bóveda de inicios de sesión está bloqueada"
@@ -57897,6 +57946,10 @@ msgstr "Tu bóveda de inicios de sesión está bloqueada"
 #: src/lib/credential-location.ts
 msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
 msgstr "Tu caja de inicios de sesión está bloqueada. Desbloquéala primero para iniciar sesión o guardar credenciales."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "Your sign-ins"
+msgstr "Tus inicios de sesión"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

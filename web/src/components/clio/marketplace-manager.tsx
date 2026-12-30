@@ -15,6 +15,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { SlotButton } from './extension-parts';
 import { CheckReport } from './plugin-check-report';
 import { PluginMarketplaceDialog, type PluginMarketplaceInput } from './plugin-marketplace-dialog';
+import { MarketplaceSignIns } from './plugin-sign-ins';
 import { DialogFrame } from './primitives/dialog-frame';
 import { t, ph, plural } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -109,8 +110,7 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } =
-    useConnectionActionOrigin();
+  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const [installing, setInstalling] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>();
@@ -378,6 +378,9 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
                 : t`Its plugins can run commands, start servers and run hooks on this service. Trust only sources you know. An update that changes executable parts asks again.`
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
+          {confirm?.kind === 'trust' ? (
+            <MarketplaceSignIns name={confirm.marketplace.name} />
+          ) : null}
           {target?.source ? (
             <p className="mt-2 truncate font-mono text-xs text-faint">{target.source}</p>
           ) : null}

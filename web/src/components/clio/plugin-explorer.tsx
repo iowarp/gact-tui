@@ -43,6 +43,7 @@ import { useExternalAgentSessions } from '@/lib/external-agents';
 import { ExternalAgentSettings } from './external-agent-settings';
 import { FileViewerShell } from './file-viewer-shell';
 import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
+import { InstalledPluginSignIns } from './plugin-sign-ins';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
 import { DetailPane } from './primitives/detail-pane';
@@ -112,8 +113,7 @@ export function PluginDetailPane({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } =
-    useConnectionActionOrigin();
+  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const catalog = usePluginCatalog();
   const supported = useExtensionsSupported();
   const inspection = useQuery({
@@ -577,6 +577,9 @@ function Capabilities({
       {plugin.description ? (
         <p className="mt-3 leading-5 text-muted-foreground">{plugin.description}</p>
       ) : null}
+      {skillView ? null : (
+        <InstalledPluginSignIns marketplace={plugin.marketplace} plugin={plugin.id} />
+      )}
       {plugin.members.length ? (
         <>
           <SettingsGroupLabel>{t`Plugins in this pack`}</SettingsGroupLabel>
