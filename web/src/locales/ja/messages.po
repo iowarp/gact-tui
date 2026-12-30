@@ -6212,6 +6212,10 @@ msgstr "{waiting}件があなたを待っています"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{what}: its tool server {holder} can sign in to other machines as you"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address})、エージェント {agent}"
@@ -6812,6 +6816,10 @@ msgstr "専用の利用枠とサイトの許可リスト。"
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
 msgstr "{agent}が動作しているコンピューターのAWS設定にあるプロファイルです。"
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "A program named beside a secret receives it and can read it. No other plugin gets it."
+msgstr ""
+
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
 msgstr "{agent}のコンピューター上のプログラム"
@@ -6865,7 +6873,15 @@ msgid "A second AI agent reviews tool calls."
 msgstr "別の AI エージェントがツール呼び出しを確認します。"
 
 #: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, given to its program {programs}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
 msgid "A secret you give it, {secret}, on {hosts}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, on {hosts}, through its tool server {programs}"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -25747,7 +25763,7 @@ msgid "It can't run here right now."
 msgstr "現在ここでは実行できません。"
 
 #: src/lib/plugin-card-text.ts
-msgid "It cannot approve anything for you, or read your passwords, your keys or {agent}’s own files."
+msgid "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
@@ -26021,6 +26037,10 @@ msgstr ""
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
 msgstr "会話のフォルダーで作業し、そこにあるファイルを変更します。"
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "It works without it."
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "it-security@example.org"
@@ -58931,6 +58951,10 @@ msgstr "あなたのメールアドレス。OpenAlexはそこにキーの有効�
 msgid "Your identity is not attached to telemetry batches."
 msgstr "テレメトリのバッチに個人情報は付与されません。"
 
+#: src/lib/plugin-card-text.ts
+msgid "Your Kerberos ticket"
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgid "Your key"
 msgstr "あなたのキー"
@@ -59120,6 +59144,10 @@ msgstr "ソース"
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
 msgstr "SSH接続は別途認証されます。"
+
+#: src/lib/plugin-card-text.ts
+msgid "Your SSH keys, through your SSH agent"
+msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"

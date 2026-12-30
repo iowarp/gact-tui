@@ -49,6 +49,10 @@ class Bench(Plugin):
     tabs = [Tab("runs", title="Bench runs", page="pages/runs.html")]
     tools = [count_runs${listed}]
 `;
+/** A tool server that is given the person's SSH agent and a key of its own. */
+const RUNNER = `\
+    mcp = [McpServer.stdio("runner", "runner-mcp", optional=True, env={
+        "KEY": Secret.env("RUNNER_KEY"), "SSH_AUTH_SOCK": "\${CLIO_SSH_AGENT:-}"})]`;
 const WIPE = `
 
 @tool
@@ -308,7 +312,9 @@ test('the trust of a marketplace and a plugin’s page show the same card', asyn
     join(folder, 'plugin.py'),
     bench('On the shelf:')
       .replace('class Bench', 'class ShelfLab')
-      .replace('"Bench"', '"Shelf lab"'),
+      .replace('"Bench"', '"Shelf lab"')
+      .replace('import Plugin,', 'import McpServer, Plugin, Secret,')
+      .replace('    network =', `${RUNNER}\n    network =`),
   );
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
@@ -327,6 +333,17 @@ test('the trust of a marketplace and a plugin’s page show the same card', asyn
   await expect(row(dialog, 'Connects to')).toContainText('runs.example.org, on the internet', TURN);
   await expect(row(dialog, 'Shows you')).toContainText('Bench runs, a tab beside the conversation');
   await expect(dialog).not.toContainText(/hook|MCP/u);
+  // What its tool server is given of the person's: their SSH agent, and a key they type here.
+  await expect(row(dialog, 'Uses')).toContainText(
+    'Your SSH keys, through your SSH agent: its tool server runner can sign in to other machines',
+  );
+  const secret = dialog.locator('[data-slot="plugin-sign-in"]');
+  await expect(secret).toContainText('RUNNER_KEY, given to its program runner');
+  await expect(dialog).toContainText('receives it and can read it. No other plugin gets it.');
+  await expect(dialog).not.toContainText('never sees it');
+  await secret.getByLabel('RUNNER_KEY').fill('a-key-of-mine');
+  await secret.getByRole('button', { name: 'Save' }).click();
+  await expect(secret.getByRole('button', { name: 'Remove' })).toBeVisible(TURN);
   await shot(page, 'marketplace-1440');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500); // the dialog moves to its phone place

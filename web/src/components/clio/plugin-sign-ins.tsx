@@ -10,7 +10,7 @@ import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 
 /**
- * The sign-ins of one plugin, with the field for each secret of its own. The value goes
+ * The sign-ins of one plugin and the secrets its tool servers take, with the field for each secret of its own. The value goes
  * to the service's vault and never comes back here: only whether there is one.
  */
 export function PluginSignIns({
@@ -38,6 +38,9 @@ export function PluginSignIns({
             <KeyRoundIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
             <div className="grid min-w-0 flex-1 gap-1">
               <span className="min-w-0 break-words">{signInSentence(signIn)}</span>
+              {signIn.optional ? (
+                <span className="text-xs text-muted-foreground">{t`It works without it.`}</span>
+              ) : null}
               {signIn.views ? (
                 <span className="text-xs text-muted-foreground">
                   {t`Its views read from there with it too, when they are open.`}
@@ -57,9 +60,16 @@ export function PluginSignIns({
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted-foreground">
-        {t`The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host.`}
-      </p>
+      {signIns.some(({ servers }) => servers.length === 0) ? (
+        <p className="text-xs text-muted-foreground">
+          {t`The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host.`}
+        </p>
+      ) : null}
+      {signIns.some(({ servers }) => servers.length > 0) ? (
+        <p className="text-xs text-muted-foreground">
+          {t`A program named beside a secret receives it and can read it. No other plugin gets it.`}
+        </p>
+      ) : null}
     </section>
   );
 }

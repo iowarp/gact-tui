@@ -210,9 +210,11 @@ function online(line: Line<'online'>): string {
     : t`${host}, on the internet`;
 }
 
-/** One sign-in: which one it uses, and the hosts it goes to. */
+/** One sign-in: which one it uses, and the hosts it goes to or the programs that receive it. */
 export function signInSentence(
-  line: Pick<PluginSignInLine, 'connection' | 'connection_title' | 'title' | 'name' | 'hosts'>,
+  line: Pick<PluginSignInLine, 'connection' | 'connection_title' | 'title' | 'name' | 'hosts'> & {
+    servers?: readonly string[];
+  },
 ): string {
   const hosts = formatList(line.hosts, { and: true });
   if (line.connection) {
@@ -220,11 +222,27 @@ export function signInSentence(
     return t`Your saved connection to ${connection}, on ${hosts}`;
   }
   const secret = line.title || line.name;
+  const programs = formatList(line.servers ?? [], { and: true });
+  if (programs && hosts) {
+    return t`A secret you give it, ${secret}, on ${hosts}, through its tool server ${programs}`;
+  }
+  if (programs) return t`A secret you give it, ${secret}, given to its program ${programs}`;
   return t`A secret you give it, ${secret}, on ${hosts}`;
 }
 
 function secret({ name, holder, host }: Line<'secret'>): string {
   return host ? t`Your ${name}, sent to ${host}` : t`Your ${name}, given to its program ${holder}`;
+}
+
+const IDENTITIES: Record<string, string> = {
+  ssh_agent: t`Your SSH keys, through your SSH agent`,
+  kerberos: t`Your Kerberos ticket`,
+};
+
+/** What a tool server signs in to other machines as the person with. */
+function identity({ identity: kind, holder }: Line<'identity'>): string {
+  const what = said(IDENTITIES, kind);
+  return t`${what}: its tool server ${holder} can sign in to other machines as you`;
 }
 
 const named = ({ title, name }: { title: string; name: string }) =>
@@ -514,6 +532,8 @@ function phraseOf(line: PluginCardLine): Phrase | undefined {
       return ['hands_work', handsWork(line)];
     case 'secret':
       return ['sign_ins', secret(line)];
+    case 'identity':
+      return ['sign_ins', identity(line)];
     case 'connection': {
       const { connection, name } = line;
       return ['sign_ins', t`Your saved connection to ${connection}, in its tool server ${name}`];
@@ -586,7 +606,7 @@ export const LISTED: ReadonlySet<CardRowId> = new Set([
 
 /**
  * A whole card as rows. Where the service holds the plugin to its card, that it connects to
- * nothing is said too. `elsewhere` names sign-ins shown apart, with the field to give them.
+ * nothing is said too. `elsewhere` names sign-ins and secrets shown apart, with the field to give them.
  */
 export function wholeCardRows(
   card: PluginCard,
@@ -594,12 +614,14 @@ export function wholeCardRows(
 ): CardRow[] {
   const rows = cardRows(
     card.lines.filter(
-      (line) => line.kind !== 'behavior' && !(line.kind === 'sign_in' && elsewhere.has(line.name)),
+      (line) =>
+        line.kind !== 'behavior' &&
+        !((line.kind === 'sign_in' || line.kind === 'secret') && elsewhere.has(line.name)),
     ),
   );
   if (!card.confined || card.kind !== 'plugin') return rows;
   const reaches = card.lines.some(({ kind }) =>
-    ['online', 'sign_in', 'hands_work', 'connection'].includes(kind),
+    ['online', 'sign_in', 'hands_work', 'connection', 'identity'].includes(kind),
   );
   if (!reaches) {
     const nowhere: CardRow = {
@@ -615,7 +637,7 @@ export function wholeCardRows(
 
 /** What no plugin the service holds to its card can do. */
 export function confinedSentence(): string {
-  return t`It cannot approve anything for you, or read your passwords, your keys or ${agent}’s own files.`;
+  return t`It cannot approve anything for you, or read ${agent}’s own files, or any password or key that this card does not list.`;
 }
 
 /** What the author says a plugin does: its own words first, then each behavior's. */

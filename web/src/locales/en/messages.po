@@ -6211,6 +6211,10 @@ msgstr "{waiting} waiting for you"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{what}: its tool server {holder} can sign in to other machines as you"
+msgstr "{what}: its tool server {holder} can sign in to other machines as you"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address}), agent {agent}"
@@ -6811,6 +6815,10 @@ msgstr "A private allowance and site allowlists."
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
 msgstr "A profile in the AWS configuration of the computer {agentNameType, select, common {the agent} other {{agent}}} runs on."
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "A program named beside a secret receives it and can read it. No other plugin gets it."
+msgstr "A program named beside a secret receives it and can read it. No other plugin gets it."
+
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
 msgstr "A program on {agentNameType, select, common {the agent} other {{agent}}}’s computer"
@@ -6864,8 +6872,16 @@ msgid "A second AI agent reviews tool calls."
 msgstr "A second AI agent reviews tool calls."
 
 #: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, given to its program {programs}"
+msgstr "A secret you give it, {secret}, given to its program {programs}"
+
+#: src/lib/plugin-card-text.ts
 msgid "A secret you give it, {secret}, on {hosts}"
 msgstr "A secret you give it, {secret}, on {hosts}"
+
+#: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, on {hosts}, through its tool server {programs}"
+msgstr "A secret you give it, {secret}, on {hosts}, through its tool server {programs}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "A separate browser"
@@ -25746,8 +25762,8 @@ msgid "It can't run here right now."
 msgstr "It can't run here right now."
 
 #: src/lib/plugin-card-text.ts
-msgid "It cannot approve anything for you, or read your passwords, your keys or {agent}’s own files."
-msgstr "It cannot approve anything for you, or read your passwords, your keys or {agentNameType, select, common {the agent} other {{agent}}}’s own files."
+msgid "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
+msgstr "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
 
 #: src/components/clio/connector-pane.tsx
 msgid "It cannot be enabled on this computer."
@@ -26020,6 +26036,10 @@ msgstr "It was written for another agent and does not state what it does, so it 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
 msgstr "It works in the conversation’s folder and changes the files there."
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "It works without it."
+msgstr "It works without it."
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "it-security@example.org"
@@ -58930,6 +58950,10 @@ msgstr "Your email address. OpenAlex sends the key’s activation link there."
 msgid "Your identity is not attached to telemetry batches."
 msgstr "Your identity is not attached to telemetry batches."
 
+#: src/lib/plugin-card-text.ts
+msgid "Your Kerberos ticket"
+msgstr "Your Kerberos ticket"
+
 #: src/lib/search-source-status.ts
 msgid "Your key"
 msgstr "Your key"
@@ -59119,6 +59143,10 @@ msgstr "Your sources"
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
 msgstr "Your SSH connection is authenticated separately."
+
+#: src/lib/plugin-card-text.ts
+msgid "Your SSH keys, through your SSH agent"
+msgstr "Your SSH keys, through your SSH agent"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"

@@ -218,6 +218,13 @@ const knownLineSchemas = [
     host: z.string().default(''),
   }),
   z.object({
+    kind: z.literal('identity'),
+    /** `ssh_agent` or `kerberos`: what of the person's it signs in to other machines with. */
+    identity: word,
+    /** The tool server that has it. */
+    holder: z.string().min(1),
+  }),
+  z.object({
     kind: z.literal('connection'),
     name: z.string().min(1),
     connection: z.string().min(1),
@@ -315,8 +322,14 @@ export const pluginSignInStates = [
   'needs_secret',
 ] as const;
 
-/** One sign-in with its state. It never carries a value. */
+/** One sign-in, or secret of a program the plugin brings, with its state. Never a value. */
 export const pluginSignInSchema = pluginSignInLineSchema.omit({ kind: true }).extend({
+  /** Where it is sent. Empty for a secret that only a program on this computer is given. */
+  hosts: z.array(z.string().min(1)),
+  /** The tool servers and programs of the plugin that are given its value. Empty: none is. */
+  servers: z.array(z.string().min(1)).default([]),
+  /** The plugin works without it. */
+  optional: z.boolean().default(false),
   /** Where the person gets a secret, in the author's words. */
   description: z.string().default(''),
   state: z.enum(pluginSignInStates),

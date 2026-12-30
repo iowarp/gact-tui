@@ -6204,6 +6204,10 @@ msgstr ""
 msgid "{waitingSummary} {waiting}"
 msgstr ""
 
+#: src/lib/plugin-card-text.ts
+msgid "{what}: its tool server {holder} can sign in to other machines as you"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr ""
@@ -6804,6 +6808,10 @@ msgstr ""
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
 msgstr ""
 
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "A program named beside a secret receives it and can read it. No other plugin gets it."
+msgstr ""
+
 #: src/lib/peers.ts
 msgid "A program on {agent}’s computer"
 msgstr ""
@@ -6857,7 +6865,15 @@ msgid "A second AI agent reviews tool calls."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, given to its program {programs}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
 msgid "A secret you give it, {secret}, on {hosts}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "A secret you give it, {secret}, on {hosts}, through its tool server {programs}"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -25730,7 +25746,7 @@ msgid "It can't run here right now."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "It cannot approve anything for you, or read your passwords, your keys or {agent}’s own files."
+msgid "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
@@ -26003,6 +26019,10 @@ msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
+msgstr ""
+
+#: src/components/clio/plugin-sign-ins.tsx
+msgid "It works without it."
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -58913,6 +58933,10 @@ msgstr ""
 msgid "Your identity is not attached to telemetry batches."
 msgstr ""
 
+#: src/lib/plugin-card-text.ts
+msgid "Your Kerberos ticket"
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgid "Your key"
 msgstr ""
@@ -59101,6 +59125,10 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "Your SSH keys, through your SSH agent"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
