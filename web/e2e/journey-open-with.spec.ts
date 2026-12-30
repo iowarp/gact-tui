@@ -8,6 +8,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { openFrameOpenMenu } from './file-viewer-setup';
 import {
   agentCheckoutPath,
   apiJson,
@@ -68,7 +69,7 @@ interface MyPlugins {
 
 async function openWith(page: Page): Promise<Locator> {
   const viewer = canvasOf(page).locator('[data-slot="file-viewer"]');
-  await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
+  await openFrameOpenMenu(page, viewer.locator('[data-slot="frame-bar"]'));
   await page.getByRole('menuitem', { name: 'Open with…' }).click();
   const chooser = page.getByRole('dialog', { name: 'Open with' });
   await expect(chooser).toBeVisible();

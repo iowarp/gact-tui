@@ -2,6 +2,7 @@ import type { PluginFile } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PackageIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
@@ -13,6 +14,7 @@ import { cardRows, isEmptyDifference } from '@/lib/plugin-card-text';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { InstalledPluginScope } from './installed-plugin-scope';
 import { PluginCard } from './plugin-card';
 import { viewEngine } from './plugin-view/view-engine';
 import { StateView } from './primitives/state-view';
@@ -23,6 +25,9 @@ const { agent } = vocab;
 
 /** The marketplace of the plugins that are part of the service itself. */
 const BUILTIN_MARKETPLACE = 'clio-builtin';
+
+/** What the marketplace of a project's plugins starts with. */
+const PROJECT_MARKETPLACE = 'project-';
 
 const reviewPath = (name: string) => `/v1/plugins/${encodeURIComponent(name)}/review`;
 
@@ -75,12 +80,20 @@ export function InstalledPluginCard({
   const { settings } = useConnectionSettings();
   const builtin = marketplace === BUILTIN_MARKETPLACE;
   const own = marketplace === LOCAL_MARKETPLACE;
+  const { workspaceId = '' } = useParams();
+  const inProject = marketplace.startsWith(PROJECT_MARKETPLACE);
+  const workspace = inProject ? workspaceId : '';
   // A plugin file goes by its own name; any other is among the cards of its marketplace.
   const cards = usePluginCards(own ? plugin : marketplace, plugin, !builtin);
   const files = useQuery({
-    queryKey: queryKeys.key('plugin-files', settings.endpoint, connectionScope(settings)),
-    queryFn: ({ signal }) => repository.pluginFiles(signal),
-    enabled: own,
+    queryKey: queryKeys.key(
+      'plugin-files',
+      settings.endpoint,
+      connectionScope(settings),
+      workspace,
+    ),
+    queryFn: ({ signal }) => repository.pluginFiles(signal, workspace),
+    enabled: own || Boolean(workspace),
   });
   if (builtin) {
     return (
@@ -107,18 +120,18 @@ export function InstalledPluginCard({
         marketplace={marketplace}
         onChanged={() => {
           void cards.refetch();
-          if (own) void files.refetch();
+          if (own || workspace) void files.refetch();
         }}
         plugin={plugin}
         signIns={found.sign_ins}
       />
-      {file ? <FileActions file={file} /> : null}
+      {file ? <FileActions file={file} workspaceId={workspace} /> : null}
     </div>
   );
 }
 
-/** Going back to the version before, and looking for newer packages. */
-function FileActions({ file }: { file: PluginFile }) {
+/** Where it is used, going back to the version before, and looking for newer packages. */
+function FileActions({ file, workspaceId }: { file: PluginFile; workspaceId: string }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -127,8 +140,9 @@ function FileActions({ file }: { file: PluginFile }) {
       queryKeys.key('plugin-files', settings.endpoint, connectionScope(settings)),
       ['plugin-review', connectionScope(settings)],
     ]);
+  const asked = { ref: file.ref, ...(workspaceId ? { workspace_id: workspaceId } : {}) };
   const undo = useMutation({
-    mutationFn: () => repository.undoPluginFile({ ref: file.ref }),
+    mutationFn: () => repository.undoPluginFile(asked),
     onSuccess: async () => {
       await after();
       toast.success(t`The version from before is used again, from the next message.`);
@@ -136,7 +150,7 @@ function FileActions({ file }: { file: PluginFile }) {
     onError: (error) => toast.error(t`Could not go back`, { description: error.message }),
   });
   const update = useMutation({
-    mutationFn: () => repository.updatePluginPackages({ ref: file.ref }),
+    mutationFn: () => repository.updatePluginPackages(asked),
     onSuccess: async () => {
       await after();
       toast.success(t`Newer packages, if there are any, wait for you to accept them.`);
@@ -145,9 +159,8 @@ function FileActions({ file }: { file: PluginFile }) {
       toast.error(t`Could not look for newer packages`, { description: error.message }),
   });
   const installs = file.card?.lines.some(({ kind }) => kind === 'installs');
-  if (!file.can_undo && !installs) return null;
-  return (
-    <div className="flex flex-wrap gap-1.5">
+  const buttons = (
+    <div className="flex flex-wrap gap-1.5 empty:hidden">
       {file.can_undo ? (
         <Button
           disabled={undo.isPending}
@@ -173,6 +186,12 @@ function FileActions({ file }: { file: PluginFile }) {
         </Button>
       ) : null}
     </div>
+  );
+  return (
+    <>
+      <InstalledPluginScope file={file} onChanged={after} />
+      {buttons}
+    </>
   );
 }
 

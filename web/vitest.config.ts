@@ -22,6 +22,7 @@ const nodeContracts = [
   'src/tauri/secure-credentials.test.ts',
 ];
 const domContracts = [
+  'src/components/clio/viewer-registry.test.ts',
   'src/lib/legacy-credential-storage.test.ts',
   'src/tauri/ssh-transport-attachment.test.ts',
 ];
@@ -42,7 +43,10 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     projects: [
       { extends: true, test: { name: 'contracts', include: nodeContracts, environment: 'node' } },
-      { extends: true, test: { name: 'contracts-dom', include: domContracts, environment: 'jsdom' } },
+      {
+        extends: true,
+        test: { name: 'contracts-dom', include: domContracts, environment: 'jsdom' },
+      },
     ],
   },
 });

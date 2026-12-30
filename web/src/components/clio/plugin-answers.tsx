@@ -1,10 +1,13 @@
-import type { PluginQuestionAnswer } from '@clio/core/v3';
+import type { PluginAppliesTo, PluginOpens, PluginQuestionAnswer } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
+import { APPLIES_TO, chosenSentence, opensNowSentence } from '@/lib/plugin-question';
 import { cn } from '@/lib/utils';
 import { APPROVE_TONE } from './approval-decision';
-import { AskButton, AskOptions } from './ask-card';
+import { AskButton, AskOptions, AskSection } from './ask-card';
 import { respondFromControl } from './interaction-control';
 import { t } from '@lingui/core/macro';
 
@@ -19,25 +22,44 @@ const ANSWERS: Record<string, string> = {
   decline: t({ message: 'Decline', context: 'answer to an ask' }),
 };
 
+/** Where the plugin is to be used, chosen as it is accepted. */
+export interface PluginScopeChoice {
+  choices: readonly PluginAppliesTo[];
+  value: PluginAppliesTo;
+  onChange: (value: PluginAppliesTo) => void;
+}
+
+/** Files that have a viewer already, and which of them the plugin's is to open. */
+export interface PluginOpensChoice {
+  choices: readonly PluginOpens[];
+  value: readonly string[];
+  onChange: (value: string[]) => void;
+}
+
 /**
- * The buttons the service offers, the yes last and filled: on the card, and in a window opened
- * from it.
+ * What the person decides: where the plugin is to be used, when the service offers a choice, and
+ * which files that have a viewer it takes over, and its buttons, the yes last and filled. On the card, and in a window opened from it.
  */
 export function PluginAnswers({
   answers,
   disabled,
   onAnswer,
+  scope,
+  opens,
   className,
 }: {
+  scope?: PluginScopeChoice;
+  opens?: PluginOpensChoice;
   answers: readonly PluginQuestionAnswer[];
   disabled?: boolean;
   onAnswer: (answer: PluginQuestionAnswer) => Promise<void> | void;
   className?: string;
 }) {
-  return (
+  const asks = Boolean(scope?.choices.length || opens?.choices.length);
+  const buttons = (
     <AskOptions
       aria-label={t`Decision`}
-      className={cn('justify-end @max-[420px]/ask:flex-col-reverse', className)}
+      className={cn('justify-end @max-[420px]/ask:flex-col-reverse', !asks && className)}
     >
       {[...answers].reverse().map((answer) => {
         const props = {
@@ -57,6 +79,78 @@ export function PluginAnswers({
         );
       })}
     </AskOptions>
+  );
+  if (!asks) return buttons;
+  return (
+    <div className={className}>
+      {opens?.choices.length ? <OpensChoice {...opens} disabled={disabled} /> : null}
+      {scope?.choices.length ? <ScopeChoice {...scope} disabled={disabled} /> : null}
+      {buttons}
+    </div>
+  );
+}
+
+function OpensChoice({
+  choices,
+  value,
+  onChange,
+  disabled,
+}: PluginOpensChoice & { disabled?: boolean }) {
+  return (
+    <AskSection className="grid gap-1 pt-2 text-menu" data-slot="plugin-opens">
+      {choices.map((row) => {
+        const type = row.file_type;
+        return (
+          <label className="flex cursor-pointer flex-wrap items-center gap-x-1.5" key={type}>
+            <Checkbox
+              checked={value.includes(type)}
+              disabled={disabled}
+              onCheckedChange={(on) =>
+                onChange(on === true ? [...value, type] : value.filter((held) => held !== type))
+              }
+            />
+            {t`Open ${type} files with it`}
+            <span className="text-muted-foreground">{opensNowSentence(row)}</span>
+          </label>
+        );
+      })}
+    </AskSection>
+  );
+}
+
+function ScopeChoice({
+  choices,
+  value,
+  onChange,
+  disabled,
+}: PluginScopeChoice & { disabled?: boolean }) {
+  const id = useId();
+  return (
+    <AskSection className="grid gap-1 pt-2 text-menu" data-slot="plugin-scope">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span className="font-medium" id={`${id}-label`}>
+          {t`Use it in:`}
+        </span>
+        <RadioGroup
+          aria-describedby={`${id}-means`}
+          aria-labelledby={`${id}-label`}
+          className="flex w-auto flex-wrap gap-x-4 gap-y-1.5"
+          disabled={disabled}
+          onValueChange={(next) => onChange(next as PluginAppliesTo)}
+          value={value}
+        >
+          {choices.map((choice) => (
+            <label className="flex cursor-pointer items-center gap-1.5" key={choice}>
+              <RadioGroupItem value={choice} />
+              {APPLIES_TO[choice]}
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
+      <p aria-live="polite" className="text-muted-foreground" id={`${id}-means`}>
+        {chosenSentence(value)}
+      </p>
+    </AskSection>
   );
 }
 

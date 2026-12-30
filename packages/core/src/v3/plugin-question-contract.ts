@@ -36,6 +36,27 @@ export const pluginQuestionAnswerSchema = z.object({
 });
 export type PluginQuestionAnswer = z.infer<typeof pluginQuestionAnswerSchema>;
 
+/**
+ * Where a plugin file is used: in the conversations it was added to, in its project's, or in
+ * all of the person's.
+ */
+export const pluginAppliesTo = ['here', 'workspace', 'every_conversation'] as const;
+export const pluginAppliesToSchema = z.enum(pluginAppliesTo);
+export type PluginAppliesTo = z.infer<typeof pluginAppliesToSchema>;
+
+/** One type of file a new viewer is for: `opens` of the question. */
+export const pluginOpensSchema = z.object({
+  /** `.scan`, or the whole name of a file without an extension. */
+  file_type: z.string().min(1),
+  view: z.string().min(1),
+  title: z.string().default(''),
+  /** What opens them without it: `text` is taken over by a yes, the others are asked about. */
+  now: z.enum(['text', 'clio', 'plugin']),
+  /** The other plugin's viewer. */
+  now_title: z.string().default(''),
+});
+export type PluginOpens = z.infer<typeof pluginOpensSchema>;
+
 export const pluginTrustKinds = ['add_plugin', 'run_flow'] as const;
 
 export const pluginQuestionSchema = z.object({
@@ -52,8 +73,10 @@ export const pluginQuestionSchema = z.object({
   place: z.string().nullable().default(null),
   path: z.string().default(''),
   workspace_id: z.string().default(''),
-  /** `every_conversation`, `workspace` or `here`. */
-  applies_to: z.string().min(1),
+  /** Where a yes has it used. */
+  applies_to: pluginAppliesToSchema,
+  /** What the person can choose instead, `applies_to` being selected; empty: no choice. */
+  applies_to_choices: z.array(pluginAppliesToSchema).default([]),
   author: z.string().default(''),
   authored_by_clio: z.boolean().default(false),
   /** Null for a plugin of another host's format, which states nothing CLIO can show. */
@@ -78,6 +101,8 @@ export const pluginQuestionSchema = z.object({
   /** This computer can confine its code. Else it runs with the person's own access. */
   can_confine: z.boolean(),
   has_page: z.boolean().default(false),
+  /** The types of file it has a new viewer for, when the agent made it. */
+  opens: z.array(pluginOpensSchema).default([]),
   /** How well the asking app's engine keeps the page in; null until the app said which it is. */
   containment: viewContainmentSchema.nullable().default(null),
   answers: z.array(pluginQuestionAnswerSchema).min(1),
@@ -154,10 +179,36 @@ export const pluginFileSchema = z.object({
     .nullable()
     .default(null),
   ...pluginApprovalsSchema.shape,
+  applies_to: pluginAppliesToSchema,
+  /** What it can be set to. */
+  applies_to_choices: z.array(pluginAppliesToSchema).default([]),
   /** The version accepted before the one that runs can be gone back to. */
   can_undo: z.boolean().default(false),
 });
 export type PluginFile = z.infer<typeof pluginFileSchema>;
+
+/** The conversations a plugin was added to: `GET /v1/plugins/mine/conversations`. */
+export const pluginConversationsSchema = z.object({
+  conversations: z.array(
+    z.object({
+      id: z.string().min(1),
+      title: z.string().default(''),
+      workspace_id: z.string().default(''),
+      /** The agent made it there. */
+      made_here: z.boolean().default(false),
+    }),
+  ),
+});
+export type PluginConversation = z.infer<typeof pluginConversationsSchema>['conversations'][number];
+
+/** What changes of where a plugin is used; `add` and `remove` are conversations. */
+export interface PluginScopeChange {
+  ref: string;
+  workspace_id?: string;
+  applies_to?: PluginAppliesTo;
+  add?: readonly string[];
+  remove?: readonly string[];
+}
 
 export const pluginFilesSchema = z.object({ plugins: z.array(pluginFileSchema).default([]) });
 
@@ -174,6 +225,8 @@ export const pluginFilesUpdatedSchema = z.object({
         can_undo: z.boolean().default(false),
         /** The views it has now and had not before, as its card's lines. */
         views: z.array(pluginViewLineSchema).default([]),
+        /** The types of file its viewers open by themselves here. */
+        opens: z.array(z.string()).default([]),
         /** The agent wrote it in this conversation. */
         made_here: z.boolean().default(false),
       }),

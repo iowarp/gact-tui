@@ -138,6 +138,7 @@ export type ClioQueryNamespace =
   | 'plugin-marketplaces'
   | 'plugin-marketplace-updates'
   | 'plugin-inspection'
+  | 'plugin-conversations'
   | 'plugin-files'
   | 'plugin-question'
   | 'plugins'
@@ -218,11 +219,7 @@ export const queryKeys = {
     limit: number,
     provenanceScope: 'active' | 'audit' = 'active',
   ) => ['execution-provenance', scope, sessionId, provider, limit, provenanceScope] as const,
-  sessionArtifacts: (
-    scope: string,
-    sessionId: string,
-    artifactScope?: 'active' | 'durable',
-  ) =>
+  sessionArtifacts: (scope: string, sessionId: string, artifactScope?: 'active' | 'durable') =>
     artifactScope
       ? (['session-artifacts', scope, sessionId, artifactScope] as const)
       : (['session-artifacts', scope, sessionId] as const),

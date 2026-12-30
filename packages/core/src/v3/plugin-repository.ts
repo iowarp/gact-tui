@@ -43,11 +43,15 @@ import {
 } from './plugin-card-contract.js';
 import {
   openPluginQuestionSchema,
+  pluginConversationsSchema,
+  pluginFileSchema,
   pluginFileChangesSchema,
   pluginFilesSchema,
   pluginReviewStartedSchema,
   type OpenPluginQuestion,
+  type PluginConversation,
   type PluginFile,
+  type PluginScopeChange,
   type PluginFileChanges,
   type PluginQuestionReview,
 } from './plugin-question-contract.js';
@@ -362,13 +366,33 @@ export class PluginRepository extends SessionObservabilityRepository {
     });
   }
 
-  /** The person's plugin files, with what runs and what waits of each. */
-  public pluginFiles(signal?: AbortSignal): Promise<PluginFile[]> {
+  /** The person's plugin files, with what runs and what waits of each; a workspace adds its own. */
+  public pluginFiles(signal?: AbortSignal, workspaceId = ''): Promise<PluginFile[]> {
     return this.transport.request({
       method: 'GET',
-      path: '/v1/plugins/mine',
+      path: `/v1/plugins/mine${workspaceId ? `?${new URLSearchParams({ workspace_id: workspaceId })}` : ''}`,
       decode: (value) => pluginFilesSchema.parse(value).plugins,
       signal,
+    });
+  }
+
+  /** The conversations a plugin file was added to, the newest first. */
+  public pluginConversations(ref: string, signal?: AbortSignal): Promise<PluginConversation[]> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugins/mine/conversations?${new URLSearchParams({ ref })}`,
+      decode: (value) => pluginConversationsSchema.parse(value).conversations,
+      signal,
+    });
+  }
+
+  /** Change where a plugin file is used. Its reference is another once its file moved. */
+  public changePluginScope(change: PluginScopeChange): Promise<PluginFile> {
+    return this.transport.request({
+      method: 'PATCH',
+      path: '/v1/plugins/mine',
+      body: change,
+      decode: (value) => pluginFileSchema.parse(value),
     });
   }
 

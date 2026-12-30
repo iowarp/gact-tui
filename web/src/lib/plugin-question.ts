@@ -2,10 +2,13 @@ import {
   isPluginQuestion,
   pluginQuestionSchema,
   type PendingInteraction,
+  type PluginAppliesTo,
+  type PluginOpens,
   type PluginQuestion,
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
+import { formatList } from './locale-format';
 
 /** The question about a plugin a permission carries: what it asks, or that it cannot be read. */
 export type AskedPlugin =
@@ -57,7 +60,40 @@ export function pluginOrigin({
     : t`It does not say who wrote it`;
 }
 
-/** Where a yes has it used. */
+/** Where a plugin can be used, as the answers to "Use it in". */
+export const APPLIES_TO: Record<PluginAppliesTo, string> = {
+  here: t`This conversation`,
+  workspace: t`This project`,
+  every_conversation: t`All my conversations`,
+};
+
+/** What a choice of where it is used means, from the moment it is accepted. */
+export function chosenSentence(appliesTo: PluginAppliesTo): string {
+  switch (appliesTo) {
+    case 'here':
+      return t`It is used in this conversation only, from the next message. You can change that later on its page.`;
+    case 'workspace':
+      return t`It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it.`;
+    case 'every_conversation':
+      return t`It is used in all your conversations, from the next message.`;
+  }
+}
+
+/** The files a yes has its viewer open, in the place of plain text; `undefined`: none. */
+export function opensSentence({ opens }: PluginQuestion): string | undefined {
+  const types = opens.filter(({ now }) => now === 'text').map(({ file_type: type }) => type);
+  const files = formatList(types, { and: true });
+  return types.length ? t`Opens your ${files} files, in place of plain text.` : undefined;
+}
+
+/** What opens a type of file now, said beside the choice of having the new viewer do it. */
+export function opensNowSentence({ now, now_title: title }: PluginOpens): string {
+  return now === 'plugin'
+    ? t`They open in ${title} now.`
+    : t`They open in the app’s own viewer now.`;
+}
+
+/** Where a yes has it used, when there is nothing to choose. */
 export function appliesToSentence(question: PluginQuestion): string {
   if (question.applies_to === 'every_conversation') {
     return t`A yes has it used in all your conversations, from the next message.`;
@@ -65,6 +101,10 @@ export function appliesToSentence(question: PluginQuestion): string {
   if (question.applies_to === 'workspace') {
     return t`A yes has it used in this project’s conversations, from the next message.`;
   }
+  if (question.place && question.difference) {
+    return t`A yes has it used in the conversations it was added to, this one included.`;
+  }
+  if (question.place) return t`A yes has it used in this conversation, from the next message.`;
   return question.trust_kind === 'run_flow'
     ? t`A yes trusts it, and runs the flow here.`
     : t`A yes trusts it, and has it used only where it is added.`;

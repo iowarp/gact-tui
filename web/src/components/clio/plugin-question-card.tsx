@@ -8,6 +8,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   appliesToSentence,
+  opensSentence,
   pluginOrigin,
   pluginQuestionTitle,
   problemSentences,
@@ -85,16 +86,31 @@ function ReadQuestion({
   const { question, containmentUnknown, refresh, review } = usePluginQuestion(asked);
   const [codeOpen, setCodeOpen] = useState(false);
   const [comment, setComment] = useState('');
+  const [appliesTo, setAppliesTo] = useState(asked.applies_to);
+  const choices = question.applies_to_choices;
+  const [opens, setOpens] = useState<readonly string[]>([]);
+  const taken = question.opens.filter(({ now }) => now !== 'text');
+  const opensAs = opensSentence(question);
   const code = hasPluginCode(question);
   const answers = {
     answers: question.answers,
     disabled,
-    onAnswer: ({ action, input }: PluginQuestionAnswer) =>
-      onResponse(interaction, {
+    scope: { choices, value: appliesTo, onChange: setAppliesTo },
+    opens: { choices: taken, value: opens, onChange: setOpens },
+    onAnswer: ({ action, input }: PluginQuestionAnswer) => {
+      const chosen =
+        action === 'allow' && (choices.length || taken.length)
+          ? {
+              ...(choices.length ? { applies_to: appliesTo } : {}),
+              ...(taken.length ? { opens } : {}),
+            }
+          : undefined;
+      return onResponse(interaction, {
         action,
         ...(comment.trim() ? { answer: comment.trim() } : {}),
-        ...(input ? { metadata: { input } } : {}),
-      }),
+        ...(input || chosen ? { metadata: { input: { ...input, ...chosen } } } : {}),
+      });
+    },
   };
   // What is read in a window is answered there too, with the note written on the card.
   const inWindow = (
@@ -110,7 +126,7 @@ function ReadQuestion({
           <AskSection className="mt-1 grid gap-3 text-menu">
             <div className="grid gap-0.5 text-muted-foreground">
               <p>{pluginOrigin(question)}</p>
-              <p>{appliesToSentence(question)}</p>
+              {choices.length ? null : <p>{appliesToSentence(question)}</p>}
               {question.path ? (
                 <p className="truncate" data-hint={question.path}>
                   {t`Its file: ${question.path}`}
@@ -118,6 +134,7 @@ function ReadQuestion({
               ) : null}
               {askedBy ? <p>{t`Asked by ${askedBy}`}</p> : null}
             </div>
+            {opensAs ? <p data-slot="plugin-opens-files">{opensAs}</p> : null}
             {question.problem ? <Problem problem={question.problem} question={question} /> : null}
             <PluginCard
               approvedHosts={question.approved_hosts}

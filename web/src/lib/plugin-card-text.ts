@@ -338,9 +338,13 @@ export const viewTitle = ({ name, title, titles }: PluginViewLine): string =>
   titles[formatLocale()] || title || name;
 
 /** Where a view a plugin just brought is found. */
-export function viewPlace(line: PluginViewLine): string {
+export function viewPlace(line: PluginViewLine, opens: readonly string[] = []): string {
   const title = viewTitle(line);
-  if (line.view === 'viewer') return t`It opens ${formatList(line.files)} files in ${title}.`;
+  if (line.view === 'viewer') {
+    return opens.length
+      ? t`It opens your ${formatList(opens)} files.`
+      : t`${title} is under Open with… for ${formatList(line.files)} files.`;
+  }
   return line.view === 'page'
     ? t`Its page ${title} is in the left bar.`
     : t`Its tab ${title} is in the workbench.`;

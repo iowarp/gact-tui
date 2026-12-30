@@ -56,7 +56,7 @@ function PluginUpdateNotice({
         changed
           ? t`${title} changed. The new version is used from now on.`
           : t`${title} is used from now on.`,
-        ...views.map(viewPlace),
+        ...views.map((view) => viewPlace(view, update.opens)),
       ].join(' ');
   return (
     <section

@@ -1,4 +1,4 @@
-import { AppWindowIcon, CopyPlusIcon, Maximize2Icon, Minimize2Icon } from 'lucide-react';
+import { CopyPlusIcon, Maximize2Icon, Minimize2Icon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import {
   DropdownMenuCheckboxItem,
@@ -26,7 +26,7 @@ import { WorkspaceResourceRemoveDialog } from './workspace-resource-remove';
 import { t, ph } from '@lingui/core/macro';
 
 /** Jump letters of the … menu's own rows, and of @, Copy and Open once folded. */
-const FIXED_LETTERS = 'ACOPIFWR';
+const FIXED_LETTERS = 'ACOIFWR';
 
 /**
  * The frame bar's Talk and Take for uploads, artifacts and workspace files:
@@ -73,6 +73,7 @@ export function FileViewerActions({
   const open = useOpenTake(source, downloadFormats, {
     otherApps: !hasDocumentActions && !openRows.length,
     rows: openRows,
+    viewers: openWith ? () => setOpenWithOpen(true) : undefined,
   });
   const canRemove =
     source.kind === 'resource' &&
@@ -147,11 +148,6 @@ export function FileViewerActions({
               },
             )}
             {otherActions.length ? <DropdownMenuSeparator /> : null}
-            {openWith ? (
-              <DropdownMenuItem data-accelerator="P" onSelect={() => setOpenWithOpen(true)}>
-                <MenuRow icon={<AppWindowIcon />} label={t`Open with…`} accelerator="P" />
-              </DropdownMenuItem>
-            ) : null}
             <DropdownMenuItem data-accelerator="I" onSelect={() => setInformationOpen(true)}>
               <MenuRow icon={<InfoIcon />} label={t`File information`} accelerator="I" />
             </DropdownMenuItem>

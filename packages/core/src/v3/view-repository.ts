@@ -33,6 +33,11 @@ function ownBuffer(value: unknown): ArrayBuffer {
     : (value.slice().buffer as ArrayBuffer);
 }
 
+const viewersPath = (workspaceId: string) =>
+  `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/viewers`;
+const inSession = (sessionId: string) =>
+  sessionId ? `?${new URLSearchParams({ session_id: sessionId })}` : '';
+
 /** Plugin pages: opening one, keeping it open, and what the app reads for it. */
 export class ViewRepository extends WorkspaceFileRepository {
   public openView(
@@ -155,10 +160,15 @@ export class ViewRepository extends WorkspaceFileRepository {
   }
 
   /** Every viewer of the installed and trusted plugins, for `selectViewer` to pick from. */
-  public pluginViewers(workspaceId: string, signal?: AbortSignal): Promise<PluginViewerList> {
+  public pluginViewers(
+    workspaceId: string,
+    signal?: AbortSignal,
+    /** The conversation, whose own plugins count too. */
+    sessionId = '',
+  ): Promise<PluginViewerList> {
     return this.transport.request({
       method: 'GET',
-      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/viewers`,
+      path: `${viewersPath(workspaceId)}${inSession(sessionId)}`,
       decode: (value) => pluginViewerListSchema.parse(value),
       signal,
     });
@@ -168,10 +178,11 @@ export class ViewRepository extends WorkspaceFileRepository {
   public chooseViewer(
     workspaceId: string,
     choice: { file_type: string; viewer: string | null },
+    sessionId = '',
   ): Promise<PluginViewerList> {
     return this.transport.request({
       method: 'PUT',
-      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/viewers/choice`,
+      path: `${viewersPath(workspaceId)}/choice${inSession(sessionId)}`,
       body: choice,
       decode: (value) => pluginViewerListSchema.parse(value),
     });
