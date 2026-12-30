@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   AppWindowIcon,
+  LayoutPanelLeftIcon,
   DownloadIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -221,6 +222,7 @@ export function useOpenTake(
     otherApps = true,
     tab,
     rows: renderer = [],
+    viewers,
   }: {
     /** The document workspace lists the apps for its working copy itself. */
     otherApps?: boolean;
@@ -228,6 +230,8 @@ export function useOpenTake(
     tab?: () => void;
     /** The renderer's own places (a document's working-copy apps), after the system app. */
     rows?: readonly FileViewerAction[];
+    /** Asks which viewer is to show the file, when it has more than one. */
+    viewers?: () => void;
   } = {},
 ): OpenTake {
   const repository = useRepository();
@@ -287,6 +291,17 @@ export function useOpenTake(
   const folder = relative?.includes('/') ? relative.slice(0, relative.lastIndexOf('/')) : '';
   const unavailable = identity.available ? undefined : t`Not available`;
   const rows: TakeRow[] = [
+    ...(viewers
+      ? [
+          {
+            id: 'viewer',
+            label: t`Open with…`,
+            icon: <LayoutPanelLeftIcon />,
+            accelerator: 'P',
+            onSelect: viewers,
+          },
+        ]
+      : []),
     ...(tab
       ? [{ id: 'tab', label: t`In a tab`, icon: <FileTextIcon />, accelerator: 'T', onSelect: tab }]
       : []),

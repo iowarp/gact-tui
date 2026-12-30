@@ -3,10 +3,12 @@ import {
   pluginQuestionSchema,
   type PendingInteraction,
   type PluginAppliesTo,
+  type PluginOpens,
   type PluginQuestion,
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
+import { formatList } from './locale-format';
 
 /** The question about a plugin a permission carries: what it asks, or that it cannot be read. */
 export type AskedPlugin =
@@ -75,6 +77,20 @@ export function chosenSentence(appliesTo: PluginAppliesTo): string {
     case 'every_conversation':
       return t`It is used in all your conversations, from the next message.`;
   }
+}
+
+/** The files a yes has its viewer open, in the place of plain text; `undefined`: none. */
+export function opensSentence({ opens }: PluginQuestion): string | undefined {
+  const types = opens.filter(({ now }) => now === 'text').map(({ file_type: type }) => type);
+  const files = formatList(types, { and: true });
+  return types.length ? t`Opens your ${files} files, in place of plain text.` : undefined;
+}
+
+/** What opens a type of file now, said beside the choice of having the new viewer do it. */
+export function opensNowSentence({ now, now_title: title }: PluginOpens): string {
+  return now === 'plugin'
+    ? t`They open in ${title} now.`
+    : t`They open in the app’s own viewer now.`;
 }
 
 /** Where a yes has it used, when there is nothing to choose. */

@@ -43,6 +43,19 @@ export const pluginAppliesTo = ['here', 'workspace', 'every_conversation'] as co
 export const pluginAppliesToSchema = z.enum(pluginAppliesTo);
 export type PluginAppliesTo = z.infer<typeof pluginAppliesToSchema>;
 
+/** One type of file a new viewer is for: `opens` of the question. */
+export const pluginOpensSchema = z.object({
+  /** `.scan`, or the whole name of a file without an extension. */
+  file_type: z.string().min(1),
+  view: z.string().min(1),
+  title: z.string().default(''),
+  /** What opens them without it: `text` is taken over by a yes, the others are asked about. */
+  now: z.enum(['text', 'clio', 'plugin']),
+  /** The other plugin's viewer. */
+  now_title: z.string().default(''),
+});
+export type PluginOpens = z.infer<typeof pluginOpensSchema>;
+
 export const pluginTrustKinds = ['add_plugin', 'run_flow'] as const;
 
 export const pluginQuestionSchema = z.object({
@@ -88,6 +101,8 @@ export const pluginQuestionSchema = z.object({
   /** This computer can confine its code. Else it runs with the person's own access. */
   can_confine: z.boolean(),
   has_page: z.boolean().default(false),
+  /** The types of file it has a new viewer for, when the agent made it. */
+  opens: z.array(pluginOpensSchema).default([]),
   /** How well the asking app's engine keeps the page in; null until the app said which it is. */
   containment: viewContainmentSchema.nullable().default(null),
   answers: z.array(pluginQuestionAnswerSchema).min(1),
@@ -210,6 +225,8 @@ export const pluginFilesUpdatedSchema = z.object({
         can_undo: z.boolean().default(false),
         /** The views it has now and had not before, as its card's lines. */
         views: z.array(pluginViewLineSchema).default([]),
+        /** The types of file its viewers open by themselves here. */
+        opens: z.array(z.string()).default([]),
         /** The agent wrote it in this conversation. */
         made_here: z.boolean().default(false),
       }),

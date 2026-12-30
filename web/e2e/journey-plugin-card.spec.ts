@@ -11,6 +11,7 @@ import {
   registerRealStack,
   scriptModel,
   send,
+  showWorkbenchList,
   type ScriptRule,
 } from './real-stack';
 
@@ -263,6 +264,74 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500); // the window moves to its phone place
   await shot(page, 'scope-390');
+});
+
+const SCAN = `\
+from clio import Plugin, Viewer
+
+
+class ScanPlot(Plugin):
+    """Plots a scan."""
+
+    title = "Scan plot"
+    viewers = [Viewer("plot", title="Scan plot", files=["*.scan", "*.csv"], page="views/scan.html")]
+`;
+const SCAN_PAGE =
+  '<!doctype html><html><head><title>Scan</title></head><body><p>The scan, drawn.</p></body></html>';
+
+test('a viewer made for a type of file opens it, also where one is open already', async ({
+  page,
+  request,
+}) => {
+  const files = { 'plugin.py': SCAN, 'views/scan.html': SCAN_PAGE };
+  await scriptModel(
+    request,
+    toolTurn(
+      'like a plot',
+      'make_plugin',
+      { name: 'scan-plot', files },
+      'Done: {{tool_json:message}}',
+    ),
+  );
+  const conversation = await newConversation(request, 'Scans', { approval_mode: 'ask' });
+  writeFileSync(join(conversation.root, 'run-7.scan'), '0 1\n1 4\n');
+  writeFileSync(join(conversation.root, 'table.csv'), 'a,b\n1,2\n');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'run-7.scan', exact: true }).click();
+  const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
+  await expect(canvas.locator('[data-slot="file-viewer"]')).toBeVisible();
+  const drawn = page
+    .frameLocator('iframe[aria-label="Scan plot"]')
+    .frameLocator('iframe')
+    .getByText('The scan, drawn.');
+
+  await send(page, 'I only get text for a .scan file, and would like a plot.');
+  const card = decisionCard(page, 'permission');
+  await expect(card).toContainText('Opens your .scan files, in place of plain text.', TURN);
+  await expect(
+    card.getByRole('checkbox', { name: /^Open \.csv files with it/u }),
+  ).not.toBeChecked();
+  await shot(page, 'viewer-1440');
+  await expect(drawn).toHaveCount(0);
+  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+
+  // The file that is open changes to it, and the agent says so.
+  await expect(drawn).toBeVisible(TURN);
+  await expect(conversationLog(page)).toContainText('.scan files open with its viewer now', TURN);
+  await shot(page, 'viewer-opened-1440');
+
+  // A table opens as it did, and the viewer is one of its choices.
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'table.csv', exact: true }).click();
+  const viewer = canvas.locator('[data-slot="file-viewer"]');
+  await viewer.getByRole('button', { name: 'Open options', exact: true }).click();
+  await shot(page, 'open-options-1440');
+  await page.getByRole('menuitem', { name: 'Open with…' }).click();
+  const chooser = page.getByRole('dialog', { name: 'Open with' });
+  await expect(chooser.getByRole('radio', { name: /^Table/u })).toBeChecked();
+  await expect(chooser.getByRole('radio', { name: /^Scan plot/u })).toBeVisible();
 });
 
 const GUARD = `\
