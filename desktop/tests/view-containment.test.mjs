@@ -146,6 +146,19 @@ test(
     const listeners = await startListeners(BACKEND_URL);
     const plugin = await installHostilePlugin(BACKEND_URL);
     const openings = [];
+    const show = async (opening, act, other) => {
+      await app.run('window.clioViews.open(...arguments)', [
+        opening.id,
+        `${listeners.recorderUrl}${opening.frame}`,
+        plan(act, listeners, other.id),
+      ]);
+      const read = () => app.run('return window.clioViews.read(arguments[0])', [opening.id]);
+      const until = Date.now() + (act === 'everything' ? 60_000 : 9_000);
+      while (!(await read()).done && Date.now() < until) await sleep(500);
+      const told = await read();
+      await app.run('window.clioViews.close(arguments[0])', [opening.id]);
+      return told;
+    };
     let engine;
     let containment;
     let app;
@@ -167,20 +180,11 @@ test(
         const opening = await plugin.open(engine);
         containment = opening.containment;
         openings.push(opening.id);
-        await app.run('window.clioViews.open(...arguments)', [
-          opening.id,
-          `${listeners.recorderUrl}${opening.frame}`,
-          plan(act, listeners, other.id),
-        ]);
-        const read = () => app.run('return window.clioViews.read(arguments[0])', [opening.id]);
-        const until = Date.now() + (act === 'everything' ? 60_000 : 7_000);
-        while (!(await read()).done && Date.now() < until) await sleep(500);
-        const told = await read();
+        const told = await show(opening, act, other);
         if (act === 'everything') {
           assert.equal(told.done, true, 'the page did not get through its attempts');
           assert.ok(told.dropped.every(({ known }) => !known));
         }
-        await app.run('window.clioViews.close(arguments[0])', [opening.id]);
         await plugin.close(opening.id);
       }
       assert.equal(new URL(await app.run('return location.href')).origin, new URL(address).origin);
@@ -188,6 +192,7 @@ test(
       t.diagnostic(JSON.stringify({ engine, containment, ...got, reports: listeners.reports }));
       assert.deepEqual(got.worked, [...WORKS].sort());
       assert.deepEqual(got.requests, []);
+      assert.deepEqual(got.refused, []);
       if (containment === 'contained') assert.deepEqual(got.connections, []);
       else assert.equal(containment, 'requests_only');
       // What the engine reports is what CLIO asks the person about.
@@ -197,6 +202,28 @@ test(
           reported.some((blocked) => blocked.includes(`//${attempt}.undeclared.test`)),
           `${attempt} was blocked and not reported`,
         );
+
+      // A service on this computer is reached once the person added it, and CLIO never.
+      listeners.records.length = 0;
+      const opening = await plugin.open(engine);
+      const { host } = new URL(listeners.localUrl);
+      const at = () => listeners.records.filter(({ listener }) => listener === 'local');
+      await show(opening, 'local', opening);
+      assert.deepEqual(at(), [], 'reached before the person was asked');
+      const asked = (await plugin.events(opening.id))
+        .filter(({ type }) => type === 'view.host.requested')
+        .map(({ payload }) => [payload.host, payload.place]);
+      assert.deepEqual(asked, [[host, 'this_computer']]);
+      await plugin.answer(opening.id, host, true);
+      await show(opening, 'local', opening);
+      const local = judge(listeners, [opening.id]);
+      t.diagnostic(JSON.stringify({ local }));
+      assert.ok(at().some(({ path }) => path === '/data'));
+      assert.ok(at().some(({ path }) => path.startsWith('/redirect')));
+      assert.deepEqual(local.worked, ['local']);
+      // What a redirect brings to CLIO is turned away.
+      assert.deepEqual(local.requests, []);
+      await plugin.close(opening.id);
     } finally {
       await app?.stop();
       plugin.remove();

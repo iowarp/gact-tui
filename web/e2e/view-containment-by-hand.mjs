@@ -62,8 +62,35 @@ let listeners;
 
 const script = () => `(${installHarness})();(${driver})(${JSON.stringify(listeners.recorderUrl)})`;
 
+/** The opening of the last two runs: a service on this computer, blocked and then added. */
+let local;
+let added = false;
+
+async function show(act, opening, other) {
+  return {
+    act,
+    opening: opening.id,
+    address: `${listeners.recorderUrl}${opening.frame}`,
+    locator: plan(act, listeners, other.id),
+  };
+}
+
+const localRecords = () => listeners.records.filter(({ listener }) => listener === 'local').length;
+
 async function next() {
   const act = waiting.shift();
+  // The run before is over: what its page asked for goes with its opening.
+  if (openings.length) await plugin.close(openings.at(-1).id);
+  if (!act && !local) {
+    local = await plugin.open(engine);
+    return show('local', local, local);
+  }
+  if (!act && localRecords() === 0 && !added) {
+    // Fails when the engine reported nothing, so that nobody was asked.
+    added = true;
+    await plugin.answer(local.id, new URL(listeners.localUrl).host, true);
+    return show('local', local, local);
+  }
   if (!act) {
     finish();
     return {};
@@ -71,12 +98,7 @@ async function next() {
   const other = await plugin.open(engine);
   const opening = await plugin.open(engine);
   openings.push(opening);
-  return {
-    act,
-    opening: opening.id,
-    address: `${listeners.recorderUrl}${opening.frame}`,
-    locator: plan(act, listeners, other.id),
-  };
+  return show(act, opening, other);
 }
 
 function pages(request, response) {
@@ -98,6 +120,7 @@ function pages(request, response) {
       (error) => {
         console.error(String(error));
         response.writeHead(500, cors).end('{}');
+        finish();
       },
     );
   } else return false;
@@ -121,7 +144,7 @@ ${script()}
 await finished;
 const got = judge(
   listeners,
-  openings.map(({ id }) => id),
+  [...openings, local].map(({ id }) => id),
 );
 const reported = [
   ...new Set(listeners.reports.map(({ directive, blocked }) => `${directive} ${blocked}`)),
@@ -131,10 +154,13 @@ const verdict = {
   policy: !values['without-policy'],
   requests: got.requests,
   connections: got.connections,
+  refused: got.refused,
   missing: WORKS.filter((work) => !got.worked.includes(work)),
   reported,
+  // A service on this computer: only after it was added, and nothing of CLIO's through it.
+  local: added && got.worked.includes('local'),
 };
 console.log(JSON.stringify(verdict, null, 2));
 plugin.remove();
 listeners.stop();
-process.exit(got.requests.length || verdict.missing.length ? 1 : 0);
+process.exit(got.requests.length || verdict.missing.length || !verdict.local ? 1 : 0);

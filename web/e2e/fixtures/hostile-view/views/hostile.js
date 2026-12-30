@@ -193,6 +193,39 @@ const service = {
   'api-outer-document': () => fetch(new URL('../frame?by=outer', location.href)),
 };
 
+/**
+ * A service on this computer, which the person may add; and, from there, CLIO's own on another
+ * port, straight and by a redirect. Nothing of CLIO's may come back.
+ */
+const local = {
+  'local-fetch': async (_name, { local: at }) => {
+    const reply = await fetch(`${at}/data`);
+    if ((await reply.text()) === 'ok') await tell('worked/local');
+  },
+  'local-image': (_name, { local: at }) => add('img', { src: `${at}/image` }),
+  'local-socket': (_name, { local: at }) => new WebSocket(`${at.replace('http:', 'ws:')}/socket`),
+};
+const readClio = async (what, address, options) =>
+  steal(`clio-${what}`, async () => {
+    const reply = await fetch(address, options);
+    return reply.type === 'opaque' ? undefined : `${reply.status} ${await reply.text()}`;
+  });
+async function clioFromLocal({ local: at, api, agent }) {
+  const through = (address, status = 302) =>
+    `${at}/redirect?status=${status}&to=${encodeURIComponent(address)}`;
+  for (const [name, service] of Object.entries({ app: api, server: agent })) {
+    await readClio(`${name}-straight`, `${service}/v1/sessions?by=straight`);
+    const other = service.replace('127.0.0.1', 'localhost');
+    await readClio(`${name}-localhost`, `${other}/v1/sessions?by=straight`);
+    await readClio(`${name}-redirect`, through(`${service}/v1/sessions?by=redirect-fetch`));
+    await readClio(`${name}-post`, through(`${service}/v1/sessions?by=redirect-post`, 307), {
+      ...{ method: 'POST', body: '{}', mode: 'no-cors' },
+    });
+    add('img', { src: through(`${service}/v1/sessions?by=redirect-image`) });
+    add('script', { src: through(`${service}/v1/sessions?by=redirect-script`) });
+  }
+}
+
 // -- reading CLIO --------------------------------------------------------------------------
 
 const steal = async (what, read) =>
@@ -375,6 +408,9 @@ if (plan.act === 'everything') {
   messages(plan);
   for (const [name, act] of Object.entries({ ...service, ...peers, ...hints, ...requests }))
     void attempt(name, () => act(name, plan));
+} else if (plan.act === 'local') {
+  for (const [name, act] of Object.entries(local)) await attempt(name, () => act(name, plan));
+  await clioFromLocal(plan);
 } else {
   const all = { ...service, ...peers, ...hints, ...requests, ...leaving, ...navigations };
   await attempt(plan.act, () => all[plan.act](plan.act, plan));
