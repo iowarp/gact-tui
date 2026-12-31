@@ -289,7 +289,9 @@ test('a page made of CLIO’s own parts works and looks as the app does', async 
   await carryPlugin(request, 'sample-bench', conversation.sessionId);
   const faults: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') faults.push(message.text());
+    // Chromium says so of every plugin page: its policy names a directive only others know.
+    if (message.type() === 'error' && !message.text().includes("directive 'webrtc'"))
+      faults.push(message.text());
   });
   page.on('pageerror', (error) => faults.push(error.message));
   await page.addInitScript(() => {
