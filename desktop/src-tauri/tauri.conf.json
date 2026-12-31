@@ -44,7 +44,10 @@
     "createUpdaterArtifacts": true,
     "linux": {
       "deb": {
-        "depends": ["libasound2"]
+        "depends": ["libasound2", "gstreamer1.0-plugins-good"]
+      },
+      "rpm": {
+        "recommends": ["gstreamer1-plugins-good", "gstreamer-plugins-good"]
       }
     },
     "macOS": {

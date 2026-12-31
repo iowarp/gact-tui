@@ -71,7 +71,7 @@ fn numbers(version: &str) -> String {
 }
 
 #[cfg(target_os = "linux")]
-mod webkit {
+pub(crate) mod webkit {
     use std::ffi::{c_char, c_int, c_void, CStr};
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -86,7 +86,7 @@ mod webkit {
     /// still start there, so they are looked up and not linked.
     ///
     /// SAFETY: `F` must be the type of the C function of that name.
-    unsafe fn function<F: Copy>(name: &CStr) -> Option<F> {
+    pub(crate) unsafe fn function<F: Copy>(name: &CStr) -> Option<F> {
         const { assert!(size_of::<F>() == size_of::<*mut c_void>()) };
         let address = unsafe { libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) };
         (!address.is_null()).then(|| unsafe { std::mem::transmute_copy(&address) })

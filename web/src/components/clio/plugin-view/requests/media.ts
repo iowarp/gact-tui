@@ -32,7 +32,9 @@ function mediaFailure(error: unknown, kind: MediaKind): ViewProtocolError {
       `The browser or the computer does not let ${brand.name} use the ${kind}. Allow it there.`,
     );
   // i18n-ignore: errors for the page's author, in English like the protocol
-  if (name === 'NotFoundError') return new ViewProtocolError('not_found', `There is no ${kind}.`);
+  // WebKit calls it a constraint nothing meets.
+  if (name === 'NotFoundError' || name === 'OverconstrainedError')
+    return new ViewProtocolError('not_found', `There is no ${kind}.`);
   // i18n-ignore: errors for the page's author, in English like the protocol
   return new ViewProtocolError('unavailable', `The ${kind} could not be opened: ${String(error)}`);
 }

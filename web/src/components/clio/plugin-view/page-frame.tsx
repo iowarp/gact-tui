@@ -6,6 +6,7 @@ import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import { PageButtons } from './page-controls';
 import { PageListening } from './page-listening';
+import { PageSilent } from './page-silent';
 import { PageUses } from './page-uses';
 import type { PageSession, PageState } from './page-session';
 import { SavedPage } from './saved-page-context';
@@ -67,6 +68,7 @@ export function PageFrame({
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <PageButtons buttons={page.controls.buttons} onUse={session.control} />
+      <PageSilent />
       <PageUses onTurn={session.turn} uses={page.uses} />
       {page.listening ? (
         <PageListening
