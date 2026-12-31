@@ -10,7 +10,6 @@ use std::sync::Mutex;
 
 use crate::supervisor::Supervisor;
 use crate::supervisor_boot_log;
-use crate::supervisor_boot_log_open;
 use crate::supervisor_installer;
 use crate::supervisor_state::lock_recover;
 use crate::supervisor_types::BackendHandle;
@@ -58,15 +57,7 @@ pub async fn retry_backend(app: tauri::AppHandle) -> Result<(), String> {
 /// as Tauri events.
 #[tauri::command]
 pub fn install_clio(app: tauri::AppHandle) -> Result<(), String> {
-    run_installer(app, false)
-}
-
-/// Repair / reinstall the clio-agent runtime. Distinct from `install_clio`
-/// and from the splash "Retry": this re-runs the upstream installer with a
-/// force flag (`CLIO_FORCE=1`).
-#[tauri::command]
-pub fn repair_clio(app: tauri::AppHandle) -> Result<(), String> {
-    run_installer(app, true)
+    run_installer(app)
 }
 
 /// Update the exact CLIO runtime owned by this desktop installation.
@@ -146,18 +137,14 @@ fn update_clio_blocking(
             (Some(runtime), Some(version)) => {
                 supervisor_installer::update_bundled_clio(app, &runtime, version, after_update)
             }
-            _ => supervisor_installer::install_clio_versioned(
-                app,
-                true,
-                target,
-                agent_home,
-                after_update,
-            ),
+            _ => {
+                supervisor_installer::install_clio_versioned(app, target, agent_home, after_update)
+            }
         }
     });
 }
 
-fn run_installer(app: tauri::AppHandle, force: bool) -> Result<(), String> {
+fn run_installer(app: tauri::AppHandle) -> Result<(), String> {
     let lease = crate::update_lease::UpdateLease::acquire()?;
     let agent_home = app
         .try_state::<Mutex<Supervisor>>()
@@ -165,7 +152,7 @@ fn run_installer(app: tauri::AppHandle, force: bool) -> Result<(), String> {
     std::thread::spawn(move || {
         let _lease = lease;
         let restart_app = app.clone();
-        supervisor_installer::install_clio(app, force, agent_home, move || {
+        supervisor_installer::install_clio(app, agent_home, move || {
             if let Some(state) = restart_app.try_state::<Mutex<Supervisor>>() {
                 lock_recover(&state).restart();
             }
@@ -174,17 +161,8 @@ fn run_installer(app: tauri::AppHandle, force: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Reveal the persisted boot log in the OS file manager so the user can
-/// open it in their default viewer.
-#[tauri::command]
-pub fn open_logs() -> Result<String, String> {
-    supervisor_boot_log_open::open_boot_log().map(|p| p.display().to_string())
-}
-
 /// Return the persisted boot-log transcript text for inline display + copy in
-/// the boot-failure card. Distinct from `open_logs`, which reveals the file in
-/// the OS file manager; this hands the WebView the text so the user can read
-/// and copy it without leaving the app.
+/// the boot-failure card: the user reads and copies it without leaving the app.
 #[tauri::command]
 pub fn read_logs() -> Result<String, String> {
     supervisor_boot_log::read_boot_log()

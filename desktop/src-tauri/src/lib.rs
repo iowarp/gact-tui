@@ -47,7 +47,6 @@ mod net_util;
 mod notifications;
 mod package_stamp;
 mod package_version;
-mod plugins;
 mod quit_lifecycle;
 mod quit_preferences;
 mod relay_lifecycle;
@@ -82,7 +81,6 @@ mod supervisor_attach_token;
 mod supervisor_client_lease;
 mod supervisor_boot;
 mod supervisor_boot_log;
-mod supervisor_boot_log_open;
 mod supervisor_install_command;
 mod supervisor_install_events;
 mod supervisor_installer;
@@ -249,9 +247,7 @@ pub fn run() {
             commands::managed_runtime_update_mode,
             commands::retry_backend,
             commands::install_clio,
-            commands::repair_clio,
             commands::update_clio,
-            commands::open_logs,
             commands::read_logs,
             commands::open_document_path,
             document_apps::document_applications,
@@ -289,7 +285,6 @@ pub fn run() {
             view_media::view_media_missing,
             sse_bridge::gact_sse_open,
             sse_bridge::gact_sse_close,
-            plugins::exec_plugin,
             workspace_terminal::open_workspace_terminal,
             workspace_terminal::open_workspace_folder,
             terminal_pty::terminal_open,
@@ -1114,7 +1109,7 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     // Runs AFTER the supervisor shutdown and runtime-root sweep above, so every
     // server/client process from this desktop is already gone. The shared
     // clio-core daemon deliberately survives that process-tree reap
-    // (`supervisor_shutdown::owned_descendants_by_age` spares the clio-core daemon for
+    // (`supervisor_shutdown::owned_descendants_by_age_scoped` spares the clio-core daemon for
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
     let daemon_started = std::time::Instant::now();

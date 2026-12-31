@@ -112,7 +112,7 @@ pub(crate) enum WindowsTerminateOutcome {
 /// parent/child linkage plus the executable name to walk descendants and
 /// spare the clio-core daemon.
 ///
-/// Platform-independent and pure, so [`owned_descendants_by_age`] walks a
+/// Platform-independent and pure, so [`owned_descendants_by_age_scoped`] walks a
 /// snapshot rather than the live process tree.
 /// Only the Windows kill path constructs these outside tests today — see
 /// `menu.rs` for the same `cfg_attr` idiom used for the same reason.
@@ -175,18 +175,6 @@ pub(crate) fn owned_descendants_by_age_scoped<P, S: Clone>(
         }
     }
     descendants
-}
-
-#[allow(dead_code)]
-pub(crate) fn owned_descendants_by_age<P>(
-    snapshot: &[ProcessEntry],
-    root: u32,
-    root_created_at: u64,
-    mut open: impl FnMut(u32) -> Option<(P, u64)>,
-) -> Vec<P> {
-    owned_descendants_by_age_scoped(snapshot, root, root_created_at, |pid, _: Option<()>| {
-        open(pid).map(|(opened, created_at)| (opened, created_at, None))
-    })
 }
 
 /// A shutdown-time kill candidate together with the identity data needed to
@@ -697,7 +685,7 @@ fn reap_child_tree_with_shutdown(
     // Windows: union the pinned pre-drain descendants (still alive, still
     // identity-verified by the held handle) with a fresh live re-walk (for
     // anything spawned since the pre-drain snapshot), then gate every kill
-    // on creation time — see `kill_candidates`. `owned_descendants_by_age`
+    // on creation time — see `kill_candidates`. `owned_descendants_by_age_scoped`
     // already spares the daemon's subtree, so this cannot corrupt independent
     // CLIO clients sharing that host-global daemon.
     #[cfg(windows)]
@@ -1062,7 +1050,7 @@ pub(crate) fn windows_process_snapshot() -> Vec<ProcessEntry> {
 /// with `access` (which must include `PROCESS_QUERY_LIMITED_INFORMATION` and
 /// `SYNCHRONIZE` whenever the caller inspects liveness or waits on the handle)
 /// and reached only through age-consistent links — see
-/// [`owned_descendants_by_age`]. Cannot, by construction, reach a
+/// [`owned_descendants_by_age_scoped`]. Cannot, by construction, reach a
 /// descendant whose intermediate parent has already exited — see the
 /// `pinned` pre-drain walk in `reap_child_tree_with_shutdown` for that case.
 #[cfg(windows)]
@@ -1094,7 +1082,7 @@ fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<Pinne
 }
 
 /// Terminate every live descendant of `pid`, following only age-consistent
-/// links (see [`owned_descendants_by_age`]) so a process that merely names a
+/// links (see [`owned_descendants_by_age_scoped`]) so a process that merely names a
 /// dead predecessor of `pid` as its parent is left alone. When `pid` itself
 /// is already gone its own links cannot be checked and are followed as
 /// before.

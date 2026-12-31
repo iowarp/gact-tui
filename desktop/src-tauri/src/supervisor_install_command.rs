@@ -39,9 +39,8 @@ pub(crate) fn installer_args(install: &BrandInstall, target_version: Option<&str
 /// and streams the output. Pure (no spawn, no I/O) so the exact command line is
 /// unit-testable per-OS.
 ///
-/// Repair and install run the same command: running the installer again over a
-/// release installation always rebuilds its environment (keeping the previous one
-/// until the new one is in place), so no separate force switch is needed.
+/// Running the installer again over a release installation always rebuilds its
+/// environment (keeping the previous one until the new one is in place).
 pub(crate) fn build_install_command(
     install: &BrandInstall,
     args: &[String],
@@ -81,13 +80,10 @@ pub(crate) fn build_install_command(
 /// Convenience over [`build_install_command`] that pulls the active brand's
 /// installer descriptor. Only valid for managed brands; a connect-mode brand (no
 /// `install`) yields a harmless no-op command rather than panicking -- the install
-/// flow is never invoked for it. `force` (Repair) runs the same command; see
-/// [`build_install_command`].
+/// flow is never invoked for it.
 pub(crate) fn install_command_versioned(
-    force: bool,
     target_version: Option<&str>,
 ) -> (String, Vec<String>) {
-    let _ = force;
     let brand = brand_backend();
     install_command_for(brand.install.as_ref(), &brand.mode, target_version)
 }
