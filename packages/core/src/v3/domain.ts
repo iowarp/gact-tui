@@ -6,6 +6,7 @@ import type { MessageBlock } from './message-domain.js';
 import type { ProviderState } from './provider-domain.js';
 import type { A2UI_VERSION } from './protocol-versions.js';
 import type { ToolPresentation } from './tool-presentation-domain.js';
+import type { ToolWriting } from './tool-writing.js';
 import type { CapabilityNegotiation } from './capability-domain.js';
 import type { PendingCompaction } from './compaction-domain.js';
 import type { VariantRun } from './variant-domain.js';
@@ -332,6 +333,8 @@ export interface ToolInvocation {
     result_sha256: string | null;
   };
   execution_problem?: string;
+  /** Set while the model still writes the arguments of the call: it has not started. */
+  writing?: ToolWriting;
   /** Reference set when `/messages` omitted a large tool body; read whole from `/tools?ids=...`. */
   body?: { message_id: string; revision?: string };
 }

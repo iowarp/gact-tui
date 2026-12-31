@@ -66,13 +66,12 @@ import { useRepository } from '@/hooks/use-repository';
 import { tourAnchor } from '@/lib/school/anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
-import {
-  ToolCallArguments,
-  ToolEmptyResult,
-} from './tool-call-details';
+import { ToolCallArguments, ToolEmptyResult } from './tool-call-details';
 import { toolCallShowsCommand } from './tool-call-details-model';
 import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
+import { ToolWritingPreview } from './tool-writing-preview';
+import { showsWritingPreview, writingExtent } from './tool-writing-model';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -125,6 +124,11 @@ export function ClioToolInvocation({
   // A script's call starts closed wherever it first paints: it may mount as a lone row
   // before its script's row claims it, and must not flash its result open on the way.
   const activityReveal = useActivityReveal();
+  // What the agent is writing shows as it comes. A row that showed it stays open when the call
+  // runs: the finished request takes the place of the preview.
+  const preview = surface !== 'evidence' && showsWritingPreview(tool);
+  const [watched, setWatched] = useState(false);
+  if (preview && !watched) setWatched(true);
   const isRevealAncestor = Boolean(
     surface !== 'evidence' &&
       tool &&
@@ -136,10 +140,12 @@ export function ClioToolInvocation({
   const [resultOpen, setResultOpen] = useTranscriptDisclosure(
     surface !== 'evidence' && tool ? `tool-result:${tool.id}` : undefined,
     defaultOpen ??
-      (!compact &&
-        !tool?.parent_call_id &&
-        !(offlineArchive && Boolean(tool?.body)) &&
-        !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
+      (preview ||
+        watched ||
+        (!compact &&
+          !tool?.parent_call_id &&
+          !(offlineArchive && Boolean(tool?.body)) &&
+          !['cancelled', 'interrupted'].includes(tool?.state ?? ''))),
     isRevealAncestor,
   );
   const timing = useToolTiming(tool);
@@ -362,6 +368,7 @@ export function ClioToolInvocation({
   const reach = imageReach(presentedTool);
   if (scriptRecap) operation.metadata = scriptRecap.label;
   else if (reach) operation.metadata = reach.label;
+  if (tool.writing) operation.metadata = resultOpen ? undefined : writingExtent(tool);
   const recapTitle = scriptRecap?.title ?? reach?.detail;
   const catalogContent = isA2uiCatalogLookup(presentedTool)
     ? (presentedTool.presentation?.blocks ?? [])
@@ -503,7 +510,13 @@ export function ClioToolInvocation({
             ) : null
           }
         />
-        {expanded && questionReading ? (
+        {expanded && tool.writing ? (
+          preview ? (
+            <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
+              <ToolWritingPreview live={active} tool={tool} />
+            </ToolDetailsContent>
+          ) : null
+        ) : expanded && questionReading ? (
           <ToolDetailsContent
             inline
             flush
@@ -590,8 +603,7 @@ export function ClioToolInvocation({
             const hasAssignmentText =
               operation.kind === 'assignments' &&
               Boolean(operation.tasks?.some((task) => Boolean(task.assignment)));
-            const hasWaitResults =
-              operation.kind === 'results' && Boolean(operation.tasks?.length);
+            const hasWaitResults = operation.kind === 'results' && Boolean(operation.tasks?.length);
             const showArguments =
               !hasAssignmentText &&
               !hasWaitResults &&
@@ -633,6 +645,8 @@ export function ClioToolInvocation({
             const needsOutputHeader =
               showArguments &&
               !hasTerminalBlock &&
+              // The reader of a record heads it itself.
+              !(operation.kind === 'value' && asRecord(operation.value)) &&
               !(flowResult && flow?.handle && (sessionId || tool.session_id)) &&
               hasOperationOutput;
             return (

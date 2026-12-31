@@ -170,7 +170,8 @@ export function TranscriptDiffBody({
       </div>
       <div
         className={cn(
-          'max-h-80 overflow-y-auto py-1',
+          // Positioned, or the words for a screen reader in its lines stretch the page.
+          'relative max-h-80 overflow-y-auto py-1',
           wrap ? 'overflow-x-hidden' : 'overflow-x-auto',
           MONO,
         )}

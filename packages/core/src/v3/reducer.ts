@@ -29,6 +29,7 @@ import {
   workspaceSchema,
   userQuestionSchema,
 } from './schemas.js';
+import { toolInputDeltaSchema, writeToolInput } from './tool-writing.js';
 import type { TransportFrame } from './transport.js';
 import {
   reduceCompactionCompleted,
@@ -444,7 +445,10 @@ function upsertBlock(message: Message, block: MessageBlock): Message {
   // REST keeps the first block for a tool invocation. Its result updates the
   // tool entity, not this transcript identity/sequence: steering receipts and
   // text references can already be anchored to the original call block.
-  if (block.type === 'tool' && message.blocks[index]?.type === 'tool') return message;
+  // A block of a call that was only being written has no sequence yet.
+  const known = message.blocks[index]!;
+  const placed = known.sequence !== undefined || block.sequence === undefined;
+  if (block.type === 'tool' && known.type === 'tool' && placed) return message;
   const blocks = [...message.blocks];
   blocks[index] = block;
   return { ...message, blocks };
@@ -1012,6 +1016,55 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       taskUpdateSchema.parse(envelope.payload);
       return base;
     }
+    case 'tool.input.delta': {
+      const delta = toolInputDeltaSchema.parse(envelope.payload);
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(delta.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, delta.message_id, framePos))
+      ) {
+        return base;
+      }
+      const previous = base.tools[delta.call_id];
+      // The call has started, or its reply is over: what was written before that is history.
+      if (previous && !previous.writing) return base;
+      const message = ensureLiveMessage(base, envelope, delta.message_id);
+      if (!message || message.completed_at) return base;
+      if (delta.state === 'dropped') {
+        const { [delta.call_id]: _dropped, ...tools } = base.tools;
+        const blocks = message.blocks.filter(
+          (block) => block.type !== 'tool' || block.tool_id !== delta.call_id,
+        );
+        return {
+          ...base,
+          revisions,
+          tools,
+          messages: { ...base.messages, [message.id]: { ...message, blocks } },
+        };
+      }
+      const known = message.blocks.some(
+        (block) => block.type === 'tool' && block.tool_id === delta.call_id,
+      );
+      const block = messageBlockSchema.parse({
+        id: delta.block_id,
+        type: 'tool',
+        tool_id: delta.call_id,
+        ...(delta.agent_id ? { agent_id: delta.agent_id } : {}),
+      });
+      return {
+        ...base,
+        revisions,
+        tools: {
+          ...base.tools,
+          [delta.call_id]: writeToolInput(previous, delta, message.session_id),
+        },
+        messages: {
+          ...base.messages,
+          [message.id]: known ? message : upsertBlock(message, block),
+        },
+      };
+    }
     case 'tool.presentation.delta': {
       const delta = toolPresentationDeltaSchema.parse(envelope.payload);
       const tool = base.tools[delta.call_id];
@@ -1166,11 +1219,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       }
       const timelinePos = parseTimelineCursor(frame.cursor);
       const rollbackCursor = base.rollback_session_cursors?.[artifact.session_id];
-      if (
-        rollbackCursor !== undefined &&
-        timelinePos !== null &&
-        timelinePos <= rollbackCursor
-      ) {
+      if (rollbackCursor !== undefined && timelinePos !== null && timelinePos <= rollbackCursor) {
         return base;
       }
       const nextArtifactCursors =
