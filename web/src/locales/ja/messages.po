@@ -1681,8 +1681,8 @@ msgid "{agent} couldn't confirm the language model sign-in."
 msgstr "{agent}は言語モデルのサインインを確認できませんでした。"
 
 #: src/lib/health-messages.ts
-msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
-msgstr "{agent}はメモリーのストレージに接続できませんでした。会話は引き続き使えますが、メモリーは限られます。"
+msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
+msgstr "{agent}はメモリーのストレージに接続できませんでした。復旧するまで、会話が動作しなくなる可能性があります。"
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{agent} couldn't start"
@@ -13945,9 +13945,9 @@ msgstr "クライアントをアップデートし、カタログを更新しま
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "クライアントをアップデートしました。新しいモデルは見つかりませんでした。新しいモデルには公式の{company}クライアントのアップデートが必要な場合があります。"
 
-#: src/lib/context-mode.ts
-msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
-msgstr "このサーバーにはclio-coreがインストールされていないため、会話はメモリーにのみ保持され、再起動すると失われます。コンテキストの編集と圧縮はオフです。"
+#: src/lib/health-messages.ts
+msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
+msgstr "{agent}を実行しているコンピューターでclio-coreを利用できないため、{agent}を起動できません。"
 
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
@@ -15967,16 +15967,16 @@ msgid "Conversation memory is still starting."
 msgstr "会話のメモリーはまだ起動中です。"
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory is unavailable. Conversations still work, with limited memory."
-msgstr "会話のメモリーは使用できません。会話は引き続き使えますが、メモリーは限られます。"
+msgid "Conversation memory is unavailable. Conversations may stop working until it recovers."
+msgstr "会話のメモリーは使用できません。復旧するまで、会話が動作しなくなる可能性があります。"
 
 #: src/lib/health-messages.ts
 msgid "Conversation memory is working."
 msgstr "会話のメモリーは動作しています。"
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory isn't fully working. Conversations still work, with limited memory."
-msgstr "会話のメモリーは完全には動作していません。会話は引き続き使えますが、メモリーは限られます。"
+msgid "Conversation memory isn't fully working. Conversations may stop working until it recovers."
+msgstr "会話のメモリーは完全には動作していません。復旧するまで、会話が動作しなくなる可能性があります。"
 
 #: src/components/clio/session-context-bar.tsx
 msgid "Conversation menu"
@@ -23857,10 +23857,6 @@ msgstr "履歴を読み込めませんでした。"
 msgid "History could not load"
 msgstr "履歴を読み込めませんでした"
 
-#: src/lib/context-mode.ts
-msgid "History mode"
-msgstr "履歴モード"
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "History of {name}"
 msgstr "{name} の履歴"
@@ -25099,6 +25095,10 @@ msgstr "{agent}が見つけられるように {program} をインストールし
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
 msgstr "{target} をインストール"
+
+#: src/lib/health-messages.ts
+msgid "Install a build of iowarp-core for this platform, then start {agent} again."
+msgstr "このプラットフォーム向けのiowarp-coreのビルドをインストールしてから、{agent}をもう一度起動してください。"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -29576,12 +29576,12 @@ msgid "Memory storage is writing too much to its log and may slow {agent} down."
 msgstr "メモリーのストレージがログに書き込みすぎており、{agent}が遅くなる可能性があります。"
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
-msgstr "メモリーのストレージは完全には動作していません。会話は引き続き使えますが、メモリーは限られます。"
+msgid "Memory storage isn't fully working. Conversations may stop working until it recovers."
+msgstr "メモリーのストレージは完全には動作していません。復旧するまで、会話が動作しなくなる可能性があります。"
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't running. Conversations still work, with limited memory."
-msgstr "メモリーのストレージは動作していません。会話は引き続き使えますが、メモリーは限られます。"
+msgid "Memory storage isn't running. Conversations may stop working until it recovers."
+msgstr "メモリーのストレージは動作していません。復旧するまで、会話が動作しなくなる可能性があります。"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage keeps its memory use within a set limit."
@@ -54710,10 +54710,6 @@ msgstr "トランスクリプト"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
 msgstr "この呼び出しに含まれるトランスクリプトの内容"
-
-#: src/components/clio/settings-schema-copy.ts
-msgid "Transcript files are required while this service uses in-memory conversation history."
-msgstr "このサービスが会話履歴をメモリー内で保持している間は、トランスクリプトファイルが必要です。"
 
 #: src/hooks/use-live-session-transcript.ts
 msgid "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."

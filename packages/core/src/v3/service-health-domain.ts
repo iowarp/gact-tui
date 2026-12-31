@@ -40,8 +40,6 @@ export interface ServiceHealth {
   overall_status: string;
   integrations: ServiceIntegrationHealth[];
   tool_hooks_installed?: boolean;
-  /** Where the agent's context lives; "history" = no clio-core, memory only. */
-  context_mode?: 'clio_core' | 'history';
   /**
    * `starting` until the service can serve every request correctly, then `ready`.
    * `failed` once its start failed: it will not become ready until it is restarted.

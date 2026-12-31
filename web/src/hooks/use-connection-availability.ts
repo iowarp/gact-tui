@@ -8,7 +8,6 @@ import {
   type ConnectionIdentityInput,
 } from '@/lib/connection-scope';
 import { ServiceVersionError } from '@/lib/service-version-error';
-import { HISTORY_MODE_DETAIL, HISTORY_MODE_LABEL, isHistoryMode } from '@/lib/context-mode';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -250,9 +249,6 @@ export async function probeConnection(
           starting: true,
           startingSince: (wasStarting ? previous?.startingSince : undefined) ?? Date.now(),
         };
-      }
-      if (health.healthy && isHistoryMode(health)) {
-        return { state: 'degraded', label: HISTORY_MODE_LABEL, detail: HISTORY_MODE_DETAIL };
       }
       const defaultAgents = unavailableDefaultMarketplace(health);
       if (health.healthy && defaultAgents) {
