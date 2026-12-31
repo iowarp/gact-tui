@@ -383,7 +383,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             return;
         }
       },
-      [openTab, showList],
+      [showList],
     );
     const showFolder = useCallback(
       (directory: string) => {
