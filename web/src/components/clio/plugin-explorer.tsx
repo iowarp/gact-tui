@@ -375,15 +375,16 @@ export function PluginDetailPane({
             />
             {current === 'capabilities' ? (
               <>
-                {plugin.external_agent && !selected.skill ? (
-                  <PluginExternalAgentSettingsPanel
-                    agentId={
-                      typeof plugin.external_agent.id === 'string'
-                        ? plugin.external_agent.id
-                        : plugin.id
-                    }
-                  />
-                ) : null}
+                {selected.skill
+                  ? null
+                  : plugin.peers.map((peer) => (
+                      <section aria-label={peer.title || peer.id} key={peer.id}>
+                        {plugin.peers.length > 1 ? (
+                          <h3 className="mt-3 text-sm font-medium">{peer.title || peer.id}</h3>
+                        ) : null}
+                        <PluginExternalAgentSettingsPanel agentId={peer.id} />
+                      </section>
+                    ))}
                 <Capabilities
                   catalog={catalog.data?.plugins ?? []}
                   files={files}
