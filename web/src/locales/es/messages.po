@@ -26655,8 +26655,8 @@ msgid "Keep reasoning supplied by the provider with the saved response, when ava
 msgstr "Guarda con la respuesta el razonamiento que aporte el proveedor, cuando esté disponible."
 
 #: src/lib/plugin-card-text.ts
-msgid "keep records of its own"
-msgstr "guardar registros propios"
+msgid "keep records of its own in the context engine (clio-core)"
+msgstr "guardar registros propios en el motor de contexto (clio-core)"
 
 #: src/components/clio/workspace-resource-remove.tsx
 msgid "Keep resource"
@@ -38634,8 +38634,8 @@ msgid "Read {name}"
 msgstr "Leer {name}"
 
 #: src/lib/plugin-card-text.ts
-msgid "read and add files of the conversation"
-msgstr "leer y añadir archivos de la conversación"
+msgid "read and add files of the conversation and their entries in the context engine (clio-core)"
+msgstr "leer y añadir archivos de la conversación y sus entradas en el motor de contexto (clio-core)"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Read and answer"
@@ -38650,8 +38650,8 @@ msgid "Read and organize notes from an Obsidian vault"
 msgstr "Lee y organiza notas de una bóveda de Obsidian"
 
 #: src/lib/plugin-card-text.ts
-msgid "read and shorten what the agent has in view"
-msgstr "leer y compactar lo que el agente tiene a la vista"
+msgid "read and shorten what the agent has in view in the context engine (clio-core)"
+msgstr "leer y compactar lo que el agente tiene a la vista en el motor de contexto (clio-core)"
 
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/settings-folders.tsx
@@ -38727,6 +38727,10 @@ msgstr "Leído del entorno ({variable})"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "Leído a partir de su código."
+
+#: src/lib/plugin-card-text.ts
+msgid "read from the context engine (clio-core) what the agent’s tools did"
+msgstr "leer del motor de contexto (clio-core) lo que hicieron las herramientas del agente"
 
 #: src/lib/plugin-card-text.ts
 msgid "read from the web"
@@ -38845,10 +38849,6 @@ msgstr "Leer lo que puede hacer {title}"
 #: src/lib/plugin-question.ts
 msgid "Read what it does now, and decide again."
 msgstr "Lee lo que hace ahora y decide de nuevo."
-
-#: src/lib/plugin-card-text.ts
-msgid "read what the agent’s tools did"
-msgstr "leer lo que hicieron las herramientas del agente"
 
 #: src/components/clio/memory-used-action.tsx
 msgid "Read while answering"
@@ -42589,8 +42589,8 @@ msgid "Run without asking."
 msgstr "Ejecutar sin preguntar."
 
 #: src/lib/plugin-card-text.ts
-msgid "run work in the background"
-msgstr "ejecutar tareas en segundo plano"
+msgid "run work in the background and record it in the context engine (clio-core)"
+msgstr "ejecutar tareas en segundo plano y registrarlas en el motor de contexto (clio-core)"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run workflow"

@@ -26655,8 +26655,8 @@ msgid "Keep reasoning supplied by the provider with the saved response, when ava
 msgstr "プロバイダーが提供する推論を、利用できる場合は保存した応答と一緒に保持します。"
 
 #: src/lib/plugin-card-text.ts
-msgid "keep records of its own"
-msgstr "独自の記録の保存"
+msgid "keep records of its own in the context engine (clio-core)"
+msgstr "コンテキストエンジン（clio-core）への独自の記録の保存"
 
 #: src/components/clio/workspace-resource-remove.tsx
 msgid "Keep resource"
@@ -38634,8 +38634,8 @@ msgid "Read {name}"
 msgstr "{name}を読み取る"
 
 #: src/lib/plugin-card-text.ts
-msgid "read and add files of the conversation"
-msgstr "会話のファイルの読み取りと追加"
+msgid "read and add files of the conversation and their entries in the context engine (clio-core)"
+msgstr "会話のファイルと、コンテキストエンジン（clio-core）にあるその項目の読み取りと追加"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Read and answer"
@@ -38650,8 +38650,8 @@ msgid "Read and organize notes from an Obsidian vault"
 msgstr "Obsidian 保管庫のノートを読み取り整理する"
 
 #: src/lib/plugin-card-text.ts
-msgid "read and shorten what the agent has in view"
-msgstr "エージェントが見ている内容の読み取りと圧縮"
+msgid "read and shorten what the agent has in view in the context engine (clio-core)"
+msgstr "コンテキストエンジン（clio-core）でエージェントが見ている内容の読み取りと圧縮"
 
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/settings-folders.tsx
@@ -38727,6 +38727,10 @@ msgstr "環境変数から読み取り ({variable})"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
 msgstr "コードから読み取りました。"
+
+#: src/lib/plugin-card-text.ts
+msgid "read from the context engine (clio-core) what the agent’s tools did"
+msgstr "エージェントのツールが行ったことのコンテキストエンジン（clio-core）からの読み取り"
 
 #: src/lib/plugin-card-text.ts
 msgid "read from the web"
@@ -38845,10 +38849,6 @@ msgstr "{title}ができることを読む"
 #: src/lib/plugin-question.ts
 msgid "Read what it does now, and decide again."
 msgstr "現在の動作を読み、もう一度判断してください。"
-
-#: src/lib/plugin-card-text.ts
-msgid "read what the agent’s tools did"
-msgstr "エージェントのツールが行ったことの読み取り"
 
 #: src/components/clio/memory-used-action.tsx
 msgid "Read while answering"
@@ -42589,8 +42589,8 @@ msgid "Run without asking."
 msgstr "確認せずに実行します。"
 
 #: src/lib/plugin-card-text.ts
-msgid "run work in the background"
-msgstr "バックグラウンドでの作業の実行"
+msgid "run work in the background and record it in the context engine (clio-core)"
+msgstr "バックグラウンドでの作業の実行と、コンテキストエンジン（clio-core）への記録"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run workflow"
