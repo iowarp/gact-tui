@@ -60,6 +60,9 @@ export const ProposalState = {
 /** What came of a proposal in the end. */
 export type ProposalOutcome = ViewParams<'clio/file/proposal'>;
 
+/** The controls a page gives CLIO to draw: every part may be left out. */
+export type PageControls = Partial<ViewControls>;
+
 /** An edited file. */
 export interface EditedFile {
   /** Which file: the open one unless you say another. */
@@ -100,25 +103,26 @@ export type DataResult<T = JsonValue> =
 
 /** What CLIO asks or tells the page. Each is optional; `connect` takes them all at once. */
 export interface ViewHandlers {
-  /** The person used a control of `controls`: a mode group comes with the option as `value`. */
+  /** The person used a control: a button or a menu row by its `id`, modes with the option as `value`. */
   control?: (used: ViewParams<'clio/control'>) => Awaitable<void>;
-  /** Show the entry or place at `locator`. Answer `false` when there is none. */
+  /** Show the entry or place at `locator`, which `selection` gave before. `false`: there is none. */
   focus?: (locator: string) => Awaitable<boolean>;
   /**
-   * Draw what is on screen and answer a picture of it, for the agent and for comments. Without
-   * it the kit draws the page itself; a page with a WebGL canvas should draw its scene and then
-   * call `drawView` in the same task.
+   * Only for a page with a WebGL canvas: draw its scene, then answer `drawView(document.body, asked)`
+   * in the same task. The kit takes the picture of any other page itself.
+   *
+   * It is for the agent and for comments.
    */
   look?: (asked: ViewParams<'clio/look'>) => Awaitable<ViewPicture>;
-  /** The bytes of a format declared in `controls.exports`. */
+  /** The file of a format that `controls` has in `exports`. */
   export?: (id: string) => Awaitable<{ name: string; mimeType: string; bytes: ArrayBuffer }>;
-  /** The contents as text, for Copy, when `controls.contents` is set. */
+  /** The contents as text, for Copy, when `controls` has `contents: true`. */
   contents?: () => Awaitable<string>;
   /** The open file or a companion is another now; `view.file` and `view.companions` are too. */
   fileChanged?: (file: ViewFileFacts, companions: readonly ViewFileFacts[]) => void;
-  /** What a proposal has come to, `conflict` included: `propose` answers the end alone. */
+  /** What an offered edit has come to, `conflict` included: `propose` answers the end alone. */
   proposal?: (outcome: ProposalOutcome) => void;
-  /** The theme, language, time zone, `allowed` or `enlarged` changed. The kit has applied it already. */
+  /** The theme, language, time zone, `allowed` or `enlarged` changed. CSS variables have changed already: draw a canvas again. */
   context?: (context: Readonly<ViewContext>) => void;
 }
 
@@ -129,7 +133,7 @@ export interface CallOptions {
 
 export interface ProgressOptions extends CallOptions {
   /** Hears how far the work is. */
-  progress?: (at: ViewParams<'notifications/progress'>) => void;
+  progress?: (at: Omit<ViewParams<'notifications/progress'>, 'progressToken'>) => void;
 }
 
 export interface ReadOptions extends CallOptions {
@@ -141,25 +145,33 @@ export interface ReadOptions extends CallOptions {
 
 /** A connected view. */
 export interface View {
-  /** The theme, language, time zone, the view, the place to show first, `memory`, `settings`. */
+  /**
+   * The language and look, the place to show first (`locator`), and what `remember` kept
+   * (`memory`, `settings`).
+   */
   readonly context: Readonly<ViewContext>;
   /** The open file, in a viewer. */
   readonly file: ViewFileFacts | undefined;
+  /** The files beside it that `companions` of the class names. */
   readonly companions: readonly ViewFileFacts[];
-  /** Whether this opening answers a request, so that its control can be left out if not. */
+  /**
+   * Whether it works in this opening, so that its control can be left out if not: `'tools/call'`,
+   * `'clio/file/propose'`, `'clio/draft'` and `'clio/listen'` can be off.
+   */
   offers(request: ViewMethodFrom<'page'>): boolean;
   /** The page has drawn: CLIO takes its loading state away. */
   ready(): void;
 
   /**
-   * One of the plugin's data functions, once. Aborting `options.signal` stops it. `progress` hears
-   * in words what CLIO gets ready before it runs: the first use installs the plugin's packages,
-   * which can take minutes.
+   * A data function's result, once. `progress` hears `{ message }` while the plugin's packages are
+   * installed for the first use, which can take minutes.
+   *
+   * Aborting `options.signal` stops it.
    */
   data<T = JsonValue>(name: string, args?: Args, options?: ProgressOptions): Promise<DataResult<T>>;
   /**
-   * The function's result now, and again when something it read is another. Answers a function
-   * that stops it.
+   * The function's result now, and again when a record, call, task, artifact or file it read has
+   * changed. Answers a function that stops it: for other `args`, call that and follow again.
    * `failed` is told when following cannot start or ends by itself.
    */
   follow<T = JsonValue>(
@@ -169,59 +181,68 @@ export interface View {
     failed?: (error: ViewRequestError) => void,
   ): () => void;
 
-  /** `length` bytes from `start`, fewer at the end of the file. At most 64 MiB. */
+  /**
+   * `length` bytes from `start` of the open file, or of `target`: fewer at its end, at most 64 MiB.
+   * With `version` it fails with `file_changed` when the file is another now.
+   */
   read(start: number, length: number, options?: ReadOptions): Promise<ViewResult<'clio/file/read'>>;
-  /** The whole file, read in pieces of one version. For files that fit in memory. */
+  /** The whole file, for one that fits in memory. */
   readAll(options?: ReadOptions): Promise<ArrayBuffer>;
   /**
-   * Offer edited files to the person's Save, with one sentence that says what changed. CLIO shows
-   * the change above the page, and nothing is written before the click. Answers once it is over:
-   * check `state` for `ProposalState.saved`. A newer proposal takes the place of one that waits,
+   * Offers edited files to the person's Save, with one sentence that says what changed, and answers
+   * once that is over: see "An editor".
+   *
+   * CLIO shows the change above the page, and nothing is written before the click. A newer proposal takes the place of one that waits,
    * and aborting `options.signal` withdraws it. A file that cannot be saved is thrown (`refused`,
    * with why). Check `offers('clio/file/propose')` first: it is off for a file that is read-only.
    */
   propose(files: EditedFile[], summary: string, options?: CallOptions): Promise<ProposalOutcome>;
 
   /**
-   * Run a tool of the plugin, when the person uses the page. It goes where the agent's calls go:
-   * the person may be asked first, and it is kept in the conversation. `isError` is the tool's
-   * own failure, with its text in `content`; a refusal is thrown (`refused`). Check
-   * `offers('tools/call')` first: without a conversation there are no tools.
+   * Runs a tool of the plugin, when the person uses the page. `isError` is the tool's own failure,
+   * with its text in `content[0].text`; a refusal is thrown.
+   *
+   * It goes where the agent's calls go: the person may be asked first, and it is kept in the
+   * conversation. Check `offers('tools/call')` first: without a conversation there are no tools.
    */
-  callTool(
-    name: string,
-    args?: Args,
-    options?: ProgressOptions,
-  ): Promise<ViewResult<'tools/call'>>;
+  callTool(name: string, args?: Args, options?: ProgressOptions): Promise<ViewResult<'tools/call'>>;
 
   /**
-   * The buttons, modes, menu, facts and formats of CLIO's frame. The whole set each time. With
-   * `unsaved`, the person has edits that are not saved: the frame says so, and CLIO asks before
-   * the view is closed.
+   * The page's controls, drawn by CLIO, the whole set each time. `unsaved: true` while the person
+   * has edits that are not saved: CLIO says so, and asks before the view is closed.
    */
-  controls(controls: Partial<ViewControls>): Promise<void>;
-  /** What is on screen, as lines the agent reads. */
+  controls(controls: PageControls): Promise<void>;
+  /**
+   * What is on screen, at most 64 lines of 600 characters. The agent reads them with the person's
+   * next message, and when it looks.
+   */
   state(lines: string[]): Promise<void>;
-  /** What the person selected, offered as Add to message; `null` for nothing. */
+  /**
+   * What the person picked, offered as Add to message; `null` for nothing. `locator` is a name of
+   * your own for the place, which `focus` gets back.
+   */
   selection(selection: ViewParams<'clio/selection'>['selection']): Promise<void>;
   /**
-   * Settings to get back in `context.memory` after a reload: of this file or tab, while CLIO is
-   * open. With `everywhere`, such as for a color map, they are for every file the view opens on
-   * this device, stay there, and come back in `context.settings`.
+   * Comes back as `context.memory` after a reload, for this file or tab. With `everywhere` it is
+   * for every file on this device, such as a color map, and comes back as `context.settings`.
    */
   remember(value: JsonValue, options?: { everywhere?: boolean }): Promise<void>;
-  /** Open something of CLIO's. */
+  /** Opens something in CLIO. A `path` is in the workspace, from its folder. */
   open(target: ViewOpenTarget): Promise<void>;
   /**
-   * Whether the page may use something its plugin does not list in `capabilities`: the person is
-   * asked when nobody said. Not needed for sound and video, which every page may play. A yes to
-   * `live_connections` loads the page again. What it may use already is in `context.allowed`.
+   * Asks the person for something the plugin does not list in `capabilities`, and answers whether
+   * the page may use it. A yes to `live_connections` loads the page again.
+   *
+   * Not needed for sound and video, which every page may play. What the page may use already is in
+   * `context.allowed`.
    */
   allow(capability: PageCapability, options?: CallOptions): Promise<boolean>;
   /**
-   * The person's microphone or camera, as a stream to play, record or send. CLIO opens it, since
-   * a browser gives neither to a page, and shows above the view that it is on. The person can turn
-   * it off there: its track then ends. Stop the track when you are done. The page's own
+   * The person's microphone or camera, as a stream to record or send. Stop its track when you are
+   * done; the person can too, and it then ends.
+   *
+   * CLIO opens it, since
+   * a browser gives neither to a page, and shows above the view that it is on. The page's own
    * `navigator.mediaDevices.getUserMedia` answers with the same, for a library that calls it.
    *
    * @throws {ViewRequestError} `refused` when the person or their computer says no, `not_found`
@@ -229,40 +250,42 @@ export interface View {
    */
   media(kind: 'microphone' | 'camera', options?: CallOptions): Promise<MediaStream>;
   /**
-   * Cover the conversation with the view (`true`) or go back beside it (`false`), while the
-   * person looks at it. They can always undo it, with the canvas's button or Escape;
-   * `context.enlarged` says how it is, and the `context` handler hears of each change. Answers
-   * how the view is now.
+   * Covers the conversation with the view (`true`) or goes back beside it (`false`). Answers how it
+   * is now.
+   *
+   * It works while the person looks at the view. They can always undo it, with the canvas's button
+   * or Escape; `context.enlarged` says how it is, and the `context` handler hears of each change.
    */
   enlarge(enlarged: boolean): Promise<boolean>;
   /**
-   * What the agent answers in the conversation, as it writes it: `changed` has the newest answer
-   * now, when there is one, and each time it grows. With `thinking`, its visible thinking too.
-   * Never its tool calls: a data function has those (`host.calls`). Answers a function that stops
-   * it. The person is asked when the plugin lists neither `answer` nor `thinking`.
+   * The agent's answer in the conversation, now and each time it grows. With `thinking`, its
+   * visible thinking too. Answers a function that stops it.
+   *
+   * Never its tool calls: a data function has those (`host.calls`). The person is asked when the plugin lists neither `answer` nor `thinking`.
    */
   followAnswer(
     changed: (answer: Answer) => void,
     options?: { thinking?: boolean; failed?: (error: ViewRequestError) => void },
   ): () => void;
   /**
-   * Have CLIO listen, with its own dictation, for the person to talk in place of typing. CLIO
-   * shows that it listens and the person can stop it; the page has neither the microphone nor the
+   * CLIO listens, with its own dictation, for the person to talk in place of typing. Answers what
+   * became of the words: `drafted` is in the message box. `talkButton` makes a button of it.
+   *
+   * CLIO shows that it listens and the person can stop it; the page has neither the microphone nor the
    * words. They go in the message box, and are sent when the plugin lists `send_messages` and the
-   * person has not turned that off. Answers what became of them, once it is over: by itself when
-   * they stop talking, unless `untilPause` is false, or with `stopListening`. Aborting
-   * `options.signal` drops what was said. `talkButton` makes a button of it.
+   * person has not turned that off. It is over by itself when they stop talking, unless
+   * `untilPause` is false, or with `stopListening`. Aborting `options.signal` drops what was said.
    */
   listen(options?: CallOptions & { untilPause?: boolean }): Promise<ListenOutcome>;
-  /** The person has said it: take the words, or with `discard` drop them. */
+  /** Takes the words now, or with `discard` drops them. */
   stopListening(options?: { discard?: boolean }): Promise<void>;
-  /** Put text in the message box. Only the person sends it. */
+  /** Puts text in the message box. Only the person sends it. */
   draft(text: string): Promise<void>;
-  /** Show the person an address to open. `false`: they did not. */
+  /** Shows the person an address to open in the browser. `false`: they did not. */
   link(url: string): Promise<boolean>;
-  /** Say that this file cannot be shown here. CLIO opens the next viewer that fits. */
+  /** This file cannot be shown here: CLIO opens the next viewer that fits, and says why. */
   unsupported(message: string): Promise<void>;
-  /** Any request of the protocol, for what has no method above. */
+  /** What the kit's own parts use. Everything a page needs has a call above. */
   request<M extends ViewRequestMethod & ViewMethodFrom<'page'>>(
     method: M,
     params: ViewParamsInput<M>,
@@ -305,8 +328,8 @@ const errorCode = (reason: ViewErrorReason): number =>
   reason === 'unknown_method' ? -32601 : reason === 'invalid_request' ? -32602 : -32000;
 
 /**
- * Connect the page to CLIO: agree on the protocol, apply CLIO's look, and answer what CLIO
- * asks with `handlers`. Call it once, first.
+ * Connects the page to CLIO, puts CLIO's look on it, and answers what CLIO asks with `handlers`.
+ * Once, first.
  *
  * @throws {ViewRequestError} `unavailable` when the page is not shown by CLIO, and
  *   `protocol_version_unsupported` when the app is too old or too new for this kit.

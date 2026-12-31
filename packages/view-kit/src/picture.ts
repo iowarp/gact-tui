@@ -20,8 +20,9 @@ function ground(element: Element): string {
 }
 
 /**
- * A picture of `root` as the person sees it: its canvases from their live pixels, and the HTML
- * over them. A WebGL canvas is empty once the browser has shown it, so a page that has one
+ * A picture of `root` as the person sees it, for the handler `look`.
+ *
+ * It has the canvases from their live pixels, and the HTML over them. A WebGL canvas is empty once the browser has shown it, so a page that has one
  * draws its scene in the same task, right before this.
  */
 export async function drawView(

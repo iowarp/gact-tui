@@ -8,8 +8,9 @@ export interface TalkWords {
 }
 
 /**
- * A button that has CLIO listen, and takes the words when pressed again. `aria-pressed` says that
- * it listens, for the page's own style. The page decides where it goes:
+ * A button that has CLIO listen, and takes the words when pressed again. Put it where you want it.
+ *
+ * `aria-pressed` says that it listens, for the page's own style. The page decides where it goes:
  * `document.body.append(talkButton(view, { heard: () => face.hush() }))`.
  *
  * @param on.start CLIO listens now: a page that talks falls silent.
