@@ -4,7 +4,14 @@ import { SETTING_KEYS } from '@/lib/session-settings';
 import { ACTIVE_SESSION_POLL_MS } from '@/lib/runtime-limits';
 import { livePollInterval, useLiveStreamHealthy } from './use-live-poll-interval';
 import { SendIdentities, sendFingerprint } from '@/lib/send-identity';
-import { emptyAgentDelta, type StopChildren, type UnattendedTrust } from '@clio/core/v3';
+import { openWithCaret } from '@/components/clio/use-composer-focus';
+import { composerDraftStorageKey, writeComposerDraftForStorageKey } from './use-composer-draft';
+import {
+  CommandResultType,
+  emptyAgentDelta,
+  type StopChildren,
+  type UnattendedTrust,
+} from '@clio/core/v3';
 import type {
   ComposerMessagePart,
   MessageBehavior,
@@ -618,6 +625,11 @@ export function useSessionMutations({
           : {}),
       });
       const result = await repository.dispatchCommand(target.id, commandId, input);
+      if (result.result?.type === CommandResultType.draft) {
+        const box = composerDraftStorageKey(connectionScope(settings), target.id);
+        writeComposerDraftForStorageKey(box, result.result.text, []);
+        openWithCaret(target.id);
+      }
       openStartedSession(target, controller);
       return result;
     },

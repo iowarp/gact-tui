@@ -195,6 +195,20 @@ export const messageBlockGeneratedSchema: z.ZodType<MessageBlock> = z.discrimina
         .union([
           z
             .object({
+              behaviors: z
+                .union([
+                  z.array(
+                    z
+                      .object({
+                        id: z.string(),
+                        plugin: z.string().default(''),
+                        title: z.string().default(''),
+                      })
+                      .strict(),
+                  ),
+                  z.null(),
+                ])
+                .default(null),
               compacted_message_ids: z.union([z.array(z.string()), z.null()]).default(null),
               derived_from: z.union([z.array(z.string()), z.null()]).default(null),
               kept_message_ids: z.union([z.array(z.string()), z.null()]).default(null),
@@ -225,8 +239,30 @@ export const messageBlockGeneratedSchema: z.ZodType<MessageBlock> = z.discrimina
         .union([
           z
             .object({
+              action: z.union([z.enum(['fail', 'resend']), z.null()]).default(null),
+              answered_try: z.union([z.number().int().gte(1), z.null()]).default(null),
+              by: z.union([z.array(z.string()), z.null()]).default(null),
               hook: z.union([z.string(), z.null()]).default(null),
+              limit_s: z.union([z.number().gte(0), z.null()]).default(null),
+              max_tries: z.union([z.number().int().gte(1), z.null()]).default(null),
+              model: z.union([z.string(), z.null()]).default(null),
+              model_label: z.union([z.string(), z.null()]).default(null),
+              next_wait_s: z.union([z.number().gte(0), z.null()]).default(null),
+              phase: z.union([z.string(), z.null()]).default(null),
+              ping_error: z.union([z.string(), z.null()]).default(null),
+              ping_failed: z.union([z.boolean(), z.null()]).default(null),
+              provider: z.union([z.string(), z.null()]).default(null),
+              provider_label: z.union([z.string(), z.null()]).default(null),
+              reason: z.union([z.string(), z.null()]).default(null),
+              reasoning_effort: z.union([z.string(), z.null()]).default(null),
+              retry_attempt: z.union([z.number().int().gte(1), z.null()]).default(null),
               revises: z.union([z.string(), z.null()]).default(null),
+              settled: z.union([z.enum(['answered', 'closed']), z.null()]).default(null),
+              silent_s: z.union([z.number().gte(0), z.null()]).default(null),
+              stall: z
+                .union([z.enum(['silent', 'runtime_lost', 'phase', 'resend']), z.null()])
+                .default(null),
+              tries: z.union([z.number().int().gte(1), z.null()]).default(null),
             })
             .strict(),
           z.null(),
@@ -292,6 +328,7 @@ export const messageBlockGeneratedSchema: z.ZodType<MessageBlock> = z.discrimina
         'context_frame',
         'diff',
         'plan',
+        'plugin_item',
       ]),
       revision: z.string(),
       sequence: z.union([z.number().int().gt(0), z.null()]).default(null),

@@ -1,4 +1,5 @@
 import type {
+  CommandResult,
   CommandDefinition,
   CommentAttachment,
   ComposerMessagePart,
@@ -104,7 +105,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
     signal?: AbortSignal,
   ) => Promise<WorkspaceResourceUploadResult>;
   onStop?: () => void;
-  onCommand?: (value: { commandId: string; input: string }) => Promise<void>;
+  /** Runs a command. A `draft` it answers is put in the box it was typed in. */
+  onCommand?: (value: { commandId: string; input: string }) => Promise<CommandResult | undefined>;
   onRetryModelCatalog?: (providerId?: string) => void;
   /** The person picked a model (a draft that moves keeps it). */
   onModelChange?: (option: ClioModelOption) => void;

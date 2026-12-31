@@ -28,10 +28,18 @@ export function ContextReferenceLink({
     revision: block.revision,
     navigation: block.navigation,
   };
-  const kind = referenceKindLabel(block.ref_kind);
+  const group = String(block.navigation['group'] ?? '');
+  const kind =
+    block.ref_kind === 'plugin_item' && group ? group : referenceKindLabel(block.ref_kind);
+  // What a plugin named opens only when it came with a file.
+  const opens = block.ref_kind !== 'plugin_item' || Boolean(block.navigation['path']);
   return (
     <button
-      aria-label={t`Open referenced ${kind} ${ph({ label: block.label })}`}
+      aria-label={
+        opens
+          ? t`Open referenced ${kind} ${ph({ label: block.label })}`
+          : t`Referenced ${kind} ${ph({ label: block.label })}`
+      }
       className={cn(
         'inline-flex max-w-full items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
@@ -39,12 +47,12 @@ export function ContextReferenceLink({
       // The revision is an addressing token, not something to read. It stays
       // available for support and correlation without being shown.
       data-reference-revision={block.revision}
-      disabled={!onOpenReference}
+      disabled={!onOpenReference || !opens}
       onClick={() => onOpenReference?.(reference)}
       data-hint={`${block.label} — ${kind}`}
       type="button"
     >
-      {createElement(referenceKindIcon(block.ref_kind, block.label), {
+      {createElement(referenceKindIcon(block.ref_kind, block.label, '', block.navigation['icon']), {
         'aria-hidden': 'true',
         className: 'size-3.5 shrink-0',
       })}

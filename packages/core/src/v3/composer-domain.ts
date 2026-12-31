@@ -64,7 +64,8 @@ export type ContextReferenceKind =
   | 'evidence_source'
   | 'context_frame'
   | 'diff'
-  | 'plan';
+  | 'plan'
+  | 'plugin_item';
 /**
  * What a workspace reference can be about.
  *
@@ -73,10 +74,14 @@ export type ContextReferenceKind =
  * account for, not a placeholder: such a reference can be counted and named,
  * but never opened and never sent.
  */
-export type WorkspaceReferenceKind = ContextReferenceKind | 'resource' | SummonTargetKind | 'unknown';
+export type WorkspaceReferenceKind =
+  | ContextReferenceKind
+  | 'resource'
+  | SummonTargetKind
+  | 'unknown';
 
-/** What a person can name with `@` to handle a message: a subagent, a declared workflow, a flow or an MCP server. */
-export type SummonTargetKind = 'subagent' | 'workflow' | 'flow' | 'server' | 'plugin';
+/** What a person can name with `@` to handle a message: a subagent, a declared workflow, an MCP server or a plugin to add. */
+export type SummonTargetKind = 'subagent' | 'workflow' | 'server' | 'plugin';
 
 /**
  * The person named what handles this message. The service acts only on these parts,
@@ -104,6 +109,25 @@ export interface WorkspaceReference {
   media_type: string;
   revision: string;
   navigation: Record<string, unknown>;
+}
+
+/** What a plugin adds to `@`: a group of the menu, or with `files` places inside such files. */
+export interface PluginMention {
+  /** `<plugin>/<mention>`. */
+  id: string;
+  plugin: string;
+  plugin_title: string;
+  /** In the person's language. */
+  title: string;
+  icon: string;
+  /** Patterns over a file's name; empty for a kind of its own. */
+  files: string[];
+}
+
+/** What a plugin listed for the typed text, or why it listed nothing. */
+export interface MentionRows {
+  rows: WorkspaceReference[];
+  problem?: { reason: string; plugin_title: string; detail: string };
 }
 
 /** One attached comment session: marks on an answer, an A2UI surface or a browser page. */

@@ -554,7 +554,9 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                 queuedStartupActiveRef.current = false;
                 takeStartupMessage(liveStartupOwnership());
               }
+              // A draft it answers is in the box of the conversation it started.
               await runDraftCommand.mutateAsync(value);
+              return undefined;
             }}
             provider={provider}
             model={model}

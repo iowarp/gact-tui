@@ -124,6 +124,7 @@ export type MessageBlock = MessageBlockContext &
         /** A subagent, workflow, flow or MCP server the person named to handle their message. */
         id: string;
         type: 'summon';
+        // `flow` is in messages from before a flow was named through its plugin.
         target_kind: 'subagent' | 'workflow' | 'flow' | 'server' | 'plugin' | 'unknown';
         target: string;
       }

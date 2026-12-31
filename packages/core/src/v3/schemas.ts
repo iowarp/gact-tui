@@ -4,6 +4,7 @@ import { callingPageSchema } from './plugin-view-contract.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 import { toolPresentationSchema } from './presentation-schemas.js';
 import { toolExecutionTaskSchema, toolSubmissionSchema } from './tool-execution.js';
+import { CommandResultType } from './prompt-domain.js';
 import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 export * from './message-schemas.js';
@@ -578,6 +579,18 @@ export const commandDefinitionSchema = z
     qualified_id: row.qualified_id ?? row.id,
   }));
 
+export const commandResultSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal(CommandResultType.draft), text: z.string() }),
+  z.object({ type: z.literal(CommandResultType.systemMessage), text: z.string() }),
+  z.object({ type: z.literal(CommandResultType.turn) }),
+  z.object({
+    type: z.literal(CommandResultType.refused),
+    reason: z.string(),
+    message: z.string().default(''),
+  }),
+  z.object({ type: z.literal(CommandResultType.done) }),
+]);
+
 export const summonTargetsSchema = z.object({
   subagents: z
     .array(
@@ -614,15 +627,6 @@ export const summonTargetsSchema = z.object({
             }),
           )
           .default([]),
-      }),
-    )
-    .default([]),
-  flows: z
-    .array(
-      z.object({
-        id: z.string(),
-        plugin: z.string().default(''),
-        description: z.string().default(''),
       }),
     )
     .default([]),

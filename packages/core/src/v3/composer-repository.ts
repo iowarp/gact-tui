@@ -16,6 +16,8 @@ import type {
   WorkspaceResourceSearchResult,
   WorkspaceResourceStructure,
   WorkspaceReference,
+  MentionRows,
+  PluginMention,
   WorkspaceResourceStructureNode,
   ComposerModelRef,
 } from './composer-domain.js';
@@ -34,6 +36,8 @@ import {
   workspaceResourceStructureNodeSchema,
   workspaceResourceStructureSchema,
   workspaceReferenceSchema,
+  mentionProblemSchema,
+  pluginMentionSchema,
 } from './composer-schemas.js';
 import { ArtifactPreviewRepository } from './artifact-preview-repository.js';
 import { QueuedMessageReorderConflictError } from './composer-conflicts.js';
@@ -72,6 +76,55 @@ export class ComposerRepository extends ArtifactPreviewRepository {
       signal,
     });
     return result;
+  }
+
+  /** What plugins add to `@` in a conversation, or in a workspace with none yet. */
+  public pluginMentions(
+    workspaceId: string,
+    sessionId: string,
+    signal?: AbortSignal,
+  ): Promise<PluginMention[]> {
+    const query = sessionId ? `?${new URLSearchParams({ session_id: sessionId })}` : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/mentions${query}`,
+      decode: (value) =>
+        pluginMentionSchema.array().parse((value as { mentions?: unknown }).mentions),
+      signal,
+    });
+  }
+
+  /**
+   * What a plugin lists for `q`: things of its own kind `mention`, or without one the places in
+   * the file a `run.h5::/entry/da` is about.
+   */
+  public mentionRows(
+    workspaceId: string,
+    options: { q: string; sessionId: string; mention?: string },
+    signal?: AbortSignal,
+  ): Promise<MentionRows> {
+    const query = new URLSearchParams({ q: options.q.trim() });
+    if (options.sessionId) query.set('session_id', options.sessionId);
+    if (options.mention) query.set('mention', options.mention);
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/references?${query}`,
+      // A plugin's first list may start its process and install its packages.
+      timeoutMs: NO_TIME_LIMIT,
+      decode: (value) => {
+        const answer = value as { references?: unknown; degradations?: unknown[] };
+        const problem = mentionProblemSchema.safeParse(answer.degradations?.[0]);
+        return {
+          rows: decodeComposerRows(
+            'workspace_references',
+            workspaceReferenceSchema,
+            answer.references,
+          ),
+          ...(problem.success ? { problem: problem.data } : {}),
+        };
+      },
+      signal,
+    });
   }
 
   public async submitMessage(

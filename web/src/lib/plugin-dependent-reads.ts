@@ -26,6 +26,8 @@ const ENDPOINT_ONLY_PLUGIN_READS = [
   'agent-draft',
   'session-agent',
   'summon-targets',
+  'mentions',
+  'mention-rows',
   'tools',
   'hook-inspection',
   'mcp-servers',

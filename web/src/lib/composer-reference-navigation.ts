@@ -172,9 +172,14 @@ export async function navigateComposerReference({
     case 'session':
     case 'agent_run':
       return openOwningSession() ?? unresolved(t`This reference names no conversation to open.`);
+    case 'plugin_item': {
+      const path = stringNavigation(reference, 'path');
+      if (!path) return unresolved(t`Its plugin gave no file to open.`);
+      openWorkspaceFile(path);
+      return OPENED;
+    }
     case 'subagent':
     case 'workflow':
-    case 'flow':
     case 'server':
     case 'plugin':
       // A summons names what handles the message; there is nothing to open.

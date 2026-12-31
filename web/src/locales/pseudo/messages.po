@@ -3171,7 +3171,7 @@ msgid "{failures, plural, one {# session could not be indexed} other {# sessions
 msgstr ""
 
 #: src/components/clio/composer-references.tsx
-msgid "{file} cannot be read as HDF5 here."
+msgid "{file} could not be looked into."
 msgstr ""
 
 #: src/lib/my-plugins.ts
@@ -4815,6 +4815,10 @@ msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} commands"
+msgstr ""
+
+#: src/components/clio/composer-references.tsx
+msgid "{plugin} could not list {what}: {reason}"
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
@@ -22839,10 +22843,6 @@ msgstr ""
 msgid "Flip"
 msgstr ""
 
-#: src/lib/composer-reference-domain.ts
-msgid "flow"
-msgstr ""
-
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -22850,7 +22850,6 @@ msgstr ""
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
-#: src/lib/composer-reference-domain.ts
 #: src/routes/runs-rows.ts
 msgid "Flow"
 msgstr ""
@@ -22897,7 +22896,6 @@ msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/catalog-tool-bundles.ts
-#: src/components/clio/composer-references.tsx
 #: src/components/clio/runs-explorer.tsx
 msgid "Flows"
 msgstr ""
@@ -26736,6 +26734,14 @@ msgstr ""
 msgid "It's too large to show here"
 msgstr ""
 
+#: src/lib/composer-reference-domain.ts
+msgid "item of a plugin"
+msgstr ""
+
+#: src/lib/composer-reference-domain.ts
+msgid "Item of a plugin"
+msgstr ""
+
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Items {first}–{last} of {total}"
 msgstr ""
@@ -26920,6 +26926,10 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
+msgstr ""
+
+#: src/lib/composer-reference-navigation.ts
+msgid "Its plugin gave no file to open."
 msgstr ""
 
 #: src/components/clio/plugin-view/plugin-view.tsx
@@ -32734,10 +32744,6 @@ msgstr ""
 msgid "No OAuth (open access or request headers)"
 msgstr ""
 
-#: src/components/clio/composer-references.tsx
-msgid "No objects match."
-msgstr ""
-
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr ""
@@ -34335,6 +34341,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-picker.tsx
 msgid "Nothing matches these filters."
+msgstr ""
+
+#: src/components/clio/composer-references.tsx
+msgid "Nothing matches."
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -40498,6 +40508,10 @@ msgstr ""
 
 #: src/components/clio/data-reference-this-button.tsx
 msgid "Reference this data in your message"
+msgstr ""
+
+#: src/components/clio/context-reference-link.tsx
+msgid "Referenced {kind} {label}"
 msgstr ""
 
 #: src/components/clio/markdown-content-link.tsx
@@ -53053,6 +53067,10 @@ msgstr ""
 msgid "The service did not advertise the {provider} provenance provider."
 msgstr ""
 
+#: src/components/clio/composer-references.tsx
+msgid "the service did not answer"
+msgstr ""
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "The service did not provide a child-session destination."
 msgstr ""
@@ -55420,6 +55438,14 @@ msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To use your {about} sign-in at {host}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}, inside {files} files"
 msgstr ""
 
 #: src/components/clio/data-filter-popover.tsx

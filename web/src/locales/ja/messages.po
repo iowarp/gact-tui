@@ -3172,8 +3172,8 @@ msgid "{failures, plural, one {# session could not be indexed} other {# sessions
 msgstr "{failures, plural, one {#件のセッションをインデックスできませんでした} other {#件のセッションをインデックスできませんでした}}"
 
 #: src/components/clio/composer-references.tsx
-msgid "{file} cannot be read as HDF5 here."
-msgstr "{file}はここではHDF5として読み取れません。"
+msgid "{file} could not be looked into."
+msgstr ""
 
 #: src/lib/my-plugins.ts
 msgid "{file}, line {line}"
@@ -4824,6 +4824,10 @@ msgstr "{plugin}が提供するもの"
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} commands"
 msgstr "{plugin}のコマンド"
+
+#: src/components/clio/composer-references.tsx
+msgid "{plugin} could not list {what}: {reason}"
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} flows"
@@ -22847,10 +22851,6 @@ msgstr "フリート"
 msgid "Flip"
 msgstr "反転"
 
-#: src/lib/composer-reference-domain.ts
-msgid "flow"
-msgstr "フロー"
-
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -22858,7 +22858,6 @@ msgstr "フロー"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
-#: src/lib/composer-reference-domain.ts
 #: src/routes/runs-rows.ts
 msgid "Flow"
 msgstr "フロー"
@@ -22905,7 +22904,6 @@ msgstr "フロー：{state} — {progress}"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/catalog-tool-bundles.ts
-#: src/components/clio/composer-references.tsx
 #: src/components/clio/runs-explorer.tsx
 msgid "Flows"
 msgstr "フロー"
@@ -26753,6 +26751,14 @@ msgstr "バージョン3のノートブックです。セルとして表示さ�
 msgid "It's too large to show here"
 msgstr "大きすぎてここに表示できません"
 
+#: src/lib/composer-reference-domain.ts
+msgid "item of a plugin"
+msgstr ""
+
+#: src/lib/composer-reference-domain.ts
+msgid "Item of a plugin"
+msgstr ""
+
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Items {first}–{last} of {total}"
 msgstr "{total}件中{first}～{last}件目"
@@ -26938,6 +26944,10 @@ msgstr "プラグインが決定"
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
 msgstr "そのプラグインは使用するコンポーネントカタログを宣言していません。"
+
+#: src/lib/composer-reference-navigation.ts
+msgid "Its plugin gave no file to open."
+msgstr ""
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 msgid "Its plugin is turned off, removed or not trusted."
@@ -32751,10 +32761,6 @@ msgstr "まだノートがありません"
 msgid "No OAuth (open access or request headers)"
 msgstr "OAuthなし (オープンアクセスまたはリクエストヘッダー)"
 
-#: src/components/clio/composer-references.tsx
-msgid "No objects match."
-msgstr "一致するオブジェクトはありません。"
-
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "この表示に一致する観測値はありません。"
@@ -34353,6 +34359,10 @@ msgstr "{shown}と一致するものはありません"
 #: src/components/clio/a2ui-picker.tsx
 msgid "Nothing matches these filters."
 msgstr "このフィルターに一致するものはありません。"
+
+#: src/components/clio/composer-references.tsx
+msgid "Nothing matches."
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
@@ -40516,6 +40526,10 @@ msgstr "これを参照"
 #: src/components/clio/data-reference-this-button.tsx
 msgid "Reference this data in your message"
 msgstr "このデータをメッセージで参照"
+
+#: src/components/clio/context-reference-link.tsx
+msgid "Referenced {kind} {label}"
+msgstr ""
 
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
@@ -53071,6 +53085,10 @@ msgstr "サービスはこれらのルールを受け付けませんでした。
 msgid "The service did not advertise the {provider} provenance provider."
 msgstr "サービスは{provider}来歴プロバイダーを公開していません。"
 
+#: src/components/clio/composer-references.tsx
+msgid "the service did not answer"
+msgstr ""
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "The service did not provide a child-session destination."
 msgstr "サービスから子セッションの宛先が提供されませんでした。"
@@ -55438,6 +55456,14 @@ msgstr "別のホストで使うには、そのホストの「マーケットプ
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To use your {about} sign-in at {host}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}, inside {files} files"
 msgstr ""
 
 #: src/components/clio/data-filter-popover.tsx

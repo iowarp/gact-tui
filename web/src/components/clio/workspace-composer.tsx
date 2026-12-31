@@ -118,11 +118,11 @@ export function WorkspaceComposer({
     queue;
   const value = useComposerDraftValue(draft);
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
-  const startingConversation = async (action: () => Promise<unknown>) => {
+  const startingConversation = async <T,>(action: () => Promise<T>): Promise<T> => {
     const startedFromWelcome = conversation.welcome;
     if (startedFromWelcome) conversation.setStarted(true);
     try {
-      await action();
+      return await action();
     } catch (error) {
       if (startedFromWelcome && conversation.messageCount === 0) conversation.setStarted(false);
       throw error;

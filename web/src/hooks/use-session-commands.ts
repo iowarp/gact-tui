@@ -1,3 +1,4 @@
+import type { CommandResult } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
@@ -5,10 +6,7 @@ import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionActionOrigin } from './use-connection-action-origin';
-import {
-  invalidateFlowRunsForHistoryRestore,
-  knownParentSessionId,
-} from './use-flow-run';
+import { invalidateFlowRunsForHistoryRestore, knownParentSessionId } from './use-flow-run';
 import { sessionObservabilityQueryKey } from './use-session-observability';
 
 /**
@@ -80,8 +78,7 @@ export function useSessionCommands(sessionId: string, workspaceId: string) {
         ? ('loading' as const)
         : ('ready' as const),
     isPending: execute.isPending,
-    run: async (value: { commandId: string; input: string }): Promise<void> => {
-      await execute.mutateAsync(value);
-    },
+    run: async (value: { commandId: string; input: string }): Promise<CommandResult | undefined> =>
+      (await execute.mutateAsync(value)).result,
   };
 }
