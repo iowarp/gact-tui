@@ -1,6 +1,6 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Download, type FrameLocator, type Locator, type Page } from '@playwright/test';
 import { openFrameDownloadMenu } from './file-viewer-setup';
 import {
   composerInput,
@@ -34,10 +34,12 @@ const canvasOf = (page: Page) => page.getByRole('complementary', { name: 'Worksp
 const frameOf = (page: Page) =>
   canvasOf(page).getByRole('toolbar', { name: 'File', exact: true });
 
-/** What the viewer draws, and what lies over it. */
-const viewOf = (page: Page) => canvasOf(page).locator('[data-slot="file-viewer"]');
+/** The viewer's page: what it draws, and what lies over it. */
+const viewOf = (page: Page): FrameLocator =>
+  page.frameLocator('iframe[aria-label="3D model"]').frameLocator('iframe');
 /** The row of the viewer's own buttons: Measure, Section, Explode, Fit to view. */
-const toolsOf = (page: Page) => frameOf(page);
+const toolsOf = (page: Page) =>
+  canvasOf(page).getByRole('toolbar', { name: 'Controls of this view' });
 
 async function open(page: Page, name: string): Promise<Locator> {
   await showWorkbenchList(page, 'Files');
@@ -58,8 +60,8 @@ async function more(page: Page, name: string): Promise<void> {
 }
 
 async function lookFrom(page: Page, name: string): Promise<void> {
-  await toolsOf(page).getByRole('button', { name: 'Standard views', exact: true }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await viewOf(page).getByRole('button', { name: 'Standard views', exact: true }).click();
+  await viewOf(page).getByRole('menuitem', { name, exact: true }).click();
 }
 
 async function save(page: Page, format: RegExp): Promise<Download> {
@@ -69,13 +71,14 @@ async function save(page: Page, format: RegExp): Promise<Download> {
   return download;
 }
 
-/** The picture of the model once it holds still. */
+/** The picture of the model once it holds still. The menu's button over it may have the focus. */
 async function picture(model: Locator): Promise<string> {
+  const mask = [viewOf(model.page()).getByRole('button', { name: 'Standard views', exact: true })];
   let last = '';
   await expect
     .poll(
       async () => {
-        const now = (await model.screenshot()).toString('base64');
+        const now = (await model.screenshot({ mask })).toString('base64');
         const still = now === last;
         last = now;
         return still;
@@ -174,7 +177,7 @@ test('a 3D model is turned, cut, measured, saved from and found as it was left',
   await measure.getByRole('radio', { name: 'Radius' }).click();
   const box = (await model.boundingBox())!;
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
-  const snap = view.locator('[data-slot="cad-snap"]');
+  const snap = view.locator('.snap');
   await expect(async () => {
     for (let out = 8; out < 200; out += 4) {
       await page.mouse.move(cx + out, cy + 3);
@@ -254,6 +257,15 @@ test('a 3D model is turned, cut, measured, saved from and found as it was left',
   await page.mouse.move(2, 2);
   expect(await picture(model)).toBe(left);
 
+  // And when its tab was closed.
+  await canvas.getByRole('tab', { name: 'bracket.step', exact: true }).click({ button: 'middle' });
+  await expect(frameOf(page)).toHaveCount(0);
+  await open(page, 'bracket.step');
+  await expect(section).toContainText('Plane at X = 0.0 mm');
+  await expect(parts.getByRole('checkbox', { name: 'Show Plate' })).toBeVisible();
+  await page.mouse.move(2, 2);
+  expect(await picture(model)).toBe(left);
+
   // A region of it, commented on, goes to the agent with what the view shows.
   await frameOf(page).getByRole('button', { name: 'Comments', exact: true }).click();
   const mark = (await model.boundingBox())!;
@@ -273,9 +285,14 @@ test('a 3D model is turned, cut, measured, saved from and found as it was left',
   await send(page, 'please answer my comment');
   await expect(page.getByText('I see what you marked.')).toBeVisible({ timeout: 60_000 });
 
-  // The file goes into a message.
+  // The file goes into a message, and so does the part that is picked.
   await frameOf(page).getByRole('button', { name: 'Add to message', exact: true }).click();
   await expect(composerInput(page)).toContainText('bracket.step');
+  await parts.getByRole('button', { name: 'Pin', exact: true }).click();
+  await frameOf(page).getByRole('button', { name: 'Add selection to message: Pin' }).click();
+  await expect(page.getByRole('main')).toContainText('Pin');
+  await shot(page, 'picked-for-message-1440');
+  await picked.getByRole('button', { name: 'Close Selected part' }).click();
 
   // On a phone its tools lie along the bottom.
   await page.setViewportSize({ width: 390, height: 844 });
