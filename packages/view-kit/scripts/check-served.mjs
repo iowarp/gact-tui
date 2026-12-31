@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { writePageApi } from './page-api.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const made = mkdtempSync(join(tmpdir(), 'view-kit-'));
@@ -27,11 +28,13 @@ try {
       logLevel: 'error',
       build: { outDir: made },
     });
+  writePageApi(made);
   if (read(made) !== read(join(root, 'served'))) {
     console.error(
       'packages/view-kit/served is not the build of its sources. Run ' +
         '`pnpm --filter @clio/view-kit build`, commit it, and copy the folder to clio-agent ' +
-        '`src/clio_agent/gact/views/kit/`.',
+        '`src/clio_agent/gact/views/kit/`, where `scripts/gen_sdk_reference.py` writes the ' +
+        "plugin builder's reference from its `page-api.json`.",
     );
     process.exitCode = 1;
   }

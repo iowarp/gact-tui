@@ -25,7 +25,7 @@ export function themeValue(name: `--${string}`): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-/** Whether the person asked for less motion. The stylesheet stops its own by itself. */
+/** Whether the person asked for less motion: then do not animate. */
 export function prefersReducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
