@@ -307,6 +307,11 @@ msgstr "{0, plural, one {# κελί} other {# κελιά}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# αλλαγή αποθηκεύτηκε} other {# αλλαγές αποθηκεύτηκαν}}"
 
+#. placeholder {0}: field.length
+#: src/components/clio/tool-writing-model.ts
+msgid "{0, plural, one {# character} other {# characters}}"
+msgstr ""
+
 #. placeholder {0}: childSessions.length
 #: src/offline-review.tsx
 msgid "{0, plural, one {# child session} other {# child sessions}}"
@@ -3208,6 +3213,10 @@ msgstr "{free} ελεύθερα ({hostLabel})"
 msgid "{free}."
 msgstr "{free}."
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
+msgstr ""
+
 #: src/components/reui/data-grid/data-grid-pagination.tsx
 msgid "{from} - {to} of {recordCount}"
 msgstr "{from} - {to} από {recordCount}"
@@ -3811,6 +3820,7 @@ msgstr "{lineCount, plural, one {ολόκληρο το αρχείο (# γραμ�
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/tool-writing-model.ts
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# γραμμή} other {# γραμμές}}"
 
@@ -14259,6 +14269,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των συστοιχιώ
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
+#: src/components/clio/tool-call-details-model.ts
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "Κώδικας"
@@ -14476,6 +14487,11 @@ msgstr ""
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Command"
 msgstr "Εντολή"
+
+#: src/components/clio/tool-call-details-model.ts
+msgctxt "the command a tool runs"
+msgid "Command"
+msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Command file"
@@ -14878,6 +14894,7 @@ msgstr "ολοκληρώθηκε, επεστράφη μετά από {duration}"
 msgid "Component"
 msgstr "Στοιχείο"
 
+#: src/components/clio/tool-call-details-model.ts
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
 msgid "Components"
@@ -15756,6 +15773,10 @@ msgstr ""
 #: src/components/clio/data-table-column-filter.tsx
 msgid "Contains…"
 msgstr "Περιέχει…"
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "Content"
+msgstr ""
 
 #: src/components/clio/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
@@ -17983,6 +18004,10 @@ msgstr "Τομή κατά μήκος του"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Cut across {axis}"
 msgstr "Τομή κατά μήκος του άξονα {axis}"
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Cut off at the model’s output limit; not run"
+msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Cut short"
@@ -21819,7 +21844,7 @@ msgstr "Εικόνα από το κελί {cell}"
 #: src/components/clio/memory-import-dialog.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/permission-operation-details.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 #: src/lib/transcript-message-preview.ts
@@ -22561,7 +22586,7 @@ msgstr "Εστιασμένο"
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/components/clio/source-fields.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
 msgid "Folder"
@@ -22666,6 +22691,10 @@ msgstr "Παρακολουθήστε αναπτύξεις, λήψεις και �
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow system"
 msgstr "Όπως το σύστημα"
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Follow the end"
+msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/conversation-session-chip.tsx
@@ -27351,7 +27380,7 @@ msgstr "Γραμμή {start}"
 msgid "Line {start} of {total}"
 msgstr "Γραμμή {start} από {total}"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Line limit"
 msgstr "Όριο γραμμών"
 
@@ -31116,6 +31145,10 @@ msgstr "Νέα δεξιότητα"
 #: src/lib/shortcuts/catalog.ts
 msgid "New terminal"
 msgstr "Νέο τερματικό"
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "New text"
+msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/settings-data-sources.tsx
@@ -36330,7 +36363,7 @@ msgstr "Υπολογιστής διαδρομών: {hostLabel}. Οι νέες α
 msgid "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 msgstr "Οι διαδρομές βρίσκονται στον επιλεγμένο κεντρικό υπολογιστή. Οι νέες αναπτύξεις κληρονομούν αυτές τις τοποθεσίες. Οι υπάρχουσες διατηρούν τις καταγεγραμμένες διαδρομές τους. Η αποθήκευση εικόνων Docker και Podman ρυθμίζεται ξεχωριστά στη μηχανή κοντέινερ."
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Pattern"
 msgstr "Μοτίβο"
 
@@ -38459,7 +38492,7 @@ msgid "Quarter"
 msgstr "Τρίμηνο"
 
 #: src/components/clio/permission-operation-details.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Query"
 msgstr "Ερώτημα"
 
@@ -42870,7 +42903,7 @@ msgstr "Ιστορικό εκτελέσεων"
 msgid "Run history could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού εκτελέσεων"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Run in background"
 msgstr "Εκτέλεση στο παρασκήνιο"
 
@@ -48082,7 +48115,7 @@ msgstr "Έναρξη σε αυτόν τον φάκελο από εδώ και π
 msgid "Start it and connect ({version})"
 msgstr "Εκκίνηση και σύνδεση ({version})"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Start line"
 msgstr "Γραμμή έναρξης"
 
@@ -48802,6 +48835,10 @@ msgstr "Σταμάτησε με σφάλμα. Ανοίξτε τις τεχνικ
 #: src/components/clio/flow-run-parts.tsx
 msgid "Stopped with this conversation's Stop. A restart keeps the steps that finished."
 msgstr "Σταμάτησε με τη Διακοπή αυτής της συνομιλίας. Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Stopped; not run"
+msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stopped: {status}"
@@ -49735,6 +49772,11 @@ msgstr "Στόχοι, επιτεύχθηκαν {met} από {0}"
 msgid "Task"
 msgstr "Εργασία"
 
+#: src/components/clio/tool-call-details-model.ts
+msgctxt "what a subagent is asked"
+msgid "Task"
+msgstr ""
+
 #: src/components/clio/transcript-task-row.tsx
 msgid "Task {title}"
 msgstr "Εργασία {title}"
@@ -50062,6 +50104,10 @@ msgstr "Αναγνώστης κειμένου"
 #: src/lib/model-filter-tokens.ts
 msgid "Text readers can't hold a conversation."
 msgstr "Οι αναγνώστες κειμένου δεν μπορούν να διεξάγουν συνομιλία."
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "Text to replace"
+msgstr ""
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
@@ -51937,6 +51983,10 @@ msgstr "Δεν ήταν δυνατή η προεπισκόπηση της αφα
 msgid "The reply couldn’t be retried"
 msgstr "Δεν ήταν δυνατή η επανάληψη της απάντησης"
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "The reply failed; not run"
+msgstr ""
+
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The report could not be copied."
 msgstr "Δεν ήταν δυνατή η αντιγραφή της αναφοράς."
@@ -52605,6 +52655,10 @@ msgstr "{agentNameType, select, common {Η σύνθετη προτροπή το�
 
 #: src/lib/plugin-card-text.ts
 msgid "the start of a subagent"
+msgstr ""
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "The start was written before this page was connected."
 msgstr ""
 
 #: src/components/clio/settings-session-defaults.tsx
@@ -56524,7 +56578,7 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας μεταφ
 msgid "Uptime"
 msgstr "Χρόνος λειτουργίας"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "URL"
 msgstr "URL"
 
@@ -58104,6 +58158,10 @@ msgstr ""
 msgid "What the agent is told"
 msgstr "Τι λέγεται στον πράκτορα"
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "What the agent is writing"
+msgstr ""
+
 #: src/components/clio/conversation-summarization.tsx
 msgid "What the agent kept"
 msgstr "Τι διατήρησε ο πράκτορας"
@@ -58700,7 +58758,7 @@ msgstr "Το αντίγραφο εργασίας έκλεισε. Οι αποθη
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/policy-payload-preview.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Working folder"
 msgstr "Φάκελος εργασίας"
 
@@ -59034,6 +59092,12 @@ msgstr "Γράφει ολόκληρη την απάντηση μονομιάς �
 msgid "Writes titles, judges goals and explores files. The conversation keeps its own model."
 msgstr "Γράφει τίτλους, κρίνει στόχους και εξερευνά αρχεία. Η συνομιλία κρατά το δικό της μοντέλο."
 
+#: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/tool-writing-preview.tsx
+msgctxt "the agent types what it gives a tool"
+msgid "Writing"
+msgstr ""
+
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "Writing {label}…"
 msgstr "Σύνταξη {label}…"
@@ -59079,6 +59143,10 @@ msgstr "Γραμμένο από εσάς"
 #: src/lib/plan-status.ts
 msgid "Written in plan mode."
 msgstr "Γράφτηκε σε λειτουργία σχεδίου."
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Written, not started yet"
+msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Wrote"

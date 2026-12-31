@@ -306,6 +306,11 @@ msgstr "{0, plural, one {# cell} other {# cells}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# change saved} other {# changes saved}}"
 
+#. placeholder {0}: field.length
+#: src/components/clio/tool-writing-model.ts
+msgid "{0, plural, one {# character} other {# characters}}"
+msgstr "{0, plural, one {# character} other {# characters}}"
+
 #. placeholder {0}: childSessions.length
 #: src/offline-review.tsx
 msgid "{0, plural, one {# child session} other {# child sessions}}"
@@ -3207,6 +3212,10 @@ msgstr "{free} free on {hostLabel}"
 msgid "{free}."
 msgstr "{free}."
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
+msgstr "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
+
 #: src/components/reui/data-grid/data-grid-pagination.tsx
 msgid "{from} - {to} of {recordCount}"
 msgstr "{from} - {to} of {recordCount}"
@@ -3810,6 +3819,7 @@ msgstr "{lineCount, plural, one {the whole file (# line)} other {the whole file 
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/tool-writing-model.ts
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# line} other {# lines}}"
 
@@ -14258,6 +14268,7 @@ msgstr "Clusters could not load"
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
+#: src/components/clio/tool-call-details-model.ts
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "Code"
@@ -14473,6 +14484,11 @@ msgstr "Comes with"
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/tool-terminal-result.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
+msgid "Command"
+msgstr "Command"
+
+#: src/components/clio/tool-call-details-model.ts
+msgctxt "the command a tool runs"
 msgid "Command"
 msgstr "Command"
 
@@ -14877,6 +14893,7 @@ msgstr "completed, returned after {duration}"
 msgid "Component"
 msgstr "Component"
 
+#: src/components/clio/tool-call-details-model.ts
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
 msgid "Components"
@@ -15755,6 +15772,10 @@ msgstr "Contains"
 #: src/components/clio/data-table-column-filter.tsx
 msgid "Contains…"
 msgstr "Contains…"
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "Content"
+msgstr "Content"
 
 #: src/components/clio/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
@@ -17982,6 +18003,10 @@ msgstr "Cut across"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Cut across {axis}"
 msgstr "Cut across {axis}"
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Cut off at the model’s output limit; not run"
+msgstr "Cut off at the model’s output limit; not run"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Cut short"
@@ -21818,7 +21843,7 @@ msgstr "Figure from cell {cell}"
 #: src/components/clio/memory-import-dialog.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/permission-operation-details.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 #: src/lib/transcript-message-preview.ts
@@ -22560,7 +22585,7 @@ msgstr "Focused"
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/components/clio/source-fields.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
 msgid "Folder"
@@ -22665,6 +22690,10 @@ msgstr "Follow deployments, downloads, and lifecycle operations."
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow system"
 msgstr "Follow system"
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Follow the end"
+msgstr "Follow the end"
 
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/conversation-session-chip.tsx
@@ -27350,7 +27379,7 @@ msgstr "Line {start}"
 msgid "Line {start} of {total}"
 msgstr "Line {start} of {total}"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Line limit"
 msgstr "Line limit"
 
@@ -31115,6 +31144,10 @@ msgstr "New skill"
 #: src/lib/shortcuts/catalog.ts
 msgid "New terminal"
 msgstr "New terminal"
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "New text"
+msgstr "New text"
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/settings-data-sources.tsx
@@ -36329,7 +36362,7 @@ msgstr "Paths are on {hostLabel}. New deployments inherit these locations."
 msgid "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 msgstr "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Pattern"
 msgstr "Pattern"
 
@@ -38458,7 +38491,7 @@ msgid "Quarter"
 msgstr "Quarter"
 
 #: src/components/clio/permission-operation-details.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Query"
 msgstr "Query"
 
@@ -42869,7 +42902,7 @@ msgstr "Run history"
 msgid "Run history could not be loaded"
 msgstr "Run history could not be loaded"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Run in background"
 msgstr "Run in background"
 
@@ -48081,7 +48114,7 @@ msgstr "Start in this folder from now on"
 msgid "Start it and connect ({version})"
 msgstr "Start it and connect ({version})"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Start line"
 msgstr "Start line"
 
@@ -48801,6 +48834,10 @@ msgstr "Stopped with an error. Open technical details for the traceback."
 #: src/components/clio/flow-run-parts.tsx
 msgid "Stopped with this conversation's Stop. A restart keeps the steps that finished."
 msgstr "Stopped with this conversation's Stop. A restart keeps the steps that finished."
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Stopped; not run"
+msgstr "Stopped; not run"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stopped: {status}"
@@ -49734,6 +49771,11 @@ msgstr "Targets, {met} of {0} met"
 msgid "Task"
 msgstr "Task"
 
+#: src/components/clio/tool-call-details-model.ts
+msgctxt "what a subagent is asked"
+msgid "Task"
+msgstr "Task"
+
 #: src/components/clio/transcript-task-row.tsx
 msgid "Task {title}"
 msgstr "Task {title}"
@@ -50061,6 +50103,10 @@ msgstr "Text reader"
 #: src/lib/model-filter-tokens.ts
 msgid "Text readers can't hold a conversation."
 msgstr "Text readers can't hold a conversation."
+
+#: src/components/clio/tool-call-details-model.ts
+msgid "Text to replace"
+msgstr "Text to replace"
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
@@ -51936,6 +51982,10 @@ msgstr "The removal could not be previewed: {previewError}"
 msgid "The reply couldn’t be retried"
 msgstr "The reply couldn’t be retried"
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "The reply failed; not run"
+msgstr "The reply failed; not run"
+
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The report could not be copied."
 msgstr "The report could not be copied."
@@ -52605,6 +52655,10 @@ msgstr "The standard agent's composed prompt, the {agentNameType, select, common
 #: src/lib/plugin-card-text.ts
 msgid "the start of a subagent"
 msgstr "the start of a subagent"
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "The start was written before this page was connected."
+msgstr "The start was written before this page was connected."
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
@@ -56523,7 +56577,7 @@ msgstr "Uploads couldn't be listed"
 msgid "Uptime"
 msgstr "Uptime"
 
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "URL"
 msgstr "URL"
 
@@ -58103,6 +58157,10 @@ msgstr "what the agent asks of {tools}"
 msgid "What the agent is told"
 msgstr "What the agent is told"
 
+#: src/components/clio/tool-writing-preview.tsx
+msgid "What the agent is writing"
+msgstr "What the agent is writing"
+
 #: src/components/clio/conversation-summarization.tsx
 msgid "What the agent kept"
 msgstr "What the agent kept"
@@ -58699,7 +58757,7 @@ msgstr "Working copy closed. Its saved revisions remain."
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/policy-payload-preview.tsx
-#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-call-details-model.ts
 msgid "Working folder"
 msgstr "Working folder"
 
@@ -59033,6 +59091,12 @@ msgstr "Writes the whole answer at once and refines it in parallel steps (a diff
 msgid "Writes titles, judges goals and explores files. The conversation keeps its own model."
 msgstr "Writes titles, judges goals and explores files. The conversation keeps its own model."
 
+#: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/tool-writing-preview.tsx
+msgctxt "the agent types what it gives a tool"
+msgid "Writing"
+msgstr "Writing"
+
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "Writing {label}…"
 msgstr "Writing {label}…"
@@ -59078,6 +59142,10 @@ msgstr "Written by you"
 #: src/lib/plan-status.ts
 msgid "Written in plan mode."
 msgstr "Written in plan mode."
+
+#: src/components/clio/tool-writing-preview.tsx
+msgid "Written, not started yet"
+msgstr "Written, not started yet"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Wrote"

@@ -293,12 +293,14 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
  */
 export const TOOL_MAIN_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
   ask_user: ['questions', 'question'],
-  connected_data_write: ['content'],
+  connected_data_write: ['content', 'old_string', 'new_string'],
   create_a2ui_surface: ['components', 'data_model'],
   create_artifact: ['content', 'artifacts'],
   fs_edit_file: ['old_string', 'new_string'],
   fs_git_commit: ['message'],
   fs_write_file: ['content'],
+  knowledge_create: ['content'],
+  knowledge_edit: ['content', 'old_string', 'new_string'],
   log_entry: ['fields'],
   make_plugin: ['files', 'edits'],
   plan_exit: ['summary'],
@@ -311,7 +313,7 @@ export const TOOL_MAIN_ARGUMENTS: Readonly<Record<string, readonly string[]>> = 
   shell_bash: ['command'],
   spawn_agent_task: ['task'],
   spawn_agents_parallel: ['spawns'],
-  update_a2ui_components: ['components'],
+  update_a2ui_components: ['components', 'changes'],
   update_a2ui_data_model: ['value'],
-  write_todos: ['todos'],
+  write_todos: ['todos', 'changes'],
 };
