@@ -1955,6 +1955,10 @@ msgstr ""
 msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "{agent} proposes “{place}”; you choose."
+msgstr ""
+
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
 msgstr ""

@@ -1955,6 +1955,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} on {label} i
 msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} prepares its runtime on first use. Packages appear here once it has."
 
+#: src/lib/plugin-question.ts
+msgid "{agent} proposes “{place}”; you choose."
+msgstr "{agent} proposes “{place}”; you choose."
+
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."

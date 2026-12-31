@@ -1956,6 +1956,10 @@ msgstr "{label}上の{agent}が応答しません（pid {pid}）。置き換え�
 msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
 msgstr "{agent}は初回使用時に実行環境を準備します。準備が済むとパッケージがここに表示されます。"
 
+#: src/lib/plugin-question.ts
+msgid "{agent} proposes “{place}”; you choose."
+msgstr ""
+
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
 msgstr "{agent}は元のフォルダーを読み取り、変更します。何もコピーしないためすぐに使えますが、すべての変更が元のファイルに反映されます。"
