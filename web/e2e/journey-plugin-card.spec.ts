@@ -9,6 +9,7 @@ import {
   modelJournal,
   newConversation,
   registerRealStack,
+  removePluginFile,
   scriptModel,
   send,
   showWorkbenchList,
@@ -25,6 +26,7 @@ import {
 registerRealStack();
 // Four or five turns each, and an agent that starts a plugin's process between them.
 test.describe.configure({ timeout: 600_000 });
+test.afterEach(({ request }) => removePluginFile(request, 'file_guard.py'));
 
 const TURN = { timeout: 120_000 };
 const SHOTS = process.env['PLUGIN_CARD_SHOTS'];

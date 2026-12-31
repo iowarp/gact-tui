@@ -36,7 +36,9 @@ export function ModalShield({ container }: { container?: HTMLElement | null }) {
  * press on the shield counts as an outside interaction and Radix leaves focus
  * on `<body>`. Return it to the layer's trigger, as Radix's modal mode did.
  * The caller's handler runs first and can prevent this; focus that already
- * moved somewhere real (a dialog the layer opened) is left alone.
+ * moved somewhere real while the layer faded out (a dialog the layer opened, a press into
+ * a plugin's page) stays there: Radix would take it back to the trigger, and a page that
+ * loses the focus closes the menu the person has just opened in it.
  */
 export function useShieldFocusReturn(
   shielded: boolean,
@@ -49,7 +51,10 @@ export function useShieldFocusReturn(
       const target = trigger.current;
       if (event.defaultPrevented || !target?.isConnected) return;
       const active = document.activeElement;
-      if (active && active !== document.body) return;
+      if (active && active !== document.body) {
+        event.preventDefault();
+        return;
+      }
       target.focus({ preventScroll: true });
     },
     [onCloseAutoFocus, trigger],

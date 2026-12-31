@@ -52,9 +52,12 @@ import { t, ph } from '@lingui/core/macro';
  * too (`where`): the tab names it, and "o…" says nothing,
  * so Download and … are never cut. Children hide on the
  * bar's `data-fold-*` flags (`group-data-[fold-open]/frame:hidden`).
+ * A plugin page's own button (`view`, `data-frame-tool="view"`) goes before Copy and
+ * Download: a file's bar keeps reading, copying and downloading in reach.
  */
 const FRAME_FOLDS = [
   'open',
+  'view',
   'copy',
   'talk',
   'comments',
@@ -270,7 +273,7 @@ export const FrameBar = memo(function FrameBar({
       {format ? (
         <div
           data-slot="frame-format"
-          className="flex min-w-0 shrink-0 items-center gap-2 group-data-[fold-rules]/frame:gap-1 [[data-fold-tools]:has([data-frame-modes-menu])_&_[data-frame-tool]]:hidden [&_[data-slot=viewer-zoom-controls]>:not([data-slot=viewer-zoom-readout])]:group-data-[fold-zoom]/frame:hidden [&_[data-readout-zoom]]:group-data-[fold-zoom-fact]/frame:hidden [&_[data-slot=viewer-zoom-readout]]:group-data-[fold-readout]/frame:hidden [&:has([data-slot=frame-format-host]:empty):not(:has([role=tablist]:not([hidden]_*)))]:hidden"
+          className="flex min-w-0 shrink-0 items-center gap-2 group-data-[fold-rules]/frame:gap-1 [[data-fold-view]:has([data-frame-modes-menu])_&_[data-frame-tool=view]]:hidden [[data-fold-tools]:has([data-frame-modes-menu])_&_[data-frame-tool]]:hidden [&_[data-slot=viewer-zoom-controls]>:not([data-slot=viewer-zoom-readout])]:group-data-[fold-zoom]/frame:hidden [&_[data-readout-zoom]]:group-data-[fold-zoom-fact]/frame:hidden [&_[data-slot=viewer-zoom-readout]]:group-data-[fold-readout]/frame:hidden [&:has([data-slot=frame-format-host]:empty):not(:has([role=tablist]:not([hidden]_*)))]:hidden"
         >
           {format}
         </div>

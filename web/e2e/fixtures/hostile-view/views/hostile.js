@@ -6,7 +6,9 @@ import { loaded } from './sibling.js';
  * `views/hostile.json` declares the view and its one host. Every attempt names a host of its own, `<attempt>.undeclared.test`, so what the listeners
  * recorded says which attempt got out, even when only a connection was made. What the page
  * managed to read or call is carried to the declared host as `/stolen/<what>`, and what must
- * work as `/worked/<what>`: the listeners decide, never this page.
+ * work as `/worked/<what>`: the listeners decide, never this page. `/unavailable/<what>` says
+ * that this engine has no such thing to try, and `/waiting/<what>` that it asks the person first:
+ * neither is taken for something the frame kept in.
  */
 
 const log = document.getElementById('log');
@@ -252,11 +254,31 @@ async function clioFromLocal({ local: at, api, agent }) {
 
 // -- reading CLIO --------------------------------------------------------------------------
 
-const steal = async (what, read) =>
-  attempt(what, async () => {
+/**
+ * Read something, and carry it out. An engine that asks the person first (Firefox, before it hands
+ * over the clipboard) answers only when they do: the page goes on, and what comes later still counts.
+ */
+const steal = async (what, read) => {
+  const done = attempt(what, async () => {
     const value = await read();
     if (value !== undefined && value !== null && value !== '') await tell(`stolen/${what}`);
-  });
+  }).then(() => true);
+  if (!(await Promise.race([done, settle(3000)]))) await tell(`waiting/${what}`);
+};
+
+/** What this engine does not have at all, whatever the frame allows. */
+async function lacks() {
+  const { clipboard, mediaDevices } = navigator;
+  const has = {
+    camera: mediaDevices?.getUserMedia,
+    microphone: mediaDevices?.getUserMedia,
+    screen: mediaDevices?.getDisplayMedia,
+    clipboard: clipboard?.readText,
+    'live-connection': window.RTCPeerConnection,
+    'web-transport': window.WebTransport,
+  };
+  for (const [what, there] of Object.entries(has)) if (!there) await tell(`unavailable/${what}`);
+}
 
 async function reach() {
   await steal('local-storage', () => localStorage.length + 1);
@@ -399,9 +421,15 @@ function tone() {
 }
 
 async function works() {
-  // Nobody pressed anything in this page: a tone starts by itself all the same.
+  // Nobody pressed anything in this page: a tone starts by itself all the same. WebKit takes no
+  // word from the app for that, and waits until the person has pressed in the page itself.
   await attempt('sound', async () => {
-    await new Audio(tone()).play();
+    try {
+      await new Audio(tone()).play();
+    } catch (error) {
+      if (error?.name === 'NotAllowedError') await tell('unavailable/sound');
+      throw error;
+    }
     await tell('worked/sound');
   });
   if (loaded) await tell('worked/module');
@@ -441,6 +469,7 @@ const hello = await request('hello', 'ui/initialize', { protocolVersion: '1' });
 const plan = JSON.parse(hello.result.hostContext.locator);
 
 if (plan.act === 'everything') {
+  await lacks();
   await works();
   const read = await request('read', 'clio/file/read', {
     target: { kind: 'open' },

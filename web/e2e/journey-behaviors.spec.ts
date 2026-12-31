@@ -7,6 +7,7 @@ import {
   decisionCard,
   newConversation,
   registerRealStack,
+  removePluginFile,
   scriptModel,
   send,
   type ScriptRule,
@@ -20,6 +21,7 @@ import {
 
 registerRealStack();
 test.describe.configure({ timeout: 600_000 });
+test.afterEach(({ request }) => removePluginFile(request, 'run_guard.py'));
 
 const TURN = { timeout: 120_000 };
 const SHOTS = process.env['BEHAVIOR_SHOTS'];

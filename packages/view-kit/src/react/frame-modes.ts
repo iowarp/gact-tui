@@ -13,6 +13,9 @@ export interface FrameModesEntry {
   }[];
 }
 
+/** The step of the bar's folding at which an icon leaves it. */
+export type FrameToolFold = 'view' | 'tools' | 'zoom';
+
 /**
  * A renderer's own icon in the bar's Format (zoom out, zoom in), offered to the
  * … menu so it can leave the bar first, before Open, Copy and @ (one fold order
@@ -30,9 +33,10 @@ export interface FrameToolEntry {
   checked?: boolean;
   /**
    * The fold that moves it into the … menu: `tools` for most icons, `zoom` for a
-   * primary one (a PDF's zoom) that stays in the bar until the narrowest folds.
+   * primary one (a PDF's zoom) that stays in the bar until the narrowest folds, `view`
+   * for a plugin page's own button, which leaves before Copy and Download do.
    */
-  fold?: 'tools' | 'zoom';
+  fold?: FrameToolFold;
 }
 
 interface Holder<T> {
@@ -81,7 +85,7 @@ function useBarEntry<T>(
 function barEntries<T>(
   registry: Registry<T>,
   element: HTMLElement | null,
-  step: (entry: T) => 'tools' | 'zoom' | 'modes-menu',
+  step: (entry: T) => FrameToolFold | 'modes-menu',
 ): { anchor: HTMLElement; entry: T }[] {
   const bar = element?.closest('[data-slot="frame-bar"]');
   if (!bar) return [];

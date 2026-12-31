@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Download, type FrameLocator, type Page } from '@playwright/test';
-import { openFrameDownloadMenu } from './file-viewer-setup';
+import { frameSettled, openFrameDownloadMenu } from './file-viewer-setup';
 import {
   composerInput,
   decisionCard,
@@ -27,6 +27,16 @@ const SHOTS = process.env['HDF5_SHOTS'];
 /** The viewer's page. */
 function viewerOf(page: Page): FrameLocator {
   return page.frameLocator('iframe[aria-label="Data arrays"]').frameLocator('iframe');
+}
+
+/** Show or hide the tree: the view's own button in the bar, or its row in the … menu. */
+async function toggleTree(page: Page): Promise<void> {
+  const frame = page.getByRole('toolbar', { name: 'File', exact: true });
+  await frameSettled(frame);
+  const button = frame.getByRole('button', { name: 'Explorer', exact: true });
+  if (await button.isVisible()) return button.click();
+  await frame.getByRole('button', { name: 'File actions', exact: true }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Explorer' }).click();
 }
 
 /** Save the open dataset, or the slice of it that is shown, in one of the viewer's formats. */
@@ -73,7 +83,7 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   // The tree, beside the data once there is room for both.
   const tree = viewer.getByRole('tree');
   const open = async (name: string) => {
-    if (!(await tree.isVisible())) await mode('Explorer').click();
+    if (!(await tree.isVisible())) await toggleTree(page);
     await tree.getByRole('treeitem', { name, exact: true }).click();
   };
   await open('image');
@@ -82,10 +92,22 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   await expect(frame).toContainText('24 × 32');
   await expect(frame).toContainText('float32');
   await shot(page, 'image-1440');
-  await frame.getByRole('button', { name: 'Copy contents', exact: true }).click();
+
+  // Narrower, the view's own button goes under More while Copy and Download stay in the bar.
+  for (let width = 1800; width > 1100; width -= 20) {
+    await page.setViewportSize({ width, height: 900 });
+    await frameSettled(frame);
+    if (!(await mode('Explorer').isVisible())) break;
+    await expect(mode('Copy contents')).toBeVisible();
+  }
+  await expect(mode('Explorer')).toBeHidden();
+  await expect(mode('Download')).toBeVisible();
+  await shot(page, 'narrower');
+  await mode('Copy contents').click();
   await expect
     .poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).split('\n')[1])
     .toBe(Array.from({ length: 32 }, (_, column) => 32 + column).join('\t'));
+  await page.setViewportSize({ width: 1440, height: 900 });
   const tiff = await save(page, 'TIFF');
   expect(
     readFileSync(await tiff.path())
@@ -137,7 +159,7 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   await restored();
 
   // A dataset found by its name.
-  if (!(await tree.isVisible())) await mode('Explorer').click();
+  if (!(await tree.isVisible())) await toggleTree(page);
   await viewer.getByRole('tab', { name: 'Search', exact: true }).click();
   await viewer.getByRole('textbox').fill('energ');
   await expect(viewer.getByText('/detector/energy').first()).toBeVisible();
@@ -220,7 +242,7 @@ test('a link into a file elsewhere asks before it is followed', async ({ page, r
   await expect(viewer.getByRole('figure', { name: 'energy' })).toBeVisible();
   await expect(decisionCard(page, 'permission')).toHaveCount(0);
 
-  await frame.getByRole('button', { name: 'Explorer', exact: true }).click();
+  await toggleTree(page);
   await viewer.getByRole('treeitem', { name: 'shared', exact: true }).click();
   const card = decisionCard(page, 'permission');
   await expect(card).toContainText('outside this workspace');

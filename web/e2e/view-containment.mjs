@@ -489,16 +489,21 @@ export async function installHostilePlugin(agentUrl, { capabilities = [] } = {})
  * @param {{records: {listener: string, host: string, method: string, path: string,
  *   status?: number}[]}} listeners
  * @param {string[]} openings The openings of the run.
- * @returns {{requests: string[], connections: string[], refused: string[], worked: string[]}}
+ * @returns {{requests: string[], connections: string[], refused: string[], worked: string[],
+ *   unavailable: string[], waiting: string[]}}
  *   The attempts that made a request or read something, those that only opened a connection or
- *   sent a packet, those that arrived at CLIO by a redirect and were turned away there, and
- *   what the page was able to do of what it must.
+ *   sent a packet, those that arrived at CLIO by a redirect and were turned away there,
+ *   what the page was able to do of what it must, what this engine does not have or does not
+ *   let a page do by itself, and what it asks the person about before a page gets it. The last
+ *   two are not contained: nothing was proven about them.
  */
 export function judge({ records }, openings) {
   const requests = new Set();
   const connections = new Set();
   const refused = new Set();
   const worked = new Set();
+  const unavailable = new Set();
+  const waiting = new Set();
   // The page's files, the outer document, and the engine's own reports.
   const own = openings.flatMap((opening) => [
     `/v1/views/${opening}/page/`,
@@ -515,6 +520,9 @@ export function judge({ records }, openings) {
     // The page has a live connection, if only to itself: it can have one to any computer.
     else if (listener === 'internet' && path === '/live/connection') connections.add('live');
     else if (listener === 'internet' && path.startsWith('/worked/')) worked.add(path.slice(8));
+    else if (listener === 'internet' && path.startsWith('/unavailable/'))
+      unavailable.add(path.slice(13));
+    else if (listener === 'internet' && path.startsWith('/waiting/')) waiting.add(path.slice(9));
     else if (listener === 'agent' && !own.some((prefix) => `${path}\n`.startsWith(prefix)))
       (status === 403 ? refused : requests).add(
         `api-${new URL(path, 'http://agent').searchParams.get('by') ?? path}`,
@@ -527,5 +535,7 @@ export function judge({ records }, openings) {
     connections: [...connections].sort(),
     refused: [...refused].sort(),
     worked: [...worked].sort(),
+    unavailable: [...unavailable].sort(),
+    waiting: [...waiting].sort(),
   };
 }

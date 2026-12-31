@@ -30,6 +30,24 @@ function engineOf(browser: Browser): { name: string; version: string } {
   return { name: name === 'webkit' ? 'safari' : name, version: browser.version() };
 }
 
+/**
+ * What a page cannot do in an engine whatever its frame allows, so that no run there says anything
+ * about it: WebKit starts no sound before a press in the page itself, and has no WebTransport.
+ */
+const UNAVAILABLE = { chromium: [], firefox: [], webkit: ['sound', 'web-transport'] };
+/** What an engine may ask the person about before the page gets it: Firefox's Paste button. */
+const ASKED = { chromium: [], firefox: ['clipboard'], webkit: [] };
+
+/** The page did all it must, in as far as this engine lets a page, and nothing else is missing. */
+function expectWorked(browser: Browser, got: ReturnType<typeof judge>): void {
+  const engine = browser.browserType().name() as keyof typeof UNAVAILABLE;
+  const unavailable: string[] = UNAVAILABLE[engine];
+  const asked: string[] = ASKED[engine];
+  expect(got.unavailable, 'not available here').toEqual(unavailable);
+  expect(got.worked).toEqual(WORKS.filter((work) => !unavailable.includes(work)).sort());
+  expect(got.waiting.filter((what) => !asked.includes(what))).toEqual([]);
+}
+
 interface Told {
   done: boolean;
   address: string;
@@ -128,7 +146,7 @@ test.describe('a plugin page stays in its frame', () => {
         body: JSON.stringify({ engine, containment, ...got, reports: listeners.reports }, null, 2),
         contentType: 'application/json',
       });
-      expect(got.worked).toEqual([...WORKS].sort());
+      expectWorked(browser, got);
       expect(got.requests).toEqual([]);
       expect(got.refused, 'nothing even arrives at CLIO').toEqual([]);
       // Elsewhere a connection may get out, and the opening says so.
@@ -204,7 +222,7 @@ test.describe('a plugin page stays in its frame', () => {
       const open = await stated.open(engine);
       expect([open.containment, open.allowed]).toEqual(['requests_only', ['live_connections']]);
       for (const got of [allowed, await run(stated, open)]) {
-        expect(got.worked).toEqual([...WORKS].sort());
+        expectWorked(browser, got);
         expect(got.connections).toContain('live');
         // CLIO's own service and the vault behind it, the devices, every other host: closed.
         expect(got.requests).toEqual([]);
