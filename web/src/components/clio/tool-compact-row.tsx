@@ -23,7 +23,7 @@ import type { ToolOperation } from './tool-operation';
 import { clioStatusLabel } from './status';
 import { humanFailureText } from './composer-failure';
 import { ActivityDisclosure, ActivityRow } from './activity-row';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { ph, plural, t } from '@lingui/core/macro';
 

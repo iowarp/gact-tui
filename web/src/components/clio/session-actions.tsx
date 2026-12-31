@@ -37,7 +37,7 @@ import {
   SessionOrganizeMenuItems,
   SessionShareMenuItem,
 } from './session-management-menu';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { TopBarEnd } from './top-bar-end';
 import { t } from '@lingui/core/macro';
 

@@ -24,7 +24,7 @@ import { CopyAction } from './tool-compact-row';
 import { DialogFrame } from './primitives/dialog-frame';
 import type { KeyValueItem } from './primitives/key-value-grid';
 import { DetailsSection, TechnicalDetailsFacts } from './tool-technical-details';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { delegateTone } from './delegate-tone';
 import { PresentationNavigation } from './presentation-navigation';

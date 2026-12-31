@@ -19,7 +19,7 @@ import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys
 import { cn } from '@clio/view-kit/react/cn';
 import { DraftAgentCompositionView } from './agent-composition-view';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';

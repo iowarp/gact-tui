@@ -7,8 +7,8 @@ import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { sourceBytes, sourceEntryName } from './connected-source-labels';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { t } from '@lingui/core/macro';
 

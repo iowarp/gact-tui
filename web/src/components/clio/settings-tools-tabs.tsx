@@ -9,8 +9,8 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { withoutSearchArrival } from '@/lib/settings-window-route';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { ToolPermissionsSettings } from './settings-tool-permissions';
 import { t } from '@lingui/core/macro';

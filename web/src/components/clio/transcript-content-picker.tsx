@@ -17,7 +17,7 @@ import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import { connectionScope } from '@/lib/connection-scope';
 import type { SelectionTarget } from '@/lib/selection-actions';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useAttentionAvailable } from '@/lib/attention-availability';
 import { t, ph } from '@lingui/core/macro';
 

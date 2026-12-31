@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';

@@ -13,7 +13,7 @@ import { InfraSearchField } from './infrastructure-filter-menu';
 import { AddInstanceForm } from './managed-service-instance';
 import { engineId, instanceName } from './managed-service-gpus';
 import { InfraList } from './infrastructure-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   ManagedServiceInventoryRow,
   type ServiceConnection,

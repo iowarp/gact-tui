@@ -14,7 +14,7 @@ import {
 import { Button } from '@clio/view-kit/react/button';
 import { FieldError } from '@/components/ui/field';
 import type { CodeCheckpoint } from '@/lib/external-agents';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 type RestoreMode = Exclude<keyof CodeCheckpoint, 'detail'>;

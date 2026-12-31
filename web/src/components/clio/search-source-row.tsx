@@ -16,7 +16,7 @@ import {
 import { searchSourceText } from '@/lib/search-source-text';
 import { vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 

@@ -4,6 +4,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { QuestionResponse } from '../../src/components/clio/pending-interaction-question-response';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const question: PendingInteraction = {
   id: 'question:review',

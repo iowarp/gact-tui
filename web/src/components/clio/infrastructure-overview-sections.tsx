@@ -50,9 +50,9 @@ import {
 import { ComputerConnectionContent } from './managed-service-host-selector';
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ProviderLogoMark } from './provider-logo-mark';
 import { plural, ph, t } from '@lingui/core/macro';
 

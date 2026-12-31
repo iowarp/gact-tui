@@ -1,9 +1,9 @@
 import { CircleAlertIcon, LoaderCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { isOfflineError } from '@/lib/list-state';
 import { cn } from '@clio/view-kit/react/cn';
 import type { RailSessions } from '@/hooks/use-rail-sessions';

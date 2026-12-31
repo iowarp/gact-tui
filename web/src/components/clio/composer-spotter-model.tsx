@@ -3,7 +3,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ClioModelOption } from '@/lib/model-options';
 import { parseSpotterModelRef, spotterModelRef } from '@/lib/spotter-model-ref';
 import { ClioModelPicker } from './model-picker';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 interface ComposerSpotterModelProps {

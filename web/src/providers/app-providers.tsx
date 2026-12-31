@@ -1,3 +1,4 @@
+import '@/lib/shortcuts/view-kit';
 import { SESSION_CACHE_POLICY } from '@/lib/session-cache-retention';
 import {
   resetA2uiClientCapabilities,

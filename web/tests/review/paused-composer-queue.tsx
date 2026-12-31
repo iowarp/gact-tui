@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { QueuedMessage } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ClioComposerQueue } from '../../src/components/clio/composer-queue';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';

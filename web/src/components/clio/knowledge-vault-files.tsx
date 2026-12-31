@@ -4,9 +4,9 @@ import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { knowledgeDegrees, knowledgeLinkCount } from './knowledge-vault-stats';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { MetaValue } from './primitives/tag';
 import { t, ph } from '@lingui/core/macro';
 

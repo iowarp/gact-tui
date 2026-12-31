@@ -10,7 +10,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { cn } from '@clio/view-kit/react/cn';
 import { InfoTip } from './info-tip';
 import { HostPathPicker } from './host-path-picker';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { displayHostPath } from '@/lib/host-path-display';

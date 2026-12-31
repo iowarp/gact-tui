@@ -4,7 +4,7 @@ import type { ModelFilterToken } from '@/lib/model-filter-tokens';
 import type { QuickFilter } from '@/lib/model-quick-filters';
 import { cn } from '@clio/view-kit/react/cn';
 import { QUICK_FILTER_ICONS as QUICK_ICONS } from './model-quick-filter-icons';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { Button } from '@clio/view-kit/react/button';
 import { Input } from '../../src/components/ui/input';
 import { SettingsRow } from '../../src/components/clio/settings-row';
@@ -44,9 +45,9 @@ import {
   SettingsIcon,
 } from '@clio/view-kit/react/icon-vocabulary';
 import { HeldKeyBadge, KeyCap, ShortcutKeys } from '../../src/components/clio/primitives/key-chip';
-import { IconButton } from '../../src/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SplitButton } from '../../src/components/clio/primitives/split-button';
-import { SegmentedControl } from '../../src/components/clio/primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import {
   StatusIndicator,
   type StatusTone,
@@ -61,11 +62,11 @@ import {
   FrameCrumbs,
   FrameDivider,
   FrameTab,
-} from '../../src/components/clio/primitives/frame-bar';
+} from '@clio/view-kit/react/frame-bar';
 import { DialogFrame, WindowShell } from '../../src/components/clio/primitives/dialog-frame';
 import { DetailPane, ListDetailLayout } from '../../src/components/clio/primitives/detail-pane';
 import { ItemList, ItemRow } from '../../src/components/clio/primitives/item-row';
-import { StateView, type StateKind } from '../../src/components/clio/primitives/state-view';
+import { StateView, type StateKind } from '@clio/view-kit/react/state-view';
 import { ShortcutSheet } from '../../src/components/clio/primitives/shortcut-sheet';
 import { WorkingCopyState } from '../../src/components/clio/document-working-copy';
 import type { DocumentWorkingCopy } from '@clio/core/v3';

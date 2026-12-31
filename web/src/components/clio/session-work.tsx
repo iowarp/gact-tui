@@ -35,7 +35,7 @@ import { TodoList, TodoStatusIcon } from './todo-list';
 import { todoProgressSummary } from './todo-list-summary';
 import { InlineCodeText } from './inline-code-text';
 import { SessionAccess } from './session-access';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SessionPlanBody } from './session-plan-section';
 import { openPlanTab } from '@/lib/plan-tab';
 import { openAutomationsTab } from '@/lib/automations-tab';

@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { ActivityIcon, SearchIcon, UploadIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';

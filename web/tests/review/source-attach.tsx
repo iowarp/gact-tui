@@ -6,6 +6,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
 import { ConnectedSourcePicker } from '../../src/components/clio/connected-source-picker';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 // Synthetic data rendered by the production Attach dialog: a fresh workspace
 // with no conversations (?state=empty) or one with recent conversations.

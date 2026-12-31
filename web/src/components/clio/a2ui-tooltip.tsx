@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 
 interface A2uiTooltipProps {
   /** The hover name: a button's tooltip or an icon's accessible label. */

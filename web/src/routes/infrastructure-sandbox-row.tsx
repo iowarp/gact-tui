@@ -23,7 +23,7 @@ import {
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';

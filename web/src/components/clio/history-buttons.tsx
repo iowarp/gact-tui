@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
-import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 const FURTHEST_KEY = 'clio.history-furthest.v1';

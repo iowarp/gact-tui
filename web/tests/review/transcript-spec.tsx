@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Message, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { APPEARANCE_STORAGE_KEY } from '../../src/theme/preference';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';

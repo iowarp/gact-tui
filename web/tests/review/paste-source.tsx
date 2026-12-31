@@ -5,6 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import { MemoryRouter } from 'react-router-dom';
 import type { WorkspaceResource } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ClioComposer } from '../../src/components/clio/composer';
 import { GeneralSettings } from '../../src/components/clio/settings-general';
 import { WorkspaceResourceBrowser } from '../../src/components/clio/workspace-resource-browser';

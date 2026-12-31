@@ -14,7 +14,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';
 import { FileViewLooks, fileViewId } from '../file-view-look';
 import type { TakeSnapshot } from '../mcp-app-look';
-import { StateView } from '../primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { PageControls } from './page-controls';
 import { PageFrame } from './page-frame';
 import type { PageSession, PageState } from './page-session';

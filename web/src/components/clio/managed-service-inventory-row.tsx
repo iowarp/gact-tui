@@ -23,10 +23,10 @@ import { InfraRowMenu } from './infrastructure-row-menu';
 import { deploymentDevices } from './managed-service-gpus';
 import { SERVICE_GROUPS } from './managed-service-groups';
 import { VerificationState } from './managed-service-identity';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { MenuRow } from './primitives/menu-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { ManagedServiceCard, ServiceActionFeedback } from './service-management-panel';
 import { t, ph } from '@lingui/core/macro';
 

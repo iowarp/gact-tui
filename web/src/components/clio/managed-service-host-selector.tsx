@@ -12,7 +12,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { DialogSheetHandle } from './primitives/dialog-frame';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import {

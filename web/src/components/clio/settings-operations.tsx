@@ -12,7 +12,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { SettingsLoadError, UnofferedParts } from './settings-health-load-error';

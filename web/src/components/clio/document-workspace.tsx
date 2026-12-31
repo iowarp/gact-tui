@@ -61,7 +61,7 @@ import { FrameDownloadButton, FrameOpenButton } from './file-viewer-take';
 import { useOpenTake } from './file-viewer-take-hooks';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { RenditionFailureState } from './rendition-failure-state';
 import { ResourceLoading, ResourceUnavailable } from './resource-states';
 import { useRememberedView } from './remembered-view';

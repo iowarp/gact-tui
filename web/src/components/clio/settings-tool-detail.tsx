@@ -20,7 +20,7 @@ import {
   sourceText,
   toolDisplayName,
 } from './plugin-tool-settings-text';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { DetailPane } from './primitives/detail-pane';
 import { CALLERS_ICON, PERMISSION_ICON } from './settings-tools-columns';
 import type { RowStatus } from './settings-tools-editor';

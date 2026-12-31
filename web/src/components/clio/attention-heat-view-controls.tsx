@@ -4,7 +4,7 @@ import type {
   AttentionHeatReduction,
 } from '@/lib/attention-segment-heat';
 import { InfoTip } from './info-tip';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { t } from '@lingui/core/macro';
 
 const UNITS: readonly { value: AttentionHeatUnit; label: string; title: string }[] = [

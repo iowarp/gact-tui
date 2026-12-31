@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { RunState } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
 import { createRepository } from '../../src/lib/connection';

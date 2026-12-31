@@ -9,7 +9,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
 import { AddIcon, DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 /** The same source-management menu for local and installed marketplace rows. */

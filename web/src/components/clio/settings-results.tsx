@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { IconButton } from '@/components/clio/primitives/icon-button';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
 import { Button } from '@clio/view-kit/react/button';

@@ -50,7 +50,7 @@ import {
   type FrameModesEntry,
   type FrameToolEntry,
 } from './primitives/frame-modes';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow, assignJumpLetters, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
 import { ToolbarAction } from './viewer-toolbar';

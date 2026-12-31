@@ -1,5 +1,5 @@
 import { ListFilterIcon } from 'lucide-react';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel, ListRow } from '@/components/clio/primitives/list-row';
 import {
   DropdownMenu,

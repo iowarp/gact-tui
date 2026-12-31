@@ -38,8 +38,8 @@ import { InfrastructureTopology, type MapProvider, type MapSite } from './infras
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
 import { organizationDisplayName } from './policy-display-labels';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, t } from '@lingui/core/macro';
 
 const MORE = [

@@ -13,7 +13,7 @@ import { cn } from '@clio/view-kit/react/cn';
 import { formatDuration } from '@/lib/format';
 import { useCompactRelativeTime } from '@/lib/relative-time';
 import { CloseIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { StatusIndicator } from '@/components/clio/primitives/status-indicator';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';

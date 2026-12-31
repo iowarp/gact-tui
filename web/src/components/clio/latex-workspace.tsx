@@ -41,8 +41,8 @@ import {
 import { LatexSourcePane } from './latex-source-pane';
 import { LatexSplitPane } from './latex-split-pane';
 import { ClioPdfPreview } from './pdf-preview';
-import { NamedTooltip } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ViewerToolbarContent } from './viewer-toolbar';
 import { ViewerToolbarHost } from './viewer-toolbar-context';
 import { matchesListQuery, useWorkbenchListSearch } from './workbench-list-search';

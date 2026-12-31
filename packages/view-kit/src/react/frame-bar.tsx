@@ -22,8 +22,8 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { FrameBackContext } from './frame-back';
-import { IconButton, NamedTooltip } from './icon-button';
+import { FrameBackContext } from './frame-back.js';
+import { IconButton, NamedTooltip } from './icon-button.js';
 import { t, ph } from '@lingui/core/macro';
 
 /**

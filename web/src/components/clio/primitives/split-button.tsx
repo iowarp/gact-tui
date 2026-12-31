@@ -8,7 +8,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge } from './key-chip';
 import { menuAcceleratorKeyDown } from './menu-row';
 

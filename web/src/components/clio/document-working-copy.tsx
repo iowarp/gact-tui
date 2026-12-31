@@ -1,6 +1,6 @@
 import { brand } from '@brand';
 import type { DocumentWorkingCopy } from '@clio/core/v3';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 /** "CLIO saved version 5 while you were editing. Keep its version, or save yours as version 6." */

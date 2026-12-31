@@ -2,7 +2,7 @@ import type { SourceProviderId } from '@clio/core/v3';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from '@clio/view-kit/react/cn';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { sourceAccessRows, type SourceAccess } from './source-access';
 import { SourceProviderLogo } from './source-provider-logo';
 import { t } from '@lingui/core/macro';

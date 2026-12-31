@@ -31,7 +31,7 @@ import { FlowTimeline } from './flow-timeline';
 import { flowPresentationPicks } from './flow-presentation-picks';
 import { FlowTrack } from './flow-track';
 import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';

@@ -24,9 +24,9 @@ import {
   useFileViewerCrumbs,
   useOpenTake,
 } from './file-viewer-take-hooks';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 import { sentenceGap } from '@/lib/locale-format';
 

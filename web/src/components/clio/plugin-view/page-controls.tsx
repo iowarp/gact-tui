@@ -13,7 +13,7 @@ import {
 } from '../file-viewer-action-context';
 import { errorFact, useFileViewerFacts, useFileViewerTitle } from '../file-viewer-facts';
 import { useFrameModes } from '../primitives/frame-modes';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { downloadBytes } from '../surface-export';
 import { ToolbarAction, ViewerToolbarContent } from '../viewer-toolbar';
 import type { PageSession, PageState, ViewSelection } from './page-session';

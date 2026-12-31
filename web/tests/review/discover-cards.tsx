@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { connectorSchema, pluginEntrySchema, type ClioRepository } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ExtensionLibrary } from '../../src/components/clio/extension-library';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';

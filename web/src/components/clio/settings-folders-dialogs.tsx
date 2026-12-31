@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SettingsRow } from './settings-row';
 import { folderName, folderPathProblem, samePath } from './settings-folders-model';
 import { ph, t } from '@lingui/core/macro';

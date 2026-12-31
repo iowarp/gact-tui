@@ -37,9 +37,9 @@ import {
 import { ClioA2UISurface } from '@/components/clio/a2ui-surface';
 import { AgentCompositionView } from '@/components/clio/agent-composition-view';
 import { DiffCanvasView } from '@/components/clio/diff-canvas-view';
-import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
-import { IconButton } from '@/components/clio/primitives/icon-button';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { FrameBar, FrameCrumbs, FrameTab } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ArtifactView, TextResourceView } from '@/components/clio/resource-viewers';
 import type { RunsSelection } from '@/components/clio/runs-explorer';
 import { ClioSubagentCanvasView } from '@/components/clio/subagent-canvas-view';

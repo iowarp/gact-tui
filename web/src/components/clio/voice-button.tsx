@@ -3,7 +3,7 @@ import { CheckIcon, ExternalLinkIcon, Loader2Icon, MicIcon } from 'lucide-react'
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { VoiceLevelMeter } from './voice-level-meter';
 import { VoiceMenu, type VoiceMenuReason } from './voice-menu';
 import { ELEVENLABS_ACCOUNT_URL } from '@/lib/voice/pricing';

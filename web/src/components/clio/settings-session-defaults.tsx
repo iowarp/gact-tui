@@ -34,9 +34,9 @@ import {
   type ClioModelOption,
 } from '@/lib/model-options';
 import { useModelReasoningLevels } from '@/hooks/use-model-reasoning-levels';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ModelSelectField } from './model-select-field';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsRow } from './settings-row';
 import { ReasoningLevelSegmented } from './reasoning-level-segmented';
 import { sessionDefaultsPatch } from './session-defaults-patch';

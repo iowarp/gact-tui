@@ -6,7 +6,7 @@ import { catalogRoots } from '@/lib/plugin-catalog-tree';
 import { ExtensionRow } from './extension-parts';
 import { PluginExplorer } from './plugin-explorer';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 /** A pack's glyph or a plugin's. */

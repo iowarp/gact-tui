@@ -32,7 +32,7 @@ import {
   type KnowledgeGraphCard,
 } from './knowledge-graph-model';
 import { knowledgeLinkCount } from './knowledge-vault-stats';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { plural, t } from '@lingui/core/macro';
 
 interface NoteNodeData extends Record<string, unknown> {

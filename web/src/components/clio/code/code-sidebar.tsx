@@ -38,7 +38,7 @@ import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/u
 import { ClioArchivedSessionsDialog } from '@/components/clio/archived-sessions-dialog';
 import { ExternalAgentSettings } from '@/components/clio/external-agent-settings';
 import { LocalSetupStatus } from '@/components/clio/local-setup-status';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { NavigationFooter } from '@/components/clio/navigation-footer';
 import { NavigationHeader } from '@/components/clio/navigation-header';
 import { useClioMenuConnections } from '@/hooks/use-clio-menu-connections';

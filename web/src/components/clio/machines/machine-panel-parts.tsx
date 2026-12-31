@@ -1,7 +1,7 @@
 import { ChevronLeftIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton, NamedTooltip } from '../primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 /** The scrolling body every machines view shares. */

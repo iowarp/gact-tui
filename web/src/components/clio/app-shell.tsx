@@ -35,7 +35,7 @@ import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
 import { WindowBandLead } from './app-window-band';
 import { useOwnWindowBand } from './window-band-store';
 import { TopBarEndHost } from './top-bar-end-context';
-import { HeaderIconButton } from './primitives/icon-button';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
 import { useUpdatePane } from './update-page-host';
 import { UpdatePage } from './update-restart-overlay';
 import { HeldKeysScrim } from './primitives/key-chip';

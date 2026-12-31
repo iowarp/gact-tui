@@ -5,9 +5,9 @@ import { usePromptInputAttachments } from '@/components/ai-elements/prompt-input
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useComposerDelivery } from '@/hooks/use-composer-delivery';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useQuestionAnswer } from './question-answer-context';
-import { TOOLTIP_KEY } from './primitives/tooltip-key';
+import { TOOLTIP_KEY } from '@clio/view-kit/react/tooltip-key';
 import { StatusIndicator } from './primitives/status-indicator';
 import { clioStatusLabel } from './status';
 import { t } from '@lingui/core/macro';

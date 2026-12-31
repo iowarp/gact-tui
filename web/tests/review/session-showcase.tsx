@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRoot } from 'react-dom/client';
 import { useRef } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';

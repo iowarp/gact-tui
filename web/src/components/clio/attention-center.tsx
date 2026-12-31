@@ -47,7 +47,7 @@ import { NoticeFrame } from './attention-notice-frame';
 import { sessionPath } from './session-path';
 import { AttentionUpdateRows } from './attention-update-rows';
 import { attentionUpdate } from './version-check-issue';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
 import { permissionCommand, permissionTitle } from './permission-operation-labels';
 import { plainQuestionText } from './question-card-model';

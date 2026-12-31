@@ -21,7 +21,7 @@ import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';
 import { DialogFrame } from './primitives/dialog-frame';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import {
   editableKinds,

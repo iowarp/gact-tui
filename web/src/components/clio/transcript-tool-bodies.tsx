@@ -6,7 +6,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { TokenSpan } from '@/components/ai-elements/code-block';
 import { languageForPath } from '@/lib/code-language';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { PresentationLink } from './presentation-link';
 import { useHighlightedTokens } from './source-highlight';
 import { CopyAction } from './tool-compact-row';

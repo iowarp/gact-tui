@@ -20,8 +20,8 @@ import { InfraRowMenu } from './infrastructure-row-menu';
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
 import { ComputerConnectionContent } from './managed-service-host-selector';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 /**

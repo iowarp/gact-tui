@@ -38,7 +38,7 @@ import {
 } from '@clio/view-kit/react/select';
 import { Textarea } from '@/components/ui/textarea';
 import { DiffLines } from '@/components/clio/diff-lines';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ExternalAgentRequestError, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { useLiveStore } from '@/store/live-store';
 import { cn } from '@clio/view-kit/react/cn';

@@ -28,7 +28,7 @@ import { useFileViewerContentsRegistry } from './file-viewer-action-context';
 import { useFileViewerFacts } from './file-viewer-facts';
 import { entityFacts, valuesAsTsv, type ViewerEntity } from './hdf5-viewer-facts';
 import { currentViewerLocation } from './hdf5-viewer-location';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { useFrameModes } from './primitives/frame-modes';
 import { ResourceLoading } from './resource-states';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';

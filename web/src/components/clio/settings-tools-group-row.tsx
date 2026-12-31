@@ -17,7 +17,7 @@ import {
   callersChoice,
   permissionChoice,
 } from './plugin-tool-settings-text';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ChoicePicker, SummaryPicker } from './settings-tools-picker';
 import {

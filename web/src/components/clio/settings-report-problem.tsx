@@ -21,7 +21,7 @@ import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SanitizedCaseBundleDialog } from './sanitized-case-bundle-dialog';
 import { ReportPreview } from './settings-report-problem-preview';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';

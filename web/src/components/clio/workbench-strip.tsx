@@ -8,7 +8,7 @@ import {
 } from '@clio/view-kit/react/context-menu';
 import { cn } from '@clio/view-kit/react/cn';
 import { drawsWindowControls } from '@/tauri/window-chrome';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';

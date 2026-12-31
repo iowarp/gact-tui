@@ -7,7 +7,7 @@ import { MAIN_MODEL, SETTING_KEYS, modelChoice, settingSourceText } from '@/lib/
 import { findHeldModelOption, findSelectedModelOption } from '@/lib/model-options';
 import { ClioModelPicker } from './model-picker';
 import { SettingsSelectField } from './model-select-field';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { ChoicePicker, type PickerOption } from './settings-tools-picker';

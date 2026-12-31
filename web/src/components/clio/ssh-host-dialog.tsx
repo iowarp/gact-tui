@@ -22,7 +22,7 @@ import type { SshConnectionTest, SshTransportStatus } from '@/tauri/ssh-infrastr
 import { InfoTip } from './info-tip';
 import { DeployFailure } from './deploy-progress';
 import { DialogFrame } from './primitives/dialog-frame';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SshAuthentication } from './managed-service-target';

@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { WindowShell } from '@/components/clio/primitives/dialog-frame';
 import { FrameClioMenu } from '@/components/clio/frame-clio-menu';
 import { WindowLinkBrowser } from '@/components/clio/plugin-page-browser';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { AnnounceStates } from '@/components/clio/settings-a11y';
 import { SettingsNavRail } from '@/components/clio/settings-nav-rail';
 import {

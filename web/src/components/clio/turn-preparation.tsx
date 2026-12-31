@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { InfrastructureDependency, Message, RunState } from '@clio/core/v3';
 import { currentTurnAssistantMessages } from '@/lib/current-turn-messages';
 import { ClioInfrastructurePreparation } from './infrastructure-preparation';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 export interface TurnPreparationProps {

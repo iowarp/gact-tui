@@ -17,7 +17,7 @@ import { TechnicalDetails } from './technical-details';
 import { WebUpdateCheckRow } from './settings-app-updates';
 import { useSystemVersionStatus, type VersionState } from '@/hooks/use-system-version-status';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { t, ph } from '@lingui/core/macro';

@@ -2,7 +2,7 @@ import { EyeIcon, CircleOffIcon } from 'lucide-react';
 import { useSessionSettings } from '@/hooks/use-session-settings';
 import { readModes } from '@/lib/behavior-modes';
 import { SETTING_KEYS } from '@/lib/session-settings';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 /**

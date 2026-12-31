@@ -26,8 +26,8 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { LocalStartupSteps } from './local-startup-steps';
 import { useStepClock } from './use-step-clock';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
-import { NamedTooltip } from './primitives/icon-button';
-import { ProgressRing, RingSpinner } from './primitives/ring-spinner';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { ProgressRing, RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { useStartupLog } from './use-startup-log';
 import { t, ph } from '@lingui/core/macro';
 

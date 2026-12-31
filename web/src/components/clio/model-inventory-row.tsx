@@ -31,9 +31,9 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { ClioRelativeTime } from './relative-time';

@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@clio/view-kit/react/select';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SPOTTER_PROFILE } from '@/lib/attention-profiles';
 import { t, ph } from '@lingui/core/macro';
 

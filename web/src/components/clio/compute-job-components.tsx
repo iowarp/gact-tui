@@ -27,7 +27,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';

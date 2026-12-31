@@ -2,7 +2,7 @@ import { MessagesSquareIcon } from 'lucide-react';
 import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { IconButton } from '../primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useCommentSession } from './comment-session';
 import { FrameCommentsSlot } from './frame-comments-slot';
 import { t } from '@lingui/core/macro';

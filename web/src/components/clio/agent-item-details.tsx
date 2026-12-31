@@ -14,7 +14,7 @@ import type { PackageItem } from './agent-package-items';
 import { ContentMarkdown } from './content-markdown';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { KeyValueGrid } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { serviceErrorDetail } from './service-error';
 import { SettingsGroupLabel } from './settings-row';
 import { CopyAction } from './tool-compact-row';

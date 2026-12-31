@@ -3,8 +3,8 @@ import { type PackagePreparation, preparationFromHealth } from '@/lib/managed-pa
 import { useNow } from '@/hooks/use-now';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@clio/view-kit/react/cn';
-import { RingSpinner } from './primitives/ring-spinner';
-import { StateView } from './primitives/state-view';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StepList, type StepListStep } from './primitives/step-list';
 import { TechnicalDetails } from './technical-details';
 import { t, ph } from '@lingui/core/macro';

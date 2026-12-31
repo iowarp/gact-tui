@@ -16,7 +16,7 @@ import {
 import { VOICE_MODEL_METADATA, type VoiceEngineKind } from '@/lib/voice/types';
 import { useVoiceSettings, type VoiceStartOverride } from '@/providers/voice-settings-provider';
 import type { VoiceModelId } from '@/tauri/voice';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import {
   formatElevenLabsRemoveError,
   formatElevenLabsSaveError,

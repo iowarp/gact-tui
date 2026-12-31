@@ -13,7 +13,7 @@ import {
 } from '@/lib/peer-card';
 import { peerProblem, type Peer } from '@/lib/peers';
 import { cn } from '@clio/view-kit/react/cn';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   CardText,
   PeerCardCheckButton,

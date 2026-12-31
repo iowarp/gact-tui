@@ -42,7 +42,7 @@ import { InfraTabActions } from './infrastructure-tab-actions';
 import { DialogFrame } from './primitives/dialog-frame';
 import { MenuRow } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { useShownByPage } from './infrastructure-reachability';
 import {
   configurationForVariant,

@@ -10,8 +10,8 @@ import { InfrastructureFoundationGroups } from '@/routes/infrastructure-foundati
 import { FoundationRow } from './infrastructure-foundation-row';
 import { InfrastructureInventory } from './infrastructure-inventory';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 /**

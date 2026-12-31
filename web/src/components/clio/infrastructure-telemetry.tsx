@@ -33,9 +33,9 @@ import {
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { InfoTip } from './info-tip';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 
 function identityModePlainSentence(mode: string | null | undefined): string {

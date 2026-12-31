@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';

@@ -14,9 +14,9 @@ import { listedPeers, lockedSentence, peerFailure, type Peer, type PeerField } f
 import { pluginNameResolver } from '@/lib/plugin-presentation';
 import { ROW_STATE_WRAP } from '@/lib/settings-fold';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { PeerDetailsDialog } from './settings-peer-details';
 import { PeerDialog } from './settings-peer-dialog';
 import { PeerRow } from './settings-peer-row';

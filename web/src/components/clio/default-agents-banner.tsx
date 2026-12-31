@@ -14,7 +14,7 @@ import {
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { composerFailureReason } from './composer-failure';
 import { NoticeStrip } from './notice-strip';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ph, t } from '@lingui/core/macro';
 
 /** Reads besides the plugin ones that change once the default agents install: health. */

@@ -8,7 +8,7 @@ import { BoundedResult } from './bounded-result';
 import { delegateTone } from './delegate-tone';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { PresentationNavigation } from './presentation-navigation';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ClioToolInvocation } from './tool-invocation';
 import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { t, ph } from '@lingui/core/macro';

@@ -10,7 +10,7 @@ import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';
 import { ConnectorPluginContents } from './connector-plugin-contents';
 import { draftValues, unfilledRequired, type ConnectorDraft } from '@/lib/connector-draft';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { RowConfirm } from './primitives/row-confirm';
 import { StatusIndicator } from './primitives/status-indicator';

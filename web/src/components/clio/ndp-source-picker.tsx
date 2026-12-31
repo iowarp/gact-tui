@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@clio/view-kit/react/select';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { cn } from '@clio/view-kit/react/cn';
 import { SourceField, SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { useSourceFrameFooter } from './use-source-frame-footer';

@@ -3,7 +3,7 @@ import { FileIcon, GitBranchIcon, LayersIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { linkEntryText } from './science-entry-text';
 import { humanizeToolName } from './science-log-explorer';
 import { lineage, sourceFiles } from './science-log-model';

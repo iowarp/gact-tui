@@ -22,7 +22,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { openLink } from '@/lib/open-link';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { machineIdentity } from './machine-identity';
 import { MachineViewHeader, MACHINE_VIEW_BODY } from './machine-panel-parts';
 import { ph, t } from '@lingui/core/macro';

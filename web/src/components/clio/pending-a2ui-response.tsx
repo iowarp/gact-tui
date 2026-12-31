@@ -42,7 +42,7 @@ import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter } from './interaction-frame-header';
 import { canDismissQuestion } from './question-card-model';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { SurfaceReferenceContext } from './surface-reference-context';
 import { t, ph } from '@lingui/core/macro';

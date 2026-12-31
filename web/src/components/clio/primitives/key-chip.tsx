@@ -10,6 +10,7 @@ import {
   shortcutText,
 } from '@/lib/shortcuts/registry';
 import { cn } from '@clio/view-kit/react/cn';
+import type { HeldKeySide } from '@clio/view-kit/react/shortcuts';
 import { t } from '@lingui/core/macro';
 
 export type KeyCapSize = 'md' | 'row' | 'sm';
@@ -157,30 +158,6 @@ export const ShortcutKeys = memo(function ShortcutKeys({
     </kbd>
   );
 });
-
-/**
- * `top-edge` straddles the control's top edge, clear of text just above it (the composer).
- * `start` sits left of the control unless another small control is there (a rail beside a
- * toolbar); then it covers its own control. `under-icon` sits just under the control's
- * icon, centred on it, inside a tight column (the pocket rail) where left would cover the
- * pocket and below the button would reach the next icon. `above-icon` sits just over the
- * icon at the control's centre line, so a toolbar row's badges share one baseline (the
- * composer, in the gap between the text and its toolbar). `end` sits just right of the
- * control, outside it (the collapsed left rail, whose icons leave no room inside).
- * `bottom-edge` straddles the control's bottom edge, between its label and the row under
- * it (the active tab at the window's top, where above has no room).
- */
-export type HeldKeySide =
-  | 'below'
-  | 'above'
-  | 'top-edge'
-  | 'bottom-edge'
-  | 'start'
-  | 'inside-end'
-  | 'end'
-  | 'cover'
-  | 'under-icon'
-  | 'above-icon';
 
 const GAP = 4;
 /** The toolbar glyph size `above-icon` clears. */

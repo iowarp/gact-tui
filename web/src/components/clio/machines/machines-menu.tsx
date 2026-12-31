@@ -33,7 +33,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuKeyHints } from '../primitives/menu-key-hints';
 import { MachineAddComputeView, MachineComputeSection } from './machine-compute';
 import { MachineConnectView } from './machine-connect-view';

@@ -19,7 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { PickerFooter } from '@/components/clio/primitives/picker-footer';
 import { cn } from '@clio/view-kit/react/cn';
 import { CloseIcon, SettingsWindowIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { Tag } from '@/components/clio/primitives/tag';
 import {
   cappedLabelRoom,

@@ -44,7 +44,7 @@ import {
   useEntryRegistry,
 } from './use-entry-registry';
 import { useElementFullscreen } from './use-element-fullscreen';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { useFrameModes } from './primitives/frame-modes';
 import { useRememberedView } from './remembered-view';
 import { ViewerToolbarHost } from './viewer-toolbar-context';

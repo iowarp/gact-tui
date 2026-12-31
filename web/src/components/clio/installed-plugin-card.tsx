@@ -18,7 +18,7 @@ import { InstalledPluginScope } from './installed-plugin-scope';
 import { PluginCard } from './plugin-card';
 import { PluginSettingsForm } from './plugin-settings-form';
 import { viewEngine } from './plugin-view/view-engine';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { ph, plural, t } from '@lingui/core/macro';
 

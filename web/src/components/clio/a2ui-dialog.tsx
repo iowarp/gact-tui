@@ -26,8 +26,8 @@ import {
 } from './dialog-aside-store';
 import { UnhostedDialogReturnChip } from './dialog-return-chip';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { isBoundToPath } from './selection-state';
 import { t } from '@lingui/core/macro';
 

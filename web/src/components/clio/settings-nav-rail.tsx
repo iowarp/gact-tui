@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
 import {

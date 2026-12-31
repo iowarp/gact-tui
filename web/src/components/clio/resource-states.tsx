@@ -19,7 +19,7 @@ import { frameKeyRegion } from './file-viewer-modes';
 import { useOpenTake } from './file-viewer-take-hooks';
 import { FileTypeIcon } from './file-type-icon';
 import { LoadingFeedback } from './loading-feedback';
-import { StateView, type StateAction } from './primitives/state-view';
+import { StateView, type StateAction } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 const { agentName } = brand;

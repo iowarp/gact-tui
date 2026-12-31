@@ -1,7 +1,7 @@
 import { BookmarkIcon, LoaderCircleIcon } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 /** A saved navigation mark; it does not change or submit conversation content. */

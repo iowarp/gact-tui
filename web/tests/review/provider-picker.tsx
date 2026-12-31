@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { LanguageModelConfiguration, ProviderComponentUpdate } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { createRepository } from '../../src/lib/connection';

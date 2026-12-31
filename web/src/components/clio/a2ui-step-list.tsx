@@ -17,8 +17,8 @@ import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
 import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ph, t } from '@lingui/core/macro';
 
 /*

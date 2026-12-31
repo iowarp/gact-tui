@@ -1,7 +1,7 @@
 import type { Session } from '@clio/core/v3';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
-import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { canForkSession } from '@/lib/session-state';
 import { ClioSessionActions } from './session-actions';

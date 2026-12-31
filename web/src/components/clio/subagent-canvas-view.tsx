@@ -37,9 +37,9 @@ import { clioStatusLabel } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ChildSessionComposer } from './child-session-composer';
 import { PresentationNavigation } from './presentation-navigation';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, t } from '@lingui/core/macro';
 
 /** The child transcript's connection, as the lower-case word beside the crumbs. */

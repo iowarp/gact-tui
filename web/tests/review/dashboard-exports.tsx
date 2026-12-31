@@ -5,6 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import { FileChartColumnIcon } from 'lucide-react';
 import type { DashboardReport } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ConnectionProvider, useConnectionSettings } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioMotionProvider } from '../../src/components/clio/motion';

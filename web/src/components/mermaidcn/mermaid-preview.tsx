@@ -6,7 +6,7 @@ import type { MermaidConfig } from './mermaid';
 import { Mermaid } from './mermaid';
 import { ZoomPan } from './zoom-pan';
 import { sanitizeMermaidSvg } from '@/components/clio/mermaid-security';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { cn } from '@clio/view-kit/react/cn';
 import { mermaidNodeRegions } from './mermaid-node-regions';
 import { mermaidSelectableText } from './mermaid-selectable-text';

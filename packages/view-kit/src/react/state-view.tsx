@@ -13,11 +13,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './icon-button';
-import { HeldKeyBadge } from './key-chip';
-import { RingSpinner } from './ring-spinner';
+import { NamedTooltip } from './icon-button.js';
+import { RingSpinner } from './ring-spinner.js';
+import { HeldKeyBadge, useShortcutPresentation } from '@clio/view-kit/react/shortcuts';
 import { t } from '@lingui/core/macro';
 
 export type StateKind =

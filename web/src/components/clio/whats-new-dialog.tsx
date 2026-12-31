@@ -18,8 +18,8 @@ import { cn } from '@clio/view-kit/react/cn';
 import { readPendingUpdateMarker } from '@/store/update-flow-store';
 import { BrandIcon } from './brand-icon';
 import { DialogFrame } from './primitives/dialog-frame';
-import { FrameTab } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameTab } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ReleaseChanges } from './whats-new-release-changes';
 import { t } from '@lingui/core/macro';
 

@@ -20,7 +20,7 @@ import {
 import { workspaceName } from '@/lib/workspace-labels';
 import { ExtensionRow } from './extension-parts';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { t } from '@lingui/core/macro';
 

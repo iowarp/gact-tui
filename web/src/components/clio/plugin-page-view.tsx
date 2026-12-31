@@ -64,8 +64,8 @@ import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-wai
 import { PluginLeftBarPage } from './plugin-view/plugin-page-tab';
 import { PluginOpenSteps } from './plugin-open-steps';
 import { PluginPageBrowser } from './plugin-page-browser';
-import { RingSpinner } from './primitives/ring-spinner';
-import { StateView } from './primitives/state-view';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
 import { ph, t } from '@lingui/core/macro';

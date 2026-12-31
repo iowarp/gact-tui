@@ -20,7 +20,7 @@ import { TrustBanner } from './extension-parts';
 import { InstalledPluginList } from './installed-plugin-list';
 import { MarketplaceActions } from './marketplace-actions';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';

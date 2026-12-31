@@ -18,7 +18,7 @@ import {
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CALLERS_TEXT, PERMISSION_TEXT } from './plugin-tool-settings-text';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel } from './settings-row';
 import { CALLERS_ICON, PERMISSION_ICON } from './settings-tools-columns';

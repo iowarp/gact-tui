@@ -10,7 +10,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 
 /** Below this list width a row's hover actions fold into its ⋯ (spec: "actions fold into ⋯"). */

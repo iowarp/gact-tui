@@ -51,7 +51,7 @@ import { PluginDetailPane } from './plugin-explorer';
 import { OfferListRow } from './offer-list-row';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { PrivateLocalLibrary } from './private-local-library';
 import { SettingsGroupLabel } from './settings-row';
 import { MarketplaceDetailPane } from './settings-plugins';

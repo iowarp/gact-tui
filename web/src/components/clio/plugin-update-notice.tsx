@@ -9,7 +9,7 @@ import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
 import { openPluginTabHere, settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
 import { PluginChanges } from './plugin-review-dialog';
 import { PluginWindow } from './plugin-window';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useLiveStore } from '@/store/live-store';
 import { t } from '@lingui/core/macro';
 

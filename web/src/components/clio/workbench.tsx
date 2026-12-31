@@ -28,8 +28,8 @@ import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton } from './primitives/icon-button';
-import type { FrameBack } from './primitives/frame-back';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import type { FrameBack } from '@clio/view-kit/react/frame-back';
 import type { SubagentOpenTarget } from './subagent-card';
 import {
   useWorkspaceCanvasControl,

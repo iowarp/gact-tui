@@ -8,7 +8,7 @@ import {
 } from '@clio/view-kit/react/select';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SETTING_KEYS, settingSourceText } from '@/lib/session-settings';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { UNATTENDED_TRUST_OPTIONS } from './unattended-trust-options';

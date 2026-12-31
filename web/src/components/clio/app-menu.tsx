@@ -36,7 +36,7 @@ import {
   ZoomOutIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import {

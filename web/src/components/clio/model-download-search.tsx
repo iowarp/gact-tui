@@ -26,7 +26,7 @@ import { displayedTags, modelCapabilityTagLabel } from '@/lib/model-capability-t
 import { registryModelTags } from '@/lib/registry-model-tags';
 import { modelFactSummary, parameterSizeLabel } from '@/lib/model-facts';
 import { ModelPickerSearch } from './model-picker-search';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { hubSearchFacets } from '@/lib/hub-search-facets';
 import { formatLocale } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';

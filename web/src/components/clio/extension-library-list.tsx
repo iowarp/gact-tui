@@ -34,10 +34,10 @@ import { ExtensionRow, SlotButton } from './extension-parts';
 import { PluginIcon } from './installed-plugin-list';
 import { marketplaceSlot, type MarketplaceManager } from './marketplace-manager';
 import { MarketplaceActions } from './marketplace-actions';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { RowConfirm } from './primitives/row-confirm';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, plural, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 

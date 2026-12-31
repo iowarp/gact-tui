@@ -9,7 +9,7 @@ import { isTextTruncated } from '@clio/view-kit/react/truncation';
 import { cn } from '@clio/view-kit/react/cn';
 import { MetaValue } from './primitives/tag';
 import { ResourceLoading } from './resource-states';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { changeCountFor, isChangedPath, type ChangeCounts } from './workbench-shared';
 import { sortedNodes, type WorkspaceFileNode } from './workbench-file-tree-model';
 import { plural, t, ph } from '@lingui/core/macro';

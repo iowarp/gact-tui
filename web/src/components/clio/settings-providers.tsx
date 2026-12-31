@@ -24,7 +24,7 @@ import { organizationDisplayName, providerLabel } from './policy-display-labels'
 import { PolicyLockBadge } from './policy-lock-badge';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsAddServerDialog } from './settings-add-server-dialog';
 import { ModelServerDetails } from './settings-model-server-details';
 import { ModelServerRow } from './settings-model-server-row';

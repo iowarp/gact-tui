@@ -11,7 +11,7 @@ import { QuestionCard, QuestionFooter, type QuestionCardProps } from './interact
 import { useQuestionAnswer } from './question-answer-context';
 import { canDismissQuestion, declinesElicitation } from './question-card-model';
 import { PendingA2UIResponse } from './pending-a2ui-response';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResponseViewportContext } from './response-viewport-context';
 import { t } from '@lingui/core/macro';
 

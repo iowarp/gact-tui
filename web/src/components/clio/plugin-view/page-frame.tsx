@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ViewOpening } from '@clio/core/v3';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { StateView } from '../primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import { PageButtons } from './page-controls';

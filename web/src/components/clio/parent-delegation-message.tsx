@@ -9,7 +9,7 @@ import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { FlowPayloadSection } from './flow-payload-section';
 import { parseDelegatedInput } from './flow-run-presentation';
 import { isParentDelegation } from './parent-delegation';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResultDialogContent } from './result-dialog-content';
 import { t } from '@lingui/core/macro';
 

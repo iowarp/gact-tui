@@ -26,7 +26,7 @@ import { pluginIdFrom } from '@/lib/my-plugins';
 import { workspaceName } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DialogFrame } from './primitives/dialog-frame';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 /** What each example is, for a person; a service with others shows their own words. */

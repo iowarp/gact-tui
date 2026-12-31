@@ -13,7 +13,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';

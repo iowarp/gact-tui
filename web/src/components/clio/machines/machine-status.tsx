@@ -1,6 +1,6 @@
 import { LaptopIcon } from 'lucide-react';
 import { cn } from '@clio/view-kit/react/cn';
-import { RingSpinner } from '../primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import type { MachineIdentity, MachineStatus, MachineTone } from './machine-identity';
 
 const DOT_TONE: Record<MachineTone, string> = {

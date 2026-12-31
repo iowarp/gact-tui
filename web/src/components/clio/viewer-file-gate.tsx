@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ScanEyeIcon } from 'lucide-react';
 import { useNearViewport } from '@/hooks/use-near-viewport';
 import { cn } from '@clio/view-kit/react/cn';
-import { StateView, type StateAction } from './primitives/state-view';
+import { StateView, type StateAction } from '@clio/view-kit/react/state-view';
 import {
   VIEWER_CAPTURE_MOUNT,
   VIEWER_CAPTURE_RELEASE,

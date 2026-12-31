@@ -5,7 +5,7 @@ import { formatDateTime } from '@/lib/locale-format';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@clio/view-kit/react/cn';
 import { humanizeProtocolValue } from './presentation-labels';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { integrationTitle, statusOf } from './settings-health-labels';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';

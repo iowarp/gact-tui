@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useConversationWidth } from '@/providers/appearance-provider';
 import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { conversationColumnClassName } from './use-conversation-column';
 import { WorkspaceCrumbMark } from './workspace-mark';
 import { useLingui } from '@/i18n/react';

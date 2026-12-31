@@ -10,7 +10,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { ListGroupLabel } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { MiddleTruncate } from './primitives/truncate';
 import { HostStorageSettings, type HostStorageSaveState } from './host-storage-settings';
 import { t } from '@lingui/core/macro';

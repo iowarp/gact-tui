@@ -28,7 +28,7 @@ import { ConnectorLogo } from './connector-need-rows';
 import { InstalledPluginCard } from './installed-plugin-card';
 import { PluginExplorer } from './plugin-explorer';
 import { PluginChangePendingNotice } from './plugin-change-pending-notice';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { plural, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 

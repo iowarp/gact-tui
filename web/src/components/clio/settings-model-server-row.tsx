@@ -30,7 +30,7 @@ import {
 } from '@/lib/local-servers';
 import { cn } from '@clio/view-kit/react/cn';
 import type { ProviderGroup } from './model-picker-model';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { ph, plural, t } from '@lingui/core/macro';

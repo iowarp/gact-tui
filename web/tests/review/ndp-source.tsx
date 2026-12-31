@@ -10,6 +10,7 @@ import { createRepository } from '../../src/lib/connection';
 import { NDPSourcePicker } from '../../src/components/clio/ndp-source-picker';
 import { ConnectedSourceDetail } from '../../src/components/clio/connected-source-detail';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const repository = createRepository({ endpoint: location.origin, token: '' });
 const client = new QueryClient();

@@ -14,7 +14,7 @@ import { VISIBLE_WORKSPACE_LIMIT } from '@/lib/runtime-limits';
 import type { SessionAttention } from '@/lib/session-attention';
 import { isSessionRunning } from '@/lib/session-state';
 import { workspaceLabels } from '@/lib/workspace-labels';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';
 import type { ListState } from '@/lib/list-state';
 import type { ResourceActions, ResourceTarget } from './resource-dialogs';

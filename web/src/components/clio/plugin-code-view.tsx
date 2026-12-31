@@ -12,7 +12,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { firstPluginFile, type PluginCodeFile, type PluginFileMark } from '@/lib/plugin-code-files';
 import { DiffLines } from './diff-lines';
 import { FileViewerShell, type FileViewerTab } from './file-viewer-shell';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ResourceLoading } from './resource-states';
 import { ScopedDocumentNavigation } from './scoped-document-navigation';
 import { detectedMediaType } from './viewer-registry';

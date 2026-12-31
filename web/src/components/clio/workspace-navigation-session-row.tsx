@@ -11,9 +11,9 @@ import { EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Link, UNSAFE_NavigationContext } from 'react-router-dom';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,

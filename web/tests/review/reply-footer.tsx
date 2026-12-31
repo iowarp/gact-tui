@@ -8,6 +8,7 @@ import {
   type SessionReviewSnapshot,
 } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';

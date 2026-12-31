@@ -13,7 +13,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DelegationSwitch } from './delegation-switch';
 import { FleetModelField, type FleetChoice } from './fleet-model-field';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
 

@@ -7,7 +7,7 @@ import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { FieldError } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import {
   Command,
   CommandInput,

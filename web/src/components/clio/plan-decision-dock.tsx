@@ -8,7 +8,7 @@ import { plainInlineCode } from '@/lib/inline-code';
 import { openPlanTab } from '@/lib/plan-tab';
 import { PlanDecisionControls } from './plan-decision-controls';
 import { useInlinePlanDecisionInView } from './plan-decision-view';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 type Respond = (

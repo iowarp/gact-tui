@@ -21,7 +21,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { GitHubPublish } from './marketplace-github-publish';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, t } from '@lingui/core/macro';

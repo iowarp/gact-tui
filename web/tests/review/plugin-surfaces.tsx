@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ClioRepository, Message, Workspace } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { HarnessInjection } from '../../src/components/clio/conversation-harness-injection';
 import { TranscriptNotice } from '../../src/components/clio/conversation-summarization';
 import { ChangedMessageNote } from '../../src/components/clio/behavior-notice';

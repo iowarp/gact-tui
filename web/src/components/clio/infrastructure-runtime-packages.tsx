@@ -27,10 +27,10 @@ import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu'
 import { OpenLink, OverviewSection, SectionAction } from './infrastructure-overview-sections';
 import { InfraList, InfraRow } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   ecosystemIcon,
   ecosystemLabel,

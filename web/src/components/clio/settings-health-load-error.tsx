@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { notOffered, plainReason } from './settings-health-reason';
 import { ph, t } from '@lingui/core/macro';
 

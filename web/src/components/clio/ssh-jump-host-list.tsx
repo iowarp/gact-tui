@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@clio/view-kit/react/select';
 import { sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { RouteMarker } from './ssh-route-marker';
 import { jumpHostError, reconcileJumpSteps, type JumpStep } from './ssh-route-utils';
 import { ph, t } from '@lingui/core/macro';

@@ -26,7 +26,7 @@ import { AddIcon, AdjustIcon, HelpIcon, MoreIcon } from '@clio/view-kit/react/ic
 import { moveAcrossCells } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import {
   ChoicePicker,

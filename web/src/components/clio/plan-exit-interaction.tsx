@@ -18,7 +18,7 @@ import { PlanDecision, PlanDecisionControls } from './plan-decision-controls';
 import { planArtifact } from './plan-artifact';
 import { planModeLabel } from './plan-mode-label';
 import { planOutline, planSections } from './plan-outline';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ActivityBody } from './activity-row';
 import { CopyAction } from './tool-compact-row';
 import { formatNumber } from '@/lib/locale-format';

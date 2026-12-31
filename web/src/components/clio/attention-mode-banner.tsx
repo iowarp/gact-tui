@@ -11,9 +11,9 @@ import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { AttentionProfileEditor } from './attention-profile-editor';
 import { AttentionHeatViewControls } from './attention-heat-view-controls';
 import { InfoTip } from './info-tip';
-import { FrameBar } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { FrameBar } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import type { AttentionProfile } from '@clio/core/v3';
 import { plural, t, ph } from '@lingui/core/macro';
 

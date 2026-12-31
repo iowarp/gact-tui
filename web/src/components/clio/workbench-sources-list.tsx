@@ -24,9 +24,9 @@ import {
   hostFolderSize,
   resourceDisplayName,
 } from './host-folder';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SourceProviderLogo } from './source-provider-logo';
 import type { WorkbenchListColumnProps } from './workbench-list-column';

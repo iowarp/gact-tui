@@ -18,7 +18,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResponseFeedbackComment } from './response-feedback-comment';
 import { t } from '@lingui/core/macro';
 

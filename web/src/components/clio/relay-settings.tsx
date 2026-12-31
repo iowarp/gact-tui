@@ -19,7 +19,7 @@ import { ExtensionAddDialog } from './extension-add-dialog';
 import { McpConnectionDetails } from './mcp-connection-details';
 import { McpSignInDialog } from './mcp-sign-in';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { McpServiceIcon, McpServiceList } from './settings-mcp-services';
 import { SettingsGroupLabel } from './settings-row';
 import { PracticeLayerContext } from '@/lib/school/practice/practice-layer-context';

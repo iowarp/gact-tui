@@ -5,7 +5,7 @@ import { WorkspaceFileComments } from './comments/file-comments';
 import { FileTextView } from './file-text-view';
 import { HtmlFileInBrowser } from './html-in-browser';
 import { LatexFileWorkspace } from './latex-workspace';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ResourceLoading, ViewerReadError } from './resource-states';
 import { useRepository } from '@/hooks/use-repository';
 import {

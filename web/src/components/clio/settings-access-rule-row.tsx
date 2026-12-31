@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { StatusIndicator } from './primitives/status-indicator';

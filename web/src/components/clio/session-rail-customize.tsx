@@ -6,7 +6,7 @@ import { AddIcon, AdjustIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocab
 import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';
 import { useKeysPresentation } from '@/lib/shortcuts/hooks';
 import {

@@ -28,7 +28,7 @@ import {
   workspaceLabelText,
   type WorkspaceDisplayLabel,
 } from '@/lib/workspace-labels';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { openInFileManagerLabel } from '@/tauri/workspace-terminal';
 import { KeyMenuItem } from './menu-key-items';
 import { useHoldRailWhile } from './rail-menu-hold';

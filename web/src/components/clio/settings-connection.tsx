@@ -4,7 +4,7 @@ import { CopyIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from '@/components/clio/primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from '@/components/clio/primitives/menu-row';
 import { SaveBar } from '@/components/clio/primitives/save-bar';

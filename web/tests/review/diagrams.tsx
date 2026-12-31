@@ -3,6 +3,7 @@ import { useRef, useReducer } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';

@@ -8,7 +8,7 @@ import { modelRouteName, providerLogoId } from '@/lib/provider-presentation';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge } from './primitives/key-chip';
-import { TOOLTIP_KEY } from './primitives/tooltip-key';
+import { TOOLTIP_KEY } from '@clio/view-kit/react/tooltip-key';
 import { t } from '@lingui/core/macro';
 
 /**

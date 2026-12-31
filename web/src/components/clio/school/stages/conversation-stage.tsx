@@ -10,7 +10,7 @@ import type { SelectionWriter } from '@/components/clio/selection-state';
 import { ActivityRunsFold } from '@/components/clio/transcript-disclosure-context';
 import { ArtifactView } from '@/components/clio/resource-viewers';
 import { ADD_COMMENT_SESSION_EVENT } from '@/components/clio/comments/comment-model';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ConnectionStateOverride } from '@/hooks/use-connection-indicator-state';
 import { shareA2uiCatalogRows } from '@/lib/a2ui/shared-catalog-rows';
 import {

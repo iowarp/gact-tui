@@ -30,7 +30,7 @@ import {
 } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { useKeysAria } from '@/lib/shortcuts/hooks';

@@ -12,7 +12,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { InfoTip } from './info-tip';
 import { ItemList } from './primitives/item-row';
 import { SaveBar } from './primitives/save-bar';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { AccessRuleDialog } from './settings-access-rule-dialog';
 import {
   changeSummary,

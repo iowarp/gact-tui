@@ -8,7 +8,7 @@ import {
   unknownSettings,
 } from '@/lib/session-settings';
 import { useLiveStore } from '@/store/live-store';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SessionSettingsModels } from './session-settings-models';
 import { SamplingSettings, TurnTimeoutSetting } from './session-settings-numbers';
 import { SessionSettingsTools } from './session-settings-tools';

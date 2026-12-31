@@ -40,7 +40,7 @@ import { ModelStorageLocations } from './model-storage-locations';
 import { RegistryModelDetails } from './registry-model-details';
 import { InfraList } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { t, ph } from '@lingui/core/macro';
 

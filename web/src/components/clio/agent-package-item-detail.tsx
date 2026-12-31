@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { SkillContent, SubagentPrompt } from './agent-item-details';
 import { subagentFacts, subagentRow } from './agent-subagent-facts';
 import { CATEGORY_ICONS, PACKAGE_CATEGORY, type PackageItem } from './agent-package-items';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, KeyValueRowButton } from './primitives/key-value-grid';
 import { t, ph } from '@lingui/core/macro';
 

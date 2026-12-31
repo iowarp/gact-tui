@@ -7,8 +7,8 @@ import type { TranscriptRecoveryState } from '@/hooks/use-live-session-transcrip
 import { cn } from '@clio/view-kit/react/cn';
 import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 

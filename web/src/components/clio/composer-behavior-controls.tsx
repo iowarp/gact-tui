@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { approvalOptionViews } from './approval-option-availability';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 import { SESSION_APPROVAL_OPTIONS, SESSION_MODE_OPTIONS } from './session-behavior-options';
 import { UnattendedTrustMenu } from './unattended-trust-menu';

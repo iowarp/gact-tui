@@ -14,9 +14,9 @@ import { serverOwnerName, serverSurfaceReason } from '@/lib/a2ui/server-surface'
 import { ClioA2UISurface } from './a2ui-surface';
 import { PluginPageTab } from './plugin-view/plugin-page-tab';
 import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-waiting';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { WorkbenchTab } from './workbench-shared';
 import { t, ph } from '@lingui/core/macro';
 

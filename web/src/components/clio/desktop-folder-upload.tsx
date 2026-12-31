@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { uploadWorkspaceResources } from '@/lib/upload-workspace-resources';
 import { InfoTip } from './info-tip';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import {
   AccessRows,
   FolderFace,

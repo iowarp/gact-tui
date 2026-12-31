@@ -12,7 +12,7 @@ import type { ConversationMessageRowProps } from './conversation-types';
 import { MemoryUsedAction } from './memory-used-action';
 import { ClioMessageHistoryActions } from './message-history-actions';
 import { MessageMarkButton } from './message-mark-button';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResponseRating } from './response-rating';
 import { TranscriptContentPicker } from './transcript-content-picker';
 import { t } from '@lingui/core/macro';

@@ -11,7 +11,7 @@ import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { cn } from '@clio/view-kit/react/cn';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { Tag } from './primitives/tag';
 import { ph, t } from '@lingui/core/macro';
 

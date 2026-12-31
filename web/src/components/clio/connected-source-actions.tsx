@@ -20,7 +20,7 @@ import {
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { useRepository } from '@/hooks/use-repository';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { t, ph } from '@lingui/core/macro';
 

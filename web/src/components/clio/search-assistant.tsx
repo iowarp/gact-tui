@@ -21,7 +21,7 @@ import { ClioModelPicker } from './model-picker';
 import type { ClioWorkbenchOpenRequest } from './workbench';
 import { ClioConversation } from './conversation';
 import { TranscriptRecoveryAlert } from './transcript-inline-states';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

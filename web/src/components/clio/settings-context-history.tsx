@@ -12,7 +12,7 @@ import { isPrimarySession } from '@/lib/recent-sessions';
 import { recentSessionsWith } from '@/lib/session-pages';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SettingsLoadError } from './settings-health-load-error';
 import { notOffered } from './settings-health-reason';

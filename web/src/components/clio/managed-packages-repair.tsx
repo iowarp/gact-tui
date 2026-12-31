@@ -9,7 +9,7 @@ import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { healthWithPreparationStarting } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 /**

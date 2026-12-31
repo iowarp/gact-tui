@@ -2,6 +2,7 @@ import type { Message } from '@clio/core/v3';
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { ClioMotionProvider } from '../../src/components/clio/motion';

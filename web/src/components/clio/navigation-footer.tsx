@@ -8,7 +8,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { HISTORY_MODE_LABEL } from '@/lib/context-mode';
 import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge } from './primitives/key-chip';
 import { Monogram } from './primitives/monogram';
 import { useLocalProfile } from './settings-profile-store';

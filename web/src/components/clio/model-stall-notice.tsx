@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { TriangleAlertIcon } from 'lucide-react';
 import { type NoticeBlock, readStall, stallEnded, stallSentence } from './model-stall';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 
 /**

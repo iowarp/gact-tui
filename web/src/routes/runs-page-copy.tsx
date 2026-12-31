@@ -7,7 +7,7 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { plural, t } from '@lingui/core/macro';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { truncate } from '@/lib/format';
 import { formatLocale } from '@/lib/locale-format';
 import type { RunRow } from '@/routes/runs-rows';

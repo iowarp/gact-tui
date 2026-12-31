@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Artifact, ClioRepository, PendingInteraction } from '@clio/core/v3';
 import { MessageCircleQuestionIcon, ShieldQuestionIcon } from 'lucide-react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';

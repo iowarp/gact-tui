@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@clio/view-kit/react/cn';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useHasTruncatedText } from './primitives/use-has-truncated-text';
 import { t } from '@lingui/core/macro';
 

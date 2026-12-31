@@ -10,7 +10,7 @@ import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu'
 import { InfraList } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
 import { MenuRow } from './primitives/menu-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 type ActivityFilter = 'all' | 'active' | 'failed' | 'completed';

@@ -2,7 +2,7 @@ import { CircleStopIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { runConversationHref } from '@/components/clio/run-presentation';
 import type { RunRow } from '@/routes/runs-rows';
 import {

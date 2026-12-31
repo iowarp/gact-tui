@@ -1,7 +1,7 @@
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { SshJumpHostList } from './ssh-jump-host-list';
 import { RouteMarker } from './ssh-route-marker';
 import { t } from '@lingui/core/macro';

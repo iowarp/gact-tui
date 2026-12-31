@@ -8,6 +8,7 @@ import { RepositoryOverride } from '../../src/providers/repository-override-cont
 import { InfrastructurePage } from '../../src/routes/infrastructure-page';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 // Test-only topology and receipts; never connect to real hosts or credentials.
 const target = (id: string, kind: string, label: string) => ({

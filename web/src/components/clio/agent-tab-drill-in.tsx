@@ -9,10 +9,10 @@ import { PackageItemRow } from './agent-package-item-row';
 import { bringsLabel, packageItems, type PackageItem } from './agent-package-items';
 import { AGENT_USE_FILTERS, AGENT_USE_LABELS, type AgentUseKind } from './agent-tab-values';
 import { ComposedPromptView } from './composed-prompt-view';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, t } from '@lingui/core/macro';
 

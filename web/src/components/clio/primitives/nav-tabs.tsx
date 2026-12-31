@@ -17,7 +17,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
 import { interfaceScale, useInterfaceScale } from '@/theme/runtime';
-import { NamedTooltip } from './icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './menu-row';
 import {
   CLOSED_TAB,

@@ -9,7 +9,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { AgentPreviewDialog, AgentRow } from './agent-library-row';
 import { InstalledPluginList } from './installed-plugin-list';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { LocalMarketplaceDetails, SavedAgentFile } from './private-local-details';
 import { t } from '@lingui/core/macro';
 

@@ -13,8 +13,8 @@ import {
   type PackageCategory,
   type PackageCategoryInfo,
 } from './agent-package-items';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl, type SegmentedOption } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl, type SegmentedOption } from '@clio/view-kit/react/segmented-control';
 import { t } from '@lingui/core/macro';
 
 type Filter = PackageCategory;

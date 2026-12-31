@@ -1,6 +1,6 @@
 import { ExternalLinkIcon, FolderIcon, PaperclipIcon } from 'lucide-react';
 import { useState } from 'react';
-import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -40,9 +40,9 @@ import {
 import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
 import { InfraRowMenu } from './infrastructure-row-menu';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ClioRelativeTime } from './relative-time';
 import { t, ph } from '@lingui/core/macro';
 import { formatDateTime } from '@/lib/locale-format';

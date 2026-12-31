@@ -13,7 +13,7 @@ import { providerConnectionLabel, providerCredentialStateLabel } from '@/lib/pro
 import { CredentialLocationRow } from './credential-location-row';
 import { formatFreshness, type ProviderGroup } from './model-picker-model';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';

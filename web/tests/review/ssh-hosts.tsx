@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { SshHostsManagerDialog } from '../../src/components/clio/ssh-hosts-manager-dialog';
 import { SshHostPicker } from '../../src/components/clio/ssh-host-picker';
 import { Button } from '@clio/view-kit/react/button';

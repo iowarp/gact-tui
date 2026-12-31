@@ -16,7 +16,7 @@ import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { canDeferHoverControls } from '@/lib/hover-deferral';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
 import { t } from '@lingui/core/macro';
 

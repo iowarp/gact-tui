@@ -18,9 +18,9 @@ import { effectivePermission } from './plugin-tool-settings-text';
 import { toolSourceCounts, type ToolSource } from './catalog-tool-bundles';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 type ToolScope = 'session' | 'agent';

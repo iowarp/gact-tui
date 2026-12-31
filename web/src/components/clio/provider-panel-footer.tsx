@@ -1,6 +1,6 @@
 import { LoaderCircleIcon, LogOutIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { RefreshButton } from './refresh-button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {

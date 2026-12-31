@@ -1,7 +1,7 @@
 import { ChevronDownIcon, SearchIcon } from 'lucide-react';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { isQuickFilterToken, quickFilters, toggleQuickFilter } from '@/lib/model-quick-filters';
 import { useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { CascaderInput } from '@/components/reui/cascader/cascader-nav';

@@ -21,8 +21,8 @@ import {
   sendComputeAction,
   type ComputeEndpoint,
 } from '@/components/clio/machines/machine-compute-surface';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import {
   computeJobKey,

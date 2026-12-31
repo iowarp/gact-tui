@@ -28,10 +28,10 @@ import {
   type PackageItem,
   type PackageItems,
 } from './agent-package-items';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { AgentPackageFilter } from './agent-package-filter';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { plural, t, ph } from '@lingui/core/macro';
 

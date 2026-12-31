@@ -17,7 +17,7 @@ import {
   type Peer,
   type PeerField,
 } from '@/lib/peers';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { TruncatedText } from './primitives/truncated-text';

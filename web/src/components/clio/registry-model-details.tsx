@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/dialog';
 import { ModelCapabilityTags } from './model-capability-tags';
 import { RegistryModelCard } from './registry-model-card';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SourceStatusLine } from './source-form-parts';

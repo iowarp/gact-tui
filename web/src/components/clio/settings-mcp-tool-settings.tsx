@@ -8,7 +8,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import type { McpServiceEntry } from '@/lib/mcp-service-entries';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ToolSettingsBody } from './plugin-tool-settings';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { formatStructuredError } from './settings-tools-section';
 import { t, ph } from '@lingui/core/macro';
 

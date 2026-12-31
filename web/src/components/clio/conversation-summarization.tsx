@@ -11,7 +11,7 @@ import { BehaviorNotice } from './behavior-notice';
 import { GoalNotice } from './goal-notice';
 import { MODEL_STALL_SOURCE } from './model-stall';
 import { ModelStallNotice } from './model-stall-notice';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { useTranscriptDisclosure } from './transcript-disclosure-context';
 import { TranscriptDivider } from './transcript-divider';
 import { TranscriptMessagePreview } from './transcript-message-preview';

@@ -21,11 +21,11 @@ import {
   type DenseGridColumn,
   type DenseGridRow,
   type DenseGridSort,
-} from './dense-grid-data';
-import { StateView } from './state-view';
+} from './dense-grid-data.js';
+import { StateView } from './state-view.js';
 import { t } from '@lingui/core/macro';
 
-export type { DenseGridColumn, DenseGridRow, DenseGridSort } from './dense-grid-data';
+export type { DenseGridColumn, DenseGridRow, DenseGridSort } from './dense-grid-data.js';
 
 /** Header and body rows: 12 px mono, 6 px above and below, a 1 px rule. Unit: CSS px. */
 export const DENSE_GRID_ROW_HEIGHT_PX = 28;

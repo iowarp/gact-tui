@@ -43,7 +43,7 @@ import {
   type FileViewerSource,
 } from './file-viewer-source';
 import { PresentationNavigation } from './presentation-navigation';
-import type { FrameCrumb } from './primitives/frame-bar';
+import type { FrameCrumb } from '@clio/view-kit/react/frame-bar';
 import { downloadBytes } from './surface-export';
 import { t, ph } from '@lingui/core/macro';
 

@@ -26,8 +26,8 @@ import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';
 import { attempt, type CopyTake, type OpenTake } from './file-viewer-take-hooks';
 import { PresentationNavigation } from './presentation-navigation';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { downloadBytes } from './surface-export';
 import { t, ph } from '@lingui/core/macro';
 

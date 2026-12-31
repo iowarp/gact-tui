@@ -39,7 +39,7 @@ import {
   serverOwnerName,
   type ServerActionResult,
 } from '@/lib/a2ui/server-surface';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ClioStatus, type ClioStatusValue } from './status';
 import { TechnicalDetails } from './technical-details';

@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@clio/view-kit/react/button';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ToolbarAction } from './viewer-toolbar';
 import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
 import { t } from '@lingui/core/macro';

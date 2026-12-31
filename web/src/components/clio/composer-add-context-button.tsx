@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 import { t } from '@lingui/core/macro';
 

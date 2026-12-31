@@ -18,7 +18,7 @@ import {
   type Ref,
 } from 'react';
 import { MenuKeyHints } from '@/components/clio/primitives/menu-key-hints';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { Maximize2Icon } from 'lucide-react';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ConnectedSourcePicker } from './connected-source-picker';
 import { useConversationRailDock } from './conversation-rail-dock';
 import { SessionRailContent } from './session-rail-content';

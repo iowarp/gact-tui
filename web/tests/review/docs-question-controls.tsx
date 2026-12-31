@@ -4,6 +4,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { QuestionResponse } from '../../src/components/clio/pending-interaction-question-response';
 import { ClioPendingInteractions } from '../../src/components/clio/pending-interactions';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const mode = new URLSearchParams(location.search).get('mode') ?? 'choice';
 const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';

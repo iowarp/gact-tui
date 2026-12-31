@@ -29,7 +29,7 @@ import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { humanFailureText } from './composer-failure';
 import { referenceKindIcon } from './composer-reference-presentation';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { TruncatedText } from './primitives/truncate';
 import { resourceAvailability, resourcePipelineStages } from './resource-availability';
 import {

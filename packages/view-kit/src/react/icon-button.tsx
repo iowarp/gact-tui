@@ -8,11 +8,15 @@ import {
 } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
-import { useKeysPresentation, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
-import { HeldKeyBadge, type HeldKeySide } from './key-chip';
 import { focusIsQuiet, focusMayRaiseName } from '@clio/view-kit/react/quiet-focus';
-import { TOOLTIP_KEY } from './tooltip-key';
+import {
+  HeldKeyBadge,
+  useKeysPresentation,
+  useShortcutPresentation,
+  type HeldKeySide,
+} from '@clio/view-kit/react/shortcuts';
+import { TOOLTIP_KEY } from './tooltip-key.js';
 import { t } from '@lingui/core/macro';
 
 interface NamedTooltipProps {

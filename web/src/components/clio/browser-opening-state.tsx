@@ -5,7 +5,7 @@ import { useRepository } from '@/hooks/use-repository';
 import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import { retrySharedBrowserOpen } from '@/lib/shared-browser-open';
 import { openExternalUrlOrToast } from '@/tauri/external-url';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, t } from '@lingui/core/macro';
 
 /** How long an open runs before the wait is explained (the first one downloads the browser). */

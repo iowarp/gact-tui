@@ -32,7 +32,7 @@ import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-cont
 import { useFileViewerFacts } from './file-viewer-facts';
 import { FileModeControls, type FileMode } from './file-mode-controls';
 import { FrameContentsCopyButton } from './file-viewer-take';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { useRememberedView } from './remembered-view';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
@@ -40,7 +40,7 @@ import { TextFileCopyAction } from './text-file-copy-action';
 import { FileSourceView } from './file-source-view';
 import { ContentMarkdown } from './content-markdown';
 import { FileDataGrid } from './file-data-grid';
-import { readDenseGridText } from './primitives/dense-grid-data';
+import { readDenseGridText } from '@clio/view-kit/react/dense-grid-data';
 import { tabularJsonDataset } from './json-resource-data';
 import { ResourceLoading } from './resource-states';
 import { DiffLines } from './diff-lines';

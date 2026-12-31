@@ -9,7 +9,7 @@ import {
 } from '@clio/view-kit/react/select';
 import { Switch } from '@/components/ui/switch';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import {
   SettingsLimitInput,
   SettingsNumberInput,

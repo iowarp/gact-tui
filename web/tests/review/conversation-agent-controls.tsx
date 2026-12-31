@@ -40,6 +40,7 @@ import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { useLiveStore } from '../../src/store/live-store';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const endpoint = 'https://archive.invalid';
 const scope = connectionScope({ endpoint });

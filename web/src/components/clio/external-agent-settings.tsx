@@ -20,7 +20,7 @@ import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 
 const A2A_SETTINGS_EXTENSION_URI = 'urn:iowarp:clio:agent-settings:v1';
 

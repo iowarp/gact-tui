@@ -2,7 +2,7 @@ import type { Artifact, SubagentRun, WorkspaceResource } from '@clio/core/v3';
 import type { ReactNode } from 'react';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { FrameBackContext, type FrameBack } from './primitives/frame-back';
+import { FrameBackContext, type FrameBack } from '@clio/view-kit/react/frame-back';
 import { WorkbenchOpen } from './plugin-view/requests/open';
 import { PresentationNavigation } from './presentation-navigation';
 import { RememberedViewScope, rememberedViewScope } from './remembered-view';

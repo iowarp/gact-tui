@@ -14,7 +14,7 @@ import { MetaLine, SlotButton } from './extension-parts';
 import { McpConnectionDetails } from './mcp-connection-details';
 import { DetailPane } from './primitives/detail-pane';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { SettingsGroupLabel } from './settings-row';
 import { GitHubPublish } from './marketplace-github-publish';
