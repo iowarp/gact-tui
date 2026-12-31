@@ -12670,6 +12670,10 @@ msgstr "前回 {repository} に公開してから変更があります。"
 msgid "Changed since you opened it"
 msgstr "開いた後に変更されました"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Changed since you opened this. You would accept the version shown now."
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Changed skill"
 msgstr "変更されたスキル"
@@ -17679,10 +17683,6 @@ msgstr "パスフレーズを作成"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
 msgstr "プランを作成"
-
-#: src/components/clio/tool-operation-contract.ts
-msgid "Create plugin"
-msgstr "プラグインを作成"
 
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Create PR"
@@ -23681,6 +23681,7 @@ msgstr "Google Driveフォルダーのリンク"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "OK"

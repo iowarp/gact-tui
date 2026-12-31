@@ -301,7 +301,7 @@ export const TOOL_MAIN_ARGUMENTS: Readonly<Record<string, readonly string[]>> = 
   knowledge_create: ['content'],
   knowledge_edit: ['content', 'old_string', 'new_string'],
   log_entry: ['fields'],
-  make_plugin: ['files', 'edits'],
+  make_plugin: ['files', 'changes'],
   plan_exit: ['summary'],
   plan_update: ['content', 'new'],
   raise_alert_card: ['body'],

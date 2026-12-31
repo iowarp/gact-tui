@@ -12670,6 +12670,10 @@ msgstr "Υπάρχουν αλλαγές από την τελευταία δημ�
 msgid "Changed since you opened it"
 msgstr "Άλλαξε από τότε που το ανοίξατε"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Changed since you opened this. You would accept the version shown now."
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Changed skill"
 msgstr "Δεξιότητα που άλλαξε"
@@ -17679,10 +17683,6 @@ msgstr "Δημιουργία φράσης πρόσβασης"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
 msgstr "Δημιουργία σχεδίου"
-
-#: src/components/clio/tool-operation-contract.ts
-msgid "Create plugin"
-msgstr "Δημιουργία πρόσθετου"
 
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Create PR"
@@ -23681,6 +23681,7 @@ msgstr "Σύνδεσμος φακέλου Google Drive"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "Εντάξει"

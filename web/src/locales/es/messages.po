@@ -12670,6 +12670,10 @@ msgstr "Ha cambiado desde la última vez que publicaste en {repository}."
 msgid "Changed since you opened it"
 msgstr "Cambió desde que lo abriste"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Changed since you opened this. You would accept the version shown now."
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Changed skill"
 msgstr "Habilidad modificada"
@@ -17679,10 +17683,6 @@ msgstr "Crear frase de contraseña"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
 msgstr "Crear plan"
-
-#: src/components/clio/tool-operation-contract.ts
-msgid "Create plugin"
-msgstr "Crear complemento"
 
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Create PR"
@@ -23681,6 +23681,7 @@ msgstr "Enlace a la carpeta de Google Drive"
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
+#: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "Entendido"
