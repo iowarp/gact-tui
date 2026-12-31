@@ -18,6 +18,8 @@
     <string>el</string>
   </array>
   <key>NSMicrophoneUsageDescription</key>
-  <string>CLIO uses your microphone for voice dictation.</string>
+  <string>CLIO uses your microphone for voice dictation, and for a plugin's view you allowed to listen.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>CLIO uses your camera only for a plugin's view you allowed to use it.</string>
 </dict>
 </plist>
