@@ -358,7 +358,12 @@ const linkUrl = z
   .max(MAX_PATH_CHARS)
   .regex(/^https?:\/\/[^\s/?#@]+(?:[/?#]\S*)?$/iu, 'must be an http or https address');
 
-const proposalStateValues = ['conflict', 'saved', 'discarded', 'failed'] as const;
+/** What a proposal changes, in one sentence. */
+export const viewSummarySchema = z.string().min(1).max(MAX_STATE_LINE_CHARS);
+
+/** What became of a proposal: a `conflict` waits for the person, the others end it. */
+export const viewProposalStateValues = ['conflict', 'saved', 'discarded', 'failed'] as const;
+export type ViewProposalState = (typeof viewProposalStateValues)[number];
 
 interface ViewMethodSpec {
   from: ViewSide;
@@ -422,11 +427,18 @@ export const VIEW_METHODS = {
     from: 'page',
     params: fromPage({
       files: z
-        .array(fromPage({ target: viewFileTargetSchema, bytes: bytes(MAX_PROPOSAL_BYTES) }))
+        .array(
+          fromPage({
+            target: viewFileTargetSchema,
+            bytes: bytes(MAX_PROPOSAL_BYTES),
+            /** The version that was edited; without it, the one the page read last. */
+            version: z.string().min(1).max(200).optional(),
+          }),
+        )
         .min(1)
         .max(MAX_PROPOSAL_FILES),
       /** One sentence for the person and the agent: what changed. */
-      summary: z.string().min(1).max(MAX_STATE_LINE_CHARS),
+      summary: viewSummarySchema,
     }).superRefine(({ files }, ctx) => {
       const total = files.reduce((sum, file) => sum + file.bytes.byteLength, 0);
       if (total > MAX_PROPOSAL_BYTES)
@@ -568,7 +580,7 @@ export const VIEW_METHODS = {
     from: 'clio',
     params: fromClio({
       proposal: z.string().min(1),
-      state: z.enum(proposalStateValues),
+      state: z.enum(viewProposalStateValues),
       files: z.array(viewFileFactsSchema).default([]),
       message: z.string().default(''),
     }),

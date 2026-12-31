@@ -68,6 +68,7 @@ const INJECTION_LABELS: Record<string, string> = {
   plan: t`Session plan`,
   plan_stale: t`Plan not updated lately`,
   plan_person_edit: t`Plan edited by you`,
+  view_save: t`File you saved from a view`,
   explore_nudge: t`Explore suggestion`,
   view_nudge: t`Visual view suggestion`,
   relay_run_view: t`Run view`,

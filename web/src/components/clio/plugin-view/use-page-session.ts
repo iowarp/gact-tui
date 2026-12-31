@@ -18,7 +18,10 @@ const COVER_MS = 8_000;
 export function usePageSession(
   repository: ClioRepository,
   opening: ViewOpening,
-  options: Pick<PageSurroundings, 'locator' | 'onLeave' | 'onRecheck' | 'onUnsupported'> & {
+  options: Pick<
+    PageSurroundings,
+    'locator' | 'onLeave' | 'onRecheck' | 'onSaved' | 'onUnsupported'
+  > & {
     /** Tells a file apart from others of its name; empty where there is none. */
     fileKey: string;
   },
@@ -29,7 +32,7 @@ export function usePageSession(
   const openTab = useContext(WorkbenchOpen);
   const artifacts = useContext(PresentationNavigation)?.artifacts;
   const themeKey = useThemeKey();
-  const { fileKey, locator, onLeave, onRecheck, onUnsupported } = options;
+  const { fileKey, locator, onLeave, onRecheck, onSaved, onUnsupported } = options;
   const { placement, session_id, view, workspace_id } = opening;
   const surroundings = useMemo<PageSurroundings>(
     () => ({
@@ -45,6 +48,7 @@ export function usePageSession(
       artifacts: artifacts ?? {},
       onLeave,
       onRecheck,
+      onSaved,
       onUnsupported,
     }),
     [
@@ -54,6 +58,7 @@ export function usePageSession(
       navigate,
       onLeave,
       onRecheck,
+      onSaved,
       onUnsupported,
       openTab,
       placement,

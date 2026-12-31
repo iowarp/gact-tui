@@ -1,11 +1,17 @@
 import {
   pluginViewerListSchema,
+  proposalReviewSchema,
   viewOpeningSchema,
+  viewSaveOutcomeSchema,
   type PluginViewerList,
+  type ProposalReview,
   type ViewAccessAnswer,
   type ViewHostAnswer,
   type ViewOpening,
   type ViewOpeningRequest,
+  type ViewProposalRequest,
+  type ViewSaveOutcome,
+  type ViewSaveRequest,
 } from './plugin-view-contract.js';
 import {
   decodeViewResult,
@@ -41,10 +47,16 @@ function partOf(header: string | undefined): { start?: number; size?: number } {
   return { start: Number(start), ...(size === '*' ? {} : { size: Number(size) }) };
 }
 
+/** Budget for a proposed file, which may be 256 MiB on its way to a remote agent. Unit: ms. */
+const PROPOSED_FILE_TIMEOUT_MS = 10 * 60 * 1000;
+
 const openingsPath = (workspaceId: string) =>
   `/v1/workspaces/${encodeURIComponent(workspaceId)}/views/openings`;
 const openingPath = ({ id, workspace_id }: ViewAddress) =>
   `${openingsPath(workspace_id)}/${encodeURIComponent(id)}`;
+
+const proposalPath = (view: ViewAddress, proposal: string) =>
+  `${openingPath(view)}/proposals/${encodeURIComponent(proposal)}`;
 
 /** The bytes in a buffer of their own, which can be handed to a page without a copy. */
 function ownBuffer(value: unknown): ArrayBuffer {
@@ -184,6 +196,65 @@ export class ViewRepository extends WorkspaceFileRepository {
             };
       },
       signal,
+    });
+  }
+
+  /**
+   * Offer edited files of a page to the person's Save: what they are, then each one's bytes.
+   * Answers what saving would change. Nothing is written.
+   */
+  public async proposeViewFiles(
+    view: ViewAddress,
+    request: ViewProposalRequest,
+    bytes: readonly ArrayBuffer[],
+    signal?: AbortSignal,
+  ): Promise<ProposalReview> {
+    const proposal = await this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/proposals`,
+      body: request,
+      decode: (value) => (value as { proposal: string }).proposal,
+      signal,
+    });
+    for (const [index, content] of bytes.entries())
+      await this.transport.request({
+        method: 'PUT',
+        path: `${proposalPath(view, proposal)}/files/${index}`,
+        rawBody: new Uint8Array(content),
+        headers: { 'Content-Type': 'application/octet-stream' },
+        timeoutMs: PROPOSED_FILE_TIMEOUT_MS,
+        decode: () => undefined,
+        signal,
+      });
+    return this.transport.request({
+      method: 'GET',
+      path: proposalPath(view, proposal),
+      decode: (value) => proposalReviewSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The person pressed Save. A file that is another by now comes back as a conflict. */
+  public saveViewProposal(
+    view: ViewAddress,
+    proposal: string,
+    request: ViewSaveRequest,
+  ): Promise<ViewSaveOutcome> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${proposalPath(view, proposal)}/save`,
+      body: request,
+      timeoutMs: PROPOSED_FILE_TIMEOUT_MS,
+      decode: (value) => viewSaveOutcomeSchema.parse(value),
+    });
+  }
+
+  /** The person does not save it, or the page withdraws it. */
+  public dropViewProposal(view: ViewAddress, proposal: string): Promise<void> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: proposalPath(view, proposal),
+      decode: () => undefined,
     });
   }
 

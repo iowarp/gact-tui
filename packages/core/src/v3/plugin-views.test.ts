@@ -18,7 +18,11 @@ import {
   viewHostSettledSchema,
   viewOpeningRequestSchema,
   viewOpeningSchema,
+  proposalReviewSchema,
+  viewProposalRequestSchema,
   viewReloadSchema,
+  viewSaveOutcomeSchema,
+  viewSaveRequestSchema,
   type PluginViewer,
 } from './plugin-view-contract.js';
 import {
@@ -151,6 +155,10 @@ const rows: [string, z.ZodTypeAny][] = [
   ['access-requested', viewAccessRequestedSchema],
   ['access-settled', viewAccessSettledSchema],
   ['access-answer', viewAccessAnswerSchema],
+  ['proposal-request', viewProposalRequestSchema],
+  ['proposal-review', proposalReviewSchema],
+  ['save-request', viewSaveRequestSchema],
+  ['save-outcome', viewSaveOutcomeSchema],
   ['reload', viewReloadSchema],
   ['view-changed', viewChangedSchema],
   ['tool-progress', viewToolProgressSchema],

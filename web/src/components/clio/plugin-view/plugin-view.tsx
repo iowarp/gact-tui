@@ -19,6 +19,7 @@ import { PageControls } from './page-controls';
 import { PageFrame } from './page-frame';
 import type { PageSession, PageState } from './page-session';
 import { usePageSession } from './use-page-session';
+import { useOnSaved } from './use-on-saved';
 import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
 import { ph, t } from '@lingui/core/macro';
 
@@ -198,10 +199,12 @@ function OpenView({
   const repository = useRepository();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const onLeave = useCallback(() => takeKeyboard(root), [root]);
+  const onSaved = useOnSaved(opening.workspace_id);
   const { session, page } = usePageSession(repository, opening, {
     fileKey: target.file ? JSON.stringify(target.file) : '',
     locator,
     onRecheck,
+    onSaved,
     onUnsupported,
     onLeave,
   });
