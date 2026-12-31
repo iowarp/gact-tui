@@ -11,6 +11,14 @@ import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
 /** What a maximized canvas covers: its workspace section, its phone sheet, or the window. */
 export type MaximizeScope = 'section' | 'sheet' | 'window';
 
+/** The box the canvas covers, by where it is now: a narrow window has it in a phone sheet. */
+function scopeOf(anchor: Element | null): MaximizeScope {
+  const kept = anchor?.closest('[data-workbench-keeper]')?.getAttribute('data-workbench-keeper');
+  if (kept === 'sheet' || anchor?.closest('[data-slot=sheet-content]')) return 'sheet';
+  if (kept === 'section' || anchor?.closest('[data-workbench-maximize-host]')) return 'section';
+  return 'window';
+}
+
 /**
  * The canvas's maximized state: what it covers, the body flag that hides
  * floating surfaces under it, and where focus lands after the change.
@@ -33,19 +41,21 @@ export function useWorkbenchMaximize() {
     return () => document.body.removeAttribute('data-canvas-maximized');
   }, [maximized]);
 
+  // The window may become narrow or wide while the canvas is maximized; the shell says so on its
+  // keeper.
+  useEffect(() => {
+    const keeper = maximizeButtonRef.current?.closest('[data-workbench-keeper]');
+    if (!maximized || !keeper) return;
+    const observer = new MutationObserver(() => setScope(scopeOf(keeper)));
+    observer.observe(keeper, { attributeFilter: ['data-workbench-keeper'] });
+    return () => observer.disconnect();
+  }, [maximized]);
+
   const toggleMaximized = (trigger?: Element | null) => {
     // Maximize covers the conversation only: the left bar stays, and the
     // strip comes along inside the canvas. The shell's keeper says which layout's
     // box the canvas covers (it sits outside both in the DOM).
-    const anchor = trigger ?? maximizeButtonRef.current;
-    const kept = anchor?.closest('[data-workbench-keeper]')?.getAttribute('data-workbench-keeper');
-    setScope(
-      kept === 'sheet' || anchor?.closest('[data-slot=sheet-content]')
-        ? 'sheet'
-        : kept === 'section' || anchor?.closest('[data-workbench-maximize-host]')
-          ? 'section'
-          : 'window',
-    );
+    setScope(scopeOf(trigger ?? maximizeButtonRef.current));
     setMaximized((value) => !value);
     // Keep focus where the person was: the active tab when a tab had focus, else
     // Maximize/Restore (a control that leaves the tab row as the canvas restyles).
