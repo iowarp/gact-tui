@@ -90,7 +90,7 @@ export interface ViewHandlers {
   fileChanged?: (file: ViewFileFacts, companions: readonly ViewFileFacts[]) => void;
   /** What became of a proposal. */
   proposal?: (outcome: ViewParams<'clio/file/proposal'>) => void;
-  /** The theme, language, time zone or `allowed` changed. The kit has applied it already. */
+  /** The theme, language, time zone, `allowed` or `enlarged` changed. The kit has applied it already. */
   context?: (context: Readonly<ViewContext>) => void;
 }
 
@@ -185,6 +185,13 @@ export interface View {
    *   when there is none.
    */
   media(kind: 'microphone' | 'camera', options?: CallOptions): Promise<MediaStream>;
+  /**
+   * Cover the conversation with the view (`true`) or go back beside it (`false`), while the
+   * person looks at it. They can always undo it, with the canvas's button or Escape;
+   * `context.enlarged` says how it is, and the `context` handler hears of each change. Answers
+   * how the view is now.
+   */
+  enlarge(enlarged: boolean): Promise<boolean>;
   /** Put text in the message box. Only the person sends it. */
   draft(text: string): Promise<void>;
   /** Show the person an address to open. `false`: they did not. */
@@ -479,6 +486,8 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     remember: (value, { everywhere = false } = {}) => done('clio/memory', { value, everywhere }),
     open: (target) => done('clio/open', { target }),
     allow,
+    enlarge: async (enlarged) =>
+      (await send<{ enlarged: boolean }>('clio/enlarge', { enlarged }).answer).enlarged,
     media: (kind, options) => media.open(kind, options),
     draft: (text) => done('clio/draft', { text }),
     link: async (url) => (await send<{ opened: boolean }>('clio/link', { url }).answer).opened,

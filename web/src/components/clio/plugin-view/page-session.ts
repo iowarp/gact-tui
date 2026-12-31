@@ -23,6 +23,7 @@ import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
 import { PageAccess, type PageUse } from './requests/access';
 import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
+import type { Enlarge } from './requests/enlarge';
 import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
 import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
@@ -85,6 +86,7 @@ export interface PageSurroundings {
   /** The connection, for the address of a conversation. */
   scope: string;
   openTab: ((request: ClioWorkbenchOpenRequest, workspaceId?: string) => void) | undefined;
+  enlarge: Enlarge | undefined;
   navigate: NavigateFunction;
   artifacts: Readonly<Record<string, Artifact>>;
   /** The opening may have ended: ask the service. */
@@ -174,7 +176,10 @@ export class PageSession {
       this.withOff(this.answers()),
       {
         'ui/notifications/initialized': () => this.set({ drawn: true }),
-        'clio/leave': () => this.around.onLeave(),
+        'clio/leave': () => {
+          this.around.enlarge?.set(false);
+          this.around.onLeave();
+        },
         'notifications/cancelled': (id) => {
           this.data.end(id);
           this.use.end(id);
@@ -223,7 +228,11 @@ export class PageSession {
   surround(around: PageSurroundings): void {
     const { locator } = around;
     const moved = locator !== undefined && locator !== this.around.locator;
+    const was = this.enlarged;
     this.around = around;
+    const { enlarged } = this;
+    if (enlarged !== was)
+      this.bridge.notify('ui/notifications/host-context-changed', { enlarged });
     // Before it has loaded, the page reads the newest one as it starts.
     if (moved) this.bridge.request('clio/focus', { locator }).catch(() => undefined);
   }
@@ -288,6 +297,22 @@ export class PageSession {
     return this.state.hosts.filter((question) => !sameAsk(question, asked));
   }
 
+  /** The page has the room of the conversation too; one in the left bar always does. */
+  private get enlarged(): boolean {
+    return this.around.enlarge?.enlarged ?? this.opening.placement === 'page';
+  }
+
+  /** The canvas's own enlarge control, used for the page while the person looks at it. */
+  private enlarge(enlarged: boolean): { enlarged: boolean } {
+    const { enlarge } = this.around;
+    if (!enlarge) return { enlarged: this.enlarged };
+    if (!this.frame?.checkVisibility())
+      // i18n-ignore: an error for the page's author, in English like the protocol
+      throw new ViewProtocolError('unavailable', 'The view is behind another tab now.');
+    enlarge.set(enlarged);
+    return { enlarged };
+  }
+
   private changed({ file, companions, follows }: ViewChanged): void {
     if (file) {
       this.file = factsOf(file);
@@ -336,6 +361,7 @@ export class PageSession {
           sessionId: opening.session_id,
         }),
       'clio/draft': ({ text }) => (offerDraft(opening.view, text), {}),
+      'clio/enlarge': ({ enlarged }) => this.enlarge(enlarged),
       'clio/allow': this.use.allow,
       'clio/media': this.use.media,
       'clio/link': ({ url }, { signal }) => this.ask(url, signal),
@@ -368,6 +394,7 @@ export class PageSession {
         view: { plugin, id, title: opening.title, placement: opening.placement },
         companions: this.companions,
         allowed: this.use.allowed,
+        enlarged: this.enlarged,
         ...(this.file ? { file: this.file } : {}),
         ...(locator ? { locator } : {}),
         ...(memory === undefined ? {} : { memory }),

@@ -6,6 +6,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { PresentationNavigation } from '../presentation-navigation';
 import { PageSession, type PageState, type PageSurroundings } from './page-session';
+import { WorkbenchEnlarge } from './requests/enlarge';
 import { WorkbenchOpen } from './requests/open';
 
 /** A page that never says it has drawn is shown anyway after this. */
@@ -27,6 +28,7 @@ export function usePageSession(
   const scope = connectionScope(settings);
   const navigate = useNavigate();
   const openTab = useContext(WorkbenchOpen);
+  const enlarge = useContext(WorkbenchEnlarge);
   const artifacts = useContext(PresentationNavigation)?.artifacts;
   const themeKey = useThemeKey();
   const { fileKey, locator, onLeave, onRecheck, onUnsupported } = options;
@@ -41,6 +43,7 @@ export function usePageSession(
       locator,
       scope,
       openTab,
+      enlarge,
       navigate,
       artifacts: artifacts ?? {},
       onLeave,
@@ -49,6 +52,7 @@ export function usePageSession(
     }),
     [
       artifacts,
+      enlarge,
       fileKey,
       locator,
       navigate,

@@ -271,6 +271,8 @@ const viewContextSchema = fromClio({
   settings: json(MAX_JSON_BYTES).optional(),
   /** What the page may use beyond sound and video. The person may turn one off. */
   allowed: z.array(pageCapabilitySchema).default([]),
+  /** The view covers the conversation too, by `clio/enlarge` or the person's own control. */
+  enlarged: z.boolean().default(false),
 });
 export type ViewContext = z.infer<typeof viewContextSchema>;
 
@@ -517,6 +519,15 @@ export const VIEW_METHODS = {
     result: fromClio({ opened: z.boolean() }),
   },
   /**
+   * Cover the conversation with the view, or go back beside it: the canvas's own control, which
+   * the person undoes with the same button or Escape.
+   */
+  'clio/enlarge': {
+    from: 'page',
+    params: fromPage({ enlarged: z.boolean() }),
+    result: fromClio({ enlarged: z.boolean() }),
+  },
+  /**
    * Something the page needs. The person is asked when nobody said that it may. A yes to
    * `live_connections` loads the page again.
    */
@@ -572,7 +583,7 @@ export const VIEW_METHODS = {
   'ui/notifications/host-context-changed': {
     from: 'clio',
     params: viewContextSchema
-      .pick({ theme: true, locale: true, timeZone: true, allowed: true })
+      .pick({ theme: true, locale: true, timeZone: true, allowed: true, enlarged: true })
       .partial(),
   },
   'notifications/progress': {
