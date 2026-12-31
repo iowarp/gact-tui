@@ -47,7 +47,7 @@ export type PeerProtocol = 'a2a' | 'acp';
 export type PeerWorkspaceMode = 'cwd' | 'worktree';
 
 export interface Peer {
-  /** Unique in the list; two scripts may define a peer of the same id. */
+  /** Unique in the list; two scripts, or two plugins, may define a peer of the same id. */
   key: string;
   id: string;
   source: 'plugin' | 'person' | 'script';
@@ -87,7 +87,7 @@ export function decodePeer(row: ExternalAgentEntry): Peer {
   const keptCard = decodePeerCard(row.agent_card);
   const descriptionFromCard = row.description_source === 'card';
   return {
-    key: `${source}:${source === 'script' ? owner : ''}:${row.id}`,
+    key: `${source}:${source === 'script' ? owner : source === 'plugin' ? row.plugin_id : ''}:${row.id}`,
     id: row.id,
     source,
     protocol: row.protocol,
