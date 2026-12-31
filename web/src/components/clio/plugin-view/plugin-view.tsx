@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -18,6 +19,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { PageControls } from './page-controls';
 import { PageFrame } from './page-frame';
 import type { PageSession, PageState } from './page-session';
+import { SavedPage } from './saved-page-context';
 import { usePageSession } from './use-page-session';
 import { useOnSaved } from './use-on-saved';
 import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
@@ -186,7 +188,8 @@ function dataUrl(png: ArrayBuffer): Promise<string> {
   });
 }
 
-function OpenView({
+/** The page of an opening and what CLIO draws around it. */
+export function OpenView({
   opening,
   target,
   locator,
@@ -201,14 +204,15 @@ function OpenView({
   const onLeave = useCallback(() => takeKeyboard(root), [root]);
   const onSaved = useOnSaved(opening.workspace_id);
   const { session, page } = usePageSession(repository, opening, {
-    fileKey: target.file ? JSON.stringify(target.file) : '',
+    file: target.file,
     locator,
     onRecheck,
     onSaved,
     onUnsupported,
     onLeave,
   });
-  useAgentView(session, page, root);
+  // No agent looks at a saved copy.
+  useAgentView(session, page, useContext(SavedPage) ? null : root);
   return (
     <div className="relative h-full min-h-0 outline-none" ref={setRoot} tabIndex={-1}>
       <PageControls opening={opening} page={page} session={session} />

@@ -247,6 +247,8 @@ export const viewOffReasonValues = [
   'edits_not_declared',
   /** An earlier version, or a file CLIO may not write. */
   'file_read_only',
+  /** The page is shown in an exported conversation, or for one: it is a saved copy. */
+  'saved_copy',
 ] as const;
 export const viewOffReasonSchema = z.enum(viewOffReasonValues);
 export type ViewOffReason = z.infer<typeof viewOffReasonSchema>;

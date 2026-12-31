@@ -5,10 +5,12 @@ import {
   type SubagentRun,
   type Task,
   type ToolInvocation,
+  type UnsavedView,
   type WorkspaceFileEntry,
   type WorkspaceResource,
 } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ActivityIcon,
   BotIcon,
@@ -26,7 +28,9 @@ import {
 } from 'lucide-react';
 import {
   Suspense,
+  createElement,
   lazy,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -52,6 +56,9 @@ import {
   WorkbenchListColumn,
   type WorkbenchActivityView,
 } from '@/components/clio/workbench-list-column';
+import { WorkbenchOpen } from '@/components/clio/plugin-view/requests/open';
+import { viewIcon } from '@/components/clio/plugin-view/view-icons';
+import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench-open-request';
 import { WorkbenchPlanTab } from '@/components/clio/workbench-plan-tab';
 import type { WorkbenchTab } from '@/components/clio/workbench-shared';
 import { WorkbenchStrip, type WorkbenchStripItem } from '@/components/clio/workbench-strip';
@@ -70,15 +77,17 @@ import { ArchiveFileList } from './archive-file-list';
 import { archiveOmissions, findOmission } from './archive-omission-model';
 import { ArchiveOmissionNotice } from './archive-omissions';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
+import { SavedPluginView, UnsavedPluginView } from './archive-plugin-view';
 import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
 import {
   resolveArchiveSessionSurfaces,
   type ArchivePieceStore,
+  type ArchiveSavedView,
   type ArchiveSessionPieceEntry,
-  type ArchiveSnapshot,
 } from './archive-pieces';
 import type { RecordedPart, RecordedTool, SavedToolOutput } from './archive-timeline';
+import { savedViewOf } from './saved-view-lookup';
 
 const SessionWorkView = lazy(() =>
   import('@/components/clio/session-work').then((module) => ({
@@ -139,6 +148,16 @@ export type ArchiveDetailTab =
   | { id: string; kind: 'archive-resource'; label: string; resource: WorkspaceResource }
   | { id: string; kind: 'archive-workbench'; label: string; tab: WorkbenchTab };
 
+/** One plugin's tab in the archive. */
+interface ArchivePluginTab {
+  /** `<plugin>/<view>`. */
+  id: string;
+  title: string;
+  icon?: string;
+  saved?: ArchiveSavedView;
+  unsaved?: UnsavedView;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -177,6 +196,10 @@ function ArchiveInlineFileView({
   manifest: ArchiveManifest;
 }) {
   const repository = useRepository();
+  const { saved, unsaved } = savedViewOf(store.snapshot, manifest, {
+    path,
+    root: String(store.sessions[0]?.workspace?.path ?? ''),
+  });
   const capturedText = store.snapshot.tool_output_text?.[path];
   const hasSpilled = capturedText === undefined && store.hasSpilledOutput(path);
   const spilledRead = useQuery({
@@ -194,6 +217,8 @@ function ArchiveInlineFileView({
   const href = archiveFileHref(path, manifest);
   const content = capturedText ?? spilledRead.data ?? fileRead.data;
   const omission = href ? undefined : findOmission(archiveOmissions(manifest.omissions), { path });
+  if (saved) return <SavedPluginView store={store} view={saved} />;
+  if (unsaved) return <UnsavedPluginView view={unsaved} />;
   if (content !== undefined) {
     return (
       <div className="flex h-full min-h-0 flex-col bg-background">
@@ -241,22 +266,26 @@ function ArchiveInlineFileView({
 function ArchiveInlineArtifactView({
   artifact,
   workspaceId,
-  snapshot,
+  store,
   manifest,
   files,
 }: {
   artifact: Artifact;
   workspaceId: string;
-  snapshot: ArchiveSnapshot;
+  store: ArchivePieceStore;
   manifest: ArchiveManifest;
   files: readonly WorkspaceFileEntry[];
 }) {
+  const { snapshot } = store;
+  const { saved, unsaved } = savedViewOf(snapshot, manifest, { artifactId: artifact.id });
   const href = archiveFileHref(`artifact://${artifact.id}`, manifest);
   const fetchPath = artifact.fetch_path || `/v1/artifacts/${artifact.id}/bytes`;
   const hasBytes = Boolean(snapshot.responses[`GET ${fetchPath}`]);
   const omission = href
     ? undefined
     : findOmission(archiveOmissions(manifest.omissions), { artifactId: artifact.id });
+  if (saved) return <SavedPluginView store={store} view={saved} />;
+  if (unsaved) return <UnsavedPluginView view={unsaved} />;
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <FrameBar
@@ -459,8 +488,7 @@ export function ArchiveWorkbench({
   );
   const sessionArtifacts = useMemo(() => {
     const transcriptArtifacts = (activeView?.artifacts ?? []) as unknown as Artifact[];
-    const activeListing =
-      artifactsQuery.data?.scope === 'active' ? artifactsQuery.data : undefined;
+    const activeListing = artifactsQuery.data?.scope === 'active' ? artifactsQuery.data : undefined;
     return sessionArtifactEntities(activeListing, transcriptArtifacts, activeSessionId);
   }, [activeView, artifactsQuery.data, activeSessionId]);
 
@@ -561,6 +589,47 @@ export function ArchiveWorkbench({
     });
   };
 
+  // The plugins' tabs, in the order they had: with the page as it was, or why it is not here.
+  const pluginTabs = useMemo<ArchivePluginTab[]>(() => {
+    const isTab = ({ source }: { source: unknown }) => source === null;
+    const listed = snapshot.responses[
+      `GET /v1/sessions/${encodeURIComponent(activeSessionId)}/plugin-tabs`
+    ]?.json as { tabs?: { id?: string; icon?: string }[] } | undefined;
+    const icons = new Map((listed?.tabs ?? []).map(({ id, icon }) => [id, icon]));
+    return [
+      ...(snapshot.views ?? [])
+        .filter(isTab)
+        .map((saved) => ({ id: saved.opening.view, title: saved.opening.title, saved })),
+      ...(snapshot.unsaved_views ?? [])
+        .filter(isTab)
+        .map((unsaved) => ({ id: unsaved.view, title: unsaved.title, unsaved })),
+    ].map((tab) => ({ ...tab, icon: icons.get(tab.id) }));
+  }, [activeSessionId, snapshot]);
+
+  /** What a saved page links to, where the archive has it. */
+  const openFromPage = useCallback(
+    (request: ClioWorkbenchOpenRequest) => {
+      const { kind } = request;
+      if (kind === 'workspace-file') onOpenFile(request.path);
+      else if (kind === 'workspace-folder') onOpenFolder(request.path);
+      else if (kind === 'artifact') onOpenArtifact(request.artifact);
+      else if (kind === 'run') onOpenRun(request.handle, request.label, request.sessionId);
+      else if (kind === 'tool-call')
+        onOpenTarget({ sessionId: request.sessionId ?? activeSessionId, callId: request.callId });
+    },
+    [activeSessionId, onOpenArtifact, onOpenFile, onOpenFolder, onOpenRun, onOpenTarget],
+  );
+
+  // A page opens a conversation by its address; here that is a section of the page's left side.
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const [, sessionId] = /\/sessions\/([^/]+)$/u.exec(pathname) ?? [];
+    if (!sessionId) return;
+    void navigate('/', { replace: true });
+    onOpenTarget({ sessionId: decodeURIComponent(sessionId) });
+  }, [navigate, onOpenTarget, pathname]);
+
   const resultsCount = useMemo(() => {
     const surfaceCount = orderedSessions.reduce(
       (sum, entry) =>
@@ -632,6 +701,13 @@ export function ArchiveWorkbench({
         position: 7,
       });
     }
+    for (const { id, title, icon } of pluginTabs)
+      items.push({
+        id: `plugin:${id}`,
+        label: title,
+        icon: createElement(viewIcon(icon)),
+        pressed: open && activeTabId === `view:${id}`,
+      });
     items.push(
       {
         id: 'plugin:plan',
@@ -661,11 +737,13 @@ export function ArchiveWorkbench({
     sessionTools.length,
     runsCount,
     hasScience,
+    pluginTabs,
     resultsCount,
   ]);
 
   const handleStripSelect = (id: WorkbenchStripItem['id']) => {
-    const nextTabId = stripIdToTabId(id);
+    const view = pluginTabs.find((tab) => id === `plugin:${tab.id}`);
+    const nextTabId = view ? `view:${view.id}` : stripIdToTabId(id);
     if (open && activeTabId === nextTabId) {
       onOpenChange(false);
       return;
@@ -675,9 +753,10 @@ export function ArchiveWorkbench({
   };
 
   // Show the pinned primary tabs in the single frame tab row, plus any opened detail tabs.
-  const primaryRowIds = useMemo<ArchivePrimaryTabId[]>(() => {
-    const base: ArchivePrimaryTabId[] = [];
+  const primaryRowIds = useMemo<(ArchivePrimaryTabId | `view:${string}`)[]>(() => {
+    const base: (ArchivePrimaryTabId | `view:${string}`)[] = [];
     if (hasScience) base.push('science-log');
+    base.push(...pluginTabs.map(({ id }) => `view:${id}` as const));
     base.push('list:runs', 'archive:plan', 'list:activity', 'list:files', 'list:artifacts');
     // Ensure whichever other primary tab is active (Sources, Agent, Results, Evidence) appears in the row.
     if (
@@ -690,7 +769,7 @@ export function ArchiveWorkbench({
       base.push(activeTabId);
     }
     return base;
-  }, [hasScience, activeTabId]);
+  }, [hasScience, pluginTabs, activeTabId]);
 
   const activeDetail = detailTabs.find((item) => item.id === activeTabId);
 
@@ -758,7 +837,7 @@ export function ArchiveWorkbench({
         <ArchiveInlineArtifactView
           artifact={activeDetail.artifact}
           workspaceId={workspaceId}
-          snapshot={snapshot}
+          store={store}
           manifest={manifest}
           files={workspaceFiles}
         />
@@ -974,9 +1053,17 @@ export function ArchiveWorkbench({
           </div>
         );
         break;
-      default:
-        tabBody = <WorkbenchListColumn {...listColumnBaseProps} view="runs" />;
+      default: {
+        const tab = pluginTabs.find(({ id }) => activeTabId === `view:${id}`);
+        tabBody = tab?.saved ? (
+          <SavedPluginView key={tab.id} store={store} view={tab.saved} />
+        ) : tab?.unsaved ? (
+          <UnsavedPluginView view={tab.unsaved} />
+        ) : (
+          <WorkbenchListColumn {...listColumnBaseProps} view="runs" />
+        );
         break;
+      }
     }
   }
 
@@ -1069,7 +1156,10 @@ export function ArchiveWorkbench({
                       active={active}
                       className="flex-none shrink-0"
                       data-tab-id={tabId}
-                      label={PRIMARY_TAB_LABELS[tabId]}
+                      label={
+                        pluginTabs.find(({ id }) => tabId === `view:${id}`)?.title ??
+                        PRIMARY_TAB_LABELS[tabId as ArchivePrimaryTabId]
+                      }
                       onSelect={() => onActiveTabIdChange(tabId)}
                       onTriggerKeyDown={handleTabKeyDown(tabId)}
                       triggerTabIndex={active ? 0 : -1}
@@ -1110,7 +1200,7 @@ export function ArchiveWorkbench({
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden" data-slot="workbench-tab-body">
-              {tabBody}
+              <WorkbenchOpen.Provider value={openFromPage}>{tabBody}</WorkbenchOpen.Provider>
             </div>
           </div>
         )}

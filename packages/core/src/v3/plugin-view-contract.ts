@@ -172,6 +172,11 @@ export const viewOpeningRequestSchema = z
     session_id: z.string().min(1).nullable().default(null),
     /** Exactly for a viewer. */
     file: viewFileSourceSchema.nullable().default(null),
+    /**
+     * Nobody looks at it: the page draws once, for the app to keep what it reads in an exported
+     * conversation. What works only in CLIO is off, and nobody is asked about it.
+     */
+    for_export: z.boolean().optional(),
   })
   .strict()
   .superRefine((request, ctx) => {

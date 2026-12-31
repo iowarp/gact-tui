@@ -7,6 +7,8 @@ import {
   type SessionDocumentOmissionsSummary,
   type SessionExportMode,
   type SessionExportOptions,
+  type SessionReviewSnapshot,
+  type ViewKeeper,
 } from './session-export-snapshot.js';
 
 const sessionDocumentOmissionsSummarySchema = z.object({
@@ -105,6 +107,7 @@ export class SessionHistoryRepository {
     mode: SessionExportMode,
     renderer: { javascript: string; stylesheet: string },
     options?: SessionExportOptions,
+    views?: ViewKeeper,
   ): Promise<{
     download_path: string;
     filename: string;
@@ -117,13 +120,28 @@ export class SessionHistoryRepository {
     })) as {
       children?: { session: { id: string } }[];
     };
-    const snapshot = await captureSessionReview(
-      this.transport,
-      [sessionId, ...(raw.children ?? []).map((row) => row.session.id)],
-      raw,
-      undefined,
-      { mode },
-    );
+    const sessionIds = [sessionId, ...(raw.children ?? []).map((row) => row.session.id)];
+    const snapshot = await captureSessionReview(this.transport, sessionIds, raw, undefined, {
+      mode,
+    });
+    try {
+      await views?.keep(snapshot, sessionIds);
+      return await this.packSessionArchive(sessionId, mode, { ...renderer, snapshot }, options);
+    } finally {
+      views?.close();
+    }
+  }
+
+  private packSessionArchive(
+    sessionId: string,
+    mode: SessionExportMode,
+    review: { javascript: string; stylesheet: string; snapshot: SessionReviewSnapshot },
+    options?: SessionExportOptions,
+  ): Promise<{
+    download_path: string;
+    filename: string;
+    document_omissions?: SessionDocumentOmissionsSummary;
+  }> {
     const omitContent = Boolean(options?.omitDocumentContent || options?.omitDocumentRenders);
     return this.transport.request({
       method: 'POST',
@@ -131,7 +149,7 @@ export class SessionHistoryRepository {
       body: {
         mode,
         ...(omitContent ? { omit_document_content: true, omit_document_renders: true } : {}),
-        visual_review: { ...renderer, snapshot },
+        visual_review: review,
       },
       timeoutMs: 30 * 60 * 1000,
       decode: (value) => {

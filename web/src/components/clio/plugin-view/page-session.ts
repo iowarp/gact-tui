@@ -5,6 +5,7 @@ import {
   ViewProtocolError,
   type Artifact,
   type ClioRepository,
+  type JsonValue,
   type OpenedViewFile,
   type PageCapability,
   type ViewAccessRequested,
@@ -27,7 +28,13 @@ import { offerDraft } from './requests/draft';
 import type { Enlarge } from './requests/enlarge';
 import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
-import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
+import {
+  keepSettings,
+  keptSettings,
+  recallView,
+  rememberView,
+  settingsKey,
+} from './requests/memory';
 import { listenFor } from './requests/listen';
 import { openTarget } from './requests/open';
 import { ViewProposals, type WaitingSave } from './requests/propose';
@@ -103,6 +110,8 @@ export interface PageSurroundings {
   onSaved: (names: string[], message: string) => void;
   /** The keyboard comes back from the page. */
   onLeave: () => void;
+  /** The page is a saved copy in an exported conversation, which had these settings. */
+  saved?: { settings?: JsonValue };
 }
 
 const factsOf = (file: OpenedViewFile): ViewFileFacts => ({
@@ -116,9 +125,6 @@ const themeNow = () => ({
   mode: isDarkTheme() ? ('dark' as const) : ('light' as const),
   variables: pageThemeVariables(),
 });
-
-/** Whose settings a view's are: the plugin's view on one connection. */
-const settingsKey = (scope: string, { view }: ViewOpening) => JSON.stringify([scope, view]);
 
 /** Answered elsewhere, or the view that asked is gone: there is no question any more. */
 async function unlessOver(answer: Promise<void>): Promise<void> {
@@ -209,6 +215,8 @@ export class PageSession {
           this.answered.end(id);
         },
       },
+      // A saved page has no outer document of CLIO's around it.
+      Boolean(around.saved),
     );
   }
 
@@ -354,7 +362,13 @@ export class PageSession {
     const refusals = this.opening.off.map(({ request, reason }) => [
       request,
       () => {
-        throw new ViewProtocolError('off', `${request} is off here: ${reason}.`);
+        throw new ViewProtocolError(
+          'off',
+          reason === 'saved_copy'
+            ? // i18n-ignore: an error for the page's author, in English like the protocol
+              `This is a saved copy: ${request} works only in ${brand.name}.`
+            : `${request} is off here: ${reason}.`,
+        );
       },
     ]);
     return { ...requests, ...Object.fromEntries(refusals) } as PageRequests;
@@ -377,8 +391,9 @@ export class PageSession {
       'clio/state': ({ lines }) => (this.set({ lines }), {}),
       'clio/selection': ({ selection }) => (this.set({ selection }), {}),
       'clio/memory': ({ value, everywhere }) => {
-        const { memoryKey, scope } = this.around;
-        if (everywhere) keepSettings(settingsKey(scope, opening), value);
+        const { memoryKey, saved, scope } = this.around;
+        if (everywhere && !saved) keepSettings(settingsKey(scope, opening), value);
+        else if (everywhere) saved!.settings = value;
         else rememberView(memoryKey, value);
         return {};
       },
@@ -421,9 +436,9 @@ export class PageSession {
           `${asked}. Update the older of the app and the agent.`,
       );
     const { opening } = this;
-    const { locator, memoryKey, scope } = this.around;
+    const { locator, memoryKey, saved, scope } = this.around;
     const memory = recallView(memoryKey);
-    const settings = keptSettings(settingsKey(scope, opening));
+    const settings = saved ? saved.settings : keptSettings(settingsKey(scope, opening));
     const [plugin = '', id = ''] = opening.view.split('/');
     return {
       protocolVersion: VIEW_PROTOCOL_VERSION,
