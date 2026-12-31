@@ -172,9 +172,19 @@ export const pluginFileSchema = z.object({
   /** The version that waits to be accepted. */
   waiting: z
     .object({
+      /** Names the version, for accepting or declining it. */
+      version: z.string().default(''),
       card: pluginCardSchema.nullable().default(null),
       difference: pluginCardDifferenceSchema.nullable().default(null),
       code_changed: z.boolean().default(true),
+      packages: z.array(z.object({ name: z.string(), version: z.string() })).default([]),
+      /** "Accept future edits too" can be chosen with it. */
+      can_keep_applying: z.boolean().default(false),
+      /** The person said no to it, or went back from it: they are not asked again. */
+      set_aside: z.boolean().default(false),
+      applies_to: pluginAppliesToSchema.default('every_conversation'),
+      /** Where it can be used instead, as it is accepted. */
+      applies_to_choices: z.array(pluginAppliesToSchema).default([]),
     })
     .nullable()
     .default(null),
@@ -184,6 +194,28 @@ export const pluginFileSchema = z.object({
   applies_to_choices: z.array(pluginAppliesToSchema).default([]),
   /** The version accepted before the one that runs can be gone back to. */
   can_undo: z.boolean().default(false),
+  /** The version that runs; null: none does. */
+  running: z
+    .object({ version: z.string().default(''), description: z.string().default('') })
+    .nullable()
+    .default(null),
+  /** What is wrong with the file, with its line. */
+  diagnostics: z
+    .array(
+      z.object({
+        severity: z.string().default('error'),
+        code: z.string().default(''),
+        message: z.string().default(''),
+        file: z.string().default(''),
+        line: z.number().int().nonnegative().default(0),
+        /** What to do about it. */
+        fix: z.string().default(''),
+      }),
+    )
+    .default([]),
+  /** Later edits to its code apply without a question. */
+  keep_applying: z.boolean().default(false),
+  can_keep_applying: z.boolean().default(false),
 });
 export type PluginFile = z.infer<typeof pluginFileSchema>;
 
@@ -211,6 +243,53 @@ export interface PluginScopeChange {
 }
 
 export const pluginFilesSchema = z.object({ plugins: z.array(pluginFileSchema).default([]) });
+
+/** `GET /v1/plugins/mine` whole: the files, and the folder of each place they can be in. */
+export const myPluginsSchema = pluginFilesSchema.extend({
+  /** By place, `personal` and `project`; a place that is not allowed is not among them. */
+  folders: z.record(z.string(), z.string()).default({}),
+});
+export type MyPlugins = z.infer<typeof myPluginsSchema>;
+
+/** `GET /v1/plugins/examples`: what a new plugin file can start as. */
+export const pluginExamplesSchema = z.object({
+  examples: z
+    .array(
+      z.object({
+        /** `tab`, `viewer`, `tool` or `behavior`. */
+        id: z.string().min(1),
+        /** Its author's words. */
+        description: z.string().default(''),
+        files: z.array(z.string()).default([]),
+        /** It opens files of a type the person can name. */
+        file_type: z.boolean().default(false),
+      }),
+    )
+    .default([]),
+});
+export type PluginExample = z.infer<typeof pluginExamplesSchema>['examples'][number];
+
+const settingValueSchema = z.union([z.boolean(), z.number(), z.string()]);
+export type PluginSettingValue = z.infer<typeof settingValueSchema>;
+
+/** `GET /v1/plugins/{marketplace}/{plugin}/settings`: what the person can set for a plugin. */
+export const pluginSettingsSchema = z.object({
+  settings: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        title: z.string().default(''),
+        description: z.string().default(''),
+        /** Its kind is the setting's kind: text, a number, or true and false. */
+        default: settingValueSchema,
+        value: settingValueSchema,
+        /** The person set it; else the value is the default. */
+        set: z.boolean().default(false),
+      }),
+    )
+    .default([]),
+});
+export type PluginSetting = z.infer<typeof pluginSettingsSchema>['settings'][number];
 
 /** `session.updated` with `reason: "plugin_updated"`: what became of the plugin files here. */
 export const pluginFilesUpdatedSchema = z.object({

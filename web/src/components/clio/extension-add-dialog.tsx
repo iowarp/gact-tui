@@ -250,7 +250,7 @@ function ExtensionSourceDialog({
         reportMarketplaceInstallSummary(importedSummary);
         return;
       }
-      toast.success(t`Saved to Private local marketplace`, {
+      toast.success(t`Saved to My plugins`, {
         description: t`Inspect the contents, then trust the source to make it available to agents.`,
       });
     } catch (reason) {
@@ -427,7 +427,7 @@ function ExtensionSourceDialog({
         ) : null}
         {!importing ? (
           <p className="pt-2 text-xs text-muted-foreground">
-            {t`Saves to your Private local marketplace on this agent host. GitHub backup is available from Marketplaces.`}
+            {t`Saves to My plugins on the computer the agent runs on. GitHub backup is available from Marketplaces.`}
           </p>
         ) : null}
         <button className="sr-only" tabIndex={-1} type="submit">

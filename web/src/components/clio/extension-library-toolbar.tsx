@@ -1,4 +1,12 @@
-import { BoxIcon, LayersIcon, PlugIcon, SearchIcon, SparklesIcon } from 'lucide-react';
+import {
+  BoxIcon,
+  LayersIcon,
+  MessageSquareIcon,
+  PlugIcon,
+  SearchIcon,
+  SparklesIcon,
+  UserIcon,
+} from 'lucide-react';
 import { startTransition, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   DropdownMenu,
@@ -23,12 +31,14 @@ import { InfoTip } from './info-tip';
 import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { SplitButton } from './primitives/split-button';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 export type ExtensionView = 'yours' | 'discover';
 
 const TYPE_ICONS: Record<ExtensionType, ReactNode> = {
   plugins: <LayersIcon />,
+  mine: <UserIcon />,
   marketplaces: <BoxIcon />,
   mcp: <PlugIcon />,
   skills: <SparklesIcon />,
@@ -66,6 +76,8 @@ export function ExtensionToolbar({
   compact = false,
   onAdd,
   onAddMarketplace,
+  onAskPlugin,
+  onStartPlugin,
 }: {
   type: ExtensionType;
   onTypeChange: (type: ExtensionType) => void;
@@ -79,7 +91,11 @@ export function ExtensionToolbar({
   compact?: boolean;
   onAdd: (choice: ExtensionAdd) => void;
   onAddMarketplace: () => void;
+  /** A plugin of the person's own: ask the agent for it, or start from an example. */
+  onAskPlugin: () => void;
+  onStartPlugin: () => void;
 }) {
+  const mine = type === 'mine';
   return (
     <div
       className="flex min-h-[2.125rem] min-w-0 flex-wrap items-center gap-x-2 gap-y-2"
@@ -94,7 +110,7 @@ export function ExtensionToolbar({
         {...tourAnchor('extensions-show')}
       >
         <TypeTabs onValueChange={onTypeChange} value={type} />
-        <div className={cn('inline-flex', compact && 'order-2 basis-full')}>
+        <div className={cn('inline-flex', compact && 'order-2 basis-full', mine && 'hidden')}>
           <SegmentedControl
             label={t`Show`}
             onValueChange={onViewChange}
@@ -127,12 +143,31 @@ export function ExtensionToolbar({
           icon={<AddIcon aria-hidden="true" />}
           label={t`Add`}
           menuLabel={t`Add options`}
-          onClick={() => (type === 'marketplaces' ? onAddMarketplace() : onAdd(defaultAdd(type)))}
+          onClick={() =>
+            type === 'marketplaces'
+              ? onAddMarketplace()
+              : mine
+                ? onStartPlugin()
+                : onAdd(defaultAdd(type))
+          }
           // Disabled keeps readable words; the ⓘ beside it says why.
           className="[&_button:disabled]:text-muted-foreground [&_button:disabled]:opacity-100!"
           showLabel={!compact}
           variant="outline"
         >
+          {mine ? (
+            <>
+              <DropdownMenuItem onSelect={onAskPlugin}>
+                <MessageSquareIcon aria-hidden="true" />
+                {t`Ask ${ph({ agent: vocab.agent })} for a plugin`}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onStartPlugin}>
+                <LayersIcon aria-hidden="true" />
+                {t`Start from an example…`}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
           <DropdownMenuItem onSelect={onAddMarketplace}>
             <BoxIcon aria-hidden="true" />
             {t`Marketplace…`}
@@ -144,7 +179,7 @@ export function ExtensionToolbar({
               onSelect={() =>
                 onAdd({
                   kind: choice.kind,
-                  category: type === 'marketplaces' ? undefined : type,
+                  category: type === 'marketplaces' ? undefined : mine ? 'plugins' : type,
                 })
               }
             >

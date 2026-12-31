@@ -6,7 +6,7 @@ import type {
   WorkspaceFilePreview,
 } from './document-domain.js';
 import { readBytesPath } from './artifact-custody.js';
-import { PluginRepository } from './plugin-repository.js';
+import { PluginFilesRepository } from './plugin-files-repository.js';
 
 /**
  * Budget for a document rendition. Unit: milliseconds.
@@ -181,7 +181,7 @@ const workingCopySchema = z.object({
   native_comment_fingerprints: z.array(z.string()).default([]),
 });
 /** Immutable document review, rendition, and working-copy workflows. */
-export class DocumentRepository extends PluginRepository {
+export class DocumentRepository extends PluginFilesRepository {
   public documentManifest(artifactId: string, signal?: AbortSignal): Promise<DocumentManifest> {
     return this.transport.request({
       method: 'GET',

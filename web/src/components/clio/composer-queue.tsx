@@ -8,6 +8,7 @@ import { composerFailureReason, unreadableReply } from './composer-failure';
 import { Sortable } from '@/components/reui/sortable';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import type { SavedDraft } from '@/lib/composer-saved-drafts';
 import { COMPOSER_QUEUE_VIEWPORT_MAX_HEIGHT_PX } from '@/lib/runtime-limits';
 import { QueuedMessageRow } from './composer-queue-row';
@@ -163,6 +164,10 @@ export function ClioComposerQueue({
     try {
       await action();
     } catch (error) {
+      if (behaviorRefusal(error)) {
+        reportFailure(label, error);
+        return;
+      }
       toast.error(unreadableReply(error) ? unconfirmedLabel : label, {
         description: composerFailureReason(error, t`The service refused it.`),
       });

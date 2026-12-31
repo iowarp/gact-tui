@@ -39,7 +39,7 @@ export const PACKAGE_CATEGORIES: readonly PackageCategoryInfo[] = [
   { value: 'skills', label: t`Skills`, kind: t`Skill` },
   { value: 'prompts', label: t`Prompts`, kind: t`Prompt part` },
   // i18n-ignore: protocol name, identical in every language
-  { value: 'mcp', label: 'MCP', kind: t`MCP server` },
+  { value: 'mcp', label: 'MCP', kind: t`Tool server` },
   { value: 'commands', label: t`Commands`, kind: t`Command` },
   { value: 'flows', label: t`Flows`, kind: t`Flow` },
   { value: 'hooks', label: t`Hooks`, kind: t`Hook` },
@@ -147,7 +147,7 @@ export function countOf(category: PackageCategory, count: number): string {
     case 'prompts':
       return plural(count, { one: '# prompt part', other: '# prompt parts' });
     case 'mcp':
-      return plural(count, { one: '# MCP server', other: '# MCP servers' });
+      return plural(count, { one: '# tool server', other: '# tool servers' });
     case 'commands':
       return plural(count, { one: '# command', other: '# commands' });
     case 'flows':
@@ -215,7 +215,7 @@ export function noneBringsLabel(category: PackageCategory): string {
     case 'prompts':
       return t`No package brings prompt parts.`;
     case 'mcp':
-      return t`No package brings MCP servers.`;
+      return t`No package brings tool servers.`;
     case 'commands':
       return t`No package brings commands.`;
     case 'flows':
@@ -237,7 +237,7 @@ export function packageCategoryLabel(plugin: string, category: PackageCategory):
     case 'prompts':
       return t`${plugin} prompt parts`;
     case 'mcp':
-      return t`${plugin} MCP servers`;
+      return t`${plugin} tool servers`;
     case 'commands':
       return t`${plugin} commands`;
     case 'flows':

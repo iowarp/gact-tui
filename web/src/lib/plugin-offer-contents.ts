@@ -27,9 +27,9 @@ type Contents = Pick<
 const KIND_COUNTS = {
   plugin: (n: number) => plural(n, { one: '# plugin', other: '# plugins' }),
   skill: (n: number) => plural(n, { one: '# skill', other: '# skills' }),
-  server: (n: number) => plural(n, { one: '# MCP server', other: '# MCP servers' }),
+  server: (n: number) => plural(n, { one: '# tool server', other: '# tool servers' }),
   otherServer: (n: number) =>
-    plural(n, { one: '# other MCP server', other: '# other MCP servers' }),
+    plural(n, { one: '# other tool server', other: '# other tool servers' }),
   tool: (n: number) => plural(n, { one: '# tool', other: '# tools' }),
   agent: (n: number) => plural(n, { one: '# agent', other: '# agents' }),
   flow: (n: number) => plural(n, { one: '# flow', other: '# flows' }),
@@ -41,8 +41,8 @@ const KIND_COUNTS = {
 
 /**
  * The kinds a plugin (or a connector and its plugin) brings, in words, non-zero kinds
- * only: "1 skill", "1 MCP server (13 tools)", "2 prompt fragments". A connector is one
- * MCP server, whether or not its plugin also declares it under the connector's id; its
+ * only: "1 skill", "1 tool server (13 tools)", "2 prompt fragments". A connector is one
+ * tool server, whether or not its plugin also declares it under the connector's id; its
  * tool count is known once it has been listed (`tool_count`). The nouns are the plugin
  * explorer's.
  */
@@ -60,8 +60,8 @@ export function offerContentParts(
     const tools = connector.tool_count;
     parts.push(
       tools
-        ? plural(tools, { one: '1 MCP server (# tool)', other: '1 MCP server (# tools)' })
-        : t`1 MCP server`,
+        ? plural(tools, { one: '1 tool server (# tool)', other: '1 tool server (# tools)' })
+        : t`1 tool server`,
     );
   }
   const servers = (plugin?.mcp_servers ?? []).filter((name) => name !== connector?.id);

@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/utils';
 
 /**
- * A window with something long to read about a plugin: wide and tall, the whole screen on a
+ * A window with something long to read, such as a plugin's code or what it did: wide and tall, the whole screen on a
  * phone. Its title and what is decided in it stay in view while the rest scrolls.
  */
 export function PluginWindow({

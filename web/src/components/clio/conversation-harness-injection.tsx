@@ -1,5 +1,11 @@
 import { PLUGIN_CHANGE_INJECTION_SOURCE, type MessageBlock } from '@clio/core/v3';
-import { AlertCircleIcon, EyeIcon, MessageSquareIcon, SyringeIcon, TerminalIcon } from 'lucide-react';
+import {
+  AlertCircleIcon,
+  EyeIcon,
+  MessageSquareIcon,
+  SyringeIcon,
+  TerminalIcon,
+} from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } from './activity-row';
@@ -23,6 +29,8 @@ import { useQuestionAnswer } from './question-answer-context';
 import { PresentationNavigation } from './presentation-navigation';
 import { PresentationLink } from './presentation-link';
 import { agentMessageName } from './agent-message-presentation';
+import { usePluginNames } from '@/hooks/use-plugin-names';
+import { behaviorSource } from '@/lib/plugin-card-text';
 import { useLiveStore } from '@/store/live-store';
 import { formatList } from '@/lib/locale-format';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
@@ -197,7 +205,9 @@ function runViewNotice(text: string): RunViewNotice {
   const stderrMatch = /\n?Server stderr \(([^)]+)\):\n/u.exec(body);
   const appError = stderrMatch ? body.slice(0, stderrMatch.index).trim() : body;
   const logPath = stderrMatch?.[1]?.trim();
-  const stderr = stderrMatch ? body.slice(stderrMatch.index + stderrMatch[0].length).trim() : undefined;
+  const stderr = stderrMatch
+    ? body.slice(stderrMatch.index + stderrMatch[0].length).trim()
+    : undefined;
   return {
     state: 'failed',
     label: t`Run view could not open`,
@@ -223,7 +233,18 @@ export function HarnessInjection({ block }: { block: InjectionBlock; compact?: b
   );
 }
 
+/** Who gave a text of a plugin's behavior: "Ask first (Lab Safety)", one or several. */
+function useBehaviorsOf(block: InjectionBlock): string {
+  const { nameOf } = usePluginNames();
+  const behaviors = block.source === 'hook' ? (block.metadata?.behaviors ?? []) : [];
+  return formatList(
+    behaviors.map(({ id, title, plugin }) => behaviorSource({ hook: id, title, plugin }, nameOf)),
+    { and: true },
+  );
+}
+
 function RecordedInjection({ block }: { block: InjectionBlock }) {
+  const behaviors = useBehaviorsOf(block);
   const questionContext = useQuestionAnswer();
   const navigation = useContext(PresentationNavigation);
   const previewLines = useTranscriptPreviewLines();
@@ -270,6 +291,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
   const runView = block.source === 'relay_run_view' ? runViewNotice(block.text) : undefined;
   const label =
     (views.length ? t`View context` : undefined) ??
+    (behaviors ? t`Added by ${behaviors}` : undefined) ??
     control?.label ??
     runView?.label ??
     (notice && startedBy
@@ -407,8 +429,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
                     ) : null}
                     {runView.logPath ? (
                       <p className="text-meta text-muted-foreground">
-                        {t`Full log:`}{' '}
-                        <span className="font-mono">{runView.logPath}</span>
+                        {t`Full log:`} <span className="font-mono">{runView.logPath}</span>
                       </p>
                     ) : null}
                   </div>

@@ -62,7 +62,7 @@ export function ConnectorPluginContents({
               ]
             : []),
           {
-            label: t`MCP server`,
+            label: t`Tool server`,
             icon: <PlugIcon aria-hidden="true" className="size-3.5" />,
             value:
               tools === null

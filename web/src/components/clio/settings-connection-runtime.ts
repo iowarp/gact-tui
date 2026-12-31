@@ -58,7 +58,7 @@ const FEATURE_NAMES: Record<string, string> = {
   hooks: t`Hooks`,
   integration_health: t`Integration health`,
   lsp: t`Code intelligence`,
-  mcp: t`MCP servers`,
+  mcp: t`Tool servers`,
   memory: t`Memory`,
   metrics: t`Usage`,
   multimodal_image_parts: t`Images in messages`,

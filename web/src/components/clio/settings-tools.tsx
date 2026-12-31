@@ -163,7 +163,7 @@ export function ToolsSettings({
     mutationFn: (server: McpServerDefinition) => repository.reconnectMcpServer(server.id),
     onSuccess: async () => {
       await invalidate();
-      toast.success(t`MCP server reconnected`);
+      toast.success(t`Tool server reconnected`);
     },
     onError: (error) => toast.error(error.message),
   });
@@ -172,7 +172,7 @@ export function ToolsSettings({
       repository.reconnectSessionMcpServer(sessionId!, reconnectableNamespace(server)),
     onSuccess: async () => {
       await invalidate();
-      toast.success(t`Preparing conversation MCP again`);
+      toast.success(t`Preparing the conversation’s tool servers again`);
     },
     onError: (error) => toast.error(error.message),
   });
@@ -180,7 +180,7 @@ export function ToolsSettings({
     mutationFn: (server: McpServerDefinition) => repository.deleteMcpServer(server.id),
     onSuccess: async () => {
       await invalidate();
-      toast.success(t`MCP server disconnected`);
+      toast.success(t`Tool server disconnected`);
     },
     onError: (error) => toast.error(error.message),
   });
@@ -222,17 +222,17 @@ export function ToolsSettings({
   const computer = local ? undefined : computerLabel || settings.location;
   const groupLabel = embedded
     ? sessionId
-      ? t`MCP services in this conversation`
+      ? t`Tool servers in this conversation`
       : local
-        ? t`MCP services on this computer`
+        ? t`Tool servers on this computer`
         : computer
-          ? t`MCP services on ${ph({ computer })}`
-          : t`MCP services on the connected computer`
-    : t`MCP servers`;
+          ? t`Tool servers on ${ph({ computer })}`
+          : t`Tool servers on the connected computer`
+    : t`Tool servers`;
 
   let list;
   if (workspaces.isPending || servers.isPending)
-    list = <StateView kind="loading" size="row" title={t`Loading MCP servers…`} />;
+    list = <StateView kind="loading" size="row" title={t`Loading tool servers…`} />;
   else if (servers.error)
     list = (
       <div data-hint={servers.error.message}>
@@ -240,7 +240,7 @@ export function ToolsSettings({
           action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
           kind="error"
           size="row"
-          title={t`MCP servers couldn’t be loaded.`}
+          title={t`Tool servers couldn’t be loaded.`}
         />
       </div>
     );
@@ -252,18 +252,18 @@ export function ToolsSettings({
         }
         kind="empty"
         size="row"
-        title={t`No MCP servers yet.`}
+        title={t`No tool servers yet.`}
       />
     );
   else if (!shown.length)
-    list = <StateView kind="empty" size="row" title={t`No MCP servers match “${filter}”.`} />;
+    list = <StateView kind="empty" size="row" title={t`No tool servers match “${filter}”.`} />;
   else
     list = (
       <McpServiceList
         checkedByName={checkedByName}
         checking={checkingSavedName}
         entries={shown}
-        label={embedded ? groupLabel : t`MCP servers`}
+        label={embedded ? groupLabel : t`Tool servers`}
         onCheck={(service) => {
           const match = shown.find((entry) => entry.saved?.name === service.name);
           if (match) setDetailKey(match.key);
@@ -284,8 +284,8 @@ export function ToolsSettings({
     <div className="@container grid min-w-0 grid-cols-1 gap-1">
       {!embedded && heading ? (
         <SettingsSectionHeading
-          description={t`MCP services give agents tools, data, and reusable prompts. Built-in services ship with the agent; external services are connections you can manage.`}
-          title={t`MCP tools`}
+          description={t`Tool servers give agents tools, data, and reusable prompts. Built-in services ship with the agent; external services are connections you can manage.`}
+          title={t`Tools of tool servers`}
         />
       ) : null}
       {!embedded && workspaces.data?.length ? (

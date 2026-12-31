@@ -267,11 +267,16 @@ function fallbackIterations(
       segments.push({ kind: 'block', block });
       continue;
     }
-    // Scheduled-work prompts render their own card in the lane; all other harness
-    // injections (todo reminders, view nudges, assignment control, etc.) are internal
-    // harness notices, never rows inside the agent's own tool groups.
+    // Scheduled-work prompts render their own card in the lane, and what a plugin's behavior
+    // gave the agent is a row that names it; all other harness injections (todo reminders,
+    // view nudges, assignment control, etc.) are internal harness notices, never rows inside
+    // the agent's own tool groups.
     if (block.type === 'injection') {
-      if (block.source === 'schedule' || block.source === 'scheduled_wake') {
+      if (
+        block.source === 'schedule' ||
+        block.source === 'scheduled_wake' ||
+        (block.source === 'hook' && block.metadata?.behaviors?.length)
+      ) {
         if (!alreadyInLane(current, 'injection', block.id)) {
           current.activity.push({ kind: 'injection', id: block.id, block });
         }

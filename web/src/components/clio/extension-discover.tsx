@@ -111,7 +111,7 @@ export function useDiscoverItems({
       title: server.title || server.name,
       icon: server.remotes.length ? <GlobeIcon /> : <PlugIcon />,
       meta: [
-        { text: t`MCP connection` },
+        { text: t`Tool server connection` },
         server.remotes.length
           ? { text: t`remote service` }
           : { text: packages[0] ?? t`See server documentation`, mono: Boolean(packages[0]) },

@@ -1,3 +1,4 @@
+import type { NamedBehavior } from './behavior-domain.js';
 import type { ContextReferenceKind, ResourceDeliveryDecision } from './composer-domain.js';
 
 export interface ActionCardAction {
@@ -64,6 +65,8 @@ export type MessageBlock = MessageBlockContext &
           derived_from?: string[];
           kept_message_ids?: string[];
           system_prompt?: string;
+          /** The behaviors of plugins that gave the text (`source: "hook"`), in order. */
+          behaviors?: NamedBehavior[];
           [key: string]: unknown;
         };
         /** Set when a variant try received it: the block belongs to that try's tab. */
@@ -86,7 +89,14 @@ export type MessageBlock = MessageBlockContext &
         code?: string;
         trigger?: 'auto' | 'manual';
         compaction_id?: string;
-        metadata?: { hook?: string; revises?: string; [key: string]: unknown };
+        metadata?: {
+          hook?: string;
+          revises?: string;
+          /** Of a `hook_*` notice: the behaviors it is about, by name, and their reason. */
+          by?: string[];
+          reason?: string;
+          [key: string]: unknown;
+        };
       }
     | { id: string; type: 'task'; task_id: string }
     | { id: string; type: 'subagent'; subagent_id: string; stage?: string; task?: string }

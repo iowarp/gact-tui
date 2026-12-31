@@ -1,3 +1,4 @@
+import { reportFailure } from '@/lib/behavior-refusal';
 import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-resource-loading';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -71,9 +72,7 @@ export function useSessionContext(
       const targetKey =
         context?.targetKey ??
         queryKeys.sessionContextState(targetScope, targetSessionId, context?.agentScope ?? scope);
-      const isLatest = context
-        ? finishQueryWriteSuccess(queryClient, context.ticket)
-        : true;
+      const isLatest = context ? finishQueryWriteSuccess(queryClient, context.ticket) : true;
       if (isLatest && !result.compacted && canInvalidateEndpointCache(context?.origin))
         toast.info(t`Context was not compacted`, {
           description: result.reason ?? t`The service did not report a reason.`,
@@ -94,7 +93,7 @@ export function useSessionContext(
           })
         : true;
       if (isLatest && canInvalidateEndpointCache(context?.origin)) {
-        toast.error(t`Context could not be compacted`, { description: error.message });
+        reportFailure(t`Context could not be compacted`, error);
       }
     },
   });

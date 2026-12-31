@@ -11,15 +11,13 @@ import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { Message, MessageContent } from '@/components/ai-elements/message';
+import { ChangedMessageNote } from './behavior-notice';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { isPreservedA2uiMessage } from '@/lib/a2ui/rewind-guard';
 import { ReplyFooter } from './reply-footer';
 import { useBrowserPages } from './use-browser-pages';
-import {
-  mergeGroundedSources,
-  trailingGroundedSources,
-} from '@/lib/grounded-message-sources';
+import { mergeGroundedSources, trailingGroundedSources } from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyAwaitingFirstBlock, replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
@@ -308,8 +306,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     }
   }
   const rawBrowserTabs = useMemo(
-    () =>
-      message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : [],
+    () => (message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : []),
     [entities.tools, message],
   );
   const { data: liveBrowserPages } = useBrowserPages(message.session_id, {
@@ -325,10 +322,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const footerSources =
     message.role === 'assistant'
       ? lastAnswerTextBlock
-        ? mergeGroundedSources(
-            trailingGroundedSources(lastAnswerTextBlock.text),
-            turnMemorySources,
-          )
+        ? mergeGroundedSources(trailingGroundedSources(lastAnswerTextBlock.text), turnMemorySources)
         : !turnLive
           ? turnMemorySources
           : []
@@ -742,6 +736,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   </div>
                 ) : null}
               </MessageContent>
+              {message.role === 'user' ? <ChangedMessageNote message={message} /> : null}
               {message.role === 'user' ? (
                 <div
                   // The spec's `.rft`: one 24px line under the bubble. With only the hover

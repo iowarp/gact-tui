@@ -35,7 +35,7 @@ export function RemoveSavedMcpDialog({
       onOpenChange={(open) => (open ? undefined : onClose())}
       open={Boolean(service)}
       title={
-        shown?.name ? t`Remove saved ${ph({ name: shown.name })}?` : t`Remove saved MCP server?`
+        shown?.name ? t`Remove saved ${ph({ name: shown.name })}?` : t`Remove saved tool server?`
       }
     />
   );

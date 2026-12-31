@@ -1,4 +1,5 @@
 import type { CheckpointRewind } from '@clio/core/v3';
+import { reportFailure } from '@/lib/behavior-refusal';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { codeWorktreeWorkspaceId } from '@/components/clio/code/code-api';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
@@ -14,10 +15,7 @@ import {
   useConnectionActionOrigin,
   type ConnectionActionOrigin,
 } from './use-connection-action-origin';
-import {
-  invalidateFlowRunsForHistoryRestore,
-  knownParentSessionId,
-} from './use-flow-run';
+import { invalidateFlowRunsForHistoryRestore, knownParentSessionId } from './use-flow-run';
 import { scienceLogQueryKey } from './use-science-log';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
@@ -157,7 +155,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     error: Error,
   ) => {
     if (!canApplySessionUi(origin)) return;
-    toast.error(title, { description: error.message });
+    reportFailure(title, error);
   };
 
   const invalidateOriginSession = async (
@@ -366,6 +364,8 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       reportActionError(origin, t`Unable to create a share link`, error),
   });
 
-  const isPending = [compact, fork, restore, rewind, share, undo].some((action) => action.isPending);
+  const isPending = [compact, fork, restore, rewind, share, undo].some(
+    (action) => action.isPending,
+  );
   return { compact, fork, restore, rewind, share, undo, isPending };
 }

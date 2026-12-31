@@ -5,10 +5,7 @@ import { toast } from 'sonner';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
-import {
-  isNonOsSecretStore,
-  postureToCredentialLocation,
-} from '@/lib/credential-location';
+import { isNonOsSecretStore, postureToCredentialLocation } from '@/lib/credential-location';
 import { anyServerPreparing } from '@/lib/mcp-preparation';
 import { mcpServiceEntries } from '@/lib/mcp-service-entries';
 import { serviceEntryTitle, serviceKind } from '@/lib/mcp-service-presentation';
@@ -29,7 +26,7 @@ import { PracticeLayerContext } from '@/lib/school/practice/practice-layer-conte
 import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
-const GROUP = t`Remote MCP servers`;
+const GROUP = t`Remote tool servers`;
 
 /**
  * The Remote tools segment of Tools and MCP servers: the MCP servers reached by
@@ -95,7 +92,7 @@ export function RelaySettings() {
 
   let list;
   if (servers.isPending || saved.isPending)
-    list = <StateView kind="loading" size="row" title={t`Loading remote MCP servers…`} />;
+    list = <StateView kind="loading" size="row" title={t`Loading remote tool servers…`} />;
   else if (servers.error)
     list = (
       <div data-hint={servers.error.message}>
@@ -103,13 +100,13 @@ export function RelaySettings() {
           action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
           kind="error"
           size="row"
-          title={t`Remote MCP servers couldn’t be listed.`}
+          title={t`Remote tool servers couldn’t be listed.`}
         />
       </div>
     );
   // The group label's + adds by URL, as in every other Settings list.
   else if (!entries.length)
-    list = <StateView kind="empty" size="row" title={t`No remote MCP servers yet.`} />;
+    list = <StateView kind="empty" size="row" title={t`No remote tool servers yet.`} />;
   else
     list = (
       <McpServiceList
@@ -132,7 +129,7 @@ export function RelaySettings() {
       {...tourAnchor('remote-tools')}
     >
       <SettingsGroupLabel
-        addLabel={t`Add a remote MCP server by URL`}
+        addLabel={t`Add a remote tool server by URL`}
         className="mt-0 mb-1"
         onAdd={() => setAdding(true)}
       >
@@ -141,10 +138,7 @@ export function RelaySettings() {
       <SecretStorePostureNotice className="mb-2" posture={authPosture.data} />
       {relayCredentialLocation && !isNonOsSecretStore(authPosture.data) ? (
         <div className="mb-2 border-b border-border/60 pb-2">
-          <CredentialLocationRow
-            label={t`Credential storage`}
-            location={relayCredentialLocation}
-          />
+          <CredentialLocationRow label={t`Credential storage`} location={relayCredentialLocation} />
         </div>
       ) : null}
       <ListDetailLayout

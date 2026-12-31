@@ -55,6 +55,7 @@ import { StateView } from './primitives/state-view';
 import { PrivateLocalLibrary } from './private-local-library';
 import { SettingsGroupLabel } from './settings-row';
 import { MarketplaceDetailPane } from './settings-plugins';
+import { useMyPluginLibrary } from './my-plugin-library';
 import { RemoveSavedMcpDialog } from './settings-saved-mcp';
 import { useExtensionLibraryActions } from './use-extension-library-actions';
 import { ExtensionLibraryYours, type ExtensionDetail } from './extension-library-list';
@@ -296,9 +297,21 @@ function ExtensionLibraryContents({
     Boolean(detail) && JSON.stringify(detail) === JSON.stringify(next);
   const changeType = (next: ExtensionType) => {
     setType(next);
+    // My plugins has one list and panes of its own.
+    if (next === 'mine' || type === 'mine') setDetail(undefined);
     setCursor('');
   };
   const paneClass = 'sticky top-0 self-start h-(--ext-pane-h,min(80dvh,57rem))';
+  const own = useMyPluginLibrary({
+    active: type === 'mine',
+    workspaceId: initialWorkspaceId ?? '',
+    selected: detail?.kind === 'mine' ? detail.ref : '',
+    term,
+    compact: Boolean(detail),
+    paneClassName: paneClass,
+    onOpen: (ref) => open({ kind: 'mine', ref }),
+    onClose: close,
+  });
 
   const pane = (() => {
     if (!detail) return null;
@@ -334,6 +347,7 @@ function ExtensionLibraryContents({
         />
       );
     }
+    if (detail.kind === 'mine') return own.pane;
     if (detail.kind === 'marketplace') {
       const marketplace = marketplaceFor(detail.name);
       if (!marketplace) return null;
@@ -530,7 +544,7 @@ function ExtensionLibraryContents({
       {shownCurated.length ? (
         <>
           <SettingsGroupLabel>
-            {type === 'mcp' ? t`MCP servers you add yourself` : t`Suggested`}
+            {type === 'mcp' ? t`Tool servers you add yourself` : t`Suggested`}
           </SettingsGroupLabel>
           <ItemList label={t`Suggested extensions`}>{shownCurated.map(discoverRow)}</ItemList>
         </>
@@ -571,6 +585,8 @@ function ExtensionLibraryContents({
         compact={compact}
         onAdd={setAdding}
         onAddMarketplace={manager.openInstall}
+        onAskPlugin={own.ask}
+        onStartPlugin={own.start}
         onSearchChange={(next) => {
           setSearch(next);
           // An emptied field browses the Registry again instead of the last query's page.
@@ -599,7 +615,7 @@ function ExtensionLibraryContents({
           />
         </div>
       ) : null}
-      <div className="mt-3">{view === 'yours' ? yours : discover}</div>
+      <div className="mt-3">{type === 'mine' ? own.list : view === 'yours' ? yours : discover}</div>
       {manager.report}
     </div>
   );
@@ -643,6 +659,7 @@ function ExtensionLibraryContents({
           onSignIn={setSigning}
         />
       ) : null}
+      {own.dialog}
       {signing ? (
         <McpSignInDialog
           key={`${scope}:${signing}`}

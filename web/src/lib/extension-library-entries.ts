@@ -26,11 +26,13 @@ import { catalogMatches, catalogRoots } from '@/lib/plugin-catalog-tree';
 import { ph, plural, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 
-export type ExtensionType = 'plugins' | 'marketplaces' | 'mcp' | 'skills';
+export type ExtensionType = 'plugins' | 'mine' | 'marketplaces' | 'mcp' | 'skills';
 
 /** The type tabs, in order. */
 export const EXTENSION_TYPE_LABELS: Record<ExtensionType, string> = {
   plugins: t`Plugins`,
+  /** The person's own plugin files and a project's; the others are what is installed. */
+  mine: t`My plugins`,
   marketplaces: t`Marketplaces`,
   mcp: t`Connectors`,
   skills: t`Skills`,
@@ -56,7 +58,7 @@ export function isShippedPlugin(
 export function defaultAdd(type: ExtensionType): ExtensionAdd {
   if (type === 'mcp') return { kind: 'remote', category: 'mcp' };
   if (type === 'skills') return { kind: 'skill', category: 'skills' };
-  if (type === 'plugins') return { kind: 'plugin', category: 'plugins' };
+  if (type === 'plugins' || type === 'mine') return { kind: 'plugin', category: 'plugins' };
   return { kind: 'import' };
 }
 
@@ -133,10 +135,10 @@ export type ExtensionEntry =
       remote: boolean;
     });
 
-/** Where a plugin comes from, in the words of the list: your library reads "Yours". */
+/** Where a plugin comes from, in the words of the list. */
 export function sourceName(marketplace: string): string {
   if (marketplace === PEER_MARKETPLACE) return t`Peers`;
-  return marketplace === LOCAL_MARKETPLACE ? t`Yours` : marketplace;
+  return marketplace === LOCAL_MARKETPLACE ? t`My plugins` : marketplace;
 }
 
 /** A local plugin that is one skill of the same name reads as that skill. */
@@ -162,7 +164,7 @@ export function pluginContents(plugin: PluginEntry): string {
       [plugin.skills.length, (n: number) => plural(n, { one: '# skill', other: '# skills' })],
       [
         plugin.mcp_servers.length,
-        (n: number) => plural(n, { one: '# MCP server', other: '# MCP servers' }),
+        (n: number) => plural(n, { one: '# tool server', other: '# tool servers' }),
       ],
       [plugin.tools.length, (n: number) => plural(n, { one: '# tool', other: '# tools' })],
       [plugin.commands.length, (n: number) => plural(n, { one: '# command', other: '# commands' })],
@@ -171,7 +173,7 @@ export function pluginContents(plugin: PluginEntry): string {
         (n: number) => plural(n, { one: '# subagent', other: '# subagents' }),
       ],
       [plugin.flows.length, (n: number) => plural(n, { one: '# flow', other: '# flows' })],
-      [plugin.hooks.length, (n: number) => plural(n, { one: '# hook', other: '# hooks' })],
+      [plugin.hooks.length, (n: number) => plural(n, { one: '# behavior', other: '# behaviors' })],
       [
         plugin.fragments.length,
         (n: number) => plural(n, { one: '# prompt fragment', other: '# prompt fragments' }),
@@ -206,6 +208,8 @@ export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
   if (errors)
     return { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) };
   if (plugin.pending_trust) return { tone: 'warning', label: t`Enabled` };
+  if (plugin.waiting && !plugin.waiting.set_aside)
+    return { tone: 'warning', label: t`In use, a change waits for you` };
   return { tone: 'success', label: t`Enabled` };
 }
 
@@ -218,10 +222,7 @@ export function pluginDisplayName(plugin: Pick<PluginEntry, 'id' | 'title' | 'co
   return plugin.title || plugin.connector?.name || plugin.id;
 }
 
-export function pluginRow(
-  plugin: PluginEntry,
-  options?: { showSource?: boolean },
-): ExtensionEntry {
+export function pluginRow(plugin: PluginEntry, options?: { showSource?: boolean }): ExtensionEntry {
   const showSource = options?.showSource ?? false;
   return {
     kind: 'plugin',
@@ -254,7 +255,7 @@ export function skillRow(
     plugin,
     skill,
     meta: own
-      ? [{ text: t`Skill` }, { text: t`Yours` }]
+      ? [{ text: t`Skill` }, { text: t`My plugins` }]
       : [
           { text: t`Skill` },
           { text: pluginDisplayName(plugin) },
@@ -283,11 +284,10 @@ export function marketplaceShipped(marketplace: PluginMarketplace): boolean {
 }
 
 export function marketplaceTitle(marketplace: Pick<PluginMarketplace, 'name'>): string {
-  return marketplace.name === LOCAL_MARKETPLACE ? t`Private local marketplace` : marketplace.name;
+  return marketplace.name === LOCAL_MARKETPLACE ? t`My plugins` : marketplace.name;
 }
 
-const GIT_ADDRESS =
-  /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|[\w.-]+@[\w.-]+:|[\w-]+(?:\.[\w-]+)+:)/u;
+const GIT_ADDRESS = /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|[\w.-]+@[\w.-]+:|[\w-]+(?:\.[\w-]+)+:)/u;
 const GITHUB_SHORTHAND = /^github:[^\s]+$/u;
 const OWNER_REPO_SHORTHAND = /^[^./~:\\\s]+\/[^/\\\s]+$/u;
 
@@ -466,7 +466,7 @@ function mcpRow(
     server,
     remote,
     meta: [
-      { text: t`MCP connection` },
+      { text: t`Tool server connection` },
       { text: remote ? t`remote service` : t`local command` },
       // The count is only known once the server has listed its tools.
       ...(server?.status === 'ready' && server.tools_count
@@ -552,9 +552,7 @@ export function extensionEntries({
     rows.push(
       ...roots
         .filter((plugin) => catalogMatches(plugins, plugin, query))
-        .map((plugin) =>
-          pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) }),
-        ),
+        .map((plugin) => pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) })),
     );
   }
   if (type === 'marketplaces') {

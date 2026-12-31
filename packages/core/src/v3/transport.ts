@@ -35,6 +35,7 @@ export interface TransportRequest<T> {
    * Only a transport that enforces a timeout of its own honours it: the desktop
    * bridge does, and would otherwise fail such a request on its default budget;
    * the browser transport leaves the wait to `fetch` and the abort signal.
+   * {@link NO_TIME_LIMIT} waits as long as it takes.
    */
   timeoutMs?: number;
   /**
@@ -44,6 +45,12 @@ export interface TransportRequest<T> {
    */
   keepalive?: boolean;
 }
+
+/**
+ * `timeoutMs` of a request that can wait for a person: a plugin's behavior may ask them before
+ * the service answers it.
+ */
+export const NO_TIME_LIMIT = 0;
 
 export interface StreamScope {
   connection_id: string;
