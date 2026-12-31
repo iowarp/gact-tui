@@ -62,6 +62,7 @@ import {
   OPEN_FILE_IN_BROWSER_EVENT,
   type OpenFileInBrowserDetail,
 } from '@/lib/html-in-browser';
+import { WorkbenchEnlarge } from './plugin-view/requests/enlarge';
 import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
 import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
@@ -522,6 +523,19 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     );
     useImperativeHandle(ref, () => ({ open: openByPerson }), [openByPerson]);
 
+    // The enlarge control, for a plugin's page that asks for it.
+    const enlarge = useMemo(
+      () => ({
+        enlarged: maximized,
+        set: (enlarged: boolean) => {
+          if (enlarged === maximized) return;
+          if (enlarged) toggleMaximized(maximizeButtonRef.current);
+          else restore();
+        },
+      }),
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the hook's functions act on state alone
+      [maximized],
+    );
     const { stripItems, selectStripItem, takePendingStripPosition, pendingStripPosition } =
       useWorkbenchStrip({
         activeTabId,
@@ -811,38 +825,40 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                       tab={tab}
                       workspaceId={workspaceId}
                     >
-                      <WorkbenchTabContent
-                        artifacts={artifacts}
-                        artifactsError={artifactsError}
-                        artifactsPending={artifactsPending}
-                        artifactsTruncated={artifactsTruncated}
-                        diffActionError={diffActionError}
-                        diffActionPending={diffActionPending}
-                        diffs={diffs}
-                        files={files}
-                        filesError={filesError}
-                        filesFetching={filesFetching}
-                        filesPending={filesPending}
-                        filesTruncated={filesTruncated}
-                        filesNextOffset={filesNextOffset}
-                        maximized={maximized}
-                        onOpenSubagent={onOpenSubagent}
-                        onOpenTab={openTab}
-                        onRefreshFiles={onRefreshFiles}
-                        onShowFolder={showFolder}
-                        onUndoDiff={onUndoDiff}
-                        onReplaceTab={replaceTab}
-                        onSelectFilesPath={selectFilesPath}
-                        onSelectWorkspaceFilePath={selectWorkspaceFilePath}
-                        renderList={renderList}
-                        resources={resources}
-                        resourcesError={resourcesError}
-                        resourcesPending={resourcesPending}
-                        sessionId={sessionId}
-                        sessionView={sessionView}
-                        tab={tab}
-                        workspaceId={workspaceId}
-                      />
+                      <WorkbenchEnlarge.Provider value={enlarge}>
+                        <WorkbenchTabContent
+                          artifacts={artifacts}
+                          artifactsError={artifactsError}
+                          artifactsPending={artifactsPending}
+                          artifactsTruncated={artifactsTruncated}
+                          diffActionError={diffActionError}
+                          diffActionPending={diffActionPending}
+                          diffs={diffs}
+                          files={files}
+                          filesError={filesError}
+                          filesFetching={filesFetching}
+                          filesPending={filesPending}
+                          filesTruncated={filesTruncated}
+                          filesNextOffset={filesNextOffset}
+                          maximized={maximized}
+                          onOpenSubagent={onOpenSubagent}
+                          onOpenTab={openTab}
+                          onRefreshFiles={onRefreshFiles}
+                          onShowFolder={showFolder}
+                          onUndoDiff={onUndoDiff}
+                          onReplaceTab={replaceTab}
+                          onSelectFilesPath={selectFilesPath}
+                          onSelectWorkspaceFilePath={selectWorkspaceFilePath}
+                          renderList={renderList}
+                          resources={resources}
+                          resourcesError={resourcesError}
+                          resourcesPending={resourcesPending}
+                          sessionId={sessionId}
+                          sessionView={sessionView}
+                          tab={tab}
+                          workspaceId={workspaceId}
+                        />
+                      </WorkbenchEnlarge.Provider>
                     </WorkbenchTabFrame>
                   ) : null}
                 </TabsContent>

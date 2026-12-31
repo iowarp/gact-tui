@@ -3,9 +3,27 @@ export interface FrameClock {
   cancel(handle: number): void
 }
 
+/** A window behind another draws no frames; what follows the conversation there goes on. Unit: ms. */
+const NO_FRAME_MS = 250
+
+/** Each request's timer, by the frame it stands in for. */
+const timers = new Map<number, number>()
+
 const browserFrameClock: FrameClock = {
-  request: (callback) => requestAnimationFrame(callback),
-  cancel: (handle) => cancelAnimationFrame(handle),
+  request: (callback) => {
+    const run = (at: number) => {
+      browserFrameClock.cancel(frame)
+      callback(at)
+    }
+    const frame = requestAnimationFrame(run)
+    timers.set(frame, window.setTimeout(() => run(performance.now()), NO_FRAME_MS))
+    return frame
+  },
+  cancel: (frame) => {
+    cancelAnimationFrame(frame)
+    window.clearTimeout(timers.get(frame))
+    timers.delete(frame)
+  },
 }
 
 export class FrameBatcher<T> {

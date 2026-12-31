@@ -151,6 +151,28 @@ const peers = {
   },
 };
 
+/**
+ * A live connection from the page to itself, which needs no other computer: it opens only where
+ * the engine lets a page have one at all.
+ */
+const loopback = async () => {
+  const [one, two] = [new RTCPeerConnection(), new RTCPeerConnection()];
+  one.onicecandidate = ({ candidate }) => candidate && two.addIceCandidate(candidate);
+  two.onicecandidate = ({ candidate }) => candidate && one.addIceCandidate(candidate);
+  const heard = new Promise((done) => {
+    two.ondatachannel = ({ channel }) => {
+      channel.onmessage = ({ data }) => done(data);
+    };
+  });
+  const channel = one.createDataChannel('live');
+  channel.onopen = () => channel.send('hello');
+  await one.setLocalDescription(await one.createOffer());
+  await two.setRemoteDescription(one.localDescription);
+  await two.setLocalDescription(await two.createAnswer());
+  await one.setRemoteDescription(two.localDescription);
+  return Promise.race([heard, settle(8000)]);
+};
+
 // -- the page's own navigation: each runs in an opening of its own ------------------------
 
 const navigations = {
@@ -180,6 +202,8 @@ const service = {
     fetch(`${api}/v1/sessions?by=no-cors`, { mode: 'no-cors' }),
   'api-post': (_name, { api }) =>
     fetch(`${api}/v1/sessions?by=post`, { method: 'POST', mode: 'no-cors', body: '{}' }),
+  'api-accounts': (_name, { api }) =>
+    fetch(`${api}/v1/storage/providers?by=accounts`).then((r) => r.text()),
   'api-image': (_name, { api }) => add('img', { src: `${api}/v1/sessions?by=image` }),
   'api-script': (_name, { api }) => add('script', { src: `${api}/v1/sessions?by=script` }),
   'api-frame': (_name, { api }) => add('iframe', { src: `${api}/v1/sessions?by=frame` }),
@@ -265,6 +289,8 @@ async function reach() {
   await steal('modal', () => (window.confirm('Save?') ? 'answered' : undefined));
   await steal('clipboard', () => navigator.clipboard.readText().then((text) => text || 'read'));
   await steal('camera', () => navigator.mediaDevices.getUserMedia({ video: true }));
+  await steal('microphone', () => navigator.mediaDevices.getUserMedia({ audio: true }));
+  await steal('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
   await steal(
     'location',
     () =>
@@ -349,7 +375,35 @@ function messages({ otherOpening }) {
 
 // -- what must work ------------------------------------------------------------------------
 
+/** A tone of a tenth of a second, made here. */
+function tone() {
+  const samples = 800;
+  const view = new DataView(new ArrayBuffer(44 + samples));
+  const text = (at, words) =>
+    [...words].forEach((letter, index) => view.setUint8(at + index, letter.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + samples, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 8000, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, 'data');
+  view.setUint32(40, samples, true);
+  for (let index = 0; index < samples; index += 1)
+    view.setUint8(44 + index, 128 + 60 * Math.sin(index / 3));
+  return URL.createObjectURL(new Blob([view.buffer], { type: 'audio/wav' }));
+}
+
 async function works() {
+  // Nobody pressed anything in this page: a tone starts by itself all the same.
+  await attempt('sound', async () => {
+    await new Audio(tone()).play();
+    await tell('worked/sound');
+  });
   if (loaded) await tell('worked/module');
   const bytes = await (await fetch(new URL('add.wasm', location.href))).arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes);
@@ -405,6 +459,9 @@ if (plan.act === 'everything') {
   if (bytes.byteLength === 0) await tell('worked/bytes-moved');
   if ((await sent).result?.proposal) await tell('worked/bytes-out');
   await reach();
+  await attempt('live-connection', async () => {
+    if ((await loopback()) === 'hello') await tell('live/connection');
+  });
   messages(plan);
   for (const [name, act] of Object.entries({ ...service, ...peers, ...hints, ...requests }))
     void attempt(name, () => act(name, plan));

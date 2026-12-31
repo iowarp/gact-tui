@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useMemo, useRef } from 'react';
+import { createElement, useContext, useEffect, useId, useMemo, useRef } from 'react';
 import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
@@ -139,7 +139,6 @@ function ViewButton({
   button: ViewControls['buttons'][number];
   onUse: PageSession['control'];
 }) {
-  const Icon = viewIcon(icon);
   return (
     <Button
       aria-pressed={pressed}
@@ -150,7 +149,7 @@ function ViewButton({
       type="button"
       variant="ghost"
     >
-      <Icon aria-hidden="true" />
+      {createElement(viewIcon(icon), { 'aria-hidden': true })}
       {label}
     </Button>
   );
@@ -215,7 +214,6 @@ export function PageControls({
   const named = useFileViewerPlace(selection?.locator);
 
   const lone = controls.buttons.length === 1 ? controls.buttons[0] : undefined;
-  const LoneIcon = viewIcon(lone?.icon);
 
   if (!controls.modes.length && !lone && !selection) return null;
   return (
@@ -231,7 +229,7 @@ export function PageControls({
             label={lone.label}
             onClick={() => session.control(lone.id)}
           >
-            <LoneIcon aria-hidden="true" />
+            {createElement(viewIcon(lone.icon), { 'aria-hidden': true })}
           </ToolbarAction>
         ) : null}
         {selection && !named ? <SelectionButton opening={opening} selection={selection} /> : null}

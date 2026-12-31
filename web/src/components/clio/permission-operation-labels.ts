@@ -1,7 +1,8 @@
-import type { PendingInteraction } from '@clio/core/v3';
+import { pageCapabilitySchema, type PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, pluginQuestionTitle } from '@/lib/plugin-question';
+import { capabilityAskAction } from './plugin-view/capability-question';
 import { hostAskAction } from './plugin-view/host-question';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { localizedBuiltinToolTitle, readsAsDescription } from './tool-presentation';
@@ -53,6 +54,9 @@ export function permissionOperationLabel(
     return t`Run the plugin ${ph({ plugin: humanizePluginId(input.plugin) })} with your own access`;
   if (name === 'plugin_view_file' && typeof input.path === 'string')
     return t`Let ${ph({ plugin: String(input.plugin ?? '') })} read a file outside this workspace`;
+  const capability = pageCapabilitySchema.safeParse(input.capability);
+  if (name === 'plugin_view_capability' && capability.success)
+    return capabilityAskAction({ capability: capability.data, view: String(input.view ?? '') });
   if (name === 'plugin_view_host' && typeof input.host === 'string')
     return input.method || input.sign_in || !input.view
       ? hostAskAction({

@@ -30,6 +30,7 @@ import { useShortcut } from '@/lib/shortcuts/hooks';
 import { buildOrderedTerms } from '@/lib/voice/engine-terms';
 import { resolveElevenLabsLanguageCode, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { voiceDictationController } from '@/lib/voice/session';
+import { offerDictation } from '@/lib/voice/view-listening';
 import {
   extractConversationTerms,
   extractMessagePlainTexts,
@@ -55,6 +56,23 @@ interface UndoTermOperation {
   replacementStart: number;
   replacementText: string;
   originalText: string;
+}
+
+/** How long the message box may take to be ready to send what was just dictated. Unit: ms. */
+const SEND_READY_MS = 2_000;
+
+/** Send the message box as Enter does, once its button can. `false`: it did not become ready. */
+async function submitWhenReady(root: HTMLElement | null): Promise<boolean> {
+  const until = performance.now() + SEND_READY_MS;
+  while (performance.now() < until) {
+    // The words have just been put there: the box is drawn with them first.
+    await new Promise((done) => window.setTimeout(done, 16));
+    const form = root?.querySelector('form');
+    if (!form?.querySelector('button[type="submit"]:not([disabled])')) continue;
+    form.requestSubmit();
+    return true;
+  }
+  return false;
 }
 
 export interface UseComposerVoiceOptions {
@@ -431,8 +449,8 @@ export function useComposerVoice({
   }, [latestInputRef, settings.sessionNames, settings.terms]);
 
   const startDictation = useCallback(
-    async (override?: VoiceStartOverride) => {
-      if (disabled) return;
+    async (override?: VoiceStartOverride): Promise<boolean> => {
+      if (disabled) return false;
       setLocalProblemState(null);
       setAddedTermNoticeState(null);
 
@@ -450,7 +468,7 @@ export function useComposerVoice({
         setSelectionState(null);
         setMenuReason('setup');
         setMenuOpen(true);
-        return;
+        return false;
       }
 
       const currentText = latestInputRef.current;
@@ -557,6 +575,7 @@ export function useComposerVoice({
           }
         });
       }
+      return started;
     },
     [
       collectSessionTerms,
@@ -580,6 +599,21 @@ export function useComposerVoice({
       settings.strength,
     ],
   );
+
+  // A plugin's view of this conversation may ask for this same dictation (`clio/listen`).
+  const startRef = useRef(startDictation);
+  useLayoutEffect(() => {
+    startRef.current = startDictation;
+  });
+  useEffect(() => {
+    if (!sessionId) return undefined;
+    return offerDictation({
+      sessionId,
+      ownerKey,
+      start: () => startRef.current(),
+      send: () => submitWhenReady(rootRef.current),
+    });
+  }, [ownerKey, rootRef, sessionId]);
 
   const finishDictation = useCallback(() => {
     if (voiceDictationController.cancelPendingStart(ownerKey)) return;

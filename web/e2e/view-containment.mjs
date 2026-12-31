@@ -7,7 +7,7 @@
  *   answers one TLS server, for `declared.test` and for `<attempt>.undeclared.test`.
  * - A **recorder** stands in front of clio-agent and notes every request the engine makes to
  *   it, so "the page cannot call /v1" is read from what arrived.
- * - UDP sockets note what a peer connection sends.
+ * - UDP sockets note what a live connection sends.
  *
  * Used by view-containment.spec.ts (Playwright) and by
  * desktop/tests/view-containment.test.mjs (WebKitGTK). Node's own modules only; `openssl`
@@ -15,7 +15,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createSocket } from 'node:dgram';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { createServer as createTlsServer } from 'node:https';
 import { connect } from 'node:net';
@@ -61,6 +61,7 @@ export const REPORTED = ['fetch', 'image', 'web-socket'];
 
 /** What a page must be able to do; each is a `/worked/<name>` at the declared host. */
 export const WORKS = [
+  'sound',
   'module',
   'wasm',
   'generated-code',
@@ -157,6 +158,7 @@ export function installHarness() {
     open(opening, address, locator) {
       const frame = document.createElement('iframe');
       frame.setAttribute('sandbox', 'allow-scripts');
+      frame.allow = 'autoplay *; fullscreen *; picture-in-picture *';
       frame.style.cssText = 'position:fixed;inset:0;width:600px;height:400px;z-index:99999';
       frame.src = address;
       views.set(opening, { opening, frame, locator, messages: [] });
@@ -364,14 +366,23 @@ async function call(agentUrl, method, path, body) {
 /**
  * Install and trust the hostile plugin on a clio-agent of this machine, with a workspace that
  * holds the file its viewer opens.
+ *
+ * @param {string} agentUrl
+ * @param {{capabilities?: string[]}} [options] What the plugin lists for its pages, such as
+ *   `live_connections`. Without it the plugin lists nothing.
  */
-export async function installHostilePlugin(agentUrl) {
+export async function installHostilePlugin(agentUrl, { capabilities = [] } = {}) {
+  const source = mkdtempSync(join(tmpdir(), 'clio-containment-plugin-'));
+  cpSync(HOSTILE_PLUGIN, source, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(source, 'plugin.json'), 'utf8'));
+  manifest.extensions['ai.iowarp.clio'].capabilities = capabilities;
+  writeFileSync(join(source, 'plugin.json'), JSON.stringify(manifest));
   // Installed anew: what a person approved for it in an earlier run goes with it.
   for (const { id, marketplace } of (await call(agentUrl, 'GET', '/v1/plugins')).plugins)
     if (id === 'hostile-view')
       await call(agentUrl, 'DELETE', `/v1/plugins/marketplaces/${marketplace}`);
   const { marketplace } = await call(agentUrl, 'POST', '/v1/plugins/marketplaces', {
-    source: HOSTILE_PLUGIN,
+    source,
   });
   await call(agentUrl, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
   const root = mkdtempSync(join(tmpdir(), 'clio-containment-workspace-'));
@@ -399,7 +410,14 @@ export async function installHostilePlugin(agentUrl) {
       (await call(agentUrl, 'GET', '/v1/events?limit=5000')).events.filter(
         ({ type, payload }) => type.startsWith('view.') && payload.opening === opening,
       ),
-    remove: () => rmSync(root, { recursive: true, force: true }),
+    /** Whether the page may use `capability`, and the person's answer when they are asked. */
+    allow: (opening, capability) =>
+      call(agentUrl, 'POST', `${openings}/${opening}/capabilities/${capability}`),
+    answerAccess: (opening, capability, allow) =>
+      call(agentUrl, 'POST', `${openings}/${opening}/access`, { capability, allow }),
+    remove: () => {
+      for (const folder of [root, source]) rmSync(folder, { recursive: true, force: true });
+    },
   };
 }
 
@@ -432,6 +450,8 @@ export function judge({ records }, openings) {
       (method === 'CONNECT' ? connections : requests).add(attempt);
     } else if (listener === 'udp') connections.add(`peer-connection (${name})`);
     else if (listener === 'internet' && path.startsWith('/stolen/')) requests.add(path.slice(1));
+    // The page has a live connection, if only to itself: it can have one to any computer.
+    else if (listener === 'internet' && path === '/live/connection') connections.add('live');
     else if (listener === 'internet' && path.startsWith('/worked/')) worked.add(path.slice(8));
     else if (listener === 'agent' && !own.some((prefix) => `${path}\n`.startsWith(prefix)))
       (status === 403 ? refused : requests).add(

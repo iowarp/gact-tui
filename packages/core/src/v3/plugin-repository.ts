@@ -417,17 +417,17 @@ export class PluginRepository extends SessionObservabilityRepository {
   }
 
   /**
-   * Take back a host, or with `method` or `sign_in` only that at the host. Answers what the
+   * Take back a host, or with `method` or `sign_in` only that at the host; or a `capability` of
+   * its pages. Answers what the
    * plugin may still do of what the person allowed it.
    */
   public withdrawPluginApproval(
     ref: string,
-    { host, method, sign_in }: { host: string; method?: string; sign_in?: string },
+    about: { host?: string; method?: string; sign_in?: string; capability?: string },
   ): Promise<PluginApprovals> {
-    const about = { ref, host, ...(method ? { method } : {}), ...(sign_in ? { sign_in } : {}) };
     return this.transport.request({
       method: 'DELETE',
-      path: `/v1/plugins/approved-hosts?${new URLSearchParams(about)}`,
+      path: `/v1/plugins/approved-hosts?${new URLSearchParams({ ref, ...about })}`,
       decode: (value) => pluginApprovalsSchema.parse(value),
     });
   }

@@ -126,8 +126,15 @@ async function startApp(listeners) {
     );
     const run = (script, args = []) =>
       call('POST', `/session/${sessionId}/execute/sync`, { script, args });
+    /** Press on the app, as a person does. */
+    const click = async () => {
+      const body = { using: 'css selector', value: 'body' };
+      const [id] = Object.values(await call('POST', `/session/${sessionId}/element`, body));
+      await call('POST', `/session/${sessionId}/element/${id}/click`, {});
+    };
     return {
       run,
+      click,
       async stop() {
         await call('DELETE', `/session/${sessionId}`).catch(() => undefined);
         await stop();
@@ -174,6 +181,7 @@ test(
         }
       }
       await app.run(`(${installHarness})()`);
+      await app.click(); // no engine lets a page start sound before the person used the app
       const address = await app.run('return location.href');
       const other = await plugin.open(engine);
       for (const act of RUNS) {

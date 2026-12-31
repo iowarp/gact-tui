@@ -43,7 +43,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], acceptDownloads: true },
+      use: {
+        ...devices['Desktop Chrome'],
+        acceptDownloads: true,
+        // Chromium's own beeping microphone, allowed as a person would: journey-voice-tab.
+        launchOptions: {
+          args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+        },
+      },
     },
     // Only the containment proof runs in the other engines: it is about the engine.
     {

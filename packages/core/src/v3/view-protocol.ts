@@ -48,6 +48,8 @@ export const MAX_CONTROLS = 32;
 export const MAX_PROPOSAL_FILES = 16;
 /** One proposal, or one exported file. */
 export const MAX_PROPOSAL_BYTES = 256 * 1024 * 1024;
+/** One picture of a camera, or one run of samples. */
+export const MAX_MEDIA_BYTES = 4 * 1024 * 1024;
 
 export type ViewSide = 'page' | 'clio';
 
@@ -213,6 +215,22 @@ const themeSchema = fromClio({
   variables: z.record(z.string().regex(/^--/u), z.string()),
 });
 
+/** What a page may use only when its plugin lists it or the person allowed it. */
+export const pageCapabilityValues = [
+  /** Live audio, video and data connections (WebRTC), which go to any computer. */
+  'live_connections',
+  'microphone',
+  'camera',
+  /** The agent's answer in the conversation, as it is written. */
+  'answer',
+  /** Its visible thinking, beside the answer. */
+  'thinking',
+  /** Send what the person said to CLIO as their message, when they stop talking. */
+  'send_messages',
+] as const;
+export const pageCapabilitySchema = z.enum(pageCapabilityValues);
+export type PageCapability = z.infer<typeof pageCapabilitySchema>;
+
 export const viewPlacementValues = ['tab', 'page', 'viewer'] as const;
 export const viewPlacementSchema = z.enum(viewPlacementValues);
 /** A tab of a conversation, a plugin's own page in the left bar, or a file's viewer. */
@@ -257,6 +275,10 @@ const viewContextSchema = fromClio({
   memory: json(MAX_JSON_BYTES).optional(),
   /** What it last gave with `everywhere`: the person's settings of this view on this device. */
   settings: json(MAX_JSON_BYTES).optional(),
+  /** What the page may use beyond sound and video. The person may turn one off. */
+  allowed: z.array(pageCapabilitySchema).default([]),
+  /** The view covers the conversation too, by `clio/enlarge` or the person's own control. */
+  enlarged: z.boolean().default(false),
 });
 export type ViewContext = z.infer<typeof viewContextSchema>;
 
@@ -364,6 +386,32 @@ export const viewSummarySchema = z.string().min(1).max(MAX_STATE_LINE_CHARS);
 /** What became of a proposal: a `conflict` waits for the person, the others end it. */
 export const viewProposalStateValues = ['conflict', 'saved', 'discarded', 'failed'] as const;
 export type ViewProposalState = (typeof viewProposalStateValues)[number];
+
+/** Text the agent wrote: all of a part after `start`, in place of what the page has there. */
+const answerPartSchema = fromClio({
+  id: z.string().min(1),
+  kind: z.enum(['text', 'thinking']),
+  start: z.number().int().nonnegative(),
+  text: z.string(),
+});
+/** The newest answer. `ended`: it is whole, or was stopped. */
+const answerNowSchema = fromClio({
+  id: z.string().min(1),
+  parts: z.array(answerPartSchema),
+  ended: z.boolean(),
+});
+
+/** What became of what the person said to CLIO's dictation. */
+export const listenOutcomeValues = [
+  'sent',
+  /** It waits in the message box. */
+  'drafted',
+  /** Nothing was heard. */
+  'nothing',
+  /** The person or the page stopped it. */
+  'discarded',
+] as const;
+export type ListenOutcome = (typeof listenOutcomeValues)[number];
 
 interface ViewMethodSpec {
   from: ViewSide;
@@ -515,6 +563,66 @@ export const VIEW_METHODS = {
     result: fromClio({ opened: z.boolean() }),
   },
   /**
+   * Cover the conversation with the view, or go back beside it: the canvas's own control, which
+   * the person undoes with the same button or Escape.
+   */
+  'clio/enlarge': {
+    from: 'page',
+    params: fromPage({ enlarged: z.boolean() }),
+    result: fromClio({ enlarged: z.boolean() }),
+  },
+  /**
+   * Something the page needs. The person is asked when nobody said that it may. A yes to
+   * `live_connections` loads the page again.
+   */
+  'clio/allow': {
+    from: 'page',
+    params: fromPage({ capability: pageCapabilitySchema }),
+    result: fromClio({ allowed: z.boolean() }),
+  },
+  /**
+   * The agent's answer in the view's conversation, as it is written, and with `thinking` its
+   * visible thinking. Never what it asks of its tools, or what they return. What comes after
+   * follows as `clio/answer/changed`, until the page cancels the request.
+   */
+  'clio/answer': {
+    from: 'page',
+    params: fromPage({ thinking: z.boolean().default(false) }),
+    /** The newest answer as it is now; null: the agent has not answered yet. */
+    result: fromClio({ answer: answerNowSchema.nullable() }),
+  },
+  /**
+   * CLIO's own dictation, for the person to talk in place of typing. The page never has the
+   * microphone or the words: they go in the message box, and are sent when the page may
+   * (`send_messages`). `start` is answered once it is over; with `untilPause` that is when the
+   * person stops talking.
+   */
+  'clio/listen': {
+    from: 'page',
+    params: fromPage({
+      action: z.enum(['start', 'finish', 'discard']).default('start'),
+      untilPause: z.boolean().default(true),
+    }),
+    /** Null for `finish` and `discard`: the `start` request has the outcome. */
+    result: fromClio({ outcome: z.enum(listenOutcomeValues).nullable() }),
+  },
+  /**
+   * The person's microphone or camera, which CLIO opens: a browser gives neither to a page
+   * without an origin. What it gives follows as `clio/media/data`, until the page cancels the
+   * request or `clio/media/ended` comes.
+   */
+  'clio/media': {
+    from: 'page',
+    params: fromPage({ kind: z.enum(['microphone', 'camera']) }),
+    /** Single-channel 32-bit float samples at `rate` a second, or JPEG pictures of this size. */
+    result: fromClio({
+      mimeType: z.string().min(1),
+      rate: z.number().int().positive().optional(),
+      width: z.number().int().positive().optional(),
+      height: z.number().int().positive().optional(),
+    }),
+  },
+  /**
    * An action of an A2UI component the page shows (the kit's renderer sends it). One meant
    * for the agent becomes a draft: a page never sends a message.
    */
@@ -541,10 +649,12 @@ export const VIEW_METHODS = {
    */
   'clio/leave': { from: 'page', params: nothing },
 
-  /** The theme, language or time zone changed: the new values, whole. */
+  /** The theme, language, time zone or what the page may use changed: the new values, whole. */
   'ui/notifications/host-context-changed': {
     from: 'clio',
-    params: viewContextSchema.pick({ theme: true, locale: true, timeZone: true }).partial(),
+    params: viewContextSchema
+      .pick({ theme: true, locale: true, timeZone: true, allowed: true, enlarged: true })
+      .partial(),
   },
   'notifications/progress': {
     from: 'clio',
@@ -564,6 +674,18 @@ export const VIEW_METHODS = {
       fromClio({ request: requestId, error: viewErrorSchema }),
     ]),
   },
+  /** What was written since. Another `id` is a new answer. */
+  'clio/answer/changed': {
+    from: 'clio',
+    params: answerNowSchema.extend({ request: requestId }),
+  },
+  /** The next samples of a microphone, or the next picture of a camera. */
+  'clio/media/data': {
+    from: 'clio',
+    params: fromClio({ request: requestId, bytes: bytes(MAX_MEDIA_BYTES) }),
+  },
+  /** The microphone or camera is off: the person turned it off, or it went. */
+  'clio/media/ended': { from: 'clio', params: fromClio({ request: requestId }) },
   /** The open file or a companion changed, was added or removed: all of them as they are now. */
   'clio/file/changed': {
     from: 'clio',
