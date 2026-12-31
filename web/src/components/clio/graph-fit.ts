@@ -66,18 +66,6 @@ export function fitWidth(
   return Math.max(floor, Math.min(1, (paneWidth - 2 * margin) / width));
 }
 
-/** The scale that also fits a drawing `drawingHeight` tall to the pane, never below `floor`. */
-export function fitHeight(
-  fit: ColumnFit,
-  paneHeight: number | undefined,
-  drawingHeight: number,
-  floor: number = GRAPH_MIN_ZOOM,
-): number {
-  if (!paneHeight || drawingHeight <= 0) return fit.zoom;
-  const room = paneHeight - 2 * GRAPH_MARGIN;
-  return Math.max(floor, Math.min(fit.zoom, room / drawingHeight));
-}
-
 /** The drawing anchored at the pane's top-left, as the spec lays graphs out. */
 export function topLeftViewport(zoom: number) {
   return { x: GRAPH_MARGIN, y: GRAPH_MARGIN, zoom };

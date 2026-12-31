@@ -2,29 +2,11 @@
 
 import * as React from 'react';
 import { cn } from '../../react/cn.js';
-import { isMacOS } from '../../react/platform.js';
 import { useReducedMotionConfig } from 'motion/react';
 import { updateTextLayerGeometry, type TextLayerGeometry } from './text-layer-geometry.js';
 import { ZoomPanStatusLayer } from './zoom-pan-status.js';
 import { readThemeColor, resolveThemeColor } from '../../react/theme-values.js';
 import { t } from '@lingui/core/macro';
-
-/**
- * #1549 G9 #27 follow-up (adversarial review of #514): the wheel listener
- * below only zooms on Ctrl/Meta+wheel now, so the toolbar hint that used to
- * say "Scroll to zoom" was stale everywhere it was copy-pasted
- * (`mermaid-preview.tsx`, and `resource-viewers.tsx`'s image viewer, which
- * also renders this component). One shared string names the actual
- * modifier, showing the Mac glyph on Mac hosts. There's no separate
- * "or when the canvas is focused" exception: `handleKeyDown` already zooms
- * on a focused canvas via `+`/`-`/`0`, so a focused plain wheel keeping its
- * own Ctrl/Meta gate is consistent, not a gap.
- */
-export function zoomScrollHint(): string {
-  // i18n-ignore: the modifier key's name as printed on the keyboard
-  const key = isMacOS() ? '⌘' : 'Ctrl';
-  return t`${key}+scroll or pinch to zoom, drag to pan`;
-}
 
 export interface ZoomPanProps {
   imageSrc?: string;

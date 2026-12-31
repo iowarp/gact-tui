@@ -883,20 +883,6 @@ function compareSettingsTimestamps(
   return a.frac < b.frac ? -1 : 1;
 }
 
-/**
- * Compares two ISO-8601 timestamps with sub-millisecond precision and timezone
- * normalization, returning `null` when either timestamp cannot be parsed.
- */
-export function compareIsoTimestamps(
-  a: string | undefined,
-  b: string | undefined,
-): -1 | 0 | 1 | null {
-  const parsedA = parseSettingsTimestamp(a);
-  const parsedB = parseSettingsTimestamp(b);
-  if (parsedA === null || parsedB === null) return null;
-  return compareSettingsTimestamps(parsedA, parsedB);
-}
-
 function isOlderSettingsSnapshot(
   candidate: ExternalAgentSettingsState,
   current: ExternalAgentSettingsState | null | undefined,

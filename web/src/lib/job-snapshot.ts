@@ -281,7 +281,7 @@ export type JobAdvisory = JobSnapshot['advisories'][number];
 export type JobClock = z.infer<typeof jobClockSchema>;
 export type JobComponent = JobSnapshot['components'][number];
 export type JobCoupling = JobSnapshot['couplings'][number];
-export type JobEnd = z.infer<typeof jobEndSchema>;
+
 export type JobEndOutputStream = z.infer<typeof jobEndOutputStreamSchema>;
 export type JobHealth = z.infer<typeof jobHealthSchema>;
 
@@ -448,35 +448,6 @@ export function latestJobs(jobs: Iterable<JobSnapshot | null | undefined>): JobS
  */
 export function jobNeverSubmitted(job: Pick<JobSnapshot, 'outcome'>): boolean {
   return job.outcome === 'not_submitted';
-}
-
-export type JobStatusTone = 'neutral' | 'waiting' | 'active' | 'good' | 'bad';
-
-export function jobTone(job: Pick<JobSnapshot, 'phase' | 'outcome'>): JobStatusTone {
-  if (job.phase === 'ended') {
-    if (job.outcome === 'succeeded') return 'good';
-    if (job.outcome === 'failed' || job.outcome === 'timed_out') return 'bad';
-    return 'neutral';
-  }
-  if (job.phase === 'running' || job.phase === 'ending') return 'active';
-  if (job.phase === 'submitted' || job.phase === 'queued') return 'waiting';
-  return 'neutral';
-}
-
-export function componentTone(state: string | null | undefined): JobStatusTone {
-  switch (state) {
-    case 'running':
-    case 'starting':
-      return 'active';
-    case 'done':
-      return 'good';
-    case 'failed':
-      return 'bad';
-    case 'waiting':
-      return 'waiting';
-    default:
-      return 'neutral';
-  }
 }
 
 export type ComponentShape = 'nodes' | 'service' | 'install';

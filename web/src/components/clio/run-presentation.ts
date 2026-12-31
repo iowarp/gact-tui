@@ -6,7 +6,6 @@ import { isCodeExternalAgentSession } from '@/lib/external-agents';
 import { useLiveStore } from '@/store/live-store';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@clio/view-kit/react/format';
-import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { t } from '@lingui/core/macro';
 
 /** The width of the hover action column every run row reserves. */
@@ -97,11 +96,6 @@ export function runGroup(
     return 'earlier';
   }
   return 'running';
-}
-
-/** "Now", "4m", "3h", "Tue", "Mar 3": shared compact relative age across all lists. */
-export function compactWhen(iso: string, now: number = Date.now()): string {
-  return formatCompactRelativeTime(iso, now);
 }
 
 /** A stop was asked for and the run has not settled yet. */

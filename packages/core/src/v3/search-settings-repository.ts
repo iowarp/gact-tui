@@ -14,8 +14,6 @@ export const searchLimitKindSchema = z.enum([
   'key_rejected',
 ]);
 
-export type SearchLimitKind = z.infer<typeof searchLimitKindSchema>;
-
 export const searchAllowanceSchema = z.object({
   spent: z.number(),
   limit: z.number(),

@@ -308,14 +308,6 @@ export const workspaceResourceStructureNodeSchema = z
     node: value.node,
   }));
 
-/** Search hits. `line` is the service's own 1-based line number. */
-export const workspaceResourceSearchResultSchema = z.object({
-  resource_id: z.string(),
-  query: z.string(),
-  matches: z.array(z.object({ line: z.number().int().positive(), text: z.string() })).default([]),
-  truncated: z.boolean().default(false),
-});
-
 export const resourceDeliveryRecordSchema = z
   .object({
     id: z.string(),

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { hostStorageLocationsGeneratedSchema } from '../generated/clio-schemas/host-storage-locations.schema.js';
 
-export { hostStorageLocationsGeneratedSchema as hostStorageLocationsSchema };
 export type {
   HostStorageLocations,
   ConnectedSource,

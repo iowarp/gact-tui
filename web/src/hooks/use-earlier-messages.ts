@@ -538,11 +538,3 @@ export function useTranscriptWindow(
   return { earlier, later };
 }
 
-/** Backwards-compatible wrapper returning only the earlier-messages control. */
-export function useEarlierMessages(
-  sessionId: string | undefined,
-  firstPageHasMore: boolean,
-  oldestMessageId: string | undefined,
-): EarlierMessages {
-  return useTranscriptWindow(sessionId, firstPageHasMore, oldestMessageId, 0).earlier;
-}

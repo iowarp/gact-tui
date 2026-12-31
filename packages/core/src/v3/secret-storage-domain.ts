@@ -26,8 +26,6 @@ export const revocationStatusSchema = z.enum([
   'network_failed_local_purged',
 ]);
 
-export type RevocationStatus = z.infer<typeof revocationStatusSchema>;
-
 export const credentialSwarmStateSchema = z.enum([
   'copied_forever',
   'copied_until',
@@ -37,8 +35,6 @@ export const credentialSwarmStateSchema = z.enum([
   'needs_home',
   'off',
 ]);
-
-export type CredentialSwarmState = z.infer<typeof credentialSwarmStateSchema>;
 
 export const swarmOffReasonCodeSchema = z.enum([
   'claude_terms',
@@ -50,8 +46,6 @@ export const swarmOffReasonCodeSchema = z.enum([
   'not_signed_in',
   'custom',
 ]);
-
-export type SwarmOffReasonCode = z.infer<typeof swarmOffReasonCodeSchema>;
 
 export const credentialSwarmInfoSchema = z
   .object({
@@ -129,9 +123,3 @@ export const secretMigrationResultSchema = z
 
 export type SecretMigrationResult = z.infer<typeof secretMigrationResultSchema>;
 
-/** Safely parse a credential_location object carried in an untyped bag (e.g. relay details). */
-export function extractCredentialLocation(value: unknown): CredentialLocationInfo | undefined {
-  if (!value || typeof value !== 'object') return undefined;
-  const parsed = credentialLocationInfoSchema.safeParse(value);
-  return parsed.success ? parsed.data : undefined;
-}

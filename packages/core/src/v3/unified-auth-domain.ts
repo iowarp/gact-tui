@@ -36,8 +36,6 @@ export const credentialFieldSpecSchema = z.object({
   placeholder: z.string().default(''),
 });
 
-export type CredentialFieldSpec = z.infer<typeof credentialFieldSpecSchema>;
-
 export const publicPendingFlowSchema = z.object({
   flow_id: z.string(),
   method: signInMethodSchema,
@@ -50,8 +48,6 @@ export const publicPendingFlowSchema = z.object({
   instructions: z.string().default(''),
   expires_at: z.string().default(''),
 });
-
-export type PublicPendingFlow = z.infer<typeof publicPendingFlowSchema>;
 
 export const authSubjectSchema = z.object({
   subject_id: z.string(),

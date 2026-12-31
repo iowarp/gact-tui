@@ -469,6 +469,3 @@ export function createProvidersPractice(emit: (event: string) => void) {
   };
 }
 
-export function createProvidersTransport(emit: (event: string) => void): PracticeTransport {
-  return createProvidersPractice(emit).transport;
-}

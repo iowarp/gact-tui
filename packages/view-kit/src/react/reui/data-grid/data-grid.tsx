@@ -31,10 +31,8 @@ import {
 } from "@tanstack/react-table"
 import type {
   Column,
-  ColumnFiltersState,
   ReactTable,
   RowData,
-  SortingState,
   Table,
   TableFeatures,
 } from "@tanstack/react-table"
@@ -171,23 +169,6 @@ export function getColumnHeaderLabel<TData extends RowData, TValue>(
   return String(column.id)
 }
 
-export type DataGridApiFetchParams = {
-  pageIndex: number
-  pageSize: number
-  sorting?: SortingState
-  filters?: ColumnFiltersState
-  searchQuery?: string
-}
-
-export type DataGridApiResponse<T> = {
-  data: T[]
-  empty: boolean
-  pagination: {
-    total: number
-    page: number
-  }
-}
-
 /**
  * Everything `<DataGrid>` accepts except the two props the provider consumes
  * itself. Kept feature-agnostic: layout and messaging never depend on which
@@ -297,13 +278,6 @@ function createDataGridAutoSizeController<TData extends object>(
       return true
     },
   }
-}
-
-export type DataGridRequestParams = {
-  pageIndex: number
-  pageSize: number
-  sorting?: SortingState
-  columnFilters?: ColumnFiltersState
 }
 
 export interface DataGridProps<

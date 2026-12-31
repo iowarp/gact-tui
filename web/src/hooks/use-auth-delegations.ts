@@ -1,7 +1,6 @@
 import {
   TransportError,
   type ApproveAuthDelegationRequest,
-  type CreateAuthDelegationRequest,
   type ListAuthDelegationsOptions,
   type PlanAuthDelegationRequest,
 } from '@clio/core/v3';
@@ -123,20 +122,6 @@ export function usePlanAuthDelegation() {
   const repository = useRepository();
   return useMutation({
     mutationFn: (request: PlanAuthDelegationRequest) => repository.planAuthDelegation(request),
-  });
-}
-
-/** Share credentials with a remote machine immediately. */
-export function useCreateAuthDelegation() {
-  const repository = useRepository();
-  const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
-
-  return useMutation({
-    mutationFn: (request: CreateAuthDelegationRequest) => repository.createAuthDelegation(request),
-    onSuccess: () => {
-      invalidateDelegationQueries(queryClient, settings.endpoint);
-    },
   });
 }
 

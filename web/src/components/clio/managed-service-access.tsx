@@ -1,9 +1,8 @@
-import type { ManagedServiceDefinition, ServiceAccess } from '@clio/core/v3';
-import { ShieldAlertIcon, ShieldCheckIcon, ShieldIcon } from 'lucide-react';
+import type { ManagedServiceDefinition } from '@clio/core/v3';
+import { ShieldAlertIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@clio/view-kit/react/field';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@clio/view-kit/react/cn';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t, ph } from '@lingui/core/macro';
 
@@ -69,29 +68,5 @@ export function ServiceAccessChoice({
         </FieldDescription>
       </FieldContent>
     </Field>
-  );
-}
-
-const ACCESS_ICONS = {
-  api_key: ShieldCheckIcon,
-  shared: ShieldIcon,
-  unprotected: ShieldAlertIcon,
-} as const;
-
-/** After install: who can use the server, as the service checked it. */
-export function ServiceAccessLine({ access }: { access: ServiceAccess }) {
-  const Icon = ACCESS_ICONS[access.mode];
-  return (
-    <p
-      className={cn(
-        'flex items-start gap-2 text-xs',
-        access.mode === 'unprotected' ? 'text-warning' : 'text-muted-foreground',
-      )}
-      data-mode={access.mode}
-      data-slot="service-access"
-    >
-      <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-      <span>{access.detail}</span>
-    </p>
   );
 }

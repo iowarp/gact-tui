@@ -3,36 +3,11 @@ import type { ContextSnapshot } from './domain.js';
 import { contextStateSchema } from './schemas.js';
 import { SearchRepository } from './search-repository.js';
 
-export interface SessionContextPolicy {
-  session_id: string;
-  memory_scope: 'session';
-  writable_scope: 'session';
-  cross_session_read_available: boolean;
-  cross_session_read_endpoint?: string;
-  requires_user_consent: boolean;
-  notes: string[];
-  metadata: Record<string, unknown>;
-}
-
 export interface ContextPreferences {
   session_id: string;
   automatic_compaction: boolean;
   autocompact_pct: number;
 }
-
-const contextPolicySchema = z.object({
-  session_id: z.string(),
-  memory_scope: z.literal('session').default('session'),
-  writable_scope: z.literal('session').default('session'),
-  cross_session_read_available: z.boolean().default(false),
-  cross_session_read_endpoint: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  requires_user_consent: z.boolean().default(true),
-  notes: z.array(z.string()).default([]),
-  metadata: z.record(z.unknown()).default({}),
-});
 
 const contextPreferencesSchema = z.object({
   session_id: z.string(),
@@ -82,15 +57,6 @@ export class ContextRepository extends SearchRepository {
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/context/state?scope=${encodeURIComponent(scope)}`,
       decode: contextSnapshot,
-      signal,
-    });
-  }
-
-  public contextPolicy(sessionId: string, signal?: AbortSignal): Promise<SessionContextPolicy> {
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/sessions/${encodeURIComponent(sessionId)}/context/policy`,
-      decode: (value) => contextPolicySchema.parse(value),
       signal,
     });
   }

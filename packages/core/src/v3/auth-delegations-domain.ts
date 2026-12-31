@@ -6,7 +6,6 @@ import {
 } from './secret-storage-domain.js';
 
 export const upkeepSchema = z.enum(['nothing', 'itself', 'source']);
-export type Upkeep = z.infer<typeof upkeepSchema>;
 
 export const askModeSchema = z.enum(['every_launch', 'once_per_site', 'never']);
 export type AskMode = z.infer<typeof askModeSchema>;
@@ -19,10 +18,8 @@ export const delegationStateSchema = z.enum([
   'taking_back',
   'ended',
 ]);
-export type DelegationState = z.infer<typeof delegationStateSchema>;
 
 export const delegationProbeSchema = z.enum(['ok', 'rejected', 'unreachable', 'skipped']);
-export type DelegationProbe = z.infer<typeof delegationProbeSchema>;
 
 export const vaultIdentitySchema = z
   .object({
@@ -31,7 +28,6 @@ export const vaultIdentitySchema = z
     role: z.enum(['home', 'site']).optional(),
   })
   .passthrough();
-export type VaultIdentity = z.infer<typeof vaultIdentitySchema>;
 
 export const delegationProviderSummarySchema = z
   .object({
@@ -111,7 +107,6 @@ export const siteTargetStatusSchema = z
     problem: z.string().default(''),
   })
   .passthrough();
-export type SiteTargetStatus = z.infer<typeof siteTargetStatusSchema>;
 
 export const delegationPlanSchema = z
   .object({
@@ -154,7 +149,6 @@ export const recallResultSchema = z
     detail: z.string().default(''),
   })
   .passthrough();
-export type RecallResult = z.infer<typeof recallResultSchema>;
 
 export const authDelegationPolicySchema = z
   .object({
@@ -184,7 +178,6 @@ export const authCredentialInfoSchema = z
     location: credentialLocationInfoSchema.nullish().default(null),
   })
   .passthrough();
-export type AuthCredentialInfo = z.infer<typeof authCredentialInfoSchema>;
 
 export const authCatalogProviderRowSchema = z
   .object({
@@ -261,15 +254,6 @@ export const listPendingDelegationsResponseSchema = z
   .passthrough();
 export type ListPendingDelegationsResponse = z.infer<typeof listPendingDelegationsResponseSchema>;
 
-export const createAuthDelegationResponseSchema = z
-  .object({
-    delegations: z.array(delegationSchema).default([]),
-    applied: z.array(z.record(z.string(), z.unknown())).default([]),
-    plan: delegationPlanSchema.optional(),
-  })
-  .passthrough();
-export type CreateAuthDelegationResponse = z.infer<typeof createAuthDelegationResponseSchema>;
-
 export const approveAuthDelegationResponseSchema = z
   .object({
     request_id: z.string().nullish().default(null),
@@ -324,8 +308,6 @@ export interface PlanAuthDelegationRequest {
   upkeep_overrides?: Record<string, string> | null;
   remember_for_site?: boolean;
 }
-
-export type CreateAuthDelegationRequest = PlanAuthDelegationRequest;
 
 export interface ApproveAuthDelegationRequest {
   request_id?: string | null;

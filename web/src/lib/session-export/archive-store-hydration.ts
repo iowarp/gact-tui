@@ -15,7 +15,6 @@ import type {
   ArchiveSessionPieceEntry,
   ArchiveSnapshot,
 } from './archive-pieces';
-import type { ArchiveData, ArchiveTranscriptRow } from './archive-workbench';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -247,56 +246,3 @@ export function mergeArchiveSessionView(
   });
 }
 
-/**
- * Hydrate the live entity store from a monolithic legacy archive snapshot and transcript views.
- */
-export function hydrateArchiveStore(
-  data: ArchiveData,
-  rows: readonly ArchiveTranscriptRow[],
-): { workspaceId: string } {
-  const workspaces = readWorkspaces(data.snapshot);
-  const sessions: Record<string, Session> = {};
-  const entities = {
-    messages: {} as Record<string, Message>,
-    tools: {} as Record<string, ToolInvocation>,
-    tasks: {} as Record<string, Task>,
-    subagents: {} as Record<string, SubagentRun>,
-    artifacts: {} as Record<string, Artifact>,
-    surfaces: {} as Record<string, unknown>,
-  };
-
-  let resolvedWorkspaceId = '';
-
-  for (const row of rows) {
-    const sid = row.session.id;
-    const { session, workspaceId } = resolveSessionRecord(
-      data.snapshot,
-      row,
-      workspaces,
-      data.transcript.exported_at,
-    );
-    sessions[sid] = session;
-    if (!resolvedWorkspaceId && workspaceId) resolvedWorkspaceId = workspaceId;
-
-    const view = data.transcript_views[sid];
-    if (view) collectViewEntities(view, entities);
-    collectCapturedSessionArtifacts(data.snapshot, sid, entities.artifacts);
-  }
-
-  if (!resolvedWorkspaceId) {
-    resolvedWorkspaceId = Object.keys(workspaces)[0] ?? '';
-  }
-
-  useLiveStore.getState().replaceSnapshots({
-    workspaces,
-    sessions,
-    messages: entities.messages,
-    tools: entities.tools,
-    tasks: entities.tasks,
-    subagents: entities.subagents,
-    artifacts: entities.artifacts,
-    surfaces: entities.surfaces as Record<string, never>,
-  });
-
-  return { workspaceId: resolvedWorkspaceId };
-}

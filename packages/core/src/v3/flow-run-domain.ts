@@ -81,8 +81,6 @@ export const workflowProposalSchema = z
   })
   .passthrough();
 
-export type WorkflowProposal = z.infer<typeof workflowProposalSchema>;
-
 /** The live workflow a `workflow` flow publishes; other flows publish no view. */
 export const workflowViewSchema = z
   .object({
@@ -137,8 +135,6 @@ export const flowStepUsageSchema = z
   })
   .passthrough();
 
-export type FlowStepUsage = z.infer<typeof flowStepUsageSchema>;
-
 export const flowRecordedStepSchema = z
   .object({
     invocation: z.string(),
@@ -148,8 +144,6 @@ export const flowRecordedStepSchema = z
     usage: flowStepUsageSchema.optional(),
   })
   .passthrough();
-
-export type FlowRecordedStep = z.infer<typeof flowRecordedStepSchema>;
 
 /** A typed outcome: why a run ended without a result (for example `flow_stall`). */
 export const flowOutcomeSchema = z

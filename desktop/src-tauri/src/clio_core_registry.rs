@@ -129,12 +129,6 @@ pub(crate) fn runtime_state_dir_for_user(user_dir: Option<&Path>) -> Option<Path
         .map(|home| machine_state_dir_for_user(Path::new(&home), user_dir))
 }
 
-/// `<home>/.clio/hosts/<this machine's host key>`.
-#[allow(dead_code)]
-fn machine_state_dir(home: &Path) -> PathBuf {
-    machine_state_dir_for_user(home, None)
-}
-
 fn machine_state_dir_for_user(home: &Path, user_dir: Option<&Path>) -> PathBuf {
     let current = agent_state_root_for_user(
         home,
@@ -152,11 +146,6 @@ fn machine_state_dir_for_user(home: &Path, user_dir: Option<&Path>) -> PathBuf {
 }
 
 /// Mirrors Python paths.host_state_dir, keeping cross-drive Windows homes self-contained.
-#[allow(dead_code)]
-fn agent_state_root(home: &Path, env: impl Fn(&str) -> Option<PathBuf>) -> PathBuf {
-    agent_state_root_for_user(home, env, None)
-}
-
 fn agent_state_root_for_user(
     home: &Path,
     env: impl Fn(&str) -> Option<PathBuf>,

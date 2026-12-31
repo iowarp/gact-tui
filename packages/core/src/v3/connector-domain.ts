@@ -15,7 +15,6 @@ export const connectorNeedKindSchema = forwardCompatibleEnum([
   'secret',
   'value',
 ]);
-export type ConnectorNeedKind = z.infer<typeof connectorNeedKindSchema>;
 
 const wireText = z
   .string()
@@ -84,7 +83,6 @@ export const connectorStatusSchema = forwardCompatibleEnum([
   'unreachable',
   'starting',
 ]);
-export type ConnectorStatus = z.infer<typeof connectorStatusSchema>;
 
 /**
  * A check in flight (`status: "starting"`): when it started, the seconds so far at the
@@ -141,7 +139,6 @@ export const connectorUnavailableSchema = z.object({
   message: wireText,
   desktop: desktopFactSchema.nullish().transform((value) => value ?? undefined),
 });
-export type ConnectorUnavailable = z.infer<typeof connectorUnavailableSchema>;
 
 export const connectorSchema = z
   .object({
@@ -323,10 +320,4 @@ export function isAgentNeeds(payload: unknown): boolean {
 /** Whether a `connector_setup` payload is the agent's offer to add a plugin here. */
 export function isPluginOffer(payload: unknown): boolean {
   return connectorSetupPayload(payload)?.intent === 'add_plugin';
-}
-
-/** The needs still blocking a connector: what its state names, in the entry's order. */
-export function missingNeeds(connector: Connector): ConnectorNeed[] {
-  const named = new Set(connector.state.needs);
-  return connector.needs.filter((need) => named.has(need.key));
 }

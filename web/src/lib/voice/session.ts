@@ -197,10 +197,6 @@ export class VoiceDictationController {
     }
   }
 
-  reportProblem(problem: VoiceProblem): void {
-    this.update({ problem });
-  }
-
   async start(params: {
     engine: VoiceEngine;
     target: DictationTarget;
@@ -462,10 +458,6 @@ export class VoiceDictationController {
       return true;
     }
     return false;
-  }
-
-  hasPendingStart(ownerKey: string): boolean {
-    return this.pendingStart !== null && !this.pendingStart.cancelled && this.pendingStart.ownerKey === ownerKey;
   }
 
   /**

@@ -58,8 +58,3 @@ export function categoryToken(value: string | number | boolean): (typeof CATEGOR
 export function categoryColor(value: string | number | boolean): string {
   return readThemeColor(categoryToken(value));
 }
-
-/** Forget every held slot (tests). */
-export function resetCategoryColors(): void {
-  held.clear();
-}

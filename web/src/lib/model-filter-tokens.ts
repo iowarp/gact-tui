@@ -31,11 +31,6 @@ function slug(value: string): string {
   return value.toLowerCase().replaceAll(/[^a-z0-9:]+/gu, '-');
 }
 
-/** The token a tag's chip adds when clicked, or `undefined` for a tag that is not filterable. */
-export function tagFilterToken(tag: ModelCapabilityTag): ModelFilterToken | undefined {
-  return tagFilterTokens(tag)[0];
-}
-
 /** Every token a tag filters by (a task tag: its model type, then its Hub tasks). */
 export function tagFilterTokens(tag: ModelCapabilityTag): ModelFilterToken[] {
   if (tag.axis === 'task') {

@@ -313,13 +313,6 @@ export interface WorkspaceResourceStructureNode {
   node: unknown;
 }
 
-export interface WorkspaceResourceSearchResult {
-  resource_id: string;
-  query: string;
-  matches: Array<{ line: number; text: string }>;
-  truncated: boolean;
-}
-
 export interface ResourceDeliveryRecord {
   id: string;
   workspace_id: string;

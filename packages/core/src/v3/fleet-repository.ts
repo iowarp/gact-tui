@@ -103,8 +103,7 @@ export type AccountUsage = z.infer<typeof accountUsageSchema>;
 export type FleetSpend = z.infer<typeof spendSchema>;
 /** One connected account: its billing, health, usage windows, balance and spend. */
 export type FleetAccount = z.infer<typeof fleetAccountSchema>;
-/** One model an account serves, with the facts model selection checks. */
-export type FleetEntry = z.infer<typeof fleetEntrySchema>;
+
 export type Fleet = z.infer<typeof fleetSchema>;
 
 /** The fleet: connected accounts, their usage and spend, and the models they serve. */

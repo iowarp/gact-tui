@@ -5,7 +5,6 @@ import {
   commandDefinitionSchema,
   mcpServerDefinitionSchema,
   messageSchema,
-  operationalRunSchema,
   pendingInteractionOrDegradedSchema,
   permissionLedgerItemSchema,
   promptDefinitionSchema,
@@ -211,9 +210,7 @@ export const pendingInteractionListSchema = z.object({
   cursor: z.string().optional(),
   unchanged: z.boolean().optional(),
 });
-export const operationalRunListSchema = z.object({
-  runs: z.array(operationalRunSchema).default([]),
-});
+
 export const workspaceFileListSchema = z.object({
   entries: z.array(workspaceFileEntrySchema).default([]),
   // Whether the server's capped walk stopped before enumerating everything.

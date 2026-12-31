@@ -89,14 +89,6 @@ export const pluginTabOpenedSchema: z.ZodType<PluginTabOpened, z.ZodTypeDef, unk
   .passthrough()
   .transform(({ tab, surfaces, revision }) => ({ tab, surfaces, revision }));
 
-/** The `plugin_tab.*` events that keep an open tab current. */
-export const PLUGIN_TAB_EVENT_TYPES = [
-  'plugin_tab.surface.upserted',
-  'plugin_tab.surface.deleted',
-  'plugin_tab.refreshed',
-  'plugin_tab.unavailable',
-] as const;
-
 export type PluginTabEvent =
   | { type: 'plugin_tab.surface.upserted'; tab_id: string; revision: number; surface: A2UISurface }
   | { type: 'plugin_tab.surface.deleted'; tab_id: string; revision: number; surface_id: string }

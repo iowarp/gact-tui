@@ -11,7 +11,6 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { AlertTriangleIcon, BotIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
-import { AskError } from './ask-card';
 import { STORE_REFUSED } from './composer-failure';
 import { unlistedOwnerName } from './workspace-route-state';
 import { t, ph } from '@lingui/core/macro';
@@ -84,9 +83,4 @@ export function OwnerAttribution({
       <span className="truncate">{ownerLabel ?? unlistedOwnerName()}</span>
     </span>
   );
-}
-
-/** The server's authoritative rejection for THIS card's last attempt, never a list-wide read failure. */
-export function ResponseErrorNotice({ error }: { error?: Error }) {
-  return <AskError className="ml-0" error={error} />;
 }

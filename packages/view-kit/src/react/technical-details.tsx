@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.js';
 import { cn } from './cn.js';
 import { HeldKeyBadge, ShortcutKeys } from './shortcuts.js';
@@ -91,30 +91,3 @@ export function TechnicalDetails({
   );
 }
 
-/**
- * The same Technical details line for a surface that opens the content in a dialog frame
- * instead of inline (a decision card, whose facts must stay in view).
- */
-export function TechnicalDetailsButton({
-  title,
-  keyChip,
-  className,
-  ...buttonProps
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'title'> & {
-  title: string;
-  /** The key chip after the title, for a surface that opens it with a key (D). */
-  keyChip?: ReactNode;
-}) {
-  return (
-    <button
-      {...buttonProps}
-      aria-haspopup="dialog"
-      className={cn(TRIGGER_CLASS, className)}
-      type="button"
-    >
-      <ChevronRightIcon aria-hidden="true" className="size-3 shrink-0" />
-      {title}
-      {keyChip}
-    </button>
-  );
-}

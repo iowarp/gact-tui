@@ -154,6 +154,5 @@ export const THEME_TOKENS = [...COLOR_TOKENS, ...FONT_TOKENS, ...LENGTH_TOKENS] 
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type FontToken = (typeof FONT_TOKENS)[number];
-export type ThemeToken = (typeof THEME_TOKENS)[number];
 
 export const CATEGORY_TOKENS = COLOR_TOKENS.filter((token) => token.startsWith('category-'));

@@ -185,7 +185,6 @@ export interface ArchivePieceStore {
   readonly sessions: readonly ArchiveSessionPieceEntry[];
   sessionEntry(sessionId: string): ArchiveSessionPieceEntry | undefined;
   getLoadedView(sessionId: string): ArchiveTranscriptView | undefined;
-  initialViewsForSpawnIndex(): Readonly<Record<string, ArchiveTranscriptView>>;
   loadSessionView(sessionId: string): Promise<ArchiveTranscriptView>;
   loadRawSessionMeta(sessionId: string): Promise<ArchiveRawSessionMeta>;
   loadRawToolBucket(pieceId: string): Promise<RecordedTool[]>;
@@ -195,23 +194,10 @@ export interface ArchivePieceStore {
     ids: readonly string[],
   ): Promise<{ tools: ToolInvocation[]; missing: string[] }>;
   loadSpilledOutput(sourcePath: string): Promise<string | undefined>;
-  loadSpilledBytes(sourcePath: string): Promise<Uint8Array | undefined>;
   hasSpilledOutput(sourcePath: string): boolean;
   loadJsonPiece<T = unknown>(pieceId: string): Promise<T>;
   loadBytesPiece(pieceId: string): Promise<Uint8Array>;
-  loadTextPiece(pieceId: string): Promise<string>;
   readonly legacyTranscript?: unknown;
-}
-
-/** Read a session's recorded surfaces from either legacy arrays or piece-index objects. */
-export function snapshotSessionSurfaces(
-  snapshot: ArchiveSnapshot | SessionReviewSnapshot,
-  sessionId: string,
-): unknown[] {
-  const entry = snapshot.sessions?.[sessionId];
-  if (!entry) return [];
-  if (Array.isArray(entry)) return entry;
-  return Array.isArray(entry.surfaces) ? entry.surfaces : [];
 }
 
 /**
@@ -646,11 +632,6 @@ export async function createPiecesArchiveStore(
     sessions: index.sessions,
     sessionEntry: (sessionId) => sessionsById.get(sessionId),
     getLoadedView,
-    initialViewsForSpawnIndex: () => {
-      const entries = childViewCache.snapshotEntries();
-      if (rootViewPinned) entries.unshift([rootViewPinned.sessionId, rootViewPinned.view]);
-      return Object.fromEntries(entries);
-    },
     loadSessionView,
     loadRawSessionMeta: async (sessionId) => {
       const cached = rawMetaCache.get(sessionId);
@@ -746,17 +727,8 @@ export async function createPiecesArchiveStore(
       const bytes = await loadBytesPiece(descriptor.piece);
       return new TextDecoder().decode(bytes);
     },
-    loadSpilledBytes: async (sourcePath) => {
-      const key = outputKey(sourcePath);
-      const descriptor = spilledByKey.get(key);
-      if (descriptor) return loadBytesPiece(descriptor.piece);
-      const inline = inlineTextByKey.get(key);
-      if (inline !== undefined) return new TextEncoder().encode(inline);
-      return undefined;
-    },
     loadJsonPiece,
     loadBytesPiece,
-    loadTextPiece: loadBlobText,
   };
 }
 
@@ -839,7 +811,6 @@ export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePiec
     legacyTranscript: legacy.transcript,
     sessionEntry: (sessionId) => sessionsById.get(sessionId),
     getLoadedView: (sessionId) => legacy.transcript_views[sessionId],
-    initialViewsForSpawnIndex: () => legacy.transcript_views,
     loadSessionView: async (sessionId) => legacy.transcript_views[sessionId] ?? emptyView,
     loadRawSessionMeta: async (sessionId) => {
       const row = rowsById.get(sessionId);
@@ -893,17 +864,10 @@ export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePiec
     },
     hasSpilledOutput: (sourcePath) => inlineTextByKey.has(outputKey(sourcePath)),
     loadSpilledOutput: async (sourcePath) => inlineTextByKey.get(outputKey(sourcePath)),
-    loadSpilledBytes: async (sourcePath) => {
-      const text = inlineTextByKey.get(outputKey(sourcePath));
-      return text !== undefined ? new TextEncoder().encode(text) : undefined;
-    },
     loadJsonPiece: async <T = unknown>(pieceId: string): Promise<T> => {
       throw new Error(`Piece "${pieceId}" is unavailable in legacy archive mode.`);
     },
     loadBytesPiece: async (pieceId: string): Promise<Uint8Array> => {
-      throw new Error(`Piece "${pieceId}" is unavailable in legacy archive mode.`);
-    },
-    loadTextPiece: async (pieceId: string): Promise<string> => {
       throw new Error(`Piece "${pieceId}" is unavailable in legacy archive mode.`);
     },
   };

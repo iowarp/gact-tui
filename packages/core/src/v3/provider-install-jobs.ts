@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 /** A provider support install's lifecycle (`queued` waits for another provider's install). */
 export const providerInstallStates = ['queued', 'installing', 'done', 'failed'] as const;
-export type ProviderInstallState = (typeof providerInstallStates)[number];
 
 /**
  * One provider support install job (`POST /v1/providers/{id}/install?wait=false`,
@@ -34,7 +33,6 @@ export const providerInstallJobListSchema = z.object({
   running: z.boolean(),
   installs: z.array(providerInstallJobSchema),
 });
-export type ProviderInstallJobList = z.infer<typeof providerInstallJobListSchema>;
 
 /**
  * The answer of an agent that predates install jobs (a blocking 200

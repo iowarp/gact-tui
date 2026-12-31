@@ -1,7 +1,6 @@
 import {
   createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -45,15 +44,6 @@ export function ConversationDisplayProvider({ children }: PropsWithChildren) {
       {children}
     </ConversationDisplayContext.Provider>
   );
-}
-
-/** Returns the user's conversation-detail preference. */
-// Provider and hook intentionally share one private context identity.
-// oxlint-disable-next-line react/only-export-components
-export function useConversationDisplay(): ConversationDisplayContextValue {
-  const context = useContext(ConversationDisplayContext);
-  if (!context) throw new Error('useConversationDisplay must be used within AppProviders');
-  return context;
 }
 
 function readStoredMode(): ConversationDisplayMode {

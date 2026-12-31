@@ -1,4 +1,4 @@
-//! First-run install/repair runner feeding the boot lifecycle.
+//! First-run install and update runner feeding the boot lifecycle.
 //!
 //! Runs the upstream clio-agent installer, streaming progress to the
 //! frontend as Tauri events; on success re-kicks the supervisor's
@@ -33,7 +33,7 @@ use crate::supervisor_update_verify::{bundled_update_verify_steps, run_verify_st
 /// re-polls `get_backend`, the supervisor is already back in `Starting` and
 /// will flip to `Ready` (not loop back to `NeedsInstall`).
 ///
-/// A beta desktop installs and repairs the agent of its own beta release; with no
+/// A beta desktop installs the agent of its own beta release; with no
 /// options the installer would pick the latest stable release instead.
 ///
 /// `agent_home` is the desktop's agent store (the backend's user dir). The
@@ -41,17 +41,16 @@ use crate::supervisor_update_verify::{bundled_update_verify_steps, run_verify_st
 /// one the desktop runs its agent on, rather than the default home.
 pub fn install_clio<R, F>(
     app: AppHandle<R>,
-    force: bool,
     agent_home: Option<PathBuf>,
     on_success: F,
 ) where
     R: tauri::Runtime,
     F: FnOnce(),
 {
-    reset_boot_log(if force { "repair" } else { "install" });
+    reset_boot_log("install");
     let own_beta =
         crate::package_version::beta_release_tag(&app.package_info().version.to_string());
-    let (program, args) = install_command_versioned(force, own_beta.as_deref());
+    let (program, args) = install_command_versioned(own_beta.as_deref());
     let env = installer_store_env(agent_home.as_deref());
     run_install_command(app, program, args, env, Vec::new(), on_success);
 }
@@ -61,7 +60,6 @@ pub fn install_clio<R, F>(
 /// default `develop` ref — identical to {@link install_clio}.
 pub fn install_clio_versioned<R, F>(
     app: AppHandle<R>,
-    force: bool,
     target_version: Option<String>,
     agent_home: Option<PathBuf>,
     on_success: F,
@@ -69,15 +67,13 @@ pub fn install_clio_versioned<R, F>(
     R: tauri::Runtime,
     F: FnOnce(),
 {
-    // Fresh transcript for this install/repair/update attempt.
+    // Fresh transcript for this install or update attempt.
     reset_boot_log(if target_version.is_some() {
         "update"
-    } else if force {
-        "repair"
     } else {
         "install"
     });
-    let (program, args) = install_command_versioned(force, target_version.as_deref());
+    let (program, args) = install_command_versioned(target_version.as_deref());
     let env = installer_store_env(agent_home.as_deref());
     run_install_command(app, program, args, env, Vec::new(), on_success);
 }

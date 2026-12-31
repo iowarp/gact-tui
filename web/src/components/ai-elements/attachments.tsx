@@ -459,14 +459,3 @@ export const AttachmentHoverCardContent = ({
 // ============================================================================
 // AttachmentEmpty - Empty state
 // ============================================================================
-
-export type AttachmentEmptyProps = HTMLAttributes<HTMLDivElement>;
-
-export const AttachmentEmpty = ({ className, children, ...props }: AttachmentEmptyProps) => (
-  <div
-    className={cn('flex items-center justify-center p-4 text-muted-foreground text-sm', className)}
-    {...props}
-  >
-    {children ?? t`No attachments`}
-  </div>
-);

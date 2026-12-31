@@ -1,27 +1,5 @@
-import { t } from '@lingui/core/macro';
-import { useAllJobs } from '@/hooks/use-job-snapshots';
 import { jobKey, type JobSnapshot } from '@/lib/job-snapshot';
-import { ListGroupLabel } from './primitives/list-row';
 import { JobCard } from './job-card';
-
-/**
- * The scheduler jobs the agent's tools started, each as the same card the
- * submit question and the transcript draw. Nothing renders until a job exists.
- */
-export function InfrastructureJobs() {
-  const jobs = useAllJobs();
-  if (!jobs.length) return null;
-  return (
-    <section
-      aria-label={t`Jobs`}
-      className="flex min-w-0 flex-col pt-2"
-      data-slot="infrastructure-jobs"
-    >
-      <ListGroupLabel wrap>{t`Jobs`}</ListGroupLabel>
-      <InfrastructureJobCards jobs={jobs} />
-    </section>
-  );
-}
 
 /** Jobs as the shared node card, one per job. */
 export function InfrastructureJobCards({ jobs }: { jobs: JobSnapshot[] }) {

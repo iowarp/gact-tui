@@ -28,5 +28,4 @@ export const savedServerSchema = z.object({
 
 export const savedServerListSchema = z.object({ servers: z.array(savedServerSchema) });
 
-export type SavedServerCheck = z.infer<typeof savedServerCheckSchema>;
 export type SavedServer = z.infer<typeof savedServerSchema>;

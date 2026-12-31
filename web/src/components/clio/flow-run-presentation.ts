@@ -1171,55 +1171,6 @@ export function flowRowCount(count: number, stepwise: boolean, flow: string | un
   return plural(count, { one: '# task', other: '# tasks' });
 }
 
-const TALLY_ORDER: Record<FlowTone, number> = {
-  done: 0,
-  running: 1,
-  waiting: 2,
-  proposed: 3,
-  partial: 4,
-  blocked: 5,
-  failed: 6,
-  cancelled: 7,
-  unknown: 8,
-};
-
-/** Counts of steps by state, in words: "1 done, 1 failed, 3 skipped". */
-export function stepTally(states: readonly FlowState[]): string {
-  const counts = new Map<string, { state: FlowState; count: number }>();
-  for (const state of states) {
-    const existing = counts.get(state.word);
-    if (existing) existing.count += 1;
-    else counts.set(state.word, { state, count: 1 });
-  }
-  return [...counts.values()]
-    .sort((a, b) => TALLY_ORDER[a.state.tone] - TALLY_ORDER[b.state.tone])
-    .map(({ state, count }) => {
-      if (state.tone === 'done') {
-        return plural(count, { one: '# done', other: '# done' });
-      }
-      if (state.tone === 'partial') {
-        return plural(count, { one: '# partial', other: '# partial' });
-      }
-      if (state.tone === 'blocked') {
-        return plural(count, { one: '# blocked', other: '# blocked' });
-      }
-      if (state.tone === 'running') {
-        return plural(count, { one: '# running', other: '# running' });
-      }
-      if (state.tone === 'waiting') {
-        return plural(count, { one: '# waiting', other: '# waiting' });
-      }
-      if (state.tone === 'failed') {
-        return plural(count, { one: '# failed', other: '# failed' });
-      }
-      return t({
-        message: `${count} ${state.word}`,
-        comment: 'A count of steps and their state, e.g. "3 skipped"',
-      });
-    })
-    .join(', ');
-}
-
 /**
  * The script the agent wrote, as JSON a person can copy: the workflow's steps
  * (live, including steps editors added) with its task and editing bounds, or a

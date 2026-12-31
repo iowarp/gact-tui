@@ -88,10 +88,6 @@ pub struct BrandInstall {
     /// Default git ref the installer should check out.
     #[serde(rename = "ref")]
     pub r#ref: String,
-    /// Env var overriding [`Self::r#ref`].
-    pub ref_env: String,
-    /// Env var that forces a reinstall (rebuild a broken runtime).
-    pub force_env: String,
     /// Windows installer URL (piped to `iex`).
     pub windows_url: String,
     /// macOS/Linux installer URL (piped to `bash`).

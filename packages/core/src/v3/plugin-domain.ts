@@ -77,8 +77,6 @@ export const pluginUnavailableSchema = z.object({
   details: z.record(z.string(), z.unknown()).optional(),
 });
 
-export type PluginUnavailable = z.infer<typeof pluginUnavailableSchema>;
-
 /** One external agent a plugin brings; `/v1/external-agents` lists the rest of it. */
 export const pluginPeerSchema = z
   .object({
@@ -345,7 +343,6 @@ export const localPublicationSchema = z.object({
   published_at: z.string(),
   private: z.boolean(),
 });
-export type LocalPublication = z.infer<typeof localPublicationSchema>;
 
 /** Whether this host can publish to GitHub, and what it published last. */
 export const localPublishStatusSchema = z.object({
@@ -387,7 +384,6 @@ export const marketplaceValidationSchema = z.object({
   declared_requires: strings,
   missing_skills: strings,
 });
-export type MarketplaceValidation = z.infer<typeof marketplaceValidationSchema>;
 
 /** Persisted pull request record for a public-marketplace submission. */
 export const marketplaceSubmissionRecordSchema = z
@@ -536,8 +532,6 @@ export const promptSectionSchema = z.object({
   section: z.string(),
   fragments: z.array(promptFragmentSchema).default([]),
 });
-
-export type PromptSection = z.infer<typeof promptSectionSchema>;
 
 /** The resolution's agent identity (a user agent names its parent in `parent`). */
 export const resolvedAgentSchema = z

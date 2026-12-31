@@ -2,7 +2,6 @@ import { ConnectedStorageRepository } from './connected-storage-repository.js';
 import {
   modelAcquisitionSchema,
   modelInventorySchema,
-  modelSearchSchema,
   modelSearchPageSchema,
   modelRegistryDetailsSchema,
   type ModelDownloadInput,
@@ -16,14 +15,6 @@ export class ModelAcquisitionRepository extends ConnectedStorageRepository {
       path: `/v1/infrastructure/models/details?repository=${encodeURIComponent(repository)}`,
       signal,
       decode: (value) => modelRegistryDetailsSchema.parse(value),
-    });
-  }
-  public searchModels(query: string, signal?: AbortSignal) {
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/infrastructure/models/search?q=${encodeURIComponent(query)}`,
-      signal,
-      decode: (value) => modelSearchSchema.parse(value),
     });
   }
   public searchModelsPage(

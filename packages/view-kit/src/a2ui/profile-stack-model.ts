@@ -91,11 +91,6 @@ export function excludedList(value: unknown): string[] {
   return Array.isArray(value) ? [...new Set(value.map(String))].sort() : [];
 }
 
-export function toggleExcluded(current: unknown, id: string): string[] {
-  const list = excludedList(current);
-  return list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id].sort();
-}
-
 /** The profile nearest a point in plot space, within `tolerance` value units. */
 export function nearestProfile(
   profiles: readonly Profile[],

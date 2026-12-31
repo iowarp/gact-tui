@@ -13,7 +13,6 @@ import type {
   WorkspaceResource,
   WorkspaceResourceDerivatives,
   WorkspaceResourceProcessing,
-  WorkspaceResourceSearchResult,
   WorkspaceResourceStructure,
   WorkspaceReference,
   MentionRows,
@@ -32,7 +31,6 @@ import {
   workspaceResourceSchema,
   workspaceResourceDerivativesSchema,
   workspaceResourceProcessingSchema,
-  workspaceResourceSearchResultSchema,
   workspaceResourceStructureNodeSchema,
   workspaceResourceStructureSchema,
   workspaceReferenceSchema,
@@ -471,20 +469,6 @@ export class ComposerRepository extends ArtifactPreviewRepository {
       method: 'GET',
       path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/resources/${encodeURIComponent(resourceId)}/structure/${encodeURIComponent(collection)}/${index}`,
       decode: (value) => workspaceResourceStructureNodeSchema.parse(value),
-      signal,
-    });
-  }
-
-  public searchResource(
-    workspaceId: string,
-    resourceId: string,
-    query: string,
-    signal?: AbortSignal,
-  ): Promise<WorkspaceResourceSearchResult> {
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/resources/${encodeURIComponent(resourceId)}/search?q=${encodeURIComponent(query)}`,
-      decode: (value) => workspaceResourceSearchResultSchema.parse(value),
       signal,
     });
   }

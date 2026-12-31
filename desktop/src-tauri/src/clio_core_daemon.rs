@@ -7,7 +7,7 @@
 //! managed backend, a CLI, a dev server — shares it and registers itself as a
 //! client. The daemon is normally released by the Python server's own
 //! `atexit` hook (`clio_agent.arc.storage.release_runtime_client`) on a
-//! graceful shutdown, but `supervisor_shutdown`'s `owned_descendants_by_age` sweep
+//! graceful shutdown, but `supervisor_shutdown`'s `owned_descendants_by_age_scoped` sweep
 //! deliberately SPARES the daemon from the force-kill tree — so if the
 //! graceful request stalls past `GRACEFUL_SHUTDOWN_STALL` and this desktop
 //! falls through to `TerminateProcess` on its own backend, that backstop
@@ -130,21 +130,6 @@ pub(crate) enum DaemonOutcome {
 /// explicitly — this function never reads the environment itself, so a test
 /// can point it at an isolated temp directory instead of the real `~/.clio`.
 pub(crate) fn release_idle_daemon_on_quit(state_dir: &Path) -> DaemonOutcome {
-    decide_and_act(state_dir)
-}
-
-/// Startup orphan cleanup: if the daemon is running with ZERO live clients (a
-/// crash left it behind), stop it before this desktop spawns its own managed
-/// backend, so that backend's connect-or-spawn creates a FRESH daemon against
-/// the CURRENT config instead of attaching to a stale orphan. A daemon with
-/// live clients is left alone — the caller attaches to it normally.
-///
-/// Shares the exact same decision + stop sequence as
-/// [`release_idle_daemon_on_quit`] (an orphan is, by definition, a daemon
-/// nothing is attached to — the same state a normal quit leaves behind), kept
-/// as a separate entry point only so each call site logs its own framing.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn stop_orphaned_daemon_before_boot(state_dir: &Path) -> DaemonOutcome {
     decide_and_act(state_dir)
 }
 

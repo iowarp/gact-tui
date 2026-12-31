@@ -1,5 +1,4 @@
-import { createContext, useContext, useEffect } from 'react';
-import { usePracticeLayer } from './practice/practice-layer-context';
+import { createContext, useContext } from 'react';
 import { defaultSchoolRecord } from './record';
 import type { Resume, SchoolRecord, TutorialId } from './types';
 
@@ -45,23 +44,4 @@ export const SchoolContext = createContext<SchoolControls>({
 
 export function useSchool(): SchoolControls {
   return useContext(SchoolContext);
-}
-
-/**
- * Automatic first-open mount trigger for a taught feature (e.g. Providers,
- * Extensions, Remote tools, Relay Compute). Never fires inside a PracticeLayer.
- */
-export function useSchoolTrigger(
-  id: TutorialId,
-  options?: { enabled?: boolean; resume?: Resume },
-): void {
-  const practice = usePracticeLayer();
-  const { intercept } = useSchool();
-  const enabled = options?.enabled ?? true;
-  const resume = options?.resume;
-
-  useEffect(() => {
-    if (practice || !enabled) return;
-    intercept(id, resume);
-  }, [enabled, id, intercept, practice, resume]);
 }

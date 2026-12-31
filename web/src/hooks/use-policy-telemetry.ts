@@ -61,21 +61,6 @@ export function usePreviewPolicyWire() {
   });
 }
 
-export function usePruneProvenanceJournals() {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (options: { maxTotalMb?: number; retentionDays?: number } = {}) =>
-      repository.pruneProvenanceJournals(options),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('telemetry-status', connectionScope(settings)),
-      });
-    },
-  });
-}
-
 export function useFlushTelemetrySpool() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();

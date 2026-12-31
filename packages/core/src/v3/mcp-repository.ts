@@ -184,18 +184,6 @@ export class McpRepository extends LatexRepository {
       signal,
     });
   }
-  public forgetMcpAuthorization(
-    name: string,
-    signal?: AbortSignal,
-  ): Promise<{ name: string; state: 'signed_out' }> {
-    return this.transport.request({
-      method: 'DELETE',
-      path: `/v1/mcp/configuration/${encodeURIComponent(name)}/authorization`,
-      decode: (value) =>
-        z.object({ name: z.string(), state: z.literal('signed_out') }).parse(value),
-      signal,
-    });
-  }
   /** Prepare the selected workspace's MCP fleet without creating a session. */
   public warmWorkspace(workspaceId: string, signal?: AbortSignal) {
     return this.transport.request({

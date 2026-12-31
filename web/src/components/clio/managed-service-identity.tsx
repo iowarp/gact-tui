@@ -1,11 +1,8 @@
 import type { ManagedServiceDefinition } from '@clio/core/v3';
 import { ActivityIcon, NetworkIcon, PackageIcon } from 'lucide-react';
-import { ClioStatus } from '@clio/view-kit/react/status';
 import { BrandIcon } from './brand-icon';
-import { vocab } from '@/lib/brand-vocabulary';
-import { managedServiceStatus } from '@/lib/managed-service-status';
 import { engineId } from './managed-service-gpus';
-import { t, ph } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 /** Packaged provider marks, with a neutral capability icon when no vendor mark exists. */
 export function ManagedServiceLogo({
@@ -32,18 +29,6 @@ export function ManagedServiceLogo({
       ) : (
         <PackageIcon aria-hidden="true" className="size-5" />
       )}
-    </span>
-  );
-}
-
-/** Report observed readiness separately from installation and verification. */
-export function ManagedServiceState({ service }: { service: ManagedServiceDefinition }) {
-  const status = managedServiceStatus(service);
-  return (
-    <span
-      data-hint={t`Running means the service is responding. Connect makes it available to ${ph({ agent: vocab.agent })}; stopping the service does not remove its configuration.`}
-    >
-      <ClioStatus label={status.label} value={status.value} />
     </span>
   );
 }

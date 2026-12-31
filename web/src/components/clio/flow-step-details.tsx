@@ -1347,8 +1347,6 @@ export function FlowStepInlineBand({
   );
 }
 
-export const FlowPickDetails = FlowStepInlineBand;
-
 function StepBandFrame({
   name,
   status,

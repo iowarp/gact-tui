@@ -33,13 +33,6 @@ import { revocationOutcomeSchema } from './secret-storage-domain.js';
 const root = (workspaceId: string) => `/v1/workspaces/${encodeURIComponent(workspaceId)}/sources`;
 const sourcePath = (workspaceId: string, sourceId: string) =>
   `${root(workspaceId)}/${encodeURIComponent(sourceId)}`;
-const storageSignInSchema = z.object({
-  flow_id: z.string(),
-  authorization_url: z.string(),
-  user_code: z.string().optional(),
-  interval: z.number().positive().optional(),
-  automatic_callback: z.boolean().optional(),
-});
 
 /** Trusted setup and approved data on the connected CLIO, never the desktop implicitly. */
 export class ConnectedStorageRepository extends A2uiRepository {
@@ -64,21 +57,6 @@ export class ConnectedStorageRepository extends A2uiRepository {
     return this.transport.request({
       method: 'POST',
       path: '/v1/storage/obsidian/install',
-      decode: (value) => obsidianStatusSchema.parse(value),
-    });
-  }
-  public signInObsidian(input: { email: string; password: string; mfa?: string }) {
-    return this.transport.request({
-      method: 'POST',
-      path: '/v1/storage/obsidian/login',
-      body: input,
-      decode: (value) => obsidianStatusSchema.parse(value),
-    });
-  }
-  public signOutObsidian() {
-    return this.transport.request({
-      method: 'POST',
-      path: '/v1/storage/obsidian/logout',
       decode: (value) => obsidianStatusSchema.parse(value),
     });
   }
@@ -355,22 +333,6 @@ export class ConnectedStorageRepository extends A2uiRepository {
       decode: (value) => connectedSourceStateSchema.parse(value),
     });
   }
-  public cancelStorageAccountSignIn(provider: string, flowId: string) {
-    return this.transport.request({
-      method: 'POST',
-      path: `/v1/storage/accounts/${encodeURIComponent(provider)}/auth/cancel`,
-      body: { flow_id: flowId },
-      decode: (value) => z.object({ cancelled: z.boolean() }).parse(value),
-    });
-  }
-  public cancelSourceSignIn(workspaceId: string, sourceId: string, flowId: string) {
-    return this.transport.request({
-      method: 'POST',
-      path: `${sourcePath(workspaceId, sourceId)}/auth/cancel`,
-      body: { flow_id: flowId },
-      decode: (value) => z.object({ cancelled: z.boolean() }).parse(value),
-    });
-  }
   public storageProviders(signal?: AbortSignal) {
     return this.transport.request({
       method: 'GET',
@@ -397,22 +359,6 @@ export class ConnectedStorageRepository extends A2uiRepository {
             revocation: z.array(revocationOutcomeSchema).default([]),
           })
           .parse(value),
-    });
-  }
-  public startStorageAccountSignIn(provider: string, desktopRedirect?: string) {
-    return this.transport.request({
-      method: 'POST',
-      path: `/v1/storage/accounts/${encodeURIComponent(provider)}/auth/start`,
-      body: desktopRedirect ? { desktop_redirect: desktopRedirect } : {},
-      decode: (value) => storageSignInSchema.parse(value),
-    });
-  }
-  public completeStorageAccountSignIn(provider: string, flowId: string, callbackUrl: string) {
-    return this.transport.request({
-      method: 'POST',
-      path: `/v1/storage/accounts/${encodeURIComponent(provider)}/auth/complete`,
-      body: { flow_id: flowId, callback_url: callbackUrl },
-      decode: (value) => z.object({ authenticated: z.boolean() }).parse(value),
     });
   }
   public async connectedSources(workspaceId: string, signal?: AbortSignal) {
@@ -453,28 +399,6 @@ export class ConnectedStorageRepository extends A2uiRepository {
             notice: z.string().nullish(),
           })
           .parse(value),
-    });
-  }
-  public startSourceSignIn(workspaceId: string, sourceId: string, desktopRedirect?: string) {
-    return this.transport.request({
-      method: 'POST',
-      path: `${sourcePath(workspaceId, sourceId)}/auth/start`,
-      body: desktopRedirect ? { desktop_redirect: desktopRedirect } : undefined,
-      decode: (value) => storageSignInSchema.parse(value),
-    });
-  }
-  public completeSourceSignIn(
-    workspaceId: string,
-    sourceId: string,
-    flowId: string,
-    callbackUrl: string,
-  ) {
-    return this.transport.request({
-      method: 'POST',
-      path: `${sourcePath(workspaceId, sourceId)}/auth/complete`,
-      body: { flow_id: flowId, callback_url: callbackUrl },
-      decode: (value) =>
-        z.object({ authenticated: z.boolean(), source_id: z.string() }).parse(value),
     });
   }
   public beginSourceDraft(workspaceId: string, sourceId: string) {

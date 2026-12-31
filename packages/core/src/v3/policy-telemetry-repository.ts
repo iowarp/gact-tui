@@ -3,10 +3,8 @@ import {
   effectivePolicyResponseSchema,
   orgCaseReportListSchema,
   orgCaseReportReceiptSchema,
-  orgPolicyResponseSchema,
   otelHealthResponseSchema,
   policyTemplateResponseSchema,
-  provenancePruneResultSchema,
   telemetryRuntimeStatusSchema,
   telemetrySpoolFlushResultSchema,
   wirePreviewComparisonSchema,
@@ -14,11 +12,9 @@ import {
   type EffectivePolicyResponse,
   type OrgCaseReportList,
   type OrgCaseReportReceipt,
-  type OrgPolicyResponse,
   type OtelHealthResponse,
   type PolicyProfile,
   type PolicyTemplateResponse,
-  type ProvenancePruneResult,
   type TelemetryRuntimeStatus,
   type TelemetrySpoolFlushResult,
   type WirePreviewComparison,
@@ -28,7 +24,6 @@ import { RuntimePackagesRepository } from './runtime-packages-repository.js';
 import {
   approveAuthDelegationResponseSchema,
   authCredentialsResponseSchema,
-  createAuthDelegationResponseSchema,
   declinePendingDelegationResponseSchema,
   delegationPlanSchema,
   listAuthDelegationsResponseSchema,
@@ -39,8 +34,6 @@ import {
   type ApproveAuthDelegationRequest,
   type ApproveAuthDelegationResponse,
   type AuthCredentialsResponse,
-  type CreateAuthDelegationRequest,
-  type CreateAuthDelegationResponse,
   type DeclinePendingDelegationResponse,
   type DelegationPlan,
   type ListAuthDelegationsOptions,
@@ -108,23 +101,6 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
     });
   }
 
-  public pruneProvenanceJournals(
-    options: { maxTotalMb?: number; retentionDays?: number } = {},
-    signal?: AbortSignal,
-  ): Promise<ProvenancePruneResult> {
-    const params = new URLSearchParams();
-    if (options.maxTotalMb !== undefined) params.set('max_total_mb', String(options.maxTotalMb));
-    if (options.retentionDays !== undefined)
-      params.set('retention_days', String(options.retentionDays));
-    const qs = params.toString();
-    return this.transport.request({
-      method: 'POST',
-      path: `/v1/provenance/hygiene/prune${qs ? `?${qs}` : ''}`,
-      decode: (value) => provenancePruneResultSchema.parse(value),
-      signal,
-    });
-  }
-
   public telemetryStatus(signal?: AbortSignal): Promise<TelemetryRuntimeStatus> {
     return this.transport.request({
       method: 'GET',
@@ -148,16 +124,6 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
       method: 'GET',
       path: '/v1/otel/health',
       decode: (value) => otelHealthResponseSchema.parse(value),
-      signal,
-    });
-  }
-
-  public orgPolicy(seatId?: string, signal?: AbortSignal): Promise<OrgPolicyResponse> {
-    const qs = seatId ? `?${new URLSearchParams({ seat_id: seatId }).toString()}` : '';
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/org/policy${qs}`,
-      decode: (value) => orgPolicyResponseSchema.parse(value),
       signal,
     });
   }
@@ -312,19 +278,6 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
       path: '/v1/auth/delegations/plan',
       body: request,
       decode: (value) => delegationPlanSchema.parse(value),
-      signal,
-    });
-  }
-
-  public createAuthDelegation(
-    request: CreateAuthDelegationRequest,
-    signal?: AbortSignal,
-  ): Promise<CreateAuthDelegationResponse> {
-    return this.transport.request({
-      method: 'POST',
-      path: '/v1/auth/delegations',
-      body: request,
-      decode: (value) => createAuthDelegationResponseSchema.parse(value),
       signal,
     });
   }

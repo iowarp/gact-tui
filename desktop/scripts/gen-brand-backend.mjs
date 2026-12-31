@@ -155,16 +155,12 @@ function resolveBackend(raw) {
   } else {
     const di = DEFAULT_BACKEND.install ?? {
       ref: 'main',
-      refEnv: 'GACT_REF',
-      forceEnv: 'GACT_FORCE',
       windowsUrl: '',
       unixUrl: '',
       repoLabel: 'the configured backend',
     };
     install = {
       ref: b.install.ref ?? di.ref,
-      refEnv: b.install.refEnv ?? di.refEnv,
-      forceEnv: b.install.forceEnv ?? di.forceEnv,
       windowsUrl: b.install.windowsUrl ?? di.windowsUrl,
       unixUrl: b.install.unixUrl ?? di.unixUrl,
       repoLabel: b.install.repoLabel ?? di.repoLabel,

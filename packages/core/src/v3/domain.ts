@@ -233,35 +233,6 @@ export interface TurnAttempt {
   metadata?: Record<string, unknown>;
 }
 
-/** A reconnectable execution handle projected by the authoritative runs registry. */
-export interface OperationalRun {
-  progress?: Record<string, unknown>;
-  task_kind?: string;
-  description?: string;
-  cancel_requested?: boolean;
-  supported_actions?: string[];
-  handle_id: string;
-  task_id: string;
-  run_label: string;
-  live_state: RunState;
-  status: string;
-  protocol_status?: string;
-  status_reason?: string;
-  host: string;
-  placement: string;
-  parent_session_id: string;
-  child_session_id?: string;
-  created_at: string;
-  updated_at: string;
-  detached: boolean;
-  source: WireValue<'agent_task' | 'mcp_task' | 'relay_job'>;
-  ticker: {
-    state: RunState;
-    updated_at: string;
-    path?: string;
-  };
-}
-
 export interface ToolApprovalWait {
   permission_id: string;
   opened_at: string;
@@ -555,28 +526,6 @@ export interface AsyncProcess {
     workflow_state?: Record<string, unknown>;
   };
   metadata: Record<string, unknown>;
-}
-
-export interface RelayStatus {
-  configured: boolean;
-  host?: string;
-  mcp_url?: string;
-  http_url?: string;
-  credential_configured?: boolean;
-  configuration_scope?: WireValue<'none' | 'server' | 'agent_run'>;
-  can_manage?: boolean;
-  reachable?: boolean;
-  checked_at?: string;
-  reason?: string;
-  detail?: string;
-  credential_location?: CredentialLocationInfo;
-  details: Record<string, unknown>;
-}
-
-export interface RelayConnectionInput {
-  mcp_url: string;
-  http_url: string;
-  access_token?: string;
 }
 
 export interface ToolCatalogItem {

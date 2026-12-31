@@ -8,13 +8,6 @@ import { PromptRepository } from './prompt-repository.js';
  */
 const MEMORY_SEARCH_LIMIT = 50;
 
-export interface MessageSearchHit {
-  message_id: string;
-  part_id?: string;
-  snippet: string;
-  score?: number;
-}
-
 export interface MemorySearchHit {
   session_id: string;
   session_title: string;
@@ -37,24 +30,6 @@ export interface MemorySearchResult {
   hits: MemorySearchHit[];
   metadata: Record<string, unknown>;
 }
-
-export interface ContextSearchResult {
-  session_id: string;
-  query: string;
-  semantic: boolean;
-  hits: Array<{ scope: string; score: number }>;
-}
-
-const messageSearchSchema = z.object({
-  matches: z.array(
-    z.object({
-      message_id: z.string(),
-      part_id: z.string().optional(),
-      snippet: z.string(),
-      score: z.number().optional(),
-    }),
-  ),
-});
 
 const memorySearchSchema = z.object({
   query: z.string(),
@@ -79,29 +54,8 @@ const memorySearchSchema = z.object({
   metadata: z.record(z.unknown()).default({}),
 });
 
-const contextSearchSchema = z.object({
-  session_id: z.string(),
-  query: z.string(),
-  semantic: z.boolean().default(false),
-  hits: z.array(z.object({ scope: z.string(), score: z.number() })).default([]),
-});
-
 /** Authoritative message, memory, and context discovery routes. */
 export class SearchRepository extends PromptRepository {
-  public async searchSessionMessages(
-    sessionId: string,
-    query: string,
-    signal?: AbortSignal,
-  ): Promise<MessageSearchHit[]> {
-    const result = await this.transport.request({
-      method: 'GET',
-      path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/search?q=${encodeURIComponent(query)}`,
-      decode: (value) => messageSearchSchema.parse(value),
-      signal,
-    });
-    return result.matches;
-  }
-
   public searchMemory(
     query: string,
     options: {
@@ -121,23 +75,6 @@ export class SearchRepository extends PromptRepository {
       method: 'GET',
       path: `/v1/session-recall/search?${params.toString()}`,
       decode: (value) => memorySearchSchema.parse(value),
-      signal,
-    });
-  }
-
-  public searchContext(
-    sessionId: string,
-    query: string,
-    options: { scopePrefix?: string; limit?: number } = {},
-    signal?: AbortSignal,
-  ): Promise<ContextSearchResult> {
-    const params = new URLSearchParams({ q: query });
-    if (options.scopePrefix) params.set('scope_prefix', options.scopePrefix);
-    if (options.limit) params.set('k', String(options.limit));
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/sessions/${encodeURIComponent(sessionId)}/context/search?${params.toString()}`,
-      decode: (value) => contextSearchSchema.parse(value),
       signal,
     });
   }

@@ -1,7 +1,6 @@
 import {
   a2uiSurfaceSchema,
   type Artifact,
-  type SessionReviewSnapshot,
   type SubagentRun,
   type Task,
   type ToolInvocation,
@@ -80,14 +79,14 @@ import { archiveOmissions, findOmission } from './archive-omission-model';
 import { ArchiveOmissionNotice } from './archive-omissions';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
 import { SavedPluginView, UnsavedPluginView } from './archive-plugin-view';
-import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
+import type { ArchiveTarget } from './archive-orchestration-model';
 import {
   resolveArchiveSessionSurfaces,
   type ArchivePieceStore,
   type ArchiveSavedView,
   type ArchiveSessionPieceEntry,
 } from './archive-pieces';
-import type { RecordedPart, RecordedTool, SavedToolOutput } from './archive-timeline';
+import type { SavedToolOutput } from './archive-timeline';
 import { savedViewOf } from './saved-view-lookup';
 
 const SessionWorkView = lazy(() =>
@@ -96,21 +95,6 @@ const SessionWorkView = lazy(() =>
   })),
 );
 
-export interface ArchiveTranscriptRow {
-  session: {
-    id: string;
-    title: string;
-    created_at?: string;
-    workspace_id?: string;
-    metadata?: Record<string, unknown>;
-  };
-  messages: { id: string; role: string; created_at?: string; parts: RecordedPart[] }[];
-  tool_records: RecordedTool[];
-  loaded_skills: { event_id: string; skill_id?: string; file?: string; content?: string }[];
-  recording: unknown;
-  relationship?: ArchiveRelationship;
-}
-
 export interface ArchiveManifest extends ArchiveFileInventory {
   mode: string;
   omissions: unknown[];
@@ -118,17 +102,6 @@ export interface ArchiveManifest extends ArchiveFileInventory {
   artifacts: { artifact_id: string; name: string; archive_path?: string | null; path?: string }[];
   workspace_folders?: { source_path: string; archive_path: string }[];
   tool_output_files?: SavedToolOutput[];
-}
-
-export interface ArchiveSnapshotData extends SessionReviewSnapshot {
-  tool_output_text?: Record<string, string>;
-}
-
-export interface ArchiveData {
-  transcript_views: Record<string, ArchiveTranscriptView>;
-  transcript: ArchiveTranscriptRow & { children: ArchiveTranscriptRow[]; exported_at: string };
-  manifest: ArchiveManifest;
-  snapshot: ArchiveSnapshotData;
 }
 
 export type ArchivePrimaryTabId =

@@ -21,11 +21,6 @@ export const accessModes: Record<SourceAccess, SourceMode> = {
   editable: 'working_copy',
   write: 'write_enabled',
 };
-export const modeAccess: Record<SourceMode, SourceAccess> = {
-  read_only: 'read_only',
-  working_copy: 'editable',
-  write_enabled: 'write',
-};
 
 /** Access rows a provider's capabilities rule out, with the provider's own reason. */
 export function unavailableAccess(provider: {

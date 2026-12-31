@@ -9,7 +9,7 @@
  * The close waits for the end of the current task, so an immediate remount keeps
  * the view instead of making the call again.
  */
-import type { McpAppIdentity, McpAppOpenFromCallResult } from '@clio/core/v3';
+import type { McpAppOpenFromCallResult } from '@clio/core/v3';
 
 export type SurfaceOpenOutcome = McpAppOpenFromCallResult;
 
@@ -20,15 +20,6 @@ interface Entry {
 }
 
 const entries = new Map<string, Entry>();
-
-/** The identity that controls an opened view, or `undefined` for a failure. */
-export function openedIdentity(
-  sessionId: string,
-  outcome: SurfaceOpenOutcome | undefined,
-): McpAppIdentity | undefined {
-  if (!outcome?.ok) return undefined;
-  return { sessionId, appInstanceId: outcome.view.appInstanceId, dataRef: outcome.view.dataRef };
-}
 
 /** Share or make the open for `key`; call the returned release when the mount goes. */
 export function acquireSurfaceOpen(

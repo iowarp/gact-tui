@@ -33,18 +33,6 @@ const ENDPOINT_ONLY_PLUGIN_READS = [
   'mcp-servers',
 ] as const satisfies readonly ClioQueryNamespace[];
 
-/**
- * Reads, keyed by endpoint (and connection scope where supported), that a
- * marketplace or plugin change makes stale: the sources and their revisions
- * (About reads the installed commit from capabilities), the catalog, agents and
- * their resolutions, what `@` can name, a plugin's inspection, offers, tools, hooks and the MCP
- * servers plugins declare.
- */
-export const PLUGIN_DEPENDENT_READS = [
-  ...ENDPOINT_ONLY_PLUGIN_READS,
-  ...ENDPOINT_SCOPED_PLUGIN_READS,
-] as const satisfies readonly ClioQueryNamespace[];
-
 /** Reads keyed by the connection scope alone (it already carries the endpoint). */
 const SCOPED_PLUGIN_READS = [
   'plugin-pages',

@@ -6,7 +6,7 @@ import { useAgentPluginsSupported } from '@/hooks/use-session-agent';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { formatAgentScopeName, resolvedAgentName } from '@/lib/settings-agent-name';
+import { resolvedAgentName } from '@/lib/settings-agent-name';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 const BASE_STORAGE_KEY = 'clio.settings-brand-name.v1';
@@ -79,19 +79,4 @@ export function useSettingsBrandName(): string {
     if (resolved) rememberBaseName(settings.endpoint, resolved);
   }, [resolved, settings.endpoint]);
   return resolved ?? storedBaseNames()[settings.endpoint] ?? vocab.agent;
-}
-
-/**
- * The name Settings gives its agent scope: the connection's label, else the
- * service's default agent and where it runs ("CLIO local", "CLIO on gpu-01").
- * Derived from the same resolved bare name as {@link useSettingsBrandName}.
- */
-export function useSettingsAgentName(): string {
-  const { settings } = useConnectionSettings();
-  const name = useSettingsBrandName();
-  return formatAgentScopeName({
-    label: settings.label,
-    endpoint: settings.endpoint,
-    name,
-  });
 }

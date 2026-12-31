@@ -4,7 +4,6 @@ import {
   columnarToRows,
   tableQueryErrorMessage,
   useTableQueryRows,
-  type QueryCell,
   type QueryRow,
   type TableDataQuery,
   type TableQueryRows,
@@ -17,7 +16,6 @@ import {
  * `clio.data-table.v1` use for their own `dataUri` reads.
  */
 
-export type ChartCell = QueryCell;
 export type ChartRow = QueryRow;
 export type ChartDataQuery = TableDataQuery;
 export type ChartRows = TableQueryRows;
