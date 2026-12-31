@@ -158,7 +158,10 @@ const verdict = {
   requests: got.requests,
   connections: got.connections,
   refused: got.refused,
-  missing: WORKS.filter((work) => !got.worked.includes(work)),
+  missing: WORKS.filter((work) => ![...got.worked, ...got.unavailable].includes(work)),
+  // Not proven here: the engine lacks it, or asks the person before a page gets it.
+  unavailable: got.unavailable,
+  waiting: got.waiting,
   reported,
   // A service on this computer: only after it was added, and nothing of CLIO's through it.
   local: added && got.worked.includes('local'),
