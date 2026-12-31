@@ -13639,6 +13639,10 @@ msgstr ""
 msgid "choose the model"
 msgstr ""
 
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Choose the model for {label}"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Choose the model it runs on."
 msgstr ""
@@ -25996,7 +26000,7 @@ msgstr ""
 msgid "It was not declined"
 msgstr ""
 
-#. placeholder {0}: save.error.message
+#. placeholder {0}: error.message
 #: src/components/clio/plugin-settings-form.tsx
 msgid "It was not saved: {0}"
 msgstr ""
@@ -26173,6 +26177,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Its menu"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its models"
 msgstr ""
 
 #: src/components/clio/my-plugin-start-dialog.tsx
@@ -48762,6 +48770,11 @@ msgstr ""
 msgid "Suggested plugins"
 msgstr ""
 
+#. placeholder {0}: provider ? `${provider}/${model}` : model
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Suggested: {0}"
+msgstr ""
+
 #: ../packages/view-kit/src/react/command.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -50303,6 +50316,10 @@ msgstr ""
 msgid "The conversation's agent appears after you send your first message."
 msgstr ""
 
+#: src/components/clio/plugin-settings-form.tsx
+msgid "The conversation's model"
+msgstr ""
+
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "The conversations of a workspace"
 msgstr ""
@@ -50681,6 +50698,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "The GPUs this deployment may use"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "The helper model for {role}"
 msgstr ""
 
 #: src/components/clio/observability-provenance.tsx

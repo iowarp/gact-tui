@@ -14,8 +14,9 @@ import {
   type PluginAppliesTo,
   type PluginExample,
   type PluginFile,
-  type PluginSetting,
+  type PluginRoleModel,
   type PluginSettingValue,
+  type PluginSettings,
 } from './plugin-question-contract.js';
 import { PluginRepository, type PluginFileAddress } from './plugin-repository.js';
 import { sessionTimelineSchema, type SessionTimeline } from './turn-timeline-domain.js';
@@ -42,10 +43,8 @@ export interface NewPluginFile {
   workspace_id?: string;
 }
 
-const settingsPath = (marketplace: string, plugin: string, name = '') =>
-  `/v1/plugins/${encodeURIComponent(marketplace)}/${encodeURIComponent(plugin)}/settings${
-    name ? `/${encodeURIComponent(name)}` : ''
-  }`;
+const pluginPath = (marketplace: string, plugin: string, ...rest: string[]) =>
+  `/v1/plugins/${[marketplace, plugin, ...rest].map(encodeURIComponent).join('/')}`;
 
 /** The person's own plugins, what is set for a plugin, and what its behaviors do. */
 export class PluginFilesRepository extends PluginRepository {
@@ -109,16 +108,16 @@ export class PluginFilesRepository extends PluginRepository {
     });
   }
 
-  /** What the person can set for a plugin, and what it is now. Never a secret. */
+  /** What the person can set for a plugin and its models, as they are now. Never a secret. */
   public pluginSettings(
     marketplace: string,
     plugin: string,
     signal?: AbortSignal,
-  ): Promise<PluginSetting[]> {
+  ): Promise<PluginSettings> {
     return this.transport.request({
       method: 'GET',
-      path: settingsPath(marketplace, plugin),
-      decode: (value) => pluginSettingsSchema.parse(value).settings,
+      path: pluginPath(marketplace, plugin, 'settings'),
+      decode: (value) => pluginSettingsSchema.parse(value),
       signal,
     });
   }
@@ -129,12 +128,27 @@ export class PluginFilesRepository extends PluginRepository {
     plugin: string,
     name: string,
     value: PluginSettingValue | null,
-  ): Promise<PluginSetting[]> {
+  ): Promise<PluginSettings> {
     return this.transport.request({
       method: value === null ? 'DELETE' : 'PUT',
-      path: settingsPath(marketplace, plugin, name),
+      path: pluginPath(marketplace, plugin, 'settings', name),
       ...(value === null ? {} : { body: { value } }),
-      decode: (answer) => pluginSettingsSchema.parse(answer).settings,
+      decode: (answer) => pluginSettingsSchema.parse(answer),
+    });
+  }
+
+  /** Choose the model of one of a plugin's roles; `null` goes back to what it would use. */
+  public setPluginRole(
+    marketplace: string,
+    plugin: string,
+    role: string,
+    model: PluginRoleModel | null,
+  ): Promise<PluginSettings> {
+    return this.transport.request({
+      method: model === null ? 'DELETE' : 'PUT',
+      path: pluginPath(marketplace, plugin, 'roles', role),
+      ...(model === null ? {} : { body: { model } }),
+      decode: (answer) => pluginSettingsSchema.parse(answer),
     });
   }
 
