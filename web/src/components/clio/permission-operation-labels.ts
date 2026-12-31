@@ -51,6 +51,8 @@ export function permissionOperationLabel(
   if (name === 'network_egress') return egressTitle(input);
   if (name === 'plugin_own_access' && typeof input.plugin === 'string')
     return t`Run the plugin ${ph({ plugin: humanizePluginId(input.plugin) })} with your own access`;
+  if (name === 'plugin_view_file' && typeof input.path === 'string')
+    return t`Let ${ph({ plugin: humanizePluginId(String(input.plugin ?? '')) })} read a file outside this workspace`;
   if (name === 'plugin_view_host' && typeof input.host === 'string')
     return input.method || input.sign_in || !input.view
       ? hostAskAction({

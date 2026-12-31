@@ -60,3 +60,23 @@ export function useFileViewerTitle(title: string | undefined, collection: string
     return () => register(undefined);
   }, [register, title, collection]);
 }
+
+/**
+ * The place in the file the person has selected in its renderer (`/entry/data`), when Add to
+ * message can name it together with the file. Absent where it cannot, and the renderer then offers
+ * its selection itself.
+ */
+export const FileViewerPlaceRegistry = createContext<
+  ((place: string | undefined) => void) | undefined
+>(undefined);
+
+/** Gives the frame the selected place; answers whether Add to message names it. */
+export function useFileViewerPlace(place: string | undefined): boolean {
+  const register = useContext(FileViewerPlaceRegistry);
+  const named = place?.startsWith('/') ? place : undefined;
+  useEffect(() => {
+    register?.(named);
+    return () => register?.(undefined);
+  }, [register, named]);
+  return Boolean(register && named);
+}

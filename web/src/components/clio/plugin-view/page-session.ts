@@ -23,7 +23,7 @@ import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
 import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
-import { recallView, rememberView } from './requests/memory';
+import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
 import { openTarget } from './requests/open';
 import { a2uiAction, toolCall } from './requests/tools';
 import { unanswered } from './requests/unanswered';
@@ -65,7 +65,7 @@ export interface PageState {
   lines: readonly string[];
   link: LinkQuestion | undefined;
   hosts: readonly ViewHostRequested[];
-  /** Its plugin's code cannot be confined any more, until the person says. */
+  /** Its plugin's code cannot be confined any more, or is to read a file, until the person says. */
   access: ViewAccessRequested | undefined;
 }
 
@@ -99,6 +99,9 @@ const themeNow = () => ({
   mode: isDarkTheme() ? ('dark' as const) : ('light' as const),
   variables: mcpAppStyleVariables(),
 });
+
+/** Whose settings a view's are: the plugin's view on one connection. */
+const settingsKey = (scope: string, { view }: ViewOpening) => JSON.stringify([scope, view]);
 
 /** Answered elsewhere, or the view that asked is gone: there is no question any more. */
 async function unlessOver(answer: Promise<void>): Promise<void> {
@@ -238,7 +241,8 @@ export class PageSession {
   };
 
   readonly answerAccess = async (allow: boolean): Promise<void> => {
-    await unlessOver(this.repository.answerViewAccess(this.opening, { allow }));
+    const file = this.state.access?.file ?? '';
+    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file }));
     this.set({ access: undefined });
   };
 
@@ -285,7 +289,12 @@ export class PageSession {
       'clio/controls': (controls) => (this.set({ controls }), {}),
       'clio/state': ({ lines }) => (this.set({ lines }), {}),
       'clio/selection': ({ selection }) => (this.set({ selection }), {}),
-      'clio/memory': ({ value }) => (rememberView(this.around.memoryKey, value), {}),
+      'clio/memory': ({ value, everywhere }) => {
+        const { memoryKey, scope } = this.around;
+        if (everywhere) keepSettings(settingsKey(scope, opening), value);
+        else rememberView(memoryKey, value);
+        return {};
+      },
       'clio/open': ({ target }) =>
         openTarget(target, {
           ...this.around,
@@ -307,8 +316,9 @@ export class PageSession {
           `${asked}. Update the older of the app and the agent.`,
       );
     const { opening } = this;
-    const { locator, memoryKey } = this.around;
+    const { locator, memoryKey, scope } = this.around;
     const memory = recallView(memoryKey);
+    const settings = keptSettings(settingsKey(scope, opening));
     const [plugin = '', id = ''] = opening.view.split('/');
     return {
       protocolVersion: VIEW_PROTOCOL_VERSION,
@@ -325,6 +335,7 @@ export class PageSession {
         ...(this.file ? { file: this.file } : {}),
         ...(locator ? { locator } : {}),
         ...(memory === undefined ? {} : { memory }),
+        ...(settings === undefined ? {} : { settings }),
       },
       off: opening.off,
     };

@@ -156,6 +156,11 @@ export function unconfinedReason(interaction: PendingInteraction): string | unde
     : undefined;
 }
 
+/** Why a viewer asks for a file outside the workspace, above its view and on the permission. */
+export function linkedFileReason(plugin: string): string {
+  return t`The open file names it, and ${plugin} needs it to show you what is there. Your answer holds for this file while ${ph({ agent: vocab.agent })} runs.`;
+}
+
 /** What a plugin's code does by itself, read from it. */
 export function pluginReachLabel(reach: string): string {
   switch (reach) {

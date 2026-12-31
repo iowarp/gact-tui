@@ -106,7 +106,7 @@ export interface ReadOptions extends CallOptions {
 
 /** A connected view. */
 export interface View {
-  /** The theme, language, time zone, the view, the place to show first, kept settings. */
+  /** The theme, language, time zone, the view, the place to show first, `memory`, `settings`. */
   readonly context: Readonly<ViewContext>;
   /** The open file, in a viewer. */
   readonly file: ViewFileFacts | undefined;
@@ -159,8 +159,12 @@ export interface View {
   state(lines: string[]): Promise<void>;
   /** What the person selected, offered as Add to message; `null` for nothing. */
   selection(selection: ViewParams<'clio/selection'>['selection']): Promise<void>;
-  /** Settings to get back in `context.memory` after a reload. */
-  remember(value: JsonValue): Promise<void>;
+  /**
+   * Settings to get back in `context.memory` after a reload: of this file or tab, while CLIO is
+   * open. With `everywhere`, such as for a color map, they are for every file the view opens on
+   * this device, stay there, and come back in `context.settings`.
+   */
+  remember(value: JsonValue, options?: { everywhere?: boolean }): Promise<void>;
   /** Open something of CLIO's. */
   open(target: ViewOpenTarget): Promise<void>;
   /** Put text in the message box. Only the person sends it. */
@@ -437,7 +441,7 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     },
     selection: (selection) =>
       off.has('clio/selection') ? Promise.resolve() : done('clio/selection', { selection }),
-    remember: (value) => done('clio/memory', { value }),
+    remember: (value, { everywhere = false } = {}) => done('clio/memory', { value, everywhere }),
     open: (target) => done('clio/open', { target }),
     draft: (text) => done('clio/draft', { text }),
     link: async (url) => (await send<{ opened: boolean }>('clio/link', { url }).answer).opened,

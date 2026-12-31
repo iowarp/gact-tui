@@ -17,6 +17,8 @@ import {
 import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { InfoIcon } from '@/lib/icon-vocabulary';
+import { humanizePluginId } from '@/lib/plugin-presentation';
+import { linkedFileReason } from '@/lib/plugin-question';
 import { cn } from '@/lib/utils';
 import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
@@ -213,6 +215,7 @@ function permissionOperation(
   const isWebRequest = name === 'web_fetch' || name === 'web_search' || name === 'browser_host';
   const isConnection = name === 'network_egress';
   const isViewHost = name === 'plugin_view_host';
+  const isLinkedFile = name === 'plugin_view_file';
   const isSourceConnection = name === 'connected_data_connect';
   const resources = Array.isArray(input.resources)
     ? input.resources.filter((value): value is string => typeof value === 'string')
@@ -220,7 +223,7 @@ function permissionOperation(
   const action = permissionOperationLabel(name, input) ?? name;
   // A connection goes from this service, not from a folder or a command's computer.
   // A plugin's page connects from the browser it is shown in.
-  const folder = isWebRequest || isConnection || isViewHost ? '' : cwd;
+  const folder = isWebRequest || isConnection || isViewHost || isLinkedFile ? '' : cwd;
   const runsOn = isConnection || isViewHost ? '' : computer;
   const fact = (label: string, icon: ReactNode, value: string, mono = false): AskFact[] =>
     value ? [{ label, icon, value, mono }] : [];
@@ -231,6 +234,7 @@ function permissionOperation(
       ? interaction.prompt
       : '';
   const reason =
+    (isLinkedFile ? linkedFileReason(humanizePluginId(text('plugin'))) : '') ||
     access?.reason ||
     text('reason') ||
     text('access_reason') ||

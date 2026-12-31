@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Download, type FrameLocator, type Page } from '@playwright/test';
+import { openFrameDownloadMenu } from './file-viewer-setup';
 import {
   composerInput,
   newConversation,
@@ -23,20 +24,14 @@ const SHOTS = process.env['HDF5_SHOTS'];
 
 /** The viewer's page. */
 function viewerOf(page: Page): FrameLocator {
-  return page.frameLocator('iframe[data-hdf5-viewer]');
+  return page.frameLocator('iframe[aria-label="Data arrays"]').frameLocator('iframe');
 }
 
 /** Save the open dataset, or the slice of it that is shown, in one of the viewer's formats. */
 async function save(page: Page, format: 'CSV' | 'NPY' | 'TIFF'): Promise<Download> {
   const download = page.waitForEvent('download');
-  const offered = viewerOf(page).getByRole('button', { name: /^Export( slice)?$/u });
-  // Beside a picture the button is in the overflow of the viewer's toolbar.
-  if (!(await offered.isVisible()))
-    await viewerOf(page).getByRole('button', { name: 'More controls' }).click();
-  await offered.click();
-  await viewerOf(page)
-    .getByRole('button', { name: `Export to ${format}`, exact: true })
-    .click();
+  await openFrameDownloadMenu(page, page.getByRole('toolbar', { name: 'File', exact: true }));
+  await page.getByRole('menuitem', { name: new RegExp(`^Export to ${format}`, 'u') }).click();
   return download;
 }
 
