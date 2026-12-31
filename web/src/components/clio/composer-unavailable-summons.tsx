@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { UnavailableSummonGroup } from '@/lib/composer-reference-domain';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { Highlighted } from './composer-suggestion-popup';
 
 /** Names listed per reason before the rest are counted. */

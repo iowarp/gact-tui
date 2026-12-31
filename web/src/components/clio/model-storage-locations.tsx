@@ -7,7 +7,7 @@ import { displayHostPath } from '@/lib/host-path-display';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@clio/view-kit/react/button';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { ListGroupLabel } from './primitives/list-row';
 import { StateView } from '@clio/view-kit/react/state-view';

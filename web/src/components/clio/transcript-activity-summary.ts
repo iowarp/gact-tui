@@ -6,7 +6,7 @@ import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
 import { plural, t } from '@lingui/core/macro';
 import { isCommandTool } from '@/lib/tool-names';
-import { formatList, formatLocale } from '@/lib/locale-format';
+import { formatList, formatLocale } from '@clio/view-kit/react/locale-format';
 
 /** A list of lowercase activity phrases begins the row, so its first letter is a capital. */
 function sentenceStart(text: string): string {

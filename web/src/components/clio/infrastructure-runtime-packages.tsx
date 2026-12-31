@@ -10,17 +10,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import {
   INSTALLABLE_ECOSYSTEMS,
   useRuntimePackages,
   type RuntimePackagesState,
 } from '@/hooks/use-runtime-packages';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { NPM_DEPENDS_ON_PYTHON, NPM_MISSING } from '@/lib/managed-packages-preparation';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';

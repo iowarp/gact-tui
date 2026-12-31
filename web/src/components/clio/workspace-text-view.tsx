@@ -15,7 +15,7 @@ import {
 } from '@/hooks/use-workspace-text-window';
 import { textFileFormat } from '@/lib/file-presentation';
 import { connectionScope } from '@/lib/connection-scope';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { queryKeys } from '@/lib/query-keys';
 import {
   INLINE_PREVIEW_MAX_BYTES,
@@ -28,7 +28,7 @@ import { SourceWindowContext } from '@/lib/source-window';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { FileWindowNoticeShown } from './file-window-context';
 import { ph, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 function fileName(path: string): string {
   return (

@@ -1,11 +1,11 @@
 import type { RunState } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { clioStatusLabel } from '@/components/clio/status';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { codeSessionRoute } from '@/components/clio/code/code-api';
 import { isCodeExternalAgentSession } from '@/lib/external-agents';
 import { useLiveStore } from '@/store/live-store';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { t } from '@lingui/core/macro';
 

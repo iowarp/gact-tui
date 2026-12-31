@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SaveIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { t } from '@lingui/core/macro';
 
 /** Keep the editor scrollable while its save and cancel controls stay in view. */

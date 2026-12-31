@@ -1,7 +1,7 @@
 import { createElement, type HTMLAttributes } from 'react';
 import type { ResourceUploadProgress } from '@/lib/upload-workspace-resources';
-import { formatBytes } from '@/lib/format';
-import { Progress } from '@/components/ui/progress';
+import { formatBytes } from '@clio/view-kit/react/format';
+import { Progress } from '@clio/view-kit/react/progress';
 import { RetryIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import type { ResourcePipelineStages } from './resource-availability';

@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
-import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
+import type { OpeningBrowserPageDetail } from '@clio/view-kit/a2ui/browser-page-events';
 import { planTabId } from '@/lib/plan-tab';
 import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';

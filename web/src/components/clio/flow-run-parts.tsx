@@ -1,9 +1,9 @@
 import type { FlowOutcome, FlowRun, WorkflowView } from '@clio/core/v3';
 import { ChevronRightIcon, CopyIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Button } from '@clio/view-kit/react/button';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { compactModelName, isVendorApi } from '@/lib/model-options';
 import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
 

@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@clio/view-kit/react/button';
-import { FieldError } from '@/components/ui/field';
+import { FieldError } from '@clio/view-kit/react/field';
 import type { CodeCheckpoint } from '@/lib/external-agents';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';

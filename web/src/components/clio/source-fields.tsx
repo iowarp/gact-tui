@@ -1,10 +1,10 @@
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { SourceProvider } from '@clio/core/v3';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useRepository } from '@/hooks/use-repository';
 import { HostPathPicker } from './host-path-picker';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { SourceSshTarget } from './source-ssh-target';
 import { GitHubRevisionPicker } from './github-revision-picker';
 import { GlobusReceivingStorageControl } from './globus-receiving-storage';

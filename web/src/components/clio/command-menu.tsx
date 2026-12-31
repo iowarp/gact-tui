@@ -15,8 +15,8 @@ import { useMenuAction } from '@/tauri/menu-actions';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { brand } from '@brand';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
-import { Command, CommandEmpty, CommandInput, CommandList } from '@/components/ui/command';
-import { SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
+import { Command, CommandEmpty, CommandInput, CommandList } from '@clio/view-kit/react/command';
+import { SEARCH_DEBOUNCE_MS } from '@clio/view-kit/a2ui/limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCommandMenuVisibility } from '@/store/command-menu-visibility';
 import { connectionIdentityKey, connectionScope } from '@/lib/connection-scope';
@@ -58,7 +58,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { plural, t, ph } from '@lingui/core/macro';
 
 // The assistant renders a whole conversation: it loads when the palette opens, not at boot.

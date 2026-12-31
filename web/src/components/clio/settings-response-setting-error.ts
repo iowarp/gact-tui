@@ -1,6 +1,6 @@
 import type { AcceptedParameter } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 export function toNumber(value: string): number | null {
   if (!value.trim()) return null;

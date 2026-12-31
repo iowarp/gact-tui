@@ -15,9 +15,9 @@ import { formatFreshness, type ProviderGroup } from './model-picker-model';
 import { DetailPane } from './primitives/detail-pane';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { plural, t } from '@lingui/core/macro';
 
 export interface ModelServerDetailsProps {

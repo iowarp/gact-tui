@@ -7,8 +7,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useObjectUrl } from '@/hooks/use-object-url';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
+import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
 import { requestComposerDraft } from '@/lib/composer-draft-actions';
 import { InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

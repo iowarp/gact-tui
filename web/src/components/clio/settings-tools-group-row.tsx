@@ -9,7 +9,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { AdjustIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { moveAcrossCells } from '@/lib/settings-row-keys';
+import { moveAcrossCells } from '@clio/view-kit/a2ui/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   CALLERS_TEXT,
@@ -18,8 +18,8 @@ import {
   permissionChoice,
 } from './plugin-tool-settings-text';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { StatusIndicator } from './primitives/status-indicator';
-import { ChoicePicker, SummaryPicker } from './settings-tools-picker';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { ChoicePicker, SummaryPicker } from '@clio/view-kit/react/option-picker';
 import {
   CALLERS_ICON,
   COLUMNS,
@@ -29,7 +29,7 @@ import {
 } from './settings-tools-columns';
 import { callersOptions, permissionOptions, type RowEditor } from './settings-tools-options';
 import type { ToolTableSection } from './settings-tools-section';
-import { ValueSummary } from './settings-tools-value-summary';
+import { ValueSummary } from '@clio/view-kit/a2ui/settings-tools-value-summary';
 import { ph, plural, t } from '@lingui/core/macro';
 
 function shared<T extends string>(values: T[]): T | 'mixed' {

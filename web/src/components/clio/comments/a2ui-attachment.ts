@@ -3,9 +3,9 @@ import {
   displayedRegion,
   regionSource,
   type CaptureSurface,
-  type CaptureTarget,
   type Region,
 } from '../a2ui-region-evidence';
+import type { CaptureTarget } from '@clio/view-kit/a2ui/host';
 
 type LabelledPng = (
   target: HTMLElement,

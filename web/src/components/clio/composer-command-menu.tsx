@@ -14,7 +14,7 @@ import {
 import { commandGroups, commandMatches, commandSource } from '@/lib/command-table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
-import { MenuKeyHints } from './primitives/menu-key-hints';
+import { MenuKeyHints } from '@clio/view-kit/react/menu-key-hints';
 import { ShortcutKeys } from './primitives/key-chip';
 import { publishActiveOption } from './composer-reference-controller-active-option';
 import {

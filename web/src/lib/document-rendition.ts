@@ -1,6 +1,6 @@
 import type { DocumentLacks, DocumentOmission } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
-import { formatList, sentenceGap } from '@/lib/locale-format';
+import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /** Why a document has no PDF, for a person. */

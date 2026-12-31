@@ -8,7 +8,7 @@ import {
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
-import { formatList } from './locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 /** The question about a plugin a permission carries: what it asks, or that it cannot be read. */
 export type AskedPlugin =

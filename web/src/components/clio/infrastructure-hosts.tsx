@@ -8,7 +8,7 @@ import {
   PlugIcon,
   ServerIcon,
 } from 'lucide-react';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@clio/view-kit/react/dialog';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { withAddressBreaks } from '@/lib/address-breaks';
@@ -19,7 +19,7 @@ import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
 import { ComputerConnectionContent } from './managed-service-host-selector';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';

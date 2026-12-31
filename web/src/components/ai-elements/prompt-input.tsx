@@ -1,6 +1,6 @@
 'use client';
 
-import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
+import { InputGroup, InputGroupAddon } from '@clio/view-kit/react/input-group';
 import { StableInput } from '@/components/clio/primitives/stable-input';
 import { cn } from '@clio/view-kit/react/cn';
 import type { UploadableFilePart } from '@/lib/upload-workspace-resources';

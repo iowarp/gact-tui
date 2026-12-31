@@ -24,14 +24,14 @@ import { useLiveStore } from '@/store/live-store';
 import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
 import { hostAskReasons, hostNeedsHttpsText, hostPlaceText } from './plugin-view/host-question';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import {
   egressDestination,
   permissionCommand,
   permissionOperationLabel,
 } from './permission-operation-labels';
 import { plural, t } from '@lingui/core/macro';
-import { formatList, sentenceGap } from '@/lib/locale-format';
+import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
 
 const { agent } = vocab;
 

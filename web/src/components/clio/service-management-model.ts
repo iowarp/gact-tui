@@ -1,7 +1,7 @@
 import type { ManagedServiceDefinition } from '@clio/core/v3';
 import { managedServiceStatus } from '@/lib/managed-service-status';
 import { engineId } from './managed-service-gpus';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 /** The plain sentence behind the ⓘ beside a service's name. */

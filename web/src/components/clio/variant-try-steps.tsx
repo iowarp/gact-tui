@@ -3,7 +3,7 @@ import { FileIcon, ListTreeIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-elements/reasoning';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { humanizeProtocolValue } from './presentation-labels';
 import { ClioToolInvocation } from './tool-invocation';
 import { ph, plural, t } from '@lingui/core/macro';

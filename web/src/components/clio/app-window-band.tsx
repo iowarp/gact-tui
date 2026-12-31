@@ -1,6 +1,6 @@
 import { brand } from '@brand';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';
 import { drawsWindowControls, hasTrafficLights } from '@/tauri/window-chrome';

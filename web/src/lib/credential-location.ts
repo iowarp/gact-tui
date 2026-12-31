@@ -7,9 +7,9 @@ import {
   type SecretStorageMode,
   type SecretStorePosture,
 } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
-import { isLinux, isMacOS, isWindows } from '@/lib/platform';
+import { isLinux, isMacOS, isWindows } from '@clio/view-kit/react/platform';
 import { ph, plural, t } from '@lingui/core/macro';
 
 const { agent } = vocab;

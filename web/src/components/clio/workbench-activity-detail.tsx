@@ -12,12 +12,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@clio/view-kit/react/button';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { useNow } from '@/hooks/use-now';
 import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
 import { formatTaskCancellationError } from '@/lib/friendly-error';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { AsyncTaskList } from './async-task-list';
 import { EvidenceRecord } from './observability-evidence-record';
 import { OpenQuestionList } from './open-question-list';
@@ -26,10 +26,10 @@ import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { ListRow } from './primitives/list-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { MetaValue } from './primitives/tag';
 import type { SubagentOpenTarget } from './subagent-card';
-import { copyTextToClipboard } from './surface-export';
+import { copyTextToClipboard } from '@clio/view-kit/a2ui/surface-export';
 import { taskProgressLabel } from './task-progress-label';
 import { ActivityKindIcon } from './workbench-activity-icon';
 import { activityTab } from './workbench-activity-tab';
@@ -57,11 +57,11 @@ import {
 } from './use-tool-duration';
 import { ScriptRunBody } from './script-run-body';
 import { isScriptBody, scriptLabel } from './script-run';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { useLiveStore } from '@/store/live-store';
 import type { WorkbenchTab } from './workbench-shared';
 import { t, ph } from '@lingui/core/macro';
-import { formatDateTime, formatNumber } from '@/lib/locale-format';
+import { formatDateTime, formatNumber } from '@clio/view-kit/react/locale-format';
 
 type ActivityTab = Extract<WorkbenchTab, { kind: 'activity' }>;
 

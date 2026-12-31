@@ -4,8 +4,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 

@@ -4,7 +4,7 @@ import { ChevronDownIcon } from 'lucide-react';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { sourceBytes } from './connected-source-labels';
 import { ph, plural, t } from '@lingui/core/macro';
 

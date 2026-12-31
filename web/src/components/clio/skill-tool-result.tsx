@@ -1,7 +1,7 @@
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogTrigger } from '@clio/view-kit/react/dialog';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { BoundedResult } from './bounded-result';
 import { BlockBody, PagedBlock } from './tool-result-primitives';
@@ -14,10 +14,10 @@ import {
   skillFileTitle,
   skillFileTrail,
 } from './skill-file-content';
-import { downloadText } from './surface-export';
+import { downloadText } from '@clio/view-kit/a2ui/surface-export';
 import { TextFileCopyAction } from './text-file-copy-action';
 import { CopyAction } from './tool-compact-row';
-import { ToolbarAction } from './viewer-toolbar';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 

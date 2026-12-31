@@ -7,17 +7,17 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent } from '@clio/view-kit/react/popover';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { FileModeControls, type FileMode } from './file-mode-controls';
-import { FileViewerFactsRegistry } from './file-viewer-facts';
+import { FileViewerFactsRegistry } from '@clio/view-kit/a2ui/file-viewer-facts';
 import type { LatexProblem, LatexView } from './latex-model';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
-import { useFrameTool } from './primitives/frame-modes';
+import { useFrameTool } from '@clio/view-kit/react/frame-modes';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import { WorkbenchTabListToggle } from './workbench-tab-list';
 import { plural, t } from '@lingui/core/macro';
 

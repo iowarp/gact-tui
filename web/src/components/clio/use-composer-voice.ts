@@ -23,7 +23,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
 import { connectionScope } from '@/lib/connection-scope';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';

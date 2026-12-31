@@ -21,8 +21,8 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog } from './encrypted-vault-dialog';
-import { InfoTip } from './info-tip';
-import { StatusIndicator } from './primitives/status-indicator';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 
 /**

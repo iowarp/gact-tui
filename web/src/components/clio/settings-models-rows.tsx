@@ -1,13 +1,13 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
 import { CpuIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Switch } from '@/components/ui/switch';
 import { useFleetSettings } from '@/hooks/use-fleet-settings';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { ClioModelOption } from '@/lib/model-options';
 import { FleetModelField } from './fleet-model-field';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { SettingsChoice, SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
 

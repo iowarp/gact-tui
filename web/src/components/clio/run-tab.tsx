@@ -32,7 +32,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useRunDuration } from '@/hooks/use-run-duration';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {

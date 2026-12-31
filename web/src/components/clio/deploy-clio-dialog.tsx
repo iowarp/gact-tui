@@ -13,9 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+} from '@clio/view-kit/react/dialog';
+import { Field, FieldError, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { ConnectionSettings } from '@/lib/connection';

@@ -56,7 +56,7 @@ import { WorkbenchPlanTab } from '@/components/clio/workbench-plan-tab';
 import type { WorkbenchTab } from '@/components/clio/workbench-shared';
 import { WorkbenchStrip, type WorkbenchStripItem } from '@/components/clio/workbench-strip';
 import { useRepository } from '@/hooks/use-repository';
-import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
+import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sessionArtifactEntities } from '@/lib/session-artifacts';

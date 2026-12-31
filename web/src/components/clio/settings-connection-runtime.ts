@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { brand } from '@brand';
 import { useCallback } from 'react';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { useRepository } from '@/hooks/use-repository';
 import { latestPublishedRelease, ReleaseFeedRateLimited } from '@/lib/github-releases';
 import { connectionScope } from '@/lib/connection-scope';

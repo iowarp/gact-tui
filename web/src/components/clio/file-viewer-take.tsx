@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import {
@@ -49,11 +49,11 @@ import {
   foldedFrameTools,
   type FrameModesEntry,
   type FrameToolEntry,
-} from './primitives/frame-modes';
+} from '@clio/view-kit/react/frame-modes';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow, assignJumpLetters, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
-import { ToolbarAction } from './viewer-toolbar';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
 import { t } from '@lingui/core/macro';
 
 /** The rows of a Take menu, each with its accelerator letter. */

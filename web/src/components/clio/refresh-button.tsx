@@ -5,8 +5,8 @@ import { Button } from '@clio/view-kit/react/button';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { ToolbarAction } from './viewer-toolbar';
-import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
+import { FileViewerActionRegistry, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { t } from '@lingui/core/macro';
 
 type RefreshProps = Omit<ComponentProps<typeof Button>, 'onClick' | 'title'> & {

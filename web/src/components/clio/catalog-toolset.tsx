@@ -28,7 +28,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { vocab } from '@/lib/brand-vocabulary';
-import { TechnicalDetails } from '@/components/clio/technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';

@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { DiffLines } from './diff-lines';
@@ -28,7 +28,7 @@ import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 
 export interface DiffCanvasViewProps {
   diff: SessionDiff;

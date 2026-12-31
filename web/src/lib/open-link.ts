@@ -186,29 +186,6 @@ export function signInBrowserTooltip(): string {
   return t`Shift-click to open in your own browser, with your saved passwords.`;
 }
 
-let pendingShiftExternal = false;
-
-/**
- * Forward a Shift-click through a parameterless action callback (such as A2UI's
- * `Button` -> `openUrl`) so sign-in buttons open in the person's own browser.
- */
-export function withShiftExternalLink<T>(external: boolean, run: () => T): T {
-  const previous = pendingShiftExternal;
-  pendingShiftExternal = external;
-  try {
-    return run();
-  } finally {
-    pendingShiftExternal = previous;
-  }
-}
-
-/** Consume the active Shift-click external-browser flag, if any. */
-export function consumeShiftExternalLink(): boolean {
-  const value = pendingShiftExternal;
-  pendingShiftExternal = false;
-  return value;
-}
-
 /**
  * Opens a person-facing link where the person expects it (see the top of this
  * file). Call it while handling the person's click: opening outside in Web

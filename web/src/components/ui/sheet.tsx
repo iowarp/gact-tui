@@ -7,7 +7,7 @@ import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@clio/view-kit/react/button';
 import { XIcon } from 'lucide-react';
 import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
-import { useModalFocusReturn } from './modal-focus';
+import { useModalFocusReturn } from '@clio/view-kit/react/modal-focus';
 import { t } from '@lingui/core/macro';
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {

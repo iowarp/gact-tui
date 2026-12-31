@@ -6,9 +6,10 @@ import { renderMarkdown } from '@a2ui/markdown-it';
 import { MarkdownContext } from '@a2ui/react/v0_9';
 import { Catalog, MessageProcessor, type A2uiMessage } from '@a2ui/web_core/v0_9';
 import { ArrowUpRight, Search } from 'lucide-react';
-import { A2uiSurface, KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from '@/lib/a2ui/kernel-catalog';
-import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
-import { AutoDatasetSelectionProvider } from '@/lib/a2ui/auto-dataset-selection';
+import { A2uiSurface } from '@clio/view-kit/a2ui/kernel-surface';
+import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from '@/lib/a2ui/app-catalog';
+import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
+import { AutoDatasetSelectionProvider } from '@clio/view-kit/a2ui/auto-dataset-selection';
 import {
   A2uiRegionCaptureProvider,
   type CaptureSurface,

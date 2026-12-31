@@ -10,10 +10,10 @@ import {
   CodeBlockFilename,
   CodeBlockHeader,
   CodeBlockTitle,
-} from '@/components/ai-elements/code-block';
+} from '@clio/view-kit/react/code-block';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import {
   Select,
   SelectContent,
@@ -27,8 +27,8 @@ import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { InfoTip } from './info-tip';
-import { DialogFrame } from './primitives/dialog-frame';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { scopeLabel } from './settings-prompt-scope';

@@ -33,7 +33,7 @@ import {
 } from '@/lib/extension-library-entries';
 import { queryKeys } from '@/lib/query-keys';
 import { catalogPluginByReference, unavailablePagesByPluginRef } from '@/lib/plugin-catalog-tree';
-import { newItemKey } from '@/lib/settings-row-keys';
+import { newItemKey } from '@clio/view-kit/a2ui/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectorPane } from './connector-pane';
 import { ExtensionAddDialog, type ExtensionAdd } from './extension-add-dialog';

@@ -23,7 +23,7 @@ import { PluginCodeView } from './plugin-code-view';
 import { PluginFlowShape } from './plugin-flow-shape';
 import { viewEngine } from './plugin-view/view-engine';
 import { PluginWindow } from './plugin-window';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t, ph, plural } from '@lingui/core/macro';
 
 const { agent } = vocab;

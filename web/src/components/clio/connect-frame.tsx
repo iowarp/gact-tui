@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { CheckIcon, LockIcon, TriangleAlertIcon } from 'lucide-react';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';

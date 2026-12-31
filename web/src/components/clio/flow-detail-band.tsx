@@ -1,7 +1,7 @@
 import type { FlowRun } from '@clio/core/v3';
 import { ArrowRightIcon, ArrowRightLeftIcon, FileTextIcon } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@clio/view-kit/react/dialog';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { cn } from '@clio/view-kit/react/cn';
 import { FlowPayloadSection } from './flow-payload-section';

@@ -2,10 +2,10 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
-import { PendingPageReadout, ViewerZoomControls } from './viewer-zoom-controls';
-import { frameKeyRegion } from './file-viewer-modes';
+import { PendingPageReadout, ViewerZoomControls } from '@clio/view-kit/a2ui/viewer-zoom-controls';
+import { frameKeyRegion } from '@clio/view-kit/a2ui/frame-key-region';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { FILE_SIZE_FACT, useFileViewerFacts } from './file-viewer-facts';
+import { FILE_SIZE_FACT, useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { PDF_FLING_PX_PER_MS, PDF_FLING_SETTLE_MS, PDF_PAGE_GAP_PX } from '@/lib/runtime-limits';
 import {
   estimatedPdfPageHeight,

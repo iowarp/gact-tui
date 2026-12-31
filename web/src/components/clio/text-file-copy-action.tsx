@@ -1,9 +1,9 @@
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { copyText } from '@/lib/clipboard';
-import { useFileViewerContentsRegistry } from './file-viewer-action-context';
-import { ToolbarAction } from './viewer-toolbar';
+import { copyText } from '@clio/view-kit/react/clipboard';
+import { useFileViewerContentsRegistry } from '@clio/view-kit/a2ui/file-viewer-action-context';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
 import { t } from '@lingui/core/macro';
 
 /**

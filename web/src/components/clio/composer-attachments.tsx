@@ -21,8 +21,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { ScrollArea, ScrollBar } from '@clio/view-kit/react/scroll-area';
 import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@clio/view-kit/react/button';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

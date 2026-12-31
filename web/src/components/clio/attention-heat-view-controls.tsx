@@ -3,7 +3,7 @@ import type {
   AttentionHeatView,
   AttentionHeatReduction,
 } from '@/lib/attention-segment-heat';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { t } from '@lingui/core/macro';
 

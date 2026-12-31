@@ -22,7 +22,7 @@ import {
   type AskKey,
   type AskPager,
 } from './ask-card-keys';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { publishAskBodyContent, publishAskCardNeed } from './ask-card-fit';
 import { useOverflowMark, useScrollClipped } from './use-scroll-clipped';
 import { composerFailureReason } from './composer-failure';

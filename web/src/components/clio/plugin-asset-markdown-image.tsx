@@ -1,6 +1,6 @@
 import { useContext } from 'react';
-import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
-import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
+import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
+import { useA2uiReference } from '@clio/view-kit/a2ui/use-a2ui-reference';
 import { PresentationNavigation } from './presentation-navigation';
 import { t, ph } from '@lingui/core/macro';
 

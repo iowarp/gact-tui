@@ -1,7 +1,7 @@
 import type { AttentionLookup, AttentionLookupResult } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { formatSharePercent } from '@/lib/attention-text';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { AttentionBreakdown } from './attention-mode-banner';
 import {
   attentionEvidenceHash,

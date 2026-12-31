@@ -13,7 +13,7 @@ import { lazy, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { FileTree, FileTreeFile, FileTreeFolder } from '@/components/ai-elements/file-tree';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@clio/view-kit/react/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,7 +52,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { ScopedDocumentNavigation } from './scoped-document-navigation';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { Trans } from '@lingui/react/macro';
 
 const FileReader = lazy(async () => ({ default: (await import('./file-text-view')).FileTextView }));

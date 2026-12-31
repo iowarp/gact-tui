@@ -7,7 +7,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { ToastDetailsDescription } from '@/components/ui/sonner';
 import {
   sandboxSetupAttentionDescription,

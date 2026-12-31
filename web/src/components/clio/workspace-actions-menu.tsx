@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import {
   DEFAULT_WORKSPACE_ID,
   workspaceLabelText,

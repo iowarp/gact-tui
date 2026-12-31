@@ -1,8 +1,8 @@
 import { useContext, useMemo } from 'react';
 import { CameraIcon } from 'lucide-react';
-import { A2uiRegionCaptureContext } from './a2ui-region-capture';
-import type { CaptureTarget } from './a2ui-region-evidence';
-import { useFileViewerActions } from './file-viewer-action-context';
+import { A2uiRegionCaptureContext } from '@/lib/a2ui/region-capture-context';
+import type { CaptureTarget } from '@clio/view-kit/a2ui/host';
+import { useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { t } from '@lingui/core/macro';
 
 /**

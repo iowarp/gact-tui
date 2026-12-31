@@ -7,7 +7,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dr
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { documentApplications, type DocumentApplication } from '@/tauri/documents';
 import { AssociatedApplicationItems } from './associated-application-items';
-import type { FileViewerAction } from './file-viewer-action-context';
+import type { FileViewerAction } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { t } from '@lingui/core/macro';
 
 export interface DocumentOpenTarget {

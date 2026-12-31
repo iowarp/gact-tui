@@ -3,7 +3,7 @@ import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-r
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FileTreeIcon } from '@/components/ai-elements/file-tree';
 import { Button } from '@clio/view-kit/react/button';
-import { formatBytes, formatCompactBytes } from '@/lib/format';
+import { formatBytes, formatCompactBytes } from '@clio/view-kit/react/format';
 import { splitForMiddleTruncation } from '@/lib/middle-truncate';
 import { isTextTruncated } from '@clio/view-kit/react/truncation';
 import { cn } from '@clio/view-kit/react/cn';

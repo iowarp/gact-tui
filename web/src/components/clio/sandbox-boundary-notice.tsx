@@ -5,7 +5,7 @@ import { Tag } from './primitives/tag';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { PresentationNavigation } from './presentation-navigation';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { setFolderGrant, useFolderGrants } from './sandbox-boundary-grants';
 import { useWorkspaceFolders } from './workspace-folders';

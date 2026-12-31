@@ -3,7 +3,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { ConflictAnswer, FoundConflict } from './managed-service-target-utils';
 import { t, ph } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 
 const { agent } = vocab;
 

@@ -9,14 +9,14 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import { connectionScope } from '@/lib/connection-scope';
 import type { SelectionTarget } from '@/lib/selection-actions';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useAttentionAvailable } from '@/lib/attention-availability';
 import { t, ph } from '@lingui/core/macro';

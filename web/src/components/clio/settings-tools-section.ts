@@ -1,6 +1,6 @@
 import type { StructuredError, ToolSetting } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 
 export interface ToolTableSection {
   id: string;

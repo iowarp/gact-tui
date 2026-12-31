@@ -18,7 +18,7 @@ import { RemoveIcon as FailedIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { hintProps } from '@clio/view-kit/react/hover-hint';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
 import { linkEntryText } from './science-entry-text';
 import type { TraceStart } from './science-how-we-know';

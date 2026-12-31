@@ -10,62 +10,9 @@ import {
   shortcutText,
 } from '@/lib/shortcuts/registry';
 import { cn } from '@clio/view-kit/react/cn';
-import type { HeldKeySide } from '@clio/view-kit/react/shortcuts';
+import { KeyCap } from '@clio/view-kit/react/key-cap';
+import type { HeldKeySide, ShortcutKeysProps } from '@clio/view-kit/react/shortcuts';
 import { t } from '@lingui/core/macro';
-
-export type KeyCapSize = 'md' | 'row' | 'sm';
-
-/**
- * One key cap: `Ctrl`, `⌘`, `L`. `row` is the ↵ on a menu's highlighted row
- * (the spec's `.lr .ret .kk`); `sm` is the menu footer's and search row's cap.
- */
-export function KeyCap({
-  children,
-  size = 'md',
-  className,
-}: {
-  children: string;
-  size?: KeyCapSize;
-  className?: string;
-}) {
-  return (
-    <kbd
-      data-slot="key-cap"
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-[5px] border border-b-2 border-key-border bg-key font-mono leading-none font-normal whitespace-nowrap text-foreground',
-        size === 'sm'
-          ? 'h-[18px] min-w-[18px] px-1 text-[0.625rem]'
-          : size === 'row'
-            ? 'h-5 min-w-5 px-1.5 text-caption'
-            : 'h-[22px] min-w-[22px] px-1.5 text-caption',
-        className,
-      )}
-    >
-      {children}
-    </kbd>
-  );
-}
-
-export type ShortcutKeysVariant = 'caps' | 'text' | 'inline' | 'row' | 'menu';
-
-interface ShortcutKeysProps {
-  /** A catalog id; the key follows the catalog everywhere it is shown. */
-  id?: string;
-  /** Ad hoc chords in Windows form, for a key that is not in the catalog. */
-  keys?: readonly string[];
-  /** Hand-written Mac chords for `keys`. */
-  mac?: readonly string[];
-  /**
-   * `caps`: one cap per key (the shortcut sheet). `text`: one quiet line (a
-   * menu's right column, a tooltip). `inline`: one small chip inside a button.
-   * `row`: one full cap at the end of a menu's highlighted row. `menu`: a menu's
-   * key column, 10.5px mono and faint (workbench-keyboard, "Menus show the key").
-   */
-  variant?: ShortcutKeysVariant;
-  /** Cap size for `caps`. */
-  capSize?: KeyCapSize;
-  className?: string;
-}
 
 function adHoc(keys: readonly string[], mac?: readonly string[]): ShortcutDefinition {
   return { id: '', name: '', group: 'anywhere', keys, mac };

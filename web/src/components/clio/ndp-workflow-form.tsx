@@ -6,8 +6,8 @@ import type {
   NDPEndpointRequest,
 } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';

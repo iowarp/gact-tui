@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { NDPEndpointConnection } from '@clio/core/v3';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
@@ -21,7 +21,7 @@ import {
 } from './ndp-endpoint-data';
 import { NDPWorkflowForm, type NDPWorkflow } from './ndp-workflow-form';
 import { NDPSdkStreamActions } from './ndp-sdk-stream-actions';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /** Browse data domains first; the API console remains an optional diagnostic surface. */

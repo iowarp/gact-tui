@@ -15,13 +15,13 @@ import {
   ListTreeIcon,
   WaypointsIcon,
 } from 'lucide-react';
-import { formatBytes, formatDuration } from '@/lib/format';
-import { formatNumber } from '@/lib/locale-format';
+import { formatBytes, formatDuration } from '@clio/view-kit/react/format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import type { EvidenceFile, EvidencePlan } from './session-evidence-projection';
 import { diffStatus, friendlyStatus, type EvidenceSource } from './observability-evidence-sources';
 import { SessionSummaryRow } from './session-summary-row';
-import { clioStatusLabel } from './status';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { ClioToolInvocation } from './tool-invocation';
 import { AsyncTaskList } from './async-task-list';
 import { showCompletedWork } from './task-history';

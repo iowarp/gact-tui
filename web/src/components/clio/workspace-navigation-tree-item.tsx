@@ -1,7 +1,7 @@
 import type { Session, Workspace } from '@clio/core/v3';
 import { ChevronRightIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent } from '@clio/view-kit/react/collapsible';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';

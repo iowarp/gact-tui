@@ -4,7 +4,7 @@ import { BookmarkIcon, ListTreeIcon } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { type AttentionMinimapMark, attentionMinimapMarks } from '@/lib/attention-minimap-marks';
 import { formatSharePercent } from '@/lib/attention-text';
 import {

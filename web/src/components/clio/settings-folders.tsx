@@ -12,7 +12,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useRepository } from '@/hooks/use-repository';
 import { announce } from '@/lib/announce';
 import { InfoIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
@@ -22,7 +22,7 @@ import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { SettingsScopeContext } from '@/lib/settings-scope-context';
 import { workspaceScopeLine } from '@/lib/settings-workspace-name';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { PathText } from './path-text';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';

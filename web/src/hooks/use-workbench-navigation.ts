@@ -16,7 +16,7 @@ import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
 import {
   dialogsOwnPageOpens,
   pageArrivalHeldForDialog,
-} from '@/components/clio/dialog-aside-store';
+} from '@clio/view-kit/a2ui/dialog-aside-store';
 import type { McpAppTabTarget } from '@/components/clio/workbench-shared';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -26,14 +26,16 @@ import { useLiveStore } from '@/store/live-store';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import {
-  OPEN_BROWSER_PAGE_EVENT,
   OPEN_FILE_IN_BROWSER_EVENT,
-  OPENING_BROWSER_PAGE_EVENT,
   type DraftBrowserPageState,
-  type OpenBrowserPageDetail,
   type OpenFileInBrowserDetail,
-  type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import {
+  OPEN_BROWSER_PAGE_EVENT,
+  OPENING_BROWSER_PAGE_EVENT,
+  type OpenBrowserPageDetail,
+  type OpeningBrowserPageDetail,
+} from '@clio/view-kit/a2ui/browser-page-events';
 import { openFileInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,

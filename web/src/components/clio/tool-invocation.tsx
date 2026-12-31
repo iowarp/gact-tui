@@ -8,7 +8,7 @@ import type {
   WorkspaceResource,
 } from '@clio/core/v3';
 import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
-import { Collapsible } from '@/components/ui/collapsible';
+import { Collapsible } from '@clio/view-kit/react/collapsible';
 import { ClioAttentionToolBadge } from './attention-tool-badge';
 import { ToolResultPresentation } from './tool-result-presentation';
 import { WorkspaceFilePresentationBlock } from './tool-result-workspace-file';

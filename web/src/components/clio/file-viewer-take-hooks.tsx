@@ -19,7 +19,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dr
 import { useOpenFileInBrowser } from '@/hooks/use-open-file-in-browser';
 import { useRepository } from '@/hooks/use-repository';
 import { browserTabBlob } from '@/lib/browser-tab-blob';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import {
   addReferenceToComposer,
   useComposerReferenceAvailable,
@@ -31,7 +31,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { useLiveStore } from '@/store/live-store';
 import { documentApplications, openFileBytes, revealFileBytes } from '@/tauri/documents';
 import { AssociatedApplicationItems } from './associated-application-items';
-import type { FileViewerAction, FileViewerContentsReader } from './file-viewer-action-context';
+import type { FileViewerAction, FileViewerContentsReader } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import {
   fileViewerAbsolutePath,
   fileViewerCrumbs,
@@ -44,7 +44,7 @@ import {
 } from './file-viewer-source';
 import { PresentationNavigation } from './presentation-navigation';
 import type { FrameCrumb } from '@clio/view-kit/react/frame-bar';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { t, ph } from '@lingui/core/macro';
 
 /** One row of a Take menu (Copy ▾, Open ▾), shared by the split button and the narrow … menu. */

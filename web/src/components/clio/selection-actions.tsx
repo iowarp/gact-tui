@@ -13,7 +13,7 @@ import {
 import { fileTextSelection } from '@/lib/selection-actions-file';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import { useKeyPlatform, useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { chordMatches } from '@/lib/shortcuts/keys';
+import { chordMatches } from '@clio/view-kit/react/keys';
 import { shortcutChords } from '@/lib/shortcuts/registry';
 import { t } from '@lingui/core/macro';
 

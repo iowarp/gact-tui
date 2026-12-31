@@ -1,7 +1,7 @@
 import { useContext, useMemo, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import type { ExtraProps } from 'streamdown';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { useScienceLog } from '@/hooks/use-science-log';
 import {
   CONTENT_REFERENCE_PATH,

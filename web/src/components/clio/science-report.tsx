@@ -2,9 +2,9 @@ import type { StudyReportStatus } from '@clio/core/v3';
 import { plural, t } from '@lingui/core/macro';
 import { AlertTriangleIcon, CheckIcon, CircleIcon, FileTextIcon, LoaderCircleIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { useSharedNow } from '@/lib/shared-clock';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 import { cn } from '@clio/view-kit/react/cn';
 
 export interface ReportProgress {

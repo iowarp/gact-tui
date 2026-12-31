@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { NDPEndpointConnection } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { NDPActionPicker } from './ndp-action-picker';
-import { identifierInputProps } from '@/lib/identifier-input';
-import { formatDateTime } from '@/lib/locale-format';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /** Run observed operations with explicit bounded capture and visible remote side effects. */

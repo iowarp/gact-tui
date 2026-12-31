@@ -44,7 +44,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@/components/ui/popover';
+} from '@clio/view-kit/react/popover';
 import type { ClioContextTarget } from '@/lib/context-targets';
 import type { SessionAttention } from '@/lib/session-attention';
 import {
@@ -57,7 +57,7 @@ import { ConversationRail, type ConversationRailControl } from './conversation-r
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
+import { ClioStatus, clioStatusLabel, type ClioStatusValue } from '@clio/view-kit/react/status';
 import { getToolPresentation } from './tool-presentation';
 import type { SubagentOpenTarget } from './subagent-card';
 import type { ObservabilityView } from './observability-view-storage';

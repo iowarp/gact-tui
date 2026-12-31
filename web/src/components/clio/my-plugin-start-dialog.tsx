@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, useState } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
@@ -21,11 +21,11 @@ import {
 import { usePluginFilesChanged } from '@/hooks/use-my-plugins';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { pluginIdFrom } from '@/lib/my-plugins';
 import { workspaceName } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 

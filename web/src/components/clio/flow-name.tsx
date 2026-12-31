@@ -6,7 +6,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@/components/ui/popover';
+} from '@clio/view-kit/react/popover';
 import { PluginFlowShape } from './plugin-flow-shape';
 import { t, ph } from '@lingui/core/macro';
 

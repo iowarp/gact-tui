@@ -17,25 +17,25 @@ import {
   DOCUMENT_MARKDOWN_CLASS_NAME,
   READ_TYPE_SCALE,
   normalizeConvertedMarkdown,
-} from '@/lib/document-markdown';
+} from '@clio/view-kit/a2ui/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
-import { CodeBlock } from '@/components/ai-elements/code-block';
+import { CodeBlock } from '@clio/view-kit/react/code-block';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-context';
-import { useFileViewerFacts } from './file-viewer-facts';
+import { FileSourceOptions, FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
+import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FileModeControls, type FileMode } from './file-mode-controls';
 import { FrameContentsCopyButton } from './file-viewer-take';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { useRememberedView } from './remembered-view';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import { TextFileCopyAction } from './text-file-copy-action';
 import { FileSourceView } from './file-source-view';
 import { ContentMarkdown } from './content-markdown';
@@ -48,11 +48,11 @@ import { patchSummary } from './diff-rows';
 import { StudyReportOutOfDateBar } from './study-report-banner';
 import { parseStudyReportHeader } from '@/lib/study-report';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 // Mermaid loads with the first diagram file opened.
 const ClioMermaidDiagram = lazy(() =>
-  import('./mermaid-diagram').then((module) => ({ default: module.ClioMermaidDiagram })),
+  import('@clio/view-kit/a2ui/mermaid-diagram').then((module) => ({ default: module.ClioMermaidDiagram })),
 );
 
 // The CSV table loads with the first CSV file opened, not with the app (#644).

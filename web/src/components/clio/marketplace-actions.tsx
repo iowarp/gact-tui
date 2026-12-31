@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { AddIcon, DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';

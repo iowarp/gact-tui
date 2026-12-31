@@ -14,10 +14,10 @@ import { asRecord } from './tool-result-shared';
 import { ToolOperationSearch } from './tool-operation-search';
 import { useRepository } from '@/hooks/use-repository';
 import { readOperationPages } from './tool-operation-paging';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { compactModelName, isVendorApi } from '@/lib/model-options';
 import { modelRouteName } from '@/lib/provider-presentation';
-import { clioStatusLabel, type ClioStatusValue } from './status';
+import { clioStatusLabel, type ClioStatusValue } from '@clio/view-kit/react/status';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 

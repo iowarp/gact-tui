@@ -6,7 +6,7 @@ import type {
   SessionDiff,
   WorkspaceResource,
 } from '@clio/core/v3';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { fileFormatLabel } from '@/lib/media-types';
 import { t, ph } from '@lingui/core/macro';
 

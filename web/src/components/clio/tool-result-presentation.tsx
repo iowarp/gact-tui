@@ -9,7 +9,7 @@ import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { PresentationLink } from './presentation-link';
 import { toolSandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryNotice } from './sandbox-boundary-notice';
-import { languageForPath } from '@/lib/code-language';
+import { languageForPath } from '@clio/view-kit/react/code-language';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   BlockBody,

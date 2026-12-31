@@ -25,7 +25,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@clio/view-kit/react/dialog';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConversationWidth } from '@/providers/appearance-provider';
@@ -44,7 +44,7 @@ import { QuestionCard, QuestionFooter } from './interaction-frame-header';
 import { canDismissQuestion } from './question-card-model';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { SurfaceReferenceContext } from './surface-reference-context';
+import { SurfaceReferenceContext } from '@clio/view-kit/a2ui/surface-reference-context';
 import { t, ph } from '@lingui/core/macro';
 
 type InteractionResponseHandler = (

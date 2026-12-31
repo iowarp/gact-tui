@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
-import { formatBytes, formatDuration } from '@/lib/format';
+import { formatBytes, formatDuration } from '@clio/view-kit/react/format';
 import {
   formatJobChargeCost,
   jobCoresFact,
@@ -29,17 +29,17 @@ import {
   type JobSnapshot,
   withPlannedNode,
 } from '@/lib/job-snapshot';
-import { formatDateTime, formatList } from '@/lib/locale-format';
+import { formatDateTime, formatList } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
 import { cn } from '@clio/view-kit/react/cn';
@@ -49,7 +49,7 @@ import { ActivityDisclosure } from './activity-row';
 import { FileViewerShell } from './file-viewer-shell';
 import { RunProgressBar, RunStateWord, RunStatusMark } from './run-list-row';
 import { runStateLabel } from './run-presentation';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 
 const FileReader = lazy(async () => ({ default: (await import('./file-text-view')).FileTextView }));
 

@@ -7,7 +7,7 @@ import {
   UserCheckIcon,
 } from 'lucide-react';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';

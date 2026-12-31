@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { MinusIcon, OctagonMinusIcon, type LucideIcon } from 'lucide-react';
 import { ActivityDisclosure, ActivityRow } from './activity-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 const ANSWERED_STATUS = {

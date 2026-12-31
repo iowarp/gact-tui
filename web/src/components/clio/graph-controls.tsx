@@ -8,7 +8,7 @@ import {
 import { Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, type RefObject } from 'react';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { eventKey } from '@/lib/shortcuts/keys';
+import { eventKey } from '@clio/view-kit/react/keys';
 import { t } from '@lingui/core/macro';
 
 /**

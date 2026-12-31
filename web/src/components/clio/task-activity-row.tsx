@@ -5,7 +5,7 @@ import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
 import { ChevronRightIcon, PanelRightOpenIcon } from 'lucide-react';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import type { TaskActivity } from './task-activity';
 import { flowLabel, flowRunTitle } from './flow-tool-presentation';

@@ -8,7 +8,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { InfraList, InfraRow } from './infrastructure-row';
 import { ManagedServices } from './managed-services';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ProvenanceConnections } from './provenance-connections';
 import { t, ph } from '@lingui/core/macro';

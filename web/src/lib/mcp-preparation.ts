@@ -7,7 +7,7 @@
  * and keeps the reason itself, with the agent's detail, for a Details disclosure.
  */
 import type { McpServerDefinition } from '@clio/core/v3';
-import type { ClioStatusValue } from '@/components/clio/status';
+import type { ClioStatusValue } from '@clio/view-kit/react/status';
 import { ph, t } from '@lingui/core/macro';
 
 /** What the server is doing while it is prepared, in a person's words. */

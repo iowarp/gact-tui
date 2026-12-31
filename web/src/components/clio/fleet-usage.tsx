@@ -1,9 +1,9 @@
 import type { AccountUsage, AccountUsageWindow, FleetSpend } from '@clio/core/v3';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@clio/view-kit/react/progress';
 import { observedAgo, resetsIn, spendDetails, type UsageMode } from '@/lib/fleet-usage';
 import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /** A balance amount: dollars as `$1.50`, other currencies as `1.5 EUR`. */
 function balanceAmount(remaining: number, currency: string): string {

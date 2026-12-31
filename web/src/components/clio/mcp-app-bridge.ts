@@ -6,7 +6,7 @@ import {
   type McpAppSavedDownload,
 } from '@clio/core/v3';
 import { brand } from '@brand';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { mcpAppStyleVariables } from './mcp-app-host-styles';
 import { t } from '@lingui/core/macro';
 

@@ -1,5 +1,5 @@
 import { flowRunActive } from '@clio/core/v3';
-import { useNearViewport } from '@/hooks/use-near-viewport';
+import { useNearViewport } from '@clio/view-kit/react/use-near-viewport';
 import { PanelRightOpenIcon } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Artifact } from '@/components/ai-elements/artifact';
@@ -33,7 +33,7 @@ import { FlowTrack } from './flow-track';
 import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { plural, t } from '@lingui/core/macro';
 

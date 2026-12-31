@@ -1,5 +1,5 @@
 import { ph, t } from '@lingui/core/macro';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ExternalAgentRequestError, type ExternalAgentEntry } from '@/lib/external-agents';
 import {

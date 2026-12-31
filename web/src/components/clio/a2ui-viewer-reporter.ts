@@ -1,3 +1,4 @@
+import { A2UI_VIEWERS_RECONNECTED_EVENT } from '@/lib/a2ui/viewers-reconnected';
 import {
   A2UI_VISUAL_REQUEST_EVENT,
   decodeEventEnvelope,
@@ -56,14 +57,6 @@ export function dispatchA2uiVisualRequestFrame(frame: TransportFrame): void {
       : undefined;
   if (typeof viewerId === 'string') claimants.get(viewerId)?.at(-1)?.();
 }
-
-/**
- * A session stream reconnected or reported a gap: a request event may have been
- * missed, so every viewer reports now and claims anything still waiting for it.
- * Live renderers (such as WebGL mesh viewports) can also listen for
- * `A2UI_VIEWERS_RECONNECTED_EVENT` to repaint or retry failed artifact reads.
- */
-export const A2UI_VIEWERS_RECONNECTED_EVENT = 'clio:a2ui-viewers-reconnected';
 
 export function notifyA2uiViewersReconnected(): void {
   for (const claims of claimants.values()) claims.at(-1)?.();

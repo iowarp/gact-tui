@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { isA2uiLoopbackLink } from '@clio/core/v3';
 import { useEffect, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
-import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
+import type { OpeningBrowserPageDetail } from '@clio/view-kit/a2ui/browser-page-events';
 import { retrySharedBrowserOpen } from '@/lib/shared-browser-open';
 import { openExternalUrlOrToast } from '@/tauri/external-url';
 import { StateView } from '@clio/view-kit/react/state-view';

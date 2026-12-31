@@ -4,7 +4,7 @@ import type {
   ExcludedProviderPlan,
   RecallAuthDelegationResponse,
 } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
 import { swarmPhrase } from '@/lib/credential-location';
 import { ph, plural, t } from '@lingui/core/macro';

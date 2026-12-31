@@ -12,7 +12,7 @@ import {
 } from './context-control-model';
 import { PARAMETER_PREFIX, configurationForVariant } from './managed-service-target-utils';
 import { t, ph } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /** How long the model field must stay unchanged before the host is asked to size it. */
 const PREVIEW_DEBOUNCE_MS = 600;

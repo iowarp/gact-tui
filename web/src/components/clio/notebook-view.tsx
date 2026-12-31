@@ -1,9 +1,9 @@
 import { memo, useEffect, useState, type Ref } from 'react';
-import type { CodeLanguage } from '@/lib/code-language';
+import type { CodeLanguage } from '@clio/view-kit/react/code-language';
 import { FileCode2Icon, NotebookTextIcon } from 'lucide-react';
-import { CodeBlock } from '@/components/ai-elements/code-block';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { DOCUMENT_MARKDOWN_CLASS_NAME, READ_TYPE_SCALE } from '@/lib/document-markdown';
+import { CodeBlock } from '@clio/view-kit/react/code-block';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
+import { DOCUMENT_MARKDOWN_CLASS_NAME, READ_TYPE_SCALE } from '@clio/view-kit/a2ui/document-markdown';
 import type { NotebookCell, NotebookOutput, NotebookRead } from '@/lib/notebook';
 import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';

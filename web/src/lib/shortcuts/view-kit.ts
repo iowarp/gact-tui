@@ -1,6 +1,12 @@
 import { provideShortcuts } from '@clio/view-kit/react/shortcuts';
-import { HeldKeyBadge } from '@/components/clio/primitives/key-chip';
-import { useKeysPresentation, useShortcutPresentation } from './hooks';
+import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
+import '@/lib/a2ui/host';
+import {
+  useKeyPlatform,
+  useKeysPresentation,
+  useShortcut,
+  useShortcutPresentation,
+} from './hooks';
 
 /**
  * Gives the parts the app shares with plugins' pages the app's shortcuts. Every entry point
@@ -10,4 +16,7 @@ provideShortcuts({
   useShortcut: useShortcutPresentation,
   useKeys: useKeysPresentation,
   HeldKeyBadge,
+  ShortcutKeys,
+  useKeyPlatform,
+  useHandler: useShortcut,
 });

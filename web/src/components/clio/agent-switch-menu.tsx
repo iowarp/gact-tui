@@ -8,8 +8,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+} from '@clio/view-kit/react/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { t } from '@lingui/core/macro';
 
 export interface AgentSwitchMenuProps {

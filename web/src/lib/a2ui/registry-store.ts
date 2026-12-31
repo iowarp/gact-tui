@@ -7,8 +7,8 @@ import type {
 import type { Catalog, MessageProcessor } from '@a2ui/web_core/v0_9';
 import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
 import { useSyncExternalStore } from 'react';
-import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './kernel-catalog';
-import { wrapKernelComponentWithPresets } from './kernel-presets';
+import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './app-catalog';
+import { wrapKernelComponentWithPresets } from '@clio/view-kit/a2ui/kernel-presets';
 
 const KERNEL = { components: KERNEL_COMPONENTS, functions: KERNEL_FUNCTIONS };
 

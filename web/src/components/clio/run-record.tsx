@@ -23,7 +23,7 @@ import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/ke
 import { permissionTitle } from '@/components/clio/permission-operation-labels';
 import { isQuestionWaitTool } from '@/components/clio/question-tool-presentation';
 import { runConversationHref, runKindName } from '@/components/clio/run-presentation';
-import { TechnicalDetails } from '@/components/clio/technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ClioToolInvocation } from '@/components/clio/tool-invocation';
 import { toolOperationLabel } from '@/components/clio/tool-presentation';
 import { useRunChildSession } from '@/hooks/use-flow-run';
@@ -35,9 +35,9 @@ import {
 } from '@/hooks/use-run-duration';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useRepository } from '@/hooks/use-repository';
-import { stripInlineMarkdown } from '@/lib/format';
+import { stripInlineMarkdown } from '@clio/view-kit/react/format';
 import { jobFromTask } from '@/lib/job-snapshot';
-import { formatDateTime, formatList } from '@/lib/locale-format';
+import { formatDateTime, formatList } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';

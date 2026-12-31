@@ -9,16 +9,16 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { INLINE_PREVIEW_MAX_BYTES, TEXT_WINDOW_CHUNK_BYTES } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { FileViewerFactsRegistry, useFileViewerFacts } from './file-viewer-facts';
+import { FileViewerFactsRegistry, useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
-import { frameKeyRegion } from './file-viewer-modes';
+import { frameKeyRegion } from '@clio/view-kit/a2ui/frame-key-region';
 import { useOpenTake } from './file-viewer-take-hooks';
 import { FileTypeIcon } from './file-type-icon';
-import { LoadingFeedback } from './loading-feedback';
+import { LoadingFeedback } from '@clio/view-kit/react/loading-feedback';
 import { StateView, type StateAction } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 

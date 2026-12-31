@@ -1,12 +1,12 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { DismissToastsOnOpen } from '@/components/ui/sonner';
+import { DismissToastsOnOpen } from '@clio/view-kit/react/dismiss-toasts';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPENING_BROWSER_PAGE_EVENT,
   type OpenBrowserPageDetail,
   type OpeningBrowserPageDetail,
-} from '@/lib/html-in-browser';
+} from '@clio/view-kit/a2ui/browser-page-events';
 import { useLinkBrowserView } from '@/lib/open-link';
 import { BrowserOpeningState } from './browser-opening-state';
 import {
@@ -14,7 +14,7 @@ import {
   pageArrivalHeldForDialog,
   returnDialogs,
   useBrowserSheetOpen,
-} from './dialog-aside-store';
+} from '@clio/view-kit/a2ui/dialog-aside-store';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 

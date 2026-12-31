@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@clio/view-kit/react/cn';
 import { useCommentRegion, useCommentSession } from './comment-session';

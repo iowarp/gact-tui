@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { NDPEndpointOperation } from '@clio/core/v3';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { ndpSearchText } from './use-ndp-catalog';
 import { t, plural } from '@lingui/core/macro';
 

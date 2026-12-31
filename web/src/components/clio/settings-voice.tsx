@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import { CloseIcon, DeleteIcon, EditIcon, RetryIcon } from '@clio/view-kit/react
 import { vocab } from '@/lib/brand-vocabulary';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { chordFromEvent } from '@/lib/shortcuts/keys';
+import { chordFromEvent } from '@clio/view-kit/react/keys';
 import {
   detectKeyPlatform,
   findShortcutConflict,
@@ -25,7 +25,7 @@ import {
   setShortcutCaptureActive,
 } from '@/lib/shortcuts/registry';
 import { cn } from '@clio/view-kit/react/cn';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { MULTILINGUAL_VOICE_LANGUAGES, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { MicTestController } from '@/lib/voice/mic-test-controller';
 import {

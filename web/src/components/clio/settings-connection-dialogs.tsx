@@ -1,10 +1,10 @@
 import { ServerIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DialogFrame } from '@/components/clio/primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { SettingsRow } from '@/components/clio/settings-row';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { normalizeEndpoint, type SavedConnection } from '@/lib/connection';
 import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';

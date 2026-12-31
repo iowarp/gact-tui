@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { DenseGrid, type DenseGridRow } from '@clio/view-kit/react/dense-grid';
-import { formatDataCell } from './data-cell-format';
-import { FILE_SIZE_FACT, useFileViewerFacts } from './file-viewer-facts';
+import { formatDataCell } from '@clio/view-kit/a2ui/data-cell-format';
+import { FILE_SIZE_FACT, useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 
 function formatFileCell(value: unknown, key: string): string {
   return value === undefined || value === null || value === '' ? '' : formatDataCell(value, key);

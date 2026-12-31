@@ -21,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { cn } from '@clio/view-kit/react/cn';
 import { activateActivityItem } from './activity-navigation';
 import {
@@ -40,7 +40,7 @@ import { ListRow } from './primitives/list-row';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { MetaValue } from './primitives/tag';
 import { backgroundTaskLink } from './script-run';
-import { clioStatusLabel } from './status';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { useWorkTaskFocus } from './work-task-focus';
 import { liveChipWord } from './workbench-activity-model';
 import { t, ph } from '@lingui/core/macro';

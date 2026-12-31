@@ -16,13 +16,13 @@ import {
 import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@clio/view-kit/react/dialog';
 import { useAllJobs } from '@/hooks/use-job-snapshots';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { cn } from '@clio/view-kit/react/cn';

@@ -1,5 +1,5 @@
 import type { ToolInvocation, ToolWritingField } from '@clio/core/v3';
-import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
+import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@clio/view-kit/react/code-language';
 import { TOOL_MAIN_ARGUMENTS } from './tool-operation-contract';
 import { isCommandTool, isRunPythonTool } from '@/lib/tool-names';
 import { plural } from '@lingui/core/macro';

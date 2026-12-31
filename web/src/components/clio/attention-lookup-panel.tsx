@@ -16,7 +16,7 @@ import type { SelectionAction, SelectionTarget } from '@/lib/selection-actions';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { AttentionProfileEditor } from './attention-profile-editor';
 import { AttentionLookupResults } from './attention-lookup-results';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { readAttentionInspector, saveAttentionInspector } from '@/lib/attention-inspector-state';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';

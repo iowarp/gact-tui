@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { CardFact } from './plugin-card';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 type Kind = keyof Approvals;

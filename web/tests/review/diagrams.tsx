@@ -7,7 +7,7 @@ import '../../src/lib/shortcuts/view-kit';
 import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { ClioMermaidDiagram } from '../../src/components/clio/mermaid-diagram';
+import { ClioMermaidDiagram } from '@clio/view-kit/a2ui/mermaid-diagram';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';
 import { ClioWorkbench, type ClioWorkbenchHandle } from '../../src/components/clio/workbench';
 

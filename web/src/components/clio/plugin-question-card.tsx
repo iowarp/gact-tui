@@ -23,7 +23,7 @@ import { PluginAnswers } from './plugin-answers';
 import { PluginCard } from './plugin-card';
 import { hasPluginCode, PluginCodeDialog } from './plugin-review-dialog';
 import { PluginReviewWords } from './plugin-review-words';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 const { agent } = vocab;

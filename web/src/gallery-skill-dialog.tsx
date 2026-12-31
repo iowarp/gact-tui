@@ -6,8 +6,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import {
   BASIC_CATALOG_ROW,
   CLIO_WORKSPACE_CATALOG_ROW,

@@ -3,11 +3,11 @@
  * list, its setup card, and the card in the conversation.
  */
 import type { Connector, ConnectorNeed, ConnectorState, PluginConnector } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { plural, t } from '@lingui/core/macro';
 import { formatStructuredError } from '@/components/clio/settings-tools-section';
-import { formatDuration } from '@/lib/format';
-import { formatList } from '@/lib/locale-format';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 export interface ConnectorStatusWords {
   tone: StatusTone;

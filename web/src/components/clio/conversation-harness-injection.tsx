@@ -7,7 +7,7 @@ import {
   TerminalIcon,
 } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@clio/view-kit/react/dialog';
 import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } from './activity-row';
 import { CopyAction } from './tool-compact-row';
 import { humanizeProtocolValue } from './presentation-labels';
@@ -32,7 +32,7 @@ import { agentMessageName } from './agent-message-presentation';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { behaviorSource } from '@/lib/plugin-card-text';
 import { useLiveStore } from '@/store/live-store';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { t, ph } from '@lingui/core/macro';
 

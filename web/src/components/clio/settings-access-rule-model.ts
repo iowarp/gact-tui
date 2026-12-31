@@ -1,6 +1,6 @@
 import { workspaceName } from '@/lib/workspace-labels';
 import type { PermissionPolicy, Workspace } from '@clio/core/v3';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
 import { plural, t, ph } from '@lingui/core/macro';
 

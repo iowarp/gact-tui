@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { OPENING_BROWSER_PAGE_EVENT, type OpeningBrowserPageDetail } from '@/lib/html-in-browser';
-import { dialogsOwnPageOpens } from './dialog-aside-store';
+import {
+  OPENING_BROWSER_PAGE_EVENT,
+  type OpeningBrowserPageDetail,
+} from '@clio/view-kit/a2ui/browser-page-events';
+import { dialogsOwnPageOpens } from '@clio/view-kit/a2ui/dialog-aside-store';
 import { browserOpeningTabId } from './workbench-open-request';
 import type { WorkbenchTab } from './workbench-shared';
 

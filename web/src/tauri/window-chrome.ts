@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { ph, t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { isMacOS } from '@/lib/platform';
+import { isMacOS } from '@clio/view-kit/react/platform';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { runDesktopWindowAction, type DesktopWindowAction } from './desktop-window';
 

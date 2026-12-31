@@ -21,7 +21,7 @@ import { planOutline, planSections } from './plan-outline';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ActivityBody } from './activity-row';
 import { CopyAction } from './tool-compact-row';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 import { plainInlineCode } from '@/lib/inline-code';
 import { ph, t } from '@lingui/core/macro';
 

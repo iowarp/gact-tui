@@ -1,5 +1,5 @@
 import type { ModelAcquisition } from '@clio/core/v3';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { t, ph } from '@lingui/core/macro';
 
 /** A determinate byte bar only when the target reports a total, with its current phase beside it. */

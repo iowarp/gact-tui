@@ -7,7 +7,7 @@ import type {
 import { CircleAlertIcon, WaypointsIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ResourceLoading } from './resource-states';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ph, plural, t } from '@lingui/core/macro';
 

@@ -10,9 +10,9 @@ import {
   DialogDescription,
   DialogFooter,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@clio/view-kit/react/dialog';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import {
   Select,
   SelectContent,
@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@clio/view-kit/react/select';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SPOTTER_PROFILE } from '@/lib/attention-profiles';
 import { t, ph } from '@lingui/core/macro';

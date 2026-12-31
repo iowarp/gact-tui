@@ -1,6 +1,6 @@
 import type { RunState } from '@clio/core/v3';
 import { useState } from 'react';
-import { clioStatusLabel } from './status';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { plural, t } from '@lingui/core/macro';
 
 const RUN_ANNOUNCEMENTS: Partial<Record<RunState, string>> = {

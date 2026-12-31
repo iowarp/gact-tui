@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { flowStepSubtext, type FlowTone } from './flow-run-presentation';
 import { ph, t } from '@lingui/core/macro';

@@ -2,7 +2,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { bundleQuestions } from './question-bundle';
 import { humanizeProtocolValue } from './presentation-labels';
 import { ph, t } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

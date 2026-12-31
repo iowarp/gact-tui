@@ -4,8 +4,8 @@ import { useContext } from 'react';
 import { useWriteStudyReport } from '@/hooks/use-science-log';
 import { studyReportStaleness, type StudyReportHeader } from '@/lib/study-report';
 import { useHasConnection } from '@/providers/connection-provider';
-import { formatDuration } from '@/lib/format';
-import { useSharedNow } from '@/lib/shared-clock';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 import { PresentationNavigation } from './presentation-navigation';
 import { plural, t } from '@lingui/core/macro';
 

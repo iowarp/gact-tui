@@ -30,7 +30,7 @@ import {
   TranscriptSyncOverlay,
 } from './transcript-inline-states';
 import { useHeldFlag } from './use-held-flag';
-import { useDialogReturnHost } from './dialog-aside-store';
+import { useDialogReturnHost } from '@clio/view-kit/a2ui/dialog-aside-store';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import {

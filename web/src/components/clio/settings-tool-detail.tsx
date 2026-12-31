@@ -31,7 +31,7 @@ import {
   valueTitle,
   type RowEditor,
 } from './settings-tools-options';
-import { ChoicePicker } from './settings-tools-picker';
+import { ChoicePicker } from '@clio/view-kit/react/option-picker';
 import { Outcome } from './settings-tools-tool-row';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SchemaSection } from './tool-schema-section';

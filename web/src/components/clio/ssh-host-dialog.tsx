@@ -4,9 +4,9 @@ import { ChevronDownIcon, FileKey2Icon, PlugIcon, TerminalSquareIcon } from 'luc
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,
@@ -19,12 +19,12 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { createSavedSshHost, profileSshHosts, type SshHost } from '@/lib/ssh-hosts';
 import { useDesktopHost } from '@/providers/desktop-host-context';
 import type { SshConnectionTest, SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { DeployFailure } from './deploy-progress';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { SshAuthentication } from './managed-service-target';
 import type { SshRouteStep } from './ssh-connection-route';
 import {
@@ -34,7 +34,7 @@ import {
   TYPE_SSH_ADDRESS,
 } from './ssh-jump-host-list';
 import { uniqueProfileName } from './ssh-route-utils';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { t, ph } from '@lingui/core/macro';
 
 /**

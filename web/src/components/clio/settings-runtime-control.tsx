@@ -1,5 +1,5 @@
 import type { RuntimeSetting } from '@clio/core/v3';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,

@@ -18,8 +18,8 @@ import {
   PaperclipIcon,
 } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { DialogFrame } from './primitives/dialog-frame';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { useRepository } from '@/hooks/use-repository';
@@ -39,14 +39,14 @@ import {
   SourceFrameFooterProvider,
 } from './source-frame-footer';
 import { useSourceFrameFooter, useSourceFrameFooterHost } from './use-source-frame-footer';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { ConnectedSourceActions } from './connected-source-actions';
 import { ConnectedAccountActions } from './connected-account-actions';
 import { ConnectedAccountSignIn } from './connected-source-auth';
 import { useSourceFolderReference } from './use-source-folder-reference';
 import type { SourceDownloadSelection } from './source-download-selection';
 import { t, ph } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 
 /** The same trusted connection and browse surface serves the composer and Files tab. */
 export function ConnectedSourcePicker({

@@ -20,7 +20,7 @@ import {
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { useAttentionResponse } from '@/hooks/use-attention-response';
 import {
   computeSignInPath,

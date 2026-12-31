@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { FileTextIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogTrigger } from '@clio/view-kit/react/dialog';
 import { cn } from '@clio/view-kit/react/cn';
 
 import { displayLineBottoms } from './display-line-geometry';

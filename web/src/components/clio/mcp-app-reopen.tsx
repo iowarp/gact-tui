@@ -10,7 +10,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { splitTrailingErrorCode } from '@/lib/trailing-error-code';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { ClosedViewCard } from './closed-view-card';

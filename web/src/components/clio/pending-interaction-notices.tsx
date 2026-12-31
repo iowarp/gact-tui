@@ -10,7 +10,7 @@
  */
 import type { PendingInteraction } from '@clio/core/v3';
 import { AlertTriangleIcon, BotIcon } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { AskError } from './ask-card';
 import { STORE_REFUSED } from './composer-failure';
 import { unlistedOwnerName } from './workspace-route-state';

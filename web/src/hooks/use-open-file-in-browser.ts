@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { browserFileFailure } from '@/lib/html-in-browser';
 import {
   OPEN_BROWSER_PAGE_EVENT,
-  browserFileFailure,
   type BrowserFileTarget,
   type OpenBrowserPageDetail,
-} from '@/lib/html-in-browser';
+} from '@clio/view-kit/a2ui/browser-page-events';
 import { t } from '@lingui/core/macro';
 
 /**

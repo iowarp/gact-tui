@@ -1,5 +1,5 @@
 import { JSON_TABLE_ROW_LIMIT } from '@/lib/runtime-limits';
-import type { ClioDataRow } from './data-table';
+import type { ClioDataRow } from '@clio/view-kit/a2ui/data-table';
 
 export interface TabularJsonDataset {
   columns: string[];

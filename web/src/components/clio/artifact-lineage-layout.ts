@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import type { ElkExtendedEdge, ElkNode, ElkPoint } from 'elkjs/lib/elk-api';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { plural, t, ph } from '@lingui/core/macro';
 

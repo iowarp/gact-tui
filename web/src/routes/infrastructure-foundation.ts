@@ -5,8 +5,8 @@
 // no React, no query state — so both row components can import it without
 // creating a cycle between the two component files.
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
-import type { ClioStatusValue } from '@/components/clio/status';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { ClioStatusValue } from '@clio/view-kit/react/status';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { healthIntegrationTitle } from '@/lib/health-integration-title';
 import { healthSummary } from '@/lib/health-messages';
 import { preparationFromHealth, preparationNotStarted } from '@/lib/managed-packages-preparation';

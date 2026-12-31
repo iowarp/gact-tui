@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
-import { renderPeleDiagram } from './diagram-renderer';
-import { parseDiagramSource } from './mermaid-security';
+import { renderPeleDiagram } from '@clio/view-kit/a2ui/diagram-renderer';
+import { parseDiagramSource } from '@clio/view-kit/a2ui/mermaid-security';
 import { t } from '@lingui/core/macro';
 
 type ShapeState = { kind: 'drawing' } | { kind: 'drawn'; svg: string } | { kind: 'failed' };

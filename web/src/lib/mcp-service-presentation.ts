@@ -19,8 +19,8 @@ import type {
   ToolCatalogItem,
 } from '@clio/core/v3';
 import { humanizeToolName } from '@/components/clio/tool-presentation';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { truncate } from '@/lib/format';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
+import { truncate } from '@clio/view-kit/react/format';
 import { mcpServerPreparation } from '@/lib/mcp-preparation';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import { t, ph } from '@lingui/core/macro';

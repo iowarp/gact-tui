@@ -22,7 +22,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   ARTIFACT_CATEGORIES,
   artifactCategory,
@@ -31,7 +31,7 @@ import {
 } from '@/lib/artifact-categories';
 import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
-import { formatResourceSize } from '@/lib/format';
+import { formatResourceSize } from '@clio/view-kit/react/format';
 import { AddIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';

@@ -5,7 +5,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { Spinner } from '@clio/view-kit/react/spinner';
 import { useNow } from '@/hooks/use-now';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { pluginOrigin, pluginTitle } from '@/lib/plugin-question';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { PluginWindow } from './plugin-window';

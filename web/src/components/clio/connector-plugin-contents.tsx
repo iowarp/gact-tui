@@ -1,7 +1,7 @@
 import type { Connector, PluginEntry } from '@clio/core/v3';
 import { PackageIcon, PlugIcon, SparklesIcon } from 'lucide-react';
 import { connectorPluginParts } from '@/lib/connector-plugin';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';

@@ -1,4 +1,4 @@
-import type { DialogFrameConfirm } from './primitives/dialog-frame';
+import type { DialogFrameConfirm } from '@clio/view-kit/react/dialog-frame';
 import { createContext } from 'react';
 
 /**

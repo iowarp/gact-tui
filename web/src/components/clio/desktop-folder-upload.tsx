@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CircleAlertIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useRepository } from '@/hooks/use-repository';
 import { uploadWorkspaceResources } from '@/lib/upload-workspace-resources';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import {
   AccessRows,

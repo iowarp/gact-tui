@@ -1,20 +1,13 @@
 import type { A2UISurface, ContentSelection } from '@clio/core/v3';
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
+import { SurfaceAttentionContext, type SurfaceAttention } from './attention-context';
 import { structuredAttentionSelection } from './attention-selection-coordinates';
 import { useAttentionAvailable } from '@/lib/attention-availability';
 import { t } from '@lingui/core/macro';
-
-type Region = Extract<ContentSelection['selection'], { kind?: 'image_region' }>;
-interface SurfaceAttention {
-  structured: (componentId: string | undefined, query: unknown, label: string) => Promise<void>;
-  image: (componentId: string | undefined, source: string, region: Region) => Promise<void>;
-}
-// oxlint-disable-next-line react/only-export-components
-export const SurfaceAttentionContext = createContext<SurfaceAttention | undefined>(undefined);
 
 /** Only recorded transcript surfaces can produce a revision-bound attention reference. */
 export function SurfaceAttentionProvider({

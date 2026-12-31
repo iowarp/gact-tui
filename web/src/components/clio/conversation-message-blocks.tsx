@@ -30,7 +30,7 @@ import {
   PlanTitle,
   PlanTrigger,
 } from '@/components/ai-elements/plan';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { useRepository } from '@/hooks/use-repository';
 import { ClioA2UISurface } from './a2ui-surface';
 import {
@@ -44,7 +44,7 @@ import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
 import { A2uiViewerReporter } from './a2ui-viewer-reporter';
 import { captureVisualRequest, displayed, runCaptureBudget } from './a2ui-visual-viewer';
 import { TranscriptScrollContext } from './transcript-scroll-context';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { McpAppReopenableCard } from './mcp-app-reopen';
 import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
 import { ReferencedArtifact, ReferencedArtifactGroup } from './referenced-artifact';
@@ -59,8 +59,8 @@ import { SummonChip } from './summon-chip';
 import { sentDataReferences } from '@/lib/sent-data-references';
 import { humanizeProtocolValue } from './presentation-labels';
 import { replyFailureReason } from './reply-failure';
-import { TechnicalDetails } from './technical-details';
-import { ClioStatus } from './status';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { TranscriptResourceAttachments } from './transcript-resource-attachment';
 import { TranscriptTextBlock } from './transcript-text-block';
 import type { GroundedMessageSource } from '@/lib/grounded-message-sources';

@@ -4,8 +4,8 @@ import { PackageIcon, BoxesIcon, CableIcon } from 'lucide-react';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CapabilitySelection } from './capability-picker';
 import { toast } from 'sonner';
-import { DialogFrame } from './primitives/dialog-frame';
-import { Input } from '@/components/ui/input';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
+import { Input } from '@clio/view-kit/react/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
@@ -16,7 +16,7 @@ import { reportMarketplaceInstallSummary } from './marketplace-manager';
 import { McpConnectionDialog } from './mcp-connection-dialog';
 import { SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 
 export type ExtensionAdd = {
   kind: 'remote' | 'local' | 'import' | 'skill' | 'plugin' | 'upload';

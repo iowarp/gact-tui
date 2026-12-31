@@ -7,7 +7,7 @@ import {
   providerStatusDetail,
   type ProviderSetupNeed,
 } from '@/lib/provider-availability';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { plural, t } from '@lingui/core/macro';
 
 export const PROVIDER_NODE_PREFIX = 'provider:';

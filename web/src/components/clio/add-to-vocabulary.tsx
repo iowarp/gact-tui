@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Input } from '@clio/view-kit/react/input';
+import { Popover, PopoverAnchor, PopoverContent } from '@clio/view-kit/react/popover';
 
 /**
  * Floating selection popover above selected plain text inside ClioComposer.

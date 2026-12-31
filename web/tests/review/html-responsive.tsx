@@ -9,8 +9,8 @@ import { interactiveHtmlDocument } from '../../src/components/clio/html-interact
 import desktopConfig from '../../../desktop/src-tauri/tauri.conf.json';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
-import { A2uiReferenceSessionProvider } from '../../src/lib/a2ui/reference-session';
-import { A2uiMedia } from '../../src/components/clio/a2ui-media';
+import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
+import { A2uiMedia } from '@clio/view-kit/a2ui/a2ui-media';
 import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';

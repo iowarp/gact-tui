@@ -1,13 +1,13 @@
 import type { McpAppCall, McpAppIdentity, McpAppReopenedView } from '@clio/core/v3';
 import { AlertTriangleIcon, Link2Icon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Button } from '@clio/view-kit/react/button';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
-import { useA2uiReferenceSession } from '@/lib/a2ui/reference-session';
-import { A2uiMedia } from './a2ui-media';
+import { useA2uiReferenceSession } from '@clio/view-kit/a2ui/reference-session';
+import { A2uiMedia } from '@clio/view-kit/a2ui/a2ui-media';
 import { mcpAppLabel } from './mcp-app-live-set';
 import { McpAppSurface, type McpAppSurfaceHandle } from './mcp-app-surface';
 import {

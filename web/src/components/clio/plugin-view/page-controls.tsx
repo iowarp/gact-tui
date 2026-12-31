@@ -10,17 +10,17 @@ import {
   useFileViewerActions,
   useFileViewerContentsRegistry,
   type FileViewerAction,
-} from '../file-viewer-action-context';
+} from '@clio/view-kit/a2ui/file-viewer-action-context';
 import {
   errorFact,
   useFileViewerFacts,
   useFileViewerPlace,
   useFileViewerTitle,
-} from '../file-viewer-facts';
-import { useFrameModes } from '../primitives/frame-modes';
+} from '@clio/view-kit/a2ui/file-viewer-facts';
+import { useFrameModes } from '@clio/view-kit/react/frame-modes';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { downloadBytes } from '../surface-export';
-import { ToolbarAction, ViewerToolbarContent } from '../viewer-toolbar';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import type { PageSession, PageState, ViewSelection } from './page-session';
 import { viewIcon } from './view-icons';
 import { ph, t } from '@lingui/core/macro';

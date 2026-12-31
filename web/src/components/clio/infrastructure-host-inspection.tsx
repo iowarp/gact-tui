@@ -21,7 +21,7 @@ import {
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 /** Read actual capabilities from the same inspection/cache used by Services. */

@@ -1,6 +1,6 @@
 import type { PendingInteraction, PendingInteractionKind, Session } from '@clio/core/v3';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { t, plural } from '@lingui/core/macro';
 
 export interface SessionAttention {

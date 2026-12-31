@@ -25,7 +25,7 @@ import {
   questionSurfaceMetadata,
   usesSurfaceQuestionNotice,
   type SurfaceQuestionTarget,
-} from '@/lib/a2ui/question-navigation';
+} from '@clio/view-kit/a2ui/question-navigation';
 import { followTranscriptLink, questionLink } from '@/lib/inline-question';
 import { useLiveStore } from '@/store/live-store';
 

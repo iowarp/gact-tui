@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import { useSessionWork } from './use-session-work';
@@ -41,7 +41,7 @@ import { openPlanTab } from '@/lib/plan-tab';
 import { openAutomationsTab } from '@/lib/automations-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { plural, t, ph } from '@lingui/core/macro';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { Trans } from '@lingui/react/macro';
 
 /** Keep parked goals and future monitoring visible in the top bar. */

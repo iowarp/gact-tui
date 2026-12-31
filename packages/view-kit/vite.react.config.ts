@@ -4,13 +4,15 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { dracoDecoder } from './scripts/draco.ts';
+import { pageLanguages } from './scripts/languages.ts';
 import { pageTranslations } from './scripts/translations.ts';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const configPath = here('../../web/lingui.config.ts');
 
-// The parts and the 3D viewport, in the folder of the kit's core. React and what else two of the files share are in
-// `view-kit-shared.js`, so a page has each of them once.
+// The parts, the 3D viewport and the A2UI renderer, in the folder of the kit's core. What two of
+// them share, React first, is in `chunks/`, so a page has each of them once. So is what a surface
+// loads only when it has such a component: a map, a chart, a diagram.
 export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   plugins: [
@@ -20,8 +22,14 @@ export default defineConfig({
     tailwindcss({ optimize: false }),
     pageTranslations(getConfig({ configPath })),
     dracoDecoder(),
+    pageLanguages(),
   ],
-  resolve: { alias: { '@/i18n/instance': here('./src/page/i18n.ts') } },
+  resolve: { alias: {
+      '@/i18n/instance': here('./src/page/i18n.ts'),
+      '@/i18n/react': here('./src/page/i18n-react.tsx'),
+      // A script of a page loads no stylesheet: the map's is in `view-kit-a2ui.css`.
+      'maplibre-gl/dist/maplibre-gl.css': here('./src/page/no-style.ts'),
+    } },
   build: {
     target: 'es2022',
     // CLIO shows a page in a current engine: `light-dark()` stays as written.
@@ -29,13 +37,15 @@ export default defineConfig({
     outDir: 'served',
     emptyOutDir: false,
     minify: true,
+    // One stylesheet for each script that has one.
+    cssCodeSplit: true,
     lib: {
       entry: {
         'view-kit-react': 'src/served-react.ts',
         'view-kit-mesh': 'src/served-mesh.ts',
+        'view-kit-a2ui': 'src/served-a2ui.ts',
       },
       formats: ['es'],
-      cssFileName: 'view-kit-react',
       fileName: (_format, name) => `${name}.js`,
     },
     rolldownOptions: {
@@ -44,9 +54,9 @@ export default defineConfig({
         if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') warn(warning);
       },
       output: {
-        chunkFileNames: '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        assetFileNames: '[name][extname]',
         minify: true,
-        codeSplitting: { groups: [{ name: 'view-kit-shared', minShareCount: 2 }] },
       },
     },
   },

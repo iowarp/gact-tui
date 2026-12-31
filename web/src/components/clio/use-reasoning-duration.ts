@@ -1,4 +1,4 @@
-import { useSharedNow } from '@/lib/shared-clock';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 
 /** Show only recorded phase timing; old passages without timing remain unknown. */
 export function useReasoningDuration(

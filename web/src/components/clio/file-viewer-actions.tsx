@@ -11,11 +11,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { formatBytes } from '@/lib/format';
+} from '@clio/view-kit/react/dialog';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { DeleteIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { FileCopyDialog } from './file-copy-dialog';
-import type { FileViewerAction, FileViewerContentsReader } from './file-viewer-action-context';
+import type { FileViewerAction, FileViewerContentsReader } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
 import { FrameTalkTake } from './file-viewer-take';
 import { useCopyTake, useOpenTake, type AddToMessage } from './file-viewer-take-hooks';

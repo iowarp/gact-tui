@@ -8,7 +8,7 @@ import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { RowConfirm } from './primitives/row-confirm';
 import { SourceStatusLine } from './source-form-parts';
 import { Tag } from './primitives/tag';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { ph, plural, t } from '@lingui/core/macro';
 
 const { agent } = vocab;

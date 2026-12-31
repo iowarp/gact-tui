@@ -2,8 +2,8 @@ import type { ProvenanceConnection, ProvenanceConnectionInput } from '@clio/core
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
@@ -11,13 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { useShownByPage } from './infrastructure-reachability';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ManagedServiceLogo } from './managed-service-identity';
 import { CheckConnectionIcon, DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ActivityIcon, LinkIcon, PlayIcon, UnlinkIcon } from 'lucide-react';
@@ -30,7 +30,7 @@ import { HostPathPicker } from './host-path-picker';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t, ph } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { withAddressBreaks } from '@/lib/address-breaks';
 
 const { agent } = vocab;

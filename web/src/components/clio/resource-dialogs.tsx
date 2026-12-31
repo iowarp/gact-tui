@@ -1,13 +1,13 @@
 import type { Workspace } from '@clio/core/v3';
 import { useState, type ReactNode } from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { ClioPathPicker } from './path-picker';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { t } from '@lingui/core/macro';
 
 const { workspace } = vocab;

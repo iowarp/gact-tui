@@ -8,10 +8,10 @@ import {
   MinusIcon,
   CircleAlertIcon,
 } from 'lucide-react';
-import { Badge } from '@/components/reui/badge';
+import { Badge } from '@clio/view-kit/react/reui/badge';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Progress } from '@/components/ui/progress';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { Progress } from '@clio/view-kit/react/progress';
 import { Spinner } from '@clio/view-kit/react/spinner';
 import { useOperationStream } from '@/hooks/use-operation-stream';
 import { cn } from '@clio/view-kit/react/cn';

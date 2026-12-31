@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeftIcon, ChevronRightIcon, FileTextIcon, PaperclipIcon } from 'lucide-react';
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useRepository } from '@/hooks/use-repository';
 import { knowledgeDegrees, knowledgeLinkCount } from './knowledge-vault-stats';
 import { IconButton } from '@clio/view-kit/react/icon-button';

@@ -1,7 +1,7 @@
 import type { PendingInteraction, PendingInteractionField } from '@clio/core/v3';
 import { answerWord, binaryPair, type BinaryOption, type BinaryPair } from '@/lib/binary-answers';
 import { withDeclaredChoices } from '@/lib/declared-choices';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { formatJobCharge } from '@/lib/job-charge';
 import type { JobSnapshot } from '@/lib/job-snapshot';
 import type { QuestionChoice } from './question-choice-card';

@@ -1,8 +1,8 @@
 import type { Message, MessageBlock } from '@clio/core/v3';
 import { ReplyIcon, WandSparklesIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { formatList } from '@/lib/locale-format';
-import { TechnicalDetails } from './technical-details';
+import { formatList } from '@clio/view-kit/react/locale-format';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 type NoticeBlock = Extract<MessageBlock, { type: 'notice' }>;

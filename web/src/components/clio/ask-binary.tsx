@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { withShiftExternalLink } from '@/lib/open-link';
+import { withShiftExternalLink } from '@clio/view-kit/a2ui/link-intent';
 import { cn } from '@clio/view-kit/react/cn';
 import { AskButton, AskOptions } from './ask-card';
 import { t } from '@lingui/core/macro';

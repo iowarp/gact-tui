@@ -1,5 +1,5 @@
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import type { SshStepEvent } from '@/tauri/ssh-infrastructure-transport';
 import type { RecoveryProgress } from '@/tauri/ssh-recovery-progress';
 import { t, ph } from '@lingui/core/macro';

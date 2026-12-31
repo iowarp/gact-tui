@@ -39,7 +39,7 @@ import { ManagedServiceHostFacts } from './managed-service-host-facts';
 import type { SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';
 import { SshAuthentication } from './managed-service-target';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { MenuRow } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
 import { StateView } from '@clio/view-kit/react/state-view';

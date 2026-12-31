@@ -1,9 +1,9 @@
 import type { WorkspaceSourceFolder } from '@clio/core/v3';
 import { FolderIcon, FolderOpenIcon, ShieldIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SettingsRow } from './settings-row';
 import { folderName, folderPathProblem, samePath } from './settings-folders-model';

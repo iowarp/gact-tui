@@ -36,7 +36,7 @@ import {
 } from './artifact-lineage-layout';
 import type { LineageActivity } from './artifact-lineage-view';
 import { ArtifactTypeIcon } from './artifact-type-icon';
-import { useFileViewerFacts } from './file-viewer-facts';
+import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { ApplyViewport, GraphControls } from './graph-controls';
 import { GraphEdgeFade } from './graph-edge-fade';
 import { flooredFit, focusViewport, fitWidth, usePaneSize } from './graph-fit';

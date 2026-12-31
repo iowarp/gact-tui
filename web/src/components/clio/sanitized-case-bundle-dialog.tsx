@@ -10,9 +10,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@clio/view-kit/react/dialog';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   useEffectivePolicy,
@@ -21,10 +21,10 @@ import {
   useTelemetryStatus,
 } from '@/hooks/use-policy-telemetry';
 import { ph, t } from '@lingui/core/macro';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { formatRemovedItemsSummary, redactionRuleLabel } from './policy-display-labels';
 import { PolicyPayloadPreview } from './policy-payload-preview';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 
 interface SanitizedCaseBundleDialogProps {
   open: boolean;

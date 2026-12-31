@@ -17,7 +17,7 @@ import {
   type LocalePreference,
 } from '@/i18n/locales';
 import { changeLocalePreference, currentLocalePreference } from '@/i18n/runtime';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { SettingsRow } from './settings-row';
 
 function deviceLanguages(): readonly string[] {

@@ -17,7 +17,7 @@ import {
 import { providerDisplayName } from './provider-presentation';
 import { modelReasoningLevels, type ModelReasoningLevels } from './reasoning-levels';
 import { ph, t } from '@lingui/core/macro';
-import { formatDateTime } from './locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 
 /**
  * The `health` of a provider row that has not failed but still needs an

@@ -4,7 +4,7 @@ import type { ComponentType, SVGProps } from 'react';
 import { DeleteIcon, EditIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CALLERS_TEXT, PERMISSION_TEXT } from './plugin-tool-settings-text';
 import type { ToolEditor } from './settings-tools-editor';
-import type { PickerOption } from './settings-tools-picker';
+import type { PickerOption } from '@clio/view-kit/react/option-picker';
 import { CALLERS, CALLERS_ICON, PERMISSION_ICON, PERMISSIONS } from './settings-tools-columns';
 import { t } from '@lingui/core/macro';
 

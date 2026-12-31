@@ -1,5 +1,5 @@
 import type { PluginFile } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 /** What is wrong with one of the person's plugin files. */

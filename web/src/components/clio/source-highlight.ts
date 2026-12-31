@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GrammarState, ThemedToken } from 'shiki';
-import type { CodeLanguage } from '@/lib/code-language';
+import type { CodeLanguage } from '@clio/view-kit/react/code-language';
 import {
   highlightCode,
   tokenizeLines,
   type TokenizedChunk,
-} from '@/components/ai-elements/code-block';
+} from '@clio/view-kit/react/code-block';
 import { isLargeSource } from '@/lib/source-window';
 
 /** A large file colours only its first lines; the rest read as plain text. */

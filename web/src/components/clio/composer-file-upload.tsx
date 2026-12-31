@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { t } from '@lingui/core/macro';
 
 function carriesFiles(event: globalThis.DragEvent): boolean {

@@ -1,12 +1,12 @@
 import type { ProblemReport } from '@clio/core/v3';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@clio/view-kit/react/cn';
 import { humanizeProtocolValue } from './presentation-labels';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { integrationTitle, statusOf } from './settings-health-labels';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { plural, t } from '@lingui/core/macro';

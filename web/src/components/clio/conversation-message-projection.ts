@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import { isScheduleInjectionText } from './injection-presentation';
 import type { McpAppResponseActivityData } from './mcp-app-surface';
-import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
+import { embedsQuestionSurface } from '@clio/view-kit/a2ui/question-navigation';
 import { t } from '@lingui/core/macro';
 
 type McpAppBlock = Extract<DomainMessage['blocks'][number], { type: 'mcp_app' }>;

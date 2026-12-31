@@ -10,7 +10,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { messageForCall } from '@/components/clio/science-log-model';
 import { ScienceLogView } from '@/components/clio/science-log-tab';
 import { StudyViews } from '@/components/clio/study-views';
-import { ClioStatus } from '@/components/clio/status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { useRepository } from '@/hooks/use-repository';
 import { useScienceLog } from '@/hooks/use-science-log';
 import { MODEL_CHOICE_SOURCE } from '@/lib/flow-run-usage';

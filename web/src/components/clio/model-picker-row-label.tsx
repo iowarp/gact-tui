@@ -5,7 +5,7 @@ import { displayedTags } from '@/lib/model-capability-tags';
 import { compactModelName } from '@/lib/model-options';
 import { cachedModelFacts } from './model-picker-fact-cache';
 import { cn } from '@clio/view-kit/react/cn';
-import { KeyCap } from './primitives/key-chip';
+import { KeyCap } from '@clio/view-kit/react/key-cap';
 import { ModelRowFacts } from './model-row-facts';
 import { ModelDescriptionHint } from './model-description-hint';
 import { providerGroupStatus, providerRunning, type PickerNodeData } from './model-picker-model';

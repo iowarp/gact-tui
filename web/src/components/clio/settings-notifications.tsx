@@ -24,7 +24,7 @@ import {
 } from '@/providers/notification-preferences-provider';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 
 // The spec's 150 px is the floor; a longer translation widens the field up to its column,
 // and past that the value wraps inside a taller field rather than being cut.

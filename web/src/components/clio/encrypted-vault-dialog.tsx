@@ -2,15 +2,15 @@ import { TransportError } from '@clio/core/v3';
 import { LockIcon, TriangleAlertIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import {
   useResetAuthVault,
   useSetupAuthVault,
   useUnlockAuthVault,
 } from '@/hooks/use-auth-posture';
 import { vocab } from '@/lib/brand-vocabulary';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { ph, t } from '@lingui/core/macro';
 
 export type EncryptedVaultDialogMode = 'setup' | 'unlock';

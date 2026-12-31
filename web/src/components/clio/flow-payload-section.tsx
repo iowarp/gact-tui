@@ -1,7 +1,7 @@
 import { BracesIcon, CheckIcon, CopyIcon, FileTextIcon, Maximize2Icon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog } from '@clio/view-kit/react/dialog';
 import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import { extractReadablePayload } from './flow-run-presentation';

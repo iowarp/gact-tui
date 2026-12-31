@@ -5,7 +5,7 @@ import {
   type FlowStep,
   type FlowVerdict,
 } from './flow-run-presentation';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { ph, t } from '@lingui/core/macro';
 
 /**

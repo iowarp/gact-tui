@@ -1,4 +1,4 @@
-import { useNearViewport } from '@/hooks/use-near-viewport';
+import { useNearViewport } from '@clio/view-kit/react/use-near-viewport';
 import type { Message, RateResponseInput } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LoaderCircleIcon, MessageSquareIcon, ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';

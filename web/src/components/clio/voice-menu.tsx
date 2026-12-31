@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { CheckIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
+import { Popover, PopoverAnchor, PopoverContent } from '@clio/view-kit/react/popover';
 import { vocab } from '@/lib/brand-vocabulary';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2Icon } from 'lucide-react';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent } from '@clio/view-kit/react/popover';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ConnectedSourcePicker } from './connected-source-picker';
 import { useConversationRailDock } from './conversation-rail-dock';

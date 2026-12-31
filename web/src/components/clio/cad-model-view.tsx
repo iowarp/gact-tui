@@ -57,13 +57,13 @@ import {
   type StoredLengthUnit,
 } from './cad-units';
 import { groundAxes, modelParts, partColors, standardViewFrame, upAxisOf, type StandardView } from './cad-view-model';
-import { useFileViewerActions, type FileViewerAction } from './file-viewer-action-context';
-import { useFileViewerFacts } from './file-viewer-facts';
+import { useFileViewerActions, type FileViewerAction } from '@clio/view-kit/a2ui/file-viewer-action-context';
+import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import type { MeshFormat } from '@clio/view-kit/mesh/formats';
 import type { ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
 import { composeSnapshot } from '@clio/view-kit/mesh/snapshot';
-import { downloadBlob, downloadBytes } from './surface-export';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
+import { downloadBlob, downloadBytes } from '@clio/view-kit/a2ui/surface-export';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 
 const PALETTE_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];
 const EXPLODE_OPEN = 0.35;

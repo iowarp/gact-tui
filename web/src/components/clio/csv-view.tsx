@@ -1,12 +1,12 @@
 import { LogsIcon } from 'lucide-react';
 import { useContext, useMemo } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { PREVIEW_ROW_LIMIT } from '@/lib/runtime-limits';
 import { parseCsvPreview } from './csv-preview';
 import { FileDataGrid } from './file-data-grid';
 import { FileWindowNoticeShown } from './file-window-context';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /** Parses a bounded CSV sample and renders it in the dense file grid. */
 export function ClioCsvView({ content, title }: { content: string; title: string }) {

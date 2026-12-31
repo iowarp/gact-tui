@@ -5,26 +5,24 @@ import {
   type A2uiActionReply,
   type A2UISurface as DomainSurface,
 } from '@clio/core/v3';
-import { renderMarkdown } from '@a2ui/markdown-it';
-import { MarkdownContext } from '@a2ui/react/v0_9';
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2Icon, PlugIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
-import { A2uiSurface } from '@/lib/a2ui/kernel-catalog';
+import { SurfaceBody } from '@clio/view-kit/a2ui/surface-body';
 import {
-  a2uiCatalogsKey,
   a2uiCatalogsQueryKey,
   useA2uiCatalogRegistry,
+  useA2uiProcessorKeeper,
+} from '@/lib/a2ui/processor-store';
+import {
+  a2uiCatalogsKey,
   useA2uiSurfaceModel,
   type A2uiProcessorResult,
-} from '@/lib/a2ui/processor-store';
+} from '@clio/view-kit/a2ui/surface-model';
 import { useOptionalConnectionScope } from '@/providers/connection-provider';
-import { showReplyToast } from '@/lib/a2ui/action-toast';
-import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
-import { AutoDatasetSelectionProvider } from '@/lib/a2ui/auto-dataset-selection';
-import { A2uiUrlViolationProvider } from '@/lib/a2ui/url-guard';
+import { showReplyToast } from '@clio/view-kit/a2ui/action-toast';
 import { useOpenedViewSelection } from '@/lib/a2ui/open-view';
 import { useA2uiAwaitingApproval } from '@/lib/a2ui/awaiting-approval';
 import { cn } from '@clio/view-kit/react/cn';
@@ -41,16 +39,16 @@ import {
 } from '@/lib/a2ui/server-surface';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { vocab } from '@/lib/brand-vocabulary';
-import { ClioStatus, type ClioStatusValue } from './status';
-import { TechnicalDetails } from './technical-details';
-import { SurfaceBoundary, SurfaceFailure } from './a2ui-surface-failure';
+import { ClioStatus, type ClioStatusValue } from '@clio/view-kit/react/status';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
+import { SurfaceBoundary, SurfaceFailure } from '@clio/view-kit/a2ui/a2ui-surface-failure';
 import { a2uiSurfaceDomId, a2uiSurfaceKind } from './a2ui-presentation';
 import { A2uiRegionCaptureProvider } from './a2ui-region-capture';
 import { SurfaceAttentionProvider } from '@/lib/a2ui/attention-selection';
 import type { A2uiRegistrySnapshot } from '@/lib/a2ui/registry-store';
 import { useA2uiVisualViewer } from './a2ui-visual-viewer';
 import { useQuestionAnswer } from './question-answer-context';
-import { questionTabPath, SurfaceQuestionTabs } from '@/lib/a2ui/question-navigation';
+import { questionTabPath, SurfaceQuestionTabs } from '@clio/view-kit/a2ui/question-navigation';
 import { t, ph } from '@lingui/core/macro';
 
 /** Every declared surface state keeps its own honest status; none defaults to success. */
@@ -435,13 +433,17 @@ function ClioA2UISurfaceContent({
       catalogsKey,
     ],
   );
+  const keeper = useA2uiProcessorKeeper(
+    surface,
+    !readOnly && registerClientMetadata && surface.state !== 'deleted',
+  );
   const { model, failure } = useA2uiSurfaceModel(
     surface,
     catalogs,
     catalogsLoading,
     latestHandleAction,
     handleValidationFailed,
-    !readOnly && registerClientMetadata && surface.state !== 'deleted',
+    keeper,
   );
   useEffect(() => {
     modelRef.current = model;
@@ -450,16 +452,6 @@ function ClioA2UISurfaceContent({
   useA2uiVisualViewer(visualRoot, surface, model, captureArtifactId, visualFeedback);
   useOpenedViewSelection(surface.session_id, surface.id, model);
   const awaitingApproval = useA2uiAwaitingApproval();
-  const reportUrlViolation = useCallback(
-    (componentId: string, propName: string, message: string) => {
-      void model?.dispatchError({
-        code: 'VALIDATION_FAILED',
-        path: `/${componentId}/${propName}`,
-        message,
-      });
-    },
-    [model],
-  );
   const surfaceKind = a2uiSurfaceKind(surface.messages);
   const unresolvedCatalogId =
     failure && !catalogsLoading && registry.get(surface.catalog_id) === undefined
@@ -536,19 +528,11 @@ function ClioA2UISurfaceContent({
       }
       ref={visualRoot}
     >
-      <MarkdownContext.Provider value={renderMarkdown}>
-        <A2uiUrlViolationProvider value={reportUrlViolation}>
-          <A2uiReferenceSessionProvider value={surface.session_id}>
-            <AutoDatasetSelectionProvider>
-              <SurfaceAttentionProvider surface={surface} disabled={readOnly}>
-                <A2uiRegionCaptureProvider surface={surface}>
-                  <A2uiSurface surface={model} />
-                </A2uiRegionCaptureProvider>
-              </SurfaceAttentionProvider>
-            </AutoDatasetSelectionProvider>
-          </A2uiReferenceSessionProvider>
-        </A2uiUrlViolationProvider>
-      </MarkdownContext.Provider>
+      <SurfaceAttentionProvider surface={surface} disabled={readOnly}>
+        <A2uiRegionCaptureProvider surface={surface}>
+          <SurfaceBody model={model} sessionId={surface.session_id} />
+        </A2uiRegionCaptureProvider>
+      </SurfaceAttentionProvider>
     </div>
   );
   const surfaceFeedback = (

@@ -10,7 +10,7 @@ import {
 import type { ViewAccessRequested, ViewHostRequested, ViewOpening } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { openLink } from '@/lib/open-link';
 import { hostAskReasons, hostAskTitle, hostNeedsHttpsText, hostPlaceText } from './host-question';
 import { linkedFileReason } from '@/lib/plugin-question';

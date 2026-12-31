@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { formatDuration } from '@/lib/format';
-import { formatLocale } from '@/lib/locale-format';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { t } from '@lingui/core/macro';
 
 interface RelativeFormatters {

@@ -1,6 +1,6 @@
 import type { AccountUsage, AccountUsageWindow, FleetAccount, FleetSpend } from '@clio/core/v3';
 import { t, ph } from '@lingui/core/macro';
-import { formatNumber } from './locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 export type UsageMode = 'used' | 'remaining';
 

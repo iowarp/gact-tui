@@ -1,6 +1,6 @@
 import type { RuntimeEcosystem, ServiceHealth, ServiceIntegrationHealth } from '@clio/core/v3';
 import { MANAGED_PACKAGES_PREPARE_PATH, TransportError } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
 import { SOURCE_LOCALE } from '@/i18n/locales';

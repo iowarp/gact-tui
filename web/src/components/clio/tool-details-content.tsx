@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CollapsibleContent } from '@/components/ui/collapsible';
+import { CollapsibleContent } from '@clio/view-kit/react/collapsible';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ResultDialogContent } from './result-dialog-content';
 import { ActivityBody } from './activity-row';

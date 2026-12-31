@@ -60,10 +60,10 @@ import {
 } from '@/hooks/use-connection-action-origin';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { friendlyErrorMessage } from '@/lib/friendly-error';
 import { jobFromTask } from '@/lib/job-snapshot';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';

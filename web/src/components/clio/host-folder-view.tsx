@@ -1,7 +1,7 @@
 import type { WorkspaceFileEntry, WorkspaceResource } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
@@ -17,7 +17,7 @@ import {
 } from './host-folder';
 import { PathText } from './path-text';
 import { ResourceLoading } from './resource-states';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { WorkbenchFileTree } from './workbench-file-tree';
 import { buildFileTree, type WorkspaceFileNode } from './workbench-file-tree-model';
 import { t, ph, plural } from '@lingui/core/macro';

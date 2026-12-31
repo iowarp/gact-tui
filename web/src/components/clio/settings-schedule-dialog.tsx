@@ -1,11 +1,11 @@
 import type { CreateScheduledTurnInput, ScheduledTurn } from '@clio/core/v3';
 import { useEffect, useState } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { formatClockTime } from '@/lib/locale-format';
-import { DateTimeField } from './date-time-field';
-import { DialogFrame } from './primitives/dialog-frame';
+import { formatClockTime } from '@clio/view-kit/react/locale-format';
+import { DateTimeField } from '@clio/view-kit/react/date-time-field';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { ScheduleSelect, type ScheduleSelectOption } from './settings-schedule-fields';
 import {
   buildCron,

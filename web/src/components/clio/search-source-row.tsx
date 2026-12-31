@@ -5,7 +5,7 @@ import { SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { Label } from '@/components/ui/label';
+import { Label } from '@clio/view-kit/react/label';
 import {
   searchSourceAllowance,
   searchSourceMode,
@@ -17,7 +17,7 @@ import { searchSourceText } from '@/lib/search-source-text';
 import { vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 
 /** How a web row can move: dragged by its handle, or one place with Move up / Move down. */

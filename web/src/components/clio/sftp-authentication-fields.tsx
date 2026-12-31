@@ -1,11 +1,11 @@
 import type { SftpCredentials } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@clio/view-kit/react/input';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { vocab } from '@/lib/brand-vocabulary';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { t, ph } from '@lingui/core/macro';
 
 /** Browser credentials go only to the connected CLIO, never to native Desktop commands. */

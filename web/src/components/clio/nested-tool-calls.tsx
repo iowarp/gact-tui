@@ -5,7 +5,7 @@ import { useLiveStore } from '@/store/live-store';
 import { PresentationNavigation } from './presentation-navigation';
 import { repeatOf } from './script-calls';
 import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
-import { formatList, formatLocale } from '@/lib/locale-format';
+import { formatList, formatLocale } from '@clio/view-kit/react/locale-format';
 import { plural, t } from '@lingui/core/macro';
 
 /** How many of a script's calls show before "Show all". */

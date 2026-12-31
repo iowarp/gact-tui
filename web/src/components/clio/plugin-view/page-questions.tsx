@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { useRepository } from '@/hooks/use-repository';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';

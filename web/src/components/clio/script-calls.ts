@@ -1,5 +1,5 @@
 import { childToolInvocations, type ToolInvocation } from '@clio/core/v3';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { useContext } from 'react';
 import { useLiveStore } from '@/store/live-store';
 import { PresentationNavigation } from './presentation-navigation';

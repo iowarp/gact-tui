@@ -4,12 +4,12 @@ import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { jsonLine } from './json-line';
 import { WRAP_MARKS } from './ask-code-lines';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { PresentationLink } from './presentation-link';
 import { PresentationNavigation } from './presentation-navigation';
@@ -29,7 +29,7 @@ import { callerName } from './tool-presentation';
 import type { SandboxBoundary } from './sandbox-boundary';
 import { plural, ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 function clock(at: string | undefined): string | undefined {
   if (!at) return undefined;

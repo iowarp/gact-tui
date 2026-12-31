@@ -1,0 +1,38 @@
+import { cn } from '../react/cn.js';
+import { ValueMark, type PickerOption } from '../react/option-picker.js';
+import { t } from '@lingui/core/macro';
+
+/** A value a summary row shows in its sub line: the mark, D for a default, and the word. */
+export function ValueSummary({
+  icon,
+  label,
+  isDefault,
+  chosen,
+  markBeside = false,
+  className,
+  title,
+}: {
+  icon: PickerOption<string>['icon'];
+  label: string;
+  isDefault: boolean;
+  chosen: boolean;
+  /** The D goes beside the icon rather than on its corner (see ValueMark). */
+  markBeside?: boolean;
+  className?: string;
+  title?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-2',
+        chosen ? 'text-primary' : 'text-muted-foreground',
+        className,
+      )}
+      data-hint={title}
+    >
+      <ValueMark beside={markBeside && isDefault} icon={icon} isDefault={isDefault} />
+      {label}
+      {isDefault ? <span className="sr-only">{t`, default`}</span> : null}
+    </span>
+  );
+}

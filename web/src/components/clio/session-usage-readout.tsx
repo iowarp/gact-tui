@@ -26,7 +26,7 @@ import { contextTokens } from './context-composition-model';
 import { replyModelIcon } from './message-reply-facts';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { ph, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /** A window this full shows in the rail without opening the card. */
 const NEAR_LIMIT_PERCENT = 80;

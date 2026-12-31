@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import type { A2UIActionLifecycle, A2UISurface } from '@clio/core/v3';
-import { actionControlLabel } from '@/lib/a2ui/surface-components';
-import { ClioStatus, type ClioStatusValue } from './status';
+import { actionControlLabel } from '@clio/view-kit/a2ui/surface-components';
+import { ClioStatus, type ClioStatusValue } from '@clio/view-kit/react/status';
 
 /**
  * Renders the server-truth footer for a surface's most recent action

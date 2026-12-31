@@ -1,7 +1,7 @@
 import { useCallback, useContext, useMemo, useState } from 'react';
 import { WrapTextIcon } from 'lucide-react';
-import { CodeBlock, HANGING_SOURCE_WRAP } from '@/components/ai-elements/code-block';
-import { languageForPath } from '@/lib/code-language';
+import { CodeBlock, HANGING_SOURCE_WRAP } from '@clio/view-kit/react/code-block';
+import { languageForPath } from '@clio/view-kit/react/code-language';
 import {
   defaultSourceWrap,
   readRememberedWrap,
@@ -9,12 +9,12 @@ import {
   writeRememberedWrap,
 } from '@/lib/source-wrap';
 import { cn } from '@clio/view-kit/react/cn';
-import { FileSourceOptions } from './file-viewer-context';
-import { useFileViewerActions } from './file-viewer-action-context';
+import { FileSourceOptions } from '@clio/view-kit/a2ui/file-viewer-context';
+import { useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { isLargeSource } from '@/lib/source-window';
 import { VirtualSourceLines } from './virtual-source-lines';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
-import { ViewerToolbarHost } from './viewer-toolbar-context';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
 import { t } from '@lingui/core/macro';
 
 const DELIMITED = /\.(?:csv|tsv)$/iu;

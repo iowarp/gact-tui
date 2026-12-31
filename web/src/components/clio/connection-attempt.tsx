@@ -1,6 +1,6 @@
 import { ConnectStatusLine } from '@/components/clio/connect-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   NOT_REACHABLE_DETAIL,
   type ConnectionAvailability,

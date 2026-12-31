@@ -8,7 +8,7 @@ import {
   type WorkflowStep,
 } from '@clio/core/v3';
 import { editOrigin } from './flow-run-edits';
-import type { ClioStatusValue } from './status';
+import type { ClioStatusValue } from '@clio/view-kit/react/status';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /**

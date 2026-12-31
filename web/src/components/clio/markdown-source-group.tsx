@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { ExternalLinkIcon, PanelRightIcon } from 'lucide-react';
 import type { ExtraProps } from 'streamdown';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   CONTENT_REFERENCE_PATH,
   isMarkdownContentReference,

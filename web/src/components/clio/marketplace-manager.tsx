@@ -16,7 +16,7 @@ import { SlotButton } from './extension-parts';
 import { MarketplaceCards } from './installed-plugin-card';
 import { CheckReport } from './plugin-check-report';
 import { PluginMarketplaceDialog, type PluginMarketplaceInput } from './plugin-marketplace-dialog';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { t, ph, plural } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 

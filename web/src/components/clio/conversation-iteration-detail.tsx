@@ -8,7 +8,7 @@ import type {
   ToolInvocation,
 } from '@clio/core/v3';
 import type { ConversationIteration } from './conversation-turn-model';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { TranscriptTaskRow } from './transcript-task-row';
 import { isToolStopped } from './tool-presentation';
 import {

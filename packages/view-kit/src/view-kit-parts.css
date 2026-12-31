@@ -1,0 +1,136 @@
+/*
+ * What the stylesheets of CLIO's React parts have in common: view-kit.css, the parts' own styles
+ * and the theme's tokens (`--primary`, `--border`...). Each adds the classes of its own parts.
+ *
+ * The tokens are CLIO's names for a theme. CLIO sends their values as `--clio-<token>`, so that
+ * a page without the parts keeps those names for itself. The value after the comma is the nearest
+ * of the MCP Apps variables, for a page that has not connected yet and for an older app.
+ */
+@layer theme, base, clio-view-kit, components, utilities;
+
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './view-kit.css';
+@import './react/tokens.css';
+@import './react/parts.css';
+
+@custom-variant dark (&:is([data-theme='dark'] *));
+
+@layer theme {
+  :root {
+    --background: var(--clio-background, var(--color-background-primary));
+    --foreground: var(--clio-foreground, var(--color-text-primary));
+    --card: var(--clio-card, var(--color-background-secondary));
+    --card-foreground: var(--clio-card-foreground, var(--color-text-primary));
+    --popover: var(--clio-popover, var(--color-background-secondary));
+    --popover-foreground: var(--clio-popover-foreground, var(--color-text-primary));
+    --composer: var(--clio-composer, var(--color-background-secondary));
+    --composer-border: var(--clio-composer-border, var(--color-border-secondary));
+    --secondary: var(--clio-secondary, var(--color-background-tertiary));
+    --secondary-foreground: var(--clio-secondary-foreground, var(--color-text-primary));
+    --muted: var(--clio-muted, var(--color-background-tertiary));
+    --muted-foreground: var(--clio-muted-foreground, var(--color-text-secondary));
+    --faint: var(--clio-faint, var(--color-text-secondary));
+    --hover: var(--clio-hover, var(--color-background-tertiary));
+    --menu-highlight: var(--clio-menu-highlight, var(--color-background-tertiary));
+    --nav-current: var(--clio-nav-current, var(--color-background-tertiary));
+    --key: var(--clio-key, var(--color-background-tertiary));
+    --key-border: var(--clio-key-border, var(--color-border-secondary));
+    --accent: var(--clio-accent, var(--color-background-tertiary));
+    --accent-foreground: var(--clio-accent-foreground, var(--color-text-primary));
+    --accent-border: var(--clio-accent-border, var(--color-border-secondary));
+    --border: var(--clio-border, var(--color-border-primary));
+    --input: var(--clio-input, var(--color-border-secondary));
+    --ring: var(--clio-ring, var(--color-ring-primary));
+    --invert: var(--clio-invert, var(--color-text-primary));
+    --invert-foreground: var(--clio-invert-foreground, var(--color-background-primary));
+    --tooltip: var(--clio-tooltip, var(--color-text-primary));
+    --tooltip-foreground: var(--clio-tooltip-foreground, var(--color-background-primary));
+    --link: var(--clio-link, var(--color-text-primary));
+    --primary: var(--clio-primary, var(--color-text-primary));
+    --primary-foreground: var(--clio-primary-foreground, var(--color-background-primary));
+    --action: var(--clio-action, var(--color-text-primary));
+    --question: var(--clio-question, var(--color-text-primary));
+    --sidebar: var(--clio-sidebar, var(--color-background-secondary));
+    --sidebar-foreground: var(--clio-sidebar-foreground, var(--color-text-primary));
+    --sidebar-primary: var(--clio-sidebar-primary, var(--color-text-primary));
+    --sidebar-primary-foreground: var(--clio-sidebar-primary-foreground, var(--color-background-primary));
+    --sidebar-accent: var(--clio-sidebar-accent, var(--color-background-tertiary));
+    --sidebar-accent-foreground: var(--clio-sidebar-accent-foreground, var(--color-text-primary));
+    --sidebar-border: var(--clio-sidebar-border, var(--color-border-primary));
+    --sidebar-ring: var(--clio-sidebar-ring, var(--color-ring-primary));
+    --destructive: var(--clio-destructive, var(--color-border-danger, light-dark(#b3261e, #e5675c)));
+    --destructive-foreground: var(--clio-destructive-foreground, var(--color-text-danger, light-dark(#8c1d18, #f2b8b5)));
+    --destructive-text: var(--clio-destructive-text, var(--color-text-danger, light-dark(#b3261e, #ef9a90)));
+    --destructive-solid: var(--clio-destructive-solid, light-dark(#b3261e, #b9473e));
+    --destructive-solid-foreground: var(--clio-destructive-solid-foreground, light-dark(#ffffff, #fff4ef));
+    --info: var(--clio-info, var(--color-border-info, light-dark(#3a6690, #8db4da)));
+    --info-foreground: var(--clio-info-foreground, var(--color-text-info, light-dark(#234b70, #a9c7e6)));
+    --success: var(--clio-success, var(--color-border-success, light-dark(#2f6f6a, #5fa8a0)));
+    --success-foreground: var(--clio-success-foreground, var(--color-text-success, light-dark(#1f4f4b, #9fd3cb)));
+    --warning: var(--clio-warning, var(--color-border-warning, light-dark(#8a5d10, #e8c27a)));
+    --warning-foreground: var(--clio-warning-foreground, var(--color-text-warning, light-dark(#6e4e12, #e8c27a)));
+    --changed: var(--clio-changed, var(--color-text-primary));
+    --spin-track: var(--clio-spin-track, var(--color-border-primary));
+    --status-supported: var(--clio-status-supported);
+    --status-supported-foreground: var(--clio-status-supported-foreground);
+    --status-running: var(--clio-status-running);
+    --status-running-foreground: var(--clio-status-running-foreground);
+    --status-refuted: var(--clio-status-refuted);
+    --status-refuted-foreground: var(--clio-status-refuted-foreground);
+    --status-superseded: var(--clio-status-superseded);
+    --status-superseded-foreground: var(--clio-status-superseded-foreground);
+    --chart-1: var(--clio-chart-1);
+    --chart-2: var(--clio-chart-2);
+    --chart-3: var(--clio-chart-3);
+    --chart-4: var(--clio-chart-4);
+    --chart-5: var(--clio-chart-5);
+    --category-1: var(--clio-category-1);
+    --category-2: var(--clio-category-2);
+    --category-3: var(--clio-category-3);
+    --category-4: var(--clio-category-4);
+    --category-5: var(--clio-category-5);
+    --category-6: var(--clio-category-6);
+    --category-7: var(--clio-category-7);
+    --category-8: var(--clio-category-8);
+    --category-9: var(--clio-category-9);
+    --category-10: var(--clio-category-10);
+    --category-11: var(--clio-category-11);
+    --category-12: var(--clio-category-12);
+    --scale-low: var(--clio-scale-low);
+    --scale-mid: var(--clio-scale-mid);
+    --scale-high: var(--clio-scale-high);
+    --on-category: var(--clio-on-category);
+    --terminal: var(--clio-terminal);
+    --terminal-foreground: var(--clio-terminal-foreground);
+    --terminal-muted: var(--clio-terminal-muted);
+    --terminal-border: var(--clio-terminal-border);
+    --terminal-accent: var(--clio-terminal-accent);
+    --syntax-foreground: var(--clio-syntax-foreground);
+    --syntax-background: var(--clio-syntax-background);
+    --syntax-token-keyword: var(--clio-syntax-token-keyword);
+    --syntax-token-string: var(--clio-syntax-token-string);
+    --syntax-token-string-expression: var(--clio-syntax-token-string-expression);
+    --syntax-token-comment: var(--clio-syntax-token-comment);
+    --syntax-token-constant: var(--clio-syntax-token-constant);
+    --syntax-token-function: var(--clio-syntax-token-function);
+    --syntax-token-parameter: var(--clio-syntax-token-parameter);
+    --syntax-token-punctuation: var(--clio-syntax-token-punctuation);
+    --syntax-token-link: var(--clio-syntax-token-link);
+    --scrim: var(--clio-scrim);
+    --held-veil: var(--clio-held-veil);
+    --shadow-color: var(--clio-shadow-color, rgb(0 0 0 / 30%));
+    --highlight: var(--clio-highlight);
+    --highlight-foreground: var(--clio-highlight-foreground);
+    --attention-heat-text: var(--clio-attention-heat-text);
+    --attention-heat-tool: var(--clio-attention-heat-tool);
+    --media-backdrop: var(--clio-media-backdrop);
+    --media-foreground: var(--clio-media-foreground);
+    --typeface-ui: var(--clio-typeface-ui, ui-sans-serif, system-ui, sans-serif);
+    --typeface-voice: var(--clio-typeface-voice, Georgia, serif);
+    --typeface-heading: var(--clio-typeface-heading, Georgia, serif);
+    --typeface-mono: var(--clio-typeface-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
+    --radius: var(--clio-radius, 0.5rem);
+  }
+}

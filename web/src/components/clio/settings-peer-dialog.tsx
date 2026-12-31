@@ -1,12 +1,12 @@
 import { HandshakeIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Textarea } from '@/components/ui/textarea';
 import { usePeerCardCheck, type usePeerActions } from '@/hooks/use-peer-actions';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { ExternalAgentEntry } from '@/lib/external-agents';
-import { identifierInputProps, proseInputProps } from '@/lib/identifier-input';
+import { identifierInputProps, proseInputProps } from '@clio/view-kit/react/identifier-input';
 import { PEER_TOKEN_REQUIRED, type PeerCard } from '@/lib/peer-card';
 import {
   cardCheckBody,
@@ -27,7 +27,7 @@ import {
   type PeerWorkspaceMode,
   type TokenDraft,
 } from '@/lib/peers';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { PeerCardCheckButton, PeerCardView } from './settings-peer-card';
 import { PeerKeptCard } from './settings-peer-kept-card';
 import { SettingsChoice, SettingsRow } from './settings-row';

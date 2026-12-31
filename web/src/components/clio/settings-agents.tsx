@@ -8,7 +8,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useAgentPluginsSupported, useInstalledAgents } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { newItemKey } from '@/lib/settings-row-keys';
+import { newItemKey } from '@clio/view-kit/a2ui/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { AgentPreviewPane, AgentRow } from './agent-library-row';

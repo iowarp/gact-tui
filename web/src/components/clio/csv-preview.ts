@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import Papa from 'papaparse';
 import { PREVIEW_ROW_LIMIT } from '@/lib/runtime-limits';
-import type { ClioDataRow } from './data-table';
+import type { ClioDataRow } from '@clio/view-kit/a2ui/data-table';
 
 /** Parses a bounded, typed CSV sample for the shared data grid. */
 export function parseCsvPreview(content: string): {

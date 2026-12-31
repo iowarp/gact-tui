@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { InputGroup, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
+import { InputGroup, InputGroupInput, InputGroupText } from '@clio/view-kit/react/input-group';
 import {
   Select,
   SelectContent,

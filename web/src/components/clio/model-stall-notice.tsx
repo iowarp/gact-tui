@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { TriangleAlertIcon } from 'lucide-react';
 import { type NoticeBlock, readStall, stallEnded, stallSentence } from './model-stall';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 
 /**
  * A model call that sent nothing: one row for all its tries, updated in place while it

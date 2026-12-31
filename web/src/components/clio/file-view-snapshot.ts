@@ -1,6 +1,6 @@
 import type { McpAppSnapshot, McpAppSnapshotSkip } from '@clio/core/v3';
 import { getFontEmbedCSS, toCanvas } from 'html-to-image';
-import { isTransparentColor, resolveCardBackground } from './surface-export';
+import { isTransparentColor, resolveCardBackground } from '@clio/view-kit/a2ui/surface-export';
 
 /**
  * A picture of a client-rendered file view exactly as the person sees it (FV-D2, FV-D3):

@@ -1,6 +1,6 @@
 import { SearchIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 

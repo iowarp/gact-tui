@@ -5,7 +5,7 @@ import type {
   ToolRule,
   ToolSetting,
 } from '@clio/core/v3';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SESSION_APPROVAL_OPTIONS } from './session-behavior-options';
 import { localizedBuiltinToolTitle } from './tool-presentation';
 import { t } from '@lingui/core/macro';

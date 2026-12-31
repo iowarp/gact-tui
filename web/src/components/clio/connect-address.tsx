@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { ConnectField, ConnectStatusLine, ConnectInput } from '@/components/clio/connect-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { internalException, UNEXPECTED_CONNECT_ERROR } from '@/hooks/use-connection-availability';
 import { ServiceVersionError } from '@/lib/service-version-error';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

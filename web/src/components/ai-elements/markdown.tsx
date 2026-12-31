@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { deferredModule } from '@/lib/deferred-chunk';
 import {
   isCodeOnlyCell,

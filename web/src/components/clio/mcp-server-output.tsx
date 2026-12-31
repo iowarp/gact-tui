@@ -2,9 +2,9 @@ import type { McpServerLogScope, McpServerStderrLog } from '@clio/core/v3';
 import { ScrollTextIcon } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { McpServerLogDialog } from './mcp-server-log-viewer';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { CopyAction } from './tool-compact-row';
 import { t } from '@lingui/core/macro';
 

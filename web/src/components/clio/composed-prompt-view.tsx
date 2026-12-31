@@ -3,14 +3,14 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { lazy, Suspense, useDeferredValue, useState, type ReactNode } from 'react';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   fragmentOwnerLabel,

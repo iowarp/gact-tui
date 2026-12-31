@@ -14,7 +14,7 @@ import {
 } from '@clio/core/v3';
 import { ph, plural, t } from '@lingui/core/macro';
 import { vocab } from './brand-vocabulary';
-import { formatList, formatLocale, formatNumber } from './locale-format';
+import { formatList, formatLocale, formatNumber } from '@clio/view-kit/react/locale-format';
 
 /**
  * What a plugin's card says, in words. The service sends typed lines; this writes the rows a

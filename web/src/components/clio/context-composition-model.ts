@@ -1,7 +1,7 @@
 import type { ContextPromptSection, ContextSnapshot, Message } from '@clio/core/v3';
 import { humanizeProtocolValue } from './presentation-labels';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 const LABELS: Record<string, string> = {
   framing: t`Unattributed prompt`,

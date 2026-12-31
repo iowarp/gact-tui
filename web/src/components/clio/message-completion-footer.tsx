@@ -1,6 +1,6 @@
 import type { Message } from '@clio/core/v3';
 import type { ReactNode } from 'react';
-import { formatClockTime, formatDateTime } from '@/lib/locale-format';
+import { formatClockTime, formatDateTime } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
 import { MessageReplyCard } from './message-reply-card';
 import { replyDuration, replyModelIcon } from './message-reply-facts';

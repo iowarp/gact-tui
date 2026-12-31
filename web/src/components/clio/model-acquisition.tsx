@@ -13,21 +13,21 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { useInfrastructureState } from '@/hooks/use-infrastructure-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { formatBytes } from '@/lib/format';
-import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
+import { formatBytes } from '@clio/view-kit/react/format';
+import { DIALOG_FULL_WINDOW_CLASS } from '@clio/view-kit/react/dialog-sheet';
 import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Input } from '@clio/view-kit/react/input';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { MenuRow } from './primitives/menu-row';
 import { HostPathPicker } from './host-path-picker';

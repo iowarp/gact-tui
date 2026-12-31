@@ -1,6 +1,6 @@
 import type { ToolApprovalWait, ToolInvocation, ToolStartupSpan } from '@clio/core/v3';
-import { formatDuration } from '@/lib/format';
-import { useSharedNow } from '@/lib/shared-clock';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 import { getToolActionLabel } from './tool-presentation';
 import { ph, t } from '@lingui/core/macro';
 

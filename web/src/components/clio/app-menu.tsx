@@ -38,7 +38,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HeaderIconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import {
   DropdownMenu,
   DropdownMenuContent,

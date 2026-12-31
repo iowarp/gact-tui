@@ -21,7 +21,7 @@ import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { Tag, type TagTone } from './primitives/tag';
 import { t, ph, plural } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 type SessionHref = (sessionId: string) => string | undefined;
 

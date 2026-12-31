@@ -27,7 +27,7 @@ import { steppedRange, type RangeSection, type RangeSliderRow } from './model-pi
 import { ShortcutKeys } from './primitives/key-chip';
 import { ListGroupLabel, ListRow } from './primitives/list-row';
 import { PickerFooter, type PickerHint } from './primitives/picker-footer';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { plural, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 

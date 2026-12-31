@@ -3,7 +3,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@clio/view-kit/react/button';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { vocab } from '@/lib/brand-vocabulary';
 import { UnifiedAuthControl } from './unified-auth-control';
 import { SignInErrorAlert } from './sign-in-error-alert';

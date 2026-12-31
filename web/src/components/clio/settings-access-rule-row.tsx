@@ -12,7 +12,7 @@ import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabu
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { RuleKindIcon } from './settings-access-rule-dialog';
 import {
   BROWSER_KINDS,

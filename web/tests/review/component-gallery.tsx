@@ -21,7 +21,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
 import '../../src/lib/shortcuts/view-kit';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '../../src/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { SettingsRow } from '../../src/components/clio/settings-row';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {
@@ -32,9 +32,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Command, CommandGroup, CommandItem, CommandList } from '../../src/components/ui/command';
+import { Command, CommandGroup, CommandItem, CommandList } from '@clio/view-kit/react/command';
 import { KeyPlatformContext } from '../../src/lib/shortcuts/hooks';
-import type { KeyPlatform } from '../../src/lib/shortcuts/keys';
+import type { KeyPlatform } from '@clio/view-kit/react/keys';
 import {
   AddIcon,
   DeleteIcon,
@@ -44,14 +44,15 @@ import {
   RefreshIcon,
   SettingsIcon,
 } from '@clio/view-kit/react/icon-vocabulary';
-import { HeldKeyBadge, KeyCap, ShortcutKeys } from '../../src/components/clio/primitives/key-chip';
+import { HeldKeyBadge, ShortcutKeys } from '../../src/components/clio/primitives/key-chip';
+import { KeyCap } from '@clio/view-kit/react/key-cap';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SplitButton } from '../../src/components/clio/primitives/split-button';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import {
   StatusIndicator,
   type StatusTone,
-} from '../../src/components/clio/primitives/status-indicator';
+} from '@clio/view-kit/react/status-indicator';
 import { MetaValue, Tag, type TagTone } from '../../src/components/clio/primitives/tag';
 import { MiddleTruncate, TruncatedText } from '../../src/components/clio/primitives/truncate';
 import { MenuRow } from '../../src/components/clio/primitives/menu-row';
@@ -63,7 +64,7 @@ import {
   FrameDivider,
   FrameTab,
 } from '@clio/view-kit/react/frame-bar';
-import { DialogFrame, WindowShell } from '../../src/components/clio/primitives/dialog-frame';
+import { DialogFrame, WindowShell } from '@clio/view-kit/react/dialog-frame';
 import { DetailPane, ListDetailLayout } from '../../src/components/clio/primitives/detail-pane';
 import { ItemList, ItemRow } from '../../src/components/clio/primitives/item-row';
 import { StateView, type StateKind } from '@clio/view-kit/react/state-view';

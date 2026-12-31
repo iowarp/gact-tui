@@ -9,7 +9,7 @@ import {
 } from '@/lib/source-wrap';
 import { cn } from '@clio/view-kit/react/cn';
 import { CommentCapture } from './comments/comment-capture';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import { LATEX_WARNING_KINDS, latexKindLabel } from '@/lib/latex-diagnostics';
 import { t } from '@lingui/core/macro';
 

@@ -4,12 +4,12 @@ import type { ConnectedSourceState, SourceMode } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { CircleAlertIcon } from 'lucide-react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { HostPathPicker } from './host-path-picker';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { ObsidianAccountSettings } from './obsidian-account-settings';
 import {
   AccessRows,

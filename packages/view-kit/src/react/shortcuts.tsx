@@ -1,4 +1,6 @@
-import type { ComponentProps, ComponentType } from 'react';
+import type { ComponentProps, ComponentType, RefObject } from 'react';
+import { KeyCap, type KeyCapSize } from './key-cap.js';
+import type { KeyPlatform } from './keys.js';
 
 /**
  * Where the parts get keyboard shortcuts from. A part names a shortcut by its id in CLIO's
@@ -38,19 +40,72 @@ export interface KeysPresentation {
   aria: string | undefined;
 }
 
+/** Where a shortcut's keys are drawn; see the app's `ShortcutKeys`. */
+export type ShortcutKeysVariant = 'caps' | 'text' | 'inline' | 'row' | 'menu';
+
+export interface ShortcutKeysProps {
+  /** A catalog id; the key follows the catalog everywhere it is shown. */
+  id?: string;
+  /** Ad hoc chords in Windows form, for a key that is not in the catalog. */
+  keys?: readonly string[];
+  /** Hand-written Mac chords for `keys`. */
+  mac?: readonly string[];
+  /**
+   * `caps`: one cap per key (the shortcut sheet). `text`: one quiet line (a
+   * menu's right column, a tooltip). `inline`: one small chip inside a button.
+   * `row`: one full cap at the end of a menu's highlighted row. `menu`: a menu's
+   * key column, 10.5px mono and faint (workbench-keyboard, "Menus show the key").
+   */
+  variant?: ShortcutKeysVariant;
+  /** Cap size for `caps`. */
+  capSize?: KeyCapSize;
+  className?: string;
+}
+
 export interface ShortcutHost {
   /** A catalogued shortcut, or one position of a range; nothing when the id is unknown. */
   useShortcut: (id: string | undefined, position?: number) => KeysPresentation | undefined;
   /** Keys outside the catalogue, in Windows form. */
   useKeys: (keys: readonly string[] | undefined) => KeysPresentation | undefined;
   /** The badge a control shows while Ctrl (⌘) is held, placed inside the control. */
-  HeldKeyBadge: ComponentType<{ id: string; position?: number; side?: HeldKeySide }>;
+  HeldKeyBadge: ComponentType<{
+    id?: string;
+    keys?: readonly string[];
+    position?: number;
+    side?: HeldKeySide;
+  }>;
+  /** A shortcut's keys as the person's keyboard names them. */
+  ShortcutKeys: ComponentType<ShortcutKeysProps>;
+  useKeyPlatform: () => KeyPlatform;
+  /** Run `handler` when the catalogued shortcut is pressed inside `region`. */
+  useHandler: (
+    id: string,
+    handler: () => void,
+    options: { region?: RefObject<Element | null>; enabled?: boolean },
+  ) => void;
 }
+
+/** The keys of the parts' own lists, which a page without the catalogue still names. */
+const LIST_KEYS: Record<string, string> = {
+  'menu-move': '↑↓',
+  'menu-pick': '↵',
+  'menu-close': 'Esc',
+};
 
 let host: ShortcutHost = {
   useShortcut: () => undefined,
   useKeys: (keys) => (keys ? { alternatives: [...keys], aria: undefined } : undefined),
   HeldKeyBadge: () => null,
+  ShortcutKeys: ({ id, keys, capSize, className }) => {
+    const text = keys?.join(' ') ?? (id ? LIST_KEYS[id] : undefined);
+    return text ? (
+      <KeyCap className={className} size={capSize ?? 'sm'}>
+        {text}
+      </KeyCap>
+    ) : null;
+  },
+  useKeyPlatform: () => (/mac|iphone|ipad/iu.test(navigator.userAgent) ? 'mac' : 'windows'),
+  useHandler: () => undefined,
 };
 
 /** Provide the shortcuts. An entry point calls it once, before its first render. */
@@ -68,3 +123,16 @@ export function HeldKeyBadge(props: ComponentProps<ShortcutHost['HeldKeyBadge']>
   const Badge = host.HeldKeyBadge;
   return <Badge {...props} />;
 }
+
+/** A shortcut's keys as the person's keyboard names them. */
+export function ShortcutKeys(props: ShortcutKeysProps) {
+  const Keys = host.ShortcutKeys;
+  return <Keys {...props} />;
+}
+
+/** Whether keys are named as on a Mac. */
+export const useKeyPlatform: ShortcutHost['useKeyPlatform'] = () => host.useKeyPlatform();
+
+/** Run `handler` when a shortcut of CLIO's catalogue is pressed inside `region`. */
+export const useShortcut: ShortcutHost['useHandler'] = (id, handler, options) =>
+  host.useHandler(id, handler, options);

@@ -1,5 +1,5 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { localizeProviderOption } from './settings-schema-copy';
 import { t } from '@lingui/core/macro';

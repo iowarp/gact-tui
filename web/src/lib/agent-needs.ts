@@ -8,8 +8,8 @@
 import type { AgentNeedItem } from '@clio/core/v3';
 import { plural, t } from '@lingui/core/macro';
 import { listNeeds } from '@/lib/connector-presentation';
-import { formatList } from '@/lib/locale-format';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { formatList } from '@clio/view-kit/react/locale-format';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 
 /** The card's question, or its state once Enable all runs. */
 export function agentNeedsTitle(

@@ -2,7 +2,7 @@ import { GlobeIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { useOpenFileInBrowser } from '@/hooks/use-open-file-in-browser';
-import type { BrowserFileTarget } from '@/lib/html-in-browser';
+import type { BrowserFileTarget } from '@clio/view-kit/a2ui/browser-page-events';
 import { FileTextView } from './file-text-view';
 import { t } from '@lingui/core/macro';
 

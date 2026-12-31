@@ -11,7 +11,7 @@ import {
 import { useContext, useMemo, type ReactNode, type RefObject } from 'react';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import type { useRepository } from '@/hooks/use-repository';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';

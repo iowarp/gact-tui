@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
 import { contextComposition, contextPercent, contextTokens } from './context-composition-model';
-import { formatClockTime } from '@/lib/locale-format';
+import { formatClockTime } from '@clio/view-kit/react/locale-format';
 import { t, ph } from '@lingui/core/macro';
 
 const COLORS: Record<string, string> = {

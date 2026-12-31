@@ -31,11 +31,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@clio/view-kit/react/alert';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import { cn } from '@clio/view-kit/react/cn';
 import { cachedWorkspaceFile } from '@/lib/workspace-directory-cache';

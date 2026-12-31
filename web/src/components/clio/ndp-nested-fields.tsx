@@ -1,7 +1,7 @@
 import { AddIcon, CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { concreteSchema, record, type NDPRecord } from './ndp-endpoint-data';
 import { NDPQueryFields } from './ndp-query-fields';
 import { ph, t } from '@lingui/core/macro';

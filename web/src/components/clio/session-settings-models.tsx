@@ -6,11 +6,11 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { MAIN_MODEL, SETTING_KEYS, modelChoice, settingSourceText } from '@/lib/session-settings';
 import { findHeldModelOption, findSelectedModelOption } from '@/lib/model-options';
 import { ClioModelPicker } from './model-picker';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
-import { ChoicePicker, type PickerOption } from './settings-tools-picker';
+import { ChoicePicker, type PickerOption } from '@clio/view-kit/react/option-picker';
 import { t } from '@lingui/core/macro';
 
 /** The model of CLIO's helper work, and of each subagent started without naming one. */

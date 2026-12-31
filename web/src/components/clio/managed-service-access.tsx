@@ -1,7 +1,7 @@
 import type { ManagedServiceDefinition, ServiceAccess } from '@clio/core/v3';
 import { ShieldAlertIcon, ShieldCheckIcon, ShieldIcon } from 'lucide-react';
 import { useId } from 'react';
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@clio/view-kit/react/field';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@clio/view-kit/react/cn';
 import { vocab } from '@/lib/brand-vocabulary';

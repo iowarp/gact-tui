@@ -11,7 +11,7 @@ import { ConnectorSetupResponse } from './connector-setup-response';
 import { PermissionResponse } from './permission-response';
 import { permissionTitle } from './permission-operation-labels';
 import { AskPagerContext } from './ask-card-keys';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { handleScrollableRegionKeys } from '@/lib/scrollable-region-keys';
 import { cn } from '@clio/view-kit/react/cn';
@@ -24,7 +24,7 @@ import {
 } from './interaction-control';
 import { SurfaceQuestionNotice } from './surface-question-notice';
 import { PendingA2UIResponse } from './pending-a2ui-response';
-import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
+import { embedsQuestionSurface } from '@clio/view-kit/a2ui/question-navigation';
 import { QuestionResponse } from './pending-interaction-question-response';
 import { PendingSurfaceNotices } from './pending-interaction-notices';
 import { PlanExitResponse } from './plan-exit-interaction';

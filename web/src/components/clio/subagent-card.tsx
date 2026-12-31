@@ -3,10 +3,10 @@ import type { MessageBlock, RunState, SubagentRun } from '@clio/core/v3';
 import { BotIcon, MessageSquareIcon, ShieldCheckIcon } from 'lucide-react';
 import { useContext, useState, type MouseEvent, type ReactNode } from 'react';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { CollapsibleContent, Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { formatDuration } from '@/lib/format';
+import { CollapsibleContent, Collapsible, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { getChildAgentAssignment } from './child-agent-presentation';
-import { clioStatusLabel } from './status';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { SubagentModel } from './subagent-model';
 import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { BoundedResult } from './bounded-result';
@@ -21,11 +21,11 @@ import {
   type ActivityOutcomeTone,
 } from './activity-row';
 import { CopyAction } from './tool-compact-row';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import type { KeyValueItem } from './primitives/key-value-grid';
 import { DetailsSection, TechnicalDetailsFacts } from './tool-technical-details';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { delegateTone } from './delegate-tone';
 import { PresentationNavigation } from './presentation-navigation';
 import { ph, t } from '@lingui/core/macro';

@@ -13,9 +13,9 @@ import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
-import { stripInlineMarkdown, truncate } from '@/lib/format';
+import { stripInlineMarkdown, truncate } from '@clio/view-kit/react/format';
 import { jobFromTask } from '@/lib/job-snapshot';
-import { formatClockTime } from '@/lib/locale-format';
+import { formatClockTime } from '@clio/view-kit/react/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
   workspaceLabels,

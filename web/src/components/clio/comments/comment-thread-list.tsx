@@ -8,7 +8,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { ClioStatus } from '../status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { anchorPreview } from './comment-model';
 import { commentThreadsKey } from './comment-session';
 import { plural, t, ph } from '@lingui/core/macro';

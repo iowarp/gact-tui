@@ -26,7 +26,7 @@ import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { FrameBack } from '@clio/view-kit/react/frame-back';

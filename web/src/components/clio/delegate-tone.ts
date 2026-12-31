@@ -1,5 +1,5 @@
 import type { RunState } from '@clio/core/v3';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 
 /** A delegate's state as the row's status mark. */
 export function delegateTone(state: RunState): StatusTone {

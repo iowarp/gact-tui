@@ -2,7 +2,7 @@ import { memo, type KeyboardEvent, type ReactNode } from 'react';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { cn } from '@clio/view-kit/react/cn';
 import { ShortcutKeys } from './key-chip';
-import { StatusIndicator, type StatusTone } from './status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { Tag, type TagTone } from './tag';
 
 export interface MenuRowProps {

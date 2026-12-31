@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { CheckIcon, CopyIcon, PanelRightIcon, WrapTextIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { AskButton, AskKeyChip, AskSection } from './ask-card';

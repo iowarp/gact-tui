@@ -73,7 +73,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { listen } from '@tauri-apps/api/event';
 import { ph, t } from '@lingui/core/macro';
 

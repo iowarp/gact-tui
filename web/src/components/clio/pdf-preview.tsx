@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import type { PdfHighlight } from './document-pdf-viewer';
 import { ResourceLoading, ViewerReadError } from './resource-states';
-import { PendingPageReadout, PendingZoomControls } from './viewer-zoom-controls';
+import { PendingPageReadout, PendingZoomControls } from '@clio/view-kit/a2ui/viewer-zoom-controls';
 import { t } from '@lingui/core/macro';
 
 const ClioDocumentPdfViewer = lazy(() =>

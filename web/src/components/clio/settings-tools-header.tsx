@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/to
 import { cn } from '@clio/view-kit/react/cn';
 import { CALLERS_TEXT, modeLabel } from './plugin-tool-settings-text';
 import { CALLERS, CALLERS_ICON, COLUMNS } from './settings-tools-columns';
-import { ValueMark } from './settings-tools-picker';
+import { ValueMark } from '@clio/view-kit/react/option-picker';
 import { ph, t } from '@lingui/core/macro';
 
 const COLUMN_HELP = {

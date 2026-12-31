@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { moveAcrossCells } from '@/lib/settings-row-keys';
+import { moveAcrossCells } from '@clio/view-kit/a2ui/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   CALLERS_TEXT,
@@ -31,10 +31,10 @@ import {
   sourceText,
   toolDisplayName,
 } from './plugin-tool-settings-text';
-import { StatusIndicator } from './primitives/status-indicator';
-import { statusWordClass } from './primitives/status-word-tone';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { statusWordClass } from '@clio/view-kit/react/status-word-tone';
 import type { RowStatus } from './settings-tools-editor';
-import { ChoicePicker, SummaryPicker, type PickerAction } from './settings-tools-picker';
+import { ChoicePicker, SummaryPicker, type PickerAction } from '@clio/view-kit/react/option-picker';
 import {
   CALLERS_ICON,
   COLUMNS,
@@ -50,7 +50,7 @@ import {
   valueTitle,
   type RowEditor,
 } from './settings-tools-options';
-import { ValueSummary } from './settings-tools-value-summary';
+import { ValueSummary } from '@clio/view-kit/a2ui/settings-tools-value-summary';
 import { t, ph } from '@lingui/core/macro';
 
 export function Outcome({ value, className }: { value: ToolOutcome; className?: string }) {

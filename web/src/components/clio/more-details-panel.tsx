@@ -28,7 +28,7 @@ import { isSessionActive } from '@/lib/session-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { RepositoryOverride } from '@/providers/repository-override-context';
 import { ClioConversation } from './conversation';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { TranscriptRecoveryAlert } from './transcript-inline-states';
 import { t } from '@lingui/core/macro';
 

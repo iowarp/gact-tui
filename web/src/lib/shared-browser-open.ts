@@ -1,14 +1,12 @@
 import type { ClioRepository } from '@clio/core/v3';
+import { browserFileFailure, browserPageFailure, untilBrowserReady } from '@/lib/html-in-browser';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPENING_BROWSER_PAGE_EVENT,
-  browserFileFailure,
-  browserPageFailure,
-  untilBrowserReady,
   type BrowserFileTarget,
   type OpenBrowserPageDetail,
   type OpeningBrowserPageDetail,
-} from '@/lib/html-in-browser';
+} from '@clio/view-kit/a2ui/browser-page-events';
 
 type BrowserOpener = Pick<ClioRepository, 'openBrowserPage' | 'openBrowserFile'> &
   Partial<Pick<ClioRepository, 'browserPages'>>;

@@ -12,7 +12,7 @@ import { OFFER_LIST_REMINDER, OfferListReminderAction } from './offer-list-row';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t, ph } from '@lingui/core/macro';
 
 function metaParts(prompt: PromptDefinition, meta: ReminderMeta) {

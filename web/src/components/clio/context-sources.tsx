@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { ContextDisclosure } from './context-disclosure';
 import { getToolSummary } from './tool-presentation';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { t } from '@lingui/core/macro';
 
 /** Inventory is available context; inclusion is shown only when the snapshot records it. */

@@ -1,7 +1,7 @@
 import type { SessionExportMode, SessionExportOptions } from '@clio/core/v3';
 import { toast } from 'sonner';
 import type { ResourceActions } from './resource-dialogs';
-import { downloadPreparedExport } from './surface-export';
+import { downloadPreparedExport } from '@clio/view-kit/a2ui/surface-export';
 import { ph, t } from '@lingui/core/macro';
 
 function failureReason(error: unknown): string {

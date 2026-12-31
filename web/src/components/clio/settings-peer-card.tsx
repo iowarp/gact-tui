@@ -9,10 +9,10 @@ import {
 } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/ui/external-link';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { formatDateTime, formatList } from '@/lib/locale-format';
+import { formatDateTime, formatList } from '@clio/view-kit/react/locale-format';
 import {
   peerCardStanding,
   type PeerCard,

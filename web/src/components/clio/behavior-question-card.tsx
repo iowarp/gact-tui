@@ -26,7 +26,7 @@ import { pendingInteractionDomId, respondFromControl } from './interaction-contr
 import type { ClioPendingInteractionsProps } from './pending-interactions';
 import { PermissionOperationDetails } from './permission-operation-details';
 import { permissionTitle } from './permission-operation-labels';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ph, t } from '@lingui/core/macro';
 
 /** The two answers of a question that names none, as the service writes them. */
