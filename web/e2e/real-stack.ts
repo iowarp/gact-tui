@@ -179,19 +179,33 @@ export async function allowBasicCatalog(
   });
 }
 
-/** Take that plugin away again: one stack serves every spec, and the next may start with none. */
-export async function removeBasicCatalog(request: APIRequestContext): Promise<void> {
-  const { plugins } = await apiJson<{ plugins: { ref: string }[] }>(
-    request,
-    'GET',
-    '/v1/plugins/mine',
-  );
-  const made = plugins.find(({ ref }) => ref.split('/').at(-1) === BASIC_CATALOG_PLUGIN);
+interface OwnPlugin {
+  ref: string;
+  path: string;
+}
+
+/**
+ * Take a plugin of the person's own away again: one stack serves every spec, and what a plugin
+ * does (a behavior that asks) holds in the conversations of the next.
+ */
+async function removeOwnPlugin(
+  request: APIRequestContext,
+  isIt: (plugin: OwnPlugin) => boolean,
+): Promise<void> {
+  const { plugins } = await apiJson<{ plugins: OwnPlugin[] }>(request, 'GET', '/v1/plugins/mine');
+  const made = plugins.find(isIt);
   if (!made) return;
   const ref = encodeURIComponent(made.ref);
   const removed = await request.delete(`${agentUrl}/v1/plugins/mine?ref=${ref}`);
   expect(removed.ok(), await removed.text()).toBe(true);
 }
+
+/** Take away the plugin of the person's plugin file `file`. */
+export const removePluginFile = (request: APIRequestContext, file: string): Promise<void> =>
+  removeOwnPlugin(request, ({ path }) => path.split(/[\\/]/u).at(-1) === file);
+
+export const removeBasicCatalog = (request: APIRequestContext): Promise<void> =>
+  removeOwnPlugin(request, ({ ref }) => ref.split('/').at(-1) === BASIC_CATALOG_PLUGIN);
 
 /**
  * Connect every page of the test to the real agent, and fail the test on any page
