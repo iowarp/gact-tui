@@ -26638,7 +26638,7 @@ msgid "Keep reasoning supplied by the provider with the saved response, when ava
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "keep records of its own"
+msgid "keep records of its own in the context engine (clio-core)"
 msgstr ""
 
 #: src/components/clio/workspace-resource-remove.tsx
@@ -38617,7 +38617,7 @@ msgid "Read {name}"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "read and add files of the conversation"
+msgid "read and add files of the conversation and their entries in the context engine (clio-core)"
 msgstr ""
 
 #: src/components/clio/open-question-list.tsx
@@ -38633,7 +38633,7 @@ msgid "Read and organize notes from an Obsidian vault"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "read and shorten what the agent has in view"
+msgid "read and shorten what the agent has in view in the context engine (clio-core)"
 msgstr ""
 
 #: src/components/clio/host-folder-view.tsx
@@ -38709,6 +38709,10 @@ msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "read from the context engine (clio-core) what the agent’s tools did"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -38827,10 +38831,6 @@ msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "Read what it does now, and decide again."
-msgstr ""
-
-#: src/lib/plugin-card-text.ts
-msgid "read what the agent’s tools did"
 msgstr ""
 
 #: src/components/clio/memory-used-action.tsx
@@ -42572,7 +42572,7 @@ msgid "Run without asking."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "run work in the background"
+msgid "run work in the background and record it in the context engine (clio-core)"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
