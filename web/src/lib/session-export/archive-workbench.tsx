@@ -77,7 +77,7 @@ import { ArchiveFileList } from './archive-file-list';
 import { archiveOmissions, findOmission } from './archive-omission-model';
 import { ArchiveOmissionNotice } from './archive-omissions';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
-import { SavedPluginView, savedViewOf, UnsavedPluginView } from './archive-plugin-view';
+import { SavedPluginView, UnsavedPluginView } from './archive-plugin-view';
 import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
 import {
@@ -87,6 +87,7 @@ import {
   type ArchiveSessionPieceEntry,
 } from './archive-pieces';
 import type { RecordedPart, RecordedTool, SavedToolOutput } from './archive-timeline';
+import { savedViewOf } from './saved-view-lookup';
 
 const SessionWorkView = lazy(() =>
   import('@/components/clio/session-work').then((module) => ({

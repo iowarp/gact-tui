@@ -120,6 +120,8 @@ test('an export keeps the plugin pages of its conversation, as they were left', 
   page,
   request,
 }) => {
+  // Four views draw in the app, once more for the export, and again offline.
+  test.setTimeout(240_000);
   const conversation = await newConversation(request, 'Bench review', { approval_mode: 'bypass' });
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,

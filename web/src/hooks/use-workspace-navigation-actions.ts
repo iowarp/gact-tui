@@ -698,6 +698,8 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       refreshWorkspaceFolders,
       repository,
       route,
+      scope,
+      settings.endpoint,
       updateSessionIdentity,
     ],
   );

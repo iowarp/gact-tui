@@ -11,32 +11,13 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { RepositoryOverrideProvider } from '@/providers/repository-override';
-import { archiveArtifactAt, normalizeArchivePath } from './archive-file-reference';
-import type { ArchiveFileInventory } from './archive-file-reference';
-import type { ArchivePieceStore, ArchiveSavedView, ArchiveSnapshot } from './archive-pieces';
+import type { ArchivePieceStore, ArchiveSavedView } from './archive-pieces';
 import { ArchiveSource } from './archive-source-context';
 import { savedPageDocument, savedPageStart } from './saved-page';
 import { SavedViewTransport } from './saved-view-transport';
 
+const { product } = vocab;
 const nothing = () => undefined;
-
-/** The export's view of a file or artifact, or why it has none. */
-export function savedViewOf(
-  snapshot: ArchiveSnapshot,
-  inventory: ArchiveFileInventory,
-  file: { path: string; root: string } | { artifactId: string },
-): { saved?: ArchiveSavedView; unsaved?: UnsavedView } {
-  const path = 'path' in file ? normalizeArchivePath(file.path) : undefined;
-  const artifact = 'path' in file ? archiveArtifactAt(file.path, inventory) : file.artifactId;
-  const isIt = ({ source }: Pick<UnsavedView, 'source'>) =>
-    source?.kind === 'workspace_file'
-      ? 'path' in file &&
-        [source.path, `${file.root}/${source.path}`].some(
-          (one) => normalizeArchivePath(one) === path,
-        )
-      : source?.kind === 'artifact' && source.id === artifact;
-  return { saved: snapshot.views?.find(isIt), unsaved: snapshot.unsaved_views?.find(isIt) };
-}
 
 /** Why the export does not have a view, where the view would be. */
 export function UnsavedPluginView({ view }: { view: UnsavedView }) {
@@ -112,7 +93,7 @@ export function SavedPluginView({
             className="shrink-0 border-b border-border px-3 py-1.5 text-xs text-muted-foreground"
             data-slot="saved-copy"
           >
-            {t`Saved copy from ${savedAt}. It has what the view showed then. Saving, tools and anything live work only in ${vocab.product}.`}
+            {t`Saved copy from ${savedAt}. It has what the view showed then. Saving, tools and anything live work only in ${product}.`}
           </p>
           <div className="min-h-0 flex-1">
             <SavedPage.Provider value={frame}>

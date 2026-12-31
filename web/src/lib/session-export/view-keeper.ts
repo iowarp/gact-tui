@@ -15,7 +15,7 @@ import {
   type ViewKeeper,
   type ViewOpening,
 } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { formatBytes } from '@clio/view-kit/react/format';
 import { PageSession } from '@/components/clio/plugin-view/page-session';
 import {
@@ -331,7 +331,10 @@ export function viewKeeper(
         const say = (reason: string, message: string) =>
           unsaved.push({ view, title, source, reason, message });
         if (views.length >= SAVED_VIEWS || total > SAVED_VIEWS_BYTES) {
-          say('too_many', t`An export keeps ${SAVED_VIEWS} views of plugins, and it has them.`);
+          say(
+            'too_many',
+            t`An export keeps ${ph({ limit: SAVED_VIEWS })} views of plugins, and it has them.`,
+          );
           continue;
         }
         try {
@@ -346,16 +349,19 @@ export function viewKeeper(
           openings.push(opening);
           views.push(await draw(opening, source));
         } catch (error) {
+          const code = error instanceof TransportError ? error.code : undefined;
           if (error instanceof TooLarge)
             say(
               'too_large',
               t`It reads more than ${size}, which is the most an export keeps of one view.`,
             );
-          else
+          else if (code === 'invalid_request')
+            // The service refuses what it does not know: `for_export`.
             say(
-              (error instanceof TransportError && error.code) || 'not_drawn',
-              error instanceof Error ? error.message : String(error),
+              'agent_too_old',
+              t`The agent of this conversation is too old to keep views of plugins. Update it, then export again.`,
             );
+          else say(code || 'not_drawn', error instanceof Error ? error.message : String(error));
         }
       }
       snapshot.views = views;
