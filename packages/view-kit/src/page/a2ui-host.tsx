@@ -71,7 +71,7 @@ function pageDataSource(view: View): A2uiDataSource {
       return queryDelimited(await bytes(id, signal), mimeType, request);
     },
     artifactTableExport: notInAPage('An export of a table'),
-    studyTableQuery: notInAPage('A study'),
+    dataSourceQuery: notInAPage('A plugin’s rows by address'),
     artifactTileBytes: notInAPage('A map layer of a grid'),
     artifactGridInfo: notInAPage('A grid'),
     artifactRasterQuery: notInAPage('A grid'),

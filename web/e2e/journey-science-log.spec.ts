@@ -42,7 +42,8 @@ async function shot(page: Page, name: string): Promise<void> {
 const canvasOf = (page: Page) => page.getByRole('complementary', { name: 'Workspace canvas' });
 
 /** What the Science log draws. */
-const logOf = (page: Page): Locator => canvasOf(page).getByRole('tabpanel', { name: 'Science log' });
+const logOf = (page: Page): Locator =>
+  page.frameLocator('iframe[aria-label="Science log"]').frameLocator('iframe').locator('body');
 
 /** Show the Science log from the strip beside the conversation. */
 async function openLog(page: Page): Promise<void> {
@@ -65,8 +66,14 @@ const said = (page: Page, text: string) => conversationLog(page).getByText(text)
 
 /** The study and the entry that the link in the agent's message names. */
 async function linkedEntry(request: APIRequestContext, session: string): Promise<[string, string]> {
-  const messages = await apiJson<unknown>(request, 'GET', `/v1/sessions/${session}/messages`);
-  const [, study, entry] = /science-entry:\/\/(e_\w+)\/(e_\w+)/u.exec(JSON.stringify(messages))!;
+  let named: RegExpExecArray | null = null;
+  // The text is on screen while it streams; the transcript has it once the reply is stored.
+  await expect(async () => {
+    const messages = await apiJson<unknown>(request, 'GET', `/v1/sessions/${session}/messages`);
+    named = /science-entry:\/\/([er]_\w+)\/([er]_\w+)/u.exec(JSON.stringify(messages));
+    expect(named).not.toBeNull();
+  }).toPass({ timeout: 30_000 });
+  const [, study, entry] = named!;
   return [study!, entry!];
 }
 
@@ -81,7 +88,7 @@ test('a study is followed from its question to its report', async ({ page, reque
   await expect(said(page, 'The study is open')).toBeVisible({ timeout: 180_000 });
 
   // The script of the first turn put both ids in its last message.
-  const link = conversationLog(page).locator('[data-science-entry-chip]').first();
+  const link = conversationLog(page).locator('[data-plugin-link="science-entry"]').first();
   await expect(link).toBeVisible();
   const [study, first] = await linkedEntry(request, conversation.sessionId);
 

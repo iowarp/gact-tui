@@ -194,37 +194,16 @@ export const dashboardOf = (study: string) => ({
   ],
 });
 
-/** The writer of the report reads the study and writes it, with a link to a result. */
-export const reportOf = (study: string, result: string): ScriptRule[] => {
-  const user = 'Write a standalone Markdown report for study';
-  return [
-    {
-      when: { user, after_tool: 'query_log' },
-      reply: {
-        calls: [{ name: 'search_tools', arguments: { query: 'select:write_study_report' } }],
-      },
+/** The model that writes the report, from the study it is given. */
+export const reportOf = (study: string, result: string): ScriptRule[] => [
+  {
+    when: { user: 'Write a standalone Markdown report for study' },
+    reply: {
+      text:
+        `# What sets the period\n\nThe arm length does, as ` +
+        `[the last result](science-entry://${study}/${result}) shows.\n\n` +
+        `## What was tried\n\nThe weight changed nothing.\n\n<!-- checks-table -->\n`,
+      delay_s: 6,
     },
-    {
-      when: { user, after_tool: 'search_tools' },
-      reply: {
-        calls: [
-          {
-            name: 'write_study_report',
-            arguments: {
-              markdown:
-                `# What sets the period\n\nThe arm length does, as ` +
-                `[the last result](science-entry://${study}/${result}) shows.\n\n` +
-                `## What was tried\n\nThe weight changed nothing.\n\n<!-- checks-table -->\n`,
-            },
-          },
-        ],
-        delay_s: 6,
-      },
-    },
-    { when: { user, after_tool: 'write_study_report' }, reply: { text: 'Written.' } },
-    {
-      when: { user, step: 0 },
-      reply: { calls: [{ name: 'query_log', arguments: { filter: { study } } }], delay_s: 3 },
-    },
-  ];
-};
+  },
+];

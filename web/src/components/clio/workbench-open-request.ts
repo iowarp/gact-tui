@@ -1,3 +1,4 @@
+import { usePluginTabPlace } from '@/lib/a2ui/plugin-tab-place';
 import type {
   Artifact as ArtifactEntity,
   SessionDiff,
@@ -89,7 +90,7 @@ export type ClioWorkbenchOpenRequest =
   /** Ctrl K's results for a query, as a tab (Ctrl Enter on mixed results). */
   | { kind: 'search'; query: string; scope?: CommandMenuScope }
   /** A tab one of the conversation's plugins offers. */
-  | { kind: 'plugin-tab'; tab: PluginTabTarget }
+  | { kind: 'plugin-tab'; tab: PluginTabTarget; place?: string }
   /** An MCP App's view in a tab (its fullscreen display mode). */
   | { kind: 'mcp-app'; app: McpAppTabTarget }
   /** A variant run's tries as tabs, `tryIndex` in front. */
@@ -247,6 +248,8 @@ export function tabForOpenRequest(
     case 'variant-try':
       return variantTryTab(request, request.tryIndex, sessionId, workspaceId);
     case 'plugin-tab':
+      if (request.place)
+        usePluginTabPlace.getState().show(pluginTab(request.tab).id, request.place);
       return pluginTab(request.tab);
     case 'mcp-app':
       return mcpAppTab(request.app);

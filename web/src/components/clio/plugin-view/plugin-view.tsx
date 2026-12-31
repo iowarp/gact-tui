@@ -29,6 +29,8 @@ export interface PluginViewProps {
   title: string;
   /** What to show first: a place in the file, or an entry of the tab. */
   locator?: string;
+  /** A number for each request to show `locator`, so that the same place is shown again. */
+  locatorAt?: number;
   /** The page cannot show this file. The caller opens the next viewer that fits. */
   onUnsupported?: (message: string) => void;
 }
@@ -190,9 +192,10 @@ function OpenView({
   opening,
   target,
   locator,
+  locatorAt,
   onRecheck,
   onUnsupported,
-}: Pick<PluginViewProps, 'target' | 'locator' | 'onUnsupported'> & {
+}: Pick<PluginViewProps, 'target' | 'locator' | 'locatorAt' | 'onUnsupported'> & {
   opening: ViewOpening;
   onRecheck: () => void;
 }) {
@@ -203,6 +206,7 @@ function OpenView({
   const { session, page } = usePageSession(repository, opening, {
     fileKey: target.file ? JSON.stringify(target.file) : '',
     locator,
+    locatorAt,
     onRecheck,
     onSaved,
     onUnsupported,

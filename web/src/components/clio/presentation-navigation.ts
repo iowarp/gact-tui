@@ -13,7 +13,7 @@ type Navigation = Pick<
   | 'onOpenFile'
   | 'onOpenFolder'
   | 'onOpenFileReference'
-  | 'onOpenScienceEntry'
+  | 'onOpenPluginTab'
   | 'onOpenWork'
   | 'onOpenTasks'
   | 'onOpenToolCall'
@@ -72,7 +72,7 @@ export function usePresentationNavigation({
   onOpenFolder,
   onOpenRun,
   onOpenResource,
-  onOpenScienceEntry,
+  onOpenPluginTab,
   onOpenSubagent,
   onOpenTasks,
   onOpenToolCall,
@@ -97,7 +97,7 @@ export function usePresentationNavigation({
       onOpenFolder,
       onOpenRun,
       onOpenResource,
-      onOpenScienceEntry,
+      onOpenPluginTab,
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,
@@ -121,7 +121,7 @@ export function usePresentationNavigation({
       onOpenFolder,
       onOpenRun,
       onOpenResource,
-      onOpenScienceEntry,
+      onOpenPluginTab,
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,

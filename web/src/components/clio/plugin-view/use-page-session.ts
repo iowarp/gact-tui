@@ -21,7 +21,7 @@ export function usePageSession(
   opening: ViewOpening,
   options: Pick<
     PageSurroundings,
-    'locator' | 'onLeave' | 'onRecheck' | 'onSaved' | 'onUnsupported'
+    'locator' | 'locatorAt' | 'onLeave' | 'onRecheck' | 'onSaved' | 'onUnsupported'
   > & {
     /** Tells a file apart from others of its name; empty where there is none. */
     fileKey: string;
@@ -34,7 +34,7 @@ export function usePageSession(
   const enlarge = useContext(WorkbenchEnlarge);
   const artifacts = useContext(PresentationNavigation)?.artifacts;
   const themeKey = useThemeKey();
-  const { fileKey, locator, onLeave, onRecheck, onSaved, onUnsupported } = options;
+  const { fileKey, locator, locatorAt, onLeave, onRecheck, onSaved, onUnsupported } = options;
   const { placement, session_id, view, workspace_id } = opening;
   const surroundings = useMemo<PageSurroundings>(
     () => ({
@@ -44,6 +44,7 @@ export function usePageSession(
         fileKey ? null : session_id,
       ]),
       locator,
+      locatorAt,
       scope,
       openTab,
       enlarge,
@@ -59,6 +60,7 @@ export function usePageSession(
       enlarge,
       fileKey,
       locator,
+      locatorAt,
       navigate,
       onLeave,
       onRecheck,

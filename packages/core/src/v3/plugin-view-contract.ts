@@ -46,6 +46,8 @@ export const pluginViewTabSchema = z.object({
   /** Tells it from a `pluginTabSchema` row, which names a `server` and a `resource`. */
   content: z.literal('page'),
   placement: z.enum(['tab', 'primary']),
+  /** The schemes of links that open it, at the place the rest of the address names. */
+  links: z.array(z.string()).default([]),
 });
 export type PluginViewTab = z.infer<typeof pluginViewTabSchema>;
 

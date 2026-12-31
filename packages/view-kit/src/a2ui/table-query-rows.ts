@@ -21,8 +21,8 @@ import { formatLocale, formatNumber } from '../react/locale-format.js';
  * `dataUri` + `dataQuery` (`clio.chart.v1`, `clio.map.v1`,
  * `clio.data-table.v1`): one bounded `POST /v1/artifacts/{id}/table-query`,
  * reused rather than reimplemented per component (`a2ui-component-design`
- * skill, rule 1 and rule 5). A `study://` source reads a study's live record
- * through `POST /v1/studies/{study}/table-query` with the same request. A named
+ * skill, rule 1 and rule 5). An address of a plugin's own (`study://…`) is read through
+ * `POST /v1/data-sources/table-query` with the same request. A named
  * artifact at `@latest` resolves to its current version, whose rows are cached like
  * any fixed version; the resolution is re-read when a new version is recorded
  * (`lib/streaming/live-source-updates.ts`).
@@ -137,38 +137,26 @@ export function artifactIdFromDataUri(uri: string | undefined): string | undefin
   return uri ? /^artifact:\/\/(artifact_[A-Za-z0-9_-]+)$/u.exec(uri)?.[1] : undefined;
 }
 
-/** A study's live source named by a `dataUri` (`study://<study>/<source>`). */
-export interface StudySource {
-  study: string;
-  /** `measurements`, `entries` or `records/<name>`. */
-  source: string;
-}
-
-const STUDY_URI = /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+)$/u;
-
 /**
  * A tabular `dataUri`: a registered artifact, a named artifact at its latest version or
- * a study source (clio-schemas `TABLE_DATA_URI_PATTERN`).
+ * a plugin's own rows (clio-schemas `TABLE_DATA_URI_PATTERN`).
  */
 export const TABLE_DATA_URI =
   /^(artifact:\/\/artifact_[A-Za-z0-9_-]+|artifact:\/\/[A-Za-z0-9_-]+\/[^@\s?#]+@latest|study:\/\/[A-Za-z0-9_-]+\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+))$/u;
 
-export function studySourceFromDataUri(uri: string | undefined): StudySource | undefined {
-  const match = uri ? STUDY_URI.exec(uri) : null;
-  return match ? { study: match[1]!, source: match[2]! } : undefined;
+/** The address when it is a plugin's own rows, which its data function gives. */
+export function dataSourceUri(uri: string | undefined): string | undefined {
+  return uri && TABLE_DATA_URI.test(uri) && !uri.startsWith('artifact:') ? uri : undefined;
 }
 
-/** The cache key prefix of every source read of one study, scoped to the active connection identity. */
-export function studySourceQueryPrefix(scope: string, study: string) {
-  return queryKey('study-source', scope, study);
+/** The cache key prefix of every read of plugins' rows, scoped to the active connection identity. */
+export function dataSourceQueryPrefix(scope: string) {
+  return queryKey('data-source', scope);
 }
 
-/**
- * How a study source is cached: never as immutable (a study grows), re-read when an
- * entry of the study merges (`ScienceEntryMerger`) or, for plugin records, when a record
- * row of its view lands (`science.record`, `LiveSourceRefresher`). Nothing polls.
- */
-export const STUDY_SOURCE_QUERY = { staleTime: 0 } as const;
+/** Plugins' rows are read again when a record or a call gives new ones (`LiveSourceRefresher`);
+ *  nothing polls. */
+export const DATA_SOURCE_QUERY = { staleTime: 0 } as const;
 
 /** The cache key prefix of one stream's reads, which its `stream.updated` events refresh. */
 export function streamRowsQueryPrefix(scope: string, streamId: string) {
@@ -304,10 +292,10 @@ export function tableQueryErrorMessage(error: Error): string {
       return t`the query took longer than the server allows.`;
     case 'not_found':
       return t`the artifact is not in this workspace.`;
-    case 'study_not_found':
-      return t`the study is not on this server.`;
-    case 'study_uri_invalid':
-      return t`the study source is not measurements, entries or records/<name>.`;
+    case 'data_source_unknown':
+      return t`the plugin that gives these rows is not here.`;
+    case 'data_source_failed':
+      return t`the plugin could not give these rows.`;
     case 'validation_error': {
       const first = Array.isArray(details.errors) ? details.errors[0] : undefined;
       if (isJsonObject(first) && typeof first.msg === 'string') {
@@ -357,25 +345,24 @@ export function useTableQueryRows({
     () => ({ ...dataQuery, ...(columns.length ? { columns } : {}), limit }),
     [columns, dataQuery, limit],
   );
-  const study = artifactId || live ? undefined : studySourceFromDataUri(dataUri);
-  const studyQuery = useQuery({
-    enabled: !data && Boolean(study),
+  const rowsUri = artifactId || live ? undefined : dataSourceUri(dataUri);
+  const session = useA2uiReferenceSession();
+  const sourceQuery = useQuery({
+    enabled: !data && Boolean(rowsUri),
     queryKey: [
-      ...studySourceQueryPrefix(scope, study?.study ?? ''),
-      study?.source,
+      ...dataSourceQueryPrefix(scope),
+      rowsUri,
       JSON.stringify(request),
     ],
     queryFn: ({ signal }) =>
-      source.studyTableQuery(study!.study, study!.source, request, signal),
+      source.dataSourceQuery(rowsUri!, session ?? '', request, signal),
     retry: retryTableQuery,
     // A refetch keeps the rows on screen; a different connection or source shows its own loading.
     placeholderData: (previousData, previousQuery) =>
-      previousQuery?.queryKey[1] === scope &&
-      previousQuery?.queryKey[2] === study?.study &&
-      previousQuery?.queryKey[3] === study?.source
+      previousQuery?.queryKey[1] === scope && previousQuery?.queryKey[2] === rowsUri
         ? previousData
         : undefined,
-    ...STUDY_SOURCE_QUERY,
+    ...DATA_SOURCE_QUERY,
   });
   const streamQuery = useQuery({
     enabled: !data && Boolean(liveStream),
@@ -421,7 +408,7 @@ export function useTableQueryRows({
         : undefined,
     ...IMMUTABLE_QUERY,
   });
-  const query = study ? studyQuery : artifactQuery;
+  const query = rowsUri ? sourceQuery : artifactQuery;
   const queried = useMemo(
     () =>
       query.data
@@ -479,11 +466,11 @@ export function useTableQueryRows({
       rowKey: undefined,
     };
   }
-  if (!artifactId && !study) {
+  if (!artifactId && !rowsUri) {
     return {
       rows: undefined,
       loading: false,
-      error: 'the data source is not a registered artifact id or a study source.',
+      error: 'the data source is not a registered artifact id or an address of rows a plugin gives.',
       note: '',
       matchedRows: undefined,
       totalRows: undefined,

@@ -7,7 +7,6 @@ import {
 } from '@clio/core/v3';
 import type { QueryClient } from '@tanstack/react-query';
 import { scienceLogQueryKey } from '@/hooks/use-science-log';
-import { queryKeys } from '@/lib/query-keys';
 import { FrameBatcher, type FrameClock } from './frame-batcher';
 
 /** A `science.entry` frame's entry, or `undefined` for any other frame. */
@@ -68,10 +67,6 @@ export class ScienceEntryMerger {
       const merged = mergeScienceEntries(queryClient.getQueryData<ScienceLog>(key), entries);
       if (merged) queryClient.setQueryData(key, merged);
       void queryClient.invalidateQueries({ queryKey: key });
-      for (const study of new Set(entries.map((entry) => entry.study).filter(Boolean)))
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('study-source', scope, study),
-        });
     }, clock);
   }
 

@@ -1,3 +1,4 @@
+import type { PluginTabTarget } from '@/components/clio/workbench-shared';
 import type { Artifact, Session, SessionDiff, SubagentRun, WorkspaceResource } from '@clio/core/v3';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { connectionScope } from '@/lib/connection-scope';
@@ -348,9 +349,8 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       revealWorkbench({ kind: 'runs', run: handle, sessionId }),
     [revealWorkbench],
   );
-  const openScienceEntry = useCallback(
-    (entryId: string, studyId?: string) =>
-      revealWorkbench({ kind: 'science-log', entryId, studyId }),
+  const openPluginTab = useCallback(
+    (tab: PluginTabTarget, place: string) => revealWorkbench({ kind: 'plugin-tab', tab, place }),
     [revealWorkbench],
   );
 
@@ -388,9 +388,9 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       onOpenFileReference: openWorkspaceFile,
       onOpenFolder: openWorkspaceFolder,
       onOpenResource: openWorkspaceResource,
-      onOpenScienceEntry: openScienceEntry,
+      onOpenPluginTab: openPluginTab,
     }),
-    [openArtifact, openScienceEntry, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
+    [openArtifact, openPluginTab, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
   );
 
   return {
