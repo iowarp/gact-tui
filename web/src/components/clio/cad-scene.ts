@@ -4,11 +4,11 @@ import { CadOverlays } from './cad-scene-overlays';
 import { CadSectionCaps } from './cad-scene-section';
 import { cutSegments } from './cad-section';
 import { modelParts } from './cad-view-model';
-import { fitBoxDistance } from './mesh-viewport-framing';
-import type { ParsedFeaMesh } from './mesh-viewport-mesh';
-import type { MeshUpAxis } from './mesh-viewport-scene';
-import type { MeshBounds } from './mesh-viewport-sync';
-import { OrbitCameraControls, safeOrbitDirection } from './orbit-camera-controls';
+import { fitBoxDistance } from '@clio/view-kit/mesh/framing';
+import type { ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
+import type { MeshUpAxis } from '@clio/view-kit/mesh/scene';
+import type { MeshBounds } from '@clio/view-kit/mesh/sync';
+import { OrbitCameraControls, safeOrbitDirection } from '@clio/view-kit/mesh/orbit-camera-controls';
 
 export type Projection = 'perspective' | 'orthographic';
 

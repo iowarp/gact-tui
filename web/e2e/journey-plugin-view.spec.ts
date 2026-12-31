@@ -59,13 +59,39 @@ async function carryPlugin(
 const carryFieldLab = (request: APIRequestContext, sessionId?: string) =>
   carryPlugin(request, 'field-lab', sessionId);
 
-/** Pick the plugin's viewer for `.track` files, which Open with will offer in the app. */
-async function pickTrackViewer(request: APIRequestContext, { workspaceId }: Conversation) {
+/** Pick a plugin's viewer for a kind of file, as Open with does. */
+async function pickViewer(
+  request: APIRequestContext,
+  { workspaceId }: Conversation,
+  file_type: string,
+  viewer: string,
+) {
   await apiJson(request, 'PUT', `/v1/workspaces/${workspaceId}/views/viewers/choice`, {
-    file_type: '.track',
-    viewer: 'field-lab/track',
+    file_type,
+    viewer,
   });
 }
+
+const pickTrackViewer = (request: APIRequestContext, conversation: Conversation) =>
+  pickViewer(request, conversation, '.track', 'field-lab/track');
+
+/** A wedge of 4 by 2 by 1, as an ASCII STL. */
+const WEDGE = (() => {
+  const [a, b, c, d, e, f] = ['0 0 0', '4 0 0', '4 2 0', '0 2 0', '0 0 1', '0 2 1'];
+  const faces = [
+    [a, c, b],
+    [a, d, c],
+    [a, b, e],
+    [d, f, c],
+    [b, c, f],
+    [b, f, e],
+    [a, e, f],
+    [a, f, d],
+  ];
+  const facet = (corners: (string | undefined)[]) =>
+    `facet normal 0 0 0\nouter loop\n${corners.map((at) => `vertex ${at}`).join('\n')}\nendloop\nendfacet`;
+  return `solid wedge\n${faces.map(facet).join('\n')}\nendsolid wedge\n`;
+})();
 
 function writeTrack(path: string, heights: number[]): void {
   const bytes = Buffer.alloc(heights.length * 4);
@@ -307,6 +333,25 @@ test('a page made of CLIO’s own parts works and looks as the app does', async 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(table).toBeVisible();
   await shot(page, 'parts-390-dark');
+
+  // Its viewer draws a mesh with CLIO's own viewport: a drag turns it, a button turns it back.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await pickViewer(request, conversation, '.scan', 'sample-bench/solid');
+  writeFileSync(join(conversation.root, 'wedge.scan'), WEDGE);
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'wedge.scan', exact: true }).click();
+  const solid = pageOf(page, 'Solid');
+  await expect(solid.getByRole('status')).toHaveText('8 triangles, 4 x 2 x 1');
+  await shot(page, 'solid-1440-dark');
+  const canvas = solid.locator('canvas');
+  await canvas.hover();
+  await page.mouse.down();
+  await page.mouse.move(1180, 420, { steps: 6 });
+  await page.mouse.up();
+  await expect(solid.getByRole('status')).toHaveText('Turned');
+  await shot(page, 'solid-turned-1440-dark');
+  await canvasOf(page).getByRole('button', { name: 'Reset view', exact: true }).click();
+  await expect(solid.getByRole('status')).toHaveText('From the start');
   expect(faults).toEqual([]);
 });
 

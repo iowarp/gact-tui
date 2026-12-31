@@ -7,10 +7,11 @@ import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { t, ph } from '@lingui/core/macro';
-import { supportsWebGL } from './a2ui-mesh-view-state';
+import { supportsWebGL } from '@clio/view-kit/mesh/view-state';
 import { CadModelView } from './cad-model-view';
 import type { FileViewerSource } from './file-viewer-source';
-import { parseMeshArtifact, type MeshFormat } from './mesh-viewport-formats';
+import { MESH_READERS } from './mesh-readers';
+import { parseMeshArtifact, type MeshFormat } from '@clio/view-kit/mesh/formats';
 import { fileName } from './resource-media-types';
 import { ResourceLoading, ViewerNoPreview, ViewerReadError } from './resource-states';
 
@@ -80,7 +81,7 @@ export function CadFileView({
   const webgl = useMemo(() => supportsWebGL(), []);
   const model = useQuery({
     queryKey: ['cad-model', format, bytes ? bytesId(bytes) : 0],
-    queryFn: () => parseMeshArtifact(bytes!, format),
+    queryFn: () => parseMeshArtifact(bytes!, MESH_READERS, format),
     enabled: webgl && bytes !== undefined,
     retry: false,
     staleTime: Infinity,

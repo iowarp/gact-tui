@@ -3,13 +3,14 @@ import { getConfig } from '@lingui/conf';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { dracoDecoder } from './scripts/draco.ts';
 import { pageTranslations } from './scripts/translations.ts';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const configPath = here('../../web/lingui.config.ts');
 
-// The parts, in the folder of the kit's core. React and what else two of the files share are in
-// `shared.js`, so a page has each of them once.
+// The parts and the 3D viewport, in the folder of the kit's core. React and what else two of the files share are in
+// `view-kit-shared.js`, so a page has each of them once.
 export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   plugins: [
@@ -18,6 +19,7 @@ export default defineConfig({
     // Vite minifies the styles, for `cssTarget`.
     tailwindcss({ optimize: false }),
     pageTranslations(getConfig({ configPath })),
+    dracoDecoder(),
   ],
   resolve: { alias: { '@/i18n/instance': here('./src/page/i18n.ts') } },
   build: {
@@ -28,7 +30,10 @@ export default defineConfig({
     emptyOutDir: false,
     minify: true,
     lib: {
-      entry: { 'view-kit-react': 'src/served-react.ts' },
+      entry: {
+        'view-kit-react': 'src/served-react.ts',
+        'view-kit-mesh': 'src/served-mesh.ts',
+      },
       formats: ['es'],
       cssFileName: 'view-kit-react',
       fileName: (_format, name) => `${name}.js`,
@@ -38,7 +43,11 @@ export default defineConfig({
       onwarn: (warning, warn) => {
         if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') warn(warning);
       },
-      output: { chunkFileNames: '[name].js', minify: true },
+      output: {
+        chunkFileNames: '[name].js',
+        minify: true,
+        codeSplitting: { groups: [{ name: 'view-kit-shared', minShareCount: 2 }] },
+      },
     },
   },
 });

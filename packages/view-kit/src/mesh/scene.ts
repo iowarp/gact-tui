@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { turbo } from './mesh-viewport-colormap';
-import { fitBoxDistance } from './mesh-viewport-framing';
+import { turbo } from './colormap.js';
+import { fitBoxDistance } from './framing.js';
 import {
   selectTriangles,
   vertexValue,
@@ -9,9 +9,9 @@ import {
   type MeshSelection,
   type MeshViewState,
   type ParsedFeaMesh,
-} from './mesh-viewport-mesh';
-import type { MeshBounds, MeshCameraState } from './mesh-viewport-sync';
-import { OrbitCameraControls, safeOrbitDirection } from './orbit-camera-controls';
+} from './mesh.js';
+import type { MeshBounds, MeshCameraState } from './sync.js';
+import { OrbitCameraControls, safeOrbitDirection } from './orbit-camera-controls.js';
 
 export type MeshUpAxis = 'x' | 'y' | 'z';
 

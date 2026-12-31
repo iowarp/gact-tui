@@ -1,5 +1,4 @@
-import { MESH_CACHE_MAX_BYTES } from '@/lib/runtime-limits';
-import type { ParsedFeaMesh } from './mesh-viewport-mesh';
+import type { ParsedFeaMesh } from './mesh.js';
 
 /** Bytes a parsed mesh holds in typed arrays: geometry, index maps, and every field. */
 export function parsedMeshBytes(mesh: ParsedFeaMesh): number {
@@ -73,6 +72,3 @@ export class ParsedMeshCache {
     this.total = 0;
   }
 }
-
-/** The tab's one mesh cache (see `MESH_CACHE_MAX_BYTES`). */
-export const parsedMeshCache = new ParsedMeshCache(MESH_CACHE_MAX_BYTES);

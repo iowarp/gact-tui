@@ -1,9 +1,8 @@
-import { formatFieldValue } from './mesh-viewport-colormap';
-import { readThemeColor } from '@clio/view-kit/react/theme-values';
-import type { MeshField, ParsedFeaMesh } from './mesh-viewport-mesh';
-import type { MeshCameraState } from './mesh-viewport-sync';
+import { formatFieldValue } from './colormap.js';
+import { readThemeColor } from '../react/theme-values.js';
+import type { MeshField, ParsedFeaMesh } from './mesh.js';
+import type { MeshCameraState } from './sync.js';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
 
 export interface ViewInputs {
   color?: MeshField;
@@ -35,6 +34,8 @@ export function describe(
   inputs: ViewInputs,
   visibleCells: number | undefined,
   artifactId: string | undefined,
+  /** Writes a count in the reader's language. */
+  formatNumber: (value: number) => string,
 ): string {
   if (!parsed) return artifactId ? t`Loading mesh…` : t`Mesh unavailable`;
   const parts: string[] = [];

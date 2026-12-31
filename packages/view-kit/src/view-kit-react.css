@@ -16,6 +16,7 @@
 @import './react/parts.css';
 
 @source './react';
+@source './mesh';
 
 @custom-variant dark (&:is([data-theme='dark'] *));
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { MeshBounds } from './mesh-viewport-sync';
+import type { MeshBounds } from './sync.js';
 
 /** Empty space left around the part when it is framed, as a fraction of the fit distance. */
 const FIT_MARGIN = 1.08;

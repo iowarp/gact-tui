@@ -1,5 +1,5 @@
 import type { Vec3 } from './cad-parts';
-import type { MeshBounds } from './mesh-viewport-sync';
+import type { MeshBounds } from '@clio/view-kit/mesh/sync';
 
 export type SectionAxis = 'x' | 'y' | 'z';
 

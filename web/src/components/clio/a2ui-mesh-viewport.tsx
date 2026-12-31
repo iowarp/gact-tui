@@ -7,7 +7,7 @@ import {
   slug,
   supportsWebGL,
   type ViewInputs,
-} from './a2ui-mesh-view-state';
+} from '@clio/view-kit/mesh/view-state';
 import { useQuery } from '@tanstack/react-query';
 import { Link2Icon, MousePointerSquareDashedIcon, ZoomInIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
@@ -19,7 +19,8 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
-import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
+import { IMMUTABLE_QUERY, MESH_CACHE_MAX_BYTES } from '@/lib/runtime-limits';
+import { formatNumber } from '@/lib/locale-format';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { A2UI_VIEWERS_RECONNECTED_EVENT } from './a2ui-viewer-reporter';
@@ -29,13 +30,13 @@ import {
   type A2UIAccessibility,
 } from './a2ui-accessibility';
 import { buildZoneReference, type DataZoneReference } from './data-zone-reference';
-import { formatFieldValue } from './mesh-viewport-colormap';
-import { MeshLegend, type MeshLegendState } from './mesh-viewport-legend';
-import { composeSnapshot } from './mesh-viewport-snapshot';
-import { parsedMeshCache } from './mesh-viewport-cache';
-import { highlightPartsByName, partOpacityByName, type MeshField } from './mesh-viewport-mesh';
-import { parseMeshArtifact, type MeshFormat } from './mesh-viewport-formats';
-import { meshPartCenters, MeshViewportScene, type MeshUpAxis } from './mesh-viewport-scene';
+import { formatFieldValue } from '@clio/view-kit/mesh/colormap';
+import { MeshLegend, type MeshLegendState } from '@clio/view-kit/mesh/legend';
+import { composeSnapshot } from '@clio/view-kit/mesh/snapshot';
+import { ParsedMeshCache } from '@clio/view-kit/mesh/cache';
+import { highlightPartsByName, partOpacityByName, type MeshField } from '@clio/view-kit/mesh/mesh';
+import { parseMeshArtifact, type MeshFormat } from '@clio/view-kit/mesh/formats';
+import { meshPartCenters, MeshViewportScene, type MeshUpAxis } from '@clio/view-kit/mesh/scene';
 import {
   joinMeshSyncGroup,
   meshGroupBounds,
@@ -44,7 +45,8 @@ import {
   updateMeshSyncMember,
   type MeshCameraState,
   type MeshSyncMember,
-} from './mesh-viewport-sync';
+} from '@clio/view-kit/mesh/sync';
+import { MESH_READERS } from './mesh-readers';
 import { downloadBlob, downloadBytes, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import {
@@ -53,6 +55,9 @@ import {
   type SurfaceExportFormat,
 } from './surface-toolbar';
 import { plural, t, ph } from '@lingui/core/macro';
+
+/** The tab's one mesh cache (see `MESH_CACHE_MAX_BYTES`). */
+const parsedMeshCache = new ParsedMeshCache(MESH_CACHE_MAX_BYTES);
 
 export interface ClioMeshViewportProps {
   accessibility?: A2UIAccessibility;
@@ -141,7 +146,7 @@ function ClioMeshViewportContent({
   const artifactId = artifactIdFromMeshUri(meshUri);
   const materialArtifactId = materialUri ? artifactIdFromMeshUri(materialUri) : undefined;
   // The raw bytes are parsed and dropped; only the parsed mesh is kept, in the
-  // byte-budgeted LRU (`mesh-viewport-cache.ts`), never in the query cache.
+  // byte-budgeted LRU, never in the query cache.
   const mesh = useQuery({
     enabled: Boolean(artifactId),
     queryKey: queryKeys.key(
@@ -163,7 +168,7 @@ function ClioMeshViewportContent({
           ? repository.readArtifactBytes(materialArtifactId, undefined, signal)
           : Promise.resolve(undefined),
       ]);
-      const parsedMesh = await parseMeshArtifact(bytes, format, materialBytes);
+      const parsedMesh = await parseMeshArtifact(bytes, MESH_READERS, format, materialBytes);
       parsedMeshCache.set(key, parsedMesh);
       return parsedMesh;
     },
@@ -518,7 +523,14 @@ function ClioMeshViewportContent({
     title ||
     (parsed?.stage ? STAGE_LABEL[parsed.stage] : undefined) ||
     t({ message: 'Part', context: 'mesh part' });
-  const description = describe(parsed, frameIndex, inputs, visibleCells, artifactId);
+  const description = describe(
+    parsed,
+    frameIndex,
+    inputs,
+    visibleCells,
+    artifactId,
+    formatNumber,
+  );
   const failure = !artifactId
     ? t`The mesh source is not a registered artifact id.`
     : mesh.isError

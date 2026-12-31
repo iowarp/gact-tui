@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ParsedFeaMesh } from './mesh-viewport-mesh';
+import type { ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
 
 /**
  * Conversions the 3D file viewer declares for Export to…: the tessellated model as a binary

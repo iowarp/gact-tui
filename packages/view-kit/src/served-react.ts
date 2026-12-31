@@ -26,4 +26,11 @@ export * from './react/state-view.js';
 export * from './react/tabs.js';
 export * from './react/toggle.js';
 export * from './react/toggle-group.js';
+export {
+  isDarkTheme,
+  readThemeColor,
+  readThemeFont,
+  resolveThemeColor,
+  useThemeKey,
+} from './react/theme-values.js';
 export { Tooltip, TooltipContent, TooltipTrigger } from './react/tooltip.js';

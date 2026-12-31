@@ -1,7 +1,7 @@
-import type { MeshPart, ParsedFeaMesh } from './mesh-viewport-mesh';
-import type { MeshBounds } from './mesh-viewport-sync';
-import type { MeshUpAxis } from './mesh-viewport-scene';
-import type { MeshFormat } from './mesh-viewport-formats';
+import type { MeshPart, ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
+import type { MeshBounds } from '@clio/view-kit/mesh/sync';
+import type { MeshUpAxis } from '@clio/view-kit/mesh/scene';
+import type { MeshFormat } from '@clio/view-kit/mesh/formats';
 
 /** The model's parts; a file that names none is one part. */
 export function modelParts(mesh: ParsedFeaMesh): MeshPart[] {

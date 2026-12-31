@@ -8,8 +8,8 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { VTKLoader } from 'three/examples/jsm/loaders/VTKLoader.js';
-import { parseFeaMesh, type MeshPart, type ParsedFeaMesh } from './mesh-viewport-mesh';
-import { resolveThemeColor } from '@clio/view-kit/react/theme-values';
+import { parseFeaMesh, type MeshPart, type ParsedFeaMesh } from './mesh.js';
+import { resolveThemeColor } from '../react/theme-values.js';
 import { ph, t } from '@lingui/core/macro';
 
 export type MeshFormat =
@@ -263,9 +263,18 @@ function flattenGeometry(root: THREE.Object3D, format: MeshFormat): ParsedFeaMes
   };
 }
 
+/** The decoders that are files of their own, which whoever shows the mesh serves. */
+export interface MeshReaders {
+  /** The address of the folder with Draco's decoder, ending in `/`. */
+  dracoPath: string;
+  /** Reads a STEP file. Without it one cannot be read here. */
+  readStep?: (bytes: Uint8Array) => Promise<THREE.Object3D>;
+}
+
 /** Decode a registered standard mesh into the viewport's triangle representation. */
 export async function parseMeshArtifact(
   bytes: Uint8Array,
+  readers: MeshReaders,
   hint?: MeshFormat,
   materialBytes?: Uint8Array,
 ): Promise<ParsedFeaMesh> {
@@ -282,7 +291,7 @@ export async function parseMeshArtifact(
       case 'glb':
       case 'gltf': {
         checkContainedGltf(bytes, format);
-        const draco = new DRACOLoader().setDecoderPath('/draco/');
+        const draco = new DRACOLoader().setDecoderPath(readers.dracoPath);
         const loader = new GLTFLoader().setDRACOLoader(draco);
         try {
           const gltf = await loader.parseAsync(
@@ -340,10 +349,11 @@ export async function parseMeshArtifact(
         root = new THREE.Mesh(parseVtp(bytes));
         break;
       case 'step':
-        root = await import('./cad-step').then((module) => module.readStepModel(bytes));
+        if (!readers.readStep) throw new Error('there is no STEP reader here');
+        root = await readers.readStep(bytes);
         break;
       case 'drc': {
-        const loader = new DRACOLoader().setDecoderPath('/draco/');
+        const loader = new DRACOLoader().setDecoderPath(readers.dracoPath);
         try {
           const geometry = await new Promise<THREE.BufferGeometry>((resolve, reject) =>
             loader.parse(buffer, resolve, reject),

@@ -4,7 +4,7 @@ import { EyeOffIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { cn } from '@clio/view-kit/react/cn';
-import type { MeshPart } from './mesh-viewport-mesh';
+import type { MeshPart } from '@clio/view-kit/mesh/mesh';
 
 /**
  * The parts list: show or hide each part with its checkbox, select it by its name (as a

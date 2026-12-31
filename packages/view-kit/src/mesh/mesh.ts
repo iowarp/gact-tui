@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { MeshBounds } from './mesh-viewport-sync';
+import type { MeshBounds } from './sync.js';
 
 /**
  * The `clio.fea-mesh.v1` contract written by the marketplace exporter
