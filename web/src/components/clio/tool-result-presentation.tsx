@@ -3,7 +3,6 @@ import { MemoryToolResult } from './memory-tool-result';
 import { INLINE_MEMORY_TOOLS } from './memory-presentation';
 import { CircleAlertIcon, FileIcon } from 'lucide-react';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
-import { Shimmer } from '@/components/ai-elements/shimmer';
 import { BoundedResult } from './bounded-result';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { PresentationLink } from './presentation-link';
@@ -352,9 +351,6 @@ function ToolResultBody({
       className={cn('flex min-w-0 flex-col gap-0.5', !summaryInHeader && 'ml-7')}
       data-slot="tool-human-result"
     >
-      {tool.progress_message && tool.state === 'running' ? (
-        <Shimmer>{tool.progress_message}</Shimmer>
-      ) : null}
       {summary ? (
         <p className="whitespace-pre-wrap pr-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
           {summary}

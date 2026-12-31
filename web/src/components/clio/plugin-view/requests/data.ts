@@ -9,6 +9,7 @@ import {
 } from '@clio/core/v3';
 import type { PageRequests } from '../view-bridge';
 import { asViewFailure } from './failure';
+import { withProgress } from './tools';
 
 interface Follow {
   asked: ViewParams<'clio/data'>;
@@ -46,6 +47,7 @@ export class ViewData {
     private readonly repository: ClioRepository,
     private readonly view: ViewAddress,
     private readonly tell: (changed: ViewParamsInput<'clio/data/changed'>) => void,
+    private readonly progress: (at: ViewParamsInput<'notifications/progress'>) => void,
   ) {}
 
   readonly answer: PageRequests['clio/data'] = async (
@@ -63,7 +65,9 @@ export class ViewData {
     };
     if (asked.follow) this.follows.set(id, entry);
     try {
-      const read = (await this.repository.readViewData(this.view, asked, undefined, signal))!;
+      const read = (await withProgress(this.view.id, asked._meta, this.progress, (progress) =>
+        this.repository.readViewData(this.view, asked, undefined, signal, progress),
+      ))!;
       entry.etag = read.etag;
       entry.key = read.follow ?? '';
       return resultOf(read, 0);

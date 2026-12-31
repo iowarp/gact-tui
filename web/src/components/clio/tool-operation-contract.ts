@@ -209,6 +209,7 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     'surface_id',
   ),
   capture_a2ui_surface: define(t`Inspect rendered widget`, 'declared', 'surface_id'),
+  cad_build: define(t`Build 3D part`, 'declared', 'path'),
   look_at_view: { ...define(t`Look at view`, 'declared', 'view'), presentedAction: true },
   show_in_workbench: define(
     t({ message: 'Open', context: 'verb: tool action' }),

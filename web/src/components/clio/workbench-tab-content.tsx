@@ -324,6 +324,15 @@ export function WorkbenchTabContent({
               })
             }
             files={tab.workspaceId === workspaceId ? files : []}
+            onSavedVersion={(artifact) =>
+              onReplaceTab(tab.id, {
+                id: `artifact:${artifact.id}`,
+                kind: 'artifact',
+                label: artifactDisplayName(artifact),
+                artifact,
+                workspaceId: artifact.workspace_id ?? tab.workspaceId,
+              })
+            }
             onOpenArtifact={(artifact) =>
               onOpenTab({
                 id: `artifact:${artifact.id}`,

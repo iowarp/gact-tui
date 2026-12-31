@@ -7,7 +7,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { MAX_STATE_LINE_CHARS, MAX_STATE_LINES, type ViewOpening } from '@clio/core/v3';
+import {
+  MAX_STATE_LINE_CHARS,
+  MAX_STATE_LINES,
+  type OpenedViewFile,
+  type ViewOpening,
+} from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
@@ -20,6 +25,7 @@ import { PageFrame } from './page-frame';
 import type { PageSession, PageState } from './page-session';
 import { usePageSession } from './use-page-session';
 import { useOnSaved } from './use-on-saved';
+import { useUnsaved } from './unsaved';
 import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
 import { ph, t } from '@lingui/core/macro';
 
@@ -31,6 +37,9 @@ export interface PluginViewProps {
   locator?: string;
   /** The page cannot show this file. The caller opens the next viewer that fits. */
   onUnsupported?: (message: string) => void;
+  /** The person saved the open file from the page. It is this now: for a view on something that
+   * never changes, such as a version, it is another. */
+  onSavedAs?: (file: OpenedViewFile) => void;
 }
 
 /** Why a view did not open, in the person's words; the service's own sentence otherwise. */
@@ -191,15 +200,23 @@ function OpenView({
   target,
   locator,
   onRecheck,
+  onSavedAs,
   onUnsupported,
-}: Pick<PluginViewProps, 'target' | 'locator' | 'onUnsupported'> & {
+}: Pick<PluginViewProps, 'target' | 'locator' | 'onSavedAs' | 'onUnsupported'> & {
   opening: ViewOpening;
   onRecheck: () => void;
 }) {
   const repository = useRepository();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const onLeave = useCallback(() => takeKeyboard(root), [root]);
-  const onSaved = useOnSaved(opening.workspace_id);
+  const saySaved = useOnSaved(opening.workspace_id);
+  const onSaved = useCallback(
+    (names: string[], message: string, opened?: OpenedViewFile) => {
+      saySaved(names, message);
+      if (opened) onSavedAs?.(opened);
+    },
+    [onSavedAs, saySaved],
+  );
   const { session, page } = usePageSession(repository, opening, {
     fileKey: target.file ? JSON.stringify(target.file) : '',
     locator,
@@ -209,6 +226,11 @@ function OpenView({
     onLeave,
   });
   useAgentView(session, page, root);
+  useUnsaved(
+    opening.id,
+    opening.file?.name ?? opening.title,
+    page.controls.unsaved || page.save !== undefined,
+  );
   return (
     <div className="relative h-full min-h-0 outline-none" ref={setRoot} tabIndex={-1}>
       <PageControls opening={opening} page={page} session={session} />

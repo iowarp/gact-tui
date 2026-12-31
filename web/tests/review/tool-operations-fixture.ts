@@ -1,5 +1,6 @@
 import type { Artifact, SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import offerPluginTools from './fixtures/offer-plugin-tools.json';
+import { cadBuildTools } from './fixtures/cad-build-tools';
 import { partialChangeTools } from './fixtures/partial-change-tools';
 
 // Labelled synthetic tool calls for the tool-operations review page.
@@ -1151,6 +1152,7 @@ export const fixture: {
     ...looks,
     ...scriptTools,
     ...ownTools,
+    ...cadBuildTools,
     ...browserAppTools,
     webSearch,
     webSearchFailed,

@@ -152,4 +152,43 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
       .filter((name) => name.includes('cells'))
       .sort(),
   ).toEqual(['run (2).cells', 'run.cells']);
+
+  // Closing the tab with an edit nobody saved asks. Behind another tab the edit stays.
+  await cell.fill('6');
+  const tab = canvas.getByRole('tab', { name: 'run.cells', exact: true });
+  await showWorkbenchList(page, 'Files');
+  await tab.click();
+  await expect(cell).toHaveValue('6');
+  await tab.click({ button: 'middle' });
+  const asked = page.getByRole('alertdialog', { name: 'Close without saving?' });
+  await expect(asked).toContainText('Your changes to run.cells are not saved.');
+  await shot(page, 'close-unsaved-1440');
+  await asked.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(cell).toHaveValue('6');
+  await tab.click({ button: 'middle' });
+  await asked.getByRole('button', { name: 'Close without saving' }).click();
+  await expect(tab).toHaveCount(0);
+  expect(onDisk()).toContain('5,Dune');
+
+  // A result in Artifacts is one version. Saving from an earlier one is behind the file, so the
+  // person decides; the tab then goes to the version they made, and from that the next is saved.
+  const results = await showWorkbenchList(page, 'Artifacts');
+  await shot(page, 'artifacts-1440');
+  await results.getByRole('button', { name: /run\.cells/u }).first().click();
+  await expect(cell).toHaveValue('1');
+  await cell.fill('7');
+  await offer.click();
+  await question.getByRole('button', { name: 'Choose a version', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Keep mine', exact: true }).click();
+  await expect(cell).toHaveValue('7');
+  await expect(offer).toBeDisabled();
+  await expect(tab).toHaveCount(1);
+  expect(onDisk()).toContain('7,Dune');
+  await cell.fill('8');
+  await offer.click();
+  await question.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(question).toHaveCount(0);
+  await expect(offer).toBeDisabled();
+  await expect(cell).toHaveValue('8');
+  expect(onDisk()).toBe('depth,site\n8,Dune\n2,Terrace\n');
 });

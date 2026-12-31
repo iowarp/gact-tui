@@ -1,3 +1,4 @@
+import { Shimmer } from '@/components/ai-elements/shimmer';
 import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
 import { isCommandTool, isRunPythonTool } from '@/lib/tool-names';
 import type {
@@ -510,6 +511,14 @@ export function ClioToolInvocation({
             ) : null
           }
         />
+        {/* What a long call waits for, such as a first download, needs no opening to be read. */}
+        {active && tool.progress_message ? (
+          <div className="ml-7 min-w-0 truncate" title={tool.progress_message}>
+            <Shimmer as="span" className="text-xs">
+              {tool.progress_message}
+            </Shimmer>
+          </div>
+        ) : null}
         {expanded && tool.writing ? (
           preview ? (
             <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>

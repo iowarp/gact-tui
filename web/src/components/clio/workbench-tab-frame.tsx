@@ -4,6 +4,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { FrameBackContext, type FrameBack } from '@clio/view-kit/react/frame-back';
 import { WorkbenchOpen } from './plugin-view/requests/open';
+import { WorkbenchTabId } from './plugin-view/unsaved';
 import { PresentationNavigation } from './presentation-navigation';
 import { RememberedViewScope, rememberedViewScope } from './remembered-view';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -66,9 +67,11 @@ export function WorkbenchTabFrame({
         }}
       >
         <RememberedViewScope.Provider value={rememberedViewScope(scope, workspaceId, tab.id)}>
-          <WorkbenchOpen.Provider value={onOpen}>
-            <FrameBackContext.Provider value={back}>{children}</FrameBackContext.Provider>
-          </WorkbenchOpen.Provider>
+          <WorkbenchTabId.Provider value={tab.id}>
+            <WorkbenchOpen.Provider value={onOpen}>
+              <FrameBackContext.Provider value={back}>{children}</FrameBackContext.Provider>
+            </WorkbenchOpen.Provider>
+          </WorkbenchTabId.Provider>
         </RememberedViewScope.Provider>
       </PresentationNavigation.Provider>
     </WorkbenchTabErrorBoundary>

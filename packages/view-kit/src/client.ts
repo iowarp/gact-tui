@@ -127,6 +127,11 @@ export interface CallOptions {
   signal?: AbortSignal;
 }
 
+export interface ProgressOptions extends CallOptions {
+  /** Hears how far the work is. */
+  progress?: (at: ViewParams<'notifications/progress'>) => void;
+}
+
 export interface ReadOptions extends CallOptions {
   /** Which file: the open one unless you say another. */
   target?: ViewFileTarget;
@@ -146,8 +151,12 @@ export interface View {
   /** The page has drawn: CLIO takes its loading state away. */
   ready(): void;
 
-  /** One of the plugin's data functions, once. Aborting `options.signal` stops it. */
-  data<T = JsonValue>(name: string, args?: Args, options?: CallOptions): Promise<DataResult<T>>;
+  /**
+   * One of the plugin's data functions, once. Aborting `options.signal` stops it. `progress` hears
+   * in words what CLIO gets ready before it runs: the first use installs the plugin's packages,
+   * which can take minutes.
+   */
+  data<T = JsonValue>(name: string, args?: Args, options?: ProgressOptions): Promise<DataResult<T>>;
   /**
    * The function's result now, and again when something it read is another. Answers a function
    * that stops it.
@@ -182,10 +191,14 @@ export interface View {
   callTool(
     name: string,
     args?: Args,
-    options?: CallOptions & { progress?: (at: ViewParams<'notifications/progress'>) => void },
+    options?: ProgressOptions,
   ): Promise<ViewResult<'tools/call'>>;
 
-  /** The buttons, modes, menu, facts and formats of CLIO's frame. The whole set each time. */
+  /**
+   * The buttons, modes, menu, facts and formats of CLIO's frame. The whole set each time. With
+   * `unsaved`, the person has edits that are not saved: the frame says so, and CLIO asks before
+   * the view is closed.
+   */
   controls(controls: Partial<ViewControls>): Promise<void>;
   /** What is on screen, as lines the agent reads. */
   state(lines: string[]): Promise<void>;
@@ -340,6 +353,18 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     });
     return { id, answer };
   };
+  /** Send a request whose progress `options.progress` hears until it is answered. */
+  const hearing = <T>(
+    { progress: heard, ...options }: ProgressOptions,
+    begin: (meta: object, call: CallOptions) => { answer: Promise<T> },
+  ): Promise<T> => {
+    if (!heard) return begin({}, options).answer;
+    const token = next++;
+    progress.set(token, heard);
+    return begin({ _meta: { progressToken: token } }, options).answer.finally(() =>
+      progress.delete(token),
+    );
+  };
   const media = new ClioMedia(
     (kind, options) => send<ViewResult<'clio/media'>>('clio/media', { kind }, options),
     (requestId) => tell('notifications/cancelled', { requestId }),
@@ -482,8 +507,10 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     offers: (request) => !off.has(request),
     ready: () => tell('ui/notifications/initialized'),
 
-    data: (name, args = {}, options) =>
-      send<never>('clio/data', { name, args, follow: false }, options).answer,
+    data: (name, args = {}, options = {}) =>
+      hearing(options, (meta, call) =>
+        send<never>('clio/data', { name, args, follow: false, ...meta }, call),
+      ),
     follow: (name, args, changed, failed) => {
       const { id, answer: first } = send<DataResult<never>>('clio/data', {
         name,
@@ -541,16 +568,10 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
       });
     },
 
-    callTool: (name, args = {}, { progress: heard, ...options } = {}) => {
-      const token = heard ? next++ : undefined;
-      if (heard) progress.set(token!, heard);
-      const meta = heard ? { _meta: { progressToken: token } } : {};
-      return send<ViewResult<'tools/call'>>(
-        'tools/call',
-        { name, arguments: args, ...meta },
-        options,
-      ).answer.finally(() => progress.delete(token!));
-    },
+    callTool: (name, args = {}, options = {}) =>
+      hearing(options, (meta, call) =>
+        send<ViewResult<'tools/call'>>('tools/call', { name, arguments: args, ...meta }, call),
+      ),
 
     controls: (controls) => done('clio/controls', controls),
     state: (lines) => {

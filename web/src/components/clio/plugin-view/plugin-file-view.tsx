@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import type { PluginViewer, ViewFileSource } from '@clio/core/v3';
+import type { OpenedViewFile, PluginViewer, ViewFileSource } from '@clio/core/v3';
 import { PluginView } from './plugin-view';
 import { ph, t } from '@lingui/core/macro';
 
@@ -12,6 +12,7 @@ export function PluginFileView({
   file,
   locator,
   onDecline,
+  onSavedAs,
   sessionId,
   viewer,
   workspaceId,
@@ -20,6 +21,8 @@ export function PluginFileView({
   file: ViewFileSource;
   locator?: string;
   onDecline: (viewer: string) => void;
+  /** The person saved it from the page, and this is what it is saved as. */
+  onSavedAs?: (file: OpenedViewFile) => void;
   sessionId?: string;
   viewer: PluginViewer;
   workspaceId: string;
@@ -37,6 +40,7 @@ export function PluginFileView({
   return (
     <PluginView
       locator={locator}
+      onSavedAs={onSavedAs}
       onUnsupported={(message) => {
         toast(t`${ph({ viewer: viewer.title })} cannot show this file`, { description: message });
         onDecline(viewer.id);

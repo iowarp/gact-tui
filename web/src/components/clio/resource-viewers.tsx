@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { ArtifactComments } from './comments/file-comments';
 import { imageRegionAnchor } from './comments/region-anchors';
 import { queryKeys } from '@/lib/query-keys';
-import type { Artifact, CommentTarget, WorkspaceFileEntry } from '@clio/core/v3';
+import type { Artifact, CommentTarget, OpenedViewFile, WorkspaceFileEntry } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { CodeIcon, EyeIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { connectionScope } from '@/lib/connection-scope';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
@@ -62,6 +62,8 @@ type ArtifactViewProps = {
   workspaceId: string;
   files: readonly WorkspaceFileEntry[];
   onOpenArtifact?: (artifact: Artifact) => void;
+  /** The person saved the next version from this one: show that in its place. */
+  onSavedVersion?: (artifact: Artifact) => void;
   onOpenWorkspaceFile?: (path: string) => void;
   /** Opens a lineage action's row in Activity. */
   onOpenActivity?: (activity: LineageActivity) => void;
@@ -93,6 +95,7 @@ function ArtifactFileView({
   workspaceId,
   files,
   onOpenArtifact,
+  onSavedVersion = onOpenArtifact,
   onOpenWorkspaceFile,
   onOpenActivity,
   sessionId,
@@ -107,25 +110,36 @@ function ArtifactFileView({
     };
   }, []);
   const [asText, setAsText] = useState(false);
-  // This view shows one fixed version; marking again on a newer one opens that version.
+  // This view shows one fixed version, so a newer one is opened: marking again on it, or saving
+  // from it.
+  const showVersion = useCallback(
+    (id: string, show: (artifact: Artifact) => void) =>
+      void repository
+        .artifactDetail(id)
+        .then((detail) => {
+          if (!mountedRef.current) return;
+          show(artifactDetailVersionEntity(detail, id, artifact.session_id));
+        })
+        .catch((cause: unknown) => {
+          if (!mountedRef.current) return;
+          toast.error(cause instanceof Error ? cause.message : String(cause));
+        }),
+    [artifact.session_id, repository],
+  );
   const openVersion = useMemo(
     () =>
       onOpenArtifact
-        ? (target: CommentTarget) =>
-            void repository
-              .artifactDetail(target.artifact_id)
-              .then((detail) => {
-                if (!mountedRef.current) return;
-                onOpenArtifact(
-                  artifactDetailVersionEntity(detail, target.artifact_id, artifact.session_id),
-                );
-              })
-              .catch((cause: unknown) => {
-                if (!mountedRef.current) return;
-                toast.error(cause instanceof Error ? cause.message : String(cause));
-              })
+        ? (target: CommentTarget) => showVersion(target.artifact_id, onOpenArtifact)
         : undefined,
-    [artifact.session_id, onOpenArtifact, repository],
+    [onOpenArtifact, showVersion],
+  );
+  // Its version is the id of the new version.
+  const onSavedAs = useMemo(
+    () =>
+      onSavedVersion
+        ? (file: OpenedViewFile) => showVersion(file.version, onSavedVersion)
+        : undefined,
+    [onSavedVersion, showVersion],
   );
   // What the app has for the file, by its name and type, as for a workspace file.
   const isImage = isImageArtifact(artifact.media_type, artifact.name);
@@ -297,6 +311,7 @@ function ArtifactFileView({
     <PluginFileView
       file={pluginFile}
       onDecline={viewers.decline}
+      onSavedAs={onSavedAs}
       sessionId={viewers.sessionId}
       viewer={plugin}
       workspaceId={workspaceId}
