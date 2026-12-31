@@ -131,9 +131,35 @@ function frameActions(controls: ViewControls, session: PageSession): FileViewerA
   ];
 }
 
+/** One button of the page, with its name: an icon alone did not say what it does. */
+function ViewButton({
+  button: { id, label, icon, pressed, disabled },
+  onUse,
+}: {
+  button: ViewControls['buttons'][number];
+  onUse: PageSession['control'];
+}) {
+  const Icon = viewIcon(icon);
+  return (
+    <Button
+      aria-pressed={pressed}
+      className="text-muted-foreground aria-pressed:bg-menu-highlight aria-pressed:text-foreground"
+      disabled={disabled}
+      onClick={() => onUse(id)}
+      size="xs"
+      type="button"
+      variant="ghost"
+    >
+      <Icon aria-hidden="true" />
+      {label}
+    </Button>
+  );
+}
+
 /**
- * The page's own buttons, each with its name, in a row above the page. They are the view's
- * controls, not CLIO's, and an icon alone among the file's icons did not say what it does.
+ * The page's own buttons, each with its name, in a row above the page: they are the view's
+ * controls, not CLIO's. A page with one button has no row: that button is one of the toolbar's
+ * icons, named on hover, and folds into More with the others when the bar is narrow.
  */
 export function PageButtons({
   buttons,
@@ -142,7 +168,7 @@ export function PageButtons({
   buttons: ViewControls['buttons'];
   onUse: PageSession['control'];
 }) {
-  if (!buttons.length) return null;
+  if (buttons.length < 2) return null;
   return (
     <div
       aria-label={t`Controls of this view`}
@@ -150,31 +176,16 @@ export function PageButtons({
       data-slot="view-buttons"
       role="toolbar"
     >
-      {buttons.map(({ id, label, icon, pressed, disabled }) => {
-        const Icon = viewIcon(icon);
-        return (
-          <Button
-            aria-pressed={pressed}
-            className="text-muted-foreground aria-pressed:bg-menu-highlight aria-pressed:text-foreground"
-            disabled={disabled}
-            key={id}
-            onClick={() => onUse(id)}
-            size="xs"
-            type="button"
-            variant="ghost"
-          >
-            <Icon aria-hidden="true" />
-            {label}
-          </Button>
-        );
-      })}
+      {buttons.map((button) => (
+        <ViewButton button={button} key={button.id} onUse={onUse} />
+      ))}
     </div>
   );
 }
 
 /**
  * What the page wants in CLIO's frame, in the places every viewer has: its modes in the
- * toolbar, its buttons in a row of their own, its actions and Reload under More, its formats
+ * toolbar, its buttons in a row of their own (one button alone: in the toolbar), its actions and Reload under More, its formats
  * beside the download, its facts and title in the bar, its text under Copy. The page only says
  * what; CLIO draws it.
  */
@@ -203,13 +214,26 @@ export function PageControls({
 
   const named = useFileViewerPlace(selection?.locator);
 
-  if (!controls.modes.length && !selection) return null;
+  const lone = controls.buttons.length === 1 ? controls.buttons[0] : undefined;
+  const LoneIcon = viewIcon(lone?.icon);
+
+  if (!controls.modes.length && !lone && !selection) return null;
   return (
     <ViewerToolbarContent>
       <TooltipProvider>
         {controls.modes.map((group) => (
           <ModeGroup group={group} key={group.id} onUse={session.control} />
         ))}
+        {lone ? (
+          <ToolbarAction
+            aria-pressed={lone.pressed}
+            disabled={lone.disabled}
+            label={lone.label}
+            onClick={() => session.control(lone.id)}
+          >
+            <LoneIcon aria-hidden="true" />
+          </ToolbarAction>
+        ) : null}
         {selection && !named ? <SelectionButton opening={opening} selection={selection} /> : null}
       </TooltipProvider>
     </ViewerToolbarContent>

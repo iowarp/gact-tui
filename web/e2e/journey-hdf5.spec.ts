@@ -65,11 +65,6 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
   const frame = canvas.getByRole('toolbar', { name: 'File', exact: true });
   const mode = (name: string) => frame.getByRole('button', { name, exact: true });
-  // The view's own buttons are a named row above the page.
-  const own = (name: string) =>
-    canvas
-      .getByRole('toolbar', { name: 'Controls of this view' })
-      .getByRole('button', { name, exact: true });
   await expect(viewer.getByRole('figure', { name: 'energy' })).toBeVisible();
   await expect(mode('Plot')).toHaveAttribute('aria-pressed', 'true');
   await expect(frame).toContainText('/detector/energy');
@@ -78,7 +73,7 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   // The tree, beside the data once there is room for both.
   const tree = viewer.getByRole('tree');
   const open = async (name: string) => {
-    if (!(await tree.isVisible())) await own('Explorer').click();
+    if (!(await tree.isVisible())) await mode('Explorer').click();
     await tree.getByRole('treeitem', { name, exact: true }).click();
   };
   await open('image');
@@ -142,7 +137,7 @@ test('an HDF5 file is read, saved from, found again and sent to the agent', asyn
   await restored();
 
   // A dataset found by its name.
-  if (!(await tree.isVisible())) await own('Explorer').click();
+  if (!(await tree.isVisible())) await mode('Explorer').click();
   await viewer.getByRole('tab', { name: 'Search', exact: true }).click();
   await viewer.getByRole('textbox').fill('energ');
   await expect(viewer.getByText('/detector/energy').first()).toBeVisible();
@@ -225,10 +220,7 @@ test('a link into a file elsewhere asks before it is followed', async ({ page, r
   await expect(viewer.getByRole('figure', { name: 'energy' })).toBeVisible();
   await expect(decisionCard(page, 'permission')).toHaveCount(0);
 
-  await page
-    .getByRole('toolbar', { name: 'Controls of this view' })
-    .getByRole('button', { name: 'Explorer', exact: true })
-    .click();
+  await frame.getByRole('button', { name: 'Explorer', exact: true }).click();
   await viewer.getByRole('treeitem', { name: 'shared', exact: true }).click();
   const card = decisionCard(page, 'permission');
   await expect(card).toContainText('outside this workspace');
