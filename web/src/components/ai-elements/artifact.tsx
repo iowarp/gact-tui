@@ -1,10 +1,7 @@
 'use client';
 
-import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
-import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps, HTMLAttributes } from 'react';
+import type { HTMLAttributes } from 'react';
 
 export type ArtifactProps = HTMLAttributes<HTMLDivElement>;
 
@@ -38,60 +35,6 @@ export type ArtifactDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
 export const ArtifactDescription = ({ className, ...props }: ArtifactDescriptionProps) => (
   <p className={cn('text-muted-foreground text-sm', className)} {...props} />
 );
-
-export type ArtifactActionsProps = HTMLAttributes<HTMLDivElement>;
-
-export const ArtifactActions = ({ className, ...props }: ArtifactActionsProps) => (
-  <div className={cn('flex items-center gap-1', className)} {...props} />
-);
-
-export type ArtifactActionProps = ComponentProps<typeof Button> & {
-  tooltip?: string;
-  label?: string;
-  icon?: LucideIcon;
-};
-
-export const ArtifactAction = ({
-  tooltip,
-  label,
-  icon: Icon,
-  children,
-  className,
-  size = 'sm',
-  variant = 'ghost',
-  ...props
-}: ArtifactActionProps) => {
-  const accessibleName = label || tooltip;
-  const button = (
-    <Button
-      aria-label={accessibleName}
-      className={cn('size-8 p-0 text-muted-foreground hover:text-foreground', className)}
-      size={size}
-      data-hint={tooltip || label}
-      type="button"
-      variant={variant}
-      {...props}
-    >
-      {Icon ? <Icon className="size-4" /> : children}
-      <span className="sr-only">{accessibleName}</span>
-    </Button>
-  );
-
-  if (tooltip) {
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent>
-            <p>{tooltip}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  }
-
-  return button;
-};
 
 export type ArtifactContentProps = HTMLAttributes<HTMLDivElement>;
 

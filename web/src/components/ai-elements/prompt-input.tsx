@@ -254,16 +254,6 @@ export interface ReferencedSourcesContext {
 
 export const LocalReferencedSourcesContext = createContext<ReferencedSourcesContext | null>(null);
 
-export const usePromptInputReferencedSources = () => {
-  const ctx = useContext(LocalReferencedSourcesContext);
-  if (!ctx) {
-    throw new Error(
-      'usePromptInputReferencedSources must be used within a LocalReferencedSourcesContext.Provider',
-    );
-  }
-  return ctx;
-};
-
 export interface PromptInputMessage {
   text: string;
   files: UploadableFilePart[];
