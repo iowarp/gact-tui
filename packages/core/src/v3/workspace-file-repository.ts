@@ -64,6 +64,17 @@ export class WorkspaceFileRepository extends BrowserRepository {
   }
 
   /**
+   * A picture or a PDF that was shown to the model and is no workspace file, by the `uri` its
+   * block carries. It is the copy kept when the model saw it.
+   */
+  public async readShownFile(uri: string, signal?: AbortSignal): Promise<Uint8Array> {
+    // The address comes with a tool's result: only this route is read from it.
+    if (!/^\/v1\/sessions\/[^/?#]+\/shown\/[0-9a-f]{64}$/u.test(uri))
+      throw new Error('This is not the address of a file that was shown to the model.');
+    return readBytesPath(this.transport, uri, signal);
+  }
+
+  /**
    * One byte range of a workspace file (an RFC 9110 `Range` read): `start`..`end`
    * inclusive, or the last `suffix` bytes. A service that ignores `Range` answers
    * with the whole file, so callers bound what they keep.

@@ -82,13 +82,14 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   }, [location.key, location.pathname, location.state, requestStore]);
 
   const revealWorkbench = useCallback(
-    (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
+    (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean; byAgent?: boolean }) => {
       const previous = requestStore.get();
       requestStore.set({
         endpoint: settings.endpoint,
         key: `${request.kind}:${Date.now()}`,
         request,
         route: routeRef.current,
+        ...(options?.byAgent && { byAgent: true }),
         ...(options?.quiet && {
           quiet: true,
           revealKey:
@@ -208,15 +209,16 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
 
   useEffect(() => {
     const show = (event: Event) => {
-      const { pageId, sessionId, label, view } = (event as CustomEvent<OpenBrowserPageDetail>)
-        .detail;
+      const { pageId, sessionId, label, view, byAgent } = (
+        event as CustomEvent<OpenBrowserPageDetail>
+      ).detail;
       // A window over the conversation (Settings) shows it in its own Browser view.
       if (view) return;
       // The person went back to the dialog that asked for this page while it
       // was opening: it takes its tab without opening the canvas over them.
       revealWorkbench(
         { kind: 'browser', pageId, sessionId, label },
-        { quiet: pageArrivalHeldForDialog() },
+        { quiet: pageArrivalHeldForDialog(), byAgent },
       );
     };
     window.addEventListener(OPEN_BROWSER_PAGE_EVENT, show);
@@ -232,7 +234,7 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       // A dialog's page that failed: the dialog says why, and the workbench
       // withdraws the tab that said it was opening.
       if (opening.status === 'failed' && dialogsOwnPageOpens()) return;
-      revealWorkbench({ kind: 'browser-opening', opening });
+      revealWorkbench({ kind: 'browser-opening', opening }, { byAgent: opening.byAgent });
     };
     window.addEventListener(OPENING_BROWSER_PAGE_EVENT, show);
     return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, show);
@@ -292,9 +294,12 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   const repositoryForFiles = useRepository();
   useEffect(() => {
     const open = (event: Event) => {
-      const { target, sessionId, label } = (event as CustomEvent<OpenFileInBrowserDetail>).detail;
+      const { target, sessionId, label, byAgent } = (event as CustomEvent<OpenFileInBrowserDetail>)
+        .detail;
       // Its tab shows the open and any failure.
-      openFileInSharedBrowser(repositoryForFiles, sessionId, target, label).catch(() => {});
+      openFileInSharedBrowser(repositoryForFiles, sessionId, target, label, { byAgent }).catch(
+        () => {},
+      );
     };
     window.addEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
     return () => window.removeEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
@@ -383,13 +388,7 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       onOpenResource: openWorkspaceResource,
       onOpenScienceEntry: openScienceEntry,
     }),
-    [
-      openArtifact,
-      openScienceEntry,
-      openWorkspaceFile,
-      openWorkspaceFolder,
-      openWorkspaceResource,
-    ],
+    [openArtifact, openScienceEntry, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
   );
 
   return {

@@ -5,6 +5,7 @@ import {
   type FileViewLookEvent,
   type TransportFrame,
 } from '@clio/core/v3';
+import { askBackgroundLook } from './background-file-look';
 import { answerWithin, HOLDER_RENEW_MS, type TakeSnapshot } from './mcp-app-look';
 
 /**
@@ -62,6 +63,12 @@ export function dispatchFileViewLookFrame(frame: TransportFrame): void {
     call_id,
     max_side: typeof max_side === 'number' && max_side > 0 ? max_side : 1568,
   };
+  // A file no mount holds, which the agent names: it is drawn once, off screen.
+  const { path, workspace_id } = row;
+  if (typeof path === 'string' && typeof workspace_id === 'string') {
+    askBackgroundLook({ ...look, path, workspaceId: workspace_id });
+    return;
+  }
   handlers.get(key(session_id, view_id))?.at(-1)?.(look);
 }
 

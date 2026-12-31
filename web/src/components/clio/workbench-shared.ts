@@ -11,9 +11,13 @@ import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip'
 
 /**
  * An item picked in a list tab takes that tab's place; `backTo` names the
- * list, and the frame bar's Back returns to it.
+ * list, and the frame bar's Back returns to it. `openedByAgent`: the agent
+ * opened it for the person, who has not opened it themselves.
  */
-export type WorkbenchTab = WorkbenchTabKind & { backTo?: WorkbenchListView };
+export type WorkbenchTab = WorkbenchTabKind & {
+  backTo?: WorkbenchListView;
+  openedByAgent?: boolean;
+};
 
 type WorkbenchTabKind =
   | { id: string; kind: 'knowledge'; sourceId: string; label: string; workspaceId: string }

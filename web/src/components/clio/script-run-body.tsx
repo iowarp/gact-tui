@@ -1,10 +1,12 @@
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { useMemo, useState } from 'react';
 import { FileIcon, ImageIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { plural, ph, t } from '@lingui/core/macro';
 import { CodeBlock, HANGING_SOURCE_WRAP } from '@/components/ai-elements/code-block';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useRepository } from '@/hooks/use-repository';
 import { formatBytes } from '@/lib/format';
 import { formatList, formatNumber } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
@@ -15,6 +17,7 @@ import { WorkspaceImageStrip } from './workspace-image-thumbnail';
 import { fileName } from './resource-media-types';
 import { attached, backgroundTaskLink, type PrintedLine, printedLines } from './script-run';
 import { PresentationLink } from './presentation-link';
+import { downloadBytes } from './surface-export';
 import {
   DetailsSection,
   LONG_BLOCK_BOUND,
@@ -146,11 +149,14 @@ export function ScriptRunBody({
 
 /** The images or PDFs the script viewed, attached to its result for the model's next step. */
 function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) {
-  const images = blocks.flatMap((block) =>
-    block.type === 'workspace_file' && block.path && block.media_type?.startsWith('image/')
-      ? [{ path: block.path, mediaType: block.media_type, sha256: block.sha256, block }]
-      : [],
-  );
+  const images = blocks.flatMap((block) => {
+    // A file of the conversation's scratch folder has its path as text, and where it is kept.
+    const path = block.type === 'workspace_file' ? block.path : block.uri && block.text?.trim();
+    if (!path || !block.media_type?.startsWith('image/')) return [];
+    const uri = block.type === 'workspace_file' ? undefined : block.uri;
+    return [{ path, mediaType: block.media_type, sha256: block.sha256, uri, block }];
+  });
+  const workspaceId = images.find((image) => !image.uri)?.block.workspace_id;
   const others = blocks.filter((block) => !images.some((image) => image.block === block));
   // The agent's `detail` is English; the client's own sentence says the same in the reader's language.
   const detail = t`Shown to the model on its next step, with the Python script’s result.`;
@@ -160,9 +166,7 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
       aside={plural(blocks.length, { one: '# file', other: '# files' })}
     >
       <div className="grid min-w-0 gap-1.5">
-        {images.length ? (
-          <WorkspaceImageStrip images={images} workspaceId={images[0]!.block.workspace_id} />
-        ) : null}
+        {images.length ? <WorkspaceImageStrip images={images} workspaceId={workspaceId} /> : null}
         {others.length ? (
           <ul className="grid min-w-0 gap-0.5">
             {others.map((block) => {
@@ -173,7 +177,11 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
                     aria-hidden="true"
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
-                  <span className="min-w-0 truncate">{fileName(path)}</span>
+                  {block.uri ? (
+                    <ShownFileDownload path={path} uri={block.uri} mediaType={block.media_type} />
+                  ) : (
+                    <span className="min-w-0 truncate">{fileName(path)}</span>
+                  )}
                   {block.pages?.length ? (
                     <span className="shrink-0 text-meta text-muted-foreground">
                       {pagesLabel(block.pages)}
@@ -187,6 +195,35 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
         <p className="text-meta text-muted-foreground">{detail}</p>
       </div>
     </DetailsSection>
+  );
+}
+
+/** A PDF of the scratch folder that was shown to the model: its name saves the copy kept of it. */
+function ShownFileDownload({
+  path,
+  uri,
+  mediaType,
+}: {
+  path: string;
+  uri: string;
+  mediaType?: string;
+}) {
+  const repository = useRepository();
+  const name = fileName(path);
+  return (
+    <Button
+      variant="link"
+      aria-label={t`Download ${name}`}
+      className="h-auto min-w-0 truncate p-0 text-inherit"
+      onClick={() => {
+        repository
+          .readShownFile(uri)
+          .then((bytes) => downloadBytes(bytes, mediaType || 'application/pdf', name))
+          .catch(() => toast.error(t`${name} is no longer kept.`));
+      }}
+    >
+      {name}
+    </Button>
   );
 }
 

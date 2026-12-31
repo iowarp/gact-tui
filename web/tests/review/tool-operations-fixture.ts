@@ -395,14 +395,16 @@ const scriptTools: ToolInvocation[] = [
     [
       ...[1, 2].map((i) => ({ ...viewedBlock(i, SCRIPT_SHOWN), id: `attached-${i}` })),
       // A picture from the conversation's scratch folder, as the server sends it: a text block
-      // whose `path` is empty, not absent.
+      // whose `path` is empty, not absent, with where the copy the model saw is read.
       {
         id: 'attached-3',
         type: 'text' as const,
         label: 'Viewed',
         text: '/home/review/.local/state/clio-agent/scratch/vm/sess_review/zoom.png',
         path: '',
-        media_type: '',
+        media_type: 'image/png',
+        sha256: 'c'.repeat(64),
+        uri: `/v1/sessions/sess_review/shown/${'c'.repeat(64)}`,
         status: 'attached_to_model',
         detail: SCRIPT_SHOWN,
       },

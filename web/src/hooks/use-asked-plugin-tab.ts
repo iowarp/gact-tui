@@ -16,7 +16,7 @@ const LOOK_EVERY_MS = 1_000;
  */
 export function useAskedPluginTab(
   sessionId: string,
-  reveal: (request: ClioWorkbenchOpenRequest) => void,
+  reveal: (request: ClioWorkbenchOpenRequest, options?: { byAgent?: boolean }) => void,
 ): void {
   const repository = useRepository();
   const queryClient = useQueryClient();
@@ -33,7 +33,7 @@ export function useAskedPluginTab(
   const show = useEffectEvent(reveal);
   useEffect(() => {
     let left = false;
-    const open = async (tabId: string) => {
+    const open = async (tabId: string, byAgent?: boolean) => {
       const until = Date.now() + WAIT_MS;
       while (!left && Date.now() < until) {
         // A list that cannot be read now is read again; the strip says what is wrong with it.
@@ -42,17 +42,20 @@ export function useAskedPluginTab(
         if (offered) {
           const { title: label, plugin, plugin_title: pluginTitle, icon, content } = offered;
           const page = content === 'page';
-          show({
-            kind: 'plugin-tab',
-            tab: { label, sessionId, tabId, plugin, pluginTitle, icon, page },
-          });
+          show(
+            {
+              kind: 'plugin-tab',
+              tab: { label, sessionId, tabId, plugin, pluginTitle, icon, page },
+            },
+            { byAgent },
+          );
           return;
         }
         await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
       }
     };
     const unsubscribe = subscribePluginTabAsked((asked) => {
-      if (asked.sessionId === sessionId) void open(asked.tabId);
+      if (asked.sessionId === sessionId) void open(asked.tabId, asked.byAgent);
     });
     return () => {
       left = true;

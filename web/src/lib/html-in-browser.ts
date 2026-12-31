@@ -81,6 +81,8 @@ export interface OpenBrowserPageDetail {
    * Settings' Browser sheet); the conversation's own view leaves it to that one.
    */
   view?: string;
+  /** The agent opens it for the person, as `WorkbenchRequest.byAgent`. */
+  byAgent?: boolean;
 }
 
 /**
@@ -100,6 +102,8 @@ export interface OpeningBrowserPageDetail {
   error?: string;
   /** The view that shows the page, as `OpenBrowserPageDetail.view`. */
   view?: string;
+  /** As `OpenBrowserPageDetail.byAgent`. */
+  byAgent?: boolean;
 }
 
 /**
@@ -133,4 +137,6 @@ export interface OpenFileInBrowserDetail {
   target: BrowserFileTarget;
   sessionId: string;
   label: string;
+  /** As `OpenBrowserPageDetail.byAgent`. */
+  byAgent?: boolean;
 }

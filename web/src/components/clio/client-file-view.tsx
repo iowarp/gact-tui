@@ -22,7 +22,8 @@ import {
 } from './comments/snapshot-comments';
 import { FileViewLooks, fileViewId } from './file-view-look';
 import { snapshotClientView } from './file-view-snapshot';
-import type { TakeSnapshot } from './mcp-app-look';
+import { answerWithin, type TakeSnapshot } from './mcp-app-look';
+import { BackgroundLookContext } from './background-file-look';
 import { fileName } from './resource-media-types';
 
 /**
@@ -83,14 +84,40 @@ export function ClientFileViewHost({
   children: ReactNode;
 }) {
   const [declared, setDeclared] = useState<ClientFileViewDeclaration>();
+  const drawnForLook = useContext(BackgroundLookContext) !== undefined;
   return (
     <ClientFileViewRegistry.Provider value={setDeclared}>
       {children}
-      {declared ? (
+      {declared && drawnForLook ? (
+        <ViewForLook declaration={declared} />
+      ) : declared ? (
         <DeclaredFileView declaration={declared} path={path} workspaceId={workspaceId} />
       ) : null}
     </ClientFileViewRegistry.Provider>
   );
+}
+
+/** A file drawn off screen for one look: once it has settled, its picture and state are the answer. */
+function ViewForLook({ declaration }: { declaration: ClientFileViewDeclaration }) {
+  const look = useContext(BackgroundLookContext);
+  useEffect(() => {
+    if (!look) return;
+    let left = false;
+    // A new declaration (the camera fitted the model) starts the wait again.
+    const timer = setTimeout(() => {
+      const { draw, root, snapshot } = declaration;
+      const take: TakeSnapshot = snapshot ?? ((options) => snapshotClientView(root, draw, options));
+      void answerWithin(take, { maxSide: look.maxSide }).then((answer) => {
+        if (left) return;
+        look.answer('image' in answer ? { ...answer, state: declaration.state() } : answer);
+      });
+    }, STATE_SETTLE_MS);
+    return () => {
+      left = true;
+      clearTimeout(timer);
+    };
+  }, [declaration, look]);
+  return null;
 }
 
 function DeclaredFileView({

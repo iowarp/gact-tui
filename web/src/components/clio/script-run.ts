@@ -5,6 +5,10 @@ import { parsePrintedValue } from './python-literal';
 /** A file the script viewed, which rode its result to the model (`attached-N`). */
 export const attached = (block: ToolPresentationBlock) => block.id.startsWith('attached-');
 
+/** A picture of the conversation's scratch folder the model was shown, with where its copy is read. */
+export const shownScratchImage = (block: ToolPresentationBlock) =>
+  block.type === 'text' && Boolean(block.uri) && Boolean(block.media_type?.startsWith('image/'));
+
 /** A background script's link to its task under Work; its sentence names the raw handle. */
 export const backgroundTaskLink = (block: ToolPresentationBlock) =>
   block.type === 'link' && block.target === 'task' && Boolean(block.uri);

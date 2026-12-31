@@ -70,6 +70,24 @@ function reportOf({ lines, selection }: PageState): string[] {
   return [...lines.slice(0, MAX_STATE_LINES - 1), row];
 }
 
+/** Whether any part of an element is on screen. A tab's page stays mounted behind another tab. */
+function useOnScreen(element: HTMLElement | null): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!element) return;
+    const observer = new IntersectionObserver((entries) => {
+      const last = entries.at(-1);
+      if (last) setSeen(last.isIntersecting);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      setSeen(false);
+    };
+  }, [element]);
+  return seen;
+}
+
 /**
  * The page for the agent, as it has a file CLIO draws: its state beside the next message, and a
  * picture when it looks (`look_at_view`). A viewer declares itself to the file's frame, which
@@ -107,7 +125,8 @@ function useAgentView(session: PageSession, page: PageState, root: HTMLElement |
     [session],
   );
   const stateKey = report.join('\n');
-  const shown = root !== null && drawn;
+  // Behind another tab it is not what the person sees: the agent looks at it by itself then.
+  const shown = useOnScreen(root) && drawn;
   const declaration = useMemo<ClientFileViewDeclaration | undefined>(() => {
     if (!root || !drawn || opening.file === null) return undefined;
     return {
