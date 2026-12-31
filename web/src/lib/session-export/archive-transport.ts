@@ -44,8 +44,6 @@ export interface ArchiveTranscripts {
 const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?(.*))?$/u;
 const SESSION_A2UI_SURFACES_PATH = /^\/v1\/sessions\/([^/?]+)\/a2ui\/surfaces(?:\?(.*))?$/u;
 const SESSION_TOOLS_PATH = /^\/v1\/sessions\/([^/?]+)\/tools\?(.+)$/u;
-const SCIENCE_LOG_PATH = /^\/v1\/sessions\/([^/?]+)\/science-log$/u;
-const SCIENCE_LOG_KEY = /^GET \/v1\/sessions\/([^/?]+)\/science-log$/u;
 const COMPUTE_PULL_PATH = /^\/v1\/compute\/jobs\/([^/?]+)\/results\/pull$/u;
 const TASKS_OBSERVE_PATH = /^\/v1\/sessions\/([^/?]+)\/tasks\/observe$/u;
 const GLOBAL_TASKS_QUERY_PATH = /^\/v1\/tasks\/query(?:\?(.*))?$/u;
@@ -94,30 +92,6 @@ function decodeSessionId(encoded: string): string | undefined {
   }
 }
 
-function scienceLogProvesSession(scienceLog: unknown, sessionId: string): boolean {
-  const payload = record(scienceLog);
-  if (!payload) return false;
-  if (payload['session_id'] === sessionId) return true;
-  if (payload['in_study'] !== true) return false;
-  if (payload['root_session_id'] === sessionId) return true;
-  const branches = payload['branches'];
-  if (!Array.isArray(branches)) return false;
-  return branches.some((branch) => record(branch)?.['session_id'] === sessionId);
-}
-
-function scienceLogMatchesRequest(
-  scienceLog: unknown,
-  requestedSessionId: string,
-  hadAlias: boolean,
-): boolean {
-  if (scienceLogProvesSession(scienceLog, requestedSessionId)) return true;
-  if (hadAlias) return false;
-  const payload = record(scienceLog);
-  if (!payload || payload['in_study'] === true) return false;
-  const payloadSessionId = payload['session_id'];
-  return payloadSessionId === undefined || payloadSessionId === null || payloadSessionId === '';
-}
-
 /** Read captured responses and query captured tables; never contacts a live service. */
 export class ArchiveTransport implements ClioTransport {
   /** Each embedded file is decoded once, on its first read. */
@@ -152,17 +126,10 @@ export class ArchiveTransport implements ClioTransport {
   private async resolveEntryJson(
     entry: ArchiveRecordedResponse | undefined,
   ): Promise<unknown> {
-    let current = entry;
-    const visited = new Set<ArchiveRecordedResponse>();
-    for (let hops = 0; current?.same_as && hops < 4; hops += 1) {
-      if (visited.has(current)) return undefined;
-      visited.add(current);
-      current = this.snapshot.responses[current.same_as];
-    }
-    if (!current || current.error || current.same_as) return undefined;
-    if (current.json !== undefined) return current.json;
-    if (current.piece_json !== undefined && this.pieceStore) {
-      return this.pieceStore.loadJsonPiece(current.piece_json);
+    if (!entry || entry.error) return undefined;
+    if (entry.json !== undefined) return entry.json;
+    if (entry.piece_json !== undefined && this.pieceStore) {
+      return this.pieceStore.loadJsonPiece(entry.piece_json);
     }
     return undefined;
   }
@@ -241,44 +208,8 @@ export class ArchiveTransport implements ClioTransport {
         'archive_content_unavailable',
       );
     }
-    let key = sessionReviewRequestKey(request.method, request.path);
-    let response: ArchiveRecordedResponse | undefined = this.snapshot.responses[key];
-    const hadAlias = Boolean(response?.same_as);
-    const visitedKeys = new Set<string>([key]);
-    let aliasBroken = false;
-    // A read stored once for several paths (a study read by each of its branches).
-    for (let hops = 0; response?.same_as && hops < 4; hops += 1) {
-      const nextKey = response.same_as;
-      if (visitedKeys.has(nextKey)) {
-        aliasBroken = true;
-        response = undefined;
-        break;
-      }
-      visitedKeys.add(nextKey);
-      key = nextKey;
-      response = this.snapshot.responses[key];
-    }
-    if (response?.same_as) {
-      aliasBroken = true;
-      response = undefined;
-    }
-    if (response && !response.same_as) {
-      if (hadAlias && SCIENCE_LOG_PATH.test(request.path) && !SCIENCE_LOG_KEY.test(key)) {
-        throw new TransportError(
-          'This content was not captured in the archive. See export coverage.',
-          404,
-          'archive_content_unavailable',
-        );
-      }
-      return this.resolveResponse(request, response, hadAlias);
-    }
-
-    const scienceLog = await this.rootScienceLogFallback(request.path, {
-      hadAlias,
-      aliasBroken,
-      resolvedKey: key,
-    });
-    if (scienceLog !== undefined) return request.decode(scienceLog);
+    const response = this.snapshot.responses[sessionReviewRequestKey('GET', request.path)];
+    if (response) return this.resolveResponse(request, response);
 
     const synthetic = await this.syntheticGet(request);
     if (synthetic !== undefined) return request.decode(synthetic);
@@ -290,47 +221,9 @@ export class ArchiveTransport implements ClioTransport {
     );
   }
 
-  /**
-   * `index.science_log_piece` stores only the archive root session's science log.
-   * Use it only when the request targets that root session directly or follows an
-   * intact `same_as` link to the root session's science-log key, and the loaded
-   * payload itself proves identity for the requested session.
-   */
-  private async rootScienceLogFallback(
-    path: string,
-    alias: { hadAlias: boolean; aliasBroken: boolean; resolvedKey: string },
-  ): Promise<unknown> {
-    if (alias.aliasBroken || !this.pieceStore?.index.science_log_piece) return undefined;
-    const pathMatch = path.match(SCIENCE_LOG_PATH);
-    if (!pathMatch) return undefined;
-    const requestedSessionId = decodeSessionId(pathMatch[1]!);
-    const rootSessionId = this.pieceStore.sessions[0]?.session.id;
-    if (!requestedSessionId || !rootSessionId) return undefined;
-
-    if (alias.hadAlias) {
-      const targetMatch = alias.resolvedKey.match(SCIENCE_LOG_KEY);
-      const targetSessionId = targetMatch ? decodeSessionId(targetMatch[1]!) : undefined;
-      if (targetSessionId !== rootSessionId) return undefined;
-    } else if (requestedSessionId !== rootSessionId) {
-      return undefined;
-    }
-
-    const scienceLog = await this.pieceStore.loadScienceLog();
-    if (scienceLog === undefined) return undefined;
-    if (!scienceLogProvesSession(scienceLog, rootSessionId)) return undefined;
-    if (
-      requestedSessionId !== rootSessionId &&
-      !scienceLogProvesSession(scienceLog, requestedSessionId)
-    ) {
-      return undefined;
-    }
-    return scienceLog;
-  }
-
   private async resolveResponse<T>(
     request: TransportRequest<T>,
     response: ArchiveRecordedResponse,
-    hadAlias = false,
   ): Promise<T> {
     if (response.error)
       throw new TransportError(
@@ -365,17 +258,6 @@ export class ArchiveTransport implements ClioTransport {
     }
     if (request.responseType === 'text' && value instanceof Uint8Array)
       value = new TextDecoder().decode(value);
-    const scienceLogMatch = request.path.match(SCIENCE_LOG_PATH);
-    if (scienceLogMatch) {
-      const requestedSessionId = decodeSessionId(scienceLogMatch[1]!);
-      if (!requestedSessionId || !scienceLogMatchesRequest(value, requestedSessionId, hadAlias)) {
-        throw new TransportError(
-          'This content was not captured in the archive. See export coverage.',
-          404,
-          'archive_content_unavailable',
-        );
-      }
-    }
     return request.decode(value);
   }
 
@@ -385,14 +267,14 @@ export class ArchiveTransport implements ClioTransport {
   ): ArchiveRecordedResponse | undefined {
     const exactKey = sessionReviewRequestKey('POST', path, body);
     const exact = this.snapshot.responses[exactKey];
-    if (exact && !exact.same_as) return exact;
+    if (exact) return exact;
     // Match relay job log pulls by (operation path, remote file path) even if `handle` differs.
     if (COMPUTE_PULL_PATH.test(path)) {
       const requested = record(body);
       const requestedPath = typeof requested?.path === 'string' ? requested.path : '';
       const prefix = `POST ${path} `;
       for (const [key, entry] of Object.entries(this.snapshot.responses)) {
-        if (!key.startsWith(prefix) || entry.same_as) continue;
+        if (!key.startsWith(prefix)) continue;
         try {
           const capturedBody = record(JSON.parse(key.slice(prefix.length)));
           if (requestedPath && capturedBody?.path === requestedPath) return entry;

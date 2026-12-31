@@ -10,7 +10,6 @@ import {
   type ToolInvocation,
 } from '@clio/core/v3';
 import { subagentsForTool } from '@/components/clio/subagent-tool-link';
-import { useExportedStudy } from './study/use-exported-study';
 import type { ArchiveTranscriptView } from './archive-conversation';
 
 /** How a descendant was reached, as the export recorded it. */
@@ -286,12 +285,6 @@ export function archiveSessionOrder<
   // A cycle in recorded parents leaves rows unreached; keep them, in export order.
   rows.forEach(visit);
   return ordered;
-}
-
-/** Whether the archive has a study to offer as a section. */
-export function useArchiveSections(sessionId: string): { science: boolean } {
-  const log = useExportedStudy(sessionId);
-  return { science: log.data?.in_study === true };
 }
 
 /**

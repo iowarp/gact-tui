@@ -2412,13 +2412,6 @@ const builtinTools = [
       url: stringField('Page address.'),
     },
   ],
-  [
-    'log_entry',
-    'Log entry',
-    'science',
-    'Append a measurement or observation to the science log.',
-    { title: stringField('Entry title.'), body: stringField('Entry text.') },
-  ],
 ].map(([name, title, domain, description, properties]) => ({
   id: `clio:${name}`,
   name,
@@ -3558,16 +3551,6 @@ const server = createServer(async (request, response) => {
       total: rows.length,
       next_cursor: offset + limit < rows.length ? String(offset + limit) : null,
     });
-    return;
-  }
-  const scienceLog = url.pathname.match(/^\/v1\/sessions\/([^/]+)\/science-log$/u);
-  if (
-    request.method === 'GET' &&
-    scienceLog &&
-    [session, ...branchArtifacts.sessions()].some((row) => row.id === scienceLog[1])
-  ) {
-    // These conversation fixtures have no study; the production read still runs.
-    sendJson(response, { session_id: scienceLog[1], in_study: false });
     return;
   }
   const browserPages = url.pathname.match(/^\/v1\/sessions\/([^/]+)\/browser\/pages$/u);

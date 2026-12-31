@@ -161,7 +161,6 @@ const responses = {
   'GET /v1/sessions/sess_draft': json(session('sess_draft', 'draft')),
   'GET /v1/sessions/sess_fork': json(session('sess_fork', 'draft~1')),
   'GET /v1/sessions/sess_review': json(session('sess_review', 'review')),
-  'GET /v1/sessions/sess_root/science-log': json({ session_id: 'sess_root', in_study: false }),
   'GET /v1/sessions/sess_root/tasks/task_wf/flow': json(workflowRun),
   'GET /v1/agent-tasks/task_wf': json(agentTask('task_wf', 'sess_wf')),
   'GET /v1/agent-tasks/task_draft': json(agentTask('task_draft', 'sess_draft')),

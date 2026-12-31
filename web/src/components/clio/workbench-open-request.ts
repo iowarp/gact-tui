@@ -70,7 +70,6 @@ export type ClioWorkbenchOpenRequest =
     }
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
-  /** The Science log tab, optionally focused on one study entry. */
   | { kind: 'terminal'; cwd: string }
   /** One page of the shared browser, labelled by its session (a subagent's by its task). */
   | {

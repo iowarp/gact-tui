@@ -184,13 +184,13 @@ from `pnpm screens`; nothing is replaced in this baseline.
 
 | Location                                | Images      | Used by                                                                                                                                                                       |
 | --------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/screenshots/`                     | 54          | `docs/design/settings-organization.md`, `docs/workspace-presentation.md`, `docs/science-log-graph.md`, `CHANGELOG.md`, review notes. The root `README.md` has no screenshots. |
+| `docs/screenshots/`                     | 54          | `docs/design/settings-organization.md`, `docs/workspace-presentation.md`, `CHANGELOG.md`, review notes. The root `README.md` has no screenshots. |
 | `docs/design/visual-language/previews/` | 14          | The visual-language reference pages (spec, not product screenshots).                                                                                                          |
 | `docs/ref/`                             | 11          | Frozen TUI studies; not product documentation.                                                                                                                                |
 | `.github/workflows/apps.yml:254-268`    | CI artifact | Native desktop screenshots uploaded per build.                                                                                                                                |
 
-Broken image references: `docs/science-log-graph.md:30-33` and
-`docs/workspace-presentation.md:71-77` point to files that no longer exist.
+Broken image references: `docs/workspace-presentation.md:71-77` point to files that
+no longer exist.
 There is no documentation site in this repository.
 
 ### CLIO site (`clio-agent/site`, Starlight)

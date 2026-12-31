@@ -137,7 +137,6 @@ export interface ClioWorkbenchProps {
   requestedOpen?: { key: string; request: ClioWorkbenchOpenRequest; byAgent?: boolean };
   /** Open requests from the page, read here so the page need not re-render. */
   requests?: WorkbenchRequestSource;
-  /** The session belongs to a study (its science log read says so); unknown hides the tab. */
   /** Enable the Code worktree Changes tab and strip item. */
   codeChangesEnabled?: boolean;
   /** Badge count of changed files shown on the Changes strip icon. */

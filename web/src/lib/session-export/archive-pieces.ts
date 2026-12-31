@@ -27,7 +27,6 @@ export interface ArchiveRecordedResponse {
   total?: number;
   count?: number;
   error?: { message: string; status?: number; code?: string; details?: unknown };
-  same_as?: string;
 }
 
 export interface ArchiveManifest extends ArchiveFileInventory {
@@ -127,8 +126,8 @@ export interface ArchivePiecesIndex {
   mode: 'transcript' | 'effects' | 'full';
   exported_at?: string;
   transforms?: unknown[];
-  in_study: boolean;
-  science_log_piece?: string | null;
+  /** The plugins that put something of theirs in the export, by id. */
+  plugins?: string[];
   manifest: ArchiveManifest;
   totals: {
     sessions: number;
@@ -201,7 +200,6 @@ export interface ArchivePieceStore {
   loadJsonPiece<T = unknown>(pieceId: string): Promise<T>;
   loadBytesPiece(pieceId: string): Promise<Uint8Array>;
   loadTextPiece(pieceId: string): Promise<string>;
-  loadScienceLog(): Promise<unknown | undefined>;
   readonly legacyTranscript?: unknown;
 }
 
@@ -759,10 +757,6 @@ export async function createPiecesArchiveStore(
     loadJsonPiece,
     loadBytesPiece,
     loadTextPiece: loadBlobText,
-    loadScienceLog: async () => {
-      if (!index.science_log_piece) return undefined;
-      return loadJsonPiece(index.science_log_piece);
-    },
   };
 }
 
@@ -794,10 +788,6 @@ export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePiec
     raw_meta_piece: `legacy-raw-meta-${index}`,
   }));
   const sessionsById = new Map(sessions.map((entry) => [entry.session.id, entry] as const));
-  const rootId = legacy.transcript.session.id;
-  const scienceResponse =
-    legacy.snapshot.responses[`GET /v1/sessions/${encodeURIComponent(rootId)}/science-log`]?.json;
-  const inStudy = isPlainObject(scienceResponse) && scienceResponse['in_study'] === true;
 
   const mode =
     legacy.manifest.mode === 'effects' || legacy.manifest.mode === 'full'
@@ -810,8 +800,6 @@ export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePiec
     export_schema: 'legacy',
     mode,
     exported_at: legacy.transcript.exported_at,
-    in_study: inStudy,
-    science_log_piece: null,
     manifest: legacy.manifest,
     totals: {
       sessions: sessions.length,
@@ -918,6 +906,5 @@ export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePiec
     loadTextPiece: async (pieceId: string): Promise<string> => {
       throw new Error(`Piece "${pieceId}" is unavailable in legacy archive mode.`);
     },
-    loadScienceLog: async () => scienceResponse,
   };
 }

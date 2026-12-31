@@ -300,17 +300,6 @@ async function phoneTabBody(page, listTitle) {
   }
 }
 
-/** Open the study's science log from the workbench strip. */
-async function openScienceLog(page) {
-  await stripList(page, 'Science log');
-  // A list left open on the strip covers the study's own; show the study.
-  const show = control(page, 'button', 'Show Study', { exact: true });
-  // On a phone the canvas sheet takes the pointer; click by event.
-  if (await show.isVisible().catch(() => false)) await show.dispatchEvent('click');
-  await showsText(page, 'Was 2022 below baseline?');
-  await page.waitForTimeout(800);
-}
-
 /** Open the Opal vault: Sources list, Manage sources, the connected source, Open knowledge. */
 async function openVault(page) {
   await stripList(page, 'Sources');
@@ -1398,27 +1387,8 @@ function catalogue({ settings, infrastructure }) {
       scenario: { specFiles: true },
     }),
     // Science views (design spec "Science views are viewers in the one tab"):
-    // the fixture's Opal study, vault, dashboard and paper.
+    // the fixture's Opal vault, dashboard and paper.
     ...[
-      [
-        'science-log',
-        async (page) => {
-          await openScienceLog(page);
-          await phoneTabBody(page, 'Study');
-          // The spec opens one observation in place.
-          const row = page.locator('[data-entry-row]').filter({ hasText: '2022 is' }).first();
-          if (await row.isVisible().catch(() => false)) await row.dispatchEvent('click');
-          await page.waitForTimeout(600);
-        },
-      ],
-      [
-        'study-findings',
-        async (page) => {
-          await openScienceLog(page);
-          await phoneTabBody(page, 'Study');
-          await pickMode(page, ['Findings', 'Checks']);
-        },
-      ],
       ['knowledge', (page) => openVaultNote(page, 'Opal sites')],
       [
         'knowledge-graph',

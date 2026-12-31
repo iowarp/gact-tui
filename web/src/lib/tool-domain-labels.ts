@@ -30,7 +30,6 @@ export type ToolDomain =
   | 'skills'
   | 'messaging'
   | 'interaction'
-  | 'science'
   | 'browser';
 
 const { workspace } = vocab;
@@ -56,7 +55,6 @@ export const TOOL_DOMAIN_LABELS: Record<ToolDomain, string> = {
   skills: t`Skills`,
   messaging: t`Messaging`,
   interaction: t`Questions`,
-  science: t`Science log`,
   browser: t`Browser`,
 };
 

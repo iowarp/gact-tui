@@ -2,8 +2,6 @@ import { z } from 'zod';
 import { flowQuestionsPath, flowRunSchema, type FlowRun } from './flow-run-domain.js';
 import { MemoryRepository } from './memory-repository.js';
 import { TransportError } from './transport.js';
-import { readScienceLog, type ScienceLog } from './science-log.js';
-import { readTransformRecord, type TransformRecord } from './transform-record.js';
 import type { PendingInteraction } from './interaction-domain.js';
 import { pendingInteractionListSchema } from './repository-decoders.js';
 
@@ -194,16 +192,6 @@ export type SessionCoordinationRight = SessionCoordinationGrant['rights'][number
 
 /** Shared task controls use their original owner and report per-handle failures. */
 export class TaskRepository extends MemoryRepository {
-  /** The study in an exported conversation. */
-  public scienceLog(sessionId: string, signal?: AbortSignal): Promise<ScienceLog> {
-    return readScienceLog(this.transport, sessionId, signal);
-  }
-
-  /** What one tool call ran, in what environment, and the files it read and wrote. */
-  public transformRecord(callId: string, signal?: AbortSignal): Promise<TransformRecord> {
-    return readTransformRecord(this.transport, callId, signal);
-  }
-
   /** The questions asked in a session and its descendants, answered ones included. */
   public async flowQuestions(
     sessionId: string,
