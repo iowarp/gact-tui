@@ -16291,6 +16291,10 @@ msgstr "Controlled by the parent agent"
 msgid "Controls"
 msgstr "Controls"
 
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Controls of this view"
+msgstr "Controls of this view"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Controls whether sign-ins on this computer may be shared with other machines."
 msgstr "Controls whether sign-ins on this computer may be shared with other machines."

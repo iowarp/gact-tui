@@ -4,6 +4,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from '../primitives/state-view';
 import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
+import { PageButtons } from './page-controls';
 import type { PageSession, PageState } from './page-session';
 import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
 import { ph, t } from '@lingui/core/macro';
@@ -31,6 +32,7 @@ export function PageFrame({
   const { title } = opening;
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
+      <PageButtons buttons={page.controls.buttons} onUse={session.control} />
       <div className="contents">
         {page.access ? <AccessAsk onAnswer={session.answerAccess} question={page.access} /> : null}
         {page.hosts.map((question) => (

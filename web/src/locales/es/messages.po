@@ -16292,6 +16292,10 @@ msgstr "Controlada por el agente principal"
 msgid "Controls"
 msgstr "Controles"
 
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Controls of this view"
+msgstr ""
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Controls whether sign-ins on this computer may be shared with other machines."
 msgstr "Controla si los inicios de sesión de este equipo pueden compartirse con otras máquinas."

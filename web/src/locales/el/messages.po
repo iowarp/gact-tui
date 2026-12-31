@@ -16292,6 +16292,10 @@ msgstr "Ελέγχεται από τον γονικό πράκτορα"
 msgid "Controls"
 msgstr "Χειριστήρια"
 
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Controls of this view"
+msgstr ""
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Controls whether sign-ins on this computer may be shared with other machines."
 msgstr "Ελέγχει αν οι συνδέσεις σε αυτόν τον υπολογιστή μπορούν να κοινοποιηθούν σε άλλα μηχανήματα."

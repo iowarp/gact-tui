@@ -1,6 +1,7 @@
 import { useContext, useEffect, useId, useMemo, useRef } from 'react';
 import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
+import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
@@ -126,9 +127,51 @@ function frameActions(controls: ViewControls, session: PageSession): FileViewerA
 }
 
 /**
- * What the page wants in CLIO's frame, in the places every viewer has: its modes and buttons in
- * the toolbar, its actions and Reload under More, its formats beside the download, its facts
- * and title in the bar, its text under Copy. The page only says what; CLIO draws it.
+ * The page's own buttons, each with its name, in a row above the page. They are the view's
+ * controls, not CLIO's, and an icon alone among the file's icons did not say what it does.
+ */
+export function PageButtons({
+  buttons,
+  onUse,
+}: {
+  buttons: ViewControls['buttons'];
+  onUse: PageSession['control'];
+}) {
+  if (!buttons.length) return null;
+  return (
+    <div
+      aria-label={t`Controls of this view`}
+      className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-3 py-1.5"
+      data-slot="view-buttons"
+      role="toolbar"
+    >
+      {buttons.map(({ id, label, icon, pressed, disabled }) => {
+        const Icon = viewIcon(icon);
+        return (
+          <Button
+            aria-pressed={pressed}
+            className="text-muted-foreground aria-pressed:bg-menu-highlight aria-pressed:text-foreground"
+            disabled={disabled}
+            key={id}
+            onClick={() => onUse(id)}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * What the page wants in CLIO's frame, in the places every viewer has: its modes in the
+ * toolbar, its buttons in a row of their own, its actions and Reload under More, its formats
+ * beside the download, its facts and title in the bar, its text under Copy. The page only says
+ * what; CLIO draws it.
  */
 export function PageControls({
   opening,
@@ -153,27 +196,13 @@ export function PageControls({
     return () => registerContents?.(contentsId);
   }, [contentsId, hasContents, registerContents, session]);
 
-  if (!controls.modes.length && !controls.buttons.length && !selection) return null;
+  if (!controls.modes.length && !selection) return null;
   return (
     <ViewerToolbarContent>
       <TooltipProvider>
         {controls.modes.map((group) => (
           <ModeGroup group={group} key={group.id} onUse={session.control} />
         ))}
-        {controls.buttons.map(({ id, label, icon, pressed, disabled }) => {
-          const Icon = viewIcon(icon);
-          return (
-            <ToolbarAction
-              aria-pressed={pressed}
-              disabled={disabled}
-              key={id}
-              label={label}
-              onClick={() => session.control(id)}
-            >
-              <Icon aria-hidden="true" />
-            </ToolbarAction>
-          );
-        })}
         {selection ? <SelectionButton opening={opening} selection={selection} /> : null}
       </TooltipProvider>
     </ViewerToolbarContent>
