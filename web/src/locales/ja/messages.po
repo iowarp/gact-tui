@@ -17643,6 +17643,10 @@ msgstr "メモリーを作成"
 msgid "Create memories from conversations"
 msgstr "会話からメモリーを作成"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Create note"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create organization"
 msgstr "組織を作成"
@@ -20248,6 +20252,10 @@ msgstr "MCP サーバーを編集"
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
 msgstr "編集モード"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Edit note"
+msgstr ""
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "Edit queued message"

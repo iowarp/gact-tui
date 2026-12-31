@@ -17642,6 +17642,10 @@ msgstr "Create memories"
 msgid "Create memories from conversations"
 msgstr "Create memories from conversations"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Create note"
+msgstr "Create note"
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create organization"
 msgstr "Create organization"
@@ -20247,6 +20251,10 @@ msgstr "Edit MCP server"
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
 msgstr "Edit modes"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Edit note"
+msgstr "Edit note"
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "Edit queued message"

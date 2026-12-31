@@ -17643,6 +17643,10 @@ msgstr "Δημιουργία αναμνήσεων"
 msgid "Create memories from conversations"
 msgstr "Δημιουργία αναμνήσεων από συνομιλίες"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Create note"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create organization"
 msgstr "Δημιουργία οργανισμού"
@@ -20248,6 +20252,10 @@ msgstr "Επεξεργασία διακομιστή MCP"
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
 msgstr "Λειτουργίες επεξεργασίας"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Edit note"
+msgstr ""
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "Edit queued message"
