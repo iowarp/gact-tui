@@ -5,7 +5,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 /** What the person can `@`-summon in a conversation: its agent's subagents and peers, its
- * MCP servers and workflows, the plugins it could add, and the names that exist
+ * MCP servers, workflows and flows, the plugins it could add, and the names that exist
  * but cannot be summoned here, with why (`unavailable`). */
 export function useSummonTargets(sessionId: string): SummonTargets | undefined {
   const repository = useRepository();

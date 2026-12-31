@@ -3462,7 +3462,7 @@ const server = createServer(async (request, response) => {
     return;
   }
   if (request.method === 'GET' && /^\/v1\/sessions\/[^/]+\/summon-targets$/u.test(url.pathname)) {
-    sendJson(response, { subagents: [], servers: [], workflows: [] });
+    sendJson(response, { subagents: [], servers: [], workflows: [], flows: [] });
     return;
   }
   if (request.method === 'GET' && url.pathname === '/v1/memory/summary') {

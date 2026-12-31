@@ -9,7 +9,14 @@ export const agentUrl = REAL_STACK.agentUrl;
 /** One scripted model reply rule (clio-agent scripts/scripted_model_server.py). */
 export interface ScriptRule {
   name?: string;
-  when?: { user?: string; step?: number; after_tool?: string | null; system?: string };
+  when?: {
+    user?: string;
+    step?: number;
+    after_tool?: string | null;
+    system?: string;
+    /** In what the request carries before the person's last message. */
+    history?: string;
+  };
   reply: {
     text?: string;
     calls?: { name: string; arguments?: Record<string, unknown> }[];

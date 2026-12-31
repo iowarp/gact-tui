@@ -12,8 +12,8 @@ import {
 } from './real-stack';
 
 /*
- * What plugins add to the message box: a flow named with @, which the agent reads the
- * description of; a plugin that cannot list its own; and a command that answers with a draft.
+ * What the message box can name: a flow, which asks for it to be started and says afterwards
+ * whether it was; what a plugin adds, also when it cannot list it; and a command's draft.
  */
 
 registerRealStack();
@@ -87,8 +87,13 @@ test('a flow and a run are named with @, and a command writes a draft', async ({
 }) => {
   mine = await accepted(request);
   const conversation = await newConversation(request, 'Two opinions', { approval_mode: 'bypass' });
-  // The model says what it read.
-  await scriptModel(request, [{ when: { user: 'please' }, reply: { text: 'Read: {{user}}' } }]);
+  // The model starts the flow only when it was told the person asked for it, with its steps.
+  const asked = { user: 'about @run-seven' };
+  const council = { name: 'run_flow', arguments: { flow: 'council', input: 'Is it sound?' } };
+  await scriptModel(request, [
+    { when: { ...asked, step: 0, history: 'terminal("synthesis")' }, reply: { calls: [council] } },
+    { when: { ...asked, after_tool: 'run_flow' }, reply: { text: 'Read: {{user}}' } },
+  ]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
   const input = composerInput(page);
@@ -111,10 +116,38 @@ test('a flow and a run are named with @, and a command writes a draft', async ({
   await input.pressSequentially(' please');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   const log = conversationLog(page);
-  for (const told of ['The flow council, of the', 'terminal("synthesis")', 'annealed at 700 K.'])
-    await expect(log).toContainText(told, TURN);
-  await expect(log.getByRole('button', { name: 'Referenced Flows council' })).toBeVisible();
+  await expect(log).toContainText('annealed at 700 K.', TURN);
+  await expect(log.getByText('You asked for the flow council on this message')).toBeVisible();
+  await expect(log.getByText('Started the flow council as you asked')).toBeVisible(TURN);
+  await expect(log.getByRole('button', { name: 'Referenced Runs run-seven' })).toBeVisible();
   await shot(page, 'sent-1440');
+
+  // Asked for and not started: the answer says so.
+  await input.pressSequentially('and later the @council');
+  await expect(row.first()).toBeVisible();
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(log.getByText('The flow council was not started', { exact: true })).toBeVisible(
+    TURN,
+  );
+  await shot(page, 'not-started-1440');
+
+  // Where a rule denies it, the message is refused as it is sent, and is still in the box.
+  const rule = await apiJson<{ policy: { id: string } }>(request, 'POST', '/v1/policies', {
+    scope: 'workspace',
+    scope_id: conversation.workspaceId,
+    tool_name_pattern: 'run_flow',
+    action: 'deny',
+  });
+  await input.pressSequentially('now the @council');
+  await expect(row.first()).toBeVisible();
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText(/denies run_flow in this conversation/u).first()).toBeVisible(TURN);
+  await expect(input).toContainText('now the');
+  await shot(page, 'denied-1440');
+  await request.delete(`${agentUrl}/v1/policies/${encodeURIComponent(rule.policy.id)}`);
+  await input.fill('');
 
   // A plugin that cannot list says why, and the rest of the menu is there.
   await input.pressSequentially('@locked');

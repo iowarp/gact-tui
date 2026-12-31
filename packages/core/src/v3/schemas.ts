@@ -630,6 +630,15 @@ export const summonTargetsSchema = z.object({
       }),
     )
     .default([]),
+  flows: z
+    .array(
+      z.object({
+        id: z.string(),
+        plugin: z.string().default(''),
+        description: z.string().default(''),
+      }),
+    )
+    .default([]),
   /** Plugins and connectors the person has that this conversation does not carry yet. */
   plugins: z
     .array(

@@ -22851,6 +22851,10 @@ msgstr "Στόλος"
 msgid "Flip"
 msgstr "Αντιστροφή"
 
+#: src/lib/composer-reference-domain.ts
+msgid "flow"
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -22858,6 +22862,7 @@ msgstr "Αντιστροφή"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
+#: src/lib/composer-reference-domain.ts
 #: src/routes/runs-rows.ts
 msgid "Flow"
 msgstr "Ροή"
@@ -22904,6 +22909,7 @@ msgstr "Ροή: {state} — {progress}"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/catalog-tool-bundles.ts
+#: src/components/clio/composer-references.tsx
 #: src/components/clio/runs-explorer.tsx
 msgid "Flows"
 msgstr "Ροές"

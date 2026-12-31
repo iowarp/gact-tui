@@ -72,7 +72,7 @@ export const composerMessagePartSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('summon'),
-    target_kind: z.enum(['subagent', 'workflow', 'server', 'plugin']),
+    target_kind: z.enum(['subagent', 'workflow', 'flow', 'server', 'plugin']),
     target: z.string(),
   }),
 ]);

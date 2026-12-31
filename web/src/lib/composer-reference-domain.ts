@@ -30,10 +30,16 @@ export function referenceIdentity(part: ReferencePart): string {
     : `${part.ref_kind}:${part.ref_id}:${part.revision ?? ''}`;
 }
 
-const SUMMON_KINDS: ReadonlySet<string> = new Set(['subagent', 'workflow', 'server', 'plugin']);
+const SUMMON_KINDS: ReadonlySet<string> = new Set([
+  'subagent',
+  'workflow',
+  'flow',
+  'server',
+  'plugin',
+]);
 
 /**
- * A subagent, workflow, MCP server, or a plugin to add, that the person can
+ * A subagent, workflow, flow, MCP server, or a plugin to add, that the person can
  * `@`-summon, as the popover lists it.
  */
 export function isSummonReference<T extends { kind: string }>(
@@ -84,6 +90,7 @@ const REFERENCE_KIND_LABELS: Record<string, { noun: string; title: string }> = {
   context_frame: { noun: t`context record`, title: t`Context record` },
   diff: { noun: t`changed file`, title: t`Changed file` },
   evidence_source: { noun: t`source`, title: t`Source` },
+  flow: { noun: t`flow`, title: t`Flow` },
   plan: { noun: t`plan`, title: t`Plan` },
   plugin: { noun: t`plugin`, title: t`Plugin` },
   plugin_item: { noun: t`item of a plugin`, title: t`Item of a plugin` },
@@ -118,6 +125,7 @@ export function toMessagePart(reference: WorkspaceReference): ReferencePart {
   if (
     reference.kind === 'subagent' ||
     reference.kind === 'workflow' ||
+    reference.kind === 'flow' ||
     reference.kind === 'server' ||
     reference.kind === 'plugin'
   ) {
@@ -142,7 +150,7 @@ export function toMessagePart(reference: WorkspaceReference): ReferencePart {
 
 /**
  * The session's summon targets as popover rows: Agents (subagents), Workflows,
- * Tools (servers) and Plugins to add (what the person has that this
+ * Flows, Tools (servers) and Plugins to add (what the person has that this
  * conversation does not carry yet; naming one asks the agent to offer it).
  */
 export function summonReferences(targets?: SummonTargets): WorkspaceReference[] {
@@ -176,6 +184,7 @@ export function summonReferences(targets?: SummonTargets): WorkspaceReference[] 
           .join(' — '),
       ),
     ),
+    ...(targets.flows ?? []).map((flow) => row('flow', flow.id, flow.description)),
     ...targets.servers.map((server) =>
       row(
         'server',
@@ -276,6 +285,7 @@ export function typedSummons(
   const kinds = new Map<string, SummonPart['target_kind']>([
     ...(targets.plugins ?? []).map((plugin) => [plugin.id, 'plugin'] as const),
     ...targets.servers.map((server) => [server.name, 'server'] as const),
+    ...(targets.flows ?? []).map((flow) => [flow.id, 'flow'] as const),
     ...(targets.workflows ?? []).map((workflow) => [workflow.id, 'workflow'] as const),
     ...targets.subagents.map((agent) => [agent.id, 'subagent'] as const),
   ]);

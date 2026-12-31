@@ -180,6 +180,7 @@ export async function navigateComposerReference({
     }
     case 'subagent':
     case 'workflow':
+    case 'flow':
     case 'server':
     case 'plugin':
       // A summons names what handles the message; there is nothing to open.

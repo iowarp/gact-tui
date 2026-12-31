@@ -80,8 +80,8 @@ export type WorkspaceReferenceKind =
   | SummonTargetKind
   | 'unknown';
 
-/** What a person can name with `@` to handle a message: a subagent, a declared workflow, an MCP server or a plugin to add. */
-export type SummonTargetKind = 'subagent' | 'workflow' | 'server' | 'plugin';
+/** What a person can name with `@` to handle a message: a subagent, a declared workflow, a flow, an MCP server or a plugin to add. */
+export type SummonTargetKind = 'subagent' | 'workflow' | 'flow' | 'server' | 'plugin';
 
 /**
  * The person named what handles this message. The service acts only on these parts,

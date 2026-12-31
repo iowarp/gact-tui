@@ -62,6 +62,7 @@ const groups: Array<{
   // opens the common categories (`browseOpen`). What can be summoned comes first.
   { defaultOpen: false, browseOpen: true, kinds: ['subagent'], label: t`Agents` },
   { defaultOpen: false, browseOpen: true, kinds: ['workflow'], label: t`Workflows` },
+  { defaultOpen: false, browseOpen: true, kinds: ['flow'], label: t`Flows` },
   { defaultOpen: false, browseOpen: true, kinds: ['server'], label: t`Tools` },
   { defaultOpen: false, browseOpen: true, kinds: ['plugin'], label: t`Plugins to add` },
   { defaultOpen: true, browseOpen: true, kinds: ['workspace_file'], label: WORKSPACE_FILES },
@@ -97,7 +98,7 @@ const FIRST_FRAME_ROWS = 12;
 const NO_SUMMONS: readonly WorkspaceReference[] = [];
 const NO_MENTIONS: readonly PluginMention[] = [];
 /** What plugins add stands after this group, with the rest of what the agent has. */
-const BEFORE_PLUGIN_GROUPS = t`Workflows`;
+const BEFORE_PLUGIN_GROUPS = t`Flows`;
 
 const KEY_HINTS = [
   { id: 'menu-move', label: t`Move` },

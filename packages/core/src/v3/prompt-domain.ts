@@ -113,6 +113,7 @@ export interface SummonTargets {
     description: string;
     inputs: { name: string; description: string; required: boolean }[];
   }[];
+  flows?: { id: string; plugin: string; description: string }[];
   /** Plugins and connectors the person has that this conversation does not carry yet. */
   plugins?: { id: string; name: string; kind: string; description: string }[];
   /** Names that exist but cannot be summoned here; they are in none of the lists above. */

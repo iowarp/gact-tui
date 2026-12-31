@@ -33,6 +33,7 @@ const REFERENCE_KIND_ICONS: Record<string, ReferenceIcon> = {
   context_frame: BracesIcon,
   diff: FileDiffIcon,
   evidence_source: WaypointsIcon,
+  flow: WorkflowIcon,
   plan: ListTreeIcon,
   plugin: PlugIcon,
   resource: DatabaseIcon,
