@@ -127,7 +127,7 @@ test('watch a file being written, and stop one', async ({ page, request }) => {
     typing_s,
   });
   await scriptModel(request, [
-    { when: { user: 'the scan', step: 0 }, reply: write('scan.py', 12) },
+    { when: { user: 'the scan', step: 0 }, reply: write('scan.py', 30) },
     { when: { user: 'the scan' }, reply: { text: 'The scan is written.' } },
     { when: { user: 'another', step: 0 }, reply: write('another.py', 90) },
   ]);
@@ -152,7 +152,7 @@ test('watch a file being written, and stop one', async ({ page, request }) => {
   await page.mouse.wheel(0, -200);
   await expect(text).toHaveAttribute('data-following', 'false');
   const place = await text.evaluate((node) => node.scrollTop);
-  await expect(text).toContainText('print("step 140")');
+  await expect(text).toContainText('print("step 100")');
   expect(await text.evaluate((node) => node.scrollTop)).toBe(place);
   await page.getByRole('button', { name: 'Follow the end' }).click();
   await expect(text).toHaveAttribute('data-following', 'true');
@@ -169,7 +169,6 @@ test('watch a file being written, and stop one', async ({ page, request }) => {
   await send(page, 'Write another.');
   await expect(text).toContainText('print("step 10")', { timeout: 60_000 });
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
-  await expect(log.getByText('Reply cancelled', { exact: true })).toBeVisible();
-  await expect(log.getByText('Writing', { exact: true })).toHaveCount(0);
+  await expect(row).toContainText('Stopped; not run');
   expect(existsSync(join(root, 'another.py'))).toBe(false);
 });

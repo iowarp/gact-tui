@@ -200,6 +200,19 @@ They follow output until the reader scrolls away. Completed output is replaced
 by the final authoritative block, not appended again. Unicode-character offsets
 match Python even when JavaScript uses two code units for a character.
 
+A call shows while the agent writes it (`tool.input.delta`). The reducer keeps it as a running
+tool with `writing`, under the id the call will have, so the finished call is the same row in
+the same place. The row names its target once that argument is complete;
+`tool-writing-preview.tsx` shows the main content as it grows, in the language of the file or
+tool, with its lines, its state in words and, on a phone, the time. `TOOL_MAIN_ARGUMENTS` in
+the operation contract names the arguments that are main content: one row for each tool whose
+request is mostly a text, a script or a layout. A tool without one shows each argument under
+its own name. The same declaration frames the finished request: a text or JSON argument in one
+frame, the files of a plugin in one each. The preview follows the end until the reader scrolls
+up, moves once a second with reduced motion, opens only for a request of some length, and
+leaves the row open when the call runs. A stopped call keeps what was written until the page
+is reloaded; it is on no record. Review it at `/tests/review/tool-writing.html`.
+
 Indexed todos expose task content and status. Child collection displays the
 actual Markdown output rather than the serialized collection envelope. Longer
 results remain expandable; acknowledgement summaries do not replace content.
