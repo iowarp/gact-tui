@@ -195,6 +195,13 @@ function dataUrl(png: ArrayBuffer): Promise<string> {
   });
 }
 
+/** What is remembered of a view on a file is for every version of a result of that name: the next
+ * version, saved from this one, is looked at as this was. */
+function fileKeyOf(file: ViewTarget['file'], name: string): string {
+  if (!file) return '';
+  return JSON.stringify(file.kind === 'artifact' ? [file.kind, name] : file);
+}
+
 function OpenView({
   opening,
   target,
@@ -218,7 +225,7 @@ function OpenView({
     [onSavedAs, saySaved],
   );
   const { session, page } = usePageSession(repository, opening, {
-    fileKey: target.file ? JSON.stringify(target.file) : '',
+    fileKey: fileKeyOf(target.file, opening.file?.name ?? ''),
     locator,
     onRecheck,
     onSaved,

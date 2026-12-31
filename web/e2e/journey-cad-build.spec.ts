@@ -178,4 +178,22 @@ test('a part is built from its script, made thicker in the view, and saved with 
   await shot(page, 'dimensions-390');
   await panel.getByRole('button', { name: 'Undo changes' }).click();
   await expect(frame).not.toContainText('Not saved');
+
+  // Among the results it is one version of the part, with the same script beside it. What is saved
+  // from there is the next version, and the tab goes to that.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await canvas.getByRole('tab', { name: 'bracket.step', exact: true }).click({ button: 'middle' });
+  const results = await showWorkbenchList(page, 'Artifacts');
+  await results.getByRole('button', { name: /bracket\.step/u }).last().click();
+  await tools.getByRole('button', { name: 'Dimensions', exact: true }).click();
+  await expect(wall).toHaveValue('3');
+  await wall.fill('4');
+  await wall.press('Enter');
+  await panel.getByRole('button', { name: 'Save the part', exact: true }).click();
+  await question.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(question).toHaveCount(0);
+  await expect.poll(() => parts()[0]!.size).toEqual([60, 40, 4]);
+  await expect(wall).toHaveValue('4');
+  await expect(frame).not.toContainText('Not saved');
+  await shot(page, 'version-1440');
 });
