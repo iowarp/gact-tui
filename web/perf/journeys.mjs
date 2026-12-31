@@ -542,10 +542,10 @@ export async function loadEarlier(r, label, pages, { optional = false } = {}) {
 
 export async function workbenchJourney(r) {
   const { page } = r;
-  const open = r.control('button', 'Open workspace canvas');
+  const open = r.control('button', 'Show the workbench');
   if (await r.visible(open, 1500)) {
     await r.measure(
-      'open workspace canvas',
+      'show the workbench',
       'toggle',
       () => open.click(),
       { css: 'aside[aria-label="Workspace canvas"]' },

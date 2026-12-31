@@ -333,7 +333,7 @@ async function runLargeFiles(browser, stack) {
     .filter({ visible: true })
     .first();
   const open = page
-    .getByRole('button', { name: 'Open workspace canvas' })
+    .getByRole('button', { name: 'Show the workbench' })
     .filter({ visible: true })
     .first();
   if (await r.visible(open, 1500)) await open.click();
