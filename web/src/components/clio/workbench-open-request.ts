@@ -1,3 +1,4 @@
+import { usePluginTabPlace } from '@/lib/a2ui/plugin-tab-place';
 import type {
   Artifact as ArtifactEntity,
   SessionDiff,
@@ -29,8 +30,7 @@ export type CanvasResourceKind =
   | 'files'
   | 'resources'
   | 'artifacts'
-  | 'agent'
-  | 'science-log';
+  | 'agent';
 
 export type ClioWorkbenchOpenRequest =
   | { kind: 'knowledge'; sourceId: string; label: string }
@@ -71,7 +71,6 @@ export type ClioWorkbenchOpenRequest =
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
   /** The Science log tab, optionally focused on one study entry. */
-  | { kind: 'science-log'; entryId?: string; studyId?: string }
   | { kind: 'terminal'; cwd: string }
   /** One page of the shared browser, labelled by its session (a subagent's by its task). */
   | {
@@ -89,7 +88,7 @@ export type ClioWorkbenchOpenRequest =
   /** Ctrl K's results for a query, as a tab (Ctrl Enter on mixed results). */
   | { kind: 'search'; query: string; scope?: CommandMenuScope }
   /** A tab one of the conversation's plugins offers. */
-  | { kind: 'plugin-tab'; tab: PluginTabTarget }
+  | { kind: 'plugin-tab'; tab: PluginTabTarget; place?: string }
   /** An MCP App's view in a tab (its fullscreen display mode). */
   | { kind: 'mcp-app'; app: McpAppTabTarget }
   /** A variant run's tries as tabs, `tryIndex` in front. */
@@ -104,7 +103,7 @@ export type ClioWorkbenchOpenRequest =
 /** The requests whose tab depends only on the request and the conversation. */
 export type TabOpenRequest = Exclude<
   ClioWorkbenchOpenRequest,
-  { kind: 'subagent' | 'resources' | 'session' | 'science-log' | 'runs' | 'automations' }
+  { kind: 'subagent' | 'resources' | 'session' | 'runs' | 'automations' }
 >;
 
 /** The tab an open request makes, for the current conversation and workspace. */
@@ -247,6 +246,8 @@ export function tabForOpenRequest(
     case 'variant-try':
       return variantTryTab(request, request.tryIndex, sessionId, workspaceId);
     case 'plugin-tab':
+      if (request.place)
+        usePluginTabPlace.getState().show(pluginTab(request.tab).id, request.place);
       return pluginTab(request.tab);
     case 'mcp-app':
       return mcpAppTab(request.app);

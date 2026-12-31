@@ -375,7 +375,8 @@ export const viewOpenTargetSchema = z.discriminatedUnion('kind', [
   fromPage({ kind: z.literal('run'), id: entityId, conversation }),
   fromPage({ kind: z.literal('task'), id: entityId, conversation }),
   fromPage({ kind: z.literal('question'), id: entityId, conversation }),
-  fromPage({ kind: z.literal('conversation'), id: entityId }),
+  /** With `call`, at that call of it. */
+  fromPage({ kind: z.literal('conversation'), id: entityId, call: entityId.optional() }),
 ]);
 export type ViewOpenTarget = z.infer<typeof viewOpenTargetSchema>;
 

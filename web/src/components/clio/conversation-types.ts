@@ -1,3 +1,4 @@
+import type { PluginTabTarget } from './workbench-shared';
 import type { QueryKey } from '@tanstack/react-query';
 import type { ReplyRecoveryPoint } from './reply-failure';
 import type { AttentionHeatView } from '@/lib/attention-segment-heat';
@@ -125,8 +126,8 @@ export interface ClioConversationProps {
   onOpenFile?: (path: string) => void;
   onOpenFolder?: (path: string) => void;
   onOpenFileReference?: (path: string, location: FileSearchLocation) => void;
-  /** Open the Science log tab focused on one entry (e.g. from a `science-entry:` citation). */
-  onOpenScienceEntry?: (entryId: string, studyId?: string) => void;
+  /** Open a tab of a plugin at a place in it, from a link of the plugin's own. */
+  onOpenPluginTab?: (tab: PluginTabTarget, place: string) => void;
   onOpenWork?: () => void;
   /** Open the conversation's background tasks (a `task` link then opens its row there). */
   onOpenTasks?: () => void;

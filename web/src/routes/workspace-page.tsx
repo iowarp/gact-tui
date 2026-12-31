@@ -45,7 +45,6 @@ import { useComposerReferenceNavigation } from '@/hooks/use-composer-reference-n
 import { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
 import { useSessionCommands } from '@/hooks/use-session-commands';
-import { useScienceLog } from '@/hooks/use-science-log';
 import { useSessionMutations } from '@/hooks/use-session-mutations';
 import { useSessionMessageCount } from '@/hooks/use-session-message-count';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
@@ -193,7 +192,6 @@ export function WorkspacePage() {
   );
   const openTasks = useCallback(() => openObservability(), [openObservability]);
   const terminalActions = useWorkspaceTerminalActions(activeWorkspace?.path, revealWorkbench);
-  const inStudy = useScienceLog(sessionId).data?.in_study;
   const openWork = useCallback(
     () => revealWorkbench({ kind: 'resources', section: 'work' }),
     [revealWorkbench],
@@ -225,7 +223,7 @@ export function WorkspacePage() {
     tabs: true,
     localAgent: connectionIsLocal(settings),
   });
-  useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
+  useOpenViewRuntime(repository, openArtifact);
   useWorkbenchRevealRuntime(repository, sessionId, workspaceId, revealWorkbench);
   useDashboardReviewOpening(
     entities.tools,
@@ -525,7 +523,6 @@ export function WorkspacePage() {
                 sessionId={sessionId}
                 workspaceId={workspaceId}
                 endpoint={settings.endpoint}
-                inStudy={inStudy}
                 diffActions={diffActions}
                 terminalActions={terminalActions}
                 requestedView={requestedView}

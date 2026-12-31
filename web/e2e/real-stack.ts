@@ -13,6 +13,8 @@ export interface ScriptRule {
     user?: string;
     step?: number;
     after_tool?: string | null;
+    /** How many tool results the conversation carries so far. */
+    tool_count?: number;
     system?: string;
     /** In what the request carries before the person's last message. */
     history?: string;

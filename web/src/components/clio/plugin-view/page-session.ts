@@ -100,6 +100,8 @@ export interface PageSurroundings {
   memoryKey: string;
   /** What to show first: a place in the file, or an entry of the tab. */
   locator?: string;
+  /** Which request for `locator` this is. */
+  locatorAt?: number;
   /** The connection, for the address of a conversation. */
   scope: string;
   openTab: ((request: ClioWorkbenchOpenRequest, workspaceId?: string) => void) | undefined;
@@ -268,8 +270,10 @@ export class PageSession {
 
   /** What surrounds the view is another now. */
   surround(around: PageSurroundings): void {
-    const { locator } = around;
-    const moved = locator !== undefined && locator !== this.around.locator;
+    const { locator, locatorAt } = around;
+    const moved =
+      locator !== undefined &&
+      (locator !== this.around.locator || locatorAt !== this.around.locatorAt);
     const was = this.enlarged;
     this.around = around;
     const { enlarged } = this;

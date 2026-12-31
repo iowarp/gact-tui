@@ -7,7 +7,6 @@ import { useDesktopHost } from '@/providers/desktop-host-context';
 import { returnMcpAppToConversation } from './mcp-app-live-set';
 import { releasePluginTab } from '@/lib/a2ui/plugin-tab-store';
 import { forgetRememberedViews, rememberedViewScope } from './remembered-view';
-import { useScienceLogTab } from './science-log-tab-state';
 import { fileName, subagentTab, type WorkbenchTab } from './workbench-shared';
 import { listTab, restoredWorkbenchState, saveWorkbenchState } from './workbench-tab-storage';
 import { useReleaseClosedTabData } from './workbench-tab-release';
@@ -47,7 +46,6 @@ function initialWorkbenchState(workspaceId: string, inPractice: boolean) {
 export function useWorkbenchTabState(
   workspaceId: string,
   sessionId: string,
-  inStudy: boolean | undefined,
 ) {
   const inPractice = usePracticeLayer();
   const { settings } = useConnectionSettings();
@@ -94,21 +92,20 @@ export function useWorkbenchTabState(
     forgetRememberedViews(closed.map((id) => rememberedViewScope(scope, workspaceId, id)));
   }, [scope, tabs, workspaceId]);
 
-  const shown = useScienceLogTab(inStudy, sessionId, tabs, setTabs, activeTabId);
   const pinned = useMemo(() => new Set(pinnedIds), [pinnedIds]);
   // Conversation-scoped tabs (plugins, MCP apps, activity/diff/plan/run/browser
   // views) belong to their own conversation: another conversation's stay saved
   // for when it is shown again, but are never live here.
   const orderedTabs = useMemo(() => {
-    const here = shown.tabs.filter((tab) => isTabVisibleInSession(tab, sessionId));
+    const here = tabs.filter((tab) => isTabVisibleInSession(tab, sessionId));
     return [
       ...here.filter((tab) => pinned.has(tab.id)),
       ...here.filter((tab) => !pinned.has(tab.id)),
     ];
-  }, [pinned, sessionId, shown.tabs]);
-  const shownActiveTabId = orderedTabs.some((tab) => tab.id === shown.activeTabId)
-    ? shown.activeTabId
-    : (orderedTabs.at(-1)?.id ?? shown.activeTabId);
+  }, [pinned, sessionId, tabs]);
+  const shownActiveTabId = orderedTabs.some((tab) => tab.id === activeTabId)
+    ? activeTabId
+    : (orderedTabs.at(-1)?.id ?? activeTabId);
   const activeTab = orderedTabs.find((tab) => tab.id === shownActiveTabId);
 
   const openTab = useCallback((tab: WorkbenchTab) => {

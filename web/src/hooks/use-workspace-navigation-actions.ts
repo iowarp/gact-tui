@@ -12,7 +12,6 @@ import {
   type ConnectionActionOrigin,
 } from '@/hooks/use-connection-action-origin';
 import { useStableEvent } from '@/hooks/use-stable-event';
-import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { toast } from 'sonner';
@@ -541,9 +540,6 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         }
         await Promise.all([
           refreshTranscript(targetSessionId, origin),
-          queryClient.invalidateQueries({
-            queryKey: scienceLogQueryKey(origin.scope, targetSessionId),
-          }),
         ]);
         if (!canApplyLiveUi(origin)) return;
         toast.success(

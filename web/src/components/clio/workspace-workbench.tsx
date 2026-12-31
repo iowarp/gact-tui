@@ -41,7 +41,6 @@ export function WorkspaceWorkbench({
   codeChangesEnabled,
   codeChangesCount,
   endpoint,
-  inStudy,
   diffActions,
   terminalActions,
   terminalUnavailableDetail,
@@ -64,7 +63,6 @@ export function WorkspaceWorkbench({
   codeChangesCount?: number;
   /** The connected service; a new one starts a fresh workbench. */
   endpoint: string;
-  inStudy: boolean | undefined;
   /** Folders the session may write besides the workspace (Evidence lists them). */
   workspaceFolders?: readonly WorkspaceSourceFolder[];
   diffActions: ReturnType<typeof useSessionDiffActions>;
@@ -151,7 +149,6 @@ export function WorkspaceWorkbench({
         onOpenSubagent={navigation.openSubagent}
         subagents={data.subagents}
         finishedWorkHidden={Boolean(data.workPages?.hasMore || data.workPages?.history)}
-        inStudy={inStudy}
         onUndoDiff={(targetSessionId, targetWorkspaceId, changeId) =>
           diffActions.undo.mutateAsync({
             sessionId: targetSessionId,

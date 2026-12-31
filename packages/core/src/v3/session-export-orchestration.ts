@@ -1,14 +1,12 @@
 import { TransportError, cursorPageQuery } from './transport.js';
 import { flowQuestionsPath } from './flow-run-domain.js';
-import { studyCitedCalls, transformRecordPath } from './transform-record.js';
 
 /**
  * What an export records of how a session ran, beside its transcript: the
  * session record, its task rows (the Work view's direct children, flows among
  * them), the Work ledger, every flow run's checkpoint view with the task record
- * of each call (so a step opens its answer and conversation), the questions
- * its flows asked with their answers, and the study the session belongs to
- * with the record of every call the study cites. Each read uses the exact path
+ * of each call (so a step opens its answer and conversation), and the questions
+ * its flows asked with their answers. Each read uses the exact path
  * the live views use, so the offline viewer replays them through the same
  * components.
  */
@@ -16,14 +14,8 @@ import { studyCitedCalls, transformRecordPath } from './transform-record.js';
 /** One captured read (GET when `body` is omitted, read-only POST when supplied). */
 export type OrchestrationRead = (path: string, body?: unknown) => Promise<unknown>;
 
-/** A study already captured under one session, by every branch it covers. */
-export type CapturedStudies = Map<string, string>;
-
 /** What an export has already captured across its sessions, so each read is stored once. */
 export interface CapturedOrchestration {
-  studies: CapturedStudies;
-  /** The `call_id`s whose transform record is captured. */
-  transforms: Set<string>;
   /** Service-wide reads already captured once for the export. */
   globals?: Set<string>;
   /** Workspaces whose file/resource/source listings are already captured. */
@@ -83,16 +75,13 @@ export function sessionTaskTreePath(sessionId: string, cursor?: string): string 
 /**
  * Capture one session's orchestration. A read that fails is recorded as the
  * response it was (so the viewer answers it the same way); failures other than
- * "not found" are reported through `fail`. `alias` records that a path answers
- * exactly as an already-captured one, so a study read by each of its branches
- * is stored once.
+ * "not found" are reported through `fail`.
  */
 export async function captureSessionOrchestration(
   read: OrchestrationRead,
   sessionId: string,
   captured: CapturedOrchestration,
   fail: (path: string, message: string) => void,
-  alias: (path: string, sameAs: string) => void,
 ): Promise<void> {
   const prefix = `/v1/sessions/${encodeURIComponent(sessionId)}`;
   const globals = (captured.globals ??= new Set());
@@ -163,25 +152,6 @@ export async function captureSessionOrchestration(
     artifactCursor = text(page?.next_cursor) || undefined;
     if (!artifactCursor || seenArtifactCursors.has(artifactCursor)) break;
     seenArtifactCursors.add(artifactCursor);
-  }
-
-  const { studies, transforms } = captured;
-  const covered = studies.get(sessionId);
-  if (covered) alias(`${prefix}/science-log`, covered);
-  else {
-    const study = record(await attempt(`${prefix}/science-log`));
-    if (study?.in_study === true && Array.isArray(study.branches))
-      for (const branch of study.branches) {
-        const id = text(record(branch)?.session_id);
-        if (id && id !== sessionId && !studies.has(id)) studies.set(id, `${prefix}/science-log`);
-      }
-    // Every call the study cites: what it ran, where, and the files it read and wrote.
-    if (study?.in_study === true && Array.isArray(study.entries))
-      for (const call of studyCitedCalls(study.entries)) {
-        if (transforms.has(call)) continue;
-        transforms.add(call);
-        await attempt(transformRecordPath(call));
-      }
   }
 
   // Full task tree (relay jobs, child jobs, shell, subagents, questions, flows).

@@ -25,7 +25,6 @@ import { Root as DismissableLayer } from '@radix-ui/react-dismissable-layer';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
 import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
@@ -69,7 +68,6 @@ import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
 import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
 import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
-import { scienceLogTab } from './science-log-tab-state';
 import { workbenchTabPath } from './workbench-tab-icons';
 import { listTab, newBrowserPageTab, WORKBENCH_LIST_TITLES } from './workbench-tab-storage';
 import { browserPageLabel } from './use-browser-pages';
@@ -137,7 +135,6 @@ export interface ClioWorkbenchProps {
   /** Open requests from the page, read here so the page need not re-render. */
   requests?: WorkbenchRequestSource;
   /** The session belongs to a study (its science log read says so); unknown hides the tab. */
-  inStudy?: boolean;
   /** Enable the Code worktree Changes tab and strip item. */
   codeChangesEnabled?: boolean;
   /** Badge count of changed files shown on the Changes strip icon. */
@@ -200,7 +197,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       finishedWorkHidden = false,
       requestedOpen,
       requests,
-      inStudy,
       codeChangesEnabled,
       codeChangesCount,
     },
@@ -223,7 +219,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       closeTabs,
       moveTab,
       stepTab,
-    } = useWorkbenchTabState(workspaceId, sessionId, inStudy);
+    } = useWorkbenchTabState(workspaceId, sessionId);
     useBrowserPageTabs({ sessionId, workspaceId, activeTabId, setTabs, setActiveTabId });
     // Read by open requests, so their callback keeps its identity as tabs change.
     const latestTabs = useRef({ active: activeTab, tabs: orderedTabs });
@@ -385,9 +381,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           case 'agent':
             setAgentOpen(true);
             return;
-          case 'science-log':
-            openTab(scienceLogTab);
-            return;
         }
       },
       [openTab, showList],
@@ -448,12 +441,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                   : 'timeline',
               );
             showList('activity');
-            return;
-          case 'science-log':
-            if (request.entryId) {
-              useScienceEntryFocus.getState().focus(request.entryId, request.studyId);
-            }
-            openTab(scienceLogTab);
             return;
           case 'runs':
             // Without a run, Runs shows what it showed last (its list or a record).
@@ -551,8 +538,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         closeTabOrCanvas: leaveTab,
         codeChangesCount,
         codeChangesEnabled,
-        inStudy,
-        onOpenAgent: () => setAgentOpen(true),
+          onOpenAgent: () => setAgentOpen(true),
         onOpenTerminal,
         openInstance,
         openTab,
@@ -561,7 +547,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         setActiveTabId,
         setTabs,
         subagents,
-        tabList,
       });
     const stepTabByKey = (delta: -1 | 1) => {
       stepTab(delta);
@@ -853,7 +838,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                           onOpenSubagent={onOpenSubagent}
                           onOpenTab={openTab}
                           onRefreshFiles={onRefreshFiles}
-                          onShowFolder={showFolder}
                           onUndoDiff={onUndoDiff}
                           onReplaceTab={replaceTab}
                           onSelectFilesPath={selectFilesPath}

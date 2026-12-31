@@ -103,27 +103,3 @@ export function parseCallReference(reference: string): { session: string; callId
     ? { session: '', callId: rest }
     : { session: rest.slice(0, slash), callId: rest.slice(slash + 1) };
 }
-
-/** The `call_id`s a study's entries cite: each Observation's sources and each analysis call. */
-export function studyCitedCalls(entries: readonly unknown[]): string[] {
-  const calls = new Set<string>();
-  const add = (value: unknown) => {
-    if (typeof value !== 'string' || !value.trim()) return;
-    const { callId } = parseCallReference(value);
-    if (callId) calls.add(callId);
-  };
-  for (const raw of entries) {
-    const entry = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
-    const fields =
-      entry?.fields && typeof entry.fields === 'object'
-        ? (entry.fields as Record<string, unknown>)
-        : undefined;
-    if (!fields) continue;
-    for (const row of Array.isArray(fields.lineage) ? fields.lineage : [])
-      add((row as Record<string, unknown> | null)?.call_id);
-    add(fields.analysis_call);
-    for (const claim of Array.isArray(fields.claims) ? fields.claims : [])
-      add((claim as Record<string, unknown> | null)?.analysis_call);
-  }
-  return [...calls];
-}

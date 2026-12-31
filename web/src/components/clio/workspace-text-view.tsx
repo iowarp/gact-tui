@@ -170,7 +170,6 @@ function WorkspaceTextContent({
       onRetry={onRetry}
       path={path}
       plain={plain}
-      workspaceId={workspaceId}
     />
   );
   if (plain) return view;
@@ -346,7 +345,6 @@ export function TextResourceView({
   mediaType,
   onRetry,
   plain = false,
-  workspaceId,
 }: {
   path: string;
   content?: string;
@@ -355,7 +353,6 @@ export function TextResourceView({
   onRetry?: () => void;
   /** Its text as it is, whatever the format has a view of its own for. */
   plain?: boolean;
-  workspaceId?: string;
 }) {
   if (content === undefined && !error)
     return <ResourceLoading className="p-4" label={t`Loading ${ph({ name: fileName(path) })}`} />;
@@ -366,7 +363,6 @@ export function TextResourceView({
       content={content ?? ''}
       format={plain ? 'source' : undefined}
       mediaType={mediaType}
-      workspaceId={workspaceId}
     />
   );
 }

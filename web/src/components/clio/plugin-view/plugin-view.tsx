@@ -37,6 +37,8 @@ export interface PluginViewProps {
   title: string;
   /** What to show first: a place in the file, or an entry of the tab. */
   locator?: string;
+  /** A number for each request to show `locator`, so that the same place is shown again. */
+  locatorAt?: number;
   /** The page cannot show this file. The caller opens the next viewer that fits. */
   onUnsupported?: (message: string) => void;
   /** The person saved the open file from the page. It is this now: for a view on something that
@@ -202,10 +204,11 @@ export function OpenView({
   opening,
   target,
   locator,
+  locatorAt,
   onRecheck,
   onSavedAs,
   onUnsupported,
-}: Pick<PluginViewProps, 'target' | 'locator' | 'onSavedAs' | 'onUnsupported'> & {
+}: Pick<PluginViewProps, 'target' | 'locator' | 'locatorAt' | 'onSavedAs' | 'onUnsupported'> & {
   opening: ViewOpening;
   onRecheck: () => void;
 }) {
@@ -223,6 +226,7 @@ export function OpenView({
   const { session, page } = usePageSession(repository, opening, {
     file: target.file,
     locator,
+    locatorAt,
     onRecheck,
     onSaved,
     onUnsupported,

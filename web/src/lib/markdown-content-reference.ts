@@ -7,7 +7,8 @@ export type MarkdownContentReference =
   | { kind: 'artifact'; uri: string }
   | { kind: 'resource'; id: string; workspaceId?: string }
   | { kind: 'memory'; name: string; fact?: string }
-  | { kind: 'science-entry'; entryId: string; studyId?: string }
+  /** A plugin's own address: its tab with this scheme among its `links` opens at `place`. */
+  | { kind: 'plugin-place'; scheme: string; place: string }
   | {
       kind: 'session';
       workspaceId: string;
@@ -29,9 +30,25 @@ function validIdentity(value: string): boolean {
   );
 }
 
+/** Addresses with a meaning of their own in CLIO, in A2UI or in a browser: never a plugin's. */
+const TAKEN = new Set(
+  (
+    'about artifact blob data file ftp http https javascript mailto memory plugin-asset resource ' +
+    'session tel ui workspace-file ws wss'
+  ).split(' '),
+);
+
+/** `bench://run-3` as the scheme and the place it names, when it can be a plugin's. */
+export function pluginPlace(uri: string): { scheme: string; place: string } | undefined {
+  const [, scheme, place] = /^([a-z][a-z0-9-]{1,31}):\/\/([^\s?#]{1,400})$/u.exec(uri) ?? [];
+  return scheme && place && !TAKEN.has(scheme) ? { scheme, place } : undefined;
+}
+
 /** Recognize explicit CLIO references without guessing from filenames or URLs. */
 export function isMarkdownContentReference(uri: string): boolean {
-  return /^(?:workspace-file|artifact|resource|session|memory|science-entry):/iu.test(uri);
+  return (
+    /^(?:workspace-file|artifact|resource|session|memory):/iu.test(uri) || Boolean(pluginPlace(uri))
+  );
 }
 
 /** Decode an explicit reference; filesystem reads retain the connected service's policy. */
@@ -148,24 +165,8 @@ export function parseMarkdownContentReference(uri: string): MarkdownContentRefer
       return undefined;
     }
   }
-  if (scheme === 'science-entry') {
-    if (!body || body.includes('#') || body.includes('?')) return undefined;
-    try {
-      if (body.startsWith('//')) {
-        const parts = body.slice(2).split('/');
-        if (parts.length !== 2) return undefined;
-        const studyId = decodeURIComponent(parts[0]);
-        const entryId = decodeURIComponent(parts[1]);
-        if (!validIdentity(studyId) || !validIdentity(entryId)) return undefined;
-        return { kind: 'science-entry', entryId, studyId };
-      }
-      const entryId = decodeURIComponent(body);
-      if (!validIdentity(entryId)) return undefined;
-      return { kind: 'science-entry', entryId };
-    } catch {
-      return undefined;
-    }
-  }
+  const own = pluginPlace(uri);
+  if (own) return { kind: 'plugin-place', ...own };
   return undefined;
 }
 

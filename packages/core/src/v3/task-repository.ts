@@ -2,12 +2,7 @@ import { z } from 'zod';
 import { flowQuestionsPath, flowRunSchema, type FlowRun } from './flow-run-domain.js';
 import { MemoryRepository } from './memory-repository.js';
 import { TransportError } from './transport.js';
-import {
-  readScienceLog,
-  writeStudyReport,
-  type ScienceLog,
-  type StudyReportStatus,
-} from './science-log.js';
+import { readScienceLog, type ScienceLog } from './science-log.js';
 import { readTransformRecord, type TransformRecord } from './transform-record.js';
 import type { PendingInteraction } from './interaction-domain.js';
 import { pendingInteractionListSchema } from './repository-decoders.js';
@@ -199,14 +194,9 @@ export type SessionCoordinationRight = SessionCoordinationGrant['rights'][number
 
 /** Shared task controls use their original owner and report per-handle failures. */
 export class TaskRepository extends MemoryRepository {
-  /** The study a session belongs to (its branches and entries), or `in_study: false`. */
+  /** The study in an exported conversation. */
   public scienceLog(sessionId: string, signal?: AbortSignal): Promise<ScienceLog> {
     return readScienceLog(this.transport, sessionId, signal);
-  }
-
-  /** Compile and version the study's Markdown report (`studies/<study>/report.md`). */
-  public writeStudyReport(sessionId: string, signal?: AbortSignal): Promise<StudyReportStatus> {
-    return writeStudyReport(this.transport, sessionId, signal);
   }
 
   /** What one tool call ran, in what environment, and the files it read and wrote. */

@@ -6,7 +6,6 @@ import {
   BoxIcon,
   CalendarClockIcon,
   FileDiffIcon,
-  FlaskConicalIcon,
   FolderIcon,
   GlobeIcon,
   HistoryIcon,
@@ -29,8 +28,6 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
-import { scienceLogTab } from './science-log-tab-state';
-import type { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchStripItem } from './workbench-strip';
 import { changesTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
@@ -55,7 +52,6 @@ export function useWorkbenchStrip({
   closeTabOrCanvas,
   codeChangesCount,
   codeChangesEnabled,
-  inStudy,
   onOpenAgent,
   onOpenTerminal,
   openInstance,
@@ -65,7 +61,6 @@ export function useWorkbenchStrip({
   setActiveTabId,
   setTabs,
   subagents,
-  tabList,
 }: {
   activeTabId: string;
   /** The Agent window is open. */
@@ -73,7 +68,6 @@ export function useWorkbenchStrip({
   closeTabOrCanvas: (tabId: string) => void;
   codeChangesCount?: number;
   codeChangesEnabled?: boolean;
-  inStudy?: boolean;
   onOpenAgent: () => void;
   onOpenTerminal?: () => void;
   openInstance: (tab: WorkbenchTab) => void;
@@ -83,7 +77,6 @@ export function useWorkbenchStrip({
   setActiveTabId: (tabId: string) => void;
   setTabs: Dispatch<SetStateAction<WorkbenchTab[]>>;
   subagents: readonly SubagentRun[];
-  tabList: ReturnType<typeof useWorkbenchTabListSlot>;
 }) {
   const canvasVisible = useWorkspaceCanvasVisibility();
   const canvasControl = useWorkspaceCanvasControl();
@@ -218,13 +211,6 @@ export function useWorkbenchStrip({
     position: 5,
     pressed: agentOpen,
   });
-  if (inStudy === true)
-    stripItems.push({
-      id: 'science-log',
-      label: t`Science log`,
-      icon: <FlaskConicalIcon />,
-      pressed: activeTabId === scienceLogTab.id,
-    });
   // Always on the strip: where terminals can't run, its list says so.
   listItem('terminal', t`Terminal`, <TerminalSquareIcon />);
   listItem('browser', t`Browser`, <GlobeIcon />);
@@ -284,15 +270,6 @@ export function useWorkbenchStrip({
     }
     if (id === 'changes') {
       if (sessionId) toggleTab(changesTab(sessionId));
-      return;
-    }
-    if (id === 'science-log') {
-      // The open log's strip item shows or hides its study tree; otherwise it opens the log.
-      if (activeTabId === scienceLogTab.id && tabList.slot.title) {
-        tabList.setShown(!tabList.slot.shown);
-        return;
-      }
-      openTab(scienceLogTab);
       return;
     }
     if (id.startsWith('plugin:')) {

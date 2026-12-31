@@ -44,7 +44,6 @@ type WorkbenchTabKind =
     }
   | { id: 'artifacts'; kind: 'artifacts'; label: string }
   | { id: 'resources'; kind: 'resources'; label: string }
-  | { id: 'science-log'; kind: 'science-log'; label: string }
   /** Git worktree Changes & toolbar for an isolated Code session. */
   | { id: 'changes'; kind: 'changes'; label: string; sessionId: string }
   /** A strip list (Files, Sources, Artifacts, Activity, Terminal, Browser pages) as a tab. */

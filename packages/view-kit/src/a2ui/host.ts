@@ -67,7 +67,7 @@ export type A2uiDataSource = Pick<
   | 'readArtifactText'
   | 'resolveA2uiReference'
   | 'streamContent'
-  | 'studyTableQuery'
+  | 'dataSourceQuery'
   | 'watchStream'
 >;
 

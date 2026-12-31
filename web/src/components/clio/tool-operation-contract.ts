@@ -243,7 +243,6 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   query_log: define(t`Query science log`, 'declared', 'study', 'type'),
   list_studies: define(t`List studies`),
   export_measurements: define(t`Export measurements`, 'declared', 'study', 'path'),
-  write_study_report: define(t`Write study report`, 'declared', 'study', 'path'),
   set_connector_value: define(t`Update setting`, 'declared', 'name', 'key'),
   load_skill: { ...define(t`Load skill`, 'declared', 'skill_id'), presentedAction: true },
   web_search: search(t`Search web`),

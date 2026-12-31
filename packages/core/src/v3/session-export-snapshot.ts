@@ -161,10 +161,7 @@ export async function captureSessionReview(
   };
   const json = (path: string, body?: unknown) =>
     captured.request({ method: body !== undefined ? 'POST' : 'GET', path, body, decode: (v) => v });
-  // A study is read by each of its branches, and a call cited twice: each is stored once.
   const orchestration: CapturedOrchestration = {
-    studies: new Map(),
-    transforms: new Set(),
     globals: new Set(),
     workspaces: new Set(),
     taskLogs: new Set(),
@@ -223,7 +220,7 @@ export async function captureSessionReview(
     snapshot.sessions[sid] = response.surfaces;
     await json(`${prefix}/a2ui/catalogs`);
     await json(`${prefix}/a2ui/capabilities`);
-    // How the session ran: its record, task rows, flow runs, relay job logs, agent and study.
+    // How the session ran: its record, task rows, flow runs, relay job logs and agent.
     if (selectedSurfaces?.[sid] === undefined)
       await captureSessionOrchestration(
         (path, body) => json(path, body),
@@ -247,22 +244,18 @@ export async function captureSessionReview(
           }
           snapshot.failures.push({ path, message });
         },
-        (path, sameAs) => {
-          snapshot.responses[sessionReviewRequestKey('GET', path)] = {
-            same_as: sessionReviewRequestKey('GET', sameAs),
-          };
-        },
       );
     const references = new Set<string>();
-    const studySources = new Set<string>();
+    const pluginRows = new Set<string>();
     const walk = (value: unknown): void => {
       if (Array.isArray(value)) value.forEach(walk);
       else if (value && typeof value === 'object')
-        Object.values(value).forEach((item) => {
+        Object.entries(value).forEach(([key, item]) => {
           if (typeof item === 'string' && /^(artifact:|artifact_|resource:|res_)/u.test(item)) {
             references.add(item);
           }
-          if (typeof item === 'string' && STUDY_SOURCE.test(item)) studySources.add(item);
+          if (key === 'dataUri' && typeof item === 'string' && PLUGIN_ROWS.test(item))
+            pluginRows.add(item);
           walk(item);
         });
     };
@@ -364,14 +357,13 @@ export async function captureSessionReview(
         });
       }
     }
-    // A view's live study sources, as they stand at export (Addendum B), keyed by URI.
-    for (const uri of studySources) {
+    // The rows plugins give, as they stand at export, keyed by their address.
+    for (const uri of pluginRows) {
       if (snapshot.tables[uri]) continue;
-      const [, study, source] = STUDY_SOURCE.exec(uri)!;
       try {
         snapshot.tables[uri] = await captureTable(
-          (body) => json(`/v1/studies/${encodeURIComponent(study!)}/table-query`, body),
-          { source },
+          (body) => json('/v1/data-sources/table-query', body),
+          { uri, session_id: sid },
         );
       } catch (error) {
         snapshot.failures.push({
@@ -398,9 +390,8 @@ export function capturedStream(
   return { ...content, stream: { ...stream, state: 'captured', captured_at: at.toISOString() } };
 }
 
-/** A study source a view reads: `study://<study>/<measurements|entries|checks|records/<name>>`. */
-const STUDY_SOURCE =
-  /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+)$/u;
+/** The address of rows a plugin gives, in a chart, table or map: `study://<study>/checks`. */
+const PLUGIN_ROWS = /^(?!https?:|wss?:|artifact:|blob:|data:|file:|ui:)[a-z][a-z0-9-]{1,31}:\/\/[^\s?#]+$/u;
 
 /** Every source row of one table, paged through its table-query route. */
 async function captureTable(

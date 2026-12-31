@@ -20,7 +20,6 @@ import {
   knownParentSessionId,
 } from '@/hooks/use-flow-run';
 import { takePluginReviewFrame } from '@/hooks/use-plugin-question';
-import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import {
   didSessionRewindOnReconcile,
@@ -63,7 +62,6 @@ import {
 } from '@/lib/streaming/reconnect';
 import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
-import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
 import { dispatchSessionUiFrames } from '@/lib/streaming/session-ui-frames';
 import { taskUpdateForFrame } from '@/lib/streaming/task-updates';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -199,8 +197,6 @@ export function useSessionLiveStream({
       }
     });
     const invalidations = new QueryInvalidationBatcher(queryClient);
-    // Science log entries merge into the study read once per display frame.
-    const science = new ScienceEntryMerger(queryClient, scope, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, scope, sessionId);
     let pendingHistoryResetTimer: number | undefined;
     let pendingHistoryTargetSessionId: string | undefined;
@@ -254,10 +250,7 @@ export function useSessionLiveStream({
         }),
       );
       if (affectedSessionId !== sessionId) {
-        invalidations.push(
-          queryKeys.transcript(scope, affectedSessionId),
-          scienceLogQueryKey(scope, affectedSessionId),
-        );
+        invalidations.push(queryKeys.transcript(scope, affectedSessionId));
       }
       invalidations.flushThrottled();
     };
@@ -537,9 +530,6 @@ export function useSessionLiveStream({
           queryKey: queryKeys.sessionArtifacts(scope, sessionId),
         }),
         queryClient.invalidateQueries({
-          queryKey: scienceLogQueryKey(scope, sessionId),
-        }),
-        queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(scope, sessionId),
           predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
         }),
@@ -743,7 +733,6 @@ export function useSessionLiveStream({
         if (framesToReplay.length > 0) {
           applyFrames(framesToReplay);
           for (const replayed of framesToReplay) {
-            science.push(replayed);
             liveSources.push(replayed);
             dispatchSessionUiFrames(replayed, sessionId, {
               live: streamLive,
@@ -845,9 +834,6 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.sessionArtifacts(scope, sessionId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: scienceLogQueryKey(scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
@@ -1061,7 +1047,6 @@ export function useSessionLiveStream({
               framePos <= reconciledFloor;
             batcher.push(frame);
             if (supersededByReconcile) continue;
-            science.push(frame);
             liveSources.push(frame);
             dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt, scope });
             rereadServerResourcesForFrame(queryClient, settings.endpoint, scope, frame, sessionId);
@@ -1167,7 +1152,6 @@ export function useSessionLiveStream({
       controller.abort();
       batcher.stop({ flush: true });
       invalidations.stop({ flush: true });
-      science.stop({ flush: true });
       liveSources.stop({ flush: true });
     };
   }, [
@@ -1401,7 +1385,6 @@ export function queryInvalidationKeysForEvent({
       queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
       queryKeys.sessionArtifacts(scope, sessionId),
-      scienceLogQueryKey(scope, sessionId),
       queryKeys.sessionContext(scope, sessionId),
       queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),

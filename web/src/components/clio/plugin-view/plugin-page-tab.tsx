@@ -5,6 +5,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { usePluginTabPlace } from '@/lib/a2ui/plugin-tab-place';
 import { useLiveStore } from '@/store/live-store';
 import { StateView } from '@clio/view-kit/react/state-view';
 import type { WorkbenchTab } from '../workbench-shared';
@@ -17,10 +18,17 @@ import { ph, t } from '@lingui/core/macro';
 export function PluginPageTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'plugin' }> }) {
   const { label, plugin, pluginTitle = '', sessionId, tabId } = tab;
   const workspaceId = useLiveStore((state) => state.entities.sessions[sessionId]?.workspace_id);
+  const place = usePluginTabPlace((state) => state.places[tab.id]);
   return (
     <ViewTabFrame label={label} plugin={plugin} pluginTitle={pluginTitle}>
       {workspaceId ? (
-        <TabView label={label} sessionId={sessionId} view={tabId} workspaceId={workspaceId} />
+        <TabView
+          label={label}
+          place={place}
+          sessionId={sessionId}
+          view={tabId}
+          workspaceId={workspaceId}
+        />
       ) : (
         <StateView kind="loading" size="viewer" title={t`Opening ${ph({ label })}`} />
       )}
@@ -30,12 +38,14 @@ export function PluginPageTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'plu
 
 function TabView({
   label,
+  place,
   placement = 'tab',
   sessionId,
   view,
   workspaceId,
 }: {
   label: string;
+  place?: { locator: string; at: number };
   placement?: 'tab' | 'page';
   sessionId: string;
   view: string;
@@ -49,7 +59,12 @@ function TabView({
     <div className="flex h-full min-h-0 flex-col">
       <PageQuestions leftBar={placement === 'page'} sessionId={sessionId} view={view} />
       <div className="min-h-0 flex-1">
-        <PluginView target={target} title={label} />
+        <PluginView
+          locator={place?.locator}
+          locatorAt={place?.at}
+          target={target}
+          title={label}
+        />
       </div>
     </div>
   );

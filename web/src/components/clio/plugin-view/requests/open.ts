@@ -9,6 +9,8 @@ import {
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { sessionPath } from '../../session-path';
 import type { ClioWorkbenchOpenRequest } from '../../workbench-open-request';
+import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
+import { messageForCall } from '@/lib/message-for-call';
 import { asViewFailure } from './failure';
 
 /** Opens a tab of the workbench around this view; absent on a page that has no workbench. */
@@ -33,6 +35,27 @@ async function openConversation(places: OpenPlaces, id: string): Promise<void> {
   await places.navigate(sessionPath(session, places.scope));
 }
 
+/** Open a conversation where it made a call. Pages back from its newest messages, one at a time. */
+async function openAtCall(places: OpenPlaces, id: string, call: string): Promise<void> {
+  const { repository, scope, workspaceId } = places;
+  let before: string | undefined;
+  for (;;) {
+    const page = await repository.transcript(id, undefined, { limit: TRANSCRIPT_PAGE_SIZE, before });
+    const tools = Object.fromEntries(page.tools.map((tool) => [tool.id, tool]));
+    const message = messageForCall(page.messages, id, call, tools);
+    if (message) {
+      const anchor = `#message-${encodeURIComponent(message)}/activity-${encodeURIComponent(call)}`;
+      if (window.location.hash === anchor) window.dispatchEvent(new HashChangeEvent('hashchange'));
+      const session = await repository.session(id, workspaceId);
+      await places.navigate(`${sessionPath(session, scope)}${anchor}`);
+      return;
+    }
+    if (!page.next_cursor || page.next_cursor === before)
+      throw new ViewProtocolError('not_found', 'That call is not in the conversation.');
+    before = page.next_cursor;
+  }
+}
+
 /** `clio/open`: something of CLIO's the page links to. */
 export async function openTarget(target: ViewOpenTarget, places: OpenPlaces): Promise<object> {
   const { openTab, workspaceId } = places;
@@ -40,7 +63,8 @@ export async function openTarget(target: ViewOpenTarget, places: OpenPlaces): Pr
   const sessionId = session ?? places.sessionId ?? undefined;
   try {
     if (target.kind === 'conversation') {
-      await openConversation(places, target.id);
+      if (target.call) await openAtCall(places, target.id, target.call);
+      else await openConversation(places, target.id);
       return {};
     }
     if (target.kind === 'question') {

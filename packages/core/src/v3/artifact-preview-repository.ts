@@ -395,24 +395,24 @@ export class ArtifactPreviewRepository extends ProviderRepository {
   }
 
   /**
-   * A study's live source (`study://<study>/<source>`, Addendum B): the same pipeline
-   * as an artifact table query, built from the study's current record on every read.
-   * A study with no rows yet answers an empty result with `empty: "study_source_empty"`.
+   * The rows a plugin gives behind an address of its own (`study://<study>/measurements`), as
+   * they are now: the same pipeline as an artifact table query. With no rows yet the result is
+   * empty, with `empty: "data_source_empty"`.
    */
-  public studyTableQuery(
-    study: string,
-    source: string,
+  public dataSourceQuery(
+    uri: string,
+    sessionId: string,
     query: ArtifactTableQueryRequest,
     signal?: AbortSignal,
   ): Promise<ArtifactTableQueryResult> {
     return this.transport.request({
       method: 'POST',
-      path: `/v1/studies/${encodeURIComponent(study)}/table-query`,
-      body: { ...query, source, format: 'json' },
+      path: '/v1/data-sources/table-query',
+      body: { ...query, uri, session_id: sessionId, format: 'json' },
       decode: (value) => {
         const result = artifactTableQuerySchema.parse(value);
         if (result.returnedRows > query.limit) {
-          throw new Error('Study source query exceeded the requested row limit.');
+          throw new Error('The query exceeded the requested row limit.');
         }
         return result;
       },

@@ -7,12 +7,12 @@ import {
 } from '@/components/clio/conversation-fork-origin';
 import { ContentMarkdown } from '@/components/clio/content-markdown';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { messageForCall } from '@/components/clio/science-log-model';
-import { ScienceLogView } from '@/components/clio/science-log-tab';
-import { StudyViews } from '@/components/clio/study-views';
+import { messageForCall } from '@/lib/message-for-call';
+import { ScienceLogView } from './study/science-log-view';
+import { StudyViews } from './study/study-views';
 import { ClioStatus } from '@clio/view-kit/react/status';
 import { useRepository } from '@/hooks/use-repository';
-import { useScienceLog } from '@/hooks/use-science-log';
+import { useExportedStudy } from './study/use-exported-study';
 import { MODEL_CHOICE_SOURCE } from '@/lib/flow-run-usage';
 import type { ArchiveTranscriptView } from './archive-conversation';
 import {
@@ -209,7 +209,7 @@ export function ArchiveScienceLog({
   /** Open a task/run handle in the Runs workbench tab. */
   onOpenRun?: (handle: string, sessionId?: string) => void;
 }) {
-  const log = useScienceLog(sessionId);
+  const log = useExportedStudy(sessionId);
   if (log.isPending) {
     return (
       <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
@@ -284,9 +284,8 @@ export function ArchiveScienceLog({
         onOpenFolder={onOpenFolder}
         onViewCall={viewCall}
         onViewInTranscript={viewInTranscript}
-        sessionId={sessionId}
         study={study}
-        views={study.views.length ? <StudyViews readOnly study={study} /> : undefined}
+        views={study.views.length ? <StudyViews study={study} /> : undefined}
       />
     </div>
   );
