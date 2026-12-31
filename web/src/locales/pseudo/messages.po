@@ -26681,16 +26681,16 @@ msgstr ""
 msgid "It was written for another agent and does not state what it does, so it cannot be listed here. Read its code before you decide."
 msgstr ""
 
+#: src/components/clio/plugin-tab-view.tsx
+msgid "It works in a conversation, and starts with your first message."
+msgstr ""
+
 #: src/components/clio/plugin-view/plugin-view.tsx
 msgid "It works in a conversation. Open it there once you have sent a message."
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "It works in the conversation’s folder and changes the files there."
-msgstr ""
-
-#: src/components/clio/plugin-tab-view.tsx
-msgid "It works with {agent} in a conversation, and starts with your first message."
 msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx

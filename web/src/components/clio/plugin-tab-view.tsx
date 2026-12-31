@@ -3,7 +3,6 @@ import { TransportError } from '@clio/core/v3';
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
-import { vocab } from '@/lib/brand-vocabulary';
 import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
 import { cancelPluginTabOpen, openPluginTab, usePluginTabState } from '@/lib/a2ui/plugin-tab-store';
@@ -18,8 +17,6 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import type { WorkbenchTab } from './workbench-shared';
 import { t, ph } from '@lingui/core/macro';
 
-const { agent } = vocab;
-
 type PluginTab = Extract<WorkbenchTab, { kind: 'plugin' }>;
 
 /** A plugin's own workbench tab: a page of its own, or the surfaces its server sends. */
@@ -28,13 +25,13 @@ export function PluginTabView({ tab }: { tab: PluginTab }) {
   return tab.page ? <PluginPageTab tab={tab} /> : <PluginSurfacesTab tab={tab} />;
 }
 
-/** A tab of a new conversation that works with the agent, before there is anything to work on. */
+/** A tab that uses the conversation, in a new one that has not begun. */
 function WaitingTab({ tab }: { tab: PluginTab }) {
   const { label, plugin, pluginTitle = '' } = tab;
   return (
     <ViewTabFrame label={label} plugin={plugin} pluginTitle={pluginTitle}>
       <StateView
-        detail={t`It works with ${agent} in a conversation, and starts with your first message.`}
+        detail={t`It works in a conversation, and starts with your first message.`}
         kind="empty"
         size="viewer"
         title={t`${ph({ label })} is waiting for the conversation`}

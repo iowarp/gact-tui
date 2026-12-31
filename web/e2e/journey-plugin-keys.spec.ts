@@ -20,7 +20,8 @@ import {
  * A key a plugin needs is asked for where the person is. One plugin is offered, and the person
  * gives its key as they add it. The agent makes another, whose key they leave for later: it is
  * asked for in the conversation when its tool needs it, and above its tab when that does. Each
- * goes on with the key, or says that none was given. The page and the agent never have it.
+ * goes on with the key, or says that none was given. The page and the agent never have it. What
+ * the tab would send is asked about in both places, and a no reads as one on its page.
  */
 
 registerRealStack();
@@ -78,6 +79,12 @@ async def items(request: dict, host: PluginHost) -> list:
     return await _items(host)
 
 
+@view_data("keep")
+async def keep(request: dict, host: PluginHost) -> int:
+    """Puts something on the desk, which a data function does not do by itself."""
+    return (await host.web.request("http://${host}/items", method="POST", body="{}")).status
+
+
 @tool(read_only=True)
 async def ${name.toLowerCase()}_desk_items(host: PluginHost) -> str:
     """Lists what is on the desk."""
@@ -89,7 +96,7 @@ class ${name}Desk(Plugin):
 
     title = "${name} desk"
     tabs = [Tab("desk", title="${name} desk", page="pages/desk.html")]
-    data = [items]
+    data = [items, keep]
     tools = [${name.toLowerCase()}_desk_items]
     sign_ins = [
         SignIn(
@@ -103,7 +110,7 @@ class ${name}Desk(Plugin):
 `;
 const PAGE = `<!doctype html>
 <html lang="en"><head><title>Desk</title><link rel="stylesheet" href="@clio/view-kit.css"></head>
-<body><button id="start" type="button">Start</button> <output id="said">Not started.</output>
+<body><button id="start" type="button">Start</button> <button id="keep" type="button">Keep</button> <output id="said">Not started.</output>
 <script type="module" src="desk.js"></script></body></html>
 `;
 const SCRIPT = `\
@@ -113,6 +120,11 @@ const said = document.querySelector('#said');
 document.querySelector('#start').onclick = async () => {
   said.textContent = 'Asking…';
   try { said.textContent = (await view.data('items', {})).value.join(', '); }
+  catch (error) { said.textContent = error.message; }
+};
+document.querySelector('#keep').onclick = async () => {
+  said.textContent = 'Keeping…';
+  try { said.textContent = 'Kept: ' + (await view.data('keep', {})).value; }
   catch (error) { said.textContent = error.message; }
 };
 `;
@@ -293,6 +305,18 @@ test('a key is given as a plugin is added, or where its code first needs it', as
     await expect(said).toHaveText('a lamp, a book');
     await expect(ask).toHaveCount(0);
     expect(service.keys).toEqual([`Bearer ${FRONT}`, `Bearer ${BACK}`]);
+
+    // What it would send is asked about above it, where the person looks, and in the conversation.
+    const keep = back.getByRole('button', { name: 'Keep' });
+    const sends = page.getByRole('group', { name: `Let Back desk send data to ${service.host}?` });
+    await keep.click();
+    await expect(sends).toBeVisible();
+    await expect(card).toContainText(`Let Back desk send data to ${service.host}`);
+    await shots(page, 'send');
+    await sends.getByRole('button', { name: "Don't allow" }).click();
+    await expect(said).toHaveText(`You did not allow Back desk to send data to ${service.host}.`);
+    await expect(card).toHaveCount(0);
+    await expect(sends).toHaveCount(0);
 
     // Neither key is in the conversation, its questions, or what the app shows.
     const kept = await Promise.all(
