@@ -1,12 +1,19 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { ExternalLinkIcon, KeyRoundIcon, NetworkIcon, ShieldAlertIcon } from 'lucide-react';
+import {
+  ExternalLinkIcon,
+  FileSymlinkIcon,
+  KeyRoundIcon,
+  NetworkIcon,
+  ShieldAlertIcon,
+} from 'lucide-react';
 import type { ViewAccessRequested, ViewHostRequested, ViewOpening } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sentenceGap } from '@/lib/locale-format';
 import { openLink } from '@/lib/open-link';
 import { hostAskReasons, hostAskTitle, hostNeedsHttpsText, hostPlaceText } from './host-question';
+import { linkedFileReason } from '@/lib/plugin-question';
 import type { LinkQuestion } from './page-session';
 import { ph, t } from '@lingui/core/macro';
 
@@ -116,8 +123,35 @@ export function HostAsk({
   );
 }
 
+/** The open file names another one, outside the workspace, that the plugin needs to read. */
+function LinkedFileAsk({
+  question,
+  onAnswer,
+}: {
+  question: ViewAccessRequested;
+  onAnswer: (allow: boolean) => Promise<void>;
+}) {
+  const { failed, buttons } = useAnswer(onAnswer);
+  const plugin = question.plugin_title || question.plugin;
+  return (
+    <ViewAsk
+      detail={
+        <>
+          <p className="font-mono text-meta break-all">{question.file}</p>
+          <p>{linkedFileReason(plugin)}</p>
+          {failed}
+        </>
+      }
+      icon={<FileSymlinkIcon />}
+      title={t`Let ${ph({ plugin })} read a file outside this workspace?`}
+    >
+      {buttons}
+    </ViewAsk>
+  );
+}
+
 /** The view's plugin was trusted where a sandbox held its code, and there is none now. */
-export function AccessAsk({
+function OwnAccessAsk({
   question,
   onAnswer,
 }: {
@@ -145,6 +179,14 @@ export function AccessAsk({
       {buttons}
     </ViewAsk>
   );
+}
+
+/** What the view's plugin needs the person's word for on this computer. */
+export function AccessAsk(props: {
+  question: ViewAccessRequested;
+  onAnswer: (allow: boolean) => Promise<void>;
+}) {
+  return props.question.file ? <LinkedFileAsk {...props} /> : <OwnAccessAsk {...props} />;
 }
 
 /** An address the page wants opened: shown whole, and opened by the person's click alone. */

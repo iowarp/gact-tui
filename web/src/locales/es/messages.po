@@ -4833,6 +4833,10 @@ msgstr "Flujos de {plugin}"
 msgid "{plugin} hooks"
 msgstr "Hooks de {plugin}"
 
+#: src/components/clio/plugin-viewer-missing.tsx
+msgid "{plugin} is not among the plugins that were installed. Look for it under Plugins."
+msgstr ""
+
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
 msgstr "{plugin} no está instalado desde un catálogo que este {agentNameType, select, common {agente} other {{agent}}} pueda leer."
@@ -10844,10 +10848,6 @@ msgstr "La vista de atención no está disponible"
 msgid "Attributed seat"
 msgstr "Puesto atribuido"
 
-#: src/components/clio/hdf5-viewer-frame.tsx
-msgid "Attributes"
-msgstr "Atributos"
-
 #: src/lib/media-types.ts
 #: src/lib/model-capability-tags.ts
 #: src/lib/model-facets.ts
@@ -14122,10 +14122,6 @@ msgstr "Afirmación"
 #: src/components/clio/science-log-panel.tsx
 msgid "Claims"
 msgstr "Afirmaciones"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "classic NetCDF"
-msgstr "NetCDF clásico"
 
 #: src/lib/model-capability-tags.ts
 msgid "Classifier"
@@ -18384,10 +18380,6 @@ msgstr "Datos"
 msgid "Data and space"
 msgstr "Datos y espacio"
 
-#: src/components/clio/viewer-registry.ts
-msgid "Data arrays"
-msgstr ""
-
 #: src/widget-preview-app.tsx
 msgid "Data selection"
 msgstr "Selección de datos"
@@ -21861,7 +21853,6 @@ msgstr "Explora los resultados"
 msgid "Explore this agent and save a local variation."
 msgstr "Explora este agente y guarda una variación local."
 
-#: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Explorer"
 msgstr "Explorador"
@@ -24203,10 +24194,6 @@ msgstr "Se pueden leer archivos HDF5."
 msgid "HDF5 files can't be read."
 msgstr "No se pueden leer archivos HDF5."
 
-#: src/components/clio/hdf5-viewer-frame.tsx
-msgid "HDF5 viewer: {path}"
-msgstr "Visor HDF5: {path}"
-
 #: src/components/clio/job-card.tsx
 msgid "Head"
 msgstr "Inicio"
@@ -24890,7 +24877,6 @@ msgid "Illustrative, dimensionless field on a specimen shaped for this gallery. 
 msgstr "Campo ilustrativo y adimensional sobre una probeta diseñada para esta galería. <0>Explora el ejemplo de Abaqus</0> para ver resultados de simulación reales."
 
 #: src/components/ai-elements/attachments.tsx
-#: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/managed-service-parameters.tsx
 #: src/components/clio/viewer-registry.ts
 #: src/components/reui/file-type.tsx
@@ -25802,6 +25788,14 @@ msgstr "Instala {agentNameType, select, common {el agente} other {{agent}}} por 
 msgid "Install {label}"
 msgstr "Instalar {label}"
 
+#: src/components/clio/plugin-viewer-missing.tsx
+msgid "Install {plugin}"
+msgstr ""
+
+#: src/components/clio/plugin-viewer-missing.tsx
+msgid "Install {plugin} to view this file"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Install {program} and run {command} once on this computer."
 msgstr "Instala {program} y ejecuta {command} una vez en este equipo."
@@ -26000,6 +25994,10 @@ msgstr "Instalando {name}"
 #: src/components/clio/background-mcp-status.tsx
 msgid "Installing {name} in the background. Its tools will be ready when it finishes."
 msgstr "Instalando {name} en segundo plano. Sus herramientas estarán listas cuando termine."
+
+#: src/components/clio/plugin-viewer-missing.tsx
+msgid "Installing {plugin}…"
+msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Installing {target}"
@@ -27065,6 +27063,10 @@ msgstr "Su vista no superó la validación."
 msgid "Its view was not shown. {reason}"
 msgstr "Su vista no se mostró. {reason}"
 
+#: src/components/clio/plugin-viewer-missing.tsx
+msgid "Its viewer is a plugin that comes with {agent}, and it is not on this computer yet."
+msgstr ""
+
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "Its views read from there with it too, when they are open."
 msgstr "Sus vistas también leen de ahí con él mientras están abiertas."
@@ -27807,6 +27809,14 @@ msgstr ""
 msgid "Let {plugin} delete data at {host}?"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let {plugin} read a file outside this workspace"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Let {plugin} read a file outside this workspace?"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} send {method} requests to {host}"
 msgstr ""
@@ -28375,7 +28385,6 @@ msgstr "Cargando malla de {heading}"
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/image-resource-view.tsx
 #: src/components/clio/pdf-preview.tsx
 #: src/components/clio/plugin-code-view.tsx
@@ -37587,10 +37596,6 @@ msgstr "Reproducir el recorrido"
 msgid "Player"
 msgstr ""
 
-#: src/components/clio/hdf5-viewer-frame.tsx
-msgid "Plot"
-msgstr "Gráfico"
-
 #: src/lib/school/tutorials/basics.ts
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Plot the vertical displacement at station BKL1."
@@ -46791,10 +46796,6 @@ msgstr "Mostrar todo {subject}"
 msgid "Show another conversation’s agent"
 msgstr "Mostrar el agente de otra conversación"
 
-#: src/components/clio/hdf5-viewer-frame.tsx
-msgid "Show as"
-msgstr "Mostrar como"
-
 #: src/components/clio/resource-states.tsx
 msgid "Show as text"
 msgstr "Mostrar como texto"
@@ -50330,7 +50331,6 @@ msgid "Tab to look inside"
 msgstr "Tab para ver el interior"
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/hdf5-viewer-frame.tsx
 #: src/components/clio/viewer-registry.ts
 msgid "Table"
 msgstr "Tabla"
@@ -52342,6 +52342,10 @@ msgstr "El Markdown de la nota"
 #: src/components/clio/knowledge-vault-files.tsx
 msgid "The notes could not be listed"
 msgstr "No se pudieron listar las notas"
+
+#: src/lib/plugin-question.ts
+msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
+msgstr ""
 
 #: src/components/clio/resource-availability.ts
 msgid "The original attachment is available to the agent."
@@ -54559,10 +54563,6 @@ msgstr "Esta vista interactiva ya no está en ejecución"
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "Esta invocación se completó sin iniciar otro flujo. El intento anterior es independiente."
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5."
-msgstr "Este es un archivo NetCDF clásico; el visor de matrices lee NetCDF-4, que es HDF5."
 
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."

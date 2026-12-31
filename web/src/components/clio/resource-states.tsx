@@ -294,8 +294,11 @@ export function ViewerNoPreview({
   format,
   reason,
   title,
+  action,
 }: {
   source: FileViewerSource;
+  /** What gives the file a viewer, before the ways to take it elsewhere. */
+  action?: StateAction;
   /** Read the file as text in this viewer. */
   onShowText?: () => void;
   /** Names the format when its extension alone would mislead (classic NetCDF is a .nc). */
@@ -320,7 +323,7 @@ export function ViewerNoPreview({
   );
   return (
     <StateView
-      actions={actions}
+      actions={action ? [action, ...actions] : actions}
       detail={[
         reason,
         title

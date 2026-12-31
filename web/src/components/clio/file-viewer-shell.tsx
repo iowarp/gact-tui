@@ -26,6 +26,7 @@ import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-cont
 import {
   FILE_SIZE_FACT,
   FileViewerFactsRegistry,
+  FileViewerPlaceRegistry,
   FileViewerTitleRegistry,
   factText,
   isErrorFact,
@@ -33,7 +34,6 @@ import {
 } from './file-viewer-facts';
 import { fileViewerReference } from './file-viewer-location';
 import { hdf5ObjectReference, isHdf5File } from './composer-hdf5-references';
-import { useHdf5Selection } from './hdf5-selection-store';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
 import { useAddToMessage, useFileViewerCrumbs } from './file-viewer-take-hooks';
 import {
@@ -244,13 +244,12 @@ export function FileViewerShell({
     [pathCrumbs, titled],
   );
   const { fullscreenHost, fullscreen, toggle: toggleFullscreen } = useElementFullscreen(hostRef);
-  const hdf5Object = useHdf5Selection(
-    source.kind === 'workspace' ? source.workspaceId : undefined,
-    source.kind === 'workspace' && isHdf5File(source.path) ? source.path : undefined,
-  );
+  // An object of an HDF5 file has a reference of its own, whichever viewer it was selected in.
+  const [place, setPlace] = useState<string>();
+  const hasPlaces = source.kind === 'workspace' && isHdf5File(source.path);
   const addToMessage = useAddToMessage(
-    hdf5Object && source.kind === 'workspace'
-      ? hdf5ObjectReference(source.path, hdf5Object, t`Selected in the viewer`)
+    place && hasPlaces
+      ? hdf5ObjectReference(source.path, place, t`Selected in the viewer`)
       : fileViewerReference(source),
     source.workspaceId,
     hostRef,
@@ -280,7 +279,7 @@ export function FileViewerShell({
       ? [...new Set([...rendererFacts, ...size])]
       : rendererFacts;
   const contents = [...readers.values()].at(-1);
-  return (
+  const frame = (
     <ViewerToolbarHost.Provider value={toolbarHost}>
       <FileSourceOptions.Provider value={sourceOptions}>
         <FileViewerInformationHost.Provider value={informationHost}>
@@ -478,5 +477,10 @@ export function FileViewerShell({
         </FileViewerInformationHost.Provider>
       </FileSourceOptions.Provider>
     </ViewerToolbarHost.Provider>
+  );
+  return (
+    <FileViewerPlaceRegistry.Provider value={hasPlaces ? setPlace : undefined}>
+      {frame}
+    </FileViewerPlaceRegistry.Provider>
   );
 }

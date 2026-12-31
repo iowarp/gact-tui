@@ -11,7 +11,12 @@ import {
   useFileViewerContentsRegistry,
   type FileViewerAction,
 } from '../file-viewer-action-context';
-import { errorFact, useFileViewerFacts, useFileViewerTitle } from '../file-viewer-facts';
+import {
+  errorFact,
+  useFileViewerFacts,
+  useFileViewerPlace,
+  useFileViewerTitle,
+} from '../file-viewer-facts';
 import { useFrameModes } from '../primitives/frame-modes';
 import { NamedTooltip } from '../primitives/icon-button';
 import { downloadBytes } from '../surface-export';
@@ -196,6 +201,8 @@ export function PageControls({
     return () => registerContents?.(contentsId);
   }, [contentsId, hasContents, registerContents, session]);
 
+  const named = useFileViewerPlace(selection?.locator);
+
   if (!controls.modes.length && !selection) return null;
   return (
     <ViewerToolbarContent>
@@ -203,7 +210,7 @@ export function PageControls({
         {controls.modes.map((group) => (
           <ModeGroup group={group} key={group.id} onUse={session.control} />
         ))}
-        {selection ? <SelectionButton opening={opening} selection={selection} /> : null}
+        {selection && !named ? <SelectionButton opening={opening} selection={selection} /> : null}
       </TooltipProvider>
     </ViewerToolbarContent>
   );

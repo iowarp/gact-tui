@@ -14,7 +14,7 @@ it('has a viewer of its own for the types of file the service says it has', () =
   };
   const without = types.filter((type) => {
     const name = `a${type}`;
-    return !clioViewerOf(name, detectedMediaType(name), { hdf5: true });
+    return !clioViewerOf(name, detectedMediaType(name));
   });
   expect(types.length).toBeGreaterThan(0);
   expect(without).toEqual([]);

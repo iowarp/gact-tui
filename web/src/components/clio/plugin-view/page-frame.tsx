@@ -34,7 +34,13 @@ export function PageFrame({
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <PageButtons buttons={page.controls.buttons} onUse={session.control} />
       <div className="contents">
-        {page.access ? <AccessAsk onAnswer={session.answerAccess} question={page.access} /> : null}
+        {page.access ? (
+          <AccessAsk
+            key={page.access.file}
+            onAnswer={session.answerAccess}
+            question={page.access}
+          />
+        ) : null}
         {page.hosts.map((question) => (
           <HostAsk
             key={`${question.host} ${question.method} ${question.sign_in}`}

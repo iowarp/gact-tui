@@ -30,7 +30,6 @@ export type ClioViewer =
   | 'cad'
   | 'dashboard'
   | 'diagram'
-  | 'hdf5'
   | 'html'
   | 'image'
   | 'latex'
@@ -41,6 +40,12 @@ export type ClioViewer =
   | 'patch'
   | 'pdf'
   | 'table';
+
+/**
+ * The types of files whose viewer is a plugin of CLIO's own marketplace, and the plugin. Without
+ * it such a file is neither text nor without a viewer: the app offers to install the plugin.
+ */
+const VIEWED_BY_PLUGIN = new Map([[HDF5_MEDIA_TYPE, { id: 'hdf5', title: 'HDF5' }]]);
 
 /** A list's generic type says nothing, so the name decides, as it does for NetCDF. */
 const NAME_DECIDES = new Set([
@@ -58,15 +63,15 @@ export function detectedMediaType(name: string, mediaType = ''): string {
 export function clioViewerOf(
   path: string,
   mediaType: string,
-  /** What only some places can show: arrays where their viewer runs, and sound and video. */
-  { hdf5 = false, media = false }: { hdf5?: boolean; media?: boolean } = {},
+  /** What only some places can show: sound and video. */
+  { media = false }: { media?: boolean } = {},
 ): ClioViewer | undefined {
   // A STEP is text and an STL can be listed as text: the name decides, before the text views.
   if (cadFormatOf(path)) return 'cad';
   if (mediaType === 'application/pdf') return 'pdf';
   if (mediaType.startsWith('image/')) return 'image';
   if (/^(?:audio|video)\//u.test(mediaType)) return media ? 'media' : undefined;
-  if (mediaType === HDF5_MEDIA_TYPE) return hdf5 ? 'hdf5' : undefined;
+  if (VIEWED_BY_PLUGIN.has(mediaType)) return undefined;
   if (officeMediaType(path)) return 'office';
   const name = fileName(path);
   if (/\.(?:mmd|mermaid)$/iu.test(name) || mediaType === 'text/vnd.mermaid') return 'diagram';
@@ -85,8 +90,6 @@ function clioViewerTitle(viewer: ClioViewer): string {
       return t`Dashboard`;
     case 'diagram':
       return t`Diagram`;
-    case 'hdf5':
-      return t`Data arrays`;
     case 'html':
       return t`Web page`;
     case 'image':
@@ -145,6 +148,8 @@ export interface FileViewers {
   pending: boolean;
   /** The plugin's viewer that shows the file; none when CLIO shows it. */
   plugin?: PluginViewer;
+  /** The title of the plugin that has the viewer for this type, when it is not installed. */
+  missing?: string;
   /** Show the file's plain text, in the place of CLIO's own viewer or of a guess. */
   plainText: boolean;
   /** The conversation a plugin's viewer is opened in; none for a file of another workspace. */
@@ -241,6 +246,10 @@ export function useFileViewers({
     },
     [fileType, listKey, pick, queryClient, repository, sessionId, workspaceId],
   );
+  // The plugin whose viewer the file lacks: not one that declined it, and not where none may open.
+  const lacks = VIEWED_BY_PLUGIN.get(detectedMediaType(name));
+  const installed = list.data?.viewers.some(({ plugin }) => plugin === lacks?.id);
+  const brings = file && installed === false ? lacks : undefined;
   const candidates = selection.openWith.flatMap((id): ViewerCandidate[] => {
     if (id === TEXT_VIEWER) return [{ id, title: t`Plain text`, owner: t`Built in` }];
     if (id === CLIO_VIEWER)
@@ -251,6 +260,7 @@ export function useFileViewers({
   return {
     pending: list.isLoading,
     plugin: viewers.find((row) => row.id === selection.viewer),
+    missing: brings && selection.why === 'text' ? brings.title : undefined,
     plainText:
       selection.viewer === TEXT_VIEWER && (Boolean(clioViewer) || selection.why === 'chosen'),
     sessionId:

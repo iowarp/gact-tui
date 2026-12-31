@@ -332,8 +332,10 @@ export const viewHostAnswerSchema = z
 export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
 
 /**
- * `view.access.requested`: a view's plugin has to start where nothing can confine its code,
- * and the app is to ask. The answer goes to
+ * `view.access.requested`: a view's plugin needs the person's word for what it may reach on this
+ * computer, and the app is to ask. With a `file`, the open one names that file, outside the
+ * workspace, and the plugin is to read it. Without one, the plugin has to start where nothing can
+ * confine its code. The answer goes to
  * `POST /v1/workspaces/{workspace}/views/openings/{opening}/access`.
  */
 export const viewAccessRequestedSchema = z.object({
@@ -342,6 +344,8 @@ export const viewAccessRequestedSchema = z.object({
   plugin_title: z.string(),
   /** The view's title. */
   title: z.string().min(1),
+  /** The path of the file it is to read, on the computer the agent runs on. */
+  file: z.string().default(''),
 });
 export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
 
@@ -349,8 +353,13 @@ export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
 export const viewAccessSettledSchema = z.object({ opening: openingId });
 export type ViewAccessSettled = z.infer<typeof viewAccessSettledSchema>;
 
-/** What the person answered. A yes is kept with their trust of the plugin. */
-export const viewAccessAnswerSchema = z.object({ allow: z.boolean() }).strict();
+/**
+ * What the person answered. A yes to a plugin's own access is kept with their trust of it; one to
+ * a file holds in the workspace while the service runs.
+ */
+export const viewAccessAnswerSchema = z
+  .object({ allow: z.boolean(), file: z.string().default('') })
+  .strict();
 export type ViewAccessAnswer = z.infer<typeof viewAccessAnswerSchema>;
 
 /** `view.reload`: load the frame of this opening again, because its policy has changed. */

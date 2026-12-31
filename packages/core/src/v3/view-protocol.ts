@@ -252,6 +252,8 @@ const viewContextSchema = fromClio({
   locator: reference.optional(),
   /** What the page last gave `clio/memory`, after a reload. */
   memory: json(MAX_JSON_BYTES).optional(),
+  /** What it last gave with `everywhere`: the person's settings of this view on this device. */
+  settings: json(MAX_JSON_BYTES).optional(),
 });
 export type ViewContext = z.infer<typeof viewContextSchema>;
 
@@ -470,10 +472,14 @@ export const VIEW_METHODS = {
     }),
     result: nothing,
   },
-  /** View settings CLIO hands back in `hostContext.memory` after a reload. */
+  /**
+   * View settings CLIO hands back in `hostContext.memory` after a reload: of this file or tab,
+   * while the app runs. With `everywhere` they are for every file and conversation the view is
+   * opened with on this device, kept there, and come back in `hostContext.settings`.
+   */
   'clio/memory': {
     from: 'page',
-    params: fromPage({ value: json(MAX_JSON_BYTES) }),
+    params: fromPage({ value: json(MAX_JSON_BYTES), everywhere: z.boolean().default(false) }),
     result: nothing,
   },
   'clio/open': {

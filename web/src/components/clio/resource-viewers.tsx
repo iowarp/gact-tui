@@ -46,6 +46,7 @@ import { FileViewerShell } from './file-viewer-shell';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
 import { PluginFileView } from './plugin-view/plugin-file-view';
+import { PluginViewerMissing } from './plugin-viewer-missing';
 import { clioViewerOf, detectedMediaType, useFileViewers } from './viewer-registry';
 import { StreamArtifactView } from './stream-artifact-view';
 import { isStreamArtifact } from './stream-artifact';
@@ -156,10 +157,10 @@ function ArtifactFileView({
     clioViewer,
     sessionId,
   });
-  const { plugin, plainText } = viewers;
+  const { missing, plugin, plainText } = viewers;
   // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
   const shown = plugin || plainText ? undefined : clioViewer;
-  const byPlugin = viewers.pending || plugin !== undefined;
+  const byPlugin = viewers.pending || plugin !== undefined || missing !== undefined;
   const cad = shown === 'cad' ? cadFormatOf(artifact.name) : undefined;
   const isDashboard = shown === 'dashboard';
   // Images with XML syntax (SVG) open rendered by default; Source is offered one click away.
@@ -296,6 +297,8 @@ function ArtifactFileView({
   };
   const preview = viewers.pending ? (
     <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
+  ) : missing ? (
+    <PluginViewerMissing plugin={missing} source={source} />
   ) : plugin && pluginFile ? (
     <PluginFileView
       file={pluginFile}

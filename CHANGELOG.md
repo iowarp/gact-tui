@@ -8,9 +8,18 @@ UI aren't tracked.
 
 ### Added
 
+- HDF5 files open in the viewer of the `hdf5` plugin. It does what the built-in one did, and: it
+  opens artifacts and attached files too, the agent can look at it, a person can comment on a
+  region of it, PNG, NumPy, TIFF and CSV are under Download, and the settings of its plots
+  hold in the desktop app and the browser alike. A link into a file outside the workspace asks.
+- Where that plugin is missing, an HDF5 file says so and offers to install it.
 - A line above a document's PDF says which characters no font on the computer has and what the
   document has that the PDF does not show, with the full list behind Details. A Markdown or HTML
   file exported to PDF says the same in a notification.
+
+### Fixed
+
+- Typing `@run.h5::/` on a file that holds a table of records no longer closes the workspace.
 
 ### Changed
 

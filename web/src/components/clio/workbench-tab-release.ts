@@ -28,7 +28,6 @@ const TAB_CONTENT_NAMESPACES = new Set<string>([
   'workspace-file',
   'workspace-file-bytes',
   'workspace-file-integrity',
-  'workspace-file-magic',
   'workspace-file-preview',
   'workspace-file-preview-pdf',
   'workspace-file-text-probe',

@@ -1,7 +1,6 @@
 import type { WorkspaceReference } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useHdf5ViewerSupported } from '@/hooks/use-hdf5-viewer-supported';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
@@ -56,40 +55,11 @@ export function hdf5UpQuery(mention: Hdf5Mention): string {
   return `${mention.file}${HDF5_LOCATOR_SEPARATOR}${parent}/`;
 }
 
-interface GroupChild {
-  name: string;
-  kind: string;
-  shape?: number[] | null;
-  type?: { dtype?: string };
-}
-
-const DTYPE_KINDS: Record<string, string> = { i: 'int', u: 'uint', f: 'float', c: 'complex' };
-
-/** `<i4` → `int32`: h5grove reports numpy's byte-order notation, readers expect the type. */
-export function readableDtype(dtype: string | undefined): string | undefined {
-  const match = dtype?.match(/^[<>|=]?([iufcb])(\d+)$/u);
-  if (!match) return dtype;
-  const [, kind, bytes] = match;
-  if (kind === 'b') return 'bool';
-  return `${DTYPE_KINDS[kind!]}${Number(bytes) * 8}`;
-}
-
-function childDetail(child: GroupChild): string {
-  if (child.kind === 'dataset') {
-    const shape = child.shape?.length ? child.shape.join('×') : 'scalar';
-    return ['dataset', shape, readableDtype(child.type?.dtype)].filter(Boolean).join(', ');
-  }
-  if (child.kind === 'external_link') return 'link to another file';
-  if (child.kind === 'soft_link') return 'link';
-  return child.kind;
-}
-
-/** The reference to one object inside an HDF5 file, as the composer and the viewer make it. */
+/** The reference to one object inside an HDF5 file, selected in a viewer. */
 export function hdf5ObjectReference(
   file: string,
   locator: string,
   detail: string,
-  objectKind?: string,
 ): WorkspaceReference {
   const name = file.split('/').at(-1) ?? file;
   return {
@@ -99,58 +69,50 @@ export function hdf5ObjectReference(
     detail,
     media_type: HDF5_MEDIA_TYPE,
     revision: '',
-    navigation: { path: file, locator, ...(objectKind ? { hdf5_kind: objectKind } : {}) },
+    navigation: { path: file, locator },
   };
 }
 
-function childReference(mention: Hdf5Mention, child: GroupChild): WorkspaceReference {
-  const locator = `${mention.group === '/' ? '' : mention.group}/${child.name}`;
-  return hdf5ObjectReference(mention.file, locator, childDetail(child), child.kind);
-}
-
 /**
- * The objects in the group a `file::/group/` mention points at, filtered by the
- * text after its last `/`. Read through the h5grove route, so only metadata is
- * fetched and links never leave the workspace.
+ * The objects in the group a `file::/group/fil` mention points at, whose name has the text after
+ * its last `/` in it. The service lists them; links never leave the workspace.
  */
 export function useHdf5ReferenceRows(workspaceId: string, query: string) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
-  const supported = useHdf5ViewerSupported();
-  const mention = supported ? parseHdf5Mention(query) : undefined;
+  const mention = parseHdf5Mention(query);
+  const file = mention?.file;
+  const group = mention?.group;
+  const typed = mention?.filter ?? '';
   const listing = useQuery({
     enabled: Boolean(workspaceId && mention),
     queryKey: queryKeys.key(
       'hdf5-reference-rows',
       settings.endpoint,
       workspaceId,
-      mention?.file ?? '',
-      mention?.group ?? '',
+      file ?? '',
+      group ?? '',
+      typed,
     ),
-    queryFn: async ({ signal }) => {
-      const bytes = await repository.readWorkspaceHdf5(
-        workspaceId,
-        'meta',
-        { file: mention!.file, path: mention!.group },
-        signal,
-      );
-      const meta = JSON.parse(new TextDecoder().decode(bytes)) as { children?: GroupChild[] };
-      return meta.children ?? [];
+    queryFn: ({ signal }) => {
+      const inside = `${group === '/' ? '' : group}/${typed}`;
+      const q = `${file}${HDF5_LOCATOR_SEPARATOR}${inside}`;
+      return repository.workspaceReferences(workspaceId, { q }, signal);
     },
+    // While the next letter's rows are read, the group's last ones stay, narrowed below.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === file && previousQuery?.queryKey[4] === group
+        ? previous
+        : undefined,
     staleTime: QUERY_STALE_TIME_MS,
   });
-  const file = mention?.file;
-  const group = mention?.group;
-  const filter = mention?.filter.toLocaleLowerCase() ?? '';
   // Stable across renders: the menu reports its rows to the composer from an effect.
-  const rows = useMemo(
-    () =>
-      file !== undefined && group !== undefined
-        ? (listing.data ?? [])
-            .filter((child) => child.name.toLocaleLowerCase().includes(filter))
-            .map((child) => childReference({ file, group, filter }, child))
-        : [],
-    [file, filter, group, listing.data],
-  );
+  const rows = useMemo(() => {
+    if (file === undefined) return [];
+    const wanted = typed.toLocaleLowerCase();
+    return (listing.data ?? []).filter(({ navigation }) =>
+      String(navigation['locator']).split('/').at(-1)!.toLocaleLowerCase().includes(wanted),
+    );
+  }, [file, listing.data, typed]);
   return { mention, rows, listing };
 }
