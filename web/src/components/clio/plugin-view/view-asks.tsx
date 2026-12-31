@@ -23,16 +23,19 @@ const { agent } = vocab;
  * What a page needs the person's word for, above the page and outside it: the page cannot draw
  * here, and moving the frame down does not load it again.
  */
-function ViewAsk({
+export function ViewAsk({
   icon,
   title,
   detail,
   children,
+  below,
 }: {
   icon: ReactNode;
   title: string;
   detail: ReactNode;
   children: ReactNode;
+  /** What the question is about, over the whole width. */
+  below?: ReactNode;
 }) {
   return (
     <div
@@ -51,6 +54,7 @@ function ViewAsk({
         </div>
       </div>
       <div className="flex shrink-0 gap-1.5">{children}</div>
+      {below ? <div className="min-w-0 basis-full">{below}</div> : null}
     </div>
   );
 }

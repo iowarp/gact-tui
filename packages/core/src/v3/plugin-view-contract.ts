@@ -1,8 +1,12 @@
 import { z } from 'zod';
 import {
+  MAX_PROPOSAL_BYTES,
+  MAX_PROPOSAL_FILES,
   viewFileNameSchema,
+  viewFileTargetSchema,
   viewOffSchema,
   viewPlacementSchema,
+  viewSummarySchema,
   viewWorkspacePathSchema,
 } from './view-protocol.js';
 
@@ -361,6 +365,84 @@ export const viewAccessAnswerSchema = z
   .object({ allow: z.boolean(), file: z.string().default('') })
   .strict();
 export type ViewAccessAnswer = z.infer<typeof viewAccessAnswerSchema>;
+
+/**
+ * A page offers edited files, whose bytes follow one by one. `version` is the one the page
+ * edited, `null` for a file it did not find. Nothing is written by this.
+ */
+export const viewProposalRequestSchema = z
+  .object({
+    summary: viewSummarySchema,
+    files: z
+      .array(
+        z
+          .object({
+            target: viewFileTargetSchema,
+            size: z.number().int().nonnegative().max(MAX_PROPOSAL_BYTES),
+            version: z.string().min(1).nullable(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(MAX_PROPOSAL_FILES),
+  })
+  .strict();
+export type ViewProposalRequest = z.infer<typeof viewProposalRequestSchema>;
+
+/** What saving would do to one file. */
+export const proposedChangeSchema = z.object({
+  name: z.string().min(1),
+  size: z.number().int().nonnegative(),
+  /** What it holds now; `null`: there is no such file, and Save makes it. */
+  size_now: z.number().int().nonnegative().nullable(),
+  /** From the file as it is now to the proposed one, for small text; empty for anything else. */
+  diff: z.string(),
+  /** Its contents are those already. */
+  same: z.boolean(),
+  /** It is not the version the page edited any more: the person says which to keep. */
+  changed_since: z.boolean(),
+  /** What it holds now stays, as an earlier version. */
+  keeps_earlier: z.boolean(),
+});
+export type ProposedChange = z.infer<typeof proposedChangeSchema>;
+
+/** What the app shows beside Save. `review` names it: a save of anything else is refused. */
+export const proposalReviewSchema = z.object({
+  proposal: z.string().min(1),
+  review: z.string().min(1),
+  summary: z.string().min(1),
+  changes: z.array(proposedChangeSchema).min(1),
+});
+export type ProposalReview = z.infer<typeof proposalReviewSchema>;
+
+/**
+ * The person pressed Save. `keep` is their word on a file that changed since the page read it:
+ * their edited version in its place, or both, the edited one beside it. To keep the file as it
+ * is, the proposal is dropped.
+ */
+export const viewSaveRequestSchema = z
+  .object({ review: z.string().min(1), keep: z.enum(['mine', 'both']).nullable() })
+  .strict();
+export type ViewSaveRequest = z.infer<typeof viewSaveRequestSchema>;
+
+const saveMessage = z.string();
+/** What became of a save: the files with their new versions, or what there is to decide. */
+export const viewSaveOutcomeSchema = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('saved'),
+    files: z.array(openedFileSchema),
+    conflict: z.null(),
+    /** What the person should know although it was saved. */
+    message: saveMessage,
+  }),
+  z.object({
+    state: z.literal('conflict'),
+    files: z.array(openedFileSchema),
+    conflict: proposalReviewSchema,
+    message: saveMessage,
+  }),
+]);
+export type ViewSaveOutcome = z.infer<typeof viewSaveOutcomeSchema>;
 
 /** `view.reload`: load the frame of this opening again, because its policy has changed. */
 export const viewReloadSchema = z.object({

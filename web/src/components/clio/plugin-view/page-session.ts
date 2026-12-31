@@ -25,8 +25,8 @@ import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
 import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
 import { openTarget } from './requests/open';
+import { ViewProposals, type WaitingSave } from './requests/propose';
 import { a2uiAction, toolCall } from './requests/tools';
-import { unanswered } from './requests/unanswered';
 import { ViewBridge, type PageRequests } from './view-bridge';
 import { onViewEvents } from './view-events';
 
@@ -67,6 +67,8 @@ export interface PageState {
   hosts: readonly ViewHostRequested[];
   /** Its plugin's code cannot be confined any more, or is to read a file, until the person says. */
   access: ViewAccessRequested | undefined;
+  /** Edited files the page offers, until the person saves them or not. */
+  save: WaitingSave | undefined;
 }
 
 /** What surrounds the view now. It changes with a render; the page's connection does not. */
@@ -84,6 +86,8 @@ export interface PageSurroundings {
   onRecheck: () => void;
   /** The page cannot show the file; the next viewer that fits opens it. */
   onUnsupported?: (message: string) => void;
+  /** The person saved files from the page. */
+  onSaved: (names: string[], message: string) => void;
   /** The keyboard comes back from the page. */
   onLeave: () => void;
 }
@@ -120,6 +124,7 @@ async function unlessOver(answer: Promise<void>): Promise<void> {
  */
 export class PageSession {
   readonly data: ViewData;
+  readonly proposals: ViewProposals;
   private readonly bridge: ViewBridge;
   private readonly listeners = new Set<() => void>();
   private frame: HTMLIFrameElement | null = null;
@@ -134,6 +139,7 @@ export class PageSession {
     link: undefined,
     hosts: [],
     access: undefined,
+    save: undefined,
   };
 
   constructor(
@@ -146,6 +152,13 @@ export class PageSession {
     this.data = new ViewData(repository, opening, (changed) =>
       this.bridge.notify('clio/data/changed', changed),
     );
+    this.proposals = new ViewProposals(
+      repository,
+      opening,
+      (save) => this.set({ save }),
+      (outcome) => this.bridge.notify('clio/file/proposal', outcome),
+      (names, message) => this.around.onSaved(names, message),
+    );
     this.bridge = new ViewBridge(
       opening.id,
       () => this.frame?.contentWindow,
@@ -153,7 +166,10 @@ export class PageSession {
       {
         'ui/notifications/initialized': () => this.set({ drawn: true }),
         'clio/leave': () => this.around.onLeave(),
-        'notifications/cancelled': (id) => this.data.end(id),
+        'notifications/cancelled': (id) => {
+          this.data.end(id);
+          this.proposals.withdraw(id);
+        },
       },
     );
   }
@@ -187,6 +203,7 @@ export class PageSession {
       forget();
       stop();
       this.data.clear();
+      this.proposals.clear();
     };
   }
 
@@ -203,6 +220,7 @@ export class PageSession {
   readonly reload = (): void => {
     this.bridge.restart();
     this.data.clear();
+    this.proposals.clear();
     this.set({
       loads: this.state.loads + 1,
       drawn: false,
@@ -280,8 +298,10 @@ export class PageSession {
     return {
       'ui/initialize': ({ protocolVersion }) => this.initialize(protocolVersion),
       'clio/data': this.data.answer,
-      'clio/file/read': fileRead(repository, opening),
-      'clio/file/propose': unanswered('Saving'),
+      'clio/file/read': fileRead(repository, opening, (target, version) =>
+        this.proposals.wasRead(target, version),
+      ),
+      'clio/file/propose': this.proposals.answer,
       'tools/call': toolCall(repository, opening, (at) =>
         this.bridge.notify('notifications/progress', at),
       ),

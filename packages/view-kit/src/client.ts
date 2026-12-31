@@ -9,6 +9,7 @@ import type {
   ViewOpenTarget,
   ViewParams,
   ViewParamsInput,
+  ViewProposalState,
   ViewRequestId,
   ViewRequestMethod,
   ViewResult,
@@ -39,6 +40,31 @@ import { applyTheme } from './theme.js';
  * app from somewhere else, so this version is what the two agree on.
  */
 export const PROTOCOL_VERSION = '1';
+
+/** What became of edited files. A `conflict` waits for the person; the others end it. */
+export const ProposalState = {
+  /** A file changed after the page read it, and the person chooses which version to keep. */
+  conflict: 'conflict',
+  /** Saved. With Keep both, a file has the name the edited version was given. */
+  saved: 'saved',
+  /** The person did not save them, or newer ones took their place. */
+  discarded: 'discarded',
+  /** CLIO has them no more: the message says why. Offer them again. */
+  failed: 'failed',
+} as const satisfies { [S in ViewProposalState]: S };
+
+/** What came of a proposal in the end. */
+export type ProposalOutcome = ViewParams<'clio/file/proposal'>;
+
+/** An edited file. */
+export interface EditedFile {
+  /** Which file: the open one unless you say another. */
+  target?: ViewFileTarget;
+  /** All of it, as it is to be. */
+  bytes: ArrayBuffer;
+  /** The version you edited, unless it is the one `read` or `readAll` gave last. */
+  version?: string;
+}
 
 /** CLIO refused a request or could not answer it. `reason` is for code, the message for a person. */
 export class ViewRequestError extends Error {
@@ -86,8 +112,8 @@ export interface ViewHandlers {
   contents?: () => Awaitable<string>;
   /** The open file or a companion is another now; `view.file` and `view.companions` are too. */
   fileChanged?: (file: ViewFileFacts, companions: readonly ViewFileFacts[]) => void;
-  /** What became of a proposal. */
-  proposal?: (outcome: ViewParams<'clio/file/proposal'>) => void;
+  /** What a proposal has come to, `conflict` included: `propose` answers the end alone. */
+  proposal?: (outcome: ProposalOutcome) => void;
   /** The theme, language or time zone changed. The kit has applied it already. */
   context?: (context: Readonly<ViewContext>) => void;
 }
@@ -134,12 +160,14 @@ export interface View {
   read(start: number, length: number, options?: ReadOptions): Promise<ViewResult<'clio/file/read'>>;
   /** The whole file, read in pieces of one version. For files that fit in memory. */
   readAll(options?: ReadOptions): Promise<ArrayBuffer>;
-  /** Offer edited files to the person's Save. `proposal` hears what became of it. */
-  propose(
-    files: { target: ViewFileTarget; bytes: ArrayBuffer }[],
-    summary: string,
-    options?: CallOptions,
-  ): Promise<string>;
+  /**
+   * Offer edited files to the person's Save, with one sentence that says what changed. CLIO shows
+   * the change above the page, and nothing is written before the click. Answers once it is over:
+   * check `state` for `ProposalState.saved`. A newer proposal takes the place of one that waits,
+   * and aborting `options.signal` withdraws it. A file that cannot be saved is thrown (`refused`,
+   * with why). Check `offers('clio/file/propose')` first: it is off for a file that is read-only.
+   */
+  propose(files: EditedFile[], summary: string, options?: CallOptions): Promise<ProposalOutcome>;
 
   /**
    * Run a tool of the plugin, when the person uses the page. It goes where the agent's calls go:
@@ -229,6 +257,7 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
 
   const waiting = new Map<ViewRequestId, Waiting>();
   const followers = new Map<ViewRequestId, Follower>();
+  const proposed = new Map<string, (outcome: ProposalOutcome) => void>();
   const progress = new Map<ViewRequestId, (at: ViewParams<'notifications/progress'>) => void>();
   let next = 1;
   let context: ViewContext;
@@ -308,8 +337,12 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
       ({ file, companions } = now);
       handlers.fileChanged?.(now.file, now.companions);
     },
-    'clio/file/proposal': (outcome: ViewParams<'clio/file/proposal'>) =>
-      handlers.proposal?.(outcome),
+    'clio/file/proposal': (outcome: ProposalOutcome) => {
+      handlers.proposal?.(outcome);
+      if (outcome.state === ProposalState.conflict) return;
+      proposed.get(outcome.proposal)?.(outcome);
+      proposed.delete(outcome.proposal);
+    },
     'notifications/progress': (at: ViewParams<'notifications/progress'>) =>
       progress.get(at.progressToken)?.(at),
     'ui/notifications/host-context-changed': (
@@ -418,9 +451,27 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
       }
       return whole.buffer;
     },
-    propose: async (files, summary, options) =>
-      (await send<{ proposal: string }>('clio/file/propose', { files, summary }, options).answer)
-        .proposal,
+    propose: async (files, summary, options = {}) => {
+      const { signal } = options;
+      const { id, answer: accepted } = send<{ proposal: string }>(
+        'clio/file/propose',
+        { files: files.map((file) => ({ target: { kind: 'open' }, ...file })), summary },
+        options,
+      );
+      const { proposal } = await accepted;
+      return new Promise((resolve, reject) => {
+        const withdraw = () => {
+          if (!proposed.delete(proposal)) return;
+          tell('notifications/cancelled', { requestId: id });
+          reject(new ViewRequestError('cancelled', 'The proposal was withdrawn.'));
+        };
+        signal?.addEventListener('abort', withdraw, { once: true });
+        proposed.set(proposal, (outcome) => {
+          signal?.removeEventListener('abort', withdraw);
+          resolve(outcome);
+        });
+      });
+    },
 
     callTool: (name, args = {}, { progress: heard, ...options } = {}) => {
       const token = heard ? next++ : undefined;

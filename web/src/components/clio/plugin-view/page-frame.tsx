@@ -7,6 +7,7 @@ import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-st
 import { PageButtons } from './page-controls';
 import type { PageSession, PageState } from './page-session';
 import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
+import { ViewSave } from './view-save';
 import { ph, t } from '@lingui/core/macro';
 
 /**
@@ -49,6 +50,14 @@ export function PageFrame({
           />
         ))}
         {page.link ? <LinkAsk key={page.link.url} opening={opening} question={page.link} /> : null}
+        {page.save ? (
+          <ViewSave
+            key={page.save.review.proposal}
+            opening={opening}
+            proposals={session.proposals}
+            save={page.save}
+          />
+        ) : null}
       </div>
       <WorkbenchEmbedHost fill observeResize={false}>
         {({ theme }) => (
