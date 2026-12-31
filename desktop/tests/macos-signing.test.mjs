@@ -37,6 +37,7 @@ test('entitlements grant only the justified runtime exceptions', () => {
     'com.apple.security.network.client',
     'com.apple.security.network.server',
     'com.apple.security.device.audio-input',
+    'com.apple.security.device.camera',
   ]);
   assert.deepEqual(keys(runtime), [
     'com.apple.security.cs.disable-library-validation',
