@@ -110,6 +110,13 @@ test('a part is built from its script, made thicker in the view, and saved with 
   await expect(picked).toContainText('60.0 × 40.0 × 2.0 mm');
   await wall.fill('3');
   await wall.press('Enter');
+  // CadQuery is installed by now, and this process loads it for the first time: the view waits
+  // 50 s for a build. It then has the part, or says why not.
+  const failure = panel.getByRole('alert');
+  await expect(panel.getByRole('radio', { name: 'New part' }).or(failure)).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(failure).toHaveCount(0);
   await expect(picked).toContainText('60.0 × 40.0 × 3.0 mm');
   await expect(panel).toContainText('Was 2 mm');
   await expect(frame).toContainText('Not saved');
@@ -157,7 +164,6 @@ test('a part is built from its script, made thicker in the view, and saved with 
   const round = panel.getByRole('spinbutton', { name: 'Round', exact: true });
   await round.fill('25');
   await round.press('Enter');
-  const failure = panel.getByRole('alert');
   await expect(failure).toContainText('The part could not be built.');
   await expect(failure).toContainText('bracket.py, line 11 (plate = plate.edges("|Z").fillet(ROUND))');
   await expect(panel.getByRole('button', { name: 'Save the part' })).toBeDisabled();
