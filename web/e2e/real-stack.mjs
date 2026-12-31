@@ -96,6 +96,9 @@ const env = {
   CLIO_LM_MODEL: 'clio-scripted',
   CLIO_GACT_CORS_ORIGINS: REAL_STACK.uiOrigins.join(','),
 };
+// Chromium's own sandbox does not start for root, as these journeys run in a container. Only this
+// test stack turns it off; the product asks for the setting.
+if (process.getuid?.() === 0) env.CLIO_BROWSER_ALLOW_UNSANDBOXED ??= '1';
 for (const key of ['XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME']) {
   mkdirSync(env[key], { recursive: true });
 }

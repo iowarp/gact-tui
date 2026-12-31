@@ -8,6 +8,18 @@ import {
 const editorSessions = new WeakMap<Element, string>();
 
 /**
+ * Put the caret back after a submit, unless the person went on to something else while the
+ * message was on its way: a filter in the workbench, a menu, a page in a frame. The Send button
+ * they pressed is the composer's own, or that of the composer this one replaced.
+ */
+function returnCaret(editor: HTMLDivElement): void {
+  const active = document.activeElement;
+  const elsewhere =
+    active && active !== document.body && !active.closest('[data-slot="clio-composer"]');
+  if (!elsewhere) focusComposerEditor(editor);
+}
+
+/**
  * Where the composer's caret goes on its own: on a focus request, on mount
  * (`autoFocus`), back into the editor once a submit has settled, and from a
  * session's composer to the one that replaces it, so typing is not interrupted.
@@ -70,7 +82,7 @@ export function useComposerFocus({
       const element = inputRef.current;
       if (!element || element.getAttribute('aria-disabled') === 'true') return;
       restoreFocusAfterSubmitRef.current = false;
-      focusComposerEditor(element);
+      returnCaret(element);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [disabled, inputRef]);
@@ -80,7 +92,7 @@ export function useComposerFocus({
       const element = inputRef.current;
       if (!element || element.getAttribute('aria-disabled') === 'true') return;
       restoreFocusAfterSubmitRef.current = false;
-      focusComposerEditor(element);
+      returnCaret(element);
     });
   };
   return { restoreFocusAfterSubmitRef, restoreInputFocusWhenReady };
