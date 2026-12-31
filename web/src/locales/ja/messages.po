@@ -13651,7 +13651,7 @@ msgstr "モデルの選択"
 
 #: src/components/clio/plugin-settings-form.tsx
 msgid "Choose the model for {label}"
-msgstr ""
+msgstr "{label}のモデルを選択"
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Choose the model it runs on."
@@ -26196,7 +26196,7 @@ msgstr "そのメニュー"
 
 #: src/components/clio/plugin-settings-form.tsx
 msgid "Its models"
-msgstr ""
+msgstr "モデル"
 
 #: src/components/clio/my-plugin-start-dialog.tsx
 msgid "Its name"
@@ -48789,7 +48789,7 @@ msgstr "提案するプラグイン"
 #. placeholder {0}: provider ? `${provider}/${model}` : model
 #: src/components/clio/plugin-settings-form.tsx
 msgid "Suggested: {0}"
-msgstr ""
+msgstr "おすすめ: {0}"
 
 #: ../packages/view-kit/src/react/command.tsx
 #: src/components/clio/composer-command-menu.tsx
@@ -50334,7 +50334,7 @@ msgstr "会話のエージェントは、最初のメッセージを送信した
 
 #: src/components/clio/plugin-settings-form.tsx
 msgid "The conversation's model"
-msgstr ""
+msgstr "会話のモデル"
 
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "The conversations of a workspace"
@@ -50718,7 +50718,7 @@ msgstr "このデプロイで使用できるGPU"
 
 #: src/components/clio/plugin-settings-form.tsx
 msgid "The helper model for {role}"
-msgstr ""
+msgstr "{role}の補助モデル"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "The history cannot confirm completion or duration for those records."
