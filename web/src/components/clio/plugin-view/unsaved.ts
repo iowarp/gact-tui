@@ -41,6 +41,17 @@ export function useUnsaved(opening: string, name: string, edited: boolean): void
 /** The tabs that hold edits nobody saved. */
 export const useUnsavedTabs = (): ReadonlySet<string> => useSyncExternalStore(subscribe, read);
 
+/** The file with unsaved edits in the view `opening`. */
+export const unsavedOf = (opening: string): string | undefined => unsaved.get(opening)?.name;
+
+/** Hear when edits are made, saved or gone, anywhere. */
+export const onUnsaved = subscribe;
+
+/** Every file with unsaved edits. */
+export const allUnsaved = (): string[] => [
+  ...new Set([...unsaved.values()].map((row) => row.name)),
+];
+
 /** The files with unsaved edits in these tabs. */
 export const unsavedIn = (tabIds: readonly string[]): string[] => [
   ...new Set([...unsaved.values()].filter((row) => tabIds.includes(row.tabId)).map((row) => row.name)),

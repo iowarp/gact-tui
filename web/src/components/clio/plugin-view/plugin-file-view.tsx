@@ -20,6 +20,7 @@ export function PluginFileView({
   /** Keep it the same object while it is the same file. */
   file: ViewFileSource;
   locator?: string;
+  /** The viewer cannot show the file, or is not there any more: the next one that fits does. */
   onDecline: (viewer: string) => void;
   /** The person saved it from the page, and this is what it is saved as. */
   onSavedAs?: (file: OpenedViewFile) => void;
@@ -40,6 +41,7 @@ export function PluginFileView({
   return (
     <PluginView
       locator={locator}
+      onElsewhere={() => onDecline(viewer.id)}
       onSavedAs={onSavedAs}
       onUnsupported={(message) => {
         toast(t`${ph({ viewer: viewer.title })} cannot show this file`, { description: message });

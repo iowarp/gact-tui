@@ -27,11 +27,18 @@ export interface ViewEvents {
   /** What the page may load or use has changed: load its frame again. */
   reload: (now: ViewReload) => void;
   changed: (what: ViewChanged) => void;
-  /** Events may have been missed, or the view's plugin may be gone: check. */
+  /** Events may have been missed, or a plugin changed: read again what the page follows. */
   recheck: () => void;
 }
 
 const mounted = new Map<string, ViewEvents>();
+const checks = new Set<() => void>();
+
+/** Hear when plugins changed, or may have: a view may have ended, or have a new version. */
+export function onPluginsChanged(check: () => void): () => void {
+  checks.add(check);
+  return () => void checks.delete(check);
+}
 
 export function onViewEvents(opening: string, events: ViewEvents): () => void {
   mounted.set(opening, events);
@@ -42,16 +49,16 @@ export function onViewEvents(opening: string, events: ViewEvents): () => void {
 
 /** Hand one frame of the global stream to the view it is for. */
 export function dispatchViewFrame({ eventName, data }: TransportFrame): void {
-  if (!mounted.size) return;
   if (
     eventName === 'stream.live' ||
     eventName === 'stream.gap' ||
     eventName === 'plugins.updated'
   ) {
     for (const events of mounted.values()) events.recheck();
+    for (const check of checks) check();
     return;
   }
-  if (!eventName.startsWith('view.')) return;
+  if (!mounted.size || !eventName.startsWith('view.')) return;
   const payload = (data as { payload?: unknown } | null)?.payload;
   const deliver = <T extends { opening: string }>(
     schema: { safeParse: (value: unknown) => { success: boolean; data?: T; error?: unknown } },

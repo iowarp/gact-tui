@@ -296,15 +296,19 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   await shot(page, 'accepted-tab-390');
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Removed, its tab closes and its page and viewer go, also without a reload.
+  // Removed, its page and viewer go, also without a reload, and what is open of it says so.
   rmSync(mine, { recursive: true });
   rmSync(guide, { recursive: true });
   await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
   await expect(launcher).toHaveCount(0);
   await expect(page.locator('iframe[aria-label="Track book"]')).toHaveCount(0);
   await expect(leftBar).toHaveCount(0);
+  await expect(canvas.getByText('Track book is not available')).toBeVisible();
+  await shot(page, 'removed-tab-1440');
   await showWorkbenchList(page, 'Files');
   await page.getByRole('treeitem', { name: 'walk.track', exact: true }).click();
+  await expect(canvas.getByText('Track list is not available')).toBeVisible();
+  await canvas.getByRole('button', { name: 'Open without it' }).last().click();
   await expect(readout).toHaveText('4 points, 1 to 4 m, start to end');
   expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
   await expect(composerInput(page)).toBeVisible();

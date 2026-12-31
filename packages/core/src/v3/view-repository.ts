@@ -2,6 +2,7 @@ import {
   pluginViewerListSchema,
   proposalReviewSchema,
   viewOpeningSchema,
+  viewRenewalSchema,
   viewSaveOutcomeSchema,
   type PluginViewerList,
   type ProposalReview,
@@ -10,6 +11,7 @@ import {
   type ViewOpening,
   type ViewOpeningRequest,
   type ViewProposalRequest,
+  type ViewRenewal,
   type ViewSaveOutcome,
   type ViewSaveRequest,
 } from './plugin-view-contract.js';
@@ -88,12 +90,15 @@ export class ViewRepository extends WorkspaceFileRepository {
     });
   }
 
-  /** Another lease. Fails with `view_closed` when the opening has ended. */
-  public renewView(view: ViewAddress): Promise<void> {
+  /**
+   * Another lease. `current` is false once another version of the plugin is in use than the page
+   * is of. Fails with `view_closed` when the opening has ended.
+   */
+  public renewView(view: ViewAddress): Promise<ViewRenewal> {
     return this.transport.request({
       method: 'POST',
       path: `${openingPath(view)}/renew`,
-      decode: () => undefined,
+      decode: (value) => viewRenewalSchema.parse(value),
     });
   }
 

@@ -28,6 +28,7 @@ import { SavedPage } from './saved-page-context';
 import { usePageSession } from './use-page-session';
 import { useOnSaved } from './use-on-saved';
 import { useUnsaved } from './unsaved';
+import { ViewKept, ViewOff, ViewUpdated } from './view-version';
 import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
 import { ph, t } from '@lingui/core/macro';
 
@@ -41,16 +42,29 @@ export interface PluginViewProps {
   locatorAt?: number;
   /** The page cannot show this file. The caller opens the next viewer that fits. */
   onUnsupported?: (message: string) => void;
+  /** The view is not there any more, and the person wants the file shown another way. */
+  onElsewhere?: () => void;
   /** The person saved the open file from the page. It is this now: for a view on something that
    * never changes, such as a version, it is another. */
   onSavedAs?: (file: OpenedViewFile) => void;
 }
 
+/** Why a view's plugin does not bring it now. */
+const offOf = ({ placement, sessionId }: ViewTarget): string =>
+  placement === 'tab' && sessionId
+    ? t`Its plugin is turned off, removed or not trusted, or this conversation’s agent does not have it.`
+    : t`Its plugin is turned off, removed or not trusted.`;
+
 /** Why a view did not open, in the person's words; the service's own sentence otherwise. */
-function failureOf({ code, message }: Extract<OpeningState, { status: 'failed' }>): string {
+function failureOf(
+  { code, message }: Extract<OpeningState, { status: 'failed' }>,
+  target: ViewTarget,
+): string {
   switch (code) {
     case 'view_plugin_off':
-      return t`Its plugin is turned off, removed or not trusted.`;
+      return offOf(target);
+    case 'view_not_found':
+      return t`Its plugin has no such view any more.`;
     case 'view_needs_conversation':
       return t`It works in a conversation. Open it there once you have sent a message.`;
     case 'view_page_missing':
@@ -207,12 +221,13 @@ export function OpenView({
   target,
   locator,
   locatorAt,
-  onRecheck,
   onSavedAs,
   onUnsupported,
+  resumed,
 }: Pick<PluginViewProps, 'target' | 'locator' | 'locatorAt' | 'onSavedAs' | 'onUnsupported'> & {
   opening: ViewOpening;
-  onRecheck: () => void;
+  /** It took the place of an opening of this view. */
+  resumed?: boolean;
 }) {
   const repository = useRepository();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -229,7 +244,7 @@ export function OpenView({
     file: target.file,
     locator,
     locatorAt,
-    onRecheck,
+    resumed,
     onSaved,
     onUnsupported,
     onLeave,
@@ -254,18 +269,21 @@ export function OpenView({
  * page's controls go into the file toolbar around it (`FileViewerShell`, or `ViewTabFrame` for
  * a tab), so a view looks and works like CLIO's own.
  */
-export function PluginView({ target, title, ...view }: PluginViewProps): ReactNode {
+export function PluginView({ onElsewhere, target, title, ...view }: PluginViewProps): ReactNode {
   const repository = useRepository();
-  const { state, reopen, renew } = useViewOpening(repository, target);
+  const { state, reopen, replace } = useViewOpening(repository, target);
   if (state.status === 'opening')
     return <StateView kind="loading" size="viewer" title={t`Opening ${ph({ title })}`} />;
-  if (state.status === 'failed')
+  if (state.status === 'failed') {
+    const gone = state.code === 'view_plugin_off' || state.code === 'view_not_found';
     return (
       <StateView
-        detail={failureOf(state)}
-        kind={state.code === 'view_plugin_off' ? 'unavailable' : 'error'}
+        detail={failureOf(state, target)}
+        kind={gone ? 'unavailable' : 'error'}
         size="viewer"
-        title={t`${ph({ title })} could not be opened`}
+        title={
+          gone ? t`${ph({ title })} is not available` : t`${ph({ title })} could not be opened`
+        }
       >
         <Button
           className="rounded-[7px] border-input text-foreground"
@@ -276,15 +294,38 @@ export function PluginView({ target, title, ...view }: PluginViewProps): ReactNo
           <RetryIcon aria-hidden="true" className="size-3.5" />
           {t`Retry`}
         </Button>
+        {gone && onElsewhere ? (
+          <Button
+            className="rounded-[7px] border-input text-foreground"
+            onClick={onElsewhere}
+            size="xs"
+            variant="outline"
+          >
+            {t`Open without it`}
+          </Button>
+        ) : null}
       </StateView>
     );
+  }
+  const { kept, opening, resumed } = state;
   return (
-    <OpenView
-      key={state.opening.id}
-      onRecheck={renew}
-      opening={state.opening}
-      target={target}
-      {...view}
-    />
+    <div className="relative flex h-full min-h-0 flex-col">
+      {kept === 'updated' || kept === 'ended' ? (
+        <ViewKept onReplace={replace} opening={opening} why={kept} />
+      ) : null}
+      <div className="min-h-0 flex-1" inert={kept === 'off'}>
+        <OpenView
+          key={opening.id}
+          opening={opening}
+          resumed={resumed !== undefined}
+          target={target}
+          {...view}
+        />
+      </div>
+      {kept === 'off' ? (
+        <ViewOff detail={offOf(target)} onElsewhere={onElsewhere} opening={opening} />
+      ) : null}
+      {resumed === 'updated' ? <ViewUpdated key={`updated ${opening.id}`} opening={opening} /> : null}
+    </div>
   );
 }

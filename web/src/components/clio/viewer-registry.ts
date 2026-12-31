@@ -16,6 +16,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { officeMediaType } from './comments/file-comments';
 import { useRememberedView } from './remembered-view';
+import { useKeptViewer } from './use-kept-viewer';
 import { fileName, inferredWorkspaceMediaType } from './resource-media-types';
 
 /**
@@ -218,13 +219,6 @@ export function useFileViewers({
     initialData: NONE,
     staleTime: Infinity,
   }).data;
-  const decline = useCallback(
-    (viewer: string) =>
-      queryClient.setQueryData<readonly string[]>(declinedKey, (ids = NONE) =>
-        ids.includes(viewer) ? ids : [...ids, viewer],
-      ),
-    [declinedKey, queryClient],
-  );
   const [picked, pick] = useRememberedView(`open-with:${fileKey}`, '');
   const sessionWorkspace = useLiveStore((state) =>
     sessionId ? state.entities.sessions[sessionId]?.workspace_id : undefined,
@@ -246,14 +240,36 @@ export function useFileViewers({
   const forFile = picked && kept.openWith.includes(picked) ? picked : undefined;
   const selection = forFile ? select(forFile) : kept;
 
+  const {
+    viewer: plugin,
+    gone,
+    release,
+  } = useKeptViewer({
+    of: JSON.stringify([listKey, fileKey]),
+    selected: viewers.find((row) => row.id === selection.viewer),
+    viewers: file && list.data?.viewers,
+  });
+  const decline = useCallback(
+    (viewer: string) => {
+      release();
+      queryClient.setQueryData<readonly string[]>(declinedKey, (ids = NONE) =>
+        ids.includes(viewer) ? ids : [...ids, viewer],
+      );
+    },
+    [declinedKey, queryClient, release],
+  );
+  /** What shows the file now, or would in the place of a viewer that is gone. */
+  const current = plugin && !gone ? plugin.id : selection.viewer;
+
   const remember = useCallback(
     async (viewer: string | null) => {
       const choice = { file_type: fileType, viewer };
       const next = await repository.chooseViewer(workspaceId, choice, sessionId);
+      release();
       queryClient.setQueryData(listKey, next);
       pick('');
     },
-    [fileType, listKey, pick, queryClient, repository, sessionId, workspaceId],
+    [fileType, listKey, pick, queryClient, release, repository, sessionId, workspaceId],
   );
   // The plugin whose viewer the file lacks: not one that declined it, and not where none may open.
   const lacks = viewingPlugin(name);
@@ -268,9 +284,10 @@ export function useFileViewers({
   });
   return {
     pending: list.isLoading,
-    plugin: viewers.find((row) => row.id === selection.viewer),
-    missing: brings && selection.why === 'text' ? brings.title : undefined,
+    plugin,
+    missing: brings && !plugin && selection.why === 'text' ? brings.title : undefined,
     plainText:
+      !plugin &&
       selection.viewer === TEXT_VIEWER && (Boolean(clioViewer) || selection.why === 'chosen'),
     sessionId:
       sessionWorkspace === undefined || sessionWorkspace === workspaceId ? sessionId : undefined,
@@ -281,11 +298,14 @@ export function useFileViewers({
             name,
             fileType,
             candidates,
-            current: selection.viewer,
+            current,
             always: kept.why === 'chosen' ? kept.viewer : undefined,
             canRemember: Boolean(list.data),
             changed: selection.why === 'chosen',
-            pick,
+            pick: (viewer) => {
+              if (viewer !== current) release();
+              pick(viewer);
+            },
             remember,
           }
         : undefined,

@@ -23,7 +23,7 @@ export function usePageSession(
   opening: ViewOpening,
   options: Pick<
     PageSurroundings,
-    'locator' | 'locatorAt' | 'onLeave' | 'onRecheck' | 'onSaved' | 'onUnsupported'
+    'locator' | 'locatorAt' | 'onLeave' | 'onSaved' | 'onUnsupported' | 'resumed'
   > & {
     file: ViewFileSource | null;
   },
@@ -35,7 +35,7 @@ export function usePageSession(
   const enlarge = useContext(WorkbenchEnlarge);
   const artifacts = useContext(PresentationNavigation)?.artifacts;
   const themeKey = useThemeKey();
-  const { locator, locatorAt, onLeave, onRecheck, onSaved, onUnsupported } = options;
+  const { locator, locatorAt, onLeave, onSaved, onUnsupported, resumed } = options;
   const kept = memoryKey(scope, opening, options.file);
   const saved = useContext(SavedPage);
   const surroundings = useMemo<PageSurroundings>(
@@ -49,9 +49,9 @@ export function usePageSession(
       navigate,
       artifacts: artifacts ?? {},
       onLeave,
-      onRecheck,
       onSaved,
       onUnsupported,
+      resumed,
       saved: saved?.settings,
     }),
     [
@@ -62,10 +62,10 @@ export function usePageSession(
       locatorAt,
       navigate,
       onLeave,
-      onRecheck,
       onSaved,
       onUnsupported,
       openTab,
+      resumed,
       saved,
       scope,
     ],

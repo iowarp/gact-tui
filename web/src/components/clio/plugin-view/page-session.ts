@@ -108,8 +108,8 @@ export interface PageSurroundings {
   enlarge: Enlarge | undefined;
   navigate: NavigateFunction;
   artifacts: Readonly<Record<string, Artifact>>;
-  /** The opening may have ended: ask the service. */
-  onRecheck: () => void;
+  /** It took the place of an opening of this view: it starts from what that one remembered. */
+  resumed?: boolean;
   /** The page cannot show the file; the next viewer that fits opens it. */
   onUnsupported?: (message: string) => void;
   /** The person saved files from the page; `opened` is what the open file is now. */
@@ -154,6 +154,7 @@ export class PageSession {
   private readonly answered: ViewAnswers;
   private readonly bridge: ViewBridge;
   private readonly listeners = new Set<() => void>();
+  private readonly first: Pick<PageSurroundings, 'locator' | 'locatorAt'>;
   private frame: HTMLIFrameElement | null = null;
   private file: ViewFileFacts | undefined;
   private companions: ViewFileFacts[];
@@ -179,6 +180,7 @@ export class PageSession {
   ) {
     this.file = opening.file ? factsOf(opening.file) : undefined;
     this.companions = opening.companions.map(factsOf);
+    this.first = { locator: around.locator, locatorAt: around.locatorAt };
     this.data = new ViewData(
       repository,
       opening,
@@ -253,10 +255,7 @@ export class PageSession {
         this.reload();
       },
       changed: (what) => this.changed(what),
-      recheck: () => {
-        this.around.onRecheck();
-        this.data.refresh();
-      },
+      recheck: () => this.data.refresh(),
     });
     return () => {
       forget();
@@ -469,6 +468,13 @@ export class PageSession {
     const { opening } = this;
     const { locator, memoryKey, saved, scope } = this.around;
     const memory = recallView(memoryKey);
+    // The place it was opened on is behind the person by then, unless they ask for another.
+    const { first } = this;
+    const been =
+      this.around.resumed === true &&
+      memory !== undefined &&
+      locator === first.locator &&
+      this.around.locatorAt === first.locatorAt;
     const settings = saved ? saved.settings : keptSettings(settingsKey(scope, opening));
     const [plugin = '', id = ''] = opening.view.split('/');
     return {
@@ -486,7 +492,7 @@ export class PageSession {
         allowed: this.use.allowed,
         enlarged: this.enlarged,
         ...(this.file ? { file: this.file } : {}),
-        ...(locator ? { locator } : {}),
+        ...(locator && !been ? { locator } : {}),
         ...(memory === undefined ? {} : { memory }),
         ...(settings === undefined ? {} : { settings }),
       },

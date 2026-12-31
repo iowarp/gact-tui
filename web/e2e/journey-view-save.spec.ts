@@ -1,8 +1,11 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { openFrameOpenMenu } from './file-viewer-setup';
 import {
   agentCheckoutPath,
+  agentUrl,
   apiJson,
   modelJournal,
   newConversation,
@@ -33,11 +36,15 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
 }) => {
   // Everything the agent asks is approved here. A page's edits are still the person's to save.
   const conversation = await newConversation(request, 'Survey', { approval_mode: 'bypass' });
+  const plugin = join(mkdtempSync(join(tmpdir(), 'clio-journey-')), 'sample-bench');
+  cpSync(agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'sample-bench'), plugin, {
+    recursive: true,
+  });
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
     'POST',
     '/v1/plugins/marketplaces',
-    { source: agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'sample-bench') },
+    { source: plugin },
   );
   await apiJson(request, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
   await apiJson(request, 'PUT', `/v1/workspaces/${conversation.workspaceId}/views/viewers/choice`, {
@@ -55,11 +62,23 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
       // Long enough for the person to edit and save while the agent works.
       { when: { user: 'watch the survey', step: 1 }, reply: { ...look, delay_s: 12 } },
       { when: { user: 'watch the survey' }, reply: { text: 'I see your edit.' } },
+      {
+        when: { user: 'how does it look', after_tool: 'search_tools' },
+        reply: { calls: [{ name: 'look_at_view', arguments: { view: 'run.cells' } }] },
+      },
+      {
+        when: { user: 'how does it look' },
+        reply: { calls: [{ name: 'search_tools', arguments: { query: 'select:look_at_view' } }] },
+      },
     ],
     'Ready.',
   );
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
+  // Another page of the app is a step forward in the browser's history from here.
+  await page.getByRole('button', { name: 'New conversation in Survey', exact: true }).click();
+  await expect(page).toHaveURL(/\/new$/u);
+  await page.goBack();
   await showWorkbenchList(page, 'Files');
   await page.getByRole('treeitem', { name: 'run.cells', exact: true }).click();
   const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
@@ -153,6 +172,60 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
       .sort(),
   ).toEqual(['run (2).cells', 'run.cells']);
 
+  // Its plugin is updated while an edit is not saved: the new version comes with the save, and
+  // until then the agent hears that the person has the one before.
+  await expect(cell).toHaveValue('5');
+  await cell.fill('6');
+  const html = join(plugin, 'views', 'cells.html');
+  writeFileSync(html, readFileSync(html, 'utf8').replace('<main>', '<main><h1>Cells, new</h1>'));
+  const market = `/v1/plugins/marketplaces/${marketplace}`;
+  await apiJson(request, 'POST', `${market}/update`, {});
+  await apiJson(request, 'POST', `${market}/trust`, {});
+  const kept = canvas.locator('[data-slot="view-kept"]');
+  await expect(kept).toContainText('was updated. Your changes to run.cells are not saved');
+  await expect(cell).toHaveValue('6');
+  await shot(page, 'update-kept-1440');
+  await send(page, 'how does it look');
+  await expect(page.getByText('Ready.')).toBeVisible({ timeout: 60_000 });
+  expect(JSON.stringify(await modelJournal(request))).toContain(
+    'still shows this view as it was before its plugin changed',
+  );
+  await expect(cell).toHaveValue('6');
+  await offer.click();
+  await question.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(cells.getByRole('heading', { name: 'Cells, new' })).toBeVisible();
+  await expect(kept).toHaveCount(0);
+  await expect(cell).toHaveValue('6');
+  expect(onDisk()).toContain('6,Dune');
+
+  // Another viewer, another conversation and the browser's Forward would drop an edit: each asks.
+  await cell.fill('5');
+  const goOn = page.getByRole('alertdialog', { name: 'Go on without saving?' });
+  const stay = async () => {
+    await expect(goOn).toContainText('Your changes to run.cells are not saved.');
+    await goOn.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(goOn).toHaveCount(0);
+  };
+  await openFrameOpenMenu(page, canvas.locator('[data-slot="frame-bar"]').first());
+  await page.getByRole('menuitem', { name: 'Open with…' }).click();
+  const chooser = page.getByRole('dialog', { name: 'Open with' });
+  await chooser.getByRole('radio', { name: /^Plain text/u }).click();
+  await chooser.getByRole('button', { name: 'Open', exact: true }).click();
+  await shot(page, 'open-with-unsaved-1440');
+  await stay();
+  await page.keyboard.press('Escape');
+  await expect(chooser).toHaveCount(0);
+  const here = page.url();
+  await page.getByRole('button', { name: 'New conversation in Survey', exact: true }).click();
+  await stay();
+  await page.goForward();
+  await stay();
+  await expect(page).toHaveURL(here);
+  await expect(cell).toHaveValue('5');
+  await offer.click();
+  await question.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(offer).toBeDisabled();
+
   // Closing the tab with an edit nobody saved asks. Behind another tab the edit stays.
   await cell.fill('6');
   const tab = canvas.getByRole('tab', { name: 'run.cells', exact: true });
@@ -191,4 +264,12 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
   await expect(offer).toBeDisabled();
   await expect(cell).toHaveValue('8');
   expect(onDisk()).toBe('depth,site\n8,Dune\n2,Terrace\n');
+
+  // Its plugin is removed: the view says so in its place, and that an edit is not saved.
+  await cell.fill('9');
+  const removed = await request.delete(`${agentUrl}${market}`);
+  expect(removed.ok(), await removed.text()).toBe(true);
+  await expect(canvas.getByText('Cells is not available')).toBeVisible();
+  await expect(canvas).toContainText('are not saved. They are here again if');
+  await shot(page, 'removed-unsaved-1440');
 });
