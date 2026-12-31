@@ -93,7 +93,9 @@ async function openVoice(page: Page): Promise<FrameLocator> {
 }
 
 const ANSWER =
-  'The dune is 4 m high. Its slope faces east, and the wind moved it by 12 m since spring.';
+  'The dune is 4 m high. Its slope faces east, and the wind moved it by 12 m since spring. ' +
+  'Its crest is sharp, so the sand is still on its way. The next picture is due in a week, and ' +
+  'shows whether it slows down where the grass begins.';
 
 test('a tab reads the answer as it is written, listens, and covers the conversation', async ({
   page,
@@ -106,7 +108,7 @@ test('a tab reads the answer as it is written, listens, and covers the conversat
   await scriptModel(request, [
     {
       when: { user: 'how high' },
-      reply: { text: ANSWER, thinking: 'The notes have the height.', typing_s: 4 },
+      reply: { text: ANSWER, thinking: 'The notes have the height.', typing_s: 6 },
     },
   ]);
   await doubleDictation(page, 'how high is the dune');
