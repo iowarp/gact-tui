@@ -627,12 +627,6 @@ msgstr "{0, plural, one {# output} other {# outputs}}"
 msgid "{0, plural, one {# package} other {# packages}}"
 msgstr "{0, plural, one {# package} other {# packages}}"
 
-#. placeholder {0}: parts.length
-#: src/components/clio/cad-model-view.tsx
-#: src/components/clio/cad-parts-panel.tsx
-msgid "{0, plural, one {# part} other {# parts}}"
-msgstr "{0, plural, one {# part} other {# parts}}"
-
 #. placeholder {0}: pending.length
 #: src/components/clio/pending-interactions.tsx
 msgid "{0, plural, one {# pending response} other {# pending responses}}"
@@ -935,11 +929,6 @@ msgstr "{0, plural, one {# track on the map. Colours repeat; filter to compare t
 msgid "{0, plural, one {# track on the map. Colours repeat; filter to compare them.} other {# tracks on the map. Colours repeat; filter to compare them.}}"
 msgstr "{0, plural, one {# track on the map. Colours repeat; filter to compare them.} other {# tracks on the map. Colours repeat; filter to compare them.}}"
 
-#. placeholder {0}: part.triangles
-#: src/components/clio/cad-tool-panels.tsx
-msgid "{0, plural, one {# triangle} other {# triangles}}"
-msgstr "{0, plural, one {# triangle} other {# triangles}}"
-
 #. placeholder {0}: total.turns
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
@@ -1057,11 +1046,6 @@ msgstr "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time} other {Called # times}}"
 msgstr "{0, plural, one {Called # time} other {Called # times}}"
-
-#. placeholder {0}: items.length
-#: src/components/clio/cad-measure-tool.tsx
-msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
-msgstr "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 
 #. placeholder {0}: ideaNumbers.length
 #. placeholder {1}: ideaNumbers.join(', ')
@@ -2154,10 +2138,6 @@ msgstr "{approvals, plural, one {# approval} other {# approvals}}"
 #: src/components/clio/tool-operation.ts
 msgid "{attention, plural, one {# needs attention} other {# need attention}}"
 msgstr "{attention, plural, one {# needs attention} other {# need attention}}"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "{axis} at {position}"
-msgstr "{axis} at {position}"
 
 #: src/components/clio/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
@@ -4804,10 +4784,6 @@ msgstr "{peer} was saved, but it can’t be used yet"
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "{percent} %"
-msgstr "{percent} %"
-
 #: src/components/clio/transcript-outline.tsx
 msgid "{percent} of attention"
 msgstr "{percent} of attention"
@@ -6276,25 +6252,13 @@ msgstr "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
 msgid "{value} GB"
 msgstr "{value} GB"
 
-#: src/components/clio/cad-units.ts
-msgid "{value} in"
-msgstr "{value} in"
-
 #: src/components/clio/voice-copy.ts
 msgid "{value} MB"
 msgstr "{value} MB"
 
-#: src/components/clio/cad-units.ts
-msgid "{value} mm"
-msgstr "{value} mm"
-
 #: src/lib/model-capability-tags.ts
 msgid "{value} parameters."
 msgstr "{value} parameters."
-
-#: src/components/clio/cad-units.ts
-msgid "{value}°"
-msgstr "{value}°"
 
 #: src/components/clio/map-legend.tsx
 msgid "{valueLabel} colour scale"
@@ -6493,14 +6457,6 @@ msgstr "{workspace}, archived {when}"
 msgid "{workspaces, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaces, plural, one {# workspace} other {# workspaces}}"
 
-#: src/components/clio/cad-units.ts
-msgid "{x} × {y} × {z} in"
-msgstr "{x} × {y} × {z} in"
-
-#: src/components/clio/cad-units.ts
-msgid "{x} × {y} × {z} mm"
-msgstr "{x} × {y} × {z} mm"
-
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{y} against {x}"
@@ -6689,18 +6645,6 @@ msgstr "32 languages and regions, {sizeLabel}"
 #: src/components/clio/settings-voice.tsx
 msgid "32 languages and regions, {unpackedSize} on disk"
 msgstr "32 languages and regions, {unpackedSize} on disk"
-
-#: src/components/clio/viewer-registry.ts
-msgid "3D model"
-msgstr "3D model"
-
-#: src/components/clio/cad-file-view.tsx
-msgid "3D view needs WebGL"
-msgstr "3D view needs WebGL"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "3D view of {name}, {size}. Drag to orbit, right-drag to pan, scroll or pinch to zoom. Click a part to select it. Keys: M measure, S section, E explode, F fit, Esc cancel."
-msgstr "3D view of {name}, {size}. Drag to orbit, right-drag to pan, scroll or pinch to zoom. Click a part to select it. Keys: M measure, S section, E explode, F fit, Esc cancel."
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "3D view unavailable: {failure}"
@@ -9617,10 +9561,6 @@ msgstr "Analysis: <0>{0}</0>"
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "and {more} more"
 msgstr "and {more} more"
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Angle"
-msgstr "Angle"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Announced to the agent"
@@ -14257,10 +14197,6 @@ msgstr "Clear filter"
 msgid "Clear filters"
 msgstr "Clear filters"
 
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Clear measurement {number}"
-msgstr "Clear measurement {number}"
-
 #: src/components/clio/extension-library-toolbar.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/ndp-browser-tab.tsx
@@ -14287,10 +14223,6 @@ msgstr "Clear the search or show all types."
 msgid "Clear the search or show more kinds."
 msgstr "Clear the search or show more kinds."
 
-#: src/components/clio/cad-parts-panel.tsx
-msgid "Clear the selection"
-msgstr "Clear the selection"
-
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Clear the terminal"
 msgstr "Clear the terminal"
@@ -14310,11 +14242,6 @@ msgstr "Click a point to select it. {primary}-click selects its curve. Shift-cli
 #: src/components/clio/a2ui-map.tsx
 msgid "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks."
 msgstr "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks."
-
-#: src/components/clio/cad-measure-state.ts
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Click a round edge, such as the rim of a hole."
-msgstr "Click a round edge, such as the rim of a hole."
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Click a tab in the header."
@@ -14340,10 +14267,6 @@ msgstr "Click on page"
 msgid "Click Sources"
 msgstr "Click Sources"
 
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Click the second face. Esc cancels."
-msgstr "Click the second face. Esc cancels."
-
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Click to add points, then Finish path."
 msgstr "Click to add points, then Finish path."
@@ -14360,17 +14283,9 @@ msgstr "Click to expand"
 msgid "Click to place the point."
 msgstr "Click to place the point."
 
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Click two faces."
-msgstr "Click two faces."
-
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Click two opposite corners."
 msgstr "Click two opposite corners."
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Click two points. Vertices and edges snap."
-msgstr "Click two points. Vertices and edges snap."
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Clicking a file opens it right in the panel. Shift+click opens it in a separate tab."
@@ -14461,10 +14376,6 @@ msgstr "Close"
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Close {name}"
 msgstr "Close {name}"
-
-#: src/components/clio/cad-tool-panel.tsx
-msgid "Close {title}"
-msgstr "Close {title}"
 
 #: src/lib/health-messages.ts
 msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
@@ -18383,14 +18294,6 @@ msgctxt "menu bar"
 msgid "Cut"
 msgstr "Cut"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Cut across"
-msgstr "Cut across"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Cut across {axis}"
-msgstr "Cut across {axis}"
-
 #: src/components/clio/tool-writing-preview.tsx
 msgid "Cut off at the model’s output limit; not run"
 msgstr "Cut off at the model’s output limit; not run"
@@ -19686,10 +19589,6 @@ msgstr "Display scale"
 msgid "Displays the mobile sidebar."
 msgstr "Displays the mobile sidebar."
 
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Distance"
-msgstr "Distance"
-
 #: src/components/clio/a2ui-section.tsx
 msgid "Distance (km) along the path; vertical: {vertical} {units}"
 msgstr "Distance (km) along the path; vertical: {vertical} {units}"
@@ -20480,10 +20379,6 @@ msgstr "Each machine keeps this going by itself. {provider} asks you to sign in 
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
 msgstr "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Each part moves out from the assembly's centre."
-msgstr "Each part moves out from the assembly's centre."
-
 #: src/components/clio/settings-operations.tsx
 msgid "Each service the agent depends on. Open one for what to do next."
 msgstr "Each service the agent depends on. Open one for what to do next."
@@ -20604,10 +20499,6 @@ msgstr "Earthquake readings"
 #: src/components/clio/resource-dialogs.tsx
 msgid "EarthScope analysis"
 msgstr "EarthScope analysis"
-
-#: src/components/clio/cad-measure-state.ts
-msgid "Edge"
-msgstr "Edge"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/automations-explorer.tsx
@@ -21487,10 +21378,6 @@ msgstr "Every Monday"
 msgid "Every other tool"
 msgstr "Every other tool"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Every part's triangles, for a slicer"
-msgstr "Every part's triangles, for a slicer"
-
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Saturday"
 msgstr "Every Saturday"
@@ -21864,22 +21751,6 @@ msgstr "expired"
 msgid "Expired"
 msgstr "Expired"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Explode"
-msgstr "Explode"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Explode (E)"
-msgstr "Explode (E)"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Explode distance"
-msgstr "Explode distance"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Exploded view"
-msgstr "Exploded view"
-
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/settings-fleet.tsx
 msgid "Explore"
@@ -22051,10 +21922,6 @@ msgstr "Extraction model"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Extraction usage"
 msgstr "Extraction usage"
-
-#: src/components/clio/cad-measure-state.ts
-msgid "Face"
-msgstr "Face"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Fact corrected"
@@ -22839,18 +22706,6 @@ msgstr "First {loaded}"
 msgid "First conversation"
 msgstr "First conversation"
 
-#: src/components/clio/cad-measure-tool.tsx
-msgid "First point on a face. Click the second point; Esc cancels."
-msgstr "First point on a face. Click the second point; Esc cancels."
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "First point on a vertex. Click the second point; Esc cancels."
-msgstr "First point on a vertex. Click the second point; Esc cancels."
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "First point on an edge. Click the second point; Esc cancels."
-msgstr "First point on an edge. Click the second point; Esc cancels."
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "First selected step"
 msgstr "First selected step"
@@ -22900,14 +22755,6 @@ msgstr "Fit to GPU: {strategy}."
 msgid "Fit to GPU."
 msgstr "Fit to GPU."
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Fit to view"
-msgstr "Fit to view"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Fit to view (F)"
-msgstr "Fit to view (F)"
-
 #: src/components/clio/graph-controls.tsx
 msgid "Fit view"
 msgstr "Fit view"
@@ -22927,10 +22774,6 @@ msgstr "Fix the validation errors before saving."
 #: src/components/clio/search-assistant.tsx
 msgid "Fleet"
 msgstr "Fleet"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Flip"
-msgstr "Flip"
 
 #: src/lib/composer-reference-domain.ts
 msgid "flow"
@@ -23680,10 +23523,6 @@ msgstr "From your OpenSSH configuration (read-only)"
 msgid "From your own settings"
 msgstr "From your own settings"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Front"
-msgstr "Front"
-
 #: src/offline-review.tsx
 msgid "Full"
 msgstr "Full"
@@ -23849,10 +23688,6 @@ msgstr "Getting ready"
 msgid "Getting the document tools ready…"
 msgstr "Getting the document tools ready…"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Ghost others"
-msgstr "Ghost others"
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr "git and gh over HTTPS to GitHub repositories"
@@ -23936,10 +23771,6 @@ msgstr "Given to this try"
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Gives the weather forecast for a place and a date."
 msgstr "Gives the weather forecast for a place and a date."
-
-#: src/components/clio/cad-model-view.tsx
-msgid "GLB"
-msgstr "GLB"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Global"
@@ -24401,7 +24232,6 @@ msgstr "Hi Morgan,\n"
 "Thanks,\n"
 "Alex"
 
-#: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hidden"
 msgstr "Hidden"
@@ -24434,7 +24264,6 @@ msgstr "Hide {label}"
 msgid "Hide {label} from pickers"
 msgstr "Hide {label} from pickers"
 
-#: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/provider-eye-toggle.tsx
 #: src/tauri/native-copy.ts
 msgid "Hide {name}"
@@ -25375,10 +25204,6 @@ msgstr "In use: {model}"
 #: src/components/clio/browser-frame.tsx
 msgid "In your browser"
 msgstr "In your browser"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Inches"
-msgstr "Inches"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Include a letter or number in the connection name"
@@ -26401,17 +26226,9 @@ msgctxt "date filter"
 msgid "is"
 msgstr "is"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Isolate"
-msgstr "Isolate"
-
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Isolated worktree"
 msgstr "Isolated worktree"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Isometric"
-msgstr "Isometric"
 
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Issued by: {issuer}"
@@ -30144,15 +29961,6 @@ msgstr "Mean"
 msgid "Mean per token"
 msgstr "Mean per token"
 
-#: src/components/clio/cad-measure-tool.tsx
-#: src/components/clio/cad-model-view.tsx
-msgid "Measure"
-msgstr "Measure"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Measure (M)"
-msgstr "Measure (M)"
-
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Measured"
@@ -30162,7 +29970,6 @@ msgstr "Measured"
 msgid "Measurement export"
 msgstr "Measurement export"
 
-#: src/components/clio/cad-measure-tool.tsx
 #: src/components/clio/science-log-panel.tsx
 msgid "Measurements"
 msgstr "Measurements"
@@ -33071,10 +32878,6 @@ msgstr "No person to ask"
 msgid "No personal details or secrets found"
 msgstr "No personal details or secrets found"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "No perspective: parallel edges stay parallel"
-msgstr "No perspective: parallel edges stay parallel"
-
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "No plan or todos in this conversation yet."
 msgstr "No plan or todos in this conversation yet."
@@ -34584,10 +34387,6 @@ msgstr "Nothing running right now"
 msgid "Nothing saved here yet."
 msgstr "Nothing saved here yet."
 
-#: src/components/clio/cad-measure-state.ts
-msgid "Nothing there to measure. Click on the model."
-msgstr "Nothing there to measure. Click on the model."
-
 #: src/components/clio/a2ui-picker.tsx
 msgid "Nothing to choose from yet."
 msgstr "Nothing to choose from yet."
@@ -34732,10 +34531,6 @@ msgstr "Numerical computation and scientific array processing in Python will sto
 #: src/components/clio/managed-service-target-utils.ts
 msgid "NVIDIA GPU detected."
 msgstr "NVIDIA GPU detected."
-
-#: src/components/clio/cad-measure-state.ts
-msgid "Ø {diameter}, radius {radius}"
-msgstr "Ø {diameter}, radius {radius}"
 
 #: src/components/clio/observability-dock.tsx
 msgid "Observability view"
@@ -36164,7 +35959,6 @@ msgstr "Opening"
 msgid "Opening {label}"
 msgstr "Opening {label}"
 
-#: src/components/clio/cad-file-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
@@ -36592,10 +36386,6 @@ msgstr "Original image"
 msgid "Original tool arguments, result, and diagnostics."
 msgstr "Original tool arguments, result, and diagnostics."
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Orthographic"
-msgstr "Orthographic"
-
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/service-installation-method.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
@@ -36640,10 +36430,6 @@ msgstr "Other packages need it."
 #: src/lib/document-rendition.ts
 msgid "other parts"
 msgstr "other parts"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Other parts"
-msgstr "Other parts"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Other results"
@@ -36954,11 +36740,6 @@ msgctxt "mesh part"
 msgid "Part"
 msgstr "Part"
 
-#: src/components/clio/cad-parts-panel.tsx
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Part {number}"
-msgstr "Part {number}"
-
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Part of {agent}'s default Node.js document stack; removing it may break document generation."
 msgstr "Part of {agentNameType, select, common {the agent's} other {{agent}'s}} default Node.js document stack; removing it may break document generation."
@@ -37005,17 +36786,9 @@ msgstr "partially selected"
 msgid "Partition"
 msgstr "Partition"
 
-#: src/components/clio/cad-parts-panel.tsx
-msgid "Parts"
-msgstr "Parts"
-
 #: src/components/clio/managed-packages-progress.tsx
 msgid "Parts being set up"
 msgstr "Parts being set up"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Parts list"
-msgstr "Parts list"
 
 #: src/components/clio/session-export-menu.tsx
 msgid "passages and images"
@@ -37716,14 +37489,6 @@ msgstr "Plan waiting for your decision"
 msgid "Plan: {title}"
 msgstr "Plan: {title}"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Plane at {axis} = {position}, keeping the side above. Cut faces are filled."
-msgstr "Plane at {axis} = {position}, keeping the side above. Cut faces are filled."
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
-msgstr "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
-
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Planned"
@@ -37985,10 +37750,6 @@ msgstr "PNG image"
 #: src/components/clio/dashboard-view.tsx
 msgid "PNG image (displayed view)"
 msgstr "PNG image (displayed view)"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "PNG image of this view"
-msgstr "PNG image of this view"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "PNG snapshot"
@@ -39208,10 +38969,6 @@ msgstr "Push your private marketplace to a GitHub repository so you can install 
 msgid "Pushed {0} to {1}"
 msgstr "Pushed {0} to {1}"
 
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Put the parts back together"
-msgstr "Put the parts back together"
-
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -39469,10 +39226,6 @@ msgstr "Quit {product}?"
 #: src/lib/health-messages.ts
 msgid "Quit every {agent} on this computer, then start {agent} again."
 msgstr "Quit every {agentNameType, select, common {agent} other {{agent}}} on this computer, then start {agentNameType, select, common {the agent} other {{agent}}} again."
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "Radius"
-msgstr "Radius"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "ran"
@@ -39851,10 +39604,6 @@ msgstr "Read rules apply in every {workspace}. Block wins over Allow."
 #: src/components/clio/tool-invocation.tsx
 msgid "Read session summary"
 msgstr "Read session summary"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Read sizes and measurements in inches instead of millimetres"
-msgstr "Read sizes and measurements in inches instead of millimetres"
 
 #: src/components/clio/skill-tool-presentation.ts
 msgid "Read skill reference"
@@ -43550,10 +43299,6 @@ msgstr "Rewinding…"
 msgid "Rich results"
 msgstr "Rich results"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Right"
-msgstr "Right"
-
 #: src/lib/shortcuts/catalog.ts
 msgid "Right pocket"
 msgstr "Right pocket"
@@ -45562,19 +45307,9 @@ msgstr "Secret access key"
 
 #: src/components/clio/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
-#: src/components/clio/cad-model-view.tsx
-#: src/components/clio/cad-tool-panels.tsx
 #: src/widget-gallery-demos.ts
 msgid "Section"
 msgstr "Section"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Section (S)"
-msgstr "Section (S)"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Section position"
-msgstr "Section position"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Sections"
@@ -45671,10 +45406,6 @@ msgstr "Select"
 #: src/components/clio/scientific-map-view.tsx
 msgid "Select {label}"
 msgstr "Select {label}"
-
-#: src/components/clio/cad-parts-panel.tsx
-msgid "Select {name}"
-msgstr "Select {name}"
 
 #: src/components/clio/conversation-relationships.tsx
 msgid "Select {title}"
@@ -45842,7 +45573,6 @@ msgid "selected"
 msgstr "selected"
 
 #: src/components/clio/agent-answer-activity.tsx
-#: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/model-download-search.tsx
 msgid "Selected"
@@ -45883,10 +45613,6 @@ msgstr "Selected items"
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Selected options"
 msgstr "Selected options"
-
-#: src/components/clio/cad-tool-panels.tsx
-msgid "Selected part"
-msgstr "Selected part"
 
 #: src/widget-preview-app.tsx
 msgid "Selected rows become a precise, reusable reference in the conversation."
@@ -46939,7 +46665,6 @@ msgstr "Show {label} in pickers"
 msgid "Show {label} in Work"
 msgstr "Show {label} in Work"
 
-#: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/provider-eye-toggle.tsx
 #: src/tauri/native-copy.ts
 msgid "Show {name}"
@@ -46963,8 +46688,6 @@ msgid "Show {title}"
 msgstr "Show {title}"
 
 #: src/components/clio/ask-code.tsx
-#: src/components/clio/cad-parts-panel.tsx
-#: src/components/clio/cad-tool-panels.tsx
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
@@ -47074,10 +46797,6 @@ msgstr "Show earlier ones"
 #: src/components/clio/run-record.tsx
 msgid "Show earlier output"
 msgstr "Show earlier output"
-
-#: src/components/clio/cad-model-view.tsx
-msgid "Show edges"
-msgstr "Show edges"
 
 #: src/components/clio/ndp-endpoint-actions.tsx
 msgid "Show endpoint"
@@ -48860,10 +48579,6 @@ msgid "Standard error:\n"
 msgstr "Standard error:\n"
 "{stderr}"
 
-#: src/components/clio/cad-model-view.tsx
-msgid "Standard views"
-msgstr "Standard views"
-
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/school/school-provider.tsx
@@ -49481,10 +49196,6 @@ msgstr "Still waiting for {label} to answer."
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Still waiting. This is taking longer than expected. Check {agent} directly, or try again."
 msgstr "Still waiting. This is taking longer than expected. Check {agentNameType, select, common {the agent} other {{agent}}} directly, or try again."
-
-#: src/components/clio/cad-model-view.tsx
-msgid "STL (binary)"
-msgstr "STL (binary)"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/a2ui-step-list.tsx
@@ -51027,10 +50738,6 @@ msgstr "That conversation is not on this agent service."
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "That did not work."
 msgstr "That did not work."
-
-#: src/components/clio/cad-measure-state.ts
-msgid "That edge is not round. Click a round edge, such as the rim of a hole."
-msgstr "That edge is not round. Click a round edge, such as the rim of a hole."
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That folder couldn’t be read as an extension source on the agent host."
@@ -52637,10 +52344,6 @@ msgstr "The paper could not be built"
 msgid "The parent's original assignment envelope."
 msgstr "The parent's original assignment envelope."
 
-#: src/components/clio/cad-model-view.tsx
-msgid "The parts with their names and colours, for other 3D viewers"
-msgstr "The parts with their names and colours, for other 3D viewers"
-
 #: src/components/clio/managed-service-form.tsx
 msgid "The path to an existing GGUF model file on this computer. Choose a model before starting the server. Installing the runtime does not need one."
 msgstr "The path to an existing GGUF model file on this computer. Choose a model before starting the server. Installing the runtime does not need one."
@@ -53633,23 +53336,9 @@ msgstr "The starting thinking depth for new sessions. You can change it again fr
 msgid "the step"
 msgstr "the step"
 
-#. placeholder {0}: error instanceof Error ? error.message : String(error)
-#: src/components/clio/cad-step.ts
-msgid "The STEP file could not be read: {0}"
-msgstr "The STEP file could not be read: {0}"
-
-#: src/components/clio/cad-step.ts
-msgid "The STEP file could not be read."
-msgstr "The STEP file could not be read."
-
 #: src/components/clio/flow-run-edits.ts
 msgid "the step had already started"
 msgstr "the step had already started"
-
-#. placeholder {0}: error instanceof Error ? error.message : String(error)
-#: src/components/clio/cad-step.ts
-msgid "The STEP reader could not start here: {0}"
-msgstr "The STEP reader could not start here: {0}"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "the step was invalid ({detail})"
@@ -54360,10 +54049,6 @@ msgstr "This becomes the saved card when you save."
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "This belongs to one server or app and stays on this computer."
-
-#: src/components/clio/cad-file-view.tsx
-msgid "This browser can't draw 3D graphics, so the model can't be shown here."
-msgstr "This browser can't draw 3D graphics, so the model can't be shown here."
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "this browser cannot draw 3D graphics (WebGL is off)."
@@ -56156,7 +55841,6 @@ msgstr "Tools: Python, Node.js, the browser and document previews"
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. Tool servers give agents tools, data, and reusable prompts. Remote tools come from tool servers reached by URL and run on that machine."
 msgstr "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. Tool servers give agents tools, data, and reusable prompts. Remote tools come from tool servers reached by URL and run on that machine."
 
-#: src/components/clio/cad-model-view.tsx
 #: src/components/clio/region-coordinate-inputs.tsx
 msgid "Top"
 msgstr "Top"
@@ -58425,10 +58109,6 @@ msgstr "Versions"
 msgid "Versions of {name}"
 msgstr "Versions of {name}"
 
-#: src/components/clio/cad-measure-state.ts
-msgid "Vertex"
-msgstr "Vertex"
-
 #: src/components/clio/settings-schema-copy.ts
 msgid "Vertex region."
 msgstr "Vertex region."
@@ -58548,14 +58228,6 @@ msgstr "View file fullscreen"
 #: src/components/clio/flow-payload-section.tsx
 msgid "View format"
 msgstr "View format"
-
-#: src/components/clio/cad-gizmo.tsx
-msgid "View from {axis}"
-msgstr "View from {axis}"
-
-#: src/components/clio/cad-gizmo.tsx
-msgid "View from an axis"
-msgstr "View from an axis"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "View image"
@@ -59455,10 +59127,6 @@ msgstr "What this view may use"
 #: src/components/clio/settings-operations.tsx
 msgid "What to do next"
 msgstr "What to do next"
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "What to measure"
-msgstr "What to measure"
 
 #: src/components/clio/memory-create.tsx
 msgid "What to remember"
@@ -61222,7 +60890,3 @@ msgstr "Zoom, comment and download from the toolbar. More has the rest."
 #: src/components/clio/image-resource-view.tsx
 msgid "Zoomable image {name}"
 msgstr "Zoomable image {name}"
-
-#: src/components/clio/cad-measure-tool.tsx
-msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
-msgstr "ΔX {x}  ΔY {y}  ΔZ {z}"
