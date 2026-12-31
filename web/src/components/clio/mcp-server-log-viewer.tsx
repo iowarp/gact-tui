@@ -3,7 +3,7 @@ import { TransportError } from '@clio/core/v3';
 import { ArrowDownToLineIcon, ArrowUpToLineIcon, DownloadIcon, HistoryIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

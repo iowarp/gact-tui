@@ -18,7 +18,7 @@ import {
 } from 'react';
 import { Frame, FrameHeader, FramePanel, FrameTitle } from '@/components/reui/frame';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { cn } from '@clio/view-kit/react/cn';
 import { useHasConnection } from '@/providers/connection-provider';
 import {

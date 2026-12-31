@@ -4,7 +4,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 
 import { cn } from '@clio/view-kit/react/cn';
 import { DismissToastsOnOpen } from '@/components/ui/sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { XIcon } from 'lucide-react';
 import { useModalFocusReturn } from './modal-focus';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

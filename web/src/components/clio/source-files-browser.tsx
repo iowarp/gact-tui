@@ -1,7 +1,7 @@
 import type { SourceEntry } from '@clio/core/v3';
 import { ArrowUpIcon, FileIcon, FolderIcon, SearchIcon } from 'lucide-react';
 import { useId } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';

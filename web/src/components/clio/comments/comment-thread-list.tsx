@@ -2,7 +2,7 @@ import type { ArtifactReview } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { MessageResponse } from '@/components/ai-elements/message';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';

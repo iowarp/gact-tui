@@ -1,5 +1,5 @@
 import { HourglassIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { PluginTabState } from '@/lib/a2ui/plugin-tab-store';
 import { CloseIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { StateView } from './primitives/state-view';

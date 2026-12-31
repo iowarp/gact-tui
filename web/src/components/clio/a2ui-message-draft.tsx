@@ -4,7 +4,7 @@ import { ChevronDownIcon, CopyIcon, MailIcon, PenLineIcon, SendIcon } from 'luci
 import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import {
   DropdownMenu,
@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { copyText } from '@/lib/clipboard';
 import gmailMark from '../../../../branding/provider-logos/gmail.svg';
 import outlookMark from '../../../../branding/provider-logos/outlook.svg';

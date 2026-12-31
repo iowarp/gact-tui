@@ -1,7 +1,7 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ArrowUpRightIcon, ChevronDownIcon, MessageCircleQuestionIcon } from 'lucide-react';
 import { useId, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { followTranscriptLink } from '@/lib/inline-question';
 import { useQuestionAnswer } from './question-answer-context';

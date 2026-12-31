@@ -1,7 +1,7 @@
 import type { PromptBasis } from '@clio/core/v3';
 import { SyringeIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /**

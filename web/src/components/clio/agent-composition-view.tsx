@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { useDraftAgentChange, type DraftAgent } from '@/hooks/use-draft-agent-change';

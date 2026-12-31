@@ -1,7 +1,7 @@
 import type { PermissionPolicy, Workspace } from '@clio/core/v3';
 import { CopyIcon, CopyPlusIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

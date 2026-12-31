@@ -3,7 +3,7 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { m, useIsPresent } from 'motion/react';
 import { forwardRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { isOfflineError } from '@/lib/list-state';
 import { cn } from '@clio/view-kit/react/cn';

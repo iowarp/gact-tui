@@ -7,8 +7,17 @@
   "exports": {
     ".": "./src/index.ts",
     "./view-kit.css": "./src/view-kit.css",
+    "./react/badge": "./src/react/badge.tsx",
+    "./react/button": "./src/react/button.tsx",
+    "./react/checkbox": "./src/react/checkbox.tsx",
     "./react/cn": "./src/react/cn.ts",
-    "./react/icon-vocabulary": "./src/react/icon-vocabulary.ts"
+    "./react/icon-vocabulary": "./src/react/icon-vocabulary.ts",
+    "./react/skeleton": "./src/react/skeleton.tsx",
+    "./react/slider": "./src/react/slider.tsx",
+    "./react/spinner": "./src/react/spinner.tsx",
+    "./react/tabs": "./src/react/tabs.tsx",
+    "./react/toggle": "./src/react/toggle.tsx",
+    "./react/toggle-group": "./src/react/toggle-group.tsx"
   },
   "scripts": {
     "build": "vite build",

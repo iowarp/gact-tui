@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { brand } from '@brand';
 import { ExternalLinkIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useRepository } from '@/hooks/use-repository';
 import { PROTOCOL } from '@/lib/brand-vocabulary';

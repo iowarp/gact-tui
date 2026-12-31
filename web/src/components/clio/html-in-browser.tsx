@@ -1,6 +1,6 @@
 import { GlobeIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useOpenFileInBrowser } from '@/hooks/use-open-file-in-browser';
 import type { BrowserFileTarget } from '@/lib/html-in-browser';
 import { FileTextView } from './file-text-view';

@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   DropdownMenu,

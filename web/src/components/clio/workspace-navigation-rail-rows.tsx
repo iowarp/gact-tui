@@ -1,6 +1,6 @@
 import { CircleAlertIcon, LoaderCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { StateView } from '@/components/clio/primitives/state-view';

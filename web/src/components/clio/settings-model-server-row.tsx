@@ -1,7 +1,7 @@
 import type { LanguageModelPreset, SavedServer } from '@clio/core/v3';
 import { ServerIcon } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

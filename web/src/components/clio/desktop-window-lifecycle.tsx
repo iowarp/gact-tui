@@ -10,8 +10,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Spinner } from '@/components/ui/spinner';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { useDesktopZoom } from '@/hooks/use-desktop-zoom';
 import { vocab } from '@/lib/brand-vocabulary';
 import { isMacOS, isWindows } from '@/lib/platform';

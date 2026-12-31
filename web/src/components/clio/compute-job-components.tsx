@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';

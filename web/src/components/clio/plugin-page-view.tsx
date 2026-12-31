@@ -9,7 +9,7 @@ import {
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';

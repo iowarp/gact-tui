@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { copyText } from '@/lib/clipboard';
 import {

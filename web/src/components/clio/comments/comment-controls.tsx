@@ -1,7 +1,7 @@
 import type { CommentMode } from '@clio/core/v3';
 import { GripVerticalIcon, ListIcon, SendIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,

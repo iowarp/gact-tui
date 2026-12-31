@@ -1,7 +1,7 @@
 import type { SourceOperation } from '@clio/core/v3';
 import { useState } from 'react';
 import { useCountUp } from '@/hooks/use-count-up';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   AlertDialog,
   AlertDialogAction,

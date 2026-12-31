@@ -1,6 +1,6 @@
 import { CircleArrowUpIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 

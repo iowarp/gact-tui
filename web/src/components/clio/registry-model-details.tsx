@@ -24,7 +24,7 @@ import {
 import { hubTaskLabel } from '@/lib/model-facets';
 import { modelFactSummary, parameterSizeLabel } from '@/lib/model-facts';
 import { formatBytes } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';

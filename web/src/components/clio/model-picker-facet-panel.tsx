@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import {
   filterFacetGroups,
   mainFacetGroups,

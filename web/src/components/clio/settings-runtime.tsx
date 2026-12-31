@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CopyIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';

@@ -21,7 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { t } from '@lingui/core/macro';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { AttentionDraftContext } from '@/components/clio/attention-drafts';
 import { ClioCommandMenu } from '@/components/clio/command-menu';

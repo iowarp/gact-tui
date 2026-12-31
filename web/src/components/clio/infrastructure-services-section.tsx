@@ -2,7 +2,7 @@ import type { ProvenanceConnectionInput } from '@clio/core/v3';
 import { ActivityIcon, ArrowRightIcon, CpuIcon, LinkIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';

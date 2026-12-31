@@ -2,7 +2,7 @@ import type { LanguageModelPreset } from '@clio/core/v3';
 import { DownloadIcon } from 'lucide-react';
 import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';

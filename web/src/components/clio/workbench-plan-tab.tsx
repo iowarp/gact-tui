@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { planOriginLabel, planStatusLabel } from '@/lib/plan-status';
 import { useLiveStore } from '@/store/live-store';

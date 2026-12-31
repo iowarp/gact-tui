@@ -3,7 +3,7 @@ import { CheckIcon, GripVerticalIcon } from 'lucide-react';
 import { ConfigureIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,

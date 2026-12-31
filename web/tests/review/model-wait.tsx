@@ -10,7 +10,7 @@ import { ConversationDisplayProvider } from '../../src/providers/conversation-di
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { TranscriptDisclosures } from '../../src/components/clio/transcript-disclosures';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioComposer } from '../../src/components/clio/composer';
 
 const client = new QueryClient({

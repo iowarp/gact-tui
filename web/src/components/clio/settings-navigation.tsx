@@ -5,7 +5,7 @@ import { groupedSettingsSections, hostSection } from '@/lib/settings-window-rout
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDownIcon, SearchIcon } from 'lucide-react';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import {
   Command,
   CommandEmpty,

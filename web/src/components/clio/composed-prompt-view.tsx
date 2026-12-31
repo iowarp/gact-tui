@@ -1,8 +1,8 @@
 import type { AgentResolution } from '@clio/core/v3';
 import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { lazy, Suspense, useDeferredValue, useState, type ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,

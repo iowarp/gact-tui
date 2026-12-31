@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { ExternalLinkIcon, Maximize2Icon, Minimize2Icon, SparklesIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ExternalLink } from '@/components/ui/external-link';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ChangelogEntry } from '@/lib/changelog';
 import {

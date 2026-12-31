@@ -14,7 +14,7 @@ import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { useConnector } from '@/hooks/use-connectors';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
 import { ExternalLink } from '@/components/ui/external-link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LogInIcon } from 'lucide-react';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useOfferList } from '@/hooks/use-offer-list';
 import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { OfferListDialog } from './offer-list-dialog';

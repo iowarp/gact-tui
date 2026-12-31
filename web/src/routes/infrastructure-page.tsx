@@ -21,7 +21,7 @@ import { navTabsFloorWidth, navTabsMinWidth } from '@/components/clio/primitives
 import { useInterfaceScale } from '@/theme/runtime';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { InfrastructureTools } from '@/components/clio/infrastructure-tools';
 import { InfrastructureRuntimePackages } from '@/components/clio/infrastructure-runtime-packages';
 import { InfraTabActionsProvider } from '@/components/clio/infrastructure-tab-actions';

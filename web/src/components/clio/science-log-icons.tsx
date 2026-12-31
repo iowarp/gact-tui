@@ -15,7 +15,7 @@ import {
   SwordsIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
 import type { ScienceState, StudyNode } from './science-log-model';

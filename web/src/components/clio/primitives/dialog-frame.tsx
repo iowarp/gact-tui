@@ -8,7 +8,7 @@ import {
   type Ref,
 } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {

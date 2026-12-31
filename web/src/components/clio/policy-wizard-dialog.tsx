@@ -26,8 +26,8 @@ import {
   StepperTitle,
   StepperTrigger,
 } from '@/components/reui/stepper';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Dialog,
   DialogContent,

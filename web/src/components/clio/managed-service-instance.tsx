@@ -1,6 +1,6 @@
 import type { ManagedServiceDefinition } from '@clio/core/v3';
 import { useId, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { instanceNameProblem } from './managed-service-gpus';

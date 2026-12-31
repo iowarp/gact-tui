@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PackageXIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

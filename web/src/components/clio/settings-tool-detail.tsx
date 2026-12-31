@@ -6,7 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { scrollParent } from '@/hooks/use-seen-in-view';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   CALLERS_TEXT,
   PERMISSION_TEXT,

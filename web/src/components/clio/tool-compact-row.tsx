@@ -1,7 +1,7 @@
 import type { ToolInvocation } from '@clio/core/v3';
 import { createElement, Fragment, useState, type ReactNode } from 'react';
 import { CheckIcon, CopyIcon, OctagonMinusIcon, ShieldQuestionIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { CollapsibleTrigger } from '@/components/ui/collapsible';
 import { copyText } from '@/lib/clipboard';
 import { formatDuration } from '@/lib/format';

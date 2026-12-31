@@ -1,6 +1,6 @@
 import { HandshakeIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { usePeerCardCheck, type usePeerActions } from '@/hooks/use-peer-actions';

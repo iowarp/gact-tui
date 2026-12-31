@@ -4,7 +4,7 @@ import { ChoicePickerApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { useId, useState } from 'react';
 import { z } from 'zod';
 import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { FieldError } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SegmentedControl } from './primitives/segmented-control';

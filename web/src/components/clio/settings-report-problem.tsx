@@ -5,8 +5,8 @@ import { CheckIcon, CopyIcon, DownloadIcon, SendIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Select,
   SelectContent,

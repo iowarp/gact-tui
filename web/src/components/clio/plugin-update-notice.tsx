@@ -2,7 +2,7 @@ import type { PluginFileUpdate } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { AppWindowIcon, FileDiffIcon, PencilLineIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { viewPlace, viewTitle } from '@/lib/plugin-card-text';

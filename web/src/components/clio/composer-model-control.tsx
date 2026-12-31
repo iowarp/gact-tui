@@ -1,5 +1,5 @@
 import { TriangleAlertIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ClioModelOption } from '@/lib/model-options';
 import { ProviderConnectCard } from './a2ui-connect-card';

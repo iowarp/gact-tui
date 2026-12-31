@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Ansi from 'ansi-to-react';
 import { FileTextIcon } from 'lucide-react';
 import { resolveAnsiComponent } from '@/components/ai-elements/terminal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@clio/view-kit/react/cn';
 import { asRecord } from './tool-result-shared';

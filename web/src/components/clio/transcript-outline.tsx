@@ -2,7 +2,7 @@ import type { AttentionAvailable, Message } from '@clio/core/v3';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BookmarkIcon, ListTreeIcon } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { type AttentionMinimapMark, attentionMinimapMarks } from '@/lib/attention-minimap-marks';

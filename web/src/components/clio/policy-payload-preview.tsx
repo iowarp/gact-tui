@@ -1,6 +1,6 @@
 import { CodeIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 import { Tag } from './primitives/tag';
 

@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 /** Quiet disclosure shared by the context's sources, snapshot and settings. */

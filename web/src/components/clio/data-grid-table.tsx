@@ -6,7 +6,7 @@ import {
   type DataGridTableInstance,
   useDataGrid,
 } from '@/components/reui/data-grid/data-grid';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { cn } from '@clio/view-kit/react/cn';
 import { ph, plural, t } from '@lingui/core/macro';
 

@@ -1,5 +1,5 @@
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { NamedTooltip } from './primitives/icon-button';
 import { SshJumpHostList } from './ssh-jump-host-list';

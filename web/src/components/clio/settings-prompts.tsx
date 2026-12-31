@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellIcon, FileTextIcon, FolderIcon, ScrollTextIcon, SquareSlashIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
 import { useRepository } from '@/hooks/use-repository';
 import { commandGroups, commandSource } from '@/lib/command-table';

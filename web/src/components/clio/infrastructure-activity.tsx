@@ -2,7 +2,7 @@ import type { InfrastructureInventory } from '@clio/core/v3';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLinkIcon, SearchIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';
 import { InfrastructureActivityRow } from './infrastructure-activity-row';

@@ -1,6 +1,6 @@
 import type { ProblemReport } from '@clio/core/v3';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { formatDateTime } from '@/lib/locale-format';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@clio/view-kit/react/cn';

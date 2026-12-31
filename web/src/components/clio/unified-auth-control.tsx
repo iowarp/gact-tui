@@ -14,7 +14,7 @@ import {
   LogOutIcon,
 } from 'lucide-react';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

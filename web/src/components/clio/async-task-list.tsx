@@ -3,7 +3,7 @@ import { ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { CloseIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState } from 'react';
 import { useWorkTaskFocus } from './work-task-focus';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   AlertDialog,

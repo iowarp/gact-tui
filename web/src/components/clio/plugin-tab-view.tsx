@@ -4,7 +4,7 @@ import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
 import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   cancelPluginTabOpen,
   openPluginTab,

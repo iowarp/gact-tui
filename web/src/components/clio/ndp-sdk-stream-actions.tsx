@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { NDPRecord } from './ndp-endpoint-data';
 import { t } from '@lingui/core/macro';
 

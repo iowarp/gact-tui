@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useBehaviorModes } from '@/hooks/use-behaviors';
 import { MODE_LABELS } from '@/lib/behavior-modes';
 import { PluginActivityWindow } from './plugin-activity';

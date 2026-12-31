@@ -2,12 +2,12 @@ import type { Artifact } from '@clio/core/v3';
 import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatBytes } from '@/lib/format';
 import { ArtifactTypeIcon } from './artifact-type-icon';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { downloadBytes } from './surface-export';
 import { t } from '@lingui/core/macro';
 

@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import { CircleAlertIcon, WaypointsIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,

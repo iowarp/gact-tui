@@ -1,7 +1,7 @@
 import type { Artifact } from '@clio/core/v3';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,

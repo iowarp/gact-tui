@@ -29,8 +29,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@clio/view-kit/react/button';
+import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import type { WorkspaceReference } from '@clio/core/v3';
 import {

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { AGENT_PROSE_CLASS } from '@/components/clio/agent-prose';
 import { answerText } from '@/components/clio/flow-run-edits';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';

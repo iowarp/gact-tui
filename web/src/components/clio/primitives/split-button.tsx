@@ -1,6 +1,6 @@
 import { memo, useState, type ComponentProps, type ReactNode } from 'react';
 import { ChevronDownIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

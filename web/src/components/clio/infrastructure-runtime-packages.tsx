@@ -2,7 +2,7 @@ import type { RuntimeEcosystem, RuntimeEcosystemState, RuntimePackage } from '@c
 import { PackageIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

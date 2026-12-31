@@ -20,7 +20,7 @@ import {
 } from '@/lib/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
 import { CodeBlock } from '@/components/ai-elements/code-block';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   DropdownMenu,

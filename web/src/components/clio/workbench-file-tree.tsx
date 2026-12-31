@@ -2,7 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FileTreeIcon } from '@/components/ai-elements/file-tree';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { formatBytes, formatCompactBytes } from '@/lib/format';
 import { splitForMiddleTruncation } from '@/lib/middle-truncate';
 import { isTextTruncated } from '@/lib/truncation';

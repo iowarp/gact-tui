@@ -1,7 +1,7 @@
 import type { InfrastructureTarget, SftpCredentials } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,

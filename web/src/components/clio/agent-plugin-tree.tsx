@@ -7,8 +7,8 @@ import {
 } from '@clio/core/v3';
 import { BoxesIcon, ChevronRightIcon, PackageIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePluginNames } from '@/hooks/use-plugin-names';

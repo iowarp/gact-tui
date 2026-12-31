@@ -1,7 +1,7 @@
 import type { ScheduledTurn } from '@clio/core/v3';
 import { Clock3Icon, PauseIcon, PlayIcon, ZapIcon } from 'lucide-react';
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

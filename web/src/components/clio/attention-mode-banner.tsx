@@ -1,6 +1,6 @@
 import { attentionDomainLabel, type AttentionAvailable } from '@clio/core/v3';
 import { RadarIcon, TriangleAlertIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AttentionModeState } from '@/hooks/use-attention-mode';
 import { attentionDomainColor } from '@/lib/attention-domain-colors';

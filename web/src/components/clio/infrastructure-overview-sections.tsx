@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog } from '@/components/ui/dialog';
 import { useAllJobs } from '@/hooks/use-job-snapshots';
 import { useProviderGroups } from '@/hooks/use-provider-groups';

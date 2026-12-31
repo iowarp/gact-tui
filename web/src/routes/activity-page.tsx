@@ -36,7 +36,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import { isComputeJobActive } from '@/lib/compute-job-helpers';

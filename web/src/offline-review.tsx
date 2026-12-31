@@ -40,7 +40,7 @@ import { useA2uiSessionRegistry } from './lib/a2ui/processor-store';
 import { ClioA2UISurface } from './components/clio/a2ui-surface';
 import './index.css';
 import { configureArchiveMapWorker } from './lib/session-export/map-worker';
-import { Button } from './components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from './components/ui/tooltip';
 import { IconButton } from './components/clio/primitives/icon-button';
 import type { RunsSelection } from './components/clio/runs-explorer';

@@ -1,7 +1,7 @@
 import type { McpServerLogScope, McpServerStderrLog } from '@clio/core/v3';
 import { ScrollTextIcon } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { formatBytes } from '@/lib/format';
 import { McpServerLogDialog } from './mcp-server-log-viewer';
 import { TechnicalDetails } from './technical-details';

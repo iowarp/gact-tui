@@ -11,8 +11,8 @@ import {
 } from 'lucide-react';
 import { createElement, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@clio/view-kit/react/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';

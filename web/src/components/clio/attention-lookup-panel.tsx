@@ -7,8 +7,8 @@ import type {
 } from '@clio/core/v3';
 import { LayersIcon, RadarIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@clio/view-kit/react/button';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { useRepository } from '@/hooks/use-repository';
 import { useSelectionAction } from '@/hooks/use-selection-action';
 import { useAttentionAvailable } from '@/lib/attention-availability';

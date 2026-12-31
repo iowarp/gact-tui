@@ -6,7 +6,7 @@ import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import { inlineSelectionKey } from '@/lib/a2ui/inline-selection-key';
 import { cn } from '@clio/view-kit/react/cn';
 import { MousePointerSquareDashedIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { LoadingFeedback, LoadingFailure } from './loading-feedback';
 import { ChartDataNotice } from './chart-data-notice';
 import { ChartHeader } from './a2ui-chart-header';

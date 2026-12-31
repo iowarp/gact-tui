@@ -8,7 +8,7 @@ import {
   type RootProps,
 } from 'react-day-picker';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@clio/view-kit/react/button';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
 import { el, enUS, es, ja } from 'react-day-picker/locale';
 import { formatLocale } from '@/lib/locale-format';

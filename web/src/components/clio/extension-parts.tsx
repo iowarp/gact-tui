@@ -1,6 +1,6 @@
 import { EyeIcon, TriangleAlertIcon } from 'lucide-react';
 import { Fragment, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

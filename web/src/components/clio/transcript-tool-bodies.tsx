@@ -2,7 +2,7 @@ import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { Terminal, TerminalContent } from '@/components/ai-elements/terminal';
 import { PanelRightIcon, WrapTextIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TokenSpan } from '@/components/ai-elements/code-block';
 import { languageForPath } from '@/lib/code-language';
 import { cn } from '@clio/view-kit/react/cn';

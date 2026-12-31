@@ -9,7 +9,7 @@ import { ClioComposer } from '../../src/components/clio/composer';
 import { GeneralSettings } from '../../src/components/clio/settings-general';
 import { WorkspaceResourceBrowser } from '../../src/components/clio/workspace-resource-browser';
 import { WorkspaceResourceView } from '../../src/components/clio/workspace-resource-view';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';

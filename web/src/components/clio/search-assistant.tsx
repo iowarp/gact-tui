@@ -5,7 +5,7 @@ import { ArrowLeftIcon, ChevronDownIcon, SendIcon, SparklesIcon } from 'lucide-r
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import {

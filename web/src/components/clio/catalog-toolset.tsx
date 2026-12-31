@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Sheet,
   SheetContent,

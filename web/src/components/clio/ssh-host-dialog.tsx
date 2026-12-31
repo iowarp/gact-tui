@@ -3,7 +3,7 @@ import { SftpAuthenticationFields } from './sftp-authentication-fields';
 import { ChevronDownIcon, FileKey2Icon, PlugIcon, TerminalSquareIcon } from 'lucide-react';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

@@ -15,7 +15,7 @@ import { defineShortcuts } from '@/lib/shortcuts/registry';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { openAutomationsTab } from '@/lib/automations-tab';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { IconButton } from './primitives/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';

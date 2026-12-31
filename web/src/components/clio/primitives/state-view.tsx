@@ -11,7 +11,7 @@ import {
   InboxIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';

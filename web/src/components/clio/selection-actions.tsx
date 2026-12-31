@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { useOverlayContainer } from '@/components/ui/overlay-container';
 import { useSelectionActionRegistry } from '@/hooks/use-selection-action';

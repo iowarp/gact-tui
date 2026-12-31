@@ -19,7 +19,7 @@ import { registryModelTags } from '@/lib/registry-model-tags';
 import { displayedTags } from '@/lib/model-capability-tags';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog,

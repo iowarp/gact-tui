@@ -6,7 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useKeysPresentation, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';

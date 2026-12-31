@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { FileTextIcon, ImageIcon, LayersIcon, WrenchIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

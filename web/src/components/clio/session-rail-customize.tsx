@@ -3,7 +3,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { useId } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import { AddIcon, AdjustIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { IconButton } from '@/components/clio/primitives/icon-button';

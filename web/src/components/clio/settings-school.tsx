@@ -1,5 +1,5 @@
 import { CheckCircle2Icon, CircleDashedIcon, CircleSlashIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { schoolCatalog } from '@/lib/school/catalog';

@@ -1,6 +1,6 @@
 import type { MyPlugins, PluginFile, Workspace } from '@clio/core/v3';
 import { FolderOpenIcon, LayersIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,

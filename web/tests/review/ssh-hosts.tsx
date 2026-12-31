@@ -5,7 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
 import { SshHostsManagerDialog } from '../../src/components/clio/ssh-hosts-manager-dialog';
 import { SshHostPicker } from '../../src/components/clio/ssh-host-picker';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { sshHostUsesProfile, type SshHost } from '../../src/lib/ssh-hosts';
 
 // Test-only transport adapter. Profile data and mutations come from the real

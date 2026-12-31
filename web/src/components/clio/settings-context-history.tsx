@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRightIcon, FileArchiveIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Progress } from '@/components/ui/progress';
 import { useRepository } from '@/hooks/use-repository';
 import { isPrimarySession } from '@/lib/recent-sessions';

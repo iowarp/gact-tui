@@ -1,6 +1,6 @@
 import { ChevronDownIcon, LogInIcon } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { signInBrowserTooltip } from '@/lib/open-link';

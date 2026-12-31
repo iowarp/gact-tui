@@ -4,8 +4,8 @@ import { ArchiveIcon, CheckIcon, LayersIcon, type LucideIcon } from 'lucide-reac
 import { AddIcon, CloseIcon, EditIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@clio/view-kit/react/button';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';

@@ -4,7 +4,7 @@ import { SourceSftpTarget } from './source-sftp-target';
 import type { InfrastructureTarget, SftpCredentials } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { CircleAlertIcon } from 'lucide-react';
 import { IconButton } from './primitives/icon-button';
 import { SourceField, SourceStatusLine } from './source-form-parts';

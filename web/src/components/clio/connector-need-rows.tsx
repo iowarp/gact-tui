@@ -1,8 +1,8 @@
 import type { Connector, ConnectorNeed } from '@clio/core/v3';
 import { KeyRoundIcon, LogInIcon } from 'lucide-react';
 import { useId } from 'react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Input } from '@/components/ui/input';
 import {
   Select,

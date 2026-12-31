@@ -9,7 +9,7 @@ import { useNdpCache } from '@/hooks/use-ndp-cache';
 import { ndpSearchText } from './use-ndp-catalog';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Command,

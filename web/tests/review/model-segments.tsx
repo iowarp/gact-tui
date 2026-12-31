@@ -5,7 +5,7 @@ import '../../src/index.css';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 
 const first = { provider_id: 'codex', model_id: 'gpt-6-luna' };
 const second = { provider_id: 'codex', model_id: 'gpt-5.6-luna' };

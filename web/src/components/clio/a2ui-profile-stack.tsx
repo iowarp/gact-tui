@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { t, ph, plural } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { readThemeColor } from '@/theme/runtime';
 import { categoryColor } from './category-colors';
 import { axisTicks } from './field-contours';

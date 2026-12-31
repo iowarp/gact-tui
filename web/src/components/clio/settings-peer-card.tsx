@@ -8,7 +8,7 @@ import {
   KeyRoundIcon,
 } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ExternalLink } from '@/components/ui/external-link';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';

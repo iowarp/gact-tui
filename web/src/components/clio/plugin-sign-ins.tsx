@@ -2,7 +2,7 @@ import type { PluginSignIn } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { KeyRoundIcon } from 'lucide-react';
 import { useId, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { signInSentence } from '@/lib/plugin-card-text';

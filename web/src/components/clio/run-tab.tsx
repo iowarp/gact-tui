@@ -4,7 +4,7 @@ import { ArrowLeftIcon, CircleStopIcon, ClockIcon, ExternalLinkIcon } from 'luci
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ProviderConnectCard } from '@/components/clio/a2ui-connect-card';
 import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';

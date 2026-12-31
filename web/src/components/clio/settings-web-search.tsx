@@ -8,7 +8,7 @@ import {
   type WebSearchSource,
 } from '@clio/core/v3';
 import { Sortable } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';

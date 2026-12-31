@@ -1,8 +1,8 @@
 import type { ContextSnapshot } from '@clio/core/v3';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import {
   AlertDialog,
   AlertDialogAction,

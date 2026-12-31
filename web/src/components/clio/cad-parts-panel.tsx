@@ -1,8 +1,8 @@
 import { ph, plural, t } from '@lingui/core/macro';
 import * as THREE from 'three';
 import { EyeOffIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { cn } from '@clio/view-kit/react/cn';
 import type { MeshPart } from './mesh-viewport-mesh';
 

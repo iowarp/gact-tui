@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { CheckIcon, ExternalLinkIcon, Loader2Icon, MicIcon } from 'lucide-react';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './primitives/icon-button';
 import { VoiceLevelMeter } from './voice-level-meter';

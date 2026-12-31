@@ -1,8 +1,8 @@
 import type { FlowCallTurn, FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
 import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import {
   useFlowTaskInput,
   useParentFlowRefresh,

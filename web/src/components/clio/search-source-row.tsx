@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import type { SearchSource } from '@clio/core/v3';
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon } from 'lucide-react';
 import { SortableItem, SortableItemHandle } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Label } from '@/components/ui/label';
 import {
   searchSourceAllowance,

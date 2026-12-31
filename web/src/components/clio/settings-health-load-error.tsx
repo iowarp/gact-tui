@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { cn } from '@clio/view-kit/react/cn';
 import { StateView } from './primitives/state-view';
 import { notOffered, plainReason } from './settings-health-reason';

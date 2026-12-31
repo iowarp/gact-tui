@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import { Switch } from '@/components/ui/switch';
 import { useFleetSettings } from '@/hooks/use-fleet-settings';
 import { useProviderGroups } from '@/hooks/use-provider-groups';

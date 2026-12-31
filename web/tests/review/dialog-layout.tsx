@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogClose,

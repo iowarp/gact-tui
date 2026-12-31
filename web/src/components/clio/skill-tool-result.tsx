@@ -1,6 +1,6 @@
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { BoundedResult } from './bounded-result';

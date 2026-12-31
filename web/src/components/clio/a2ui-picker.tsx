@@ -4,7 +4,7 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useId, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ClioDataTable, type ClioDataColumn, type ClioDataRow } from './data-table';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,

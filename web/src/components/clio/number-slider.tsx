@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { NumberField, NumberFieldGroup, NumberFieldInput } from '@/components/reui/number-field';
 import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import {
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,

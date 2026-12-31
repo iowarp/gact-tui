@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { vocab } from '@/lib/brand-vocabulary';
 import { infrastructureRecovery, onInfrastructureRecovery } from '@/tauri/ssh-recovery-progress';
 import { t } from '@lingui/core/macro';

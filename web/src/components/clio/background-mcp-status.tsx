@@ -2,7 +2,7 @@ import type { InfrastructureDependency } from '@clio/core/v3';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { preparationReasonSentence } from '@/lib/mcp-preparation';

@@ -12,7 +12,7 @@ import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import {

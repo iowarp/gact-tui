@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { MAX_STATE_LINE_CHARS, MAX_STATE_LINES, type ViewOpening } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';

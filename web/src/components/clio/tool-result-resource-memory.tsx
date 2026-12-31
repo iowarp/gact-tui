@@ -3,8 +3,8 @@ import { ChevronRightIcon, CircleAlertIcon, MessageSquareIcon, SearchIcon } from
 import { GroundedMessageResponse } from './grounded-message-response';
 import { BoundedResult } from './bounded-result';
 import { PresentationLink } from './presentation-link';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@clio/view-kit/react/button';
+import { Badge } from '@clio/view-kit/react/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@clio/view-kit/react/cn';
 import { BlockBody, PagedBlock } from './tool-result-primitives';

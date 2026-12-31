@@ -18,8 +18,8 @@ import {
   CascaderVirtualItems,
 } from '@/components/reui/cascader/cascader-virtual';
 import type { CascaderNode } from '@/components/reui/cascader/cascader-types';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@clio/view-kit/react/button';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useProgressiveModelCatalog } from './use-progressive-model-catalog';
 import { useHiddenProviders } from '@/hooks/use-hidden-providers';

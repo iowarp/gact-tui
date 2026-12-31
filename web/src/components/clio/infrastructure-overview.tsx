@@ -6,7 +6,7 @@ import { useEffectivePolicy, useTelemetryStatus } from '@/hooks/use-policy-telem
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';

@@ -2,7 +2,7 @@ import { isA2uiLoopbackLink, type BrowserLiveState } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { BanIcon, CheckIcon, CopyIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionIsLocal } from '@/lib/connection';
 import { useActiveDeviceSignIn } from '@/lib/device-sign-in';

@@ -1,6 +1,6 @@
 import type { Connector, ConnectorNeed, PluginEntry } from '@clio/core/v3';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectorActions, useConnectorChanges } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
 import { connectorSetupWords } from '@/lib/connector-plugin';

@@ -30,7 +30,7 @@ import { ClioAppShell } from '../../src/components/clio/app-shell';
 import { ClioConversationWelcome } from '../../src/components/clio/conversation-welcome';
 import { ClioWorkbench, type ClioWorkbenchOpenRequest } from '../../src/components/clio/workbench';
 import { Sidebar, SidebarContent } from '../../src/components/ui/sidebar';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '../../src/components/ui/tooltip';
 import { createRepository } from '../../src/lib/connection';
 import { connectionScope } from '../../src/lib/connection-scope';

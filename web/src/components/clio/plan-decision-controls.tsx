@@ -31,7 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,

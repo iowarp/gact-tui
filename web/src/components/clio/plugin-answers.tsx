@@ -1,6 +1,6 @@
 import type { PluginAppliesTo, PluginOpens, PluginQuestionAnswer } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Select,
   SelectContent,

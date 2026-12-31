@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { AgentEntry, ToolInvocation } from '@clio/core/v3';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@clio/view-kit/react/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@clio/view-kit/react/tabs';
 import { ContentMarkdown } from './content-markdown';
 import { BoundedResult } from './bounded-result';
 import { PagedBlock } from './tool-result-primitives';

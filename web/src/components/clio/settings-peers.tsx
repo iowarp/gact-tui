@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { usePeerActions } from '@/hooks/use-peer-actions';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import { vocab } from '@/lib/brand-vocabulary';

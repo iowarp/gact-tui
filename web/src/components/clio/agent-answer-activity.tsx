@@ -18,8 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import { formatDuration } from '@/lib/format';
 import { ActivityBody, ActivityDisclosure, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';

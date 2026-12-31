@@ -21,7 +21,7 @@ import {
   type RefObject,
 } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent } from '@/components/ui/popover';
 import type { ClioMenuRequest } from '@/lib/clio-menu-request';

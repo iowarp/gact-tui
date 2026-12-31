@@ -12,7 +12,7 @@ import {
 import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { RefreshButton } from './refresh-button';
 import {
   AlertDialog,

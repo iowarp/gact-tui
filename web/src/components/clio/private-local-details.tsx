@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import type { AgentEntry, LocalLibrary } from '@clio/core/v3';
 import { CopyIcon, FileIcon, FolderIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

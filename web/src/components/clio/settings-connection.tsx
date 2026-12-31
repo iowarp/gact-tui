@@ -11,7 +11,7 @@ import { SaveBar } from '@/components/clio/primitives/save-bar';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsSectionHeading } from '@/components/clio/settings-section-heading';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

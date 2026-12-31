@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

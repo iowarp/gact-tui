@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ComponentType, SVGProps } from 'react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 

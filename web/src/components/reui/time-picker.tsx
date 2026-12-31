@@ -18,7 +18,7 @@ import type { ComponentProps, KeyboardEvent as ReactKeyboardEvent, ReactNode, Re
 import { cn } from '@clio/view-kit/react/cn';
 import { flushSync } from 'react-dom';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   InputGroup,
   InputGroupAddon,

@@ -11,7 +11,7 @@ import { splitTrailingErrorCode } from '@/lib/trailing-error-code';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { ClosedViewCard } from './closed-view-card';
 import { McpAppCard } from './mcp-app-card';

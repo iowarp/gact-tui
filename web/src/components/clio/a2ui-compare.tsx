@@ -4,7 +4,7 @@ import { isClioReference } from '@clio/core/v3';
 import { ChevronsLeftRightIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { z } from 'zod';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { cn } from '@clio/view-kit/react/cn';
 import { referenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';

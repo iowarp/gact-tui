@@ -1,7 +1,7 @@
 import { KeyRoundIcon, LockIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { vocab } from '@/lib/brand-vocabulary';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DialogFrame } from '@/components/clio/primitives/dialog-frame';
 import { SettingsRow } from '@/components/clio/settings-row';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { normalizeEndpoint, type SavedConnection } from '@/lib/connection';
 import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';

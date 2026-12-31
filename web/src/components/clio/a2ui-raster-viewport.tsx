@@ -5,7 +5,7 @@ import { MinusIcon, MousePointerSquareDashedIcon, ZoomInIcon } from 'lucide-reac
 import { AddIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ArtifactRasterQueryResult } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';

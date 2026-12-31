@@ -6,8 +6,8 @@ import {
   type MarketplaceSubmissionRecord,
 } from '@clio/core/v3';
 import { GitPullRequestIcon, UploadCloudIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

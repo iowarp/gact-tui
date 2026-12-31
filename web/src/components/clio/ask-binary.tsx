@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { withShiftExternalLink } from '@/lib/open-link';
 import { cn } from '@clio/view-kit/react/cn';
 import { AskButton, AskOptions } from './ask-card';

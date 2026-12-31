@@ -1,7 +1,7 @@
 import type { FlowRun, SubagentRun } from '@clio/core/v3';
 import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   useFlowQuestions,

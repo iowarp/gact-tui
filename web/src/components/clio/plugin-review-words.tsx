@@ -1,8 +1,8 @@
 import type { PluginQuestion, PluginQuestionReview } from '@clio/core/v3';
 import { BotIcon, Maximize2Icon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@clio/view-kit/react/button';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { useNow } from '@/hooks/use-now';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';

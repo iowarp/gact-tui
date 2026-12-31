@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

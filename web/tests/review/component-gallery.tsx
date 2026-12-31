@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '../../src/components/ui/input';
 import { SettingsRow } from '../../src/components/clio/settings-row';
 import { TooltipProvider } from '../../src/components/ui/tooltip';

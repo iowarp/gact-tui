@@ -1,5 +1,5 @@
 import type { ReasoningEffort } from '@clio/core/v3';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@clio/view-kit/react/toggle-group';
 import { REASONING_EFFORT_LABELS, type ModelReasoningLevels } from '@/lib/reasoning-levels';
 import { t } from '@lingui/core/macro';
 

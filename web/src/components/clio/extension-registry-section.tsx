@@ -1,6 +1,6 @@
 import { SearchIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { DiscoverItem, useDiscoverItems } from './extension-discover';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';

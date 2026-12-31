@@ -10,9 +10,9 @@ import { CheckIcon, DownloadIcon, HistoryIcon, PinIcon, PinOffIcon } from 'lucid
 import { CloseIcon, DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { formatNumber } from '@/lib/locale-format';

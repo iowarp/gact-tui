@@ -1,6 +1,6 @@
 import { CheckIcon, Loader2Icon } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CloseIcon, ManageIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';

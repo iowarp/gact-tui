@@ -24,9 +24,9 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { cn } from '@clio/view-kit/react/cn';
 import { referenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';

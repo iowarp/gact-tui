@@ -2,7 +2,7 @@ import type { AgentDelta, AgentResolution, PluginEntry, ResolvedPlugin } from '@
 import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } from 'lucide-react';
 
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {

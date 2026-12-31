@@ -5,7 +5,7 @@ import {
   AttachmentPreview,
   Attachments,
 } from '@/components/ai-elements/attachments';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Empty,
   EmptyDescription,

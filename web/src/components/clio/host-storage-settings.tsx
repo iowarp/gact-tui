@@ -2,7 +2,7 @@ import type { HostStorageLocations, HostStorageSettings as Settings } from '@cli
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ChevronRightIcon, CircleAlertIcon, FolderIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useRepository } from '@/hooks/use-repository';

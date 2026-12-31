@@ -1,6 +1,6 @@
 import type { ContextFile, ContextFrame, ToolInvocation, WorkspaceResource } from '@clio/core/v3';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ContextDisclosure } from './context-disclosure';
 import { getToolSummary } from './tool-presentation';
 import { formatBytes } from '@/lib/format';

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ChevronRightIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { canDeferHoverControls } from '@/lib/hover-deferral';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';

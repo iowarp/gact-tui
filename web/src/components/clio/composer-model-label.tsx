@@ -1,7 +1,7 @@
 import { CircleAlertIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { type ClioModelOption, compactModelName, isVendorApi } from '@/lib/model-options';
 import { modelRouteName, providerLogoId } from '@/lib/provider-presentation';

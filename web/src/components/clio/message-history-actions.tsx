@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { FieldError } from '@/components/ui/field';
 import type { CodeCheckpoint } from '@/lib/external-agents';
 import { IconButton } from './primitives/icon-button';

@@ -1,7 +1,7 @@
 import { BotIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useSessionAgent } from '@/hooks/use-session-agent';
 import { DIALOG_FULL_WINDOW_LAYOUT } from '@/lib/dialog-sheet';

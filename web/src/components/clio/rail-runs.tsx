@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { TaskPageContinuation } from './async-task-list';
 import type { SessionEvidenceActions } from './session-evidence-types';

@@ -53,7 +53,7 @@ import { SavedHostsCheck } from '@/components/clio/saved-hosts-check';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { connectionAvailabilityKey } from '@/hooks/use-connection-availability';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   knownConnectionKey,
   matchesKnownConnection,

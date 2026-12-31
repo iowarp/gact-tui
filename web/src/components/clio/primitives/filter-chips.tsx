@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@clio/view-kit/react/toggle-group';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './icon-button';
 

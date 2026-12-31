@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import type { A2UIAccessibility } from './a2ui-accessibility';

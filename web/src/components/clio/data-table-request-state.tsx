@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { LoadingFeedback, LoadingFailure } from './loading-feedback';
 import { plural, t } from '@lingui/core/macro';
 

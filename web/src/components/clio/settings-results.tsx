@@ -4,7 +4,7 @@ import { IconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import {
   SettingsResultsContext,

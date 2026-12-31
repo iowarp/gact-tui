@@ -18,9 +18,9 @@ import {
   TimelineTitle,
 } from '@/components/reui/timeline';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   formatElapsed,

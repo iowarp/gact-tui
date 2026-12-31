@@ -1,6 +1,6 @@
 import { ZoomInIcon } from 'lucide-react';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /** Reuse zoom actions in both the inline and fullscreen chart toolbars. */

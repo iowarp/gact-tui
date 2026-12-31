@@ -6,7 +6,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { composerFailureReason, unreadableReply } from './composer-failure';
 import { Sortable } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import type { SavedDraft } from '@/lib/composer-saved-drafts';

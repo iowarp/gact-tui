@@ -1,6 +1,6 @@
 import { CheckIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { RegionCoordinateInputs } from '../region-coordinate-inputs';
 import { placeCommentEditor } from './comment-editor-placement';

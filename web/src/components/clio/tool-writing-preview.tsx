@@ -3,7 +3,7 @@ import { useReducedMotionConfig } from 'motion/react';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GrammarState, ThemedToken } from 'shiki';
 import { tokenizeLines, TokenSpan } from '@/components/ai-elements/code-block';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { CodeLanguage } from '@/lib/code-language';
 import { cn } from '@clio/view-kit/react/cn';
 import { argumentLabel } from './tool-call-details-model';

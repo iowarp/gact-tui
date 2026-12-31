@@ -10,7 +10,7 @@ import { RepositoryOverride } from '../../src/providers/repository-override-cont
 import { createRepository } from '../../src/lib/connection';
 import { ClioModelPicker } from '../../src/components/clio/model-picker';
 import { SettingsChoice, SettingsRow } from '../../src/components/clio/settings-row';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Toaster } from '../../src/components/ui/sonner';
 import { ProvidersSettings } from '../../src/components/clio/settings-providers';
 

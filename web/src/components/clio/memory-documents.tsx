@@ -2,7 +2,7 @@ import type { MemoryDocument, MemoryPromptBudget } from '@clio/core/v3';
 import { DownloadIcon, HistoryIcon, PinIcon, PinOffIcon, SearchIcon } from 'lucide-react';
 import { createElement, forwardRef, useEffect, useState, type Ref } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatNumber } from '@/lib/locale-format';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';

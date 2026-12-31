@@ -2,7 +2,7 @@ import type { Message, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { ActivityIcon, BracesIcon, GitForkIcon } from 'lucide-react';
 import { lazy, Suspense, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { formatDuration } from '@/lib/format';
 import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
 import { withSubagentOrigins } from '@/lib/subagent-origins';

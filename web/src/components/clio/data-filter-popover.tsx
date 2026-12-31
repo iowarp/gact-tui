@@ -1,7 +1,7 @@
 import { ListFilterIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Badge as ReUIBadge } from '@/components/reui/badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Popover,

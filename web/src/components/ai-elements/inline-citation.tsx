@@ -6,7 +6,7 @@
 // Workspace import aliases are adapted; the trigger also accepts an explicit label/link child.
 // See LICENSE-APACHE-2.0.txt in this directory for the license terms.
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { cn } from '@clio/view-kit/react/cn';
 import type { ComponentProps } from 'react';

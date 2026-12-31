@@ -2,7 +2,7 @@ import type { Session, Workspace } from '@clio/core/v3';
 import { ArchiveIcon, ArchiveRestoreIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';

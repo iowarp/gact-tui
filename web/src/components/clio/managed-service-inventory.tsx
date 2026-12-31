@@ -5,7 +5,7 @@ import type { ServiceActionFeedback } from './service-management-panel';
 import { ServiceConfirmSlot, ServiceFooterSlot } from './service-footer-slot';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { DialogFrame, type DialogFrameConfirm } from './primitives/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { ItemList, ItemRow } from './primitives/item-row';

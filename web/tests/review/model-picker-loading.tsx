@@ -12,7 +12,7 @@ import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';
 import type { ClioModelOption } from '../../src/lib/model-options';
 import { ClioModelPicker } from '../../src/components/clio/model-picker';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },

@@ -1,6 +1,6 @@
 import type { PendingInteractionField } from '@clio/core/v3';
 import type { ChangeEvent } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Field,
   FieldContent,

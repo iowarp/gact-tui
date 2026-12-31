@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useMemo, useRef } from 'react';
 import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';

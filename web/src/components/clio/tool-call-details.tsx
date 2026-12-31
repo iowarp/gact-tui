@@ -2,7 +2,7 @@ import type { ToolInvocation } from '@clio/core/v3';
 import { useState, type ReactNode } from 'react';
 import { FileCodeIcon } from 'lucide-react';
 import { CodeBlock, CodeBlockContent } from '@/components/ai-elements/code-block';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
 import { cn } from '@clio/view-kit/react/cn';

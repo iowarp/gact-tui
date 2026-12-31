@@ -6,7 +6,7 @@ import { Subscribe } from '@tanstack/react-table';
 import type { Column } from '@tanstack/react-table';
 
 import { cn } from '@clio/view-kit/react/cn';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

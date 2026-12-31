@@ -1,7 +1,7 @@
 import type { BrowserCertificate } from '@clio/core/v3';
 import { ShieldAlertIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';

@@ -2,7 +2,7 @@ import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { ButtonApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
 import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityDescription, a2uiAccessibilityLabel } from './a2ui-accessibility';

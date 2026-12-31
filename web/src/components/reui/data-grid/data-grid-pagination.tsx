@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useDataGrid } from '@/components/reui/data-grid/data-grid';
 
 import { cn } from '@clio/view-kit/react/cn';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 

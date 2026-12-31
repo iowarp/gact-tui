@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { SettingsChoice, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsSectionHeading } from '@/components/clio/settings-section-heading';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { Select, SelectContent, SelectItem } from '@/components/ui/select';
 import { playAttentionSound } from '@/lib/attention-sound';

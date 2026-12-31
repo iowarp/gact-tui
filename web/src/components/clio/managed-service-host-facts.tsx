@@ -1,7 +1,7 @@
 import type { TargetFacts } from '@clio/core/v3';
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RUNTIME_NAMES, hostSummary, runtimeFactLines } from './managed-service-target-utils';
 import { t } from '@lingui/core/macro';

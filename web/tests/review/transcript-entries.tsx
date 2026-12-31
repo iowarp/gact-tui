@@ -8,7 +8,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConversationDisplayProvider } from '../../src/providers/conversation-display-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

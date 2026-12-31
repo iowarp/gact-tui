@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
 import {
   knownParentSessionId,

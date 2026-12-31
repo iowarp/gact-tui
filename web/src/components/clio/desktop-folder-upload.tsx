@@ -3,7 +3,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CircleAlertIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { uploadWorkspaceResources } from '@/lib/upload-workspace-resources';

@@ -3,7 +3,7 @@ import { useNearViewport } from '@/hooks/use-near-viewport';
 import { PanelRightOpenIcon } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Artifact } from '@/components/ai-elements/artifact';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   useFlowQuestions,
   useFlowRun,

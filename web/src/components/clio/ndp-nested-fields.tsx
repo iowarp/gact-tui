@@ -1,5 +1,5 @@
 import { AddIcon, CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { concreteSchema, record, type NDPRecord } from './ndp-endpoint-data';

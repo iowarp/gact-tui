@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronRightIcon, GlobeIcon, TerminalSquareIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';

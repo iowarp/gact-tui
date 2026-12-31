@@ -2,7 +2,7 @@ import type { InfrastructureTarget } from '@clio/core/v3';
 import { ChevronDownIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Command,
   CommandEmpty,

@@ -9,7 +9,7 @@ import { cn } from '@clio/view-kit/react/cn';
 import { useState, useSyncExternalStore } from 'react';
 import { DownloadIcon, LoaderCircleIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';

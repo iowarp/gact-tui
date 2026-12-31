@@ -1,7 +1,7 @@
 import type { DocumentAnchor } from '@clio/core/v3';
 import { MessageSquarePlusIcon } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useSelectionComment } from '@/hooks/use-selection-action-file';
 import { cn } from '@clio/view-kit/react/cn';
 import { anchorPreview } from './comment-model';
