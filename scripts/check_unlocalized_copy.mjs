@@ -144,7 +144,7 @@ export function sourceFiles(directory) {
 function main() {
   const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
   const failures = [];
-  for (const path of sourceFiles(resolve(root, 'web/src'))) {
+  for (const path of ['web/src', 'packages/view-kit/src'].flatMap((from) => sourceFiles(resolve(root, from)))) {
     const file = relative(root, path).replaceAll('\\', '/');
     if (EXCLUDED_FILES.has(file) || EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix))) continue;
     for (const { line, text } of findUnlocalizedCopy(readFileSync(path, 'utf8'), path)) {

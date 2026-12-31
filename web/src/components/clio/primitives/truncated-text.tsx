@@ -13,7 +13,7 @@ export interface TruncatedTextProps extends HTMLAttributes<HTMLSpanElement> {
 
 /**
  * Text cut to `lines` with an ellipsis, readable whole through the app-wide
- * hover hint (`@/components/ui/hover-hints`); `expanded` lets a surface with its own Show more control
+ * hover hint (`@clio/view-kit/react/hover-hints`); `expanded` lets a surface with its own Show more control
  * show it all.
  */
 export const TruncatedText = forwardRef<HTMLSpanElement, TruncatedTextProps>(function TruncatedText(

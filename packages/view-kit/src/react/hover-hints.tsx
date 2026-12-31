@@ -58,7 +58,7 @@ function useIsActiveLayer() {
  * - the `data-hint` of the control or text under the pointer, or of the
  *   control keyboard focus lands on;
  * - the whole text of ellipsized or line-clamped text, only while something
- *   is actually cut (see `@/lib/truncation` for the opt-outs).
+ *   is actually cut (see `./truncation` for the opt-outs).
  *
  * A native `title` reaching the page anyway becomes a `data-hint` before the
  * OS can show it. Opening closes any Radix tooltip, and a Radix tooltip that

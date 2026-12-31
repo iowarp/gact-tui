@@ -69,7 +69,7 @@ function scopeCut(scope: HTMLElement): boolean {
  * The nearest element at or above `start` that cuts its text and is cut now,
  * or the line scope holding it. Stops at `data-truncation-hint="off"` and at
  * editable fields. Text inside an element with its own hover hint (`data-hint`,
- * see `@/lib/hover-hint`) reads that hint instead.
+ * see `./hover-hint`) reads that hint instead.
  */
 export function truncatedTextAt(start: EventTarget | null): HTMLElement | null {
   const from =

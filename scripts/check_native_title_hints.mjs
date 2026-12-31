@@ -1,4 +1,4 @@
-// Fails when web/src gives an element a native `title`: the browser's own
+// Fails when web/src or packages/view-kit/src gives an element a native `title`: the browser's own
 // hover tooltip. The app has one hover hint, the shared tooltip (see
 // docs/design/visual-language/components.md, "Hover hints"); a native title
 // shows the operating system's tooltip beside it or instead of it.
@@ -20,6 +20,7 @@ import ts from 'typescript';
 
 const root = resolve(import.meta.dirname, '..');
 const web = resolve(root, 'web');
+const SOURCES = [resolve(web, 'src'), resolve(root, 'packages/view-kit/src')];
 const TEST = /(?:\.test\.|\.spec\.|[\\/]__tests__[\\/]|[\\/]src[\\/]test[\\/])/u;
 
 const configPath = resolve(web, 'tsconfig.app.json');
@@ -61,7 +62,7 @@ let scanned = 0;
 for (const sourceFile of program.getSourceFiles()) {
   const fileName = sourceFile.fileName;
   if (sourceFile.isDeclarationFile || fileName.includes('/node_modules/')) continue;
-  if (!resolve(fileName).startsWith(resolve(web, 'src')) || TEST.test(fileName)) continue;
+  if (!SOURCES.some((from) => resolve(fileName).startsWith(from)) || TEST.test(fileName)) continue;
   scanned += 1;
   const file = relative(root, fileName).split('\\').join('/');
   const report = (node, message) => {

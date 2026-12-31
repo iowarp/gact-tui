@@ -1,4 +1,5 @@
-// Fails when a color value bypasses the theme in web/src styling.
+// Fails when a color value bypasses the theme in the styling of web/src or of the
+// parts it shares with plugins' pages (packages/view-kit/src/react).
 //
 // Every color is a theme token (web/src/theme/contract.ts), defined once per
 // theme in web/src/theme/themes.css. Styling reads tokens: Tailwind utilities
@@ -97,7 +98,7 @@ function main() {
   const sourceRoot = resolve(root, 'web/src');
   const excluded = ['theme', 'test', 'test-fixtures'].map((name) => resolve(sourceRoot, name));
   const failures = [];
-  for (const path of sourceFiles(sourceRoot)) {
+  for (const path of [sourceRoot, resolve(root, 'packages/view-kit/src/react')].flatMap(sourceFiles)) {
     if (excluded.some((directory) => path.startsWith(`${directory}${sep}`))) continue;
     const file = relative(root, path).replaceAll('\\', '/');
     const source = readFileSync(path, 'utf8');

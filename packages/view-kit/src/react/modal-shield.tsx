@@ -84,8 +84,10 @@ export function useTriggerRef<T extends HTMLElement>(
 ) {
   return useCallback(
     (element: T | null) => {
+      // oxlint-disable-next-line react/immutability -- a ref the caller holds
       trigger.current = element;
       if (typeof ref === 'function') return ref(element);
+      // oxlint-disable-next-line react/immutability -- a ref the caller holds
       if (ref) ref.current = element;
     },
     [trigger, ref],
