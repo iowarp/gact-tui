@@ -126,11 +126,21 @@ async function startApp(listeners) {
     );
     const run = (script, args = []) =>
       call('POST', `/session/${sessionId}/execute/sync`, { script, args });
-    /** Press on the app, as a person does. */
+    /**
+     * Press on the app, as a person does: a pointer press in its corner, where nothing is. A click
+     * on an element is refused by the driver when the element counts as not interactable.
+     */
     const click = async () => {
-      const body = { using: 'css selector', value: 'body' };
-      const [id] = Object.values(await call('POST', `/session/${sessionId}/element`, body));
-      await call('POST', `/session/${sessionId}/element/${id}/click`, {});
+      const press = [
+        { type: 'pointerMove', duration: 0, x: 2, y: 2 },
+        { type: 'pointerDown', button: 0 },
+        { type: 'pointerUp', button: 0 },
+      ];
+      const mouse = { type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' } };
+      await call('POST', `/session/${sessionId}/actions`, {
+        actions: [{ ...mouse, actions: press }],
+      });
+      await call('DELETE', `/session/${sessionId}/actions`);
     };
     return {
       run,
