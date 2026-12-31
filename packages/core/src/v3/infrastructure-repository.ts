@@ -8,18 +8,15 @@ import {
   externalServiceConnectionSchema,
   infrastructureOperationSchema,
   operationLogLineSchema,
-  operationLogPageSchema,
   operationProgressPatchSchema,
   operationReuseSchema,
   type InfrastructureOperationEvent,
-  type OperationLogPage,
   infrastructureTargetSchema,
   managedServiceCatalogSchema,
   infrastructureInventorySchema,
   type InfrastructureInventory,
   type CreateInfrastructureTargetInput,
   type ExternalServiceConnection,
-  type ExternalServiceConnectionInput,
   type InfrastructureOperation,
   type InfrastructureTarget,
   type ManagedServiceCatalog,
@@ -155,15 +152,6 @@ export class InfrastructureRepository extends ProvenanceConnectionRepository {
     });
   }
 
-  public deleteInfrastructureTarget(targetId: string, signal?: AbortSignal): Promise<void> {
-    return this.transport.request({
-      method: 'DELETE',
-      path: `/v1/infrastructure/targets/${encodeURIComponent(targetId)}`,
-      decode: () => undefined,
-      signal,
-    });
-  }
-
   public updateInfrastructureTarget(
     targetId: string,
     input: CreateInfrastructureTargetInput,
@@ -254,22 +242,6 @@ export class InfrastructureRepository extends ProvenanceConnectionRepository {
     }
   }
 
-  /** Live log lines newer than `after` (an event id), for clients that poll. */
-  public infrastructureOperationLog(
-    operationId: string,
-    after = 0,
-    limit = 500,
-    signal?: AbortSignal,
-  ): Promise<OperationLogPage> {
-    const query = new URLSearchParams({ after: String(after), limit: String(limit) });
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/infrastructure/operations/${encodeURIComponent(operationId)}/log?${query.toString()}`,
-      decode: (value) => operationLogPageSchema.parse(value),
-      signal,
-    });
-  }
-
   /**
    * The context control (number, Max, Fit to GPU) a deployment form renders
    * for its model on its host, computed the way a launch would. Changes nothing.
@@ -311,45 +283,6 @@ export class InfrastructureRepository extends ProvenanceConnectionRepository {
       signal,
     });
     return response.connections;
-  }
-
-  public createExternalServiceConnection(
-    input: ExternalServiceConnectionInput,
-    signal?: AbortSignal,
-  ): Promise<ExternalServiceConnection> {
-    return this.transport.request({
-      method: 'POST',
-      path: '/v1/infrastructure/service-connections',
-      body: input,
-      decode: (value) => externalServiceConnectionSchema.parse(value),
-      signal,
-    });
-  }
-
-  public deleteExternalServiceConnection(
-    connectionId: string,
-    signal?: AbortSignal,
-  ): Promise<void> {
-    return this.transport.request({
-      method: 'DELETE',
-      path: `/v1/infrastructure/service-connections/${encodeURIComponent(connectionId)}`,
-      decode: () => undefined,
-      signal,
-    });
-  }
-
-  public updateExternalServiceConnection(
-    connectionId: string,
-    input: ExternalServiceConnectionInput,
-    signal?: AbortSignal,
-  ): Promise<ExternalServiceConnection> {
-    return this.transport.request({
-      method: 'PUT',
-      path: `/v1/infrastructure/service-connections/${encodeURIComponent(connectionId)}`,
-      body: input,
-      decode: (value) => externalServiceConnectionSchema.parse(value),
-      signal,
-    });
   }
 
   public checkExternalServiceConnection(

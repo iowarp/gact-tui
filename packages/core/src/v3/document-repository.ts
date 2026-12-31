@@ -274,18 +274,6 @@ export class DocumentRepository extends PluginFilesRepository {
     });
   }
 
-  public documentWorkingCopy(
-    workingCopyId: string,
-    signal?: AbortSignal,
-  ): Promise<DocumentWorkingCopy> {
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/document-working-copies/${encodeURIComponent(workingCopyId)}`,
-      decode: (value) => workingCopySchema.parse(value),
-      signal,
-    });
-  }
-
   public closeDocumentWorkingCopy(
     workingCopyId: string,
     signal?: AbortSignal,

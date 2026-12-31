@@ -9,7 +9,6 @@ import { cursorPageMetadataSchema } from './repository-decoders.js';
 import {
   conditionalRequest,
   cursorPageQuery,
-  readCursorPages,
   type ConditionalReadResult,
   type CursorPage,
   type CursorPageOptions,
@@ -257,10 +256,6 @@ export class SessionObservabilityRepository extends ExecutionProvenanceRepositor
     return value.frames as ContextFrame[];
   }
 
-  public async asyncProcesses(sessionId: string, signal?: AbortSignal): Promise<AsyncProcess[]> {
-    return readCursorPages((cursor) => this.asyncProcessesPage(sessionId, { cursor }, signal));
-  }
-
   public async asyncProcessesPage(
     sessionId: string,
     options: CursorPageOptions & { includeDescendants?: boolean } = {},
@@ -318,14 +313,6 @@ export class SessionObservabilityRepository extends ExecutionProvenanceRepositor
       },
       options.ifNoneMatch,
     );
-  }
-
-  /** Explicit full child-history read; live views use the common task page instead. */
-  public async sessionAgentTasks(
-    sessionId: string,
-    signal?: AbortSignal,
-  ): Promise<AgentTaskRecord[]> {
-    return readCursorPages((cursor) => this.sessionAgentTasksPage(sessionId, { cursor }, signal));
   }
 
   public async sessionAgentTasksPage(

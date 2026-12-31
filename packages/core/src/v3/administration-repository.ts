@@ -344,20 +344,6 @@ export class AdministrationRepository extends AttentionRepository {
     return result.events as MemoryEvent[];
   }
 
-  public async memoryEvent(
-    sessionId: string,
-    eventId: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryEvent> {
-    const result = await this.transport.request({
-      method: 'GET',
-      path: `/v1/sessions/${encodeURIComponent(sessionId)}/memory/events/${encodeURIComponent(eventId)}`,
-      decode: (input) => z.object({ event: memoryEventSchema }).parse(input),
-      signal,
-    });
-    return result.event as MemoryEvent;
-  }
-
   public serviceHealth(signal?: AbortSignal): Promise<ServiceHealth> {
     return this.transport.request({
       method: 'GET',

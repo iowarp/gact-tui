@@ -9,13 +9,6 @@ import {
 } from './artifact-grid-schemas.js';
 import { ProviderRepository } from './provider-repository.js';
 
-/**
- * Rows requested when a caller does not name its own budget. Unit: rows.
- * Enough to plot or scan a table sample without pulling a whole dataset into
- * the client; the web surface carries the matching `PREVIEW_ROW_LIMIT`.
- */
-const PREVIEW_ROW_LIMIT = 1_000;
-
 const previewValueSchema = z.union([z.string(), z.null()]);
 const artifactTablePreviewSchema = z
   .object({
@@ -339,33 +332,6 @@ export class ArtifactPreviewRepository extends ProviderRepository {
       path: `/v1/artifacts/${encodeURIComponent(artifactId)}/raster-query`,
       body: query,
       decode: (value) => artifactRasterQuerySchema.parse(value),
-      signal,
-    });
-  }
-
-  public artifactTablePreview(
-    artifactId: string,
-    columns: readonly string[],
-    limit = PREVIEW_ROW_LIMIT,
-    signal?: AbortSignal,
-  ): Promise<ArtifactTablePreview> {
-    const query = new URLSearchParams({
-      columns: columns.join(','),
-      limit: String(limit),
-    });
-    return this.transport.request({
-      method: 'GET',
-      path: `/v1/artifacts/${encodeURIComponent(artifactId)}/table-preview?${query.toString()}`,
-      decode: (value) => {
-        const preview = artifactTablePreviewSchema.parse(value);
-        if (preview.artifact_id !== artifactId) {
-          throw new Error('Artifact preview identity did not match the requested artifact.');
-        }
-        if (preview.rows.length > limit) {
-          throw new Error('Artifact preview exceeded the requested row limit.');
-        }
-        return preview;
-      },
       signal,
     });
   }
