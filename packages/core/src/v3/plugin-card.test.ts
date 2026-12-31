@@ -1,11 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { behaviorQuestionSchema } from './behavior-question-contract.js';
-import {
-  pluginCardDifferenceSchema,
-  pluginCardSchema,
-  pluginSignInLineSchema,
-} from './plugin-card-contract.js';
+import { pluginCardDifferenceSchema, pluginCardSchema } from './plugin-card-contract.js';
+import { pluginSignInLineSchema } from './plugin-sign-in-contract.js';
 import { isPluginQuestion, pluginQuestionSchema } from './plugin-question-contract.js';
 
 /**

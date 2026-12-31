@@ -66,6 +66,8 @@ export function permissionOperationLabel(
           plugin: humanizePluginId(String(input.plugin ?? '')),
         })
       : t`Let the ${ph({ view: String(input.view) })} view connect to ${ph({ host: input.host })}`;
+  if (name === 'plugin_sign_in')
+    return t`Give ${ph({ plugin: String(input.plugin_title ?? input.plugin ?? '') })} a sign-in`;
   return OPERATIONS[name];
 }
 

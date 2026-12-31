@@ -1,5 +1,5 @@
 import { createElement, useContext, useEffect, useId, useMemo, useRef } from 'react';
-import { FileDownIcon, TextSelectIcon } from 'lucide-react';
+import { FileDownIcon, PuzzleIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
@@ -128,6 +128,9 @@ function frameActions(controls: ViewControls, session: PageSession): FileViewerA
       },
     })),
     { label: t`Reload view`, icon: RefreshIcon, onSelect: session.reload },
+    ...(session.saved
+      ? []
+      : [{ label: t`Plugin's page`, icon: PuzzleIcon, onSelect: session.pluginPage }]),
   ];
 }
 

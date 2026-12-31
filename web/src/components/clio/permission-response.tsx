@@ -9,11 +9,13 @@ import {
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@clio/view-kit/react/dialog';
 import { humanizePluginId } from '@/lib/plugin-presentation';
+import { askedKey } from '@/lib/plugin-keys';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
+import { KeyQuestionCard } from './key-question-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
@@ -166,6 +168,8 @@ export function PermissionResponse(props: PermissionResponseProps) {
   const shared = { askedBy: asker, disabled, interaction, onResponse, responseError };
   const plugin = askedPlugin(interaction);
   if (plugin) return <PluginQuestionCard {...shared} asked={plugin} />;
+  const key = askedKey(interaction);
+  if (key) return <KeyQuestionCard {...shared} asked={key} />;
   const behaviors = interaction.payload?.hook;
   if (behaviors?.questions.length) return <BehaviorQuestionCard {...shared} asked={behaviors} />;
   return <OperationPermission {...props} />;

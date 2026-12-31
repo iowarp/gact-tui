@@ -47,7 +47,7 @@ import {
 } from '@/lib/plugin-card-text';
 import { cn } from '@clio/view-kit/react/cn';
 import { PluginApprovals } from './plugin-approvals';
-import { PluginSignIns } from './plugin-sign-ins';
+import { PluginSignIns, type PluginKeyAsk } from './plugin-sign-ins';
 import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ph, t } from '@lingui/core/macro';
 
@@ -227,6 +227,8 @@ export interface PluginCardProps {
   packagesBytes?: number | null;
   /** A secret was given or an approval taken back: read its state again. */
   onChanged: () => void;
+  /** On a question whether to use it: its answer saves the keys typed here. */
+  asks?: PluginKeyAsk;
   className?: string;
 }
 
@@ -249,6 +251,7 @@ export function PluginCard({
   packages = [],
   packagesBytes = null,
   onChanged,
+  asks,
   className,
 }: PluginCardProps) {
   if (!card) {
@@ -304,6 +307,7 @@ export function PluginCard({
         </>
       )}
       <PluginSignIns
+        asks={asks}
         marketplace={marketplace}
         onChanged={onChanged}
         plugin={plugin}

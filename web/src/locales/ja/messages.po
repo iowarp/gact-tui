@@ -3632,7 +3632,7 @@ msgstr "{label}接続"
 msgid "{label} could not be opened"
 msgstr "{label} を開けませんでした"
 
-#: src/components/clio/plugin-sign-ins.tsx
+#: src/components/clio/plugin-key-field.tsx
 msgid "{label} could not be saved. Check that it is one line of text, and try again."
 msgstr "「{label}」を保存できませんでした。1行のテキストか確認して、もう一度お試しください。"
 
@@ -4842,6 +4842,10 @@ msgstr "{plugin}のコマンド"
 msgid "{plugin} could not list {what}: {reason}"
 msgstr ""
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{plugin} does not have your {key} yet."
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} flows"
 msgstr "{plugin}のフロー"
@@ -4857,6 +4861,10 @@ msgstr ""
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
 msgstr "{plugin}は、この{agent}が読み取れるカタログからインストールされていません。"
+
+#: src/components/clio/key-question-card.tsx
+msgid "{plugin} needs it to go on, and waits for you."
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} prompt parts"
@@ -6340,6 +6348,10 @@ msgstr "{via}モードがこのプラグインを会話に追加します。"
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via}にはこのプラグインが必要です。削除すると、これを必要とするものも削除されます。"
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{view} needs it to go on, and waits for you."
+msgstr ""
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to follow what the agent answers in this conversation, and {plugin} does not list it. It can pass that on to the hosts {plugin} may reach."
@@ -10535,6 +10547,7 @@ msgstr ""
 msgid "Asked by"
 msgstr "リクエスト元"
 
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "Asked by {askedBy}"
 msgstr ""
@@ -16226,8 +16239,10 @@ msgid "Context window: {current} — click to switch between {max} and {standard
 msgstr "コンテキストウィンドウ: {current} — クリックして {max} と {standard} を切り替え"
 
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/managed-service-instance.tsx
 #: src/components/clio/managed-service-target.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/service-management-confirm-dialog.tsx
 #: src/components/clio/settings-source-connect.tsx
 msgid "Continue"
@@ -18522,6 +18537,7 @@ msgstr "操作が低リスクか承認が必要かを判定します。"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-answers.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
@@ -23783,6 +23799,18 @@ msgstr "このネットワークからのアップデート確認に対するGit
 msgid "Give {name} {asked}?"
 msgstr "{name} に {asked} を渡しますか？"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Give {plugin} a sign-in"
+msgstr ""
+
+#: src/lib/plugin-keys.ts
+msgid "Give {plugin} your {key}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Give it"
+msgstr ""
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Give the {agent} GitHub app access to the repository"
 msgstr "{agent} の GitHub アプリにリポジトリへのアクセスを許可する"
@@ -26402,6 +26430,14 @@ msgstr ""
 msgid "It is installed while its environment is prepared."
 msgstr "環境の準備中にインストールされます。"
 
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and given to {programs}, which can read it."
+msgstr ""
+
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and sent to {hosts} only."
+msgstr ""
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "It is not used yet. What it can do is below; trust its source to use it."
 msgstr ""
@@ -26526,6 +26562,10 @@ msgstr "あなたが設定するものはありません。"
 msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
 msgstr "Python 環境が必要ですが、見つかりません。Python を修復すると元に戻ります。"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "It needs your {key}. Give it here, or later when {agent} asks."
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "It no longer says its version."
 msgstr "バージョンの記載がなくなりました。"
@@ -26626,6 +26666,10 @@ msgstr "インストールされていないコンポーネントカタログを
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
 msgstr "このワークスペースが対応していない A2UI バージョンを使用しています。"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "It uses your connection to {connection}, and you are not signed in."
+msgstr ""
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "It waits for you"
@@ -27592,6 +27636,10 @@ msgstr ""
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "後続の生成: 保持されたソース質量{share}"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
+msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Later output is below. Scroll down to read it."
@@ -33899,6 +33947,7 @@ msgstr "不要: 既に実行中の{agent}を再利用しました"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/lib/agent-needs.ts
 msgid "Not now"
@@ -35839,6 +35888,10 @@ msgstr "計画ファイルを開く"
 msgid "Open the plot."
 msgstr "グラフを開いてください。"
 
+#: src/components/clio/plugin-key-field.tsx
+msgid "Open the plugin's page"
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Open the row to see the script and its output."
 msgstr "行を開くと、スクリプトとその出力が表示されます。"
@@ -37695,6 +37748,10 @@ msgstr "プラグインのツールを読み込めませんでした。"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Plugin ZIP"
 msgstr "プラグインのZIP"
+
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Plugin's page"
+msgstr ""
 
 #: src/hooks/use-connection-availability.ts
 msgid "plugins"
@@ -44183,6 +44240,11 @@ msgstr "まずエージェント、スキル、またはプラグインを保存
 msgid "Save and check"
 msgstr "保存して確認"
 
+#: src/components/clio/key-question-card.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Save and continue"
+msgstr ""
+
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Save another agent to switch to. Nothing changes until you switch."
 msgstr "切り替え先として別のエージェントを保存します。切り替えるまで何も変わりません。"
@@ -47162,6 +47224,10 @@ msgstr "下書きを表示"
 msgid "Show the fetched prompt"
 msgstr "取得したプロンプトを表示"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Show the field"
+msgstr ""
+
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/workspace-text-view.tsx
 msgid "Show the last {chunk}"
@@ -47406,6 +47472,14 @@ msgstr "非公開のデータセットやグループにアクセスするには
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "サインインが必要です"
+
+#: src/lib/plugin-keys.ts
+msgid "Sign in to {connection} for {plugin}?"
+msgstr ""
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Sign in to {connection} in Settings"
+msgstr ""
 
 #: src/lib/auth-delegations.ts
 msgid "Sign in to {machine} to continue"
@@ -50511,10 +50585,10 @@ msgstr "チーム単位のみ"
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/components/clio/plugin-approvals.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-settings-form.tsx
-#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -60324,8 +60398,8 @@ msgid "You are not asked about this version again. A new change to its file is a
 msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
-msgstr "{connection}にまだサインインしていません。設定からサインインしてください"
+msgid "You are not signed in to {connection} yet."
+msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "You are signed in to {connection}"
@@ -60358,6 +60432,10 @@ msgstr "このメッセージのためにプラグイン {target} の追加を�
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "あなたがブロックしました"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
+msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
@@ -60797,8 +60875,8 @@ msgid "Your sign-in return was sent to the window that opened it. {agent} will c
 msgstr "サインインの戻り情報は、それを開いたウィンドウに送信されました。{agent}がそこで接続を確認します。"
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "Your sign-in to {connection} ended. Sign in again in Settings"
-msgstr "{connection}へのサインインが終了しました。設定からもう一度サインインしてください"
+msgid "Your sign-in to {connection} ended."
+msgstr ""
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"

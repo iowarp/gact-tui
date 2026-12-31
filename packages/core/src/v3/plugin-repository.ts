@@ -35,12 +35,8 @@ import {
   type PluginChangeApply,
   type SessionAgent,
 } from './plugin-domain.js';
-import {
-  pluginApprovalsSchema,
-  pluginSignInsSchema,
-  type PluginApprovals,
-  type PluginSignIns,
-} from './plugin-card-contract.js';
+import { pluginApprovalsSchema, type PluginApprovals } from './plugin-card-contract.js';
+import { pluginSignInsSchema, type PluginSignIns } from './plugin-sign-in-contract.js';
 import {
   openPluginQuestionSchema,
   pluginConversationsSchema,

@@ -10,7 +10,7 @@ import { PageSilent } from './page-silent';
 import { PageUses } from './page-uses';
 import type { PageSession, PageState } from './page-session';
 import { SavedPage } from './saved-page-context';
-import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
+import { AccessAsk, HostAsk, LinkAsk, SignInAsk } from './view-asks';
 import { ViewSave } from './view-save';
 import { ph, t } from '@lingui/core/macro';
 
@@ -78,9 +78,17 @@ export function PageFrame({
       <div className="contents">
         {page.access ? (
           <AccessAsk
-            key={`${page.access.capability} ${page.access.file}`}
+            key={`${page.access.capability} ${page.access.file} ${page.access.sign_in?.name}`}
             onAnswer={session.answerAccess}
             question={page.access}
+          />
+        ) : page.lacks ? (
+          <SignInAsk
+            key={`later ${page.lacks.sign_in.name}`}
+            later
+            onAnswer={session.answerAccess}
+            onGiven={session.given}
+            question={page.lacks}
           />
         ) : null}
         {page.hosts.map((question) => (

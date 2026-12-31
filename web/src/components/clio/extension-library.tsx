@@ -195,6 +195,14 @@ function ExtensionLibraryContents({
         setType('mcp');
         setView('yours');
         setAdding({ kind: 'remote', title: selectConnection });
+      } else if (selectPluginRef.includes('/')) {
+        // Not installed for every conversation: a file of the project's, which My plugins has.
+        setType('mine');
+        setDetail({ kind: 'mine', ref: selectPluginRef });
+      } else {
+        setType('plugins');
+        setView('yours');
+        setSearch(selectPluginRef);
       }
     }
   }

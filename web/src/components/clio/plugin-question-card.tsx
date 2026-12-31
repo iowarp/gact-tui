@@ -4,14 +4,17 @@ import { CircleAlertIcon, CodeIcon, ShieldQuestionIcon, SparklesIcon } from 'luc
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { usePluginQuestion } from '@/hooks/use-plugin-question';
+import { lacking, usePluginKeys } from '@/hooks/use-plugin-keys';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { signInName } from '@/lib/plugin-keys';
 import {
   appliesToSentence,
   opensSentence,
   pluginOrigin,
   pluginQuestionTitle,
+  pluginTitle,
   problemSentences,
   type AskedPlugin,
 } from '@/lib/plugin-question';
@@ -24,7 +27,7 @@ import { PluginCard } from './plugin-card';
 import { hasPluginCode, PluginCodeDialog } from './plugin-review-dialog';
 import { PluginReviewWords } from './plugin-review-words';
 import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
 
@@ -94,9 +97,12 @@ function ReadQuestion({
   const taken = question.opens.filter(({ now }) => now !== 'text');
   const opensAs = opensSentence(question);
   const code = hasPluginCode(question);
+  const keys = usePluginKeys(asked);
+  const lacks = lacking(question.sign_in_states).find(({ connection }) => !connection);
+  const card = useRef<HTMLDivElement>(null);
   const answers = {
     answers: question.answers,
-    disabled,
+    disabled: disabled || keys.saving,
     scope: {
       choices,
       proposed: question.proposed ?? undefined,
@@ -104,7 +110,9 @@ function ReadQuestion({
       onChange: setAppliesTo,
     },
     opens: { choices: taken, value: opens, onChange: setOpens },
-    onAnswer: ({ action, input }: PluginQuestionAnswer) => {
+    onAnswer: async ({ action, input }: PluginQuestionAnswer) => {
+      // A key that cannot be kept says so in its field, and the question stays.
+      if (action === 'allow') await keys.save();
       const chosen =
         action === 'allow' && (choices.length || taken.length)
           ? {
@@ -146,20 +154,23 @@ function ReadQuestion({
             </div>
             {opensAs ? <p data-slot="plugin-opens-files">{opensAs}</p> : null}
             {question.problem ? <Problem problem={question.problem} question={question} /> : null}
-            <PluginCard
-              approvals={question}
-              card={question.card}
-              codeChanged={question.code_changed}
-              containment={question.containment}
-              containmentUnknown={containmentUnknown}
-              difference={question.difference}
-              marketplace={question.marketplace}
-              onChanged={refresh}
-              packages={question.packages}
-              packagesBytes={question.packages_bytes}
-              plugin={question.plugin}
-              signIns={question.sign_in_states}
-            />
+            <div ref={card}>
+              <PluginCard
+                asks={{ keys, title: pluginTitle(question), disabled }}
+                approvals={question}
+                card={question.card}
+                codeChanged={question.code_changed}
+                containment={question.containment}
+                containmentUnknown={containmentUnknown}
+                difference={question.difference}
+                marketplace={question.marketplace}
+                onChanged={refresh}
+                packages={question.packages}
+                packagesBytes={question.packages_bytes}
+                plugin={question.plugin}
+                signIns={question.sign_in_states}
+              />
+            </div>
             <InView by={review.isIdle ? undefined : question.review?.state}>
               <PluginReviewWords
                 error={review.error}
@@ -171,6 +182,27 @@ function ReadQuestion({
             </InView>
           </AskSection>
         </AskBody>
+        {lacks ? (
+          // The field may be below what the card has room for.
+          <AskSection className="shrink-0 pt-1.5 text-xs text-muted-foreground">
+            {t`It needs your ${ph({ key: signInName(lacks) })}. Give it here, or later when ${agent} asks.`}{' '}
+            <Button
+              className="h-auto px-0 align-baseline"
+              onClick={() => {
+                const field = card.current?.querySelector<HTMLElement>(
+                  '[data-slot="plugin-key"] input',
+                );
+                field?.scrollIntoView({ block: 'center' });
+                field?.focus({ preventScroll: true });
+              }}
+              size="xs"
+              type="button"
+              variant="link"
+            >
+              {t`Show the field`}
+            </Button>
+          </AskSection>
+        ) : null}
         <AskSection className="flex shrink-0 flex-wrap items-center gap-1.5">
           {code ? (
             <Button onClick={() => setCodeOpen(true)} size="xs" type="button" variant="ghost">

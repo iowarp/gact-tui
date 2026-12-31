@@ -6,6 +6,7 @@ import {
 import { ChevronRightIcon, PlugIcon, PuzzleIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useConnector, useSessionConnector } from '@/hooks/use-connectors';
+import { lacking, usePluginKeys, usePluginSignIns } from '@/hooks/use-plugin-keys';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import { conversationAnswer, unfilledRequired, type ConnectorDraft } from '@/lib/connector-draft';
 import { bringsMoreThanItsServer } from '@/lib/connector-plugin';
@@ -25,6 +26,7 @@ import { BinaryAsk } from './ask-binary';
 import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';
 import { pendingInteractionDomId, respondFromControl } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
+import { PluginKeyFields } from './plugin-key-field';
 import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 import { sentenceGap } from '@clio/view-kit/react/locale-format';
@@ -146,16 +148,24 @@ export function ConnectorOfferResponse({
   const settingsOpen = showSettings || unfilled.some((need) => !missingKeys.has(need.key));
   const settingsId = `${pendingInteractionDomId(interaction.id)}-settings`;
   const offered = (action: string) => !interaction.actions || interaction.actions.includes(action);
-  const add = () => {
-    if (disabled || unfilled.length) return;
+  // The keys the plugin's code needs and the person has not given: asked for here, never required.
+  const [market = '', pluginId = ''] = plugin ? pluginRef.split('/') : [];
+  const signIns = usePluginSignIns({ marketplace: market, plugin: pluginId });
+  const lacks = lacking(signIns.data ?? []);
+  const keys = usePluginKeys({ marketplace: market, plugin: pluginId });
+  const submit = async () => {
+    // A key that cannot be kept says so in its field, and the offer stays.
+    if (lacks.length) await keys.save();
     const { values, save_as_default } = conversationAnswer(rows, draft, saveAsDefault);
-    respondFromControl(
-      onResponse(interaction, {
-        action: 'submit',
-        values,
-        metadata: asking ? { save_as_default } : { save_as_default, apply: joinMode },
-      }),
-    );
+    await onResponse(interaction, {
+      action: 'submit',
+      values,
+      metadata: asking ? { save_as_default } : { save_as_default, apply: joinMode },
+    });
+  };
+  const add = () => {
+    if (disabled || keys.saving || unfilled.length) return;
+    respondFromControl(submit());
   };
   const needProps = {
     disabled,
@@ -192,6 +202,8 @@ export function ConnectorOfferResponse({
   return (
     <>
       <AskCard
+        // A field needs the room of the dock, not the usual cap: on a phone it would be cut off.
+        className={lacks.length ? 'max-h-(--ask-card-ceiling)' : undefined}
         data-connector={id || undefined}
         data-plugin={plugin ? (payload?.plugin_id ?? name) : undefined}
         data-interaction-kind="connector_setup"
@@ -231,7 +243,7 @@ export function ConnectorOfferResponse({
         titleText={title}
         wrapTitle
       >
-        {description || distinctReason || requires || inline.length || !payload ? (
+        {description || distinctReason || requires || inline.length || lacks.length || !payload ? (
           <AskBody>
             <AskSection className="mt-1.5 grid gap-1">
               {description ? (
@@ -255,6 +267,13 @@ export function ConnectorOfferResponse({
               ) : null}
               {!payload ? <p role="alert">{t`This offer can’t be read by this version.`}</p> : null}
               {inline.length ? <ConnectorNeedRows {...needProps} needs={inline} /> : null}
+              <PluginKeyFields
+                disabled={disabled}
+                keys={keys}
+                onEnter={add}
+                signIns={lacks}
+                title={name}
+              />
             </AskSection>
           </AskBody>
         ) : null}
@@ -281,7 +300,7 @@ export function ConnectorOfferResponse({
                 }
               : undefined
           }
-          disabled={disabled}
+          disabled={disabled || keys.saving}
           enterAccepts
           label={t`Decision`}
         >

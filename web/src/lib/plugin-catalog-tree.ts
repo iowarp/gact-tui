@@ -59,6 +59,7 @@ export function catalogOwnMatches(plugin: PluginEntry, term: string): boolean {
   return (
     !term ||
     [
+      plugin.title,
       plugin.id,
       plugin.ref,
       plugin.description,

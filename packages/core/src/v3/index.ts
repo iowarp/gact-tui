@@ -15,6 +15,7 @@ export * from './work-state.js';
 export * from './interaction-domain.js';
 export * from './behavior-question-contract.js';
 export * from './plugin-card-contract.js';
+export * from './plugin-sign-in-contract.js';
 export * from './plugin-question-contract.js';
 export * from './plugin-domain.js';
 export * from './flow-run-domain.js';

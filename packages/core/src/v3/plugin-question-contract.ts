@@ -3,9 +3,9 @@ import {
   pluginApprovalsSchema,
   pluginCardDifferenceSchema,
   pluginCardSchema,
-  pluginSignInSchema,
   pluginViewLineSchema,
 } from './plugin-card-contract.js';
+import { pluginSignInSchema } from './plugin-sign-in-contract.js';
 import { viewContainmentSchema } from './plugin-view-contract.js';
 
 /**

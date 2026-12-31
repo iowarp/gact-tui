@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import {
   CameraIcon,
   ExternalLinkIcon,
@@ -23,6 +23,9 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { openLink } from '@/lib/open-link';
 import { capabilityAskReason, capabilityAskTitle } from './capability-question';
+import { usePluginKeys, usePluginSignIns } from '@/hooks/use-plugin-keys';
+import { keyGoesTo, keyQuestionTitle, signInName } from '@/lib/plugin-keys';
+import { ConnectionLink, KeyField, PluginPageLink } from '../plugin-key-field';
 import { hostAskReasons, hostAskTitle, hostNeedsHttpsText, hostPlaceText } from './host-question';
 import { linkedFileReason } from '@/lib/plugin-question';
 import type { LinkQuestion } from './page-session';
@@ -239,12 +242,137 @@ function CapabilityAsk({
   );
 }
 
+/** A sign-in the view's plugin needs and the person has not given. */
+export type ViewSignInAsked = ViewAccessRequested & {
+  sign_in: NonNullable<ViewAccessRequested['sign_in']>;
+};
+
+/**
+ * The view's plugin needs a key nobody gave yet. While its request waits, giving the key answers
+ * it. After "Not now" the same field stays one press away (`later`), and the page asks nothing.
+ */
+export function SignInAsk({
+  question,
+  later = false,
+  onAnswer,
+  onGiven,
+}: {
+  question: ViewSignInAsked;
+  /** The person said not now. */
+  later?: boolean;
+  onAnswer: (allow: boolean) => Promise<void>;
+  /** The key was given after all. */
+  onGiven: () => void;
+}) {
+  const { marketplace, plugin, sign_in: signIn } = question;
+  const keys = usePluginKeys({ marketplace, plugin });
+  const { data: now } = usePluginSignIns({ marketplace, plugin }, later);
+  const [open, setOpen] = useState(!later);
+  const [failure, setFailure] = useState('');
+  const title = question.plugin_title || plugin;
+  const value = keys.values[signIn.name] ?? '';
+  const there = later && now?.some(({ name, state }) => name === signIn.name && state === 'ready');
+  const given = useEffectEvent(onGiven);
+  useEffect(() => {
+    if (there) given(); // on the plugin's page, or for another view
+  }, [there]);
+  const answer = (allow: boolean) => {
+    setFailure('');
+    onAnswer(allow).catch((error: unknown) =>
+      setFailure(error instanceof Error ? error.message : String(error)),
+    );
+  };
+  // The service answers what waits as it keeps the key; one given later is told to the view here.
+  const save = () => {
+    if (value.trim())
+      keys.save().then(
+        () => later && onGiven(),
+        () => undefined,
+      ); // its field says why not
+  };
+  if (!open)
+    return (
+      <ViewAsk
+        detail={<PluginPageLink marketplace={marketplace} plugin={plugin} />}
+        icon={<KeyRoundIcon />}
+        title={t`${ph({ plugin: title })} does not have your ${ph({ key: signInName(signIn) })} yet.`}
+      >
+        <Button onClick={() => setOpen(true)} size="xs">
+          {t`Give it`}
+        </Button>
+      </ViewAsk>
+    );
+  return (
+    <ViewAsk
+      below={
+        signIn.connection ? null : (
+          <KeyField
+            className="max-w-xl pl-5.5"
+            disabled={keys.saving}
+            error={keys.error}
+            note={keyGoesTo(signIn)}
+            onChange={(typed) => keys.set(signIn.name, typed)}
+            onEnter={save}
+            signIn={signIn}
+            value={value}
+          >
+            <Button disabled={!value.trim() || keys.saving} onClick={save} size="sm">
+              {t`Save and continue`}
+            </Button>
+          </KeyField>
+        )
+      }
+      detail={
+        <>
+          {later ? null : (
+            <p>{t`${ph({ view: question.title })} needs it to go on, and waits for you.`}</p>
+          )}
+          {signIn.connection ? (
+            <ConnectionLink signIn={signIn} />
+          ) : (
+            <PluginPageLink marketplace={marketplace} plugin={plugin} />
+          )}
+          {failure ? (
+            <p className="text-destructive" role="alert">
+              {failure}
+            </p>
+          ) : null}
+        </>
+      }
+      icon={<KeyRoundIcon />}
+      title={keyQuestionTitle(title, signIn)}
+    >
+      <Button
+        disabled={keys.saving}
+        onClick={() => (later ? setOpen(false) : answer(false))}
+        size="xs"
+        variant="outline"
+      >
+        {t`Not now`}
+      </Button>
+      {signIn.connection ? (
+        <Button onClick={() => (later ? onGiven() : answer(true))} size="xs">
+          {t`Continue`}
+        </Button>
+      ) : null}
+    </ViewAsk>
+  );
+}
+
 /** What the view's plugin needs the person's word for on this computer. */
 export function AccessAsk(props: {
   question: ViewAccessRequested;
   onAnswer: (allow: boolean) => Promise<void>;
 }) {
-  const { capability, file } = props.question;
+  const { capability, file, sign_in: signIn } = props.question;
+  if (signIn)
+    return (
+      <SignInAsk
+        {...props}
+        onGiven={() => undefined}
+        question={{ ...props.question, sign_in: signIn }}
+      />
+    );
   if (capability) return <CapabilityAsk capability={capability} {...props} />;
   return file ? <LinkedFileAsk {...props} /> : <OwnAccessAsk {...props} />;
 }

@@ -1,13 +1,21 @@
 import type { PluginSignIn } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { KeyRoundIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@clio/view-kit/react/input';
+import { useSignInsChanged, type PluginKeys } from '@/hooks/use-plugin-keys';
 import { useRepository } from '@/hooks/use-repository';
 import { signInSentence } from '@/lib/plugin-card-text';
-import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
+import { ConnectionLink, KeyField, PluginKeyFields } from './plugin-key-field';
 import { t } from '@lingui/core/macro';
+
+/** The keys a question's answer saves. */
+export interface PluginKeyAsk {
+  keys: PluginKeys;
+  /** The plugin's name. */
+  title: string;
+  disabled?: boolean;
+}
 
 /**
  * The sign-ins of one plugin and the secrets its tool servers take, with the field for each secret of its own. The value goes
@@ -18,11 +26,14 @@ export function PluginSignIns({
   plugin,
   signIns,
   onChanged,
+  asks,
 }: {
   marketplace: string;
   plugin: string;
   signIns: readonly PluginSignIn[];
   onChanged: () => void;
+  /** On a question whether to use the plugin: the answer saves what was typed for what it lacks. */
+  asks?: PluginKeyAsk;
 }) {
   if (signIns.length === 0) return null;
   return (
@@ -46,7 +57,14 @@ export function PluginSignIns({
                   {t`Its views read from there with it too, when they are open.`}
                 </span>
               ) : null}
-              {signIn.connection ? (
+              {asks && signIn.state === 'needs_secret' ? (
+                <PluginKeyFields
+                  disabled={asks.disabled}
+                  keys={asks.keys}
+                  signIns={[signIn]}
+                  title={asks.title}
+                />
+              ) : signIn.connection ? (
                 <ConnectionState signIn={signIn} />
               ) : (
                 <SecretField
@@ -80,11 +98,17 @@ function ConnectionState({ signIn }: { signIn: PluginSignIn }) {
     signIn.state === 'ready'
       ? t`You are signed in to ${connection}`
       : signIn.state === 'needs_sign_in_again'
-        ? t`Your sign-in to ${connection} ended. Sign in again in Settings`
-        : t`You are not signed in to ${connection} yet. Sign in to it in Settings`;
+        ? t`Your sign-in to ${connection} ended.`
+        : t`You are not signed in to ${connection} yet.`;
   return (
     <span className="text-xs text-muted-foreground" role="status">
       {said}
+      {signIn.state === 'ready' ? null : (
+        <>
+          <br />
+          <ConnectionLink signIn={signIn} />
+        </>
+      )}
     </span>
   );
 }
@@ -100,8 +124,8 @@ function SecretField({
   signIn: PluginSignIn;
   onChanged: () => void;
 }) {
-  const id = useId();
   const repository = useRepository();
+  const signInsChanged = useSignInsChanged();
   const [secret, setSecret] = useState('');
   const saved = signIn.state === 'ready';
   const save = useMutation({
@@ -109,64 +133,37 @@ function SecretField({
       repository.setPluginSecret(marketplace, plugin, signIn.name, value),
     onSuccess: () => {
       setSecret('');
+      signInsChanged();
       onChanged();
     },
   });
-  const label = signIn.title || signIn.name;
+  const give = () => {
+    if (secret.trim()) save.mutate(secret);
+  };
   return (
-    <form
-      className="grid min-w-0 gap-1"
-      onSubmit={(event) => {
-        event.preventDefault();
-        // Kept inside a dialog that may have a form of its own.
-        event.stopPropagation();
-        if (secret.trim()) save.mutate(secret);
-      }}
+    <KeyField
+      disabled={save.isPending}
+      error={save.error}
+      onChange={setSecret}
+      onEnter={give}
+      placeholder={saved ? t`Saved. Type a new one to replace it` : ''}
+      signIn={signIn}
+      value={secret}
     >
-      <label className="text-xs font-medium" htmlFor={id}>
-        {label}
-      </label>
-      <div className="flex min-w-0 items-center gap-2">
-        <Input
-          aria-describedby={signIn.description ? `${id}-hint` : undefined}
-          autoComplete="new-password"
-          className="h-8 min-w-0"
+      <Button disabled={!secret.trim() || save.isPending} onClick={give} size="sm" type="button">
+        {t`Save`}
+      </Button>
+      {saved ? (
+        <Button
           disabled={save.isPending}
-          id={id}
-          onChange={(event) => setSecret(event.target.value)}
-          placeholder={saved ? t`Saved. Type a new one to replace it` : ''}
-          spellCheck={false}
-          type="password"
-          value={secret}
-        />
-        <Button disabled={!secret.trim() || save.isPending} size="sm" type="submit">
-          {t`Save`}
+          onClick={() => save.mutate(null)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {t`Remove`}
         </Button>
-        {saved ? (
-          <Button
-            disabled={save.isPending}
-            onClick={() => save.mutate(null)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {t`Remove`}
-          </Button>
-        ) : null}
-      </div>
-      {signIn.description ? (
-        <span className="break-words text-xs text-muted-foreground" id={`${id}-hint`}>
-          {signIn.description}
-        </span>
       ) : null}
-      {save.isError ? (
-        <div className="text-xs text-destructive" role="alert">
-          <p>{t`${label} could not be saved. Check that it is one line of text, and try again.`}</p>
-          <TechnicalDetails title={t`Technical details`}>
-            <p className="break-words">{save.error.message}</p>
-          </TechnicalDetails>
-        </div>
-      ) : null}
-    </form>
+    </KeyField>
   );
 }

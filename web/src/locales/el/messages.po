@@ -3632,7 +3632,7 @@ msgstr "Σύνδεση {label}"
 msgid "{label} could not be opened"
 msgstr "Δεν ήταν δυνατό να ανοίξει η σελίδα «{label}»"
 
-#: src/components/clio/plugin-sign-ins.tsx
+#: src/components/clio/plugin-key-field.tsx
 msgid "{label} could not be saved. Check that it is one line of text, and try again."
 msgstr "Δεν ήταν δυνατή η αποθήκευση: {label}. Ελέγξτε ότι είναι μία γραμμή κειμένου και δοκιμάστε ξανά."
 
@@ -4842,6 +4842,10 @@ msgstr "Εντολές {plugin}"
 msgid "{plugin} could not list {what}: {reason}"
 msgstr ""
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{plugin} does not have your {key} yet."
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} flows"
 msgstr "Ροές {plugin}"
@@ -4857,6 +4861,10 @@ msgstr ""
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
 msgstr "{agentNameType, select, common {Το πρόσθετο {plugin} δεν έχει εγκατασταθεί από κατάλογο που μπορεί να διαβάσει αυτός ο πράκτορας.} other {Το πρόσθετο {plugin} δεν έχει εγκατασταθεί από κατάλογο που μπορεί να διαβάσει αυτός ο πράκτορας {agent}.}}"
+
+#: src/components/clio/key-question-card.tsx
+msgid "{plugin} needs it to go on, and waits for you."
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} prompt parts"
@@ -6340,6 +6348,10 @@ msgstr "Η λειτουργία {via} προσθέτει αυτό το πρόσ�
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "Το πρόσθετο {via} χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{view} needs it to go on, and waits for you."
+msgstr ""
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to follow what the agent answers in this conversation, and {plugin} does not list it. It can pass that on to the hosts {plugin} may reach."
@@ -10535,6 +10547,7 @@ msgstr ""
 msgid "Asked by"
 msgstr "Ζητήθηκε από"
 
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "Asked by {askedBy}"
 msgstr ""
@@ -16226,8 +16239,10 @@ msgid "Context window: {current} — click to switch between {max} and {standard
 msgstr "Παράθυρο περιβάλλοντος: {current} — κάντε κλικ για εναλλαγή μεταξύ {max} και {standard}"
 
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/managed-service-instance.tsx
 #: src/components/clio/managed-service-target.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/service-management-confirm-dialog.tsx
 #: src/components/clio/settings-source-connect.tsx
 msgid "Continue"
@@ -18522,6 +18537,7 @@ msgstr "Αποφασίζει αν μια ενέργεια είναι χαμηλ�
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-answers.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
@@ -23783,6 +23799,18 @@ msgstr "Το όριο του GitHub για ελέγχους ενημερώσεω
 msgid "Give {name} {asked}?"
 msgstr "Να δοθεί {asked} στον σύνδεσμο {name};"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Give {plugin} a sign-in"
+msgstr ""
+
+#: src/lib/plugin-keys.ts
+msgid "Give {plugin} your {key}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Give it"
+msgstr ""
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Give the {agent} GitHub app access to the repository"
 msgstr "{agentNameType, select, common {Δώστε στην εφαρμογή GitHub του πράκτορα πρόσβαση στο αποθετήριο} other {Δώστε στην εφαρμογή GitHub του πράκτορα {agent} πρόσβαση στο αποθετήριο}}"
@@ -26402,6 +26430,14 @@ msgstr ""
 msgid "It is installed while its environment is prepared."
 msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
 
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and given to {programs}, which can read it."
+msgstr ""
+
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and sent to {hosts} only."
+msgstr ""
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "It is not used yet. What it can do is below; trust its source to use it."
 msgstr ""
@@ -26526,6 +26562,10 @@ msgstr "Δεν χρειάζεται τίποτα από εσάς."
 msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
 msgstr "Χρειάζεται το περιβάλλον Python, το οποίο λείπει. Η επισκευή της Python το επαναφέρει."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "It needs your {key}. Give it here, or later when {agent} asks."
+msgstr ""
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "It no longer says its version."
 msgstr "Δεν αναφέρει πια την έκδοσή του."
@@ -26626,6 +26666,10 @@ msgstr "Χρησιμοποιεί έναν κατάλογο στοιχείων π
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
 msgstr "Χρησιμοποιεί μια έκδοση A2UI που δεν υποστηρίζει αυτός ο χώρος εργασίας."
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "It uses your connection to {connection}, and you are not signed in."
+msgstr ""
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "It waits for you"
@@ -27592,6 +27636,10 @@ msgstr ""
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Μεταγενέστερη παραγωγή: {share} διατηρούμενη μάζα πηγής"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
+msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Later output is below. Scroll down to read it."
@@ -33899,6 +33947,7 @@ msgstr "{agentNameType, select, common {Δεν χρειάζεται: επανα�
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/lib/agent-needs.ts
 msgid "Not now"
@@ -35839,6 +35888,10 @@ msgstr "Άνοιγμα του αρχείου σχεδίου"
 msgid "Open the plot."
 msgstr "Ανοίξτε το γράφημα."
 
+#: src/components/clio/plugin-key-field.tsx
+msgid "Open the plugin's page"
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Open the row to see the script and its output."
 msgstr "Ανοίξτε τη γραμμή για να δείτε το σενάριο και την έξοδό του."
@@ -37695,6 +37748,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των εργαλείων
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Plugin ZIP"
 msgstr "ZIP πρόσθετου"
+
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Plugin's page"
+msgstr ""
 
 #: src/hooks/use-connection-availability.ts
 msgid "plugins"
@@ -44183,6 +44240,11 @@ msgstr "Αποθηκεύστε πρώτα έναν πράκτορα, μια δε
 msgid "Save and check"
 msgstr "Αποθήκευση και έλεγχος"
 
+#: src/components/clio/key-question-card.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Save and continue"
+msgstr ""
+
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Save another agent to switch to. Nothing changes until you switch."
 msgstr "Αποθηκεύστε έναν άλλο πράκτορα για εναλλαγή. Τίποτα δεν αλλάζει μέχρι να κάνετε εναλλαγή."
@@ -47162,6 +47224,10 @@ msgstr "Εμφάνιση των προχείρων"
 msgid "Show the fetched prompt"
 msgstr "Εμφάνιση της ανακτημένης προτροπής"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Show the field"
+msgstr ""
+
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/workspace-text-view.tsx
 msgid "Show the last {chunk}"
@@ -47406,6 +47472,14 @@ msgstr "Συνδεθείτε για ιδιωτικά σύνολα δεδομέν
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Απαιτείται σύνδεση"
+
+#: src/lib/plugin-keys.ts
+msgid "Sign in to {connection} for {plugin}?"
+msgstr ""
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Sign in to {connection} in Settings"
+msgstr ""
 
 #: src/lib/auth-delegations.ts
 msgid "Sign in to {machine} to continue"
@@ -50511,10 +50585,10 @@ msgstr "Μόνο ομάδα"
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/components/clio/plugin-approvals.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-settings-form.tsx
-#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -60324,8 +60398,8 @@ msgid "You are not asked about this version again. A new change to its file is a
 msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
-msgstr "Δεν έχετε συνδεθεί ακόμη στην υπηρεσία {connection}. Συνδεθείτε από τις Ρυθμίσεις"
+msgid "You are not signed in to {connection} yet."
+msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "You are signed in to {connection}"
@@ -60358,6 +60432,10 @@ msgstr "Ζήτησες να προστεθεί το πρόσθετο {target} γ
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "Το αποκλείσατε"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
+msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
@@ -60797,8 +60875,8 @@ msgid "Your sign-in return was sent to the window that opened it. {agent} will c
 msgstr "{agentNameType, select, common {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο πράκτορας θα ελέγξει τη σύνδεση εκεί.} other {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο πράκτορας {agent} θα ελέγξει τη σύνδεση εκεί.}}"
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "Your sign-in to {connection} ended. Sign in again in Settings"
-msgstr "Η σύνδεσή σας στην υπηρεσία {connection} έληξε. Συνδεθείτε ξανά από τις Ρυθμίσεις"
+msgid "Your sign-in to {connection} ended."
+msgstr ""
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"

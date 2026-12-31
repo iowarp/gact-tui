@@ -40,6 +40,7 @@ import { openTarget } from './requests/open';
 import { ViewProposals, type WaitingSave } from './requests/propose';
 import { a2uiAction, toolCall } from './requests/tools';
 import { ViewBridge, type PageRequests } from './view-bridge';
+import type { ViewSignInAsked } from './view-asks';
 import { onViewEvents } from './view-events';
 
 const NO_CONTROLS: ViewControls = {
@@ -83,6 +84,8 @@ export interface PageState {
    * something the plugin does not list, until the person says.
    */
   access: ViewAccessRequested | undefined;
+  /** The sign-in the person did not give when the plugin needed it. */
+  lacks: ViewSignInAsked | undefined;
   /** Edited files the page offers, until the person saves them or not. */
   save: WaitingSave | undefined;
   /** What the person can turn off for this view. */
@@ -161,6 +164,7 @@ export class PageSession {
     link: undefined,
     hosts: [],
     access: undefined,
+    lacks: undefined,
     save: undefined,
     uses: [],
     listening: false,
@@ -297,6 +301,12 @@ export class PageSession {
   readonly themeChanged = (): void =>
     this.bridge.notify('ui/notifications/host-context-changed', { theme: themeNow() });
 
+  /** The page of the view's plugin in Settings, where its keys and settings are. */
+  readonly pluginPage = (): void =>
+    void this.around.navigate('/settings/plugins', {
+      state: { selectPluginRef: this.opening.view.split('/')[0] },
+    });
+
   /** The person used one of the page's controls. */
   readonly control = (id: string, value?: string): void =>
     this.bridge.notify('clio/control', { id, ...(value === undefined ? {} : { value }) });
@@ -319,9 +329,18 @@ export class PageSession {
   };
 
   readonly answerAccess = async (allow: boolean): Promise<void> => {
-    const { file = '', capability = '' } = this.state.access ?? {};
-    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file, capability }));
-    this.set({ access: undefined });
+    const { access } = this.state;
+    const { file = '', capability = '', sign_in: signIn } = access ?? {};
+    const said = { allow, file, capability, sign_in: signIn?.name ?? '' };
+    await unlessOver(this.repository.answerViewAccess(this.opening, said));
+    const lacks = access && signIn && !allow ? { ...access, sign_in: signIn } : undefined;
+    this.set({ access: undefined, lacks });
+  };
+
+  /** The person gave what the plugin lacked: what the page follows is read again. */
+  readonly given = (): void => {
+    this.set({ lacks: undefined });
+    this.data.refresh();
   };
 
   /** The person turned something the page uses on or off, for this view. */
@@ -334,6 +353,10 @@ export class PageSession {
 
   private askedBut(asked: HostAsked): ViewHostRequested[] {
     return this.state.hosts.filter((question) => !sameAsk(question, asked));
+  }
+
+  get saved(): boolean {
+    return Boolean(this.around.saved);
   }
 
   /** The page has the room of the conversation too; one in the left bar always does. */

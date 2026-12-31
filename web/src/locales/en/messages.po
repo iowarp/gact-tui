@@ -3631,7 +3631,7 @@ msgstr "{label} connection"
 msgid "{label} could not be opened"
 msgstr "{label} could not be opened"
 
-#: src/components/clio/plugin-sign-ins.tsx
+#: src/components/clio/plugin-key-field.tsx
 msgid "{label} could not be saved. Check that it is one line of text, and try again."
 msgstr "{label} could not be saved. Check that it is one line of text, and try again."
 
@@ -4841,6 +4841,10 @@ msgstr "{plugin} commands"
 msgid "{plugin} could not list {what}: {reason}"
 msgstr "{plugin} could not list {what}: {reason}"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{plugin} does not have your {key} yet."
+msgstr "{plugin} does not have your {key} yet."
+
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} flows"
 msgstr "{plugin} flows"
@@ -4856,6 +4860,10 @@ msgstr "{plugin} is not among the plugins that were installed. Look for it under
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
 msgstr "{plugin} isn’t installed from a catalog this {agentNameType, select, common {agent} other {{agent}}} can read."
+
+#: src/components/clio/key-question-card.tsx
+msgid "{plugin} needs it to go on, and waits for you."
+msgstr "{plugin} needs it to go on, and waits for you."
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} prompt parts"
@@ -6339,6 +6347,10 @@ msgstr "{via} mode adds this plugin to the conversation."
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via} needs this plugin. Removing it also removes what needs it."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "{view} needs it to go on, and waits for you."
+msgstr "{view} needs it to go on, and waits for you."
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to follow what the agent answers in this conversation, and {plugin} does not list it. It can pass that on to the hosts {plugin} may reach."
@@ -10534,6 +10546,7 @@ msgstr "Asked about {about}"
 msgid "Asked by"
 msgstr "Asked by"
 
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "Asked by {askedBy}"
 msgstr "Asked by {askedBy}"
@@ -16225,8 +16238,10 @@ msgid "Context window: {current} — click to switch between {max} and {standard
 msgstr "Context window: {current} — click to switch between {max} and {standard}"
 
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/managed-service-instance.tsx
 #: src/components/clio/managed-service-target.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/service-management-confirm-dialog.tsx
 #: src/components/clio/settings-source-connect.tsx
 msgid "Continue"
@@ -18521,6 +18536,7 @@ msgstr "Decides whether an action is low risk or needs your approval."
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/connector-setup-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-answers.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
@@ -23782,6 +23798,18 @@ msgstr "GitHub's limit for update checks from this network is used up until {tim
 msgid "Give {name} {asked}?"
 msgstr "Give {name} {asked}?"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Give {plugin} a sign-in"
+msgstr "Give {plugin} a sign-in"
+
+#: src/lib/plugin-keys.ts
+msgid "Give {plugin} your {key}?"
+msgstr "Give {plugin} your {key}?"
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Give it"
+msgstr "Give it"
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Give the {agent} GitHub app access to the repository"
 msgstr "Give the {agentNameType, select, common {agent} other {{agent}}} GitHub app access to the repository"
@@ -26401,6 +26429,14 @@ msgstr "It is empty by default."
 msgid "It is installed while its environment is prepared."
 msgstr "It is installed while its environment is prepared."
 
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and given to {programs}, which can read it."
+msgstr "It is kept in {agent}’s vault and given to {programs}, which can read it."
+
+#: src/lib/plugin-keys.ts
+msgid "It is kept in {agent}’s vault and sent to {hosts} only."
+msgstr "It is kept in {agent}’s vault and sent to {hosts} only."
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "It is not used yet. What it can do is below; trust its source to use it."
 msgstr "It is not used yet. What it can do is below; trust its source to use it."
@@ -26525,6 +26561,10 @@ msgstr "It needs nothing from you."
 msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
 msgstr "It needs the Python environment, which is missing. Repairing Python puts it back."
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "It needs your {key}. Give it here, or later when {agent} asks."
+msgstr "It needs your {key}. Give it here, or later when {agent} asks."
+
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "It no longer says its version."
 msgstr "It no longer says its version."
@@ -26625,6 +26665,10 @@ msgstr "It uses a component catalog that is not installed."
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
 msgstr "It uses an A2UI version this workspace does not support."
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "It uses your connection to {connection}, and you are not signed in."
+msgstr "It uses your connection to {connection}, and you are not signed in."
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "It waits for you"
@@ -27591,6 +27635,10 @@ msgstr "Lasts"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Later generation: {share} retained source mass"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
+msgstr "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Later output is below. Scroll down to read it."
@@ -33898,6 +33946,7 @@ msgstr "Not needed: the {agentNameType, select, common {agent} other {{agent}}} 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/lib/agent-needs.ts
 msgid "Not now"
@@ -35838,6 +35887,10 @@ msgstr "Open the plan file"
 msgid "Open the plot."
 msgstr "Open the plot."
 
+#: src/components/clio/plugin-key-field.tsx
+msgid "Open the plugin's page"
+msgstr "Open the plugin's page"
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Open the row to see the script and its output."
 msgstr "Open the row to see the script and its output."
@@ -37694,6 +37747,10 @@ msgstr "Plugin tools couldn’t be loaded."
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Plugin ZIP"
 msgstr "Plugin ZIP"
+
+#: src/components/clio/plugin-view/page-controls.tsx
+msgid "Plugin's page"
+msgstr "Plugin's page"
 
 #: src/hooks/use-connection-availability.ts
 msgid "plugins"
@@ -44182,6 +44239,11 @@ msgstr "Save an agent, skill or plugin first."
 msgid "Save and check"
 msgstr "Save and check"
 
+#: src/components/clio/key-question-card.tsx
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "Save and continue"
+msgstr "Save and continue"
+
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Save another agent to switch to. Nothing changes until you switch."
 msgstr "Save another agent to switch to. Nothing changes until you switch."
@@ -47161,6 +47223,10 @@ msgstr "Show the drafts"
 msgid "Show the fetched prompt"
 msgstr "Show the fetched prompt"
 
+#: src/components/clio/plugin-question-card.tsx
+msgid "Show the field"
+msgstr "Show the field"
+
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/workspace-text-view.tsx
 msgid "Show the last {chunk}"
@@ -47405,6 +47471,14 @@ msgstr "Sign in for private datasets and your groups."
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Sign in required"
+
+#: src/lib/plugin-keys.ts
+msgid "Sign in to {connection} for {plugin}?"
+msgstr "Sign in to {connection} for {plugin}?"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "Sign in to {connection} in Settings"
+msgstr "Sign in to {connection} in Settings"
 
 #: src/lib/auth-delegations.ts
 msgid "Sign in to {machine} to continue"
@@ -50510,10 +50584,10 @@ msgstr "Team only"
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/components/clio/plugin-approvals.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-settings-form.tsx
-#: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
@@ -60323,8 +60397,8 @@ msgid "You are not asked about this version again. A new change to its file is a
 msgstr "You are not asked about this version again. A new change to its file is asked about."
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "You are not signed in to {connection} yet. Sign in to it in Settings"
-msgstr "You are not signed in to {connection} yet. Sign in to it in Settings"
+msgid "You are not signed in to {connection} yet."
+msgstr "You are not signed in to {connection} yet."
 
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "You are signed in to {connection}"
@@ -60357,6 +60431,10 @@ msgstr "You asked to add the plugin {target} for this message"
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "You blocked it"
+
+#: src/components/clio/plugin-key-field.tsx
+msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
+msgstr "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
@@ -60796,8 +60874,8 @@ msgid "Your sign-in return was sent to the window that opened it. {agent} will c
 msgstr "Your sign-in return was sent to the window that opened it. {agentNameType, select, common {The agent} other {{agent}}} will check the connection there."
 
 #: src/components/clio/plugin-sign-ins.tsx
-msgid "Your sign-in to {connection} ended. Sign in again in Settings"
-msgstr "Your sign-in to {connection} ended. Sign in again in Settings"
+msgid "Your sign-in to {connection} ended."
+msgstr "Your sign-in to {connection} ended."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"
