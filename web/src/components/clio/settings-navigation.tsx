@@ -5,7 +5,7 @@ import { groupedSettingsSections, hostSection } from '@/lib/settings-window-rout
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDownIcon, SearchIcon } from 'lucide-react';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import {
   Command,
   CommandEmpty,
@@ -17,9 +17,9 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { PickerFooter } from '@/components/clio/primitives/picker-footer';
-import { cn } from '@/lib/utils';
-import { CloseIcon, SettingsWindowIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { cn } from '@clio/view-kit/react/cn';
+import { CloseIcon, SettingsWindowIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { Tag } from '@/components/clio/primitives/tag';
 import {
   cappedLabelRoom,

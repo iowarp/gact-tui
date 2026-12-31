@@ -1,19 +1,19 @@
 import { attentionDomainLabel, type AttentionAvailable } from '@clio/core/v3';
 import { RadarIcon, TriangleAlertIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import type { AttentionModeState } from '@/hooks/use-attention-mode';
 import { attentionDomainColor } from '@/lib/attention-domain-colors';
 import { formatSharePercent as pct } from '@/lib/attention-text';
 import { truncate } from '@/lib/format';
 import type { AttentionHeatView } from '@/lib/attention-segment-heat';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { AttentionProfileEditor } from './attention-profile-editor';
 import { AttentionHeatViewControls } from './attention-heat-view-controls';
 import { InfoTip } from './info-tip';
-import { FrameBar } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { FrameBar } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import type { AttentionProfile } from '@clio/core/v3';
 import { plural, t, ph } from '@lingui/core/macro';
 

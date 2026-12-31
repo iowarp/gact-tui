@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRoot } from 'react-dom/client';
 import { useRef } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
@@ -14,7 +15,7 @@ import { ClioObservabilityDock } from '../../src/components/clio/observability-d
 import { ClioAppShell } from '../../src/components/clio/app-shell';
 import { Sidebar, SidebarContent } from '../../src/components/ui/sidebar';
 import { connectionScope } from '../../src/lib/connection-scope';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 const sessionId = 'showcase_fixture';
 const workspaceId = 'workspace_fixture';

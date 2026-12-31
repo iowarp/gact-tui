@@ -1,7 +1,7 @@
 import { MinusIcon, PencilLineIcon } from 'lucide-react';
 import { useState, type ReactNode, type Ref } from 'react';
-import { Button } from '@/components/ui/button';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   PEER_TOKEN_REQUIRED,
   peerCardChanges,
@@ -12,8 +12,8 @@ import {
   type PeerCardStanding,
 } from '@/lib/peer-card';
 import { peerProblem, type Peer } from '@/lib/peers';
-import { cn } from '@/lib/utils';
-import { StateView } from './primitives/state-view';
+import { cn } from '@clio/view-kit/react/cn';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   CardText,
   PeerCardCheckButton,

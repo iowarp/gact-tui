@@ -1,14 +1,14 @@
 import type { PluginAppliesTo, PluginOpens, PluginQuestionAnswer } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+} from '@clio/view-kit/react/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   APPLIES_TO,
@@ -16,7 +16,7 @@ import {
   chosenSentence,
   opensNowSentence,
 } from '@/lib/plugin-question';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { APPROVE_TONE } from './approval-decision';
 import { AskButton, AskOptions, AskSection } from './ask-card';
 import { respondFromControl } from './interaction-control';

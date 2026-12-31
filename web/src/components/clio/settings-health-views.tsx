@@ -2,7 +2,7 @@ import type { HookInspection, MemoryStatistics, RuntimeMetrics } from '@clio/cor
 import { GaugeIcon, WebhookIcon, ZapIcon } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { humanizeToolName } from './tool-presentation';

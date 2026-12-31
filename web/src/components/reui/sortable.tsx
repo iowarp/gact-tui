@@ -50,7 +50,7 @@ import { CSS } from "@dnd-kit/utilities"
 import { Slot } from "radix-ui"
 import { createPortal } from "react-dom"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 
 // Sortable Item Context
 const SortableItemContext = createContext<{

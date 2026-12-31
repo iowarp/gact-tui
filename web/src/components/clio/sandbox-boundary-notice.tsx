@@ -1,8 +1,8 @@
 import { useContext, useState } from 'react';
 import { FolderCheckIcon, ShieldAlertIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Tag } from './primitives/tag';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { PresentationNavigation } from './presentation-navigation';
 import { DialogFrame } from './primitives/dialog-frame';

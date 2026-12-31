@@ -1,6 +1,6 @@
 import type { DocumentLacks } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   characterCode,
@@ -9,7 +9,7 @@ import {
   omissionPlaces,
   visibleCharacter,
 } from '@/lib/document-rendition';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * One line above a PDF about what the document has and the PDF does not, with the full list

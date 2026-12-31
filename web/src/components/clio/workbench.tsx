@@ -22,14 +22,14 @@ import {
   type ReactNode,
 } from 'react';
 import { Root as DismissableLayer } from '@radix-ui/react-dismissable-layer';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
-import { IconButton } from './primitives/icon-button';
-import type { FrameBack } from './primitives/frame-back';
+import { cn } from '@clio/view-kit/react/cn';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import type { FrameBack } from '@clio/view-kit/react/frame-back';
 import type { SubagentOpenTarget } from './subagent-card';
 import {
   useWorkspaceCanvasControl,

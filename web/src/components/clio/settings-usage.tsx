@@ -13,21 +13,21 @@ import {
   spendLabel,
   type UsageMode,
 } from '@/lib/fleet-usage';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { providerLogoId } from '@/lib/provider-presentation';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NARROW_HIDDEN } from '@/lib/settings-fold';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DelegationSwitch } from './delegation-switch';
 import { SpendSummary, UsageSummary } from './fleet-usage';
 import { InfoTip } from './info-tip';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid } from './primitives/key-value-grid';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';

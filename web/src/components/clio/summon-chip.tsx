@@ -1,5 +1,5 @@
 import type { SummonBlock } from '@/lib/sent-inline-references';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BotIcon, PlugIcon, WorkflowIcon, WrenchIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 

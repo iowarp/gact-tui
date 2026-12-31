@@ -25,7 +25,7 @@ import {
   WaypointsIcon,
 } from 'lucide-react';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
 import {
   createElement,
@@ -36,11 +36,11 @@ import {
   type CSSProperties,
   type RefObject,
 } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { truncate } from '@/lib/format';
 import { questionTaskHandles, waitedTaskHandles } from './question-tool-presentation';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { flowRunTitle } from './flow-tool-presentation';
 import { taskFlow } from './task-flow-state';
 import { ClioInteractiveRow } from './interactive-row';

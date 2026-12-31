@@ -7,18 +7,18 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { planOriginLabel, planStatusLabel } from '@/lib/plan-status';
 import { useLiveStore } from '@/store/live-store';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { InlineCodeText } from './inline-code-text';
 import { PlanDecisionDock } from './plan-decision-dock';
 import { pendingPlanReview } from './plan-decision-view';
 import { useQuestionAnswer } from './question-answer-context';
 import { MenuRow } from './primitives/menu-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { PlanContent } from './session-plan-section';
 import { TodoList, TodoStatusIcon } from './todo-list';
 import { useSessionWork } from './use-session-work';

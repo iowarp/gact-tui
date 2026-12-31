@@ -8,7 +8,7 @@ import {
   SearchIcon,
   ServerIcon,
 } from 'lucide-react';
-import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,
@@ -21,7 +21,7 @@ import {
   type RefObject,
 } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent } from '@/components/ui/popover';
 import type { ClioMenuRequest } from '@/lib/clio-menu-request';
@@ -31,9 +31,9 @@ import { copyText } from '@/lib/clipboard';
 import { createRepository, safeConnectionRemovalError } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import { displayReleaseVersion } from '@/lib/release-version';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuKeyHints } from '../primitives/menu-key-hints';
 import { MachineAddComputeView, MachineComputeSection } from './machine-compute';
 import { MachineConnectView } from './machine-connect-view';

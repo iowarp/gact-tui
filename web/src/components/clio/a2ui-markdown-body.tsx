@@ -1,6 +1,6 @@
 import { useMarkdownRenderer } from '@a2ui/react/v0_9';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 type MarkdownRenderer = NonNullable<ReturnType<typeof useMarkdownRenderer>>;
 

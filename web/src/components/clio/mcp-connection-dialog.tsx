@@ -9,29 +9,29 @@ import {
 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
 import { useExtensionsSupported } from '@/hooks/use-session-agent';
 import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-names';
-import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { connectorStatus } from '@/lib/connector-presentation';
 import { formatStructuredError } from './settings-tools-section';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { EnvironmentTable } from './environment-table';
 import { SettingsSelectField } from './model-select-field';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import { identifierInputProps } from '@/lib/identifier-input';
 import { tourAnchor } from '@/lib/school/anchors';

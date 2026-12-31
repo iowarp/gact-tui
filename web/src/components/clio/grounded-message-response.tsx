@@ -12,7 +12,7 @@ import {
   type GroundedMessageSegment,
   type GroundedMessageSource,
 } from '@/lib/grounded-message-sources';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import { MarkdownContentLink } from './markdown-content-link';
 

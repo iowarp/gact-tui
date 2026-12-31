@@ -5,7 +5,7 @@ import {
   AttachmentPreview,
   Attachments,
 } from '@/components/ai-elements/attachments';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Empty,
   EmptyDescription,
@@ -26,7 +26,7 @@ import {
   type MouseEvent,
 } from 'react';
 import { formatResourceSize } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ResourceLoading } from './resource-states';
 import { t, ph } from '@lingui/core/macro';
 

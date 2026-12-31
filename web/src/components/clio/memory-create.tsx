@@ -1,7 +1,7 @@
 import { MEMORY_CATEGORIES, type Workspace } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createElement, useState, type FormEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';

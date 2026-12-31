@@ -5,8 +5,8 @@ import type { BehaviorModeControl } from '@/hooks/use-behaviors';
 import { isAdministrators, MODE_LABELS, MODE_SENTENCES } from '@/lib/behavior-modes';
 import { behaviorName } from '@/lib/plugin-card-text';
 import { settingSourceText } from '@/lib/session-settings';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { plural, t } from '@lingui/core/macro';
 

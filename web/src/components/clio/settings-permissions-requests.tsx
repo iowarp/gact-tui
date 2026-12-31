@@ -15,7 +15,7 @@ import { ItemList, ItemRow } from './primitives/item-row';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { RULE_COLUMNS } from './settings-access-rule-model';
 import { GroupEmptyLine, GroupErrorLine } from './settings-permissions-lines';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { t, ph } from '@lingui/core/macro';
 

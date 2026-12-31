@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { NDPEndpointConnection } from '@clio/core/v3';
-import { AddIcon } from '@/lib/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';

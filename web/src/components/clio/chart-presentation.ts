@@ -1,4 +1,4 @@
-import { interfaceScale, readThemeColor, readThemeFont } from '@/theme/runtime';
+import { interfaceScale, readThemeColor, readThemeFont } from '@clio/view-kit/react/theme-values';
 import { categoryPalette } from './category-colors';
 import { isJsonObject } from './chart-spec-guard';
 

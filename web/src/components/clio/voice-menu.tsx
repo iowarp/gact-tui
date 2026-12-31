@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { CheckIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { vocab } from '@/lib/brand-vocabulary';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   ELEVENLABS_ACCOUNT_URL,
   ELEVENLABS_API_KEYS_URL,
@@ -16,7 +16,7 @@ import {
 import { VOICE_MODEL_METADATA, type VoiceEngineKind } from '@/lib/voice/types';
 import { useVoiceSettings, type VoiceStartOverride } from '@/providers/voice-settings-provider';
 import type { VoiceModelId } from '@/tauri/voice';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import {
   formatElevenLabsRemoveError,
   formatElevenLabsSaveError,

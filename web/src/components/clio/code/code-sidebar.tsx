@@ -16,9 +16,9 @@ import {
   DeleteIcon,
   EditIcon,
   MoreIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -32,13 +32,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { ClioArchivedSessionsDialog } from '@/components/clio/archived-sessions-dialog';
 import { ExternalAgentSettings } from '@/components/clio/external-agent-settings';
 import { LocalSetupStatus } from '@/components/clio/local-setup-status';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { NavigationFooter } from '@/components/clio/navigation-footer';
 import { NavigationHeader } from '@/components/clio/navigation-header';
 import { useClioMenuConnections } from '@/hooks/use-clio-menu-connections';
@@ -51,7 +51,7 @@ import {
   type ExternalAgentSessionSummary,
 } from '@/lib/external-agents';
 import { formatCompactRelativeTime } from '@/lib/relative-time';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { groupCodeSessions } from './code-api';
 
 export interface CodeSidebarProps {

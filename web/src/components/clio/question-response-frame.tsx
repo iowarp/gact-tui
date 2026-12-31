@@ -4,14 +4,14 @@ import type { ReactNode } from 'react';
 import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
 import type { AskPager } from './ask-card-keys';
 import { AskHint, AskPagerControls } from './ask-card';
-import { CloseIcon } from '@/lib/icon-vocabulary';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter, type QuestionCardProps } from './interaction-frame-header';
 import { useQuestionAnswer } from './question-answer-context';
 import { canDismissQuestion, declinesElicitation } from './question-card-model';
 import { PendingA2UIResponse } from './pending-a2ui-response';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResponseViewportContext } from './response-viewport-context';
 import { t } from '@lingui/core/macro';
 

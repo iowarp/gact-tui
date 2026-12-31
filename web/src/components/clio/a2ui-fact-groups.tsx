@@ -1,7 +1,7 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { z } from 'zod';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
 import { A2uiTooltip } from './a2ui-tooltip';
 import { t } from '@lingui/core/macro';

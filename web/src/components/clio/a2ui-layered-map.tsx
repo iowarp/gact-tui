@@ -13,9 +13,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MapView, { NavigationControl, ScaleControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { t, ph } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import {
   COLORMAP_STOPS,
@@ -23,7 +23,7 @@ import {
   colormapGradient,
   type Colormap,
 } from '@/theme/data-scales';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { installClioTileReader } from './clio-tile-protocol';
 import {
   drawnGeometry,

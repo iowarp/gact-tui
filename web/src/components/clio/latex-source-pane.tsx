@@ -7,7 +7,7 @@ import {
   sourceWrapTypeKey,
   writeRememberedWrap,
 } from '@/lib/source-wrap';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { CommentCapture } from './comments/comment-capture';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
 import { LATEX_WARNING_KINDS, latexKindLabel } from '@/lib/latex-diagnostics';

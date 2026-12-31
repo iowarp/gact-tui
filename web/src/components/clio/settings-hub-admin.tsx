@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { ServerIcon, ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useEffectivePolicy, useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { AdjustIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 import {
@@ -25,7 +25,7 @@ import {
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { PolicyWizardDialog } from './policy-wizard-dialog';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsLoadError } from './settings-health-load-error';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';

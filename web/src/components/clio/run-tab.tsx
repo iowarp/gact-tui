@@ -4,12 +4,12 @@ import { ArrowLeftIcon, CircleStopIcon, ClockIcon, ExternalLinkIcon } from 'luci
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ProviderConnectCard } from '@/components/clio/a2ui-connect-card';
-import { FrameBackContext } from '@/components/clio/primitives/frame-back';
-import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { FrameBackContext } from '@clio/view-kit/react/frame-back';
+import { FrameBar, FrameCrumbs, FrameTab } from '@clio/view-kit/react/frame-bar';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   replyFailureCode,
   replyFailureNeedsProviderInstall,

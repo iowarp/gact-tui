@@ -7,13 +7,13 @@ import type {
 import { CircleCheckIcon, ServerIcon } from 'lucide-react';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isLoopbackAddress, serverStatus, serverStatusWords } from '@/lib/local-servers';
 import { providerConnectionLabel, providerCredentialStateLabel } from '@/lib/provider-availability';
 import { CredentialLocationRow } from './credential-location-row';
 import { formatFreshness, type ProviderGroup } from './model-picker-model';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';

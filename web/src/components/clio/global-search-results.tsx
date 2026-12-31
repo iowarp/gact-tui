@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { BotIcon, CableIcon, ChevronRightIcon, ServerIcon } from 'lucide-react';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ReactNode } from 'react';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -11,7 +11,7 @@ import { useAppearancePreferences, useTheme } from '@/providers/appearance-provi
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { compactModelName } from '@/lib/model-options';
 import { providerDisplayName } from '@/lib/provider-presentation';
 import type { SettingsSearchValue } from '@/lib/settings-search-rows';

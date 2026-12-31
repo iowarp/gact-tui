@@ -1,8 +1,11 @@
 /*
  * CLIO's look for a plugin's page. The colours, type and corners are the MCP Apps style
  * variables; `connect` sets them to the theme in use, and these are what a page has before
- * that. Everything is in one layer, so any rule of the page's own wins.
+ * that. Everything is in one layer, so any rule of the page's own wins. What has a `data-slot`
+ * is one of CLIO's React parts (view-kit-react.css), which bring their own look.
  */
+@layer theme, base, clio-view-kit, components, utilities;
+
 @layer clio-view-kit {
   :root {
     color-scheme: light dark;
@@ -78,10 +81,7 @@
     font-size: 0.8125rem;
   }
 
-  button,
-  input,
-  select,
-  textarea {
+  :where(button, input, select, textarea):not([data-slot]) {
     border: var(--border-width-regular) solid var(--color-border-secondary);
     border-radius: var(--border-radius-md);
     background: transparent;
@@ -90,19 +90,19 @@
     padding: var(--space-1) var(--space-2);
   }
 
-  button:not(:disabled) {
+  button:not(:disabled, [data-slot]) {
     cursor: pointer;
   }
 
-  button:hover:not(:disabled) {
+  button:hover:not(:disabled, [data-slot]) {
     background: var(--color-background-tertiary);
   }
 
-  :disabled {
+  :disabled:not([data-slot]) {
     opacity: 0.55;
   }
 
-  :focus-visible {
+  :focus-visible:not([data-slot]) {
     outline: 2px solid var(--color-ring-primary);
     outline-offset: 1px;
   }

@@ -11,7 +11,7 @@ import {
   SearchIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { RefreshAction } from './refresh-button';
 import {
   lazy,
@@ -30,14 +30,14 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { cachedWorkspaceFile } from '@/lib/workspace-directory-cache';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioArtifactCard } from './artifact-card';
@@ -47,7 +47,7 @@ import { FileSearchPassage } from './file-search-passage';
 import type { FileSearchLocation } from '@/lib/search-matches';
 import { WorkspaceDirectoryTree } from './workspace-directory-tree';
 import { ResourceLoading } from './resource-states';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { serviceErrorDetail } from './service-error';
 import { WorkbenchFileTree } from './workbench-file-tree';
 import { buildFileTree } from './workbench-file-tree-model';

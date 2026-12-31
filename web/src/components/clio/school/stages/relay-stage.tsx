@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { t } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { tourAnchor } from '@/lib/school/anchors';
 import { createRelayPractice } from '@/lib/school/tutorials/data/relay-data';
 import type { StageProps } from '@/lib/school/types';

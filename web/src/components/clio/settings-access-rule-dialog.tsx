@@ -16,12 +16,12 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem } from '@clio/view-kit/react/select';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';
 import { DialogFrame } from './primitives/dialog-frame';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import {
   editableKinds,

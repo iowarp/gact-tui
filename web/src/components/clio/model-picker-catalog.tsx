@@ -2,7 +2,7 @@ import type { LanguageModelPreset } from '@clio/core/v3';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LoadingFeedback } from './loading-feedback';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { PickerFooter, type PickerHint } from './primitives/picker-footer';
 import {
   Cascader,
@@ -18,13 +18,13 @@ import {
   CascaderVirtualItems,
 } from '@/components/reui/cascader/cascader-virtual';
 import type { CascaderNode } from '@/components/reui/cascader/cascader-types';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useProgressiveModelCatalog } from './use-progressive-model-catalog';
 import { useHiddenProviders } from '@/hooks/use-hidden-providers';
 import type { ClioModelOption } from '@/lib/model-options';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { modelTypeOf } from '@/lib/model-capability-tags';
 import {
   DEFAULT_FILTER_TOKENS,

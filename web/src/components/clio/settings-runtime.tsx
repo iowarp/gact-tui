@@ -1,5 +1,5 @@
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   TransportError,
   type RuntimeSetting,
@@ -10,18 +10,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CopyIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SaveBar } from './primitives/save-bar';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsLoadError, UnofferedLine } from './settings-health-load-error';
 import { plainReason } from './settings-health-reason';
 import { RuntimeSettingControl } from './settings-runtime-control';

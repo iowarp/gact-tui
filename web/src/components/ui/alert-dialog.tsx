@@ -1,12 +1,12 @@
 import * as React from 'react';
-import { useOverlayContainer } from './overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useModalFocusReturn } from './modal-focus';
 import { DismissToastsOnOpen } from '@/components/ui/sonner';
-import { Button } from '@/components/ui/button';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

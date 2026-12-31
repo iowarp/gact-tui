@@ -1,5 +1,5 @@
 import { ClockIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { installExpectation, type InstallEstimate } from './install-expectation-model';
 
 /** A quiet, non-blocking line next to the operation's progress (not a live region). */

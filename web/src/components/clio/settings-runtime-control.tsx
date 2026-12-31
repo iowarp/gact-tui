@@ -6,10 +6,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Switch } from '@/components/ui/switch';
-import { RetryIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import {
   SettingsLimitInput,
   SettingsNumberInput,

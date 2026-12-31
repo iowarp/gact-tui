@@ -12,14 +12,14 @@ import {
 import { lazy, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { FileTree, FileTreeFile, FileTreeFolder } from '@/components/ai-elements/file-tree';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
@@ -30,7 +30,7 @@ import {
   pluginStatus,
   sourceName,
 } from '@/lib/extension-library-entries';
-import { EditIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceStatus, specTarget } from '@/lib/mcp-service-presentation';
 import { catalogMember } from '@/lib/plugin-catalog-tree';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
@@ -45,10 +45,10 @@ import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ScopedDocumentNavigation } from './scoped-document-navigation';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';

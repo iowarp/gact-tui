@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { AddIcon, CloseIcon } from '@/lib/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { AddIcon, CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import type { NDPRecord } from './ndp-endpoint-data';
 import { ph, t } from '@lingui/core/macro';

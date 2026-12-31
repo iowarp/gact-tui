@@ -15,7 +15,7 @@ import {
 } from '@/components/reui/cascader/cascader-lib';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { LoaderCircleIcon } from 'lucide-react';
 

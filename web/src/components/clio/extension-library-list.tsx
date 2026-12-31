@@ -15,7 +15,7 @@ import {
   PlugIcon,
   SparklesIcon,
 } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { isOperationalPlugin, useOperationalPluginIds } from '@/hooks/use-session-agent';
 import {
@@ -27,17 +27,17 @@ import {
   type ExtensionEntry,
   type ExtensionType,
 } from '@/lib/extension-library-entries';
-import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, SlotButton } from './extension-parts';
 import { PluginIcon } from './installed-plugin-list';
 import { marketplaceSlot, type MarketplaceManager } from './marketplace-manager';
 import { MarketplaceActions } from './marketplace-actions';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { RowConfirm } from './primitives/row-confirm';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, plural, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 

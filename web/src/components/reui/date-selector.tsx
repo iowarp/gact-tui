@@ -16,12 +16,12 @@ import { addMonths, format, isBefore, isDate, isSameMonth, parse, subMonths } fr
 import type { DateRange, DayButton } from 'react-day-picker';
 
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { cn } from '@clio/view-kit/react/cn';
+import { Button } from '@clio/view-kit/react/button';
 import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

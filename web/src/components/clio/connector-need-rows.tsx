@@ -1,8 +1,8 @@
 import type { Connector, ConnectorNeed } from '@clio/core/v3';
 import { KeyRoundIcon, LogInIcon } from 'lucide-react';
 import { useId } from 'react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -10,10 +10,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useConnectorLogo } from '@/hooks/use-connectors';
 import { perConversation, shownValue, type ConnectorDraft } from '@/lib/connector-draft';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Monogram } from './primitives/monogram';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ph, t } from '@lingui/core/macro';

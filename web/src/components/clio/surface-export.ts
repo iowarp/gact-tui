@@ -1,4 +1,4 @@
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 /**
  * Generic, renderer-owned export helpers shared by every data-view component
  * (G0: "built-in data-view affordances, owned by the renderer" -- download is

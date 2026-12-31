@@ -5,23 +5,23 @@ import { CheckIcon, CopyIcon, DownloadIcon, SendIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { connectionScope } from '@/lib/connection-scope';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SanitizedCaseBundleDialog } from './sanitized-case-bundle-dialog';
 import { ReportPreview } from './settings-report-problem-preview';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';

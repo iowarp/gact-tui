@@ -1,15 +1,15 @@
 import type { CommentMode } from '@clio/core/v3';
 import { GripVerticalIcon, ListIcon, SendIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/select';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { MODE_LABELS } from './comment-model';
 import { t } from '@lingui/core/macro';
 

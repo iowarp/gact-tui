@@ -1,8 +1,8 @@
 import { HourglassIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { PluginTabState } from '@/lib/a2ui/plugin-tab-store';
-import { CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { StateView } from './primitives/state-view';
+import { CloseIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, t } from '@lingui/core/macro';
 
 interface PluginOpenWaitingProps {

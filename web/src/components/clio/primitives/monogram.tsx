@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { monogramInitials } from '@/lib/monogram';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * A round badge with a name's initials: a person's profile, or a connector with no

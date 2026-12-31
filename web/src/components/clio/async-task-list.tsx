@@ -1,9 +1,9 @@
 import type { AsyncProcess, SubagentRun } from '@clio/core/v3';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
-import { CloseIcon, MoreIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState } from 'react';
 import { useWorkTaskFocus } from './work-task-focus';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   AlertDialog,
@@ -23,7 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import { showCompletedWork, type TaskPageControls } from './task-history';
 import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';

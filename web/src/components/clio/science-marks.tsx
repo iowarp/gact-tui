@@ -1,9 +1,9 @@
 import { CheckIcon, CircleDashedIcon } from 'lucide-react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { useRef } from 'react';
-import { HelpIcon, RemoveIcon as FailedIcon } from '@/lib/icon-vocabulary';
-import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
+import { HelpIcon, RemoveIcon as FailedIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
+import { cn } from '@clio/view-kit/react/cn';
 import { outcomeLabel, TONE_BORDER, TONE_TEXT, type CheckTone } from './science-study-view';
 import { t } from '@lingui/core/macro';
 

@@ -8,12 +8,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { copyText } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 const EXPIRY_OPTIONS = [

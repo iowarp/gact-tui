@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 
-// The interface's action icons come from ONE module, web/src/lib/icon-vocabulary.ts,
+// The interface's action icons come from ONE module, packages/view-kit/src/react/icon-vocabulary.ts,
 // so an action (configure, edit, delete, refresh, ...) has one glyph on every
 // screen. This guard fails when CLIO-owned code imports one of those glyphs
 // straight from lucide-react instead of by its action name.
 
 const root = resolve(import.meta.dirname, '..');
-const sourceRoot = resolve(root, 'web/src');
-const vocabularyModule = `web${sep}src${sep}lib${sep}icon-vocabulary.ts`;
+const sourceRoots = ['web/src', 'packages/view-kit/src'].map((from) => resolve(root, from));
+const vocabularyModule = ['packages', 'view-kit', 'src', 'react', 'icon-vocabulary.ts'].join(sep);
 const registryPrefixes = ['ai-elements', 'kibo-ui', 'mermaidcn', 'reui', 'theokit', 'ui'].map(
   (dir) => `web${sep}src${sep}components${sep}${dir}${sep}`,
 );
@@ -50,7 +50,7 @@ function filesUnder(directory) {
 }
 
 const failures = [];
-for (const path of filesUnder(sourceRoot)) {
+for (const path of sourceRoots.flatMap(filesUnder)) {
   if (!/\.tsx?$/u.test(path) || /\.test\.tsx?$/u.test(path) || !statSync(path).isFile()) continue;
   const rel = relative(root, path);
   if (rel === vocabularyModule || registryPrefixes.some((prefix) => rel.startsWith(prefix)))
@@ -66,7 +66,7 @@ for (const path of filesUnder(sourceRoot)) {
         .trim();
       if (name && forbidden.has(name)) {
         failures.push(
-          `${rel.replaceAll('\\', '/')}: import ${name} from '@/lib/icon-vocabulary' by its action name`,
+          `${rel.replaceAll('\\', '/')}: import ${name} from '@clio/view-kit/react/icon-vocabulary' by its action name`,
         );
       }
     }
@@ -78,6 +78,6 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    'Icon vocabulary guard passed (action icons come from web/src/lib/icon-vocabulary.ts).',
+    'Icon vocabulary guard passed (action icons come from packages/view-kit/src/react/icon-vocabulary.ts).',
   );
 }

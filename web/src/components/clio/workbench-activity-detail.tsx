@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useNow } from '@/hooks/use-now';
 import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
@@ -21,11 +21,11 @@ import { formatDuration } from '@/lib/format';
 import { AsyncTaskList } from './async-task-list';
 import { EvidenceRecord } from './observability-evidence-record';
 import { OpenQuestionList } from './open-question-list';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { ListRow } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { MetaValue } from './primitives/tag';
 import type { SubagentOpenTarget } from './subagent-card';

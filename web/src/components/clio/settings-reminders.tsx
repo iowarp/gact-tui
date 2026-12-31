@@ -1,7 +1,7 @@
 import type { PromptDefinition } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { BellIcon } from 'lucide-react';
-import { EditIcon } from '@/lib/icon-vocabulary';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
@@ -9,9 +9,9 @@ import { useRepository } from '@/hooks/use-repository';
 import { reminderMeta, type ReminderMeta } from '@/lib/reminder-meta';
 import { MetaLine } from './extension-parts';
 import { OFFER_LIST_REMINDER, OfferListReminderAction } from './offer-list-row';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { t, ph } from '@lingui/core/macro';
 

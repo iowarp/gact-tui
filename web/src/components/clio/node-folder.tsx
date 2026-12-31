@@ -1,7 +1,7 @@
 import { FolderIcon } from 'lucide-react';
 import { useContext } from 'react';
 import { useTaskChildSession } from '@/hooks/use-flow-run';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { PresentationNavigation } from './presentation-navigation';
 import { t } from '@lingui/core/macro';
 

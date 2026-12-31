@@ -1,8 +1,8 @@
 import type { ScienceBranch, ScienceEntry } from '@clio/core/v3';
 import { ChevronRightIcon, GitBranchIcon, ListIcon, MessageSquareTextIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
 import { linkEntryText } from './science-entry-text';
 import {

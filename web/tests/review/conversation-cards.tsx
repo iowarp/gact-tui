@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Artifact, ClioRepository, PendingInteraction } from '@clio/core/v3';
 import { MessageCircleQuestionIcon, ShieldQuestionIcon } from 'lucide-react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
@@ -14,7 +15,7 @@ import { PlanExitResponse } from '../../src/components/clio/plan-exit-interactio
 import { ActivityInfoButton } from '../../src/components/clio/activity-row';
 import { CopyAction } from '../../src/components/clio/tool-compact-row';
 import { QuestionAnswerContext } from '../../src/components/clio/question-answer-context';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { A2uiSessionRegistryOwner } from '../../src/test-fixtures/a2ui/v0_9_1/test-harness';
 import { CLIO_WORKSPACE_CATALOG_ROW } from '../../src/test-fixtures/a2ui/v0_9_1/fixtures';
 import {

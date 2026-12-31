@@ -30,8 +30,8 @@ import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/ke
 import { INFRA_FACTS_GRID, InfraRow } from '@/components/clio/infrastructure-row';
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { TechnicalDetails } from '@/components/clio/technical-details';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { Button, buttonVariants } from '@clio/view-kit/react/button';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { configSourceLabel } from '@/lib/config-source-label';
 import {
   foundationMeaning,
@@ -51,7 +51,7 @@ import {
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
 import { useHealthWhilePreparing } from '@/hooks/use-document-preparation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ManagedPackagesRepair, ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -9,9 +9,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Switch } from '@/components/ui/switch';
-import { CloseIcon, DeleteIcon, EditIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, EditIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
@@ -24,7 +24,7 @@ import {
   setCustomShortcut,
   setShortcutCaptureActive,
 } from '@/lib/shortcuts/registry';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatLocale } from '@/lib/locale-format';
 import { MULTILINGUAL_VOICE_LANGUAGES, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { MicTestController } from '@/lib/voice/mic-test-controller';
@@ -46,8 +46,8 @@ import type {
   VoiceElevenLabsSaveResult,
   VoiceModelId,
 } from '@/tauri/voice';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import {

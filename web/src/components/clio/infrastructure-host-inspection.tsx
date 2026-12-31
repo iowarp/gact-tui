@@ -10,7 +10,7 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { displayHostPath } from '@/lib/host-path-display';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   RUNTIME_NAMES,
   desktopFactDetail,
@@ -18,9 +18,9 @@ import {
   hostSummary,
   runtimeFactLines,
 } from './managed-service-target-utils';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 

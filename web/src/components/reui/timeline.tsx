@@ -2,7 +2,7 @@ import type { HTMLAttributes, TimeHTMLAttributes } from "react"
 import { createContext, useCallback, useContext, useState } from "react"
 import { Slot } from "radix-ui"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 
 // Types
 type TimelineContextValue = {

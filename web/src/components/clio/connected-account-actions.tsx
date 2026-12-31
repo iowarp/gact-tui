@@ -1,10 +1,10 @@
 import type { SourceProvider } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
 import { openLink } from '@/lib/open-link';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SignInErrorAlert } from './sign-in-error-alert';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';

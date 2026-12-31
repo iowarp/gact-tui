@@ -1,6 +1,6 @@
 import { ShieldAlertIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /** The quarantine a SPOTTER danger alert put on the session (``metadata.spotter_quarantine``). */

@@ -2,14 +2,14 @@ import type { PluginFileUpdate } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { AppWindowIcon, FileDiffIcon, PencilLineIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
 import { openPluginTabHere, settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
 import { PluginChanges } from './plugin-review-dialog';
 import { PluginWindow } from './plugin-window';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useLiveStore } from '@/store/live-store';
 import { t } from '@lingui/core/macro';
 

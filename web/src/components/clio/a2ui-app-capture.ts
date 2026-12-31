@@ -1,4 +1,4 @@
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { boxInCapture } from './a2ui-region-evidence';
 import { viewSnapshotFor } from './mcp-app-look';
 

@@ -1,7 +1,7 @@
 import { BrainIcon } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { plural, t } from '@lingui/core/macro';
 
 interface MemoryUsed {

@@ -1,11 +1,11 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
 import { useSessionRailLayout } from '@/hooks/use-session-rail-layout';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SessionRailCustomize } from './session-rail-customize';
 import {
   RAIL_GROUP_LABELS,

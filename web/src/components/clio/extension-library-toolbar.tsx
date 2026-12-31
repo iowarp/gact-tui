@@ -16,20 +16,20 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
   defaultAdd,
   EXTENSION_TYPE_LABELS,
   type ExtensionType,
 } from '@/lib/extension-library-entries';
-import { AddIcon, CloseIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, CloseIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { tourAnchor } from '@/lib/school/anchors';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ExtensionAdd } from './extension-add-dialog';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SplitButton } from './primitives/split-button';
 import { ph, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';

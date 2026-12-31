@@ -8,7 +8,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { formatBytes } from '@/lib/format';
 import { INLINE_PREVIEW_MAX_BYTES, TEXT_WINDOW_CHUNK_BYTES } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';
@@ -19,7 +19,7 @@ import { frameKeyRegion } from './file-viewer-modes';
 import { useOpenTake } from './file-viewer-take-hooks';
 import { FileTypeIcon } from './file-type-icon';
 import { LoadingFeedback } from './loading-feedback';
-import { StateView, type StateAction } from './primitives/state-view';
+import { StateView, type StateAction } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
 
 const { agentName } = brand;

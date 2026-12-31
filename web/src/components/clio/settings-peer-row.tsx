@@ -1,14 +1,14 @@
 import { GlobeIcon, TerminalIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DeleteIcon, EditIcon, InfoIcon, MoreIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { DeleteIcon, EditIcon, InfoIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   peerKindLabel,
   peerProblem,
@@ -17,7 +17,7 @@ import {
   type Peer,
   type PeerField,
 } from '@/lib/peers';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { TruncatedText } from './primitives/truncated-text';

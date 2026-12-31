@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { BoundDataQuery } from './bound-data-query';
 import { useBoundValue, type BoundDataContext } from './bound-value';
 import { dataViewFlexStyle } from './data-view-layout';

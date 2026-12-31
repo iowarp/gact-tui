@@ -42,7 +42,7 @@ import { CommandMenuResultGroups } from './command-menu-result-groups';
 import { CommandMenuNoMatch } from './command-menu-no-match';
 import { TextTabs } from './primitives/text-tabs';
 import { PickerFooter, type PickerHint } from './primitives/picker-footer';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { isOfflineError } from '@/lib/list-state';
 import { isSettingsRoute } from '@/lib/settings-window-route';
 import {

@@ -11,7 +11,7 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -19,25 +19,25 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
 import { useComposerReferenceAvailable } from '@/lib/composer-reference-requests';
 import { connectionScope } from '@/lib/connection-scope';
-import { AddIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   ndpResourceIconName,
   ndpResourceKind,
   ndpResourceMessageText,
   ndpResourceMeta,
 } from '@/lib/ndp-resource';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { FileTypeIcon } from './file-type-icon';
 import { NDPOrganizationFilter } from './ndp-organization-filter';
 import { NDPWorkflowForm, type NDPWorkflow } from './ndp-workflow-form';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { sourceInputClass } from './source-form-parts';
 import { useNdpCatalog } from './use-ndp-catalog';
 import { WindowedFileTree, type FileTreeRow } from './workbench-file-tree';

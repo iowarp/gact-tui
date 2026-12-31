@@ -4,21 +4,21 @@ import { CopyIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from '@/components/clio/primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from '@/components/clio/primitives/menu-row';
 import { SaveBar } from '@/components/clio/primitives/save-bar';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsSectionHeading } from '@/components/clio/settings-section-heading';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -27,7 +27,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import {
   ServiceTimeoutError,
   type ConnectionAvailability,
@@ -50,11 +50,11 @@ import {
   type ConnectionSettings,
 } from '@/lib/connection';
 import { serviceUnreachable } from '@/lib/connection-attempt';
-import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isLoopbackAddress } from '@/lib/local-servers';
 import { ServiceVersionError } from '@/lib/service-version-error';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { agentAvailabilityLabel } from './connection-names';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';

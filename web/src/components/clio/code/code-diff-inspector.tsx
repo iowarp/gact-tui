@@ -15,10 +15,10 @@ import {
   Loader2Icon,
   UploadIcon,
 } from 'lucide-react';
-import { RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -35,13 +35,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Textarea } from '@/components/ui/textarea';
 import { DiffLines } from '@/components/clio/diff-lines';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ExternalAgentRequestError, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { useLiveStore } from '@/store/live-store';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   isCodeRewindRecoveryError,
   isCodeWorktreeMissingError,

@@ -20,10 +20,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { readThemeColor, resolveThemeColor, useThemeKey } from '@/theme/runtime';
+} from '@clio/view-kit/react/dropdown-menu';
+import { readThemeColor, resolveThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { plural, t, ph } from '@lingui/core/macro';
-import { edgeColorForTheme } from './a2ui-mesh-view-state';
+import { edgeColorForTheme } from '@clio/view-kit/mesh/view-state';
 import { binaryStl, glbOf } from './cad-export';
 import { explodeOffsets } from './cad-explode';
 import { CadAxisGizmo } from './cad-gizmo';
@@ -59,9 +59,9 @@ import {
 import { groundAxes, modelParts, partColors, standardViewFrame, upAxisOf, type StandardView } from './cad-view-model';
 import { useFileViewerActions, type FileViewerAction } from './file-viewer-action-context';
 import { useFileViewerFacts } from './file-viewer-facts';
-import type { MeshFormat } from './mesh-viewport-formats';
-import type { ParsedFeaMesh } from './mesh-viewport-mesh';
-import { composeSnapshot } from './mesh-viewport-snapshot';
+import type { MeshFormat } from '@clio/view-kit/mesh/formats';
+import type { ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
+import { composeSnapshot } from '@clio/view-kit/mesh/snapshot';
 import { downloadBlob, downloadBytes } from './surface-export';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
 

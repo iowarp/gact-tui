@@ -16,7 +16,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ExternalLink } from '@/components/ui/external-link';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ClosedViewCard } from './closed-view-card';
 import { referenceFailure, type A2uiReferenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference, type A2uiReferenceState } from '@/lib/a2ui/use-a2ui-reference';

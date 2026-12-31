@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BotIcon, CalendarClockIcon, ChevronRightIcon, ServerIcon } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { CodeBlock } from '@/components/ai-elements/code-block';
 import { type CodeLanguage, resolveCodeLanguage } from '@/lib/code-language';
@@ -10,16 +10,16 @@ import { BoundedResult } from './bounded-result';
 import { useRepository } from '@/hooks/use-repository';
 import { PresentationLink } from './presentation-link';
 import { Image } from '@/components/ai-elements/image';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Badge } from '@clio/view-kit/react/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { ResultDialogContent } from './result-dialog-content';
 import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
 import { formatDuration } from '@/lib/format';
 import { providerDisplayName } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { TodoStatusIcon } from './todo-list';
 import { plural, t, ph } from '@lingui/core/macro';
 

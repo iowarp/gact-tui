@@ -13,6 +13,8 @@ The active product surfaces are at the top level:
   credentials, SSH/tunnels, updater, and lifecycle integration.
 - [`packages/core/`](packages/core/) — DOM-free schemas, transports, repository,
   reducers, selectors, and retained wire clients.
+- [`packages/view-kit/`](packages/view-kit/) — what a plugin's page gets from CLIO: the client,
+  the theme, and the React parts and mesh viewport the app itself imports from it.
 - [`branding/`](branding/) — neutral profile and build-time brand selection.
 - [`contract/gact/`](contract/gact/) — independent Go wire types used by remaining
   Go consumers.

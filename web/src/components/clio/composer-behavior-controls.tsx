@@ -3,11 +3,11 @@ import type { LucideIcon } from 'lucide-react';
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheckIcon } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,9 +27,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { approvalOptionViews } from './approval-option-availability';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 import { SESSION_APPROVAL_OPTIONS, SESSION_MODE_OPTIONS } from './session-behavior-options';
 import { UnattendedTrustMenu } from './unattended-trust-menu';

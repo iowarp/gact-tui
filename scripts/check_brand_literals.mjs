@@ -48,7 +48,7 @@ function main() {
   const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
   const vocabulary = resolve(root, 'web/src/lib/brand-vocabulary.ts');
   const failures = [];
-  for (const path of sourceFiles(resolve(root, 'web/src'))) {
+  for (const path of ['web/src', 'packages/view-kit/src'].flatMap((from) => sourceFiles(resolve(root, from)))) {
     if (path === vocabulary) continue;
     const file = relative(root, path).replaceAll('\\', '/');
     for (const line of findBrandLiterals(readFileSync(path, 'utf8'), path)) {

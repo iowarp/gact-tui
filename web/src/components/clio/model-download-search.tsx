@@ -12,9 +12,9 @@ import type { RegistryModel } from '@clio/core/v3';
 import { CheckIcon, LockIcon } from 'lucide-react';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatBytes } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { buildModelFacets, hubTaskLabel, type FacetEntry } from '@/lib/model-facets';
 import {
   matchesFilterTokens,
@@ -26,7 +26,7 @@ import { displayedTags, modelCapabilityTagLabel } from '@/lib/model-capability-t
 import { registryModelTags } from '@/lib/registry-model-tags';
 import { modelFactSummary, parameterSizeLabel } from '@/lib/model-facts';
 import { ModelPickerSearch } from './model-picker-search';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { hubSearchFacets } from '@/lib/hub-search-facets';
 import { formatLocale } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';

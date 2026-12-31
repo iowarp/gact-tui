@@ -16,9 +16,9 @@ import {
   type CommandMenuResource,
 } from './command-menu-results';
 import { CommandMenuResultGroups } from './command-menu-result-groups';
-import { FrameBar } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TextTabs } from './primitives/text-tabs';
 import { RefreshIndicator } from './refresh-button';
 import { ResourceLoading } from './resource-states';

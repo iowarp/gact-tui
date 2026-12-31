@@ -3,7 +3,7 @@ import { TransportError } from '@clio/core/v3';
 import { ArrowDownToLineIcon, ArrowUpToLineIcon, DownloadIcon, HistoryIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -18,17 +18,17 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useMcpServerLog } from '@/hooks/use-mcp-server-log';
 import { useRepository } from '@/hooks/use-repository';
 import { formatBytes } from '@/lib/format';
 import { formatDateTime } from '@/lib/locale-format';
 import { visibleLogLines } from '@/lib/log-line-window';
-import { cn } from '@/lib/utils';
-import { useInterfaceScale } from '@/theme/runtime';
-import { IconButton } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
-import { StateView } from './primitives/state-view';
+import { cn } from '@clio/view-kit/react/cn';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { downloadBytes } from './surface-export';
 import { CopyAction } from './tool-compact-row';
 import { t } from '@lingui/core/macro';

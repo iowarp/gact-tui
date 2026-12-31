@@ -1,14 +1,14 @@
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { memo, type PointerEvent, useCallback, useRef } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import type { TranscriptRecoveryState } from '@/hooks/use-live-session-transcript';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
 

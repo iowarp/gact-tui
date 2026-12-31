@@ -1,7 +1,7 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useApplyModelConfiguration } from '@/hooks/use-apply-model-configuration';
 import { useAuthPosture, useProviderCredentialLocations } from '@/hooks/use-auth-posture';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
@@ -24,7 +24,7 @@ import { organizationDisplayName, providerLabel } from './policy-display-labels'
 import { PolicyLockBadge } from './policy-lock-badge';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsAddServerDialog } from './settings-add-server-dialog';
 import { ModelServerDetails } from './settings-model-server-details';
 import { ModelServerRow } from './settings-model-server-row';

@@ -2,7 +2,7 @@ import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createElement, lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ViewerFileGate } from './viewer-file-gate';
 import { viewerFileUriSchema } from './viewer-file-schema';
 import { refinedStrictObject } from './a2ui-refined-schema';

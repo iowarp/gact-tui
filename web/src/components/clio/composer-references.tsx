@@ -18,13 +18,13 @@ import {
   type Ref,
 } from 'react';
 import { MenuKeyHints } from '@/components/clio/primitives/menu-key-hints';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS, REFERENCE_ROW_LIMIT, SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   isSummonReference,
   matchingSummons,

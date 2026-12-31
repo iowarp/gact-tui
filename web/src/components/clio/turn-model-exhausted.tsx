@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { resetsIn } from '@/lib/fleet-usage';
 import type { ModelExhausted } from '@/lib/turn-model-exhausted';

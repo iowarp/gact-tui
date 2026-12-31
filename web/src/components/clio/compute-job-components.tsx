@@ -23,11 +23,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
@@ -43,10 +43,10 @@ import {
   isComputeJobActive,
   isComputeJobUnchecked,
 } from '@/lib/compute-job-helpers';
-import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 function conversationHref(job: ComputeJob): string | null {
   if (!job.workspace_id || !job.session_id) return null;

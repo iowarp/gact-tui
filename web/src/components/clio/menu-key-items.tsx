@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
+import { cn } from '@clio/view-kit/react/cn';
 
 export type MenuIcon = LucideIcon;
 

@@ -1,15 +1,15 @@
 import type { ConnectedSourceState } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
-import { MoreIcon, EditIcon, DeleteIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon, EditIcon, DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -20,7 +20,7 @@ import {
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { useRepository } from '@/hooks/use-repository';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { t, ph } from '@lingui/core/macro';
 

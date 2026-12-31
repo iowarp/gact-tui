@@ -4,7 +4,7 @@ import { PackageIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
@@ -18,7 +18,7 @@ import { InstalledPluginScope } from './installed-plugin-scope';
 import { PluginCard } from './plugin-card';
 import { PluginSettingsForm } from './plugin-settings-form';
 import { viewEngine } from './plugin-view/view-engine';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { ph, plural, t } from '@lingui/core/macro';
 

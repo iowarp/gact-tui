@@ -1,7 +1,7 @@
 import type { TurnTimelineCall, TurnTimelineTurn } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
@@ -9,7 +9,7 @@ import { formatDuration } from '@/lib/format';
 import { formatNumber } from '@/lib/locale-format';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { PluginWindow } from './plugin-window';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { plural, t } from '@lingui/core/macro';
 
 /** Steps shown at first, and with each "Show more". */

@@ -1,4 +1,4 @@
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useKeyPlatform } from '@/lib/shortcuts/hooks';
 import { gestureModifiers } from '@/lib/shortcuts/keys';
 import { MapLegend } from './map-legend';
@@ -13,14 +13,14 @@ import {
 import type { MapLibreMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DropdownMenuCheckboxItem } from '@clio/view-kit/react/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useContainerQuery } from '@/hooks/use-container-query';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import { inlineSelectionKey } from '@/lib/a2ui/inline-selection-key';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,

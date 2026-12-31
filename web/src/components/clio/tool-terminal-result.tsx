@@ -1,8 +1,8 @@
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { CheckIcon, FolderIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   Terminal,
   TerminalCommand,

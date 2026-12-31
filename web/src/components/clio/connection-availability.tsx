@@ -2,7 +2,7 @@ import { ServerIcon } from 'lucide-react';
 import { StatusIndicator } from '@/components/clio/primitives/status-indicator';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AGENT_AVAILABILITY_TONE } from './connection-names';
 import { t } from '@lingui/core/macro';
 

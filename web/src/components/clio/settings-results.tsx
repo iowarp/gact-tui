@@ -1,17 +1,17 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { IconButton } from '@/components/clio/primitives/icon-button';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import {
   SettingsResultsContext,
   type SettingsResultBlock,
   type SettingsSearchResults,
 } from '@/lib/settings-search-results';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 /**

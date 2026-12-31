@@ -14,7 +14,7 @@ import {
   pdfPageWindow,
   pdfRenderDensity,
 } from './document-pdf-window';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { useCommentSession } from './comments/comment-session';
 import { useSelectionMarkCommenter, type SelectionMark } from '@/hooks/use-selection-action-file';
 import { plural, t } from '@lingui/core/macro';

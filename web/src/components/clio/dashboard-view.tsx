@@ -15,7 +15,7 @@ import { useSavedA2uiCatalogs } from '@/lib/a2ui/saved-catalogs';
 import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
 import { visualCapturePixelRatio } from './a2ui-visual-viewer';
 import { useFileViewerFacts, useFileViewerTitle } from './file-viewer-facts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DashboardCaptureAction } from './dashboard-capture-action';
 import { dashboardTabCount } from './dashboard-tabs';
 import {

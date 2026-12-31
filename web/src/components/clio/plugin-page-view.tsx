@@ -9,7 +9,7 @@ import {
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
@@ -50,7 +50,7 @@ import {
   useServerSurfaceRefusals,
 } from '@/lib/a2ui/server-surface-refusals';
 import { connectionScope } from '@/lib/connection-scope';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { tourAnchor } from '@/lib/school/anchors';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
@@ -64,8 +64,8 @@ import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-wai
 import { PluginLeftBarPage } from './plugin-view/plugin-page-tab';
 import { PluginOpenSteps } from './plugin-open-steps';
 import { PluginPageBrowser } from './plugin-page-browser';
-import { RingSpinner } from './primitives/ring-spinner';
-import { StateView } from './primitives/state-view';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
 import { ph, t } from '@lingui/core/macro';

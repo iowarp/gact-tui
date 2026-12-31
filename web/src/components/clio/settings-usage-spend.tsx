@@ -1,7 +1,7 @@
 import type { FleetSpend } from '@clio/core/v3';
 import type { ReactNode } from 'react';
 import { spendDetails, spendLabel } from '@/lib/fleet-usage';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ItemRow } from './primitives/item-row';
 
 /**

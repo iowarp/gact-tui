@@ -11,7 +11,7 @@ import {
   RocketIcon,
   SmileIcon,
 } from 'lucide-react';
-import { CloseIcon, DeleteIcon, InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
@@ -19,7 +19,7 @@ import { registryModelTags } from '@/lib/registry-model-tags';
 import { displayedTags } from '@/lib/model-capability-tags';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -31,9 +31,9 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { ClioRelativeTime } from './relative-time';

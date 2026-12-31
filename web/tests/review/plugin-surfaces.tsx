@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ClioRepository, Message, Workspace } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { HarnessInjection } from '../../src/components/clio/conversation-harness-injection';
 import { TranscriptNotice } from '../../src/components/clio/conversation-summarization';
 import { ChangedMessageNote } from '../../src/components/clio/behavior-notice';
@@ -12,7 +13,7 @@ import { MyPluginStartDialog } from '../../src/components/clio/my-plugin-start-d
 import { MyPluginList } from '../../src/components/clio/my-plugins';
 import { PluginActivityWindow } from '../../src/components/clio/plugin-activity';
 import { TurnTimelineWindow } from '../../src/components/clio/turn-timeline';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { ForcedTheme } from '../../src/theme/forced-theme';

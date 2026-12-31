@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   computerConnectionLabel,
@@ -19,7 +19,7 @@ import {
 } from '@/lib/infrastructure-service-labels';
 import { managedServiceStatus } from '@/lib/managed-service-status';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { AGENT_COMPUTER } from './managed-service-target-utils';
 import { t, ph, plural } from '@lingui/core/macro';

@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { formatLocale } from '@/lib/locale-format';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
-import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
-import { IconButton } from './primitives/icon-button';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
+import { cn } from '@clio/view-kit/react/cn';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { linkEntryText } from './science-entry-text';
 import { lineage } from './science-log-model';
 import type { ScienceVerticalSpace } from './science-map-layout';

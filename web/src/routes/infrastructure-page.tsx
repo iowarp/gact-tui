@@ -15,13 +15,13 @@ import { FrameClioMenu } from '@/components/clio/frame-clio-menu';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
 import { InfrastructureServicesSection } from '@/components/clio/infrastructure-services-section';
 import { InfrastructureInventory } from '@/components/clio/infrastructure-inventory';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { NavTabs } from '@/components/clio/primitives/nav-tabs';
 import { navTabsFloorWidth, navTabsMinWidth } from '@/components/clio/primitives/nav-tabs-measure';
-import { useInterfaceScale } from '@/theme/runtime';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { InfrastructureTools } from '@/components/clio/infrastructure-tools';
 import { InfrastructureRuntimePackages } from '@/components/clio/infrastructure-runtime-packages';
 import { InfraTabActionsProvider } from '@/components/clio/infrastructure-tab-actions';
@@ -31,7 +31,7 @@ import { noAnswer } from '@/lib/connection-attempt';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   returnRouteFromState,

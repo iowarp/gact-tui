@@ -1,7 +1,7 @@
 import { brand } from '@brand';
 import { BotIcon, FolderIcon, LaptopIcon } from 'lucide-react';
 import { BrandIcon } from '@/components/clio/brand-icon';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * A settings scope's glyph: the device for App, a folder for the workspace, the

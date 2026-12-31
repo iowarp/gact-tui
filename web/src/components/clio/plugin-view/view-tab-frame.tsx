@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
+import { cn } from '@clio/view-kit/react/cn';
 import { FrameContentsCopyButton, FrameTalkTake, TakeMenuRows } from '../file-viewer-take';
 import { attempt } from '../file-viewer-take-hooks';
 import {
@@ -15,7 +15,7 @@ import {
   isErrorFact,
   type FileViewerTitle,
 } from '../file-viewer-facts';
-import { FrameBar, FrameCrumbs } from '../primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { MenuRow, assignJumpLetters } from '../primitives/menu-row';
 import { sameActions, sameFacts, sameReader, useEntryRegistry } from '../use-entry-registry';
 import { ViewerToolbarHost } from '../viewer-toolbar-context';

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ComponentProps } from 'react';
 import { t } from '@lingui/core/macro';
 

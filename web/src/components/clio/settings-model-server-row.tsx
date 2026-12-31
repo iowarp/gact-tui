@@ -1,14 +1,14 @@
 import type { LanguageModelPreset, SavedServer } from '@clio/core/v3';
 import { ServerIcon } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
@@ -20,7 +20,7 @@ import {
   MoreIcon,
   RefreshIcon,
   RetryIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import {
   isLoopbackAddress,
   normalizeServerAddress,
@@ -28,9 +28,9 @@ import {
   serverStatusWords,
   shortServerAddress,
 } from '@/lib/local-servers';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ProviderGroup } from './model-picker-model';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { ph, plural, t } from '@lingui/core/macro';

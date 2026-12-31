@@ -1,8 +1,8 @@
 import * as React from 'react';
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@clio/view-kit/react/button';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 export type CarouselApi = UseEmblaCarouselType[1];

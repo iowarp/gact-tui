@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { Icon } from './settings-tools-options';
 import { ValueMark } from './settings-tools-picker';
 import { t } from '@lingui/core/macro';

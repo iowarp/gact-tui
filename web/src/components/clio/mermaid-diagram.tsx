@@ -16,10 +16,10 @@ import {
   readThemeFont,
   useInterfaceScale,
   useThemeKey,
-} from '@/theme/runtime';
-import { Button } from '@/components/ui/button';
+} from '@clio/view-kit/react/theme-values';
+import { Button } from '@clio/view-kit/react/button';
 import { toast } from 'sonner';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   CodeBlock,
   CodeBlockFilename,

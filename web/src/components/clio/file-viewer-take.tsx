@@ -31,10 +31,10 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { copyText } from '@/lib/clipboard';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import {
   attempt,
@@ -50,7 +50,7 @@ import {
   type FrameModesEntry,
   type FrameToolEntry,
 } from './primitives/frame-modes';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { MenuRow, assignJumpLetters, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
 import { ToolbarAction } from './viewer-toolbar';

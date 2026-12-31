@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { PendingInteraction } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ClioPendingInteractions } from '../../src/components/clio/pending-interactions';
 
 const source = 'C:\\Users\\Alice\\Downloads\\measurements.csv';

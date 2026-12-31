@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * The row's name as its expand control. It has no click handler of its own:

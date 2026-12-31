@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { renditionFailure } from '@/lib/document-rendition';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ServiceReport } from './managed-packages-progress';
 
 /** A document viewer's body when its PDF could not be made: why, in words, and a retry where one can help. */

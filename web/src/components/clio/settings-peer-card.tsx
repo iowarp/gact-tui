@@ -8,10 +8,10 @@ import {
   KeyRoundIcon,
 } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ExternalLink } from '@/components/ui/external-link';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import {
   peerCardStanding,
@@ -19,7 +19,7 @@ import {
   type PeerCardSkill,
   type PeerCardStanding,
 } from '@/lib/peer-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { Monogram } from './primitives/monogram';
 import { TruncatedText } from './primitives/truncated-text';

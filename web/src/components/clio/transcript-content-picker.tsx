@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { FileTextIcon, ImageIcon, LayersIcon, WrenchIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -17,7 +17,7 @@ import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import { connectionScope } from '@/lib/connection-scope';
 import type { SelectionTarget } from '@/lib/selection-actions';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useAttentionAvailable } from '@/lib/attention-availability';
 import { t, ph } from '@lingui/core/macro';
 

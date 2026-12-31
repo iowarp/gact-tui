@@ -6,7 +6,7 @@ import {
 } from '@/lib/model-capability-tags';
 import { formatPricePer1m, type ModelFactSummary } from '@/lib/model-facts';
 import { supportsContextWindowChoice, type ClioModelOption } from '@/lib/model-options';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { createElement } from 'react';
 import { tagIcon } from './model-capability-tag-icons';
 import { ModelContextWindowChoice } from './model-context-window-choice';

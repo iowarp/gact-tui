@@ -1,14 +1,14 @@
 import type { ToolInvocation } from '@clio/core/v3';
 import { createElement, Fragment, useState, type ReactNode } from 'react';
 import { CheckIcon, CopyIcon, OctagonMinusIcon, ShieldQuestionIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { CollapsibleTrigger } from '@/components/ui/collapsible';
 import { copyText } from '@/lib/clipboard';
 import { formatDuration } from '@/lib/format';
 import { formatToolElapsed, type ToolTiming } from './use-tool-duration';
 import { listSeparator } from '@/lib/locale-format';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   getToolActionLabel,
   getToolFailureDetail,
@@ -23,7 +23,7 @@ import type { ToolOperation } from './tool-operation';
 import { clioStatusLabel } from './status';
 import { humanFailureText } from './composer-failure';
 import { ActivityDisclosure, ActivityRow } from './activity-row';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { ph, plural, t } from '@lingui/core/macro';
 

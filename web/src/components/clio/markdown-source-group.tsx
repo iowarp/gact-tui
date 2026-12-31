@@ -17,7 +17,7 @@ import {
   isMarkdownContentReference,
 } from '@/lib/markdown-content-reference';
 import { MarkdownContentLink } from './markdown-content-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 type SourceLink = ReactElement<ComponentProps<typeof MarkdownContentLink>>;

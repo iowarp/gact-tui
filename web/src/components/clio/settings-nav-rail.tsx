@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { IconButton } from '@/components/clio/primitives/icon-button';
-import { focusQuietly } from '@/components/clio/primitives/quiet-focus';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
 import { SettingsScopeIcon } from '@/components/clio/settings-scope-icon';
 import {
   DropdownMenu,
@@ -9,9 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { groupedSettingsSections, hostSection } from '@/lib/settings-window-route';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NavBadge, ResultCount, type SettingsNavigationProps } from './settings-navigation';
 
 /**

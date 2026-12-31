@@ -3,11 +3,11 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { MessageSquareIcon, UploadIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@clio/view-kit/react/button';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { EditIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import {
   preservedSettingsRouteState,
@@ -16,10 +16,10 @@ import {
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { memoryTime } from './memory-document-helpers';
 import { MemoryErrorLine } from './memory-error-line';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';

@@ -19,8 +19,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DeleteIcon, EditIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { DeleteIcon, EditIcon, InfoIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { McpServiceEntry } from '@/lib/mcp-service-entries';
 import {
   serviceEntryTitle,
@@ -32,7 +32,7 @@ import {
 } from '@/lib/mcp-service-presentation';
 import { reconnectableNamespace } from '@/lib/mcp-preparation';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { MenuRow } from './primitives/menu-row';

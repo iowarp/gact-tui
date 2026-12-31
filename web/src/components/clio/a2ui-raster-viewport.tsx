@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useKeyPlatform } from '@/lib/shortcuts/hooks';
 import { gestureModifiers } from '@/lib/shortcuts/keys';
 import { MinusIcon, MousePointerSquareDashedIcon, ZoomInIcon } from 'lucide-react';
-import { AddIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ArtifactRasterQueryResult } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -15,7 +15,7 @@ import { downloadBlob, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
 import { COLORMAP_STOPS, DATA_SCALE_EXEMPTION, type Colormap } from '@/theme/data-scales';
-import { useThemeKey } from '@/theme/runtime';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { t, ph } from '@lingui/core/macro';
 import {
   DEFAULT_OVERLAY_OPACITY,

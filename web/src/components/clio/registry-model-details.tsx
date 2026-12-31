@@ -24,9 +24,9 @@ import {
 import { hubTaskLabel } from '@/lib/model-facets';
 import { modelFactSummary, parameterSizeLabel } from '@/lib/model-facts';
 import { formatBytes } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import {
   Dialog,
@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/dialog';
 import { ModelCapabilityTags } from './model-capability-tags';
 import { RegistryModelCard } from './registry-model-card';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SourceStatusLine } from './source-form-parts';

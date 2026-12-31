@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { RefreshButton } from './refresh-button';
 import { CircleAlertIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';

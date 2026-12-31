@@ -15,10 +15,10 @@ import {
   useState,
 } from 'react';
 import type { ComponentProps, KeyboardEvent as ReactKeyboardEvent, ReactNode, Ref } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { flushSync } from 'react-dom';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   InputGroup,
   InputGroupAddon,

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog } from '@/components/ui/dialog';
 import { useAllJobs } from '@/hooks/use-job-snapshots';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
@@ -23,9 +23,9 @@ import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { formatBytes } from '@/lib/format';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ComputeJobRow } from './compute-job-components';
 import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';
@@ -50,9 +50,9 @@ import {
 import { ComputerConnectionContent } from './managed-service-host-selector';
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ProviderLogoMark } from './provider-logo-mark';
 import { plural, ph, t } from '@lingui/core/macro';
 

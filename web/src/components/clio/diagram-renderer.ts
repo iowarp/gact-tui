@@ -1,4 +1,4 @@
-import { interfaceScale, readThemeFont } from '@/theme/runtime';
+import { interfaceScale, readThemeFont } from '@clio/view-kit/react/theme-values';
 import { sanitizeMermaidSvg } from './mermaid-security';
 
 export interface PeleRenderOptions {

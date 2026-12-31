@@ -64,8 +64,8 @@ import {
 } from '@/tauri/ssh-infrastructure-transport';
 import { createRepository } from '@/lib/connection';
 import { SshAuthentication } from '@/components/clio/managed-service-target';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@clio/view-kit/react/button';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import {
   Dialog,
   DialogContent,

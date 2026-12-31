@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /** 26px row buttons, the slot height every Settings list shares. */

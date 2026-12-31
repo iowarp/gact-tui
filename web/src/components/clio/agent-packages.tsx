@@ -2,9 +2,9 @@ import type { AgentDelta, AgentResolution, PluginEntry, ResolvedPlugin } from '@
 import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } from 'lucide-react';
 
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
-import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   agentDisplayName,
   capabilitySummary,
@@ -28,10 +28,10 @@ import {
   type PackageItem,
   type PackageItems,
 } from './agent-package-items';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { AgentPackageFilter } from './agent-package-filter';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { plural, t, ph } from '@lingui/core/macro';
 

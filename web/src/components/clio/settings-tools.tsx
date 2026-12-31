@@ -11,14 +11,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderIcon, WrenchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useConnectors } from '@/hooks/use-connectors';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
@@ -49,8 +49,8 @@ import { McpSignInDialog } from './mcp-sign-in';
 import { SettingsSelectField } from './model-select-field';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { McpServiceIcon, McpServiceList } from './settings-mcp-services';

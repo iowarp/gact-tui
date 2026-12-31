@@ -1,6 +1,6 @@
 import type { RunState, Session, Workspace, WorkspaceReference } from '@clio/core/v3';
 import { AlertCircleIcon, CodeXmlIcon, FolderGit2Icon, GitBranchIcon } from 'lucide-react';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   Fragment,
   useCallback,
@@ -16,7 +16,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { t } from '@lingui/core/macro';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { AttentionDraftContext } from '@/components/clio/attention-drafts';
 import { ClioCommandMenu } from '@/components/clio/command-menu';

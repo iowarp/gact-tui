@@ -20,8 +20,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -29,8 +29,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+} from '@clio/view-kit/react/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   isAuthDelegationsUnsupported,
   useApproveAuthDelegation,
@@ -62,10 +62,10 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { swarmPhrase } from '@/lib/credential-location';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { InfoTip } from './info-tip';
 import { organizationDisplayName } from './policy-display-labels';
@@ -73,7 +73,7 @@ import { PolicyLockBadge } from './policy-lock-badge';
 import { DialogFrame } from './primitives/dialog-frame';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';

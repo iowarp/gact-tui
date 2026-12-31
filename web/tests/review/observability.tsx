@@ -2,6 +2,7 @@ import type { AsyncProcess, ToolInvocation } from '@clio/core/v3';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import {
   ClioActivityTimeline,

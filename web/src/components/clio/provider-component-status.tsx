@@ -1,14 +1,14 @@
 import { CircleArrowUpIcon, LoaderCircleIcon } from 'lucide-react';
-import { RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { type ComponentProps, useState } from 'react';
 import { toast } from 'sonner';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { restartClio } from '@/tauri/managed-backend';
 import { InfoTip } from './info-tip';
-import { NamedTooltip } from './primitives/icon-button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import type { ProviderGroup } from './model-picker-model';
 import type { ProviderComponentUpdateState } from './provider-component-update';
 import { t, ph } from '@lingui/core/macro';

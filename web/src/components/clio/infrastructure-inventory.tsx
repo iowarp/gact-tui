@@ -8,7 +8,7 @@ import { InfrastructureActivity } from './infrastructure-activity';
 import { InfrastructureHosts } from './infrastructure-hosts';
 import { SshAuthentication } from './managed-service-target';
 import { ManagedServiceHostSelector } from './managed-service-host-selector';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { useShownByPage } from './infrastructure-reachability';
 import { ModelAcquisitions } from './model-acquisition';
 import { InfrastructureOverview } from './infrastructure-overview';

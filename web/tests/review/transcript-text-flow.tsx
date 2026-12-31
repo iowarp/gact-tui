@@ -3,12 +3,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { Message, ToolInvocation } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConversationDisplayProvider } from '../../src/providers/conversation-display-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 interface RecordedExcerpt {
   messages: Message[];

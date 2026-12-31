@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { ChevronDownIcon, SquareCheckIcon, SquareIcon, SquareMinusIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { todoProgressSummary } from './todo-list-summary';
 import { t, ph } from '@lingui/core/macro';
 

@@ -3,7 +3,7 @@ import type { PartFacts, Vec3 } from './cad-parts';
 import type { PartFocus, Projection } from './cad-scene';
 import type { SectionState } from './cad-section';
 import { formatNumber, type LengthUnit } from './cad-units';
-import type { MeshUpAxis } from './mesh-viewport-scene';
+import type { MeshUpAxis } from '@clio/view-kit/mesh/scene';
 
 /**
  * What the 3D file view shows, as lines the agent reads with a look or a region comment

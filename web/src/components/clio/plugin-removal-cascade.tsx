@@ -1,5 +1,5 @@
 import type { RemovalPreview } from '@clio/core/v3';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@clio/view-kit/react/badge';
 import { removalPreviewReason } from '@/lib/plugin-presentation';
 import { plural, t } from '@lingui/core/macro';
 

@@ -6,7 +6,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import type { LatexOutlineNode } from '@clio/core/v3';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { LatexOutlineRow, LatexPlace, LatexProblem } from './latex-model';
 import { ListGroupLabel, ListRow } from './primitives/list-row';
 import { t, ph } from '@lingui/core/macro';

@@ -1,8 +1,8 @@
 import { CheckCircle2Icon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { t, ph } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@clio/view-kit/react/button';
+import { Badge } from '@clio/view-kit/react/badge';
 import type { ConnectionSettings } from '@/lib/connection';
 import { profileSshHosts } from '@/lib/ssh-hosts';
 import { vocab } from '@/lib/brand-vocabulary';

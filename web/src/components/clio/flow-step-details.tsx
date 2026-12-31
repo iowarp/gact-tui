@@ -1,8 +1,8 @@
 import type { FlowCallTurn, FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
 import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import {
   useFlowTaskInput,
   useParentFlowRefresh,
@@ -12,8 +12,8 @@ import type { EarlierMessages } from '@/hooks/use-earlier-messages';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
 import { callModel } from '@/lib/flow-run-usage';
-import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';
 import {

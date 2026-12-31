@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { ArrowLeftRightIcon, ChevronRightIcon } from 'lucide-react';
 import { providerDisplayName } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ConversationModelBoundary } from './conversation-model-boundaries';
 import { t } from '@lingui/core/macro';
 

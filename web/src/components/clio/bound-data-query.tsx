@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { queryFilterSchema } from './data-query-schema';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { TableDataQuery } from './table-query-rows';
 import { t, ph } from '@lingui/core/macro';
 

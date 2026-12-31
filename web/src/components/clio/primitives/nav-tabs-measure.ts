@@ -1,4 +1,4 @@
-import { interfaceScale } from '@/theme/runtime';
+import { interfaceScale } from '@clio/view-kit/react/theme-values';
 
 // Widths drawn by NavTabs' classes: a closed tab is 8 + 14 + 8 + 2px border, plus the 4px gap;
 // the open tab adds its name, the 6px icon gap and 10px right padding. Px at the

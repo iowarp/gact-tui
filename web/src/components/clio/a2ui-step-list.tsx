@@ -9,16 +9,16 @@ import {
 } from 'lucide-react';
 import { createElement, useState, type FormEvent } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ph, t } from '@lingui/core/macro';
 
 /*

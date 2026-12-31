@@ -12,7 +12,7 @@ msgstr ""
 msgid "— s"
 msgstr "— s"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", changed in this conversation"
 msgstr "、この会話で変更"
 
@@ -25,7 +25,7 @@ msgstr "、既定値"
 msgid ", done"
 msgstr "、完了"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", pinned"
 msgstr "、ピン留め"
 
@@ -41,7 +41,7 @@ msgstr "、{sortColumn}で昇順に並べ替え"
 msgid ", sorted by {sortColumn} desc"
 msgstr "、{sortColumn}で降順に並べ替え"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", unsaved changes"
 msgstr "、未保存の変更"
 
@@ -213,12 +213,12 @@ msgid "{0, plural, one {{visible} of # artifact} other {{visible} of # artifacts
 msgstr "{0, plural, one {成果物#個中{visible}個} other {成果物#個中{visible}個}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element at {field} ≥ {value}} other {{visible} of # elements at {field} ≥ {value}}}"
 msgstr "{0, plural, one {{field} ≥ {value}の要素#個中{visible}個} other {{field} ≥ {value}の要素#個中{visible}個}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element} other {{visible} of # elements}}"
 msgstr "{0, plural, one {要素#個中{visible}個} other {要素#個中{visible}個}}"
 
@@ -371,7 +371,7 @@ msgid "{0, plural, one {# edit} other {# edits}}"
 msgstr "{0, plural, one {#件の編集} other {#件の編集}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {#個の要素} other {#個の要素}}"
 
@@ -864,7 +864,7 @@ msgid "{0, plural, one {# stream record captured. Continuation checkpoint saved.
 msgstr "{0, plural, one {#件のストリームレコードを取得しました。継続用チェックポイントを保存しました。} other {#件のストリームレコードを取得しました。継続用チェックポイントを保存しました。}}"
 
 #. placeholder {0}: parsed.triangles.length / 3
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {#個の表面三角形} other {#個の表面三角形}}"
 
@@ -1232,7 +1232,7 @@ msgid "{0, plural, one {Running, with # model.} other {Running, with # models.}}
 msgstr "{0, plural, one {実行中、モデル#個。} other {実行中、モデル#個。}}"
 
 #. placeholder {0}: legend.sharedWith
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {リンクされたビューと同じスケール} other {#個のリンクされたビューと同じスケール}}"
 
@@ -3241,19 +3241,19 @@ msgstr "{format}（現在の表示）"
 msgid "{format} (full dataset)"
 msgstr "{format}（データセット全体）"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains no triangle mesh to display."
 msgstr "{format}には表示する三角形メッシュが含まれていません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains non-triangle faces."
 msgstr "{format}に三角形以外の面が含まれています。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} could not be read: {reason}"
 msgstr "{format}を読み取れませんでした: {reason}"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} has non-finite vertex coordinates."
 msgstr "{format}に有限でない頂点座標があります。"
 
@@ -3597,7 +3597,7 @@ msgstr "{label}の選択肢"
 msgid "{label} collapsed"
 msgstr "{label}を折りたたみました"
 
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{label} color scale"
 msgstr "{label}のカラースケール"
 
@@ -11144,7 +11144,7 @@ msgstr "サブメニューから戻る"
 msgid "Back to {backLabel}"
 msgstr "{backLabel}に戻る"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Back to {label}"
 msgstr "{label}に戻る"
 
@@ -15210,7 +15210,7 @@ msgstr "プラグインを作成"
 msgid "Composer"
 msgstr "入力欄"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "圧縮されたVTP配列はサポートされていません。非圧縮のASCII PolyDataをエクスポートしてください。"
 
@@ -23029,7 +23029,7 @@ msgstr "コマンドが書き込めるフォルダー"
 msgid "Folders the agent may write"
 msgstr "エージェントが書き込めるフォルダー"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Folders: {path}"
 msgstr "フォルダー：{path}"
 
@@ -23314,11 +23314,11 @@ msgstr "金"
 msgid "Frame {0} of {1}"
 msgstr "フレーム {0} / {1}"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Frame {frame}"
 msgstr "フレーム{frame}"
 
-#: src/components/clio/mesh-viewport-mesh.ts
+#: ../packages/view-kit/src/mesh/mesh.ts
 msgid "Frame {i}"
 msgstr "フレーム{i}"
 
@@ -28364,6 +28364,7 @@ msgstr "必要時に読み込み（{length}）"
 msgid "Loaded widget catalog"
 msgstr "読み込まれたウィジェットカタログ"
 
+#: ../packages/view-kit/src/react/spinner.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/attention-mode-banner.tsx
 #: src/components/clio/background-mcp-status.tsx
@@ -28373,7 +28374,6 @@ msgstr "読み込まれたウィジェットカタログ"
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-#: src/components/ui/spinner.tsx
 msgid "Loading"
 msgstr "読み込み中"
 
@@ -28735,7 +28735,7 @@ msgstr "一致するソースを読み込み中"
 msgid "Loading memory statistics…"
 msgstr "メモリーの統計を読み込み中…"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Loading mesh…"
 msgstr "メッシュを読み込み中…"
 
@@ -29251,9 +29251,9 @@ msgstr "ローカル限定のデータ分類"
 msgid "Locating this file on the connected service…"
 msgstr "接続されたサービス上でこのファイルを探しています…"
 
+#: ../packages/view-kit/src/react/frame-bar.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
-#: src/components/clio/primitives/frame-bar.tsx
 #: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr "場所"
@@ -30345,7 +30345,7 @@ msgstr "Mermaid図"
 msgid "Mermaid source"
 msgstr "Mermaidソース"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Mesh unavailable"
 msgstr "メッシュを利用できません"
 
@@ -33089,8 +33089,8 @@ msgstr "保持された抜粋はありません"
 msgid "No reviewer feedback was recorded."
 msgstr "レビュー担当者のフィードバックは記録されていません。"
 
+#: ../packages/view-kit/src/react/dense-grid.tsx
 #: src/components/clio/chart-view-helpers.ts
-#: src/components/clio/primitives/dense-grid.tsx
 #: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "行なし"
@@ -36260,7 +36260,7 @@ msgstr "選択肢:"
 msgid "Options: {options}."
 msgstr "選択肢: {options}。"
 
-#: src/components/clio/primitives/icon-button.tsx
+#: ../packages/view-kit/src/react/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "or"
@@ -42831,6 +42831,7 @@ msgstr "応答のストリーミングが始まる前に、プロバイダーの
 msgid "Retrieval"
 msgstr "検索取得"
 
+#: ../packages/view-kit/src/react/state-view.tsx
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
 #: src/components/clio/a2ui-surface.tsx
@@ -42890,7 +42891,6 @@ msgstr "検索取得"
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/plugin-view/plugin-page-tab.tsx
 #: src/components/clio/plugin-view/plugin-view.tsx
-#: src/components/clio/primitives/state-view.tsx
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
@@ -43382,7 +43382,7 @@ msgstr "あなたに転送されました"
 msgid "Router"
 msgstr "ルーター"
 
-#: src/components/clio/primitives/dense-grid.tsx
+#: ../packages/view-kit/src/react/dense-grid.tsx
 msgid "Row"
 msgstr "行"
 
@@ -50773,7 +50773,7 @@ msgstr "テキストリーダーは会話できません。"
 msgid "Text to replace"
 msgstr ""
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
 msgstr "テクスチャ画像は表示されません。ビューポートではモデルのマテリアルカラーを使用します。"
 
@@ -51958,15 +51958,15 @@ msgstr "出力ファイル全体を読み取れませんでした。"
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "gh および {agent} ストレージが使用する GitHub API"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "GLBファイルに有効なglTFヘッダーがありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid JSON chunk."
 msgstr "GLBファイルに有効なJSONチャンクがありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The glTF JSON could not be read."
 msgstr "glTFのJSONを読み取れませんでした。"
 
@@ -52221,7 +52221,7 @@ msgstr "地図タイルを読み込めませんでした。"
 msgid "The MCP Registry couldn’t be searched."
 msgstr "MCP Registryを検索できませんでした。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 msgstr "メッシュの形式を特定できませんでした。ビューポートの形式をglb、gltf、obj、stl、ply、fbx、3mf、vtk、vtp、drcのいずれかに設定してください。"
 
@@ -53698,47 +53698,47 @@ msgstr "ビューのサービスが再び応答しませんでした。もう一
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "ビューのサービスが停止しました。表示内容はもう変わりません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "VTPの{name}配列に無効な数値があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array must be ASCII."
 msgstr "VTPの{name}配列はASCIIである必要があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file has no PolyData piece."
 msgstr "VTPファイルにPolyDataピースがありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing {name}."
 msgstr "VTPファイルに{name}がありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing point coordinates."
 msgstr "VTPファイルに点の座標がありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is not valid XML."
 msgstr "VTPファイルが有効なXMLではありません。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file must contain VTK PolyData."
 msgstr "VTPファイルにはVTK PolyDataが含まれている必要があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP point array must have x, y, z triples."
 msgstr "VTPの点配列はx、y、zの3つ組である必要があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array has invalid numbers."
 msgstr "VTPの点配列に無効な数値があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array must be ASCII."
 msgstr "VTPの点配列はASCIIである必要があります。"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP polygon offsets are invalid."
 msgstr "VTPのポリゴンオフセットが無効です。"
 
@@ -54524,7 +54524,7 @@ msgstr "このアプリでインポートしたホストを消去します。Ope
 msgid "This format has no preview"
 msgstr "この形式はプレビューできません"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "このglTFは外部のバッファーまたは画像を参照しています。自己完結型のGLBを登録するか、リソースをデータURIとして埋め込んでください。"
 
@@ -56666,7 +56666,7 @@ msgstr "アンインストールではこれらのみが削除されます。"
 msgid "Uninstalled {name}"
 msgstr "{name}をアンインストールしました"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "units {unit}"
 msgstr "単位{unit}"
 
@@ -59489,7 +59489,7 @@ msgstr "このライブビューが閉じられた理由"
 msgid "Why this memory is in {placement}"
 msgstr "このメモリが「{placement}」にある理由"
 
-#: src/components/clio/primitives/state-view.tsx
+#: ../packages/view-kit/src/react/state-view.tsx
 msgid "Why?"
 msgstr "理由"
 

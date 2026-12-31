@@ -16,8 +16,8 @@ import {
   type ViewResult,
 } from '@clio/core/v3';
 import { formatLocale } from '@/lib/locale-format';
-import { isDarkTheme } from '@/theme/runtime';
-import { mcpAppStyleVariables } from '../mcp-app-host-styles';
+import { isDarkTheme } from '@clio/view-kit/react/theme-values';
+import { pageThemeVariables } from './page-theme';
 import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
 import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
@@ -97,7 +97,7 @@ const factsOf = (file: OpenedViewFile): ViewFileFacts => ({
 
 const themeNow = () => ({
   mode: isDarkTheme() ? ('dark' as const) : ('light' as const),
-  variables: mcpAppStyleVariables(),
+  variables: pageThemeVariables(),
 });
 
 /** Whose settings a view's are: the plugin's view on one connection. */

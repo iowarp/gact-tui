@@ -1,5 +1,5 @@
-import type { ParsedFeaMesh } from './mesh-viewport-mesh';
-import type { MeshBounds } from './mesh-viewport-sync';
+import type { ParsedFeaMesh } from '@clio/view-kit/mesh/mesh';
+import type { MeshBounds } from '@clio/view-kit/mesh/sync';
 import { modelParts } from './cad-view-model';
 
 export type Vec3 = [number, number, number];

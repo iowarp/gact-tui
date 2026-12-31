@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

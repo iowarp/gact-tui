@@ -2,7 +2,7 @@ import type { InfrastructureTarget } from '@clio/core/v3';
 import { ChevronDownIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Command,
   CommandEmpty,
@@ -12,7 +12,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { DialogSheetHandle } from './primitives/dialog-frame';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import {
@@ -25,10 +25,10 @@ import {
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DIALOG_SHEET_CLASS } from '@/lib/dialog-sheet';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { AddIcon, EditIcon, SettingsIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, EditIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AGENT_COMPUTER } from './managed-service-target-utils';
 import { SshHostPicker } from './ssh-host-picker';
 import { t, ph } from '@lingui/core/macro';

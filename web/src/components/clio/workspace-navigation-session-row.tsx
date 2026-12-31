@@ -7,20 +7,20 @@ import {
   PinIcon,
   PinOffIcon,
 } from 'lucide-react';
-import { EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Link, UNSAFE_NavigationContext } from 'react-router-dom';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
-import { Button } from '@/components/ui/button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -28,7 +28,7 @@ import { useLeftBarDialog } from '@/hooks/use-left-bar-dialog';
 import { hasUnseenActivity, sessionInteractionAt } from '@/lib/recent-sessions';
 import { canForkSession, isSessionRunning, isUserBranch } from '@/lib/session-state';
 import { type SessionAttention, sessionAttentionLabel } from '@/lib/session-attention';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { conversationForkOrigin, forkAuthorLabel } from './conversation-fork-origin';
 import { KeyMenuItem } from './menu-key-items';
 import { selectMenuKey } from './select-menu-key';

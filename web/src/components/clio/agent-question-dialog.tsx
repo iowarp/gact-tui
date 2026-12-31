@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useConversationWidth } from '@/providers/appearance-provider';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { QuestionResponse } from './pending-interaction-question-response';
 import { useQuestionAnswer } from './question-answer-context';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { bundleQuestions } from './question-bundle';
 import { t, ph } from '@lingui/core/macro';
 

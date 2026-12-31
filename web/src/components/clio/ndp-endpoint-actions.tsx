@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { NDPEndpointConnection } from '@clio/core/v3';
-import { MoreIcon } from '@/lib/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogContent,

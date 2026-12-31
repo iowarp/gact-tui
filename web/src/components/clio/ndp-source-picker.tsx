@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ConnectedSourceState, NDPDataset, SourceProvider } from '@clio/core/v3';
 import { CheckIcon, CircleAlertIcon, SearchIcon } from 'lucide-react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -14,10 +14,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { SegmentedControl } from './primitives/segmented-control';
-import { cn } from '@/lib/utils';
+} from '@clio/view-kit/react/select';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { cn } from '@clio/view-kit/react/cn';
 import { SourceField, SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { useSourceFrameFooter } from './use-source-frame-footer';
 import { RefreshButton } from './refresh-button';

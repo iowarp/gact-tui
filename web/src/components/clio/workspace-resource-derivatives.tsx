@@ -12,12 +12,12 @@ import {
   FileStackIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { RefreshAction } from './refresh-button';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';

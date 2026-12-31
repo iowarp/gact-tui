@@ -8,7 +8,7 @@ import {
   type WebSearchSource,
 } from '@clio/core/v3';
 import { Sortable } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Switch } from '@/components/ui/switch';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -16,13 +16,13 @@ import { queryKeys } from '@/lib/query-keys';
 import { moveSourceId, orderChanged, searchSourceState } from '@/lib/search-source-status';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { OpenAlexKeyRequest } from './openalex-key-request';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SearchSourceKeyDialog } from './search-source-key-dialog';
 import { SearchSourceRow } from './search-source-row';
 import { SearchContactEmail } from './search-contact-email';
 import { useProfileContactEmail } from './search-contact-email-sync';
 import { SearchTextSetting } from './search-text-setting';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { useLocalProfile } from './settings-profile-store';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';

@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { GitBranchIcon } from 'lucide-react';
-import { Tabs, TabsContent, TabsList } from '@/components/ui/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { OverlayContainer } from '@/components/ui/overlay-container';
+import { Tabs, TabsContent, TabsList } from '@clio/view-kit/react/tabs';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { OverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { formatBytes } from '@/lib/format';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameCommentsSlot } from './comments/frame-comments-slot';
 import { FileModeTrigger, FoldedFileModes, MODE_SEGMENT_CLASS } from './file-mode-controls';
@@ -44,7 +44,7 @@ import {
   useEntryRegistry,
 } from './use-entry-registry';
 import { useElementFullscreen } from './use-element-fullscreen';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { useFrameModes } from './primitives/frame-modes';
 import { useRememberedView } from './remembered-view';
 import { ViewerToolbarHost } from './viewer-toolbar-context';

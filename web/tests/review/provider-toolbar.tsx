@@ -10,6 +10,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const presets: LanguageModelPreset[] = [

@@ -30,7 +30,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { createElement } from 'react';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * The Lucide names a plugin tab may wear. A curated set rather than every

@@ -3,7 +3,7 @@ import { ShieldAlertIcon, ShieldCheckIcon, ShieldIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t, ph } from '@lingui/core/macro';
 

@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
@@ -12,7 +12,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { InfoTip } from './info-tip';
 import { ItemList } from './primitives/item-row';
 import { SaveBar } from './primitives/save-bar';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { AccessRuleDialog } from './settings-access-rule-dialog';
 import {
   changeSummary,

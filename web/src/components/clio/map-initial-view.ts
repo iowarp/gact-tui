@@ -1,7 +1,7 @@
 import type { ViewState } from 'react-map-gl/maplibre';
 import type { FeatureCollection, Polygon } from 'geojson';
 import offlineLand from '@/assets/offline-basemap/land-110m.json';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import type { ScientificMapPoint } from './scientific-map-view';
 import { t } from '@lingui/core/macro';
 

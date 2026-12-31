@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { LoadingFeedback, LoadingFailure } from './loading-feedback';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import type { A2UIAccessibility } from './a2ui-accessibility';

@@ -2,8 +2,8 @@ import type { MemoryDocument, MemoryPromptBudget } from '@clio/core/v3';
 import { DownloadIcon, HistoryIcon, PinIcon, PinOffIcon, SearchIcon } from 'lucide-react';
 import { createElement, forwardRef, useEffect, useState, type Ref } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatNumber } from '@/lib/locale-format';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
 import { InfoTip } from './info-tip';
@@ -18,10 +18,10 @@ import {
   useMemoryDocumentPin,
 } from './memory-document-helpers';
 import { MemoryErrorLine } from './memory-error-line';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { Tag } from './primitives/tag';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';

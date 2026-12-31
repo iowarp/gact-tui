@@ -6,7 +6,7 @@ import type {
 } from '@clio/core/v3';
 import { CircleAlertIcon, WaypointsIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -14,9 +14,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { vocab } from '@/lib/brand-vocabulary';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ResourceLoading } from './resource-states';
 import { TechnicalDetails } from './technical-details';
 import { WorkspaceFoldersBar } from './workspace-folders';

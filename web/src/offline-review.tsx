@@ -39,10 +39,11 @@ import { archiveFileHref, archiveFolderPath } from './lib/session-export/archive
 import { useA2uiSessionRegistry } from './lib/a2ui/processor-store';
 import { ClioA2UISurface } from './components/clio/a2ui-surface';
 import './index.css';
+import './lib/shortcuts/view-kit';
 import { configureArchiveMapWorker } from './lib/session-export/map-worker';
-import { Button } from './components/ui/button';
-import { TooltipProvider } from './components/ui/tooltip';
-import { IconButton } from './components/clio/primitives/icon-button';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { RunsSelection } from './components/clio/runs-explorer';
 import { messageForCall } from './components/clio/science-log-model';
 import { vocab } from './lib/brand-vocabulary';
@@ -79,7 +80,7 @@ import {
   type ArchiveDetailTab,
 } from './lib/session-export/archive-workbench';
 import { artifactDisplayName } from './lib/dashboard-presentation';
-import { cn } from './lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { plural, t } from '@lingui/core/macro';
 import { formatDateTime } from './lib/locale-format';
 

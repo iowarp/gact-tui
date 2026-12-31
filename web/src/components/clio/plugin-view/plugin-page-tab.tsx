@@ -6,7 +6,7 @@ import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
-import { StateView } from '../primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { WorkbenchTab } from '../workbench-shared';
 import { PageQuestions } from './page-questions';
 import { PluginView } from './plugin-view';

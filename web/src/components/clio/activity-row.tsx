@@ -11,12 +11,12 @@ import {
   type ReactNode,
 } from 'react';
 import { ChevronRightIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { canDeferHoverControls } from '@/lib/hover-deferral';
-import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
-import { NamedTooltip } from './primitives/icon-button';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
 import { t } from '@lingui/core/macro';
 

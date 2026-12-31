@@ -1,6 +1,6 @@
 import type { FlowRun } from '@clio/core/v3';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   editOrigin,
   editSentence,

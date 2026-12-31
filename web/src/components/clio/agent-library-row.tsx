@@ -2,24 +2,24 @@ import type { AgentEntry } from '@clio/core/v3';
 import { BotIcon, CopyIcon, EyeIcon, FileIcon } from 'lucide-react';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import type { DraftAgent } from '@/hooks/use-draft-agent-change';
 import { copyText } from '@/lib/clipboard';
 import { agentSearchTarget } from '@/lib/global-search-commands';
-import { DeleteIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { agentDisplayName } from '@/lib/plugin-presentation';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DraftAgentCompositionView } from './agent-composition-view';
 import { DetailPane } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';

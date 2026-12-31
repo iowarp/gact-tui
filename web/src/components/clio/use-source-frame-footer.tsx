@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ArrowLeftIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 
 /** What a source view puts in its frame's footer: the confirm, and a quiet action at the left. */
 export interface SourceFooter {

@@ -5,30 +5,30 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellIcon, FileTextIcon, FolderIcon, ScrollTextIcon, SquareSlashIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
+} from '@clio/view-kit/react/select';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
 import { useRepository } from '@/hooks/use-repository';
 import { commandGroups, commandSource } from '@/lib/command-table';
 import { newItemKey } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
-import { AddIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
+import { AddIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { reminderMeta } from '@/lib/reminder-meta';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { MetaLine } from './extension-parts';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, type ItemRowProps } from './primitives/item-row';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { SegmentedControl } from './primitives/segmented-control';
-import { StateView } from './primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { PromptEditorDialog } from './settings-prompt-editor';
 import { scopeLabel } from './settings-prompt-scope';

@@ -9,10 +9,10 @@ import {
   CircleStopIcon,
   ListChecksIcon,
 } from 'lucide-react';
-import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { RefreshButton } from './refresh-button';
 import {
   AlertDialog,
@@ -26,8 +26,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import { cn } from '@clio/view-kit/react/cn';
 import { useSessionWork } from './use-session-work';
 import { useSessionSchedules } from './session-inventory-queries';
 import { WorkRecordControls } from './work-record-controls';
@@ -35,7 +35,7 @@ import { TodoList, TodoStatusIcon } from './todo-list';
 import { todoProgressSummary } from './todo-list-summary';
 import { InlineCodeText } from './inline-code-text';
 import { SessionAccess } from './session-access';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SessionPlanBody } from './session-plan-section';
 import { openPlanTab } from '@/lib/plan-tab';
 import { openAutomationsTab } from '@/lib/automations-tab';

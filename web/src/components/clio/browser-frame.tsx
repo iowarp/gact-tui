@@ -10,16 +10,16 @@ import {
   LoaderCircleIcon,
 } from 'lucide-react';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { openExternalUrl } from '@/tauri/external-url';
 import { showDownloads } from './show-downloads';
 import { FrameTalkTake, TakeMenuRows } from './file-viewer-take';
 import { attempt, type OpenTake, type TakeRow } from './file-viewer-take-hooks';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { downloadBytes } from './surface-export';
 import { identifierInputProps } from '@/lib/identifier-input';
 import { t } from '@lingui/core/macro';

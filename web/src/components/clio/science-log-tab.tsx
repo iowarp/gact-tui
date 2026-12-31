@@ -18,7 +18,7 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
 import { useOpenTaskHandle } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
 import { scienceLogQueryKey, useWriteStudyReport } from '@/hooks/use-science-log';
@@ -29,14 +29,14 @@ import {
 } from '@/lib/a2ui/open-view';
 import { connectionScope } from '@/lib/connection-scope';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';
 import { PresentationNavigation } from './presentation-navigation';
-import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs, type FrameCrumb } from '@clio/view-kit/react/frame-bar';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { RunDrawer, ScienceChecksGrid } from './science-checks-grid';
 import { ScienceFindings } from './science-findings';
 import { HowWeKnow, type TraceStart } from './science-how-we-know';

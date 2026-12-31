@@ -2,8 +2,8 @@ import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createElement, lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { Skeleton } from '@/components/ui/skeleton';
-import type { MeshCameraState } from './mesh-viewport-sync';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import type { MeshCameraState } from '@clio/view-kit/mesh/sync';
 import { ViewerFileGate } from './viewer-file-gate';
 import { viewerFileUriSchema } from './viewer-file-schema';
 

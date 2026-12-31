@@ -1,6 +1,6 @@
 import { CornerDownLeftIcon } from 'lucide-react';
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useMcpAppHostHooks } from './mcp-app-host-hooks';
 import {

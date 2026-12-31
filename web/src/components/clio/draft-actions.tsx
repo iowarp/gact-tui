@@ -1,14 +1,14 @@
 import { ExternalLinkIcon, FolderIcon, PaperclipIcon } from 'lucide-react';
 import { useState } from 'react';
-import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t } from '@lingui/core/macro';
 
 /** Workspace actions stay usable before the first message creates a session. */

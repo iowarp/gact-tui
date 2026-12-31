@@ -5,6 +5,7 @@ import {
   type ViewHostRequested,
 } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import access from '../../../packages/core/src/v3/fixtures/plugin-views/access-requested.json';
 import hosts from '../../../packages/core/src/v3/fixtures/plugin-views/host-requested.json';
 import { ForcedTheme } from '../../src/theme/forced-theme';

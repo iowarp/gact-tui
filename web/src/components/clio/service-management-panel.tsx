@@ -12,10 +12,10 @@ import {
   SquareIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-import { ConfigureIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { Button } from '@clio/view-kit/react/button';
+import { Spinner } from '@clio/view-kit/react/spinner';
+import { ConfigureIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { TextTabs } from './primitives/text-tabs';
 import { InfoTip } from './info-tip';

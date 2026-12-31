@@ -17,13 +17,13 @@ import {
 } from '@/lib/shortcuts/hooks';
 import type { KeyPlatform } from '@/lib/shortcuts/keys';
 import { activeShortcutIds, shortcutChords, shortcutLabels } from '@/lib/shortcuts/registry';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { KeyCap, ShortcutKeys } from './key-chip';
-import { SegmentedControl } from './segmented-control';
-import { StateView } from './state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { formatList, formatLocale } from '@/lib/locale-format';
 import { ph, t } from '@lingui/core/macro';
 

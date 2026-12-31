@@ -8,7 +8,7 @@ import {
   Share2Icon,
   Undo2Icon,
 } from 'lucide-react';
-import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { KeyMenuItem } from './menu-key-items';
 import type { ResourceActions, ResourceTarget } from './resource-dialogs';
 import type { SessionHistoryConfirmation } from './session-history-confirm-dialog';

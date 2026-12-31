@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { t } from '@lingui/core/macro';
 import occtWasmUrl from 'occt-import-js/dist/occt-import-js.wasm?url';
-import { MeshFormatError } from './mesh-viewport-formats';
+import { MeshFormatError } from '@clio/view-kit/mesh/formats';
 
 /**
  * STEP (ISO 10303-21) through OpenCASCADE compiled to WebAssembly (`occt-import-js`,

@@ -11,15 +11,15 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   useEffectivePolicy,
   useFlushTelemetrySpool,
   useTelemetryStatus,
 } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 import { INFRA_WRAPPED_TEXT, InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
@@ -33,9 +33,9 @@ import {
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { InfoTip } from './info-tip';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 
 function identityModePlainSentence(mode: string | null | undefined): string {

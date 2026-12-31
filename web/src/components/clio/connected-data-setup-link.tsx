@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { DatabaseIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';

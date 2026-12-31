@@ -8,11 +8,11 @@ import {
   WorkflowIcon,
   WrapTextIcon,
 } from 'lucide-react';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { renderedFileText, textFileFormat, type TextFileFormat } from '@/lib/file-presentation';
 import { fileFormatLabel } from '@/lib/media-types';
 import { readNotebook } from '@/lib/notebook';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   DOCUMENT_MARKDOWN_CLASS_NAME,
   READ_TYPE_SCALE,
@@ -20,27 +20,27 @@ import {
 } from '@/lib/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
 import { CodeBlock } from '@/components/ai-elements/code-block';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-context';
 import { useFileViewerFacts } from './file-viewer-facts';
 import { FileModeControls, type FileMode } from './file-mode-controls';
 import { FrameContentsCopyButton } from './file-viewer-take';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { useRememberedView } from './remembered-view';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
 import { TextFileCopyAction } from './text-file-copy-action';
 import { FileSourceView } from './file-source-view';
 import { ContentMarkdown } from './content-markdown';
 import { FileDataGrid } from './file-data-grid';
-import { readDenseGridText } from './primitives/dense-grid-data';
+import { readDenseGridText } from '@clio/view-kit/react/dense-grid-data';
 import { tabularJsonDataset } from './json-resource-data';
 import { ResourceLoading } from './resource-states';
 import { DiffLines } from './diff-lines';

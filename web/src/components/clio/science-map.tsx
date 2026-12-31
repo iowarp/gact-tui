@@ -9,10 +9,10 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { AddIcon } from '@/lib/icon-vocabulary';
-import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
-import { IconButton } from './primitives/icon-button';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
+import { cn } from '@clio/view-kit/react/cn';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { entryState } from './science-log-model';
 import {
   layoutStudyMap,

@@ -6,7 +6,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioA2UISurface } from './a2ui-surface';
 import { useQuestionAnswer } from './question-answer-context';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useContext } from 'react';
 import { ResponseViewportContext } from './response-viewport-context';
 import { t } from '@lingui/core/macro';

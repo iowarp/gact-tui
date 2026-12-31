@@ -20,8 +20,8 @@ import {
 import '@xyflow/react/dist/style.css';
 import { TriangleAlertIcon, WrenchIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   canOpenLineageNode,
   fitLineageLayout,

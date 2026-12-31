@@ -1,9 +1,9 @@
 import type { AgentResolution, SessionSettings, ToolCallers, ToolPermission } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import {
   EVERY_OTHER_TOOL,
@@ -15,10 +15,10 @@ import {
   type ToolMapping,
   type ToolValueSource,
 } from '@/lib/session-settings';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CALLERS_TEXT, PERMISSION_TEXT } from './plugin-tool-settings-text';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel } from './settings-row';
 import { CALLERS_ICON, PERMISSION_ICON } from './settings-tools-columns';

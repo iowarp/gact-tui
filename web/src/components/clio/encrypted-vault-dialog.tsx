@@ -1,7 +1,7 @@
 import { TransportError } from '@clio/core/v3';
 import { LockIcon, TriangleAlertIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {

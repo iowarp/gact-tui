@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LockIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   useAuthPosture,
   useLockAuthVault,
@@ -19,7 +19,7 @@ import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { AuthDelegationsSection } from './auth-delegations-panel';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { plural, t } from '@lingui/core/macro';

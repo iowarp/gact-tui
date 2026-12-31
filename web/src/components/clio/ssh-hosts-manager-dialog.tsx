@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
-import { ConfigureIcon, DeleteIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon, DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRef, useState } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
@@ -13,8 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,

@@ -11,8 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
-import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
@@ -28,7 +28,7 @@ import {
 import { PluginQuestionCard } from './plugin-question-card';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
 

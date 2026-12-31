@@ -4,8 +4,8 @@ import {
   MessageCircleQuestionIcon,
   ShieldQuestionIcon,
 } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
-import { Badge } from '@/components/ui/badge';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Badge } from '@clio/view-kit/react/badge';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
 import type { SessionAttention } from '@/lib/session-attention';
 import { plural, t } from '@lingui/core/macro';

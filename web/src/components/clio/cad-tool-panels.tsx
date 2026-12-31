@@ -1,9 +1,9 @@
 import { ph, plural, t } from '@lingui/core/macro';
 import { FlipHorizontal2Icon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { Slider } from '@clio/view-kit/react/slider';
+import { ToggleGroup, ToggleGroupItem } from '@clio/view-kit/react/toggle-group';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { PartFacts } from './cad-parts';
 import type { PartFocus } from './cad-scene';
 import type { SectionAxis, SectionState } from './cad-section';

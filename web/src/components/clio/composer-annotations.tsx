@@ -1,7 +1,7 @@
 import type { CommentAttachment } from '@clio/core/v3';
 import { BoxIcon, CameraIcon, ChartLineIcon, FileBoxIcon, QuoteIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { anchorPreview } from './comments/comment-model';
 import { t, ph } from '@lingui/core/macro';
 

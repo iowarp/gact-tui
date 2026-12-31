@@ -8,7 +8,7 @@ import {
   ShieldIcon,
   TerminalIcon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { toast } from 'sonner';
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { queryKeys } from '@/lib/query-keys';
@@ -23,8 +23,8 @@ import {
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
-import { StateView } from '@/components/clio/primitives/state-view';
-import { Button } from '@/components/ui/button';
+import { StateView } from '@clio/view-kit/react/state-view';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { inTauri } from '@/lib/transport/tauri-runtime';

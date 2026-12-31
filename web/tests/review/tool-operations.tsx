@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';
 import { ClioToolInvocation } from '../../src/components/clio/tool-invocation';
-import { Button } from '../../src/components/ui/button';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { fixture } from './tool-operations-fixture';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

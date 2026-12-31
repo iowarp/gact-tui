@@ -1,13 +1,13 @@
 import type { MyPlugins, PluginFile, Workspace } from '@clio/core/v3';
 import { FolderOpenIcon, LayersIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   findingPlace,
@@ -20,7 +20,7 @@ import {
 import { workspaceName } from '@/lib/workspace-labels';
 import { ExtensionRow } from './extension-parts';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { t } from '@lingui/core/macro';
 

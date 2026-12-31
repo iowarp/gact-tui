@@ -1,7 +1,7 @@
 import { Undo2Icon } from 'lucide-react';
 import type { ClioModelOption } from '@/lib/model-options';
 import { ModelSelectField } from './model-select-field';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 
 export interface FleetChoice {
   provider_id: string;

@@ -5,7 +5,7 @@ import { ArrowLeftIcon, ChevronDownIcon, SendIcon, SparklesIcon } from 'lucide-r
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import {
@@ -21,7 +21,7 @@ import { ClioModelPicker } from './model-picker';
 import type { ClioWorkbenchOpenRequest } from './workbench';
 import { ClioConversation } from './conversation';
 import { TranscriptRecoveryAlert } from './transcript-inline-states';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

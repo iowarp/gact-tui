@@ -1,7 +1,7 @@
 import type { ClioRepository } from '@clio/core/v3';
 import { Maximize2Icon, PanelsTopLeftIcon, SquareArrowOutUpRightIcon } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { mcpAppTarget, useMcpAppHostHooks, type McpAppBlockFields } from './mcp-app-host-hooks';
 import {
   adoptMcpAppTab,

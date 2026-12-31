@@ -204,7 +204,10 @@ export const viewFileFactsSchema = fromClio({
 });
 export type ViewFileFacts = z.infer<typeof viewFileFactsSchema>;
 
-/** CLIO's look: the MCP Apps style variables (`--color-background-primary`...), resolved. */
+/**
+ * CLIO's look, resolved: the MCP Apps style variables (`--color-background-primary`...), and the
+ * theme's own tokens as `--clio-<token>`.
+ */
 const themeSchema = fromClio({
   mode: z.enum(['light', 'dark']),
   variables: z.record(z.string().regex(/^--/u), z.string()),

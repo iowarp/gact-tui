@@ -5,6 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import { Toaster } from 'sonner';
 import type { Message } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ConnectionProvider, useConnectionSettings } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConversationDisplayProvider } from '../../src/providers/conversation-display-provider';

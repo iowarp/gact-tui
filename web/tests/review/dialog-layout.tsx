@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
-import { Button } from '../../src/components/ui/button';
+import '../../src/lib/shortcuts/view-kit';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogClose,
@@ -29,7 +30,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../src/components/ui/select';
+} from '@clio/view-kit/react/select';
 
 const filename = `sensor-field-review-${'calibration-records-'.repeat(7)}final.docx`;
 const workspace =

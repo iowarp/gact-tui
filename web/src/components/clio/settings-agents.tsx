@@ -9,12 +9,12 @@ import { useAgentPluginsSupported, useInstalledAgents } from '@/hooks/use-sessio
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { newItemKey } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { AgentPreviewPane, AgentRow } from './agent-library-row';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { Tag } from './primitives/tag';
 import { SavedAgentFile } from './private-local-details';
 import { SettingsGroupLabel } from './settings-row';

@@ -16,6 +16,13 @@
    unlayered, like the injected copy, so it wins over Tailwind's layers the same way. */
 @import 'sonner/dist/styles.css';
 @import './theme/themes.css';
+/* What a part needs beside its own classes, here and in a plugin's page: the utilities over
+   the theme's tokens, and the layers, cursors and scrollbars of menus and names. */
+@import '@clio/view-kit/react/tokens.css';
+@import '@clio/view-kit/react/parts.css';
+
+/* The parts the app shares with plugins' pages. */
+@source '../../packages/view-kit/src';
 
 /* Streamdown's utility classes live in the installed package, outside app source. */
 @source '../node_modules/streamdown/dist/*.js';
@@ -25,23 +32,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer utilities {
-  /* Menu primitives explicitly use cursor-default. Apply CLIO's actionable
-     cursor policy to their enabled items without changing their interaction. */
-  :is(
-      [data-slot='dropdown-menu-item'],
-      [data-slot='dropdown-menu-checkbox-item'],
-      [data-slot='dropdown-menu-radio-item'],
-      [data-slot='dropdown-menu-sub-trigger'],
-      [data-slot='context-menu-item'],
-      [data-slot='context-menu-checkbox-item'],
-      [data-slot='context-menu-radio-item'],
-      [data-slot='context-menu-sub-trigger'],
-      [data-slot='select-item'],
-      [data-slot='command-item']
-    ):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
-    cursor: pointer;
-  }
-
   /* Keep the composer surface stable when footer actions become disabled. */
   form[data-slot='clio-composer'] > [data-slot='input-group'],
   form[data-slot='clio-composer'] > [data-slot='input-group']:has(:disabled) {
@@ -97,29 +87,12 @@
     )[data-state] {
     z-index: 100;
   }
-  [data-slot='dropdown-menu-content'][data-state],
-  [data-slot='dropdown-menu-sub-content'][data-state],
-  [data-slot='context-menu-content'][data-state],
-  [data-slot='context-menu-sub-content'][data-state],
-  [data-slot='popover-content'][data-state],
-  [data-slot='select-content'][data-state] {
-    z-index: 110;
-  }
-  [data-slot='tooltip-content'][data-state] {
-    z-index: 120;
-  }
   /* A hover card opened from a popover, menu or dialog joins the tooltip layer
      (hover-card.tsx marks it nested). Radix copies the card's z-index onto its
      popper wrapper inline, once, so the wrapper is raised here. Page-level
      cards stay below dialogs. */
   [data-radix-popper-content-wrapper]:has(> [data-overlay-layer='nested'][data-state]) {
     z-index: 120 !important;
-  }
-  /* The hover hint (a data-hint or cut text) reads on any surface, toasts
-     included. It takes no pointer and closes on any input, so it may cover
-     everything. */
-  [data-slot='hover-hint'] {
-    z-index: 2147483647;
   }
   /* Task cancellation can originate inside a popover. Its confirmation must
      cover that originating surface, including the popper wrapper's layer. */
@@ -129,154 +102,6 @@
   [data-slot='alert-dialog-content'][data-state][data-overlay-layer='task-confirmation'] {
     z-index: 140;
   }
-}
-
-/*
- * The spec type scale (docs/design/visual-language/README.md#type-scale). Sizes
- * are in rem so the interface-size preference scales them. Use these instead of
- * arbitrary `text-[Npx]` values; `cn()` knows them as font sizes.
- */
-@theme {
-  --text-caption: 0.6875rem; /* 11px: key chips, counts, timestamps */
-  --text-caption--line-height: 1.35;
-  --text-label: 0.71875rem; /* 11.5px: group labels, subtitles */
-  --text-label--line-height: 1.35;
-  --text-meta: 0.75rem; /* 12px: secondary text, status words */
-  --text-meta--line-height: 1.4;
-  --text-menu: 0.78125rem; /* 12.5px: menu rows, buttons, list rows */
-  --text-menu--line-height: 1.4;
-  --text-ui: 0.8125rem; /* 13px: body UI text */
-  --text-ui--line-height: 1.4;
-  --text-h3: 0.9375rem; /* 15px: section headings */
-  --text-h3--line-height: 1.35;
-  --text-title: 1.0625rem; /* 17px: Literata page and card titles */
-  --text-title--line-height: 1.3;
-  --text-welcome: 1.125rem; /* 18px: the welcome title */
-  --text-welcome--line-height: 1.3;
-  /*
-   * Status marks that stay on screen for a whole run turn in 12 steps a second.
-   * A smooth spin makes the compositor draw every frame while a conversation
-   * idles; the steps draw 12.
-   */
-  --animate-spin-steps: spin 1s steps(12, end) infinite;
-}
-
-@theme inline {
-  --font-heading: var(--typeface-heading);
-  --font-sans: var(--typeface-ui);
-  --font-voice: var(--typeface-voice);
-  --font-mono: var(--typeface-mono);
-  --color-info: var(--info);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-action: var(--action);
-  --color-question: var(--question);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-accent-border: var(--accent-border);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-faint: var(--faint);
-  --color-changed: var(--changed);
-  --color-spin-track: var(--spin-track);
-  --color-hover: var(--hover);
-  --color-menu-highlight: var(--menu-highlight);
-  /* The current place in a navigation list (Settings nav); a theme without one uses the menu highlight. */
-  --color-nav-current: var(--nav-current, var(--menu-highlight));
-  --color-key: var(--key);
-  --color-key-border: var(--key-border);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-composer: var(--composer);
-  --color-composer-border: var(--composer-border);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --color-invert-foreground: var(--invert-foreground);
-  --color-invert: var(--invert);
-  --color-tooltip-foreground: var(--tooltip-foreground);
-  --color-tooltip: var(--tooltip);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info-foreground: var(--info-foreground);
-  --color-success-foreground: var(--success-foreground);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-destructive-text: var(--destructive-text);
-  --color-destructive-solid: var(--destructive-solid);
-  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
-  --color-link: var(--link);
-  --color-status-supported: var(--status-supported);
-  --color-status-supported-foreground: var(--status-supported-foreground);
-  --color-status-running: var(--status-running);
-  --color-status-running-foreground: var(--status-running-foreground);
-  --color-status-refuted: var(--status-refuted);
-  --color-status-refuted-foreground: var(--status-refuted-foreground);
-  --color-status-superseded: var(--status-superseded);
-  --color-status-superseded-foreground: var(--status-superseded-foreground);
-  --color-category-1: var(--category-1);
-  --color-category-2: var(--category-2);
-  --color-category-3: var(--category-3);
-  --color-category-4: var(--category-4);
-  --color-category-5: var(--category-5);
-  --color-category-6: var(--category-6);
-  --color-category-7: var(--category-7);
-  --color-category-8: var(--category-8);
-  --color-category-9: var(--category-9);
-  --color-category-10: var(--category-10);
-  --color-category-11: var(--category-11);
-  --color-category-12: var(--category-12);
-  --color-terminal: var(--terminal);
-  --color-terminal-foreground: var(--terminal-foreground);
-  --color-terminal-muted: var(--terminal-muted);
-  --color-terminal-border: var(--terminal-border);
-  --color-terminal-accent: var(--terminal-accent);
-  --color-scrim: var(--scrim);
-  --color-held-veil: var(--held-veil);
-  --color-highlight: var(--highlight);
-  --color-highlight-foreground: var(--highlight-foreground);
-  --color-media-backdrop: var(--media-backdrop);
-  --color-media-foreground: var(--media-foreground);
-  /* Tailwind's shadow scale in the theme's shadow color. Light and Dark use
-     black at 50%, which reproduces Tailwind's own black shadows exactly. */
-  --shadow-2xs: 0 1px color-mix(in oklab, var(--shadow-color) 10%, transparent);
-  --shadow-xs: 0 1px 2px 0 color-mix(in oklab, var(--shadow-color) 10%, transparent);
-  --shadow-sm: 0 1px 3px 0 color-mix(in oklab, var(--shadow-color) 20%, transparent),
-    0 1px 2px -1px color-mix(in oklab, var(--shadow-color) 20%, transparent);
-  --shadow-md: 0 4px 6px -1px color-mix(in oklab, var(--shadow-color) 20%, transparent),
-    0 2px 4px -2px color-mix(in oklab, var(--shadow-color) 20%, transparent);
-  --shadow-lg: 0 10px 15px -3px color-mix(in oklab, var(--shadow-color) 20%, transparent),
-    0 4px 6px -4px color-mix(in oklab, var(--shadow-color) 20%, transparent);
-  --shadow-xl: 0 20px 25px -5px color-mix(in oklab, var(--shadow-color) 20%, transparent),
-    0 8px 10px -6px color-mix(in oklab, var(--shadow-color) 20%, transparent);
-  --shadow-2xl: 0 25px 50px -12px color-mix(in oklab, var(--shadow-color) 50%, transparent);
 }
 
 @layer base {
@@ -293,36 +118,6 @@
     :root {
       --conversation-gutter: 2rem;
     }
-  }
-  * {
-    @apply border-border outline-ring/50;
-  }
-  /* Enabled actions share a hand cursor, including raw icon buttons and
-     accessible controls. Utilities retain specific drag/resize cursors. */
-  :where(
-      button,
-      select,
-      summary,
-      [role='button'],
-      [role='tab'],
-      [role='checkbox'],
-      [role='radio'],
-      [role='switch'],
-      input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'])
-    ):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
-    cursor: pointer;
-  }
-  :where(button, select, [role], input):is(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]:not([data-disabled='false'])
-    ) {
-    cursor: default;
-  }
-  /* A hover name is never interactive: a name held open by focus must not
-     block a click on what it covers. Radix positions it in a wrapper. */
-  [data-radix-popper-content-wrapper]:has(> [data-name-tooltip]) {
-    pointer-events: none;
   }
   /* A picker marked as a sheet leaves its anchor below 600 px: Radix's inline
      position gives way to a full-width bottom sheet over a scrim. */
@@ -768,21 +563,6 @@
   mask-repeat: repeat-y;
   mask-size: 9px 1.65em;
   pointer-events: none;
-}
-
-/* Radix scroll and select viewports draw their own thin scrollbars and hide
-   the native ones with a runtime <style> element. The desktop CSP carries a
-   nonce, so that element is blocked there and WebView2 paints native arrow
-   bars on every axis Radix sets to overflow: scroll. Hide them here instead. */
-[data-radix-scroll-area-viewport],
-[data-radix-select-viewport] {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-[data-radix-scroll-area-viewport]::-webkit-scrollbar,
-[data-radix-select-viewport]::-webkit-scrollbar {
-  display: none;
 }
 
 /* Other libraries inject these rules as runtime <style> elements, which the

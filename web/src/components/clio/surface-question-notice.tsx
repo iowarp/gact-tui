@@ -1,10 +1,10 @@
 import type { A2UISurface, PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { useState } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { AskButton, AskError, AskOptions, AskSubject } from './ask-card';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { QuestionCard, QuestionFooter } from './interaction-frame-header';
 import { canDismissQuestion } from './question-card-model';
 import { useQuestionAnswer } from './question-answer-context';

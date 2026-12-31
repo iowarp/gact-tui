@@ -3,7 +3,7 @@ import { useNearViewport } from '@/hooks/use-near-viewport';
 import { PanelRightOpenIcon } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Artifact } from '@/components/ai-elements/artifact';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   useFlowQuestions,
   useFlowRun,
@@ -31,7 +31,7 @@ import { FlowTimeline } from './flow-timeline';
 import { flowPresentationPicks } from './flow-presentation-picks';
 import { FlowTrack } from './flow-track';
 import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';

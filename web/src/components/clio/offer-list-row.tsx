@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useOfferList } from '@/hooks/use-offer-list';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { OfferListDialog } from './offer-list-dialog';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SettingsRow } from './settings-row';
 import { plural, t } from '@lingui/core/macro';
 

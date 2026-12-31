@@ -6,7 +6,7 @@ import {
   forkAuthorLabel,
 } from '@/components/clio/conversation-fork-origin';
 import { ContentMarkdown } from '@/components/clio/content-markdown';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { messageForCall } from '@/components/clio/science-log-model';
 import { ScienceLogView } from '@/components/clio/science-log-tab';
 import { StudyViews } from '@/components/clio/study-views';

@@ -1,8 +1,8 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CheckBoxApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { useId } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
-import { cn } from '@/lib/utils';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * Render an A2UI CheckBox as CLIO's own checkbox. The whole row (box and label) is the

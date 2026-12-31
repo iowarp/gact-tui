@@ -5,16 +5,16 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useElementWidth } from '@/hooks/use-element-width';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   CATEGORY_ICONS,
   type PackageCategory,
   type PackageCategoryInfo,
 } from './agent-package-items';
-import { IconButton } from './primitives/icon-button';
-import { SegmentedControl, type SegmentedOption } from './primitives/segmented-control';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { SegmentedControl, type SegmentedOption } from '@clio/view-kit/react/segmented-control';
 import { t } from '@lingui/core/macro';
 
 type Filter = PackageCategory;

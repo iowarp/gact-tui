@@ -1,12 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { isMacOS } from '@/lib/platform';
 import { useReducedMotionConfig } from 'motion/react';
 import { updateTextLayerGeometry, type TextLayerGeometry } from './text-layer-geometry';
 import { ZoomPanStatusLayer } from './zoom-pan-status';
-import { readThemeColor, resolveThemeColor } from '@/theme/runtime';
+import { readThemeColor, resolveThemeColor } from '@clio/view-kit/react/theme-values';
 import { t } from '@lingui/core/macro';
 
 /**

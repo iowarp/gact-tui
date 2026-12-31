@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -22,15 +22,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { stepLabelText, stepMessageText } from '@/lib/infrastructure-operation-text';
-import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ModelDownloadProgress } from './model-download-progress';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   isErrorLogLine,
   operationDetail,
@@ -40,9 +40,9 @@ import {
 import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
 import { InfraRowMenu } from './infrastructure-row-menu';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ClioRelativeTime } from './relative-time';
 import { t, ph } from '@lingui/core/macro';
 import { formatDateTime } from '@/lib/locale-format';

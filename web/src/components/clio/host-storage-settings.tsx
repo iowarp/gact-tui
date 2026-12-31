@@ -2,15 +2,15 @@ import type { HostStorageLocations, HostStorageSettings as Settings } from '@cli
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ChevronRightIcon, CircleAlertIcon, FolderIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { InfoTip } from './info-tip';
 import { HostPathPicker } from './host-path-picker';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { displayHostPath } from '@/lib/host-path-display';

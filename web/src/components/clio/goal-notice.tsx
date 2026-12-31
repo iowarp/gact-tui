@@ -1,8 +1,8 @@
 import { useContext } from 'react';
 import type { MessageBlock } from '@clio/core/v3';
 import { ArrowRightIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { GoalIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { GoalIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { PresentationNavigation } from './presentation-navigation';
 import { t } from '@lingui/core/macro';
 

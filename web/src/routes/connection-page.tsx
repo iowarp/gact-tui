@@ -8,7 +8,7 @@ import {
   TerminalSquareIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, CloseIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,
@@ -30,7 +30,7 @@ import {
 } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
@@ -53,7 +53,7 @@ import { SavedHostsCheck } from '@/components/clio/saved-hosts-check';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { connectionAvailabilityKey } from '@/hooks/use-connection-availability';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   knownConnectionKey,
   matchesKnownConnection,
@@ -87,7 +87,7 @@ import {
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCommandMenuVisibility } from '@/store/command-menu-visibility';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 
 const { agent } = vocab;

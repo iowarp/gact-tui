@@ -15,7 +15,7 @@ import {
 import { useContext, useState, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 import type { WorkspaceReference } from '@clio/core/v3';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { useOpenFileInBrowser } from '@/hooks/use-open-file-in-browser';
 import { useRepository } from '@/hooks/use-repository';
 import { browserTabBlob } from '@/lib/browser-tab-blob';
@@ -43,7 +43,7 @@ import {
   type FileViewerSource,
 } from './file-viewer-source';
 import { PresentationNavigation } from './presentation-navigation';
-import type { FrameCrumb } from './primitives/frame-bar';
+import type { FrameCrumb } from '@clio/view-kit/react/frame-bar';
 import { downloadBytes } from './surface-export';
 import { t, ph } from '@lingui/core/macro';
 

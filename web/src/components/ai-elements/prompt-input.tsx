@@ -2,7 +2,7 @@
 
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
 import { StableInput } from '@/components/clio/primitives/stable-input';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { UploadableFilePart } from '@/lib/upload-workspace-resources';
 import type { SourceDocumentUIPart } from 'ai';
 import { nanoid } from 'nanoid';

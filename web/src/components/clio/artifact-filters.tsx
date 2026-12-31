@@ -1,14 +1,14 @@
 import type { Artifact } from '@clio/core/v3';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import {
   ARTIFACT_CATEGORIES,
   artifactCategory,

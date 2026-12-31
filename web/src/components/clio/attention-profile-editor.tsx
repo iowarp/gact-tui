@@ -1,7 +1,7 @@
 import type { AttentionProfile } from '@clio/core/v3';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -19,9 +19,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { InfoTip } from './info-tip';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SPOTTER_PROFILE } from '@/lib/attention-profiles';
 import { t, ph } from '@lingui/core/macro';
 

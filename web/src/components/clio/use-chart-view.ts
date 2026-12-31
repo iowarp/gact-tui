@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { ScenegraphEvent, View } from 'vega';
 import type { ChartRow } from './chart-data';
 import { embedChart, prepareChartSpec, type ChartRenderer } from './chart-embed';
-import { useInterfaceScale, useThemeKey } from '@/theme/runtime';
+import { useInterfaceScale, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { withDefaultProjectionFit } from './chart-projection-fit';
 import { withSeriesLegend } from './chart-series-legend';
 import {

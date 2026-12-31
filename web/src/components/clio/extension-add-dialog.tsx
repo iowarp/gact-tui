@@ -1,7 +1,7 @@
 import type { LocalExtensionInput, MarketplaceSummary, SavedMcpService } from '@clio/core/v3';
 import { useId, useRef, useState } from 'react';
 import { PackageIcon, BoxesIcon, CableIcon } from 'lucide-react';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CapabilitySelection } from './capability-picker';
 import { toast } from 'sonner';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { SplitButton } from './primitives/split-button';
 import { reportMarketplaceInstallSummary } from './marketplace-manager';
 import { McpConnectionDialog } from './mcp-connection-dialog';

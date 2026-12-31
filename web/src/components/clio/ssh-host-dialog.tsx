@@ -1,9 +1,9 @@
 import type { SftpCredentials } from '@clio/core/v3';
 import { SftpAuthenticationFields } from './sftp-authentication-fields';
 import { ChevronDownIcon, FileKey2Icon, PlugIcon, TerminalSquareIcon } from 'lucide-react';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Textarea } from '@/components/ui/textarea';
 import { vocab } from '@/lib/brand-vocabulary';
 import { createSavedSshHost, profileSshHosts, type SshHost } from '@/lib/ssh-hosts';
@@ -22,7 +22,7 @@ import type { SshConnectionTest, SshTransportStatus } from '@/tauri/ssh-infrastr
 import { InfoTip } from './info-tip';
 import { DeployFailure } from './deploy-progress';
 import { DialogFrame } from './primitives/dialog-frame';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SshAuthentication } from './managed-service-target';

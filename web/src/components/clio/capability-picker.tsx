@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
-import { Button } from '@/components/ui/button';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Command,
   CommandEmpty,

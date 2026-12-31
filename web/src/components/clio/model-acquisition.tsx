@@ -15,8 +15,8 @@ import { useInfrastructureState } from '@/hooks/use-infrastructure-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { formatBytes } from '@/lib/format';
 import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { cn } from '@clio/view-kit/react/cn';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
@@ -26,9 +26,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { InfoTip } from './info-tip';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { MenuRow } from './primitives/menu-row';
 import { HostPathPicker } from './host-path-picker';
 import { ShortcutKeys } from './primitives/key-chip';
@@ -40,7 +40,7 @@ import { ModelStorageLocations } from './model-storage-locations';
 import { RegistryModelDetails } from './registry-model-details';
 import { InfraList } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { t, ph } from '@lingui/core/macro';
 

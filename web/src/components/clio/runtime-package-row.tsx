@@ -18,7 +18,7 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,13 +34,13 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { NPM_DEPENDS_ON_PYTHON } from '@/lib/managed-packages-preparation';
-import { DeleteIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { InfraRow } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   actionWord,
   actorIcon,

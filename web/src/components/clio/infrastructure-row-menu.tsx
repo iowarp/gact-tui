@@ -1,16 +1,16 @@
 import { useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { MoreIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+} from '@clio/view-kit/react/dropdown-menu';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './primitives/menu-row';
 
 /** Below this list width a row's hover actions fold into its ⋯ (spec: "actions fold into ⋯"). */

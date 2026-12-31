@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { BoundedResult } from './bounded-result';
 import { asRecord } from './tool-result-shared';
 import { PresentationNavigation } from './presentation-navigation';

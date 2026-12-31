@@ -1,6 +1,6 @@
 import { GitBranchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { isAgentFork, type ConversationForkOrigin } from './conversation-fork-origin';
 import { t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

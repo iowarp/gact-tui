@@ -3,7 +3,7 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { AlertTriangleIcon } from 'lucide-react';
 import { z } from 'zod';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';
 import { a2uiAccessibilityProps, type A2UIAccessibility } from './a2ui-accessibility';

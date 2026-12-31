@@ -6,11 +6,11 @@ import { useEffectivePolicy, useTelemetryStatus } from '@/hooks/use-policy-telem
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { agentIdentity } from './connection-names';
 import { FoundationRow } from './infrastructure-foundation-row';
@@ -38,8 +38,8 @@ import { InfrastructureTopology, type MapProvider, type MapSite } from './infras
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
 import { organizationDisplayName } from './policy-display-labels';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ph, t } from '@lingui/core/macro';
 
 const MORE = [

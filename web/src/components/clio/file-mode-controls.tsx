@@ -9,18 +9,18 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
-import { NamedTooltip } from './primitives/icon-button';
+import { cn } from '@clio/view-kit/react/cn';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { useFrameModes } from './primitives/frame-modes';
 import { HeldKeyBadge, ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, MenuAcceleratorKey, jumpLetterIndex } from './primitives/menu-row';

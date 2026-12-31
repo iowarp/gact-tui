@@ -11,14 +11,14 @@ import {
 } from 'lucide-react';
 import { createElement, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { useA2uiPageAsks } from '@/lib/a2ui/page-asks';
-import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   useDialogOpenFailure,
   useDialogStepsAsideForPages,
@@ -26,8 +26,8 @@ import {
 } from './dialog-aside-store';
 import { UnhostedDialogReturnChip } from './dialog-return-chip';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { isBoundToPath } from './selection-state';
 import { t } from '@lingui/core/macro';
 

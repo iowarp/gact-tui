@@ -33,32 +33,65 @@ import {
 
 registerRealStack();
 
-const FIELD_LAB = agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'field-lab');
+const fixture = (id: string) => agentCheckoutPath('tests', 'fixtures', 'view_plugin', id);
 const SHOTS = process.env['PLUGIN_VIEW_SHOTS'];
 
 /** Install the plugin as a person does, and give it to the conversation's agent. */
-async function carryFieldLab(request: APIRequestContext, sessionId?: string): Promise<void> {
+async function carryPlugin(
+  request: APIRequestContext,
+  id: string,
+  sessionId?: string,
+): Promise<void> {
   const { plugins } = await apiJson<{ plugins: { id: string }[] }>(request, 'GET', '/v1/plugins');
-  if (!plugins.some(({ id }) => id === 'field-lab')) {
+  if (!plugins.some((plugin) => plugin.id === id)) {
     const { marketplace } = await apiJson<{ marketplace: string }>(
       request,
       'POST',
       '/v1/plugins/marketplaces',
-      { source: FIELD_LAB },
+      { source: fixture(id) },
     );
     await apiJson(request, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
   }
   if (sessionId)
-    await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}/agent`, { add: ['field-lab'] });
+    await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}/agent`, { add: [id] });
 }
 
-/** Pick the plugin's viewer for `.track` files, which Open with will offer in the app. */
-async function pickTrackViewer(request: APIRequestContext, { workspaceId }: Conversation) {
+const carryFieldLab = (request: APIRequestContext, sessionId?: string) =>
+  carryPlugin(request, 'field-lab', sessionId);
+
+/** Pick a plugin's viewer for a kind of file, as Open with does. */
+async function pickViewer(
+  request: APIRequestContext,
+  { workspaceId }: Conversation,
+  file_type: string,
+  viewer: string,
+) {
   await apiJson(request, 'PUT', `/v1/workspaces/${workspaceId}/views/viewers/choice`, {
-    file_type: '.track',
-    viewer: 'field-lab/track',
+    file_type,
+    viewer,
   });
 }
+
+const pickTrackViewer = (request: APIRequestContext, conversation: Conversation) =>
+  pickViewer(request, conversation, '.track', 'field-lab/track');
+
+/** A wedge of 4 by 2 by 1, as an ASCII STL. */
+const WEDGE = (() => {
+  const [a, b, c, d, e, f] = ['0 0 0', '4 0 0', '4 2 0', '0 2 0', '0 0 1', '0 2 1'];
+  const faces = [
+    [a, c, b],
+    [a, d, c],
+    [a, b, e],
+    [d, f, c],
+    [b, c, f],
+    [b, f, e],
+    [a, e, f],
+    [a, f, d],
+  ];
+  const facet = (corners: (string | undefined)[]) =>
+    `facet normal 0 0 0\nouter loop\n${corners.map((at) => `vertex ${at}`).join('\n')}\nendloop\nendfacet`;
+  return `solid wedge\n${faces.map(facet).join('\n')}\nendsolid wedge\n`;
+})();
 
 function writeTrack(path: string, heights: number[]): void {
   const bytes = Buffer.alloc(heights.length * 4);
@@ -247,6 +280,82 @@ test('a button of a page runs the plugin’s tool, and the agent sees the tab', 
   expect(journal).toContain('This image is what the view');
   expect(journal).not.toContain('snapshot_failed');
   await shot(page, 'tab-looked-at-1440');
+});
+
+test('a page made of CLIO’s own parts works and looks as the app does', async ({
+  page,
+  request,
+}) => {
+  const conversation = await newConversation(request, 'Samples');
+  await carryPlugin(request, 'sample-bench', conversation.sessionId);
+  const faults: string[] = [];
+  page.on('console', (message) => {
+    // Chromium says so of every plugin page: its policy names a directive only others know.
+    if (message.type() === 'error' && !message.text().includes("directive 'webrtc'"))
+      faults.push(message.text());
+  });
+  page.on('pageerror', (error) => faults.push(error.message));
+  await page.addInitScript(() => {
+    if (window === window.top)
+      localStorage.setItem('clio.appearance.v1', JSON.stringify({ theme: 'system' }));
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
+  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+  await strip.getByRole('button', { name: 'Samples', exact: true }).click();
+  const bench = pageOf(page, 'Samples');
+  const table = bench.getByRole('grid', { name: 'Samples' });
+  await expect(table).toHaveAttribute('aria-rowcount', '401');
+  // The table draws the rows in view, not all of them.
+  await expect(table.getByText('S-001', { exact: true })).toBeVisible();
+  await expect(table.getByText('S-400', { exact: true })).toHaveCount(0);
+  await shot(page, 'parts-1440-light');
+
+  // A menu opens over the page, and the choice reaches the page's own state.
+  await bench.getByRole('button', { name: 'Every site' }).click();
+  await expect(bench.getByRole('menuitem')).toHaveText(['Dune', 'Terrace', 'Fan']);
+  await shot(page, 'parts-menu-1440-light');
+  await bench.getByRole('menuitem', { name: 'Fan', exact: true }).click();
+  await expect(table).toHaveAttribute('aria-rowcount', '134');
+  await expect(table.getByText('S-001', { exact: true })).toHaveCount(0);
+
+  // The slider is one for the keyboard, and what is left out gives an empty state.
+  const least = bench.getByRole('slider', { name: 'Least depth' });
+  await least.focus();
+  await least.press('End');
+  await expect(bench.getByText('No sample is that deep')).toBeVisible();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(bench.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await shot(page, 'parts-empty-1440-dark');
+  await bench.getByRole('button', { name: 'Start over' }).last().click();
+  await expect(table).toHaveAttribute('aria-rowcount', '401');
+  // A control's colour is the app's own, in the theme in use.
+  const primary = () => getComputedStyle(document.documentElement).getPropertyValue('--primary');
+  expect(await bench.locator('html').evaluate(primary)).toBe(await page.evaluate(primary));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(table).toBeVisible();
+  await shot(page, 'parts-390-dark');
+
+  // Its viewer draws a mesh with CLIO's own viewport: a drag turns it, a button turns it back.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await pickViewer(request, conversation, '.scan', 'sample-bench/solid');
+  writeFileSync(join(conversation.root, 'wedge.scan'), WEDGE);
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'wedge.scan', exact: true }).click();
+  const solid = pageOf(page, 'Solid');
+  await expect(solid.getByRole('status')).toHaveText('8 triangles, 4 x 2 x 1');
+  await shot(page, 'solid-1440-dark');
+  const canvas = solid.locator('canvas');
+  await canvas.hover();
+  await page.mouse.down();
+  await page.mouse.move(1180, 420, { steps: 6 });
+  await page.mouse.up();
+  await expect(solid.getByRole('status')).toHaveText('Turned');
+  await shot(page, 'solid-turned-1440-dark');
+  await canvasOf(page).getByRole('button', { name: 'Reset view', exact: true }).click();
+  await expect(solid.getByRole('status')).toHaveText('From the start');
+  expect(faults).toEqual([]);
 });
 
 test('a viewer of a plugin reads its file by range and follows it', async ({ page, request }) => {

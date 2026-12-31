@@ -20,7 +20,7 @@ import { serviceEntryTitle } from '@/lib/mcp-service-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ListDetailLayout } from './primitives/detail-pane';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ToolDetailPane } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
 import { OutcomeModeField, ToolFilterField } from './settings-tools-picker';

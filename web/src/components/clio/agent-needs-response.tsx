@@ -9,7 +9,7 @@ import {
   agentNeedsTitle,
   agentNeedTone,
 } from '@/lib/agent-needs';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskBody, AskButton, AskCard, AskError, AskOptions, AskSection } from './ask-card';
 import { BinaryAsk } from './ask-binary';
 import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';

@@ -8,7 +8,7 @@ import type {
   ToolInvocation,
 } from '@clio/core/v3';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@clio/view-kit/react/select';
 import { referenceKindTitle } from '@/lib/composer-reference-domain';
 import type { ClioContextTarget } from '@/lib/context-targets';
 import { formatBytes } from '@/lib/format';

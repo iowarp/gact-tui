@@ -5,8 +5,8 @@ import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid';
 import { Subscribe } from '@tanstack/react-table';
 import type { Column } from '@tanstack/react-table';
 
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { cn } from '@clio/view-kit/react/cn';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -19,7 +19,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import {
   ArrowDownIcon,
   ArrowUpIcon,

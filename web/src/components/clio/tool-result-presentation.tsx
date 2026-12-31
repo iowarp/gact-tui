@@ -10,7 +10,7 @@ import { PresentationLink } from './presentation-link';
 import { toolSandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryNotice } from './sandbox-boundary-notice';
 import { languageForPath } from '@/lib/code-language';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   BlockBody,
   PagedBlock,

@@ -1,7 +1,7 @@
 import { ListFilterIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Badge as ReUIBadge } from '@/components/reui/badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Popover,
@@ -11,7 +11,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   ClioRangeColumnFilter,
   ClioTextColumnFilter,

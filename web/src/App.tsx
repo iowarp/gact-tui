@@ -11,7 +11,7 @@ import {
   type Location,
 } from 'react-router-dom';
 import { useLiveLocation } from '@/lib/live-location';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
 import { openMachinesMenu } from '@/lib/clio-menu-request';

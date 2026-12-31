@@ -7,7 +7,7 @@ import {
   OctagonXIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 export const PERMISSION_ICON: Record<ToolPermission, LucideIcon> = {
   allow: CircleCheckIcon,

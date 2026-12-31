@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { plural, t } from '@lingui/core/macro';

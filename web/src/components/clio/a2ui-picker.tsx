@@ -4,7 +4,7 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useId, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ClioDataTable, type ClioDataColumn, type ClioDataRow } from './data-table';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -14,11 +14,11 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { RetainViewState } from '@/lib/a2ui/retain-view-state';
 import { useRetainedState } from '@/lib/a2ui/retained-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 
 /*

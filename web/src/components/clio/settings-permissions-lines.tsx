@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /** One faint line under a group label: the empty state of a list. */

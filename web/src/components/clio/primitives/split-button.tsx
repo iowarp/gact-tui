@@ -1,14 +1,14 @@
 import { memo, useState, type ComponentProps, type ReactNode } from 'react';
 import { ChevronDownIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
-import { NamedTooltip } from './icon-button';
+import { cn } from '@clio/view-kit/react/cn';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge } from './key-chip';
 import { menuAcceleratorKeyDown } from './menu-row';
 

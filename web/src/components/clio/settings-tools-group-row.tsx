@@ -6,18 +6,18 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { AdjustIcon, MoreIcon, RetryIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { AdjustIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   CALLERS_TEXT,
   PERMISSION_TEXT,
   callersChoice,
   permissionChoice,
 } from './plugin-tool-settings-text';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ChoicePicker, SummaryPicker } from './settings-tools-picker';
 import {

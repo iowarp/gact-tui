@@ -27,14 +27,14 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useModelImageInput } from '@/lib/model-image-input';
 import { SurfaceAttentionContext } from '@/lib/a2ui/attention-selection';
 import { imageAttentionRegion } from '@/lib/a2ui/attention-selection-coordinates';
 import { InfoTip } from './info-tip';
 import { mapPngBlob } from './map-export';
 import type { MapDebugSurface } from './scientific-map-view';
-import { readThemeColor, readThemeFont } from '@/theme/runtime';
+import { readThemeColor, readThemeFont } from '@clio/view-kit/react/theme-values';
 import { isTransparentColor } from './surface-export';
 import { ph, plural, t } from '@lingui/core/macro';
 

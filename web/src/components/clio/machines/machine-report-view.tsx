@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
@@ -19,10 +19,10 @@ import { copyText } from '@/lib/clipboard';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { openLink } from '@/lib/open-link';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { machineIdentity } from './machine-identity';
 import { MachineViewHeader, MACHINE_VIEW_BODY } from './machine-panel-parts';
 import { ph, t } from '@lingui/core/macro';

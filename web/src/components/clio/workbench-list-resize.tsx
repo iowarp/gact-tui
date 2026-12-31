@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { MAX_LIST_SHARE, MIN_LIST_WIDTH } from './workbench-list-width';
 import { ph, t } from '@lingui/core/macro';
 

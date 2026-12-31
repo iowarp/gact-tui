@@ -24,22 +24,22 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+} from '@clio/view-kit/react/context-menu';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+} from '@clio/view-kit/react/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import type { WorkspaceReference } from '@clio/core/v3';
 import {
   addReferenceToComposer,
   useComposerReferenceAvailable,
 } from '@/lib/composer-reference-requests';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { tourAnchor } from '@/lib/school/anchors';
 import { useVariantTryTabLabels } from '@/lib/variant-try-tabs';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
@@ -50,8 +50,8 @@ import { fileViewerReference } from './file-viewer-location';
 import { FileTypeIcon } from './file-type-icon';
 import { AttachedFolderIcon, hostFolderOf } from './host-folder';
 import { ActivityKindIcon } from './workbench-activity-icon';
-import { FrameTab } from './primitives/frame-bar';
-import { NamedTooltip } from './primitives/icon-button';
+import { FrameTab } from '@clio/view-kit/react/frame-bar';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { refocusActiveCanvasTab } from './workbench-focus';
 import { HeldKeyBadge } from './primitives/key-chip';
 import { MenuRow, menuAcceleratorKeyDown } from './primitives/menu-row';

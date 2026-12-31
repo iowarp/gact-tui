@@ -3,6 +3,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import { createRoot } from 'react-dom/client';
 import type { Artifact, DocumentManifest } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ClioDocumentWorkspace } from '../../src/components/clio/document-workspace';
 import { FileTextView } from '../../src/components/clio/file-text-view';
 import { TranscriptTextBlock } from '../../src/components/clio/transcript-text-block';

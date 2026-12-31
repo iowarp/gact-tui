@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { useDraftAgentChange, type DraftAgent } from '@/hooks/use-draft-agent-change';
@@ -33,7 +33,7 @@ import { agentUseValues, AGENT_USE_LABELS, type AgentUseKind } from './agent-tab
 import { ConversationSessionChip } from './conversation-session-chip';
 import { PluginChangeDialog, type PluginChangeDialogProps } from './plugin-change-dialog';
 import { KeyValueRowButton, type KeyValueItem } from './primitives/key-value-grid';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { serviceErrorDetail } from './service-error';
 import { SettingsGroupLabel } from './settings-row';
 import { SaveUserAgentDialog, type SaveUserAgentInput } from './save-user-agent-dialog';

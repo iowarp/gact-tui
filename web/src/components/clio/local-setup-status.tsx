@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { TriangleAlertIcon } from 'lucide-react';
 import { useContext, useState, type ReactNode } from 'react';
 import type { ServiceHealth } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Popover,
   PopoverContent,
@@ -21,13 +21,13 @@ import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { describeInstallProgress } from '@/lib/runtime-install-progress';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { LocalStartupSteps } from './local-startup-steps';
 import { useStepClock } from './use-step-clock';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
-import { NamedTooltip } from './primitives/icon-button';
-import { ProgressRing, RingSpinner } from './primitives/ring-spinner';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { ProgressRing, RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { useStartupLog } from './use-startup-log';
 import { t, ph } from '@lingui/core/macro';
 

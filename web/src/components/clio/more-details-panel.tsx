@@ -9,7 +9,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Sheet,
   SheetContent,

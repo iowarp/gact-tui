@@ -1,5 +1,5 @@
 import { boxCenter, boxExtent, type PartFacts, type Vec3 } from './cad-parts';
-import type { MeshBounds } from './mesh-viewport-sync';
+import type { MeshBounds } from '@clio/view-kit/mesh/sync';
 
 /**
  * How far each part moves in an exploded view. Every part moves away from the assembly's

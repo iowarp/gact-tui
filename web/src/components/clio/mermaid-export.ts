@@ -14,7 +14,7 @@
  * always sets one, but a hand-authored or future SVG source might not).
  */
 
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 
 /** Output pixels per SVG unit — a crisper raster than the SVG's own CSS size. */
 const PNG_EXPORT_SCALE = 2;

@@ -8,7 +8,7 @@ import {
   PackageIcon,
   ServerIcon,
 } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { formatBytes, formatDuration } from '@/lib/format';
 import {
@@ -31,7 +31,7 @@ import {
 } from '@/lib/job-snapshot';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Dialog,
@@ -42,7 +42,7 @@ import {
 } from '@/components/ui/dialog';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { RunRow } from '@/routes/runs-rows';
 import { ActivityDisclosure } from './activity-row';

@@ -1,5 +1,5 @@
 import { DownloadIcon } from 'lucide-react';
-import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { showDownloads } from './show-downloads';

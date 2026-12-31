@@ -2,11 +2,11 @@ import type { PendingInteraction, PluginQuestion, PluginQuestionAnswer } from '@
 import { useMutation } from '@tanstack/react-query';
 import { CircleAlertIcon, CodeIcon, ShieldQuestionIcon, SparklesIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { usePluginQuestion } from '@/hooks/use-plugin-question';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   appliesToSentence,
   opensSentence,

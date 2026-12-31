@@ -3,7 +3,7 @@ import { LoaderCircleIcon, ServerIcon } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem } from '@clio/view-kit/react/select';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import {
   CUSTOM_SERVER_PRESET_ID,

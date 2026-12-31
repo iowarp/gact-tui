@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ClioRelativeTime } from './relative-time';
 import { t } from '@lingui/core/macro';
 

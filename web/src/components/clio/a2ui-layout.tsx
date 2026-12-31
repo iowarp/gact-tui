@@ -3,7 +3,7 @@ import type { ResolvedChildRef } from '@a2ui/web_core/v0_9';
 import { CardApi, ColumnApi, RowApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { Fragment, type CSSProperties } from 'react';
 import { z } from 'zod';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 type ChildRef = string | ResolvedChildRef;
 

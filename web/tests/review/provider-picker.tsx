@@ -5,12 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { LanguageModelConfiguration, ProviderComponentUpdate } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { createRepository } from '../../src/lib/connection';
 import { ClioModelPicker } from '../../src/components/clio/model-picker';
 import { SettingsChoice, SettingsRow } from '../../src/components/clio/settings-row';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Toaster } from '../../src/components/ui/sonner';
 import { ProvidersSettings } from '../../src/components/clio/settings-providers';
 

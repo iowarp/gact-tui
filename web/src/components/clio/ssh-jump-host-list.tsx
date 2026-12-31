@@ -1,9 +1,9 @@
 import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CheckIcon, GripVerticalIcon } from 'lucide-react';
-import { ConfigureIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -11,9 +11,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { RouteMarker } from './ssh-route-marker';
 import { jumpHostError, reconcileJumpSteps, type JumpStep } from './ssh-route-utils';
 import { ph, t } from '@lingui/core/macro';

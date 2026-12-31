@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@clio/view-kit/react/button';
+import { cn } from '@clio/view-kit/react/cn';
 import { copyText } from '@/lib/clipboard';
 import { splitIndent } from '@/lib/source-indent';
 import { CheckIcon, CopyIcon } from 'lucide-react';

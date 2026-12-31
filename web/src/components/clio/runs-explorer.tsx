@@ -16,11 +16,11 @@ import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 're
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
-import { FrameDivider } from '@/components/clio/primitives/frame-bar';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { FrameDivider } from '@clio/view-kit/react/frame-bar';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from '@/components/clio/primitives/menu-row';
-import { SegmentedControl } from '@/components/clio/primitives/segmented-control';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { runsLoadState } from '@/components/clio/runs-load-state';
 import { RunActions } from '@/components/clio/run-actions';
 import { RunListRow } from '@/components/clio/run-list-row';
@@ -41,13 +41,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
   computeSignInPath,
@@ -76,7 +76,7 @@ import {
 } from '@/routes/runs-rows';
 import { matchesRunState } from '@/lib/session-agent-tasks';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useSharedNow } from '@/lib/shared-clock';
 import { ph, plural, t } from '@lingui/core/macro';

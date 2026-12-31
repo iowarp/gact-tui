@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { HtmlPreview } from '../../src/components/clio/html-file-preview';
 import { HtmlRendererFrame } from '../../src/components/clio/desktop-html-frame';
 import { ImageResourceView } from '../../src/components/clio/image-resource-view';

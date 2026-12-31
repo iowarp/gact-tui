@@ -1,7 +1,7 @@
 import { t, ph } from '@lingui/core/macro';
 import { Input } from '@/components/ui/input';
 import { vocab } from '@/lib/brand-vocabulary';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { InfoTip } from './info-tip';
 import { SourceField, sourceInputClass } from './source-form-parts';
 import type { SourceFieldsState } from './use-source-fields';

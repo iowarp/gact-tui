@@ -1,7 +1,7 @@
 import { ph, t } from '@lingui/core/macro';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * One CAD tool's panel: a named, closable card. Panels stack in a column at the view's right

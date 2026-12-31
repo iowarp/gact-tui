@@ -1,8 +1,8 @@
 import type { FlowRunUsage } from '@clio/core/v3';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FlowDiagram } from './flow-diagram';
 import { layoutParents, seriesParallel, type SeriesParallel } from './flow-diagram-source';
 import { flowPresentationPicks } from './flow-presentation-picks';

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { AlertCircleIcon } from 'lucide-react';
 
 import { ExternalAgentRequestError } from '@/lib/external-agents';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 function useCodeErrorMessage() {
   const { t } = useLingui();

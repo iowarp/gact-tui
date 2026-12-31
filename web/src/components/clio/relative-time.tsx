@@ -7,7 +7,7 @@ import {
 } from '@/components/kibo-ui/relative-time';
 import { formatFullTimestamp } from '@/lib/full-timestamp';
 import { useCompactRelativeTime } from '@/lib/relative-time';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 interface ClioRelativeTimeProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {

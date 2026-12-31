@@ -12,7 +12,7 @@ msgstr ""
 msgid "— s"
 msgstr "— s"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", changed in this conversation"
 msgstr ", άλλαξε σε αυτή τη συνομιλία"
 
@@ -25,7 +25,7 @@ msgstr ", προεπιλογή"
 msgid ", done"
 msgstr ", ολοκληρώθηκε"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", pinned"
 msgstr ", καρφιτσωμένο"
 
@@ -41,7 +41,7 @@ msgstr ", με αύξουσα ταξινόμηση κατά {sortColumn}"
 msgid ", sorted by {sortColumn} desc"
 msgstr ", με φθίνουσα ταξινόμηση κατά {sortColumn}"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", unsaved changes"
 msgstr ", μη αποθηκευμένες αλλαγές"
 
@@ -213,12 +213,12 @@ msgid "{0, plural, one {{visible} of # artifact} other {{visible} of # artifacts
 msgstr "{0, plural, one {{visible} από # τεχνούργημα} other {{visible} από # τεχνουργήματα}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element at {field} ≥ {value}} other {{visible} of # elements at {field} ≥ {value}}}"
 msgstr "{0, plural, one {{visible} από # στοιχείο με {field} ≥ {value}} other {{visible} από # στοιχεία με {field} ≥ {value}}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element} other {{visible} of # elements}}"
 msgstr "{0, plural, one {{visible} από # στοιχείο} other {{visible} από # στοιχεία}}"
 
@@ -371,7 +371,7 @@ msgid "{0, plural, one {# edit} other {# edits}}"
 msgstr "{0, plural, one {# επεξεργασία} other {# επεξεργασίες}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {# στοιχείο} other {# στοιχεία}}"
 
@@ -864,7 +864,7 @@ msgid "{0, plural, one {# stream record captured. Continuation checkpoint saved.
 msgstr "{0, plural, one {Καταγράφηκε # εγγραφή ροής δεδομένων. Το σημείο ελέγχου συνέχισης αποθηκεύτηκε.} other {Καταγράφηκαν # εγγραφές ροής δεδομένων. Το σημείο ελέγχου συνέχισης αποθηκεύτηκε.}}"
 
 #. placeholder {0}: parsed.triangles.length / 3
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# τρίγωνο επιφάνειας} other {# τρίγωνα επιφάνειας}}"
 
@@ -1232,7 +1232,7 @@ msgid "{0, plural, one {Running, with # model.} other {Running, with # models.}}
 msgstr "{0, plural, one {Σε εκτέλεση, με # μοντέλο.} other {Σε εκτέλεση, με # μοντέλα.}}"
 
 #. placeholder {0}: legend.sharedWith
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Ίδια κλίμακα με τη συνδεδεμένη προβολή} other {Ίδια κλίμακα με # συνδεδεμένες προβολές}}"
 
@@ -3241,19 +3241,19 @@ msgstr "{format} (τρέχουσα προβολή)"
 msgid "{format} (full dataset)"
 msgstr "{format} (πλήρες σύνολο δεδομένων)"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains no triangle mesh to display."
 msgstr "Το αρχείο {format} δεν περιέχει τριγωνικό πλέγμα προς εμφάνιση."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains non-triangle faces."
 msgstr "Το αρχείο {format} περιέχει μη τριγωνικές έδρες."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} could not be read: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου {format}: {reason}"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} has non-finite vertex coordinates."
 msgstr "Το αρχείο {format} έχει μη πεπερασμένες συντεταγμένες κορυφών."
 
@@ -3597,7 +3597,7 @@ msgstr "Επιλογές {label}"
 msgid "{label} collapsed"
 msgstr "{label}: συμπτύχθηκε"
 
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{label} color scale"
 msgstr "Χρωματική κλίμακα {label}"
 
@@ -11144,7 +11144,7 @@ msgstr "Έξοδος από υπομενού"
 msgid "Back to {backLabel}"
 msgstr "Επιστροφή σε {backLabel}"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Back to {label}"
 msgstr "Πίσω σε {label}"
 
@@ -15210,7 +15210,7 @@ msgstr "Σύνθεση πρόσθετου"
 msgid "Composer"
 msgstr "Πεδίο σύνταξης"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρίζονται· εξαγάγετε ασυμπίεστο ASCII PolyData."
 
@@ -23029,7 +23029,7 @@ msgstr "Φάκελοι όπου μπορούν να γράφουν οι εντο
 msgid "Folders the agent may write"
 msgstr "Φάκελοι στους οποίους μπορεί να γράφει ο πράκτορας"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Folders: {path}"
 msgstr "Φάκελοι: {path}"
 
@@ -23314,11 +23314,11 @@ msgstr "Πα"
 msgid "Frame {0} of {1}"
 msgstr "Καρέ {0} από {1}"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Frame {frame}"
 msgstr "Καρέ {frame}"
 
-#: src/components/clio/mesh-viewport-mesh.ts
+#: ../packages/view-kit/src/mesh/mesh.ts
 msgid "Frame {i}"
 msgstr "Καρέ {i}"
 
@@ -28364,6 +28364,7 @@ msgstr "Φορτώνονται όταν χρειάζονται ({length})"
 msgid "Loaded widget catalog"
 msgstr "Κατάλογος γραφικών στοιχείων που φορτώθηκε"
 
+#: ../packages/view-kit/src/react/spinner.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/attention-mode-banner.tsx
 #: src/components/clio/background-mcp-status.tsx
@@ -28373,7 +28374,6 @@ msgstr "Κατάλογος γραφικών στοιχείων που φορτώ
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-#: src/components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Φόρτωση"
 
@@ -28735,7 +28735,7 @@ msgstr "Φόρτωση της αντίστοιχης πηγής"
 msgid "Loading memory statistics…"
 msgstr "Φόρτωση στατιστικών μνήμης…"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Loading mesh…"
 msgstr "Φόρτωση πλέγματος…"
 
@@ -29251,9 +29251,9 @@ msgstr "Ταξινομήσεις δεδομένων μόνο τοπικά"
 msgid "Locating this file on the connected service…"
 msgstr "Εντοπισμός αυτού του αρχείου στη συνδεδεμένη υπηρεσία…"
 
+#: ../packages/view-kit/src/react/frame-bar.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
-#: src/components/clio/primitives/frame-bar.tsx
 #: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr "Τοποθεσία"
@@ -30345,7 +30345,7 @@ msgstr "Διάγραμμα Mermaid"
 msgid "Mermaid source"
 msgstr "Πηγαίος κώδικας Mermaid"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Mesh unavailable"
 msgstr "Το πλέγμα δεν είναι διαθέσιμο"
 
@@ -33089,8 +33089,8 @@ msgstr "Κανένα διατηρημένο απόσπασμα"
 msgid "No reviewer feedback was recorded."
 msgstr "Δεν καταγράφηκαν σχόλια αναθεωρητή."
 
+#: ../packages/view-kit/src/react/dense-grid.tsx
 #: src/components/clio/chart-view-helpers.ts
-#: src/components/clio/primitives/dense-grid.tsx
 #: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "Χωρίς γραμμές"
@@ -36260,7 +36260,7 @@ msgstr "Επιλογές:"
 msgid "Options: {options}."
 msgstr "Επιλογές: {options}."
 
-#: src/components/clio/primitives/icon-button.tsx
+#: ../packages/view-kit/src/react/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "or"
@@ -42831,6 +42831,7 @@ msgstr "Επαναλαμβάνει μια προσωρινή αποτυχία τ
 msgid "Retrieval"
 msgstr "Ανάκτηση"
 
+#: ../packages/view-kit/src/react/state-view.tsx
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
 #: src/components/clio/a2ui-surface.tsx
@@ -42890,7 +42891,6 @@ msgstr "Ανάκτηση"
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/plugin-view/plugin-page-tab.tsx
 #: src/components/clio/plugin-view/plugin-view.tsx
-#: src/components/clio/primitives/state-view.tsx
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
@@ -43382,7 +43382,7 @@ msgstr "Δρομολογήθηκε σε εσάς"
 msgid "Router"
 msgstr "Δρομολογητής"
 
-#: src/components/clio/primitives/dense-grid.tsx
+#: ../packages/view-kit/src/react/dense-grid.tsx
 msgid "Row"
 msgstr "Γραμμή"
 
@@ -50773,7 +50773,7 @@ msgstr "Οι αναγνώστες κειμένου δεν μπορούν να δ
 msgid "Text to replace"
 msgstr ""
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
 msgstr "Οι εικόνες υφής δεν εμφανίζονται· η επιφάνεια προβολής χρησιμοποιεί τα χρώματα υλικού του μοντέλου."
 
@@ -51958,15 +51958,15 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του πλήρους �
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "{agentNameType, select, common {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του πράκτορα} other {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του πράκτορα {agent}}}"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "Το αρχείο GLB δεν έχει έγκυρη κεφαλίδα glTF."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid JSON chunk."
 msgstr "Το αρχείο GLB δεν έχει έγκυρο τμήμα JSON."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The glTF JSON could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του JSON του glTF."
 
@@ -52221,7 +52221,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των πλακιδίων
 msgid "The MCP Registry couldn’t be searched."
 msgstr "Δεν ήταν δυνατή η αναζήτηση στο MCP Registry."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 msgstr "Δεν ήταν δυνατός ο προσδιορισμός της μορφής του πλέγματος· ορίστε τη μορφή της επιφάνειας προβολής σε glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp ή drc."
 
@@ -53698,47 +53698,47 @@ msgstr "Η υπηρεσία της προβολής δεν απάντησε ξα
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "Η υπηρεσία της προβολής σταμάτησε. Ό,τι δείχνει δεν αλλάζει πια."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "Ο πίνακας VTP {name} έχει μη έγκυρους αριθμούς."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array must be ASCII."
 msgstr "Ο πίνακας VTP {name} πρέπει να είναι ASCII."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file has no PolyData piece."
 msgstr "Το αρχείο VTP δεν έχει τμήμα PolyData."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing {name}."
 msgstr "Από το αρχείο VTP λείπει ο πίνακας δεδομένων «{name}»."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing point coordinates."
 msgstr "Από το αρχείο VTP λείπουν οι συντεταγμένες σημείων."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is not valid XML."
 msgstr "Το αρχείο VTP δεν είναι έγκυρο XML."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file must contain VTK PolyData."
 msgstr "Το αρχείο VTP πρέπει να περιέχει VTK PolyData."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP point array must have x, y, z triples."
 msgstr "Ο πίνακας σημείων VTP πρέπει να έχει τριάδες x, y, z."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array has invalid numbers."
 msgstr "Ο πίνακας σημείων VTP έχει μη έγκυρους αριθμούς."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array must be ASCII."
 msgstr "Ο πίνακας σημείων VTP πρέπει να είναι ASCII."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP polygon offsets are invalid."
 msgstr "Οι μετατοπίσεις πολυγώνων VTP δεν είναι έγκυρες."
 
@@ -54524,7 +54524,7 @@ msgstr "Αυτό διαγράφει τον εισαγόμενο κεντρικό
 msgid "This format has no preview"
 msgstr "Αυτή η μορφή δεν έχει προεπισκόπηση"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "Αυτό το glTF αναφέρεται σε εξωτερικό buffer ή εικόνα. Καταχωρίστε ένα αυτόνομο GLB ή ενσωματώστε τους πόρους ως URI δεδομένων."
 
@@ -56666,7 +56666,7 @@ msgstr "Η απεγκατάσταση αφαιρεί αυτά και τίποτ�
 msgid "Uninstalled {name}"
 msgstr "Η αγορά πρόσθετων {name} απεγκαταστάθηκε"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "units {unit}"
 msgstr "μονάδες {unit}"
 
@@ -59489,7 +59489,7 @@ msgstr "Γιατί έκλεισε αυτή η ζωντανή προβολή"
 msgid "Why this memory is in {placement}"
 msgstr "Γιατί αυτή η μνήμη έχει την ένδειξη «{placement}»"
 
-#: src/components/clio/primitives/state-view.tsx
+#: ../packages/view-kit/src/react/state-view.tsx
 msgid "Why?"
 msgstr "Γιατί;"
 

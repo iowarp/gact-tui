@@ -1,7 +1,7 @@
 import type { FlowRun, SubagentRun } from '@clio/core/v3';
 import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   useFlowQuestions,
@@ -17,8 +17,8 @@ import {
   type FlowPresentation,
 } from '@/hooks/use-flow-presentation';
 import { formatDuration } from '@/lib/format';
-import { RetryIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { FlowDetailBand } from './flow-detail-band';
 import { FlowPayloadSection } from './flow-payload-section';
 import type { FlowQuestion } from './flow-run-edits';
@@ -36,9 +36,9 @@ import { FlowTimeline } from './flow-timeline';
 import { flowPresentationPicks } from './flow-presentation-picks';
 import { FlowTrack } from './flow-track';
 import { flowRunTitle } from './flow-tool-presentation';
-import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { FrameBar, FrameCrumbs, type FrameCrumb } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, t } from '@lingui/core/macro';

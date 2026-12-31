@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { DeclaredChoiceContext } from '@/lib/declared-choices';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskSection } from './ask-card';
 import { t } from '@lingui/core/macro';
 

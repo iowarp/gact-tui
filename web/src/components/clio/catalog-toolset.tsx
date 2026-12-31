@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Sheet,
   SheetContent,
@@ -30,8 +30,8 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
-import { IconButton } from './primitives/icon-button';
-import { StateView } from './primitives/state-view';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { permissionOperationLabel } from './permission-operation-labels';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import {

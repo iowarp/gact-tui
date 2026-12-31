@@ -2,7 +2,7 @@ import type { FitAddon } from '@xterm/addon-fit';
 import type { Terminal } from '@xterm/xterm';
 import { useEffect, useRef, useState } from 'react';
 import { TERMINAL_FONT_FAMILY, loadXterm } from '@/tauri/workspace-terminal';
-import { interfaceScale, useInterfaceScale } from '@/theme/runtime';
+import { interfaceScale, useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import type { OperationLogEntry } from './operation-progress-model';
 import { t } from '@lingui/core/macro';
 

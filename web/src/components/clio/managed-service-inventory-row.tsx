@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { vocab } from '@/lib/brand-vocabulary';
-import { AddIcon, ConfigureIcon, ManageIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, ConfigureIcon, ManageIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { managedServiceStatus } from '@/lib/managed-service-status';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { InfraRow, type InfraStatus } from './infrastructure-row';
@@ -23,10 +23,10 @@ import { InfraRowMenu } from './infrastructure-row-menu';
 import { deploymentDevices } from './managed-service-gpus';
 import { SERVICE_GROUPS } from './managed-service-groups';
 import { VerificationState } from './managed-service-identity';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { MenuRow } from './primitives/menu-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import type { ManagedServiceCard, ServiceActionFeedback } from './service-management-panel';
 import { t, ph } from '@lingui/core/macro';
 

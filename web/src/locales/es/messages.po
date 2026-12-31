@@ -12,7 +12,7 @@ msgstr ""
 msgid "— s"
 msgstr "— s"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", changed in this conversation"
 msgstr ", modificado en esta conversación"
 
@@ -25,7 +25,7 @@ msgstr ", predeterminado"
 msgid ", done"
 msgstr ", hecho"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", pinned"
 msgstr ", fijado"
 
@@ -41,7 +41,7 @@ msgstr ", en orden ascendente por {sortColumn}"
 msgid ", sorted by {sortColumn} desc"
 msgstr ", en orden descendente por {sortColumn}"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid ", unsaved changes"
 msgstr ", cambios sin guardar"
 
@@ -213,12 +213,12 @@ msgid "{0, plural, one {{visible} of # artifact} other {{visible} of # artifacts
 msgstr "{0, plural, one {{visible} de # artefacto} other {{visible} de # artefactos}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element at {field} ≥ {value}} other {{visible} of # elements at {field} ≥ {value}}}"
 msgstr "{0, plural, one {{visible} de # elemento con {field} ≥ {value}} other {{visible} de # elementos con {field} ≥ {value}}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {{visible} of # element} other {{visible} of # elements}}"
 msgstr "{0, plural, one {{visible} de # elemento} other {{visible} de # elementos}}"
 
@@ -371,7 +371,7 @@ msgid "{0, plural, one {# edit} other {# edits}}"
 msgstr "{0, plural, one {# edición} other {# ediciones}}"
 
 #. placeholder {0}: parsed.cells
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {# elemento} other {# elementos}}"
 
@@ -864,7 +864,7 @@ msgid "{0, plural, one {# stream record captured. Continuation checkpoint saved.
 msgstr "{0, plural, one {Se capturó # registro del flujo de datos. Se guardó el punto de control de continuación.} other {Se capturaron # registros del flujo de datos. Se guardó el punto de control de continuación.}}"
 
 #. placeholder {0}: parsed.triangles.length / 3
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# triángulo de superficie} other {# triángulos de superficie}}"
 
@@ -1232,7 +1232,7 @@ msgid "{0, plural, one {Running, with # model.} other {Running, with # models.}}
 msgstr "{0, plural, one {En ejecución, con # modelo.} other {En ejecución, con # modelos.}}"
 
 #. placeholder {0}: legend.sharedWith
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Misma escala que la vista vinculada} other {Misma escala que # vistas vinculadas}}"
 
@@ -3241,19 +3241,19 @@ msgstr "{format} (vista actual)"
 msgid "{format} (full dataset)"
 msgstr "{format} (conjunto de datos completo)"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains no triangle mesh to display."
 msgstr "{format} no contiene ninguna malla de triángulos que mostrar."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} contains non-triangle faces."
 msgstr "{format} contiene caras que no son triángulos."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} could not be read: {reason}"
 msgstr "No se pudo leer {format}: {reason}"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "{format} has non-finite vertex coordinates."
 msgstr "{format} tiene coordenadas de vértices no finitas."
 
@@ -3597,7 +3597,7 @@ msgstr "Opciones de {label}"
 msgid "{label} collapsed"
 msgstr "{label} contraído"
 
-#: src/components/clio/mesh-viewport-legend.tsx
+#: ../packages/view-kit/src/mesh/legend.tsx
 msgid "{label} color scale"
 msgstr "Escala de colores de {label}"
 
@@ -11144,7 +11144,7 @@ msgstr "Salir de un submenú"
 msgid "Back to {backLabel}"
 msgstr "Volver a {backLabel}"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Back to {label}"
 msgstr "Volver a {label}"
 
@@ -15210,7 +15210,7 @@ msgstr "Componer un complemento"
 msgid "Composer"
 msgstr "Redactor"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "No se admiten matrices VTP comprimidas; exporta PolyData ASCII sin comprimir."
 
@@ -23029,7 +23029,7 @@ msgstr "Carpetas en las que sus comandos pueden escribir"
 msgid "Folders the agent may write"
 msgstr "Carpetas en las que el agente puede escribir"
 
-#: src/components/clio/primitives/frame-bar.tsx
+#: ../packages/view-kit/src/react/frame-bar.tsx
 msgid "Folders: {path}"
 msgstr "Carpetas: {path}"
 
@@ -23314,11 +23314,11 @@ msgstr "Vi"
 msgid "Frame {0} of {1}"
 msgstr "Fotograma {0} de {1}"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Frame {frame}"
 msgstr "Fotograma {frame}"
 
-#: src/components/clio/mesh-viewport-mesh.ts
+#: ../packages/view-kit/src/mesh/mesh.ts
 msgid "Frame {i}"
 msgstr "Fotograma {i}"
 
@@ -28364,6 +28364,7 @@ msgstr "Se cargan cuando se necesitan ({length})"
 msgid "Loaded widget catalog"
 msgstr "Catálogo de widgets cargado"
 
+#: ../packages/view-kit/src/react/spinner.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/attention-mode-banner.tsx
 #: src/components/clio/background-mcp-status.tsx
@@ -28373,7 +28374,6 @@ msgstr "Catálogo de widgets cargado"
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-#: src/components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Cargando"
 
@@ -28735,7 +28735,7 @@ msgstr "Cargando la fuente coincidente"
 msgid "Loading memory statistics…"
 msgstr "Cargando estadísticas de memoria…"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Loading mesh…"
 msgstr "Cargando malla…"
 
@@ -29251,9 +29251,9 @@ msgstr "Clasificaciones de datos solo locales"
 msgid "Locating this file on the connected service…"
 msgstr "Buscando este archivo en el servicio conectado…"
 
+#: ../packages/view-kit/src/react/frame-bar.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
-#: src/components/clio/primitives/frame-bar.tsx
 #: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr "Ubicación"
@@ -30345,7 +30345,7 @@ msgstr "Diagrama de Mermaid"
 msgid "Mermaid source"
 msgstr "Código fuente de Mermaid"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "Mesh unavailable"
 msgstr "Malla no disponible"
 
@@ -33089,8 +33089,8 @@ msgstr "No hay extractos conservados"
 msgid "No reviewer feedback was recorded."
 msgstr "No se registraron comentarios del revisor."
 
+#: ../packages/view-kit/src/react/dense-grid.tsx
 #: src/components/clio/chart-view-helpers.ts
-#: src/components/clio/primitives/dense-grid.tsx
 #: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "Sin filas"
@@ -36260,7 +36260,7 @@ msgstr "Opciones:"
 msgid "Options: {options}."
 msgstr "Opciones: {options}."
 
-#: src/components/clio/primitives/icon-button.tsx
+#: ../packages/view-kit/src/react/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "or"
@@ -42831,6 +42831,7 @@ msgstr "Reintenta un fallo temporal del proveedor antes de que se transmita ning
 msgid "Retrieval"
 msgstr "Recuperación"
 
+#: ../packages/view-kit/src/react/state-view.tsx
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
 #: src/components/clio/a2ui-surface.tsx
@@ -42890,7 +42891,6 @@ msgstr "Recuperación"
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/plugin-view/plugin-page-tab.tsx
 #: src/components/clio/plugin-view/plugin-view.tsx
-#: src/components/clio/primitives/state-view.tsx
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
@@ -43382,7 +43382,7 @@ msgstr "Dirigida a ti"
 msgid "Router"
 msgstr "Enrutador"
 
-#: src/components/clio/primitives/dense-grid.tsx
+#: ../packages/view-kit/src/react/dense-grid.tsx
 msgid "Row"
 msgstr "Fila"
 
@@ -50773,7 +50773,7 @@ msgstr "Los lectores de texto no pueden mantener una conversación."
 msgid "Text to replace"
 msgstr ""
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
 msgstr "Las imágenes de textura no se muestran; la ventana gráfica usa los colores de material del modelo."
 
@@ -51958,15 +51958,15 @@ msgstr "No se pudo leer el archivo de salida completo."
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "la API de GitHub usada por gh y el almacenamiento {agentNameType, select, common {del agente} other {de {agent}}}"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "El archivo GLB no tiene un encabezado glTF válido."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid JSON chunk."
 msgstr "El archivo GLB no tiene un bloque JSON válido."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The glTF JSON could not be read."
 msgstr "No se pudo leer el JSON de glTF."
 
@@ -52221,7 +52221,7 @@ msgstr "No se pudieron cargar los mosaicos del mapa."
 msgid "The MCP Registry couldn’t be searched."
 msgstr "No se pudo buscar en MCP Registry."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 msgstr "No se pudo identificar el formato de la malla; establece el formato de la ventana gráfica en glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp o drc."
 
@@ -53698,47 +53698,47 @@ msgstr "El servicio de la vista no volvió a responder. Recarga la vista para in
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "El servicio de la vista se detuvo. Lo que muestra ya no cambia."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "La matriz VTP {name} tiene números no válidos."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP {name} array must be ASCII."
 msgstr "La matriz VTP {name} debe ser ASCII."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file has no PolyData piece."
 msgstr "El archivo VTP no tiene ninguna pieza PolyData."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing {name}."
 msgstr "Al archivo VTP le falta {name}."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is missing point coordinates."
 msgstr "Al archivo VTP le faltan las coordenadas de los puntos."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file is not valid XML."
 msgstr "El archivo VTP no es XML válido."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP file must contain VTK PolyData."
 msgstr "El archivo VTP debe contener VTK PolyData."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP point array must have x, y, z triples."
 msgstr "La matriz de puntos VTP debe tener tripletes x, y, z."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array has invalid numbers."
 msgstr "La matriz de puntos VTP tiene números no válidos."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP points array must be ASCII."
 msgstr "La matriz de puntos VTP debe ser ASCII."
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "The VTP polygon offsets are invalid."
 msgstr "Los desplazamientos de polígonos VTP no son válidos."
 
@@ -54524,7 +54524,7 @@ msgstr "Esto olvida el host importado en esta aplicación. Tu configuración de 
 msgid "This format has no preview"
 msgstr "Este formato no tiene vista previa"
 
-#: src/components/clio/mesh-viewport-formats.ts
+#: ../packages/view-kit/src/mesh/formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "Este glTF hace referencia a un búfer o una imagen externos. Registra un GLB autocontenido o incrusta los recursos como URI de datos."
 
@@ -56666,7 +56666,7 @@ msgstr "La desinstalación elimina esto y nada más."
 msgid "Uninstalled {name}"
 msgstr "{name} desinstalado"
 
-#: src/components/clio/a2ui-mesh-view-state.ts
+#: ../packages/view-kit/src/mesh/view-state.ts
 msgid "units {unit}"
 msgstr "unidades {unit}"
 
@@ -59489,7 +59489,7 @@ msgstr "Por qué se cerró esta vista en vivo"
 msgid "Why this memory is in {placement}"
 msgstr "Por qué esta memoria está en {placement}"
 
-#: src/components/clio/primitives/state-view.tsx
+#: ../packages/view-kit/src/react/state-view.tsx
 msgid "Why?"
 msgstr "¿Por qué?"
 

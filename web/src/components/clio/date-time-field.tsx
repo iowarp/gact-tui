@@ -3,7 +3,7 @@ import { format, parseISO } from 'date-fns';
 import { CalendarDaysIcon } from 'lucide-react';
 import { DateSelector, type DateSelectorValue } from '@/components/reui/date-selector';
 import { TimePicker, TimePickerInput, TimePickerContent } from '@/components/reui/time-picker';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { t } from '@lingui/core/macro';

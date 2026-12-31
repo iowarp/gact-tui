@@ -36,7 +36,7 @@ import {
   ZoomOutIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import {
@@ -49,7 +49,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useDesktopZoom } from '@/hooks/use-desktop-zoom';
 import {
   CloseIcon,
@@ -58,7 +58,7 @@ import {
   NewConversationIcon,
   RefreshIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';

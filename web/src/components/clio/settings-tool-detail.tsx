@@ -6,7 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { scrollParent } from '@/hooks/use-seen-in-view';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   CALLERS_TEXT,
   PERMISSION_TEXT,
@@ -20,7 +20,7 @@ import {
   sourceText,
   toolDisplayName,
 } from './plugin-tool-settings-text';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { DetailPane } from './primitives/detail-pane';
 import { CALLERS_ICON, PERMISSION_ICON } from './settings-tools-columns';
 import type { RowStatus } from './settings-tools-editor';

@@ -1,15 +1,15 @@
 import type { RuntimeEcosystem, ServiceHealth } from '@clio/core/v3';
 import { hashKey, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { WrenchIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useRuntimePackages } from '@/hooks/use-runtime-packages';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { healthWithPreparationStarting } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 /**

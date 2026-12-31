@@ -9,12 +9,12 @@ import {
   CircleAlertIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/reui/badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Progress } from '@/components/ui/progress';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { useOperationStream } from '@/hooks/use-operation-stream';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   operationProgressText,
   stepLabelText,

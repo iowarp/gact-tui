@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { MemoryRouter } from 'react-router-dom';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
@@ -11,7 +12,7 @@ import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';
 import { buildModelOptions } from '../../src/lib/model-options';
 import { ClioModelPicker } from '../../src/components/clio/model-picker';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },

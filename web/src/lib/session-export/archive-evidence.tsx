@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { archiveOmissions } from './archive-omission-model';
 import { ArchiveOmissionsSection } from './archive-omissions';
 import { RecordedValue, SavedOutputText, type RecordedTool } from './archive-timeline';

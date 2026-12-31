@@ -1,7 +1,7 @@
 import type { ScheduledTurn } from '@clio/core/v3';
 import { Clock3Icon, PauseIcon, PlayIcon, ZapIcon } from 'lucide-react';
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +10,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
-import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';

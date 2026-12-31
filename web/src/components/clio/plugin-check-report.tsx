@@ -1,7 +1,7 @@
 import type { PluginCheckReport } from '@clio/core/v3';
 import { useEffect, useRef } from 'react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { t, ph } from '@lingui/core/macro';
 

@@ -1,10 +1,10 @@
 import { useContext, useRef, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import type { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { cn } from '@clio/view-kit/react/cn';
 import { useFrameTool } from './primitives/frame-modes';
-import { IconButton, type IconButtonProps } from './primitives/icon-button';
+import { IconButton, type IconButtonProps } from '@clio/view-kit/react/icon-button';
 import { ViewerToolbarHost } from './viewer-toolbar-context';
 
 /**

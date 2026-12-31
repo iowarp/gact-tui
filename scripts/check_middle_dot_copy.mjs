@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 // Product rule: the UI never shows a middle dot (U+00B7). Separate metadata with
 // commas, parentheses, a colon or layout gaps instead. Scans the shipped sources
-// of web/src and packages/core/src (tests and fixtures excluded):
+// of web/src, packages/core/src and packages/view-kit/src (tests and fixtures excluded):
 //   - the character itself fails anywhere outside a comment;
 //   - an escape (\u00b7, &middot;, ...) fails in a string, template or JSX text,
 //     unless the literal is a pattern that reads incoming text: a regular
@@ -12,7 +12,9 @@ import ts from 'typescript';
 //     startsWith/endsWith.
 
 const root = resolve(import.meta.dirname, '..');
-const roots = [resolve(root, 'web/src'), resolve(root, 'packages/core/src')];
+const roots = ['web/src', 'packages/core/src', 'packages/view-kit/src'].map((from) =>
+  resolve(root, from),
+);
 const SOURCE = /\.(?:[cm]?[jt]sx?|css|html)$/u;
 const SCRIPT = /\.[cm]?[jt]sx?$/u;
 const EXCLUDED = /(?:\.test\.|\.spec\.|[\\/]__tests__[\\/]|[\\/]src[\\/]test(?:-fixtures)?[\\/])/u;

@@ -16,11 +16,11 @@ import {
   formatExternalAgentSettingError,
   formatExternalAgentSettingsReadError,
 } from '@/lib/friendly-error';
-import { hintProps } from '@/lib/hover-hint';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 
 const A2A_SETTINGS_EXTENSION_URI = 'urn:iowarp:clio:agent-settings:v1';
 

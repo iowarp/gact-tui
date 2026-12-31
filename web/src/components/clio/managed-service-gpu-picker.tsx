@@ -1,5 +1,5 @@
 import type { GpuFact, ServerParameter } from '@clio/core/v3';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field';
 import { formatDevices, gpuLabel, parseDevices } from './managed-service-gpus';
 import { t } from '@lingui/core/macro';

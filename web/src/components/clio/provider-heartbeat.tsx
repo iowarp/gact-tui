@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { LazyHoverCard } from './primitives/lazy-hover-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   formatFreshness,
   providerGroupStatus,

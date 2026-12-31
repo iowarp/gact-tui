@@ -8,7 +8,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { connectedSourceErrorMessage } from './connected-source-error';
 import { DesktopFolderUpload } from './desktop-folder-upload';
 import { HostPathPicker } from './host-path-picker';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { FolderFace, SourceField, SourceStatusLine, folderTriggerClass } from './source-form-parts';
 import { useSourceFrameFooter } from './use-source-frame-footer';
 import { t, ph } from '@lingui/core/macro';

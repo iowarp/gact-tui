@@ -1,7 +1,7 @@
 import type { ToolCallers, ToolPermission, ToolSetting } from '@clio/core/v3';
 import { EyeIcon } from 'lucide-react';
 import type { ComponentType, SVGProps } from 'react';
-import { DeleteIcon, EditIcon, HelpIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CALLERS_TEXT, PERMISSION_TEXT } from './plugin-tool-settings-text';
 import type { ToolEditor } from './settings-tools-editor';
 import type { PickerOption } from './settings-tools-picker';

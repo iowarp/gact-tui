@@ -10,7 +10,7 @@ import {
   SparklesIcon,
 } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Dialog,
   DialogContent,
@@ -27,8 +27,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+} from '@clio/view-kit/react/select';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ModelSelectField } from '@/components/clio/model-select-field';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useRepository } from '@/hooks/use-repository';

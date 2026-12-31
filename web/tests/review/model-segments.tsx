@@ -2,10 +2,11 @@ import type { Message } from '@clio/core/v3';
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { Button } from '../../src/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 
 const first = { provider_id: 'codex', model_id: 'gpt-6-luna' };
 const second = { provider_id: 'codex', model_id: 'gpt-5.6-luna' };

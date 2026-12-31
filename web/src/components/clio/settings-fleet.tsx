@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import { Switch } from '@/components/ui/switch';
 import { useFleetSettings } from '@/hooks/use-fleet-settings';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
@@ -13,7 +13,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { DelegationSwitch } from './delegation-switch';
 import { FleetModelField, type FleetChoice } from './fleet-model-field';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
 

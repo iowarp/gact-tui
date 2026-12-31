@@ -15,20 +15,20 @@ import {
   NewConversationIcon,
   RemoveIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { copyText } from '@/lib/clipboard';
 import {
   DEFAULT_WORKSPACE_ID,
   workspaceLabelText,
   type WorkspaceDisplayLabel,
 } from '@/lib/workspace-labels';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { openInFileManagerLabel } from '@/tauri/workspace-terminal';
 import { KeyMenuItem } from './menu-key-items';
 import { useHoldRailWhile } from './rail-menu-hold';

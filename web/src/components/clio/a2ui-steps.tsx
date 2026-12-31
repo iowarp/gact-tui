@@ -13,7 +13,7 @@ import {
   TimerIcon,
 } from 'lucide-react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,
@@ -24,10 +24,10 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import { cn } from '@clio/view-kit/react/cn';
 import { referenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';

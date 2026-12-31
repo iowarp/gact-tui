@@ -2,15 +2,15 @@ import type { InfrastructureInventory } from '@clio/core/v3';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLinkIcon, SearchIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';
 import { InfrastructureActivityRow } from './infrastructure-activity-row';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { InfraList } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
 import { MenuRow } from './primitives/menu-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 type ActivityFilter = 'all' | 'active' | 'failed' | 'completed';

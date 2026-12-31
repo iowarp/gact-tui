@@ -20,9 +20,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { activateActivityItem } from './activity-navigation';
 import {
   CAUSAL_ATTENTION_STATES,
@@ -35,9 +35,9 @@ import {
 } from './activity-causal';
 import { ActivityGlyph, type ObservabilityActivityItem } from './observability-activity';
 import { TaskPageContinuation, type TaskPageControls } from './async-task-list';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { MetaValue } from './primitives/tag';
 import { backgroundTaskLink } from './script-run';
 import { clioStatusLabel } from './status';

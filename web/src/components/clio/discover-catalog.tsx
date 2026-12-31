@@ -12,14 +12,14 @@ import {
   discoverCardAction,
 } from '@/lib/discover-card';
 import type { ExtensionEntry } from '@/lib/extension-library-entries';
-import { AddIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { tourAnchor } from '@/lib/school/anchors';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, MetaLine } from './extension-parts';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 

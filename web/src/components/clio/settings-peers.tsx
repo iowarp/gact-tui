@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { usePeerActions } from '@/hooks/use-peer-actions';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -9,14 +9,14 @@ import {
   useExternalAgents,
   useExternalAgentsLock,
 } from '@/lib/external-agents';
-import { AddIcon, DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { listedPeers, lockedSentence, peerFailure, type Peer, type PeerField } from '@/lib/peers';
 import { pluginNameResolver } from '@/lib/plugin-presentation';
 import { ROW_STATE_WRAP } from '@/lib/settings-fold';
 import { DialogFrame } from './primitives/dialog-frame';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { PeerDetailsDialog } from './settings-peer-details';
 import { PeerDialog } from './settings-peer-dialog';
 import { PeerRow } from './settings-peer-row';

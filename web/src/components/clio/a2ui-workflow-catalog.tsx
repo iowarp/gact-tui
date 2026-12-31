@@ -4,7 +4,7 @@ import { A2UI_WORKFLOW_EDGES_MAX, A2UI_WORKFLOW_NODES_MAX } from '@clio/core/v3'
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { truncate } from '@/lib/format';
 import { DIAGRAM_LABEL_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
@@ -17,7 +17,7 @@ import { refinedStrictObject } from './a2ui-refined-schema';
 import { useArtifactText } from './artifact-text-query';
 import { ClioMermaidDiagram } from './mermaid-diagram';
 import { buildZoneReference } from './data-zone-reference';
-import { readThemeColor, useThemeKey } from '@/theme/runtime';
+import { readThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const workflowNode = z

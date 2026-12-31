@@ -6,7 +6,7 @@ import { scrollParent } from '@/hooks/use-seen-in-view';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { groupModeText } from './plugin-tool-settings-text';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { NestedToolDetail } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
 import { OutcomeModeField } from './settings-tools-picker';

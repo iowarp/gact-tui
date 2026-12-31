@@ -2,9 +2,9 @@ import type { ConnectedSourceState, SourceOperation, SourceReview } from '@clio/
 import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from 'lucide-react';
 import { useState } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { EditIcon } from '@/lib/icon-vocabulary';
-import { Button } from '@/components/ui/button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { RowConfirm } from './primitives/row-confirm';
 import { SourceStatusLine } from './source-form-parts';
 import { Tag } from './primitives/tag';

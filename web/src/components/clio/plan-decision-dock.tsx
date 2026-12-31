@@ -1,14 +1,14 @@
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { NotebookTextIcon, PanelRightIcon } from 'lucide-react';
 import { useState } from 'react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { planDocumentTitle } from '@/lib/plan-status';
 import { AskCard, AskError, AskSection } from './ask-card';
 import { plainInlineCode } from '@/lib/inline-code';
 import { openPlanTab } from '@/lib/plan-tab';
 import { PlanDecisionControls } from './plan-decision-controls';
 import { useInlinePlanDecisionInView } from './plan-decision-view';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { t } from '@lingui/core/macro';
 
 type Respond = (

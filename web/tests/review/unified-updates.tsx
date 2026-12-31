@@ -9,6 +9,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { SidebarProvider } from '../../src/components/ui/sidebar';
 import { writePendingUpdateMarker, useUpdateFlowStore } from '../../src/store/update-flow-store';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const params = new URLSearchParams(location.search);
 const view = params.get('view') ?? 'settings';

@@ -1,19 +1,19 @@
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ExternalLinkIcon, WandSparklesIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { KeyMenuItem } from './menu-key-items';
 import { selectMenuKey } from './select-menu-key';
 import { ClioShareSessionDialog } from './share-session-dialog';
@@ -37,7 +37,7 @@ import {
   SessionOrganizeMenuItems,
   SessionShareMenuItem,
 } from './session-management-menu';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { TopBarEnd } from './top-bar-end';
 import { t } from '@lingui/core/macro';
 

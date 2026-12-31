@@ -2,7 +2,7 @@ import type { PluginApprovals as Approvals } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { CardFact } from './plugin-card';
 import { TechnicalDetails } from './technical-details';

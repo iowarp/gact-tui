@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { formatResourceSize } from '@/lib/format';
-import { AddIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { AddIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedSourceActions } from './connected-source-actions';
 import { connectedSourceErrorMessage } from './connected-source-error';
@@ -24,9 +24,9 @@ import {
   hostFolderSize,
   resourceDisplayName,
 } from './host-folder';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListRow } from './primitives/list-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { SourceProviderLogo } from './source-provider-logo';
 import type { WorkbenchListColumnProps } from './workbench-list-column';

@@ -33,9 +33,9 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import { useId, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
-import { Button } from '@/components/ui/button';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
-import { cn } from '@/lib/utils';
+import { Button } from '@clio/view-kit/react/button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
+import { cn } from '@clio/view-kit/react/cn';
 import { failedWorkCount, railButtonLook, type RailButtonLook } from './rail-button-look';
 import {
   Popover,
@@ -56,7 +56,7 @@ import { ClioInteractiveRow } from './interactive-row';
 import { ConversationRail, type ConversationRailControl } from './conversation-rail';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useMenuAction } from '@/tauri/menu-actions';
-import { NamedTooltip } from './primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
 import { getToolPresentation } from './tool-presentation';
 import type { SubagentOpenTarget } from './subagent-card';

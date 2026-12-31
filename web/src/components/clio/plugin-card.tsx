@@ -45,7 +45,7 @@ import {
   type CardRow,
   type CardRowId,
 } from '@/lib/plugin-card-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { PluginApprovals } from './plugin-approvals';
 import { PluginSignIns } from './plugin-sign-ins';
 import { TechnicalDetails } from './technical-details';

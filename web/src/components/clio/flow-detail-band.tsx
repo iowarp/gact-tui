@@ -3,7 +3,7 @@ import { ArrowRightIcon, ArrowRightLeftIcon, FileTextIcon } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FlowPayloadSection } from './flow-payload-section';
 import type { FlowPick } from './flow-railroad';
 import type { FlowQuestion } from './flow-run-edits';

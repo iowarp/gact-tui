@@ -19,7 +19,8 @@ export default defineConfig({
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}/messages',
-      include: ['<rootDir>/src'],
+      // The parts the app shares with plugins' pages have their copy in the same catalogs.
+      include: ['<rootDir>/src', '<rootDir>/../packages/view-kit/src'],
       exclude: [
         '**/*.test.ts',
         '**/*.test.tsx',

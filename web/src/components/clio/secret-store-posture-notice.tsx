@@ -2,7 +2,7 @@ import type { SecretStorePosture } from '@clio/core/v3';
 import { LockIcon, ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentType } from 'react';
 import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { connectionIsLocal } from '@/lib/connection';
@@ -14,7 +14,7 @@ import {
   isNonOsSecretStore,
   recommendedOsSecretStoreName,
 } from '@/lib/credential-location';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog, type EncryptedVaultDialogMode } from './encrypted-vault-dialog';
 import { InfoTip } from './info-tip';

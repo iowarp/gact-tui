@@ -6,7 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useLiveStore } from '@/store/live-store';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { jobKey, type JobSnapshot } from '@/lib/job-snapshot';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { JobCard } from './job-card';

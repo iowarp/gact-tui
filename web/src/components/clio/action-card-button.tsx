@@ -1,6 +1,6 @@
 import type { ActionCardAction } from '@clio/core/v3';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { InfoTip } from './info-tip';
 import { t, ph } from '@lingui/core/macro';
 

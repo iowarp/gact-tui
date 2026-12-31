@@ -1,4 +1,4 @@
-import type { MeshFormat } from './mesh-viewport-formats';
+import type { MeshFormat } from '@clio/view-kit/mesh/formats';
 
 /**
  * CAD and mesh files the file viewer shows in 3D, by name. A STEP is text and an ASCII

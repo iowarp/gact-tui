@@ -3,7 +3,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useTheme } from '@/providers/appearance-provider';
 import { Toaster as Sonner, toast, type ToasterProps } from 'sonner';
 import { CheckIcon, CircleAlertIcon, Loader2Icon, TriangleAlertIcon } from 'lucide-react';
-import { CloseIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t } from '@lingui/core/macro';
 
 /**

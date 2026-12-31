@@ -8,16 +8,16 @@ import {
   type Ref,
 } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   DIALOG_FULL_WINDOW_CLASS,
   DIALOG_FULL_WINDOW_LAYOUT,
   DIALOG_SHEET_CLASS,
 } from '@/lib/dialog-sheet';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { InfoTip } from '../info-tip';
 import { ShortcutKeys } from './key-chip';
 import { t } from '@lingui/core/macro';

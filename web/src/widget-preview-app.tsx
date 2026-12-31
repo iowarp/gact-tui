@@ -7,7 +7,7 @@ import { useTheme } from '@/providers/appearance-provider';
 import { Toaster, toast } from 'sonner';
 import { ConversationMessageSenderContext } from '@/lib/conversation-message-sender';
 import { ArrowUpRight, BoxSelect, Image as ImageIcon } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { AppProviders } from '@/providers/app-providers';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { RepositoryOverrideProvider } from '@/providers/repository-override';

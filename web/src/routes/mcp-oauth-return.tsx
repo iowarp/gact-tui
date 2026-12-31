@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
 

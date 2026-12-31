@@ -17,9 +17,10 @@ import { ClioAttentionCenter } from '../../src/components/clio/attention-center'
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { NotificationPreferencesProvider } from '../../src/providers/notification-preferences-provider';
 import { SidebarProvider } from '../../src/components/ui/sidebar';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { checkForDesktopUpdate } from '../../src/tauri/desktop-updater';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 
 const params = new URLSearchParams(location.search);
 const scenario = params.get('case') ?? 'unpublished-repair';

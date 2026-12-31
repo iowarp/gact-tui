@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
-import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { ClioPathPicker } from './path-picker';
 import { DialogFrame } from './primitives/dialog-frame';

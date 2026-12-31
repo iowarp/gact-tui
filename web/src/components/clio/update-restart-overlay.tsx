@@ -12,7 +12,7 @@ import {
 } from '@/store/update-flow-store';
 import { BrandStatusHeader } from './brand-status-header';
 import { DialogFrame } from './primitives/dialog-frame';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { StepList, type StepListStep } from './primitives/step-list';
 import { updatePageShown, useUpdatePaneHosted } from './update-page-host';
 import { t, ph } from '@lingui/core/macro';

@@ -5,6 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ClioRepository, type SessionReviewSnapshot } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';

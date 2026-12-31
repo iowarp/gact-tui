@@ -8,6 +8,7 @@ import {
   type SessionReviewSnapshot,
 } from '@clio/core/v3';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
@@ -23,7 +24,7 @@ import type { GroundedMessageSource } from '../../src/lib/grounded-message-sourc
 import type { ReplyBrowserTab } from '../../src/lib/reply-browser-tabs';
 import { activateLocale } from '../../src/i18n/runtime';
 import { applyDocumentLocale } from '../../src/i18n/locales';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 const WORKSPACE_ID = 'ws_reply_footer_review';
 const SESSION_ID = 'sess_reply_footer_review';

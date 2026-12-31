@@ -2,7 +2,7 @@ import type { RunState } from '@clio/core/v3';
 import { ArrowLeftIcon, BotIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useComposerDraft, useComposerDraftValue } from '@/hooks/use-composer-draft';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';

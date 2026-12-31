@@ -8,10 +8,10 @@ import {
   LinkIcon,
   SquareTerminalIcon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
 import {
   attachEmbeddedTerminalContainer,
@@ -26,8 +26,8 @@ import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';
 import { attempt, type CopyTake, type OpenTake } from './file-viewer-take-hooks';
 import { PresentationNavigation } from './presentation-navigation';
-import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { downloadBytes } from './surface-export';
 import { t, ph } from '@lingui/core/macro';
 

@@ -1,12 +1,12 @@
 import { Badge } from '@/components/reui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   modelCapabilityTagLabel,
   modelCapabilityTagMeaning,
   modelCapabilityTagSource,
   type ModelCapabilityTag,
 } from '@/lib/model-capability-tags';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { tagIcon } from './model-capability-tag-icons';
 
 interface ModelCapabilityTagsProps {

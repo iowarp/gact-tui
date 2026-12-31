@@ -2,14 +2,14 @@ import type { Message as DomainMessage, MessageBlock } from '@clio/core/v3';
 import { CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { FlowPayloadSection } from './flow-payload-section';
 import { parseDelegatedInput } from './flow-run-presentation';
 import { isParentDelegation } from './parent-delegation';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResultDialogContent } from './result-dialog-content';
 import { t } from '@lingui/core/macro';
 

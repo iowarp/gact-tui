@@ -1,14 +1,14 @@
 import { CircleAlertIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { type ClioModelOption, compactModelName, isVendorApi } from '@/lib/model-options';
 import { modelRouteName, providerLogoId } from '@/lib/provider-presentation';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge } from './primitives/key-chip';
-import { TOOLTIP_KEY } from './primitives/tooltip-key';
+import { TOOLTIP_KEY } from '@clio/view-kit/react/tooltip-key';
 import { t } from '@lingui/core/macro';
 
 /**

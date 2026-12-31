@@ -3,9 +3,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/dropdown-menu';
+import { Button } from '@clio/view-kit/react/button';
+import { MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { PaintVerdict, ReportedPaint } from './mcp-app-first-paint';
 import type { McpAppLinkStatus } from './mcp-app-link';
 import { MenuRow } from './primitives/menu-row';

@@ -19,7 +19,7 @@ import {
   type LocalePreference,
 } from '@/i18n/locales';
 import { OPEN_TERMINAL_EVENT } from '@/components/clio/workspace-canvas-visibility-context';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   INFRASTRUCTURE_SECTIONS,
   settingsDestinations,

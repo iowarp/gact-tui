@@ -1,15 +1,15 @@
 import type { PermissionPolicy, Workspace } from '@clio/core/v3';
 import { CopyIcon, CopyPlusIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
+} from '@clio/view-kit/react/dropdown-menu';
+import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { StatusIndicator } from './primitives/status-indicator';

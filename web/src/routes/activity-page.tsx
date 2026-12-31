@@ -36,13 +36,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import { isComputeJobActive } from '@/lib/compute-job-helpers';
-import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { HeaderIconButton } from '@clio/view-kit/react/icon-button';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { RunStatusMark } from '@/components/clio/run-list-row';
 import {
   RUNNING_STATES,
@@ -65,7 +65,7 @@ import { friendlyErrorMessage } from '@/lib/friendly-error';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {

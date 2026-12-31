@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useBehaviorModes, usePluginActivity } from '@/hooks/use-behaviors';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import {
@@ -22,11 +22,11 @@ import {
 import { formatDuration } from '@/lib/format';
 import { formatClockTime, formatDateTime, formatNumber } from '@/lib/locale-format';
 import { behaviorSource } from '@/lib/plugin-card-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { BehaviorModeList } from './behavior-modes';
 import { PluginWindow } from './plugin-window';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from './technical-details';
 import { plural, t } from '@lingui/core/macro';
 

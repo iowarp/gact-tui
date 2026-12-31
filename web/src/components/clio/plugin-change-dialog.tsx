@@ -9,8 +9,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@clio/view-kit/react/button';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import type { PluginChange } from '@/hooks/use-plugin-change';
 import { PluginRemovalCascade } from './plugin-removal-cascade';
 import { t } from '@lingui/core/macro';

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { ProviderConnectCard } from './a2ui-connect-card';
 import { TurnModelExhausted } from './turn-model-exhausted';
 

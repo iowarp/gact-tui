@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BotIcon, CircleAlertIcon, CopyIcon, FileArchiveIcon, UploadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -11,7 +11,7 @@ import { memoryQueryKeys } from '@/lib/memory-cache';
 import { memoryErrorText } from './memory-document-helpers';
 import { MemoryPicker, MemoryScopePicker, type MemoryScopeOptions } from './memory-scope-picker';
 import { DialogFrame } from './primitives/dialog-frame';
-import { SegmentedControl } from './primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import { t, ph, plural } from '@lingui/core/macro';
 

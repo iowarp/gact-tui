@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
+import { Spinner } from '@clio/view-kit/react/spinner';
 import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { t } from '@lingui/core/macro';
 
 /** Request-owned feedback: layout placeholders, a quiet refresh, or a blocking local cover. */

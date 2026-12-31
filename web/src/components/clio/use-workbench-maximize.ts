@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from 'react';
-import { focusQuietly } from './primitives/quiet-focus';
+import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
 
 /** What a maximized canvas covers: its workspace section, its phone sheet, or the window. */
 export type MaximizeScope = 'section' | 'sheet' | 'window';

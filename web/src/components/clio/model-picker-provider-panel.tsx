@@ -7,8 +7,8 @@ import { useProviderComponentUpdate } from './provider-component-update';
 import { ProviderConnectState } from './provider-connect-state';
 import { providerCredentialKind, providerNeedsReauthentication } from '@/lib/provider-availability';
 import { providerManagedClientVendor } from '@/lib/provider-presentation';
-import { CheckConnectionIcon, SettingsIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { CheckConnectionIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
 import { useProviderActions } from './provider-actions';
 import { ProviderLoginButton } from './provider-login-button';
 import { ProviderPanelFooter, type ProviderLogOut } from './provider-panel-footer';
@@ -22,9 +22,9 @@ import {
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { RefreshButton } from './refresh-button';
 import { ProviderEndpointEditor } from './provider-endpoint-editor';
-import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { NamedTooltip } from './primitives/icon-button';
+import { Button } from '@clio/view-kit/react/button';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
 

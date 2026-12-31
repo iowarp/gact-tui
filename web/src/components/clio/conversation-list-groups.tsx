@@ -1,5 +1,5 @@
 import { ListFilterIcon } from 'lucide-react';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel, ListRow } from '@/components/clio/primitives/list-row';
 import {
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { t, ph } from '@lingui/core/macro';
 
 /** Which conversations the list shows, by the state each row already marks. */

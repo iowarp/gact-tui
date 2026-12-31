@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
-import { readThemeColor, useThemeKey } from '@/theme/runtime';
+import { readThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { isJsonObject } from './chart-spec-guard';
 import type { CaptureTarget } from './a2ui-region-evidence';
 import { t } from '@lingui/core/macro';

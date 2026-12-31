@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { ToolsSettingsTabs } from '@/components/clio/settings-tools-tabs';
 import { t } from '@lingui/core/macro';
 import { ExtensionLibrary as PluginSettings } from '@/components/clio/extension-library';

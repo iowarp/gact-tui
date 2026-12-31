@@ -8,7 +8,7 @@ import {
   ShieldAlertIcon,
 } from 'lucide-react';
 import type { ViewAccessRequested, ViewHostRequested, ViewOpening } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sentenceGap } from '@/lib/locale-format';
 import { openLink } from '@/lib/open-link';

@@ -7,10 +7,10 @@ import {
   MinusIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
-import { NamedTooltip } from './icon-button';
-import { RingSpinner } from './ring-spinner';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { statusWordClass } from './status-word-tone';
 
 export type StatusTone =

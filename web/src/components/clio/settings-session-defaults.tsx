@@ -1,5 +1,5 @@
 import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { queryKeys } from '@/lib/query-keys';
 import {
   beginQueryWrite,
@@ -11,16 +11,16 @@ import {
 import type { SessionDefaults } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
@@ -34,9 +34,9 @@ import {
   type ClioModelOption,
 } from '@/lib/model-options';
 import { useModelReasoningLevels } from '@/hooks/use-model-reasoning-levels';
-import { IconButton } from './primitives/icon-button';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ModelSelectField } from './model-select-field';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { SettingsRow } from './settings-row';
 import { ReasoningLevelSegmented } from './reasoning-level-segmented';
 import { sessionDefaultsPatch } from './session-defaults-patch';

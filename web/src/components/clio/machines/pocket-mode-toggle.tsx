@@ -13,7 +13,7 @@ import {
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { codeSessionRoute, readLastCodeSessionId } from '../code/code-api';
-import { SegmentedControl } from '../primitives/segmented-control';
+import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 
 type PocketMode = 'science' | 'coding';
 

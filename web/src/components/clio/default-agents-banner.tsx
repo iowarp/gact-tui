@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PackageXIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys, type ClioQueryNamespace } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
@@ -14,7 +14,7 @@ import {
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { composerFailureReason } from './composer-failure';
 import { NoticeStrip } from './notice-strip';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ph, t } from '@lingui/core/macro';
 
 /** Reads besides the plugin ones that change once the default agents install: health. */

@@ -15,7 +15,7 @@ import {
   returnDialogs,
   useBrowserSheetOpen,
 } from './dialog-aside-store';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { t } from '@lingui/core/macro';
 
 const BrowserSurface = lazy(() =>

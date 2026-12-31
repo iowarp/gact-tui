@@ -26,8 +26,8 @@ import {
 } from '@/components/ai-elements/attachments';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Badge } from '@clio/view-kit/react/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -43,7 +43,7 @@ import {
   TEXT_PREVIEW_MAX_BYTES,
   TEXT_PREVIEW_RENDER_CHARS,
 } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { describeReferenceError } from '@/lib/a2ui/reference-failure';
 import {
   isMissingArtifactPayload,
@@ -52,7 +52,7 @@ import {
 } from './artifact-custody';
 import { downloadBytes } from './surface-export';
 import { isStreamArtifact } from './stream-artifact';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { ReplyChip } from './reply-chip';

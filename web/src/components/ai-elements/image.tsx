@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { Experimental_GeneratedImage } from 'ai';
 
 export type ImageProps = Omit<Experimental_GeneratedImage, 'uint8Array'> & {

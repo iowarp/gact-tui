@@ -53,7 +53,7 @@ const CodeDiffInspector = lazy(() =>
 );
 import { assertNever, fileName, loadResourceViewers, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { BrowserOpeningState } from './browser-opening-state';
 import { t } from '@lingui/core/macro';
 

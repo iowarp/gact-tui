@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
-import { useThemeKey } from '@/theme/runtime';
+import { cn } from '@clio/view-kit/react/cn';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import type { EmbedThemeMode } from './workbench-embed-style';
 
 export interface EmbedThemeState {

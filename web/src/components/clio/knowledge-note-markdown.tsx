@@ -8,7 +8,7 @@ import {
   normalizeConvertedMarkdown,
 } from '@/lib/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import { MarkdownContentLink } from './markdown-content-link';
 import {

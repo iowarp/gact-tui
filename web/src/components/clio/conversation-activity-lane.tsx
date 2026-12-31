@@ -1,6 +1,6 @@
 import { Clock3Icon, WrenchIcon } from 'lucide-react';
 import { memo, useContext, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import type { PendingInteraction, SubagentRun } from '@clio/core/v3';
 import type { ConversationIteration } from './conversation-turn-model';
 import { scheduleInjectionInstruction } from './injection-presentation';

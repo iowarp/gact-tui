@@ -1,6 +1,6 @@
 import type { ModelChoice } from '@clio/core/v3';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { MODEL_CHOICE_SOURCE } from '@/lib/flow-run-usage';
 import { providerLogoId } from '@/lib/provider-presentation';
 import { t } from '@lingui/core/macro';

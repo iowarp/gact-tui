@@ -1,7 +1,7 @@
 import { ChartLineIcon } from 'lucide-react';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import type { DataSurfaceZoneSelection } from '@/lib/selection-actions';
 import type { DataZoneReference } from './data-zone-reference';

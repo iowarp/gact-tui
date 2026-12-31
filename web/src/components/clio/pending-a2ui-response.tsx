@@ -12,7 +12,7 @@ import {
   Minimize2Icon,
   MoveDiagonal2Icon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   type CSSProperties,
   type ReactNode,
@@ -24,10 +24,10 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConversationWidth } from '@/providers/appearance-provider';
 import {
   clampViewportHeight,
@@ -38,12 +38,12 @@ import {
 } from './a2ui-response-viewport-resize';
 import { ClioA2UISurface, type A2UILocalActionHandler } from './a2ui-surface';
 import { AskError, AskSection } from './ask-card';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter } from './interaction-frame-header';
 import { canDismissQuestion } from './question-card-model';
-import { IconButton } from './primitives/icon-button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { SurfaceReferenceContext } from './surface-reference-context';
 import { t, ph } from '@lingui/core/macro';
 

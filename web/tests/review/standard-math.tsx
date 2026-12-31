@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { MarkdownText } from '../../src/components/ai-elements/markdown';
 import { ContentMarkdown } from '../../src/components/clio/content-markdown';
 

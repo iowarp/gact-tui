@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { memo, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
-import { NamedTooltip } from './icon-button';
+import { cn } from '@clio/view-kit/react/cn';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 
 export interface TextTab<Value extends string> {
   value: Value;

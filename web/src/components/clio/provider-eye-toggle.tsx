@@ -1,5 +1,5 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
-import { Toggle } from '@/components/ui/toggle';
+import { Toggle } from '@clio/view-kit/react/toggle';
 import type { ProviderGroup } from './model-picker-model';
 import { t, ph } from '@lingui/core/macro';
 

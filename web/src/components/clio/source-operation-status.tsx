@@ -1,7 +1,7 @@
 import type { SourceOperation } from '@clio/core/v3';
 import { useState } from 'react';
 import { useCountUp } from '@/hooks/use-count-up';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { CheckIcon, CircleAlertIcon, CircleIcon } from 'lucide-react';
 import { sourceBytes } from './connected-source-labels';
-import { RingSpinner } from './primitives/ring-spinner';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { SourceStatusLine } from './source-form-parts';
 import { ph, plural, t } from '@lingui/core/macro';
 

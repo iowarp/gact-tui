@@ -12,7 +12,7 @@ import {
   ShieldCheckIcon,
   WifiIcon,
 } from 'lucide-react';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -26,8 +26,8 @@ import {
   StepperTitle,
   StepperTrigger,
 } from '@/components/reui/stepper';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@clio/view-kit/react/button';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -48,7 +48,7 @@ import {
 } from '@/hooks/use-policy-telemetry';
 import { vocab } from '@/lib/brand-vocabulary';
 import { copyText } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;

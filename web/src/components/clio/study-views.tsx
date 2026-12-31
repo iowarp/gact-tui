@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStudyViewFocus } from '@/lib/a2ui/open-view';
 import { useA2uiSessionRegistry } from '@/lib/a2ui/processor-store';
 import { ClioA2UISurface } from './a2ui-surface';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { branchTitle, studyViewDomId } from './science-log-model';
 import { t } from '@lingui/core/macro';
 

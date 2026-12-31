@@ -2,11 +2,11 @@ import { brand } from '@brand';
 import { ActivityIcon, SearchIcon, UploadIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   SidebarHeader,
   SidebarMenu,
@@ -15,7 +15,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { NewConversationIcon } from '@/lib/icon-vocabulary';
+import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-route-memory';

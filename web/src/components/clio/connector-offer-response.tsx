@@ -12,14 +12,14 @@ import { bringsMoreThanItsServer } from '@/lib/connector-plugin';
 import { PEER_MARKETPLACE } from '@/lib/extension-library-entries';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { offerContentsLine } from '@/lib/plugin-offer-contents';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { AskBody, AskCard, AskError, AskSection } from './ask-card';
 import { BinaryAsk } from './ask-binary';
 import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';

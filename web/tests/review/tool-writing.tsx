@@ -4,14 +4,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createEntityState, reduceTransportFrame, type EntityState } from '@clio/core/v3';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConversationDisplayProvider } from '../../src/providers/conversation-display-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { TranscriptDisclosures } from '../../src/components/clio/transcript-disclosures';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { Button } from '../../src/components/ui/button';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 /*
  * A call whose arguments are being written, from synthetic frames of the event stream that go

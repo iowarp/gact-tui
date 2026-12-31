@@ -1,23 +1,23 @@
 import type { InfrastructureTarget, SftpCredentials } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { InfoTip } from './info-tip';
 import { CircleAlertIcon } from 'lucide-react';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
-import { IconButton } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { IconButton } from '@clio/view-kit/react/icon-button';
+import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { SourceField, SourceStatusLine } from './source-form-parts';
 import { SshHostDialog } from './ssh-host-dialog';
 import { sshTargetDefinition, targetMatchesHost } from './managed-service-target-utils';

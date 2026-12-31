@@ -1,6 +1,6 @@
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { plural, t } from '@lingui/core/macro';
 import { outputKey } from './archive-pieces';
 

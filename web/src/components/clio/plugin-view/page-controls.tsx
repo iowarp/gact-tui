@@ -1,9 +1,9 @@
 import { useContext, useEffect, useId, useMemo, useRef } from 'react';
 import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
-import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@clio/view-kit/react/button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import type { DataSurfaceZoneSelection } from '@/lib/selection-actions';
 import {
@@ -18,7 +18,7 @@ import {
   useFileViewerTitle,
 } from '../file-viewer-facts';
 import { useFrameModes } from '../primitives/frame-modes';
-import { NamedTooltip } from '../primitives/icon-button';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { downloadBytes } from '../surface-export';
 import { ToolbarAction, ViewerToolbarContent } from '../viewer-toolbar';
 import type { PageSession, PageState, ViewSelection } from './page-session';

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { hintProps } from '@/lib/hover-hint';
+import { Button } from '@clio/view-kit/react/button';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
 import {
   omissionKind,
   reasonLabel,

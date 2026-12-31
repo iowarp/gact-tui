@@ -3,9 +3,9 @@ import { useState, type ReactNode } from 'react';
 import { ArrowLeftIcon, PackageIcon, ServerIcon } from 'lucide-react';
 import type { ServiceActionFeedback } from './service-management-panel';
 import { ServiceConfirmSlot, ServiceFooterSlot } from './service-footer-slot';
-import { AddIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { cn } from '@clio/view-kit/react/cn';
+import { Button } from '@clio/view-kit/react/button';
 import { DialogFrame, type DialogFrameConfirm } from './primitives/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { ItemList, ItemRow } from './primitives/item-row';
@@ -13,7 +13,7 @@ import { InfraSearchField } from './infrastructure-filter-menu';
 import { AddInstanceForm } from './managed-service-instance';
 import { engineId, instanceName } from './managed-service-gpus';
 import { InfraList } from './infrastructure-row';
-import { StateView } from './primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import {
   ManagedServiceInventoryRow,
   type ServiceConnection,

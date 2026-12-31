@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StateView } from '@/components/clio/primitives/state-view';
+import { StateView } from '@clio/view-kit/react/state-view';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ph, t } from '@lingui/core/macro';

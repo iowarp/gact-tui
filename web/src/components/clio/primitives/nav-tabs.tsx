@@ -14,10 +14,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import { interfaceScale, useInterfaceScale } from '@/theme/runtime';
-import { NamedTooltip } from './icon-button';
+} from '@clio/view-kit/react/dropdown-menu';
+import { cn } from '@clio/view-kit/react/cn';
+import { interfaceScale, useInterfaceScale } from '@clio/view-kit/react/theme-values';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { MenuRow } from './menu-row';
 import {
   CLOSED_TAB,

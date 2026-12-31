@@ -1,7 +1,7 @@
 import { parseCallReference, type ScienceEntry, type TransformFile } from '@clio/core/v3';
 import { MessageSquareTextIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@clio/view-kit/react/button';
 import { useTransformRecord } from '@/hooks/use-science-log';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatLocale } from '@/lib/locale-format';

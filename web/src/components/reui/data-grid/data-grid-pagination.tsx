@@ -2,16 +2,16 @@ import type { JSX, ReactNode } from 'react';
 import { useId } from 'react';
 import { useDataGrid } from '@/components/reui/data-grid/data-grid';
 
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { cn } from '@clio/view-kit/react/cn';
+import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+} from '@clio/view-kit/react/select';
+import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 

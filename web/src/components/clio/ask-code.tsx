@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckIcon, CopyIcon, PanelRightIcon, WrapTextIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
-import { IconButton } from './primitives/icon-button';
+import { cn } from '@clio/view-kit/react/cn';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { AskButton, AskKeyChip, AskSection } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { jsonLine, useHighlightedLines, WRAP_MARKS } from './ask-code-lines';

@@ -2,8 +2,8 @@ import { brand } from '@brand';
 import { ExternalLinkIcon, Maximize2Icon, Minimize2Icon, SparklesIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ExternalLink } from '@/components/ui/external-link';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ChangelogEntry } from '@/lib/changelog';
 import {
   desktopChangesSince,
@@ -14,12 +14,12 @@ import {
 } from '@/lib/desktop-changelog';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { readPendingUpdateMarker } from '@/store/update-flow-store';
 import { BrandIcon } from './brand-icon';
 import { DialogFrame } from './primitives/dialog-frame';
-import { FrameTab } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
+import { FrameTab } from '@clio/view-kit/react/frame-bar';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ReleaseChanges } from './whats-new-release-changes';
 import { t } from '@lingui/core/macro';
 

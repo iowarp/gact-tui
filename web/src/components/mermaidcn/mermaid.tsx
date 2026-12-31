@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { renderPeleDiagram } from '@/components/clio/diagram-renderer';
 import { sanitizeMermaidSvg } from '@/components/clio/mermaid-security';
 import { t } from '@lingui/core/macro';

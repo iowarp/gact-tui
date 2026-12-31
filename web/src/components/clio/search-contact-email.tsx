@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Label } from '@/components/ui/label';
 import { writeOwnAddress } from './search-contact-email-sync';
 import { SearchTextSetting } from './search-text-setting';

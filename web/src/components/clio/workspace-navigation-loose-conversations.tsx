@@ -2,7 +2,7 @@ import type { Session, Workspace } from '@clio/core/v3';
 import { Fragment, useState, type ReactNode } from 'react';
 import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { WorkspaceDisplayLabel } from '@/lib/workspace-labels';
 import type { ResourceActions, ResourceTarget } from './resource-dialogs';
 import { DEFAULT_WORKSPACE_ID, WorkspaceActionsMenu } from './workspace-actions-menu';

@@ -1,11 +1,11 @@
 import { FileClockIcon, FileXIcon } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { plural, ph, t } from '@lingui/core/macro';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatBytes } from '@/lib/format';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { NamedTooltip } from './primitives/icon-button';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { fileName } from './resource-media-types';

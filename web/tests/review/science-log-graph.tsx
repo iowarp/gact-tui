@@ -1,8 +1,9 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../../src/index.css';
+import '../../src/lib/shortcuts/view-kit';
 import { ScienceLogView } from '../../src/components/clio/science-log-tab';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { studyGraphFixture } from '../fixtures/science-log-graph';
 
 // Render the production component without network stubs. This fixture is not

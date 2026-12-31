@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { ClioRepository, ViewOpening } from '@clio/core/v3';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useThemeKey } from '@/theme/runtime';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { PresentationNavigation } from '../presentation-navigation';
 import { PageSession, type PageState, type PageSurroundings } from './page-session';
 import { WorkbenchOpen } from './requests/open';

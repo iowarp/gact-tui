@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { DenseGrid, type DenseGridRow } from './primitives/dense-grid';
+import { DenseGrid, type DenseGridRow } from '@clio/view-kit/react/dense-grid';
 import { formatDataCell } from './data-cell-format';
 import { FILE_SIZE_FACT, useFileViewerFacts } from './file-viewer-facts';
 

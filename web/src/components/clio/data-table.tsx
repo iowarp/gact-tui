@@ -19,7 +19,7 @@ import {
 } from '@/components/reui/data-grid/data-grid';
 import { DATA_GRID_PAGE_SIZES } from '@/lib/runtime-limits';
 import { useRetainedState, useRetainsViewState } from '@/lib/a2ui/retained-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   ClioRangeColumnFilter,
   ClioTextColumnFilter,
@@ -29,7 +29,7 @@ import { ClioDataGridTable } from './data-grid-table';
 import { DataFilterPopover, type DataFilterField } from './data-filter-popover';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { formatNumber } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 

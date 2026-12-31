@@ -9,7 +9,7 @@ import ndpMarkDark from '../../../../branding/provider-logos/ndp-mark-dark.png';
 import type { SourceProviderId } from '@clio/core/v3';
 import type { AriaAttributes } from 'react';
 import { FolderIcon, TerminalIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 function S3BucketGlyph({ className }: { className?: string }) {
   return (

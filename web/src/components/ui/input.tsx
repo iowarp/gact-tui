@@ -1,7 +1,7 @@
 import * as React from "react"
 
 import { identifierInputProps } from "@/lib/identifier-input"
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (

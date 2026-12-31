@@ -4,10 +4,10 @@ import { type ReactNode, useContext, useState } from 'react';
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@clio/view-kit/react/slider';
 import { settingFromHash } from '@/lib/settings-search-rows';
 import { SettingsResultsContext } from '@/lib/settings-search-results';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   INLINE_SETTINGS_LIMIT,
   shownResponseParameters,
