@@ -2,6 +2,7 @@ import type { ToolInvocation, ToolWritingField } from '@clio/core/v3';
 import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
 import { TOOL_MAIN_ARGUMENTS } from './tool-operation-contract';
 import { isCommandTool, isRunPythonTool } from '@/lib/tool-names';
+import { plural } from '@lingui/core/macro';
 
 const PLAIN = 'text' as CodeLanguage;
 
@@ -86,4 +87,17 @@ export function indentPartialJson(source: string): string {
     } else out += char === ',' ? `,\n${'  '.repeat(depth)}` : char === ':' ? ': ' : char;
   }
   return out;
+}
+
+/** How much of a text there is, in words. */
+export function writtenExtent(field: ToolWritingField, lines: number): string {
+  return lines > 1
+    ? plural(lines, { one: '# line', other: '# lines' })
+    : plural(field.length, { one: '# character', other: '# characters' });
+}
+
+/** How far the writing is, in words, for a row whose preview is closed. */
+export function writingExtent(tool: ToolInvocation): string | undefined {
+  const field = writtenField(tool);
+  return field && field.length > 0 ? writtenExtent(field, field.lines) : undefined;
 }

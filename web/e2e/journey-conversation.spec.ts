@@ -160,6 +160,7 @@ test('watch a file being written, and stop one', async ({ page, request }) => {
   // The page is opened again while the agent writes: nothing of the text is missing.
   await page.reload();
   await expect(text).toContainText('print("step 0")');
+  await expect(log.getByText('Writing it.')).toBeVisible();
 
   await expect(log.getByText('The scan is written.')).toBeVisible({ timeout: 60_000 });
   await expect(text).toHaveCount(0);

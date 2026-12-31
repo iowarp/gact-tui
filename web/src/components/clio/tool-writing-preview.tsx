@@ -1,4 +1,4 @@
-import type { ToolInvocation, ToolWriting, ToolWritingField } from '@clio/core/v3';
+import type { ToolInvocation, ToolWriting } from '@clio/core/v3';
 import { useReducedMotionConfig } from 'motion/react';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GrammarState, ThemedToken } from 'shiki';
@@ -7,7 +7,13 @@ import { Button } from '@/components/ui/button';
 import type { CodeLanguage } from '@/lib/code-language';
 import { cn } from '@/lib/utils';
 import { argumentLabel } from './tool-call-details-model';
-import { argumentLanguage, indentPartialJson, isPlain, writtenField } from './tool-writing-model';
+import {
+  argumentLanguage,
+  indentPartialJson,
+  isPlain,
+  writtenExtent,
+  writtenField,
+} from './tool-writing-model';
 import { formatToolElapsed, useToolTiming } from './use-tool-duration';
 import { operationInput } from './tool-operation-data';
 import { plural, t } from '@lingui/core/macro';
@@ -175,18 +181,6 @@ function GrowingText({
   );
 }
 
-function extent(field: ToolWritingField, lines: number): string {
-  return lines > 1
-    ? plural(lines, { one: '# line', other: '# lines' })
-    : plural(field.length, { one: '# character', other: '# characters' });
-}
-
-/** How far the writing is, in words, for a row whose preview is closed. */
-export function writingExtent(tool: ToolInvocation): string | undefined {
-  const field = writtenField(tool);
-  return field && field.length > 0 ? extent(field, field.lines) : undefined;
-}
-
 function stateText(writing: ToolWriting, live: boolean): string {
   if (writing.state === 'written' && live) return t`Written, not started yet`;
   if (live) return t({ message: 'Writing', context: 'the agent types what it gives a tool' });
@@ -229,7 +223,7 @@ export function ToolWritingPreview({ tool, live }: { tool: ToolInvocation; live:
           {member ? field.path.at(-1) : argumentLabel(field.path[0]!)}
         </span>
         <span className="shrink-0 tabular-nums" data-slot="tool-writing-extent">
-          {extent(field, lines)}
+          {writtenExtent(field, lines)}
         </span>
         <span className="ml-auto shrink-0" data-slot="tool-writing-state">
           {stateText(writing, live)}
@@ -238,7 +232,9 @@ export function ToolWritingPreview({ tool, live }: { tool: ToolInvocation; live:
         </span>
         {before.length ? (
           <span className="w-full truncate" data-slot="tool-writing-before">
-            {before.map((row) => `${row.path.at(-1)} (${extent(row, row.lines)})`).join(', ')}
+            {before
+              .map((row) => `${row.path.at(-1)} (${writtenExtent(row, row.lines)})`)
+              .join(', ')}
           </span>
         ) : null}
       </div>
