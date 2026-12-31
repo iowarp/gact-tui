@@ -79,6 +79,16 @@ export const pluginUnavailableSchema = z.object({
 
 export type PluginUnavailable = z.infer<typeof pluginUnavailableSchema>;
 
+/** One external agent a plugin brings; `/v1/external-agents` lists the rest of it. */
+export const pluginPeerSchema = z
+  .object({
+    id: z.string(),
+    protocol: z.string(),
+    title: z.string().default(''),
+    unavailable: pluginUnavailableSchema.nullish().transform((value) => value ?? null),
+  })
+  .passthrough();
+
 export const pluginEntrySchema = z.object({
   id: z.string(),
   ref: z.string(),
@@ -120,11 +130,8 @@ export const pluginEntrySchema = z.object({
     .transform((value) => value ?? ''),
   /** The followed connector as a picker shows it: logo, name, whether it is on, its state. */
   connector: pluginConnectorSchema.nullish().transform((value) => value ?? null),
-  /** Optional declared external agent (ACP or A2A) metadata. */
-  external_agent: z
-    .record(z.string(), z.unknown())
-    .nullish()
-    .transform((value) => value ?? null),
+  /** The external agents (ACP or A2A) it brings, each with why it cannot be used, if so. */
+  peers: z.array(pluginPeerSchema).default([]),
   /** Structured platform/runtime unavailability reason surfaced on hover. */
   unavailable: pluginUnavailableSchema.nullish().transform((value) => value ?? null),
   diagnostics,

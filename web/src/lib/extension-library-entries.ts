@@ -183,12 +183,11 @@ export function pluginContents(plugin: PluginEntry): string {
     .filter(([count]) => count > 0)
     .slice(0, 2)
     .map(([count, label]) => label(count));
-  if (parts.length === 0 && plugin.external_agent) {
-    const protocol =
-      typeof plugin.external_agent.protocol === 'string'
-        ? plugin.external_agent.protocol.toUpperCase()
-        : '';
-    return protocol ? t`${ph({ protocol })} agent` : t`External agent`;
+  const [peer] = plugin.peers;
+  if (parts.length === 0 && peer) {
+    if (plugin.peers.length > 1)
+      return plural(plugin.peers.length, { one: '# agent', other: '# agents' });
+    return t`${ph({ protocol: peer.protocol.toUpperCase() })} agent`;
   }
   return parts.join(', ') || t`Nothing of its own`;
 }
