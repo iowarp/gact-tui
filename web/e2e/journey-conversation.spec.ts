@@ -127,7 +127,7 @@ test('watch a file being written, and stop one', async ({ page, request }) => {
     typing_s,
   });
   await scriptModel(request, [
-    { when: { user: 'the scan', step: 0 }, reply: write('scan.py', 30) },
+    { when: { user: 'the scan', step: 0 }, reply: write('scan.py', 20) },
     { when: { user: 'the scan' }, reply: { text: 'The scan is written.' } },
     { when: { user: 'another', step: 0 }, reply: write('another.py', 90) },
   ]);

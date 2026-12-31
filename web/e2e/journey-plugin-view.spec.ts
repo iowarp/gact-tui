@@ -36,14 +36,15 @@ registerRealStack();
 const fixture = (id: string) => agentCheckoutPath('tests', 'fixtures', 'view_plugin', id);
 const SHOTS = process.env['PLUGIN_VIEW_SHOTS'];
 
-/** Install the plugin as a person does, and give it to the conversation's agent. */
-async function carryPlugin(
+/** Install plugins as a person does, and give them to the conversation's agent. */
+async function carryPlugins(
   request: APIRequestContext,
-  id: string,
+  ids: string[],
   sessionId?: string,
 ): Promise<void> {
   const { plugins } = await apiJson<{ plugins: { id: string }[] }>(request, 'GET', '/v1/plugins');
-  if (!plugins.some((plugin) => plugin.id === id)) {
+  for (const id of ids) {
+    if (plugins.some((plugin) => plugin.id === id)) continue;
     const { marketplace } = await apiJson<{ marketplace: string }>(
       request,
       'POST',
@@ -52,12 +53,11 @@ async function carryPlugin(
     );
     await apiJson(request, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
   }
-  if (sessionId)
-    await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}/agent`, { add: [id] });
+  if (sessionId) await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}/agent`, { add: ids });
 }
 
 const carryFieldLab = (request: APIRequestContext, sessionId?: string) =>
-  carryPlugin(request, 'field-lab', sessionId);
+  carryPlugins(request, ['field-lab'], sessionId);
 
 /** Pick a plugin's viewer for a kind of file, as Open with does. */
 async function pickViewer(
@@ -112,11 +112,11 @@ async function shot(page: Page, name: string): Promise<void> {
   if (SHOTS && existsSync(SHOTS)) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 }
 
-test('a tab of a plugin follows its data, and its controls are CLIO’s', async ({
+test('a tab of a plugin follows its data, runs its tools and is seen by the agent', async ({
   page,
   request,
 }) => {
-  const conversation = await newConversation(request, 'Field work', { approval_mode: 'bypass' });
+  const conversation = await newConversation(request, 'Field work');
   await carryFieldLab(request, conversation.sessionId);
   await scriptModel(request, [
     {
@@ -199,30 +199,13 @@ test('a tab of a plugin follows its data, and its controls are CLIO’s', async 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(items.first()).toBeVisible();
   await shot(page, 'tab-390-dark');
-});
-
-test('a button of a page runs the plugin’s tool, and the agent sees the tab', async ({
-  page,
-  request,
-}) => {
-  const conversation = await newConversation(request, 'Field work by hand');
-  await carryFieldLab(request, conversation.sessionId);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(conversation.url);
-  await scriptModel(request, [], 'Ready.');
-  await send(page, 'good morning');
-  await expect(page.getByText('Ready.')).toBeVisible({ timeout: 60_000 });
-  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
-  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
-  await strip.getByRole('button', { name: 'Field notes', exact: true }).click();
-  const notes = pageOf(page, 'Field notes');
-  await expect(notes.getByText('Nothing has been noted yet.')).toBeVisible();
 
   // The page has the result, and hears of the call as it hears of the agent's.
   await notes.getByRole('textbox', { name: 'New note' }).fill('The dune moved.');
   await notes.getByRole('button', { name: 'Keep it', exact: true }).click();
   await expect(notes.locator('#said')).toHaveText('Kept');
-  await expect(notes.getByRole('listitem')).toHaveText(['The dune moved.']);
+  await expect(items).toHaveText(['The dune moved.', ...[...kept].reverse()]);
 
   // Where the tool asks, the card says which page asked. A no is the page's to show.
   const card = decisionCard(page, 'permission');
@@ -270,13 +253,13 @@ test('a button of a page runs the plugin’s tool, and the agent sees the tab', 
         reply: { calls: [{ name: 'search_tools', arguments: { query: 'select:look_at_view' } }] },
       },
     ],
-    'The tab lists one note.',
+    'The tab lists three notes.',
   );
   await send(page, 'how does the tab look');
-  await expect(page.getByText('The tab lists one note.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('The tab lists three notes.')).toBeVisible({ timeout: 60_000 });
   const journal = JSON.stringify(await modelJournal(request));
   expect(journal).toContain('has the tab Field notes open on screen');
-  expect(journal).toContain('Field notes: 1');
+  expect(journal).toContain('Field notes: 3');
   expect(journal).toContain('This image is what the view');
   expect(journal).not.toContain('snapshot_failed');
   await shot(page, 'tab-looked-at-1440');
@@ -287,7 +270,7 @@ test('a page made of CLIO’s own parts works and looks as the app does', async 
   request,
 }) => {
   const conversation = await newConversation(request, 'Samples');
-  await carryPlugin(request, 'sample-bench', conversation.sessionId);
+  await carryPlugins(request, ['sample-bench', 'dive-log'], conversation.sessionId);
   const faults: string[] = [];
   page.on('console', (message) => {
     // Chromium says so of every plugin page: its policy names a directive only others know.
@@ -356,18 +339,8 @@ test('a page made of CLIO’s own parts works and looks as the app does', async 
   await canvasOf(page).getByRole('button', { name: 'Reset view', exact: true }).click();
   await expect(solid.getByRole('status')).toHaveText('From the start');
   expect(faults).toEqual([]);
-});
 
-test('a surface in a page is drawn by CLIO’s own renderer, and its button runs the tool', async ({
-  page,
-  request,
-}) => {
-  const conversation = await newConversation(request, 'Dives');
-  await carryPlugin(request, 'dive-log', conversation.sessionId);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(conversation.url);
-  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
-  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+  // A surface in a page is drawn by CLIO's own renderer, and its button runs the plugin's tool.
   await strip.getByRole('button', { name: 'Dives', exact: true }).click();
   const dives = pageOf(page, 'Dives');
   await expect(dives.getByText('5 dives, 0 checked')).toBeVisible();
@@ -493,20 +466,12 @@ test('a viewer of a plugin reads its file by range and follows it', async ({ pag
   await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Open the marks' }).click();
   await expect(canvas.getByRole('tab', { name: 'walk.marks' })).toBeVisible();
-});
 
-test('with no conversation open, what a view asks is above it', async ({ page, request }) => {
-  const conversation = await newConversation(request, 'Tracks alone');
-  await carryFieldLab(request);
-  await pickTrackViewer(request, conversation);
-  writeTrack(join(conversation.root, 'walk.track'), [2, 1, 3]);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // With no conversation open, what a view asks is above it.
   await page.goto(`/workspaces/${conversation.workspaceId}/new`);
   await showWorkbenchList(page, 'Files');
   await page.getByRole('treeitem', { name: 'walk.track', exact: true }).click();
-  const viewer = canvasOf(page).locator('[data-slot="file-viewer"]');
-  const readout = pageOf(page, 'Track').getByRole('status');
-  await expect(readout).toHaveText('3 points, 1 to 3 m, start to end');
+  await expect(readout).toContainText('5 points, 1 to 9 m');
 
   await viewer.getByRole('button', { name: 'File actions', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Compare with the reference' }).click();
@@ -522,7 +487,7 @@ test('with no conversation open, what a view asks is above it', async ({ page, r
   // A yes loads the page again, now with that host in what it may reach.
   await question.getByRole('button', { name: 'Allow', exact: true }).click();
   await expect(question).toHaveCount(0);
-  await expect(readout).toHaveText('3 points, 1 to 3 m, start to end');
+  await expect(readout).toContainText('5 points, 1 to 9 m');
 
   // The plugin's page in the left bar is framed the same way, in a context of its own.
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -534,7 +499,6 @@ test('with no conversation open, what a view asks is above it', async ({ page, r
   // No conversation shows what its tool asks, so the page's frame does.
   const bench = pageOf(page, 'Bench');
   await bench.getByRole('button', { name: 'Sign off', exact: true }).click();
-  const card = decisionCard(page, 'permission');
   await expect(card).toContainText('The page Bench of the plugin Field lab');
   await shot(page, 'left-bar-tool-card-1440');
   await card.getByRole('button', { name: 'Approve once', exact: true }).click();

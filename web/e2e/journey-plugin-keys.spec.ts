@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   agentUrl,
   apiJson,
@@ -131,6 +131,17 @@ function toolTurn(user: string, name: string, args: Record<string, unknown>, the
   ] satisfies ScriptRule[];
 }
 
+/** A list of the Extensions page (Plugins, Marketplaces). */
+const settingsList = (page: Page, name: string) =>
+  page
+    .getByRole('radio', { name, exact: true })
+    .or(page.getByRole('button', { name, exact: true }))
+    .first();
+
+/** One heading of a plugin's card with what it holds. */
+const line = (card: Locator, heading: string) =>
+  card.locator('[data-slot="plugin-card-row"]').filter({ hasText: heading });
+
 test('a key is given as a plugin is added, or where its code first needs it', async ({
   page,
   request,
@@ -149,7 +160,26 @@ test('a key is given as a plugin is added, or where its code first needs it', as
     { source: folder },
   );
   try {
-    await apiJson(request, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
+    // A marketplace is trusted on the cards of its plugins, which have the field too.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/settings/plugins');
+    await settingsList(page, 'Marketplaces').click(TURN);
+    await page
+      .getByRole('button', { name: `Trust ${marketplace}`, exact: true })
+      .first()
+      .click(TURN);
+    const dialog = page.getByRole('dialog', { name: `Trust ${marketplace}?` });
+    await expect(line(dialog, 'Shows you')).toContainText(
+      'Front desk, a tab beside the conversation',
+      TURN,
+    );
+    const may = /this card lists and the sites you approve/u;
+    await expect(dialog).toContainText(may);
+    await expect(dialog.locator('[data-slot="plugin-sign-in"]')).toContainText('Front desk key');
+    await expect(dialog).not.toContainText(/hook|MCP/u);
+    await shots(page, 'marketplace');
+    await dialog.getByRole('button', { name: /^Trust marketplace/u }).click();
+    await expect(dialog).toHaveCount(0, TURN);
     await scriptModel(request, [
       ...toolTurn(
         'the front desk',
@@ -175,7 +205,6 @@ test('a key is given as a plugin is added, or where its code first needs it', as
       ...toolTurn('what lies behind', 'back_desk_items', {}, 'Back: {{tool_result}}'),
     ]);
     const conversation = await newConversation(request, 'Two desks', { approval_mode: 'ask' });
-    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(conversation.url);
     const log = conversationLog(page);
     const card = decisionCard(page, 'permission');
@@ -239,6 +268,10 @@ test('a key is given as a plugin is added, or where its code first needs it', as
     // From there to the plugin's page. A search in Installed finds a plugin by its name.
     await lacks.getByRole('link', { name: "Open the plugin's page" }).click();
     await expect(key('Back desk key')).toBeVisible();
+    // It shows the same card. What a page could do is said where it is trusted, and nowhere after.
+    const shown = page.locator('[data-slot="plugin-card"]');
+    await expect(line(shown, 'Shows you')).toContainText('Back desk', TURN);
+    await expect(shown).not.toContainText(may);
     await shot(page, 'page-1440');
     await page.goto('/settings/plugins');
     const search = page
