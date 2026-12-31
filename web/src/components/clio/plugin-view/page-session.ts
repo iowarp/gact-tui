@@ -6,6 +6,7 @@ import {
   type Artifact,
   type ClioRepository,
   type OpenedViewFile,
+  type PageCapability,
   type ViewAccessRequested,
   type ViewChanged,
   type ViewControls,
@@ -19,11 +20,15 @@ import { formatLocale } from '@/lib/locale-format';
 import { isDarkTheme } from '@clio/view-kit/react/theme-values';
 import { pageThemeVariables } from './page-theme';
 import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
+import { PageAccess, type PageUse } from './requests/access';
+import { ViewAnswers } from './requests/answer';
 import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
+import type { Enlarge } from './requests/enlarge';
 import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
 import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
+import { listenFor } from './requests/listen';
 import { openTarget } from './requests/open';
 import { ViewProposals, type WaitingSave } from './requests/propose';
 import { a2uiAction, toolCall } from './requests/tools';
@@ -65,10 +70,17 @@ export interface PageState {
   lines: readonly string[];
   link: LinkQuestion | undefined;
   hosts: readonly ViewHostRequested[];
-  /** Its plugin's code cannot be confined any more, or is to read a file, until the person says. */
+  /**
+   * Its plugin's code cannot be confined any more, is to read a file, or its page wants to use
+   * something the plugin does not list, until the person says.
+   */
   access: ViewAccessRequested | undefined;
   /** Edited files the page offers, until the person saves them or not. */
   save: WaitingSave | undefined;
+  /** What the person can turn off for this view. */
+  uses: readonly PageUse[];
+  /** CLIO's own dictation listens for this view. */
+  listening: boolean;
 }
 
 /** What surrounds the view now. It changes with a render; the page's connection does not. */
@@ -80,6 +92,7 @@ export interface PageSurroundings {
   /** The connection, for the address of a conversation. */
   scope: string;
   openTab: ((request: ClioWorkbenchOpenRequest, workspaceId?: string) => void) | undefined;
+  enlarge: Enlarge | undefined;
   navigate: NavigateFunction;
   artifacts: Readonly<Record<string, Artifact>>;
   /** The opening may have ended: ask the service. */
@@ -125,6 +138,8 @@ async function unlessOver(answer: Promise<void>): Promise<void> {
 export class PageSession {
   readonly data: ViewData;
   readonly proposals: ViewProposals;
+  private readonly use: PageAccess;
+  private readonly answered: ViewAnswers;
   private readonly bridge: ViewBridge;
   private readonly listeners = new Set<() => void>();
   private frame: HTMLIFrameElement | null = null;
@@ -140,6 +155,8 @@ export class PageSession {
     hosts: [],
     access: undefined,
     save: undefined,
+    uses: [],
+    listening: false,
   };
 
   constructor(
@@ -159,16 +176,37 @@ export class PageSession {
       (outcome) => this.bridge.notify('clio/file/proposal', outcome),
       (names, message) => this.around.onSaved(names, message),
     );
+    this.use = new PageAccess(
+      repository,
+      opening,
+      `${settingsKey(around.scope, opening)} switches`,
+      {
+        notify: (method, params) => this.bridge.notify(method, params),
+        changed: (uses, allowed) => {
+          this.set({ uses });
+          this.bridge.notify('ui/notifications/host-context-changed', { allowed });
+        },
+      },
+    );
+    this.answered = new ViewAnswers(opening.session_id, (changed) =>
+      this.bridge.notify('clio/answer/changed', changed),
+    );
+    this.state = { ...this.state, uses: this.use.uses };
     this.bridge = new ViewBridge(
       opening.id,
       () => this.frame?.contentWindow,
       this.withOff(this.answers()),
       {
         'ui/notifications/initialized': () => this.set({ drawn: true }),
-        'clio/leave': () => this.around.onLeave(),
+        'clio/leave': () => {
+          this.around.enlarge?.set(false);
+          this.around.onLeave();
+        },
         'notifications/cancelled': (id) => {
           this.data.end(id);
           this.proposals.withdraw(id);
+          this.use.end(id);
+          this.answered.end(id);
         },
       },
     );
@@ -192,7 +230,10 @@ export class PageSession {
       hostSettled: (settled) => this.set({ hosts: this.askedBut(settled) }),
       accessRequested: (access) => this.set({ access }),
       accessSettled: () => this.set({ access: undefined }),
-      reload: () => this.reload(),
+      reload: ({ allowed }) => {
+        this.use.granted(allowed);
+        this.reload();
+      },
       changed: (what) => this.changed(what),
       recheck: () => {
         this.around.onRecheck();
@@ -204,6 +245,8 @@ export class PageSession {
       stop();
       this.data.clear();
       this.proposals.clear();
+      this.use.clear();
+      this.answered.clear();
     };
   }
 
@@ -211,7 +254,10 @@ export class PageSession {
   surround(around: PageSurroundings): void {
     const { locator } = around;
     const moved = locator !== undefined && locator !== this.around.locator;
+    const was = this.enlarged;
     this.around = around;
+    const { enlarged } = this;
+    if (enlarged !== was) this.bridge.notify('ui/notifications/host-context-changed', { enlarged });
     // Before it has loaded, the page reads the newest one as it starts.
     if (moved) this.bridge.request('clio/focus', { locator }).catch(() => undefined);
   }
@@ -221,6 +267,8 @@ export class PageSession {
     this.bridge.restart();
     this.data.clear();
     this.proposals.clear();
+    this.use.clear();
+    this.answered.clear();
     this.set({
       loads: this.state.loads + 1,
       drawn: false,
@@ -259,10 +307,13 @@ export class PageSession {
   };
 
   readonly answerAccess = async (allow: boolean): Promise<void> => {
-    const file = this.state.access?.file ?? '';
-    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file }));
+    const { file = '', capability = '' } = this.state.access ?? {};
+    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file, capability }));
     this.set({ access: undefined });
   };
+
+  /** The person turned something the page uses on or off, for this view. */
+  readonly turn = (capability: PageCapability, on: boolean): void => this.use.turn(capability, on);
 
   private set(changes: Partial<PageState>): void {
     this.state = { ...this.state, ...changes };
@@ -271,6 +322,22 @@ export class PageSession {
 
   private askedBut(asked: HostAsked): ViewHostRequested[] {
     return this.state.hosts.filter((question) => !sameAsk(question, asked));
+  }
+
+  /** The page has the room of the conversation too; one in the left bar always does. */
+  private get enlarged(): boolean {
+    return this.around.enlarge?.enlarged ?? this.opening.placement === 'page';
+  }
+
+  /** The canvas's own enlarge control, used for the page while the person looks at it. */
+  private enlarge(enlarged: boolean): { enlarged: boolean } {
+    const { enlarge } = this.around;
+    if (!enlarge) return { enlarged: this.enlarged };
+    if (!this.frame?.checkVisibility())
+      // i18n-ignore: an error for the page's author, in English like the protocol
+      throw new ViewProtocolError('unavailable', 'The view is behind another tab now.');
+    enlarge.set(enlarged);
+    return { enlarged };
   }
 
   private changed({ file, companions, follows }: ViewChanged): void {
@@ -323,6 +390,24 @@ export class PageSession {
           sessionId: opening.session_id,
         }),
       'clio/draft': ({ text }) => (offerDraft(opening.view, text), {}),
+      'clio/enlarge': ({ enlarged }) => this.enlarge(enlarged),
+      'clio/answer': async ({ thinking }, { id, signal }) => {
+        for (const needed of thinking ? (['answer', 'thinking'] as const) : (['answer'] as const))
+          if (!(await this.use.ask(needed, signal)))
+            throw new ViewProtocolError(
+              'refused',
+              // i18n-ignore: an error for the page's author, in English like the protocol
+              `The person does not let this view read the agent's ${needed}.`,
+            );
+        return this.answered.follow(id, thinking);
+      },
+      'clio/listen': listenFor(opening, {
+        listening: (listening) => this.set({ listening }),
+        maySend: () => this.use.allowed.includes('send_messages'),
+        reveal: () => this.around.enlarge?.set(false),
+      }),
+      'clio/allow': this.use.allow,
+      'clio/media': this.use.media,
       'clio/link': ({ url }, { signal }) => this.ask(url, signal),
       'clio/unsupported': ({ message }) => (this.around.onUnsupported?.(message), {}),
     };
@@ -352,6 +437,8 @@ export class PageSession {
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         view: { plugin, id, title: opening.title, placement: opening.placement },
         companions: this.companions,
+        allowed: this.use.allowed,
+        enlarged: this.enlarged,
         ...(this.file ? { file: this.file } : {}),
         ...(locator ? { locator } : {}),
         ...(memory === undefined ? {} : { memory }),

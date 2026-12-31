@@ -331,6 +331,12 @@ const CAPABILITIES: Record<CardCapability, string> = {
   paths: t`keep files in a folder of its own`,
   web: t`read from the web`,
   file: t`read the file open in its viewer`,
+  live_connections: t`any computer, with live audio, video and data connections from its views. No browser can limit where they go, so what a view shows and hears can be sent there`,
+  microphone: t`hear your microphone in its views`,
+  camera: t`see your camera in its views`,
+  answer: t`read the agent’s answers as they are written`,
+  thinking: t`read the agent’s visible thinking as it is written`,
+  send_messages: t`send what you say as your message`,
 };
 
 /** A view's title for the person. */
@@ -585,7 +591,11 @@ function phraseOf(line: PluginCardLine): Phrase | undefined {
     case 'requires':
       return [line.member ? 'brings' : 'requires', requires(line)];
     case 'uses':
-      return ['uses', said(CAPABILITIES, line.capability)];
+      return [
+        // It is about where data goes, beside the hosts.
+        line.capability === 'live_connections' ? 'online' : 'uses',
+        said(CAPABILITIES, line.capability),
+      ];
     case 'behavior':
       return ['behaviors', behavior(line)];
     case 'view':
@@ -657,8 +667,10 @@ export function wholeCardRows(
     ),
   );
   if (!card.confined || card.kind !== 'plugin') return rows;
-  const reaches = card.lines.some(({ kind }) =>
-    ['online', 'sign_in', 'hands_work', 'connection', 'identity'].includes(kind),
+  const reaches = card.lines.some(
+    (line) =>
+      ['online', 'sign_in', 'hands_work', 'connection', 'identity'].includes(line.kind) ||
+      (line.kind === 'uses' && line.capability === 'live_connections'),
   );
   if (!reaches) {
     const nowhere: CardRow = {

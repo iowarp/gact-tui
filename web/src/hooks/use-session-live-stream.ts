@@ -44,6 +44,7 @@ import {
   serviceStillStarting,
   serviceUnreachable,
 } from '@/lib/connection-attempt';
+import { useFollowedInBackground } from '@/lib/streaming/background-followers';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import {
   isCursorEpochResetGap,
@@ -125,6 +126,8 @@ export function useSessionLiveStream({
   const [documentVisible, setDocumentVisible] = useState(
     () => document.visibilityState === 'visible',
   );
+  const inBackground = useFollowedInBackground();
+  const followed = documentVisible || inBackground;
   // Every transcript refetch carries a newer cursor. Read only when a connection
   // starts: as a dependency it aborted and reopened the stream on each refetch.
   const initialCursorRef = useRef(initialCursor);
@@ -169,14 +172,14 @@ export function useSessionLiveStream({
   }, []);
 
   useEffect(() => {
-    if (!expected || !sessionId || !documentVisible) return;
+    if (!expected || !sessionId || !followed) return;
     const { claimStream, releaseStream } = useLiveStore.getState();
     claimStream();
     return releaseStream;
-  }, [documentVisible, expected, sessionId]);
+  }, [expected, followed, sessionId]);
 
   useEffect(() => {
-    if (!enabled || !sessionId || !documentVisible) return;
+    if (!enabled || !sessionId || !followed) return;
     const { claimStream, releaseStream } = useLiveStore.getState();
     claimStream();
     const controller = new AbortController();
@@ -1169,7 +1172,7 @@ export function useSessionLiveStream({
     };
   }, [
     applyFrames,
-    documentVisible,
+    followed,
     enabled,
     mergeSnapshots,
     queryClient,

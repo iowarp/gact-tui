@@ -1852,6 +1852,18 @@ msgstr "{agent}はすでに{url}で実行中ですが、このアプリからサ
 msgid "{agent} is connected to memory storage."
 msgstr "{agent}はメモリーのストレージに接続しています。"
 
+#: src/components/clio/plugin-view/page-listening.tsx
+msgid "{agent} is listening"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-listening.tsx
+msgid "{agent} is listening. What you say is sent when you stop."
+msgstr ""
+
+#: src/components/clio/plugin-view/page-listening.tsx
+msgid "{agent} is listening. What you say waits in the message box."
+msgstr ""
+
 #: src/lib/auth-delegations.ts
 msgid "{agent} is not installed on that machine yet."
 msgstr "そのマシンにはまだ {agent} がインストールされていません。"
@@ -6357,6 +6369,30 @@ msgstr "{via}モードがこのプラグインを会話に追加します。"
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via}にはこのプラグインが必要です。削除すると、これを必要とするものも削除されます。"
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to follow what the agent answers in this conversation, and {plugin} does not list it. It can pass that on to the hosts {plugin} may reach."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to follow what the agent thinks in this conversation, and {plugin} does not list it. It can pass that on to the hosts {plugin} may reach."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to hear your microphone, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to open a live audio and video connection, and {plugin} does not list it. {agent} cannot limit where it goes, so what the view shows and hears can be sent to any computer."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants what you say to {agent} sent when you stop talking, and {plugin} does not list it. Without it, the words wait in the message box until you send them."
+msgstr ""
+
 #: src/components/clio/plugin-view/plugin-file-view.tsx
 msgid "{viewer} cannot show this file"
 msgstr ""
@@ -9875,6 +9911,10 @@ msgstr "任意の{scope}"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any {workspace}"
 msgstr "任意の{workspace}"
+
+#: src/lib/plugin-card-text.ts
+msgid "any computer, with live audio, video and data connections from its views. No browser can limit where they go, so what a view shows and hears can be sent there"
+msgstr ""
 
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Any configured provider"
@@ -19869,6 +19909,7 @@ msgstr "完了"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/plugin-view/page-listening.tsx
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
@@ -24293,6 +24334,10 @@ msgstr "ヘルス：{status}"
 msgid "Healthy"
 msgstr "正常"
 
+#: src/lib/plugin-card-text.ts
+msgid "hear your microphone in its views"
+msgstr ""
+
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "Heat by"
 msgstr "ヒートの単位"
@@ -27894,12 +27939,24 @@ msgstr ""
 msgid "Let {plugin} delete data at {host}?"
 msgstr ""
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} open live audio and video connections?"
+msgstr ""
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Let {plugin} read a file outside this workspace"
 msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "Let {plugin} read a file outside this workspace?"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} read the agent’s answers as they are written?"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} read the agent’s visible thinking as it is written?"
 msgstr ""
 
 #: src/components/clio/plugin-view/host-question.ts
@@ -27918,12 +27975,24 @@ msgstr ""
 msgid "Let {plugin} send data to {host}?"
 msgstr ""
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} send what you say as your message?"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} use your {signIn} sign-in at {host}"
 msgstr ""
 
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} use your {signIn} sign-in at {host}?"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} use your camera?"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} use your microphone?"
 msgstr ""
 
 #: src/components/clio/session-behavior-options.ts
@@ -27940,6 +28009,30 @@ msgstr "実行中の会話を完了させる"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Let the {view} view connect to {host}"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view open live audio and video connections"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view read the agent’s answers as they are written"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view read the agent’s visible thinking as it is written"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view send what you say as your message"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view use your camera"
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view use your microphone"
 msgstr ""
 
 #: src/components/clio/permission-operation-labels.ts
@@ -39781,6 +39874,14 @@ msgid "Read task result"
 msgstr "タスクの結果を読み取り"
 
 #: src/lib/plugin-card-text.ts
+msgid "read the agent’s answers as they are written"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "read the agent’s visible thinking as it is written"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
 msgid "read the file open in its viewer"
 msgstr ""
 
@@ -45541,6 +45642,10 @@ msgstr "変更点を見る：{peer}"
 msgid "See whether telemetry is on, where it goes, who configured it, and recent send status."
 msgstr "テレメトリの有効/無効、送信先、設定者、最近の送信状況を確認します。"
 
+#: src/lib/plugin-card-text.ts
+msgid "see your camera in its views"
+msgstr ""
+
 #: src/lib/application-destinations.ts
 msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
 msgstr "{agent}自身のツールが使う Python、npm、ブラウザーのパッケージを確認、追加、削除します。"
@@ -45936,6 +46041,10 @@ msgstr "エージェントに送信"
 #: src/components/clio/send-script-to-background.tsx
 msgid "Send to background"
 msgstr "バックグラウンドへ送る"
+
+#: src/lib/plugin-card-text.ts
+msgid "send what you say as your message"
+msgstr ""
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
@@ -55281,9 +55390,21 @@ msgstr "このビューは会話の外では開けません。"
 msgid "This view cannot show the full sequence of work or all relationships between records."
 msgstr "このビューでは、作業の順序全体やレコード間のすべての関係を表示できません。"
 
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "This view hears your microphone now"
+msgstr ""
+
 #: src/lib/a2ui/reference-failure.ts
 msgid "This view is not attached to a conversation, so its files cannot be loaded."
 msgstr "このビューは会話に紐付いていないため、ファイルを読み込めません。"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "This view may use your camera"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "This view may use your microphone"
+msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "This view needs a registered artifact in a connected {agent} workspace."
@@ -55297,6 +55418,10 @@ msgstr "このビューはもう {server} のものではないため、操作�
 #: src/lib/session-export/archive-workbench.tsx
 msgid "This view requires a live {0} session."
 msgstr "このビューにはライブ {0} セッションが必要です。"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "This view sees your camera now"
+msgstr ""
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "This view uses a catalog this workspace does not have installed."
@@ -55547,7 +55672,23 @@ msgid "To date for {label}"
 msgstr "{label}の終了日"
 
 #: src/components/clio/plugin-approvals.tsx
+msgid "To open live audio and video connections to any computer"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To read the agent’s answers in its views as they are written"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To read the agent’s visible thinking in its views as it is written"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To send what you say in its views as your message"
 msgstr ""
 
 #: src/components/clio/marketplace-github-publish.tsx
@@ -55556,6 +55697,14 @@ msgstr "別のホストで使うには、そのホストの「マーケットプ
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To use your {about} sign-in at {host}"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To use your camera in its views"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
+msgid "To use your microphone in its views"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -59300,6 +59449,10 @@ msgstr "このPDFに表示されないもの"
 msgid "What this run used"
 msgstr "この実行の使用量"
 
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What this view may use"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "What to do next"
 msgstr "次に行うこと"
@@ -59336,6 +59489,14 @@ msgstr "依頼できること"
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"
 msgstr "行ったこと、期待した結果、実際の結果"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you say here is sent when you stop talking"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you say here waits in the message box"
+msgstr ""
 
 #: src/lib/composer-reference-navigation.ts
 msgid "What you summoned has no page of its own."
@@ -60663,6 +60824,10 @@ msgstr "あなたの回答："
 msgid "Your answers"
 msgstr "あなたの回答"
 
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "Your camera is off for this view"
+msgstr ""
+
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Your change could not be saved."
 msgstr "変更を保存できませんでした。"
@@ -60763,6 +60928,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "your messages"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "Your microphone is off for this view"
 msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts

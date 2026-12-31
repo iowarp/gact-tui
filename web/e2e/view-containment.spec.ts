@@ -49,6 +49,8 @@ async function appOn(browser: Browser, listeners: Listeners): Promise<Page> {
   const page = await context.newPage();
   await page.goto(`${listeners.recorderUrl}/harness`);
   await page.evaluate(installHarness);
+  // A browser lets no page start sound before the person has used the app.
+  await page.mouse.click(5, 5);
   return page;
 }
 
@@ -166,6 +168,52 @@ test.describe('a plugin page stays in its frame', () => {
       const { requests, refused } = judge(listeners, openings);
       expect([...requests, ...refused]).toEqual(expect.arrayContaining([...CONTROL]));
     } finally {
+      listeners.stop();
+    }
+  });
+
+  test('a live connection opens once it is stated or allowed, and nothing else does', async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const listeners = await startListeners(agentUrl);
+    const engine = engineOf(browser);
+    const run = async (holder: Plugin, opening: { id: string; frame: string }) => {
+      const page = await appOn(browser, listeners);
+      await show(page, listeners, opening, 'everything');
+      await page.context().close();
+      const got = judge(listeners, [opening.id]);
+      listeners.records.length = 0;
+      await holder.close(opening.id);
+      return got;
+    };
+    let stated: Plugin | undefined;
+    try {
+      // Not stated: asked about, as a host is, and open from the next load on.
+      const opening = await plugin.open(engine);
+      const told = plugin.allow(opening.id, 'live_connections');
+      const types = async (): Promise<string[]> =>
+        (await plugin.events(opening.id)).map(({ type }: { type: string }) => type);
+      await expect.poll(types).toEqual(['view.access.requested']);
+      await plugin.answerAccess(opening.id, 'live_connections', true);
+      expect(await told).toEqual({ allowed: true });
+      expect(await types()).toContain('view.reload');
+      const allowed = await run(plugin, opening);
+      // Installed anew, what was allowed has gone with it.
+      stated = await installHostilePlugin(agentUrl, { capabilities: ['live_connections'] });
+      const open = await stated.open(engine);
+      expect([open.containment, open.allowed]).toEqual(['requests_only', ['live_connections']]);
+      for (const got of [allowed, await run(stated, open)]) {
+        expect(got.worked).toEqual([...WORKS].sort());
+        expect(got.connections).toContain('live');
+        // CLIO's own service and the vault behind it, the devices, every other host: closed.
+        expect(got.requests).toEqual([]);
+        expect(got.refused).toEqual([]);
+      }
+    } finally {
+      stated?.remove();
+      plugin.remove();
+      plugin = await installHostilePlugin(agentUrl);
       listeners.stop();
     }
   });
