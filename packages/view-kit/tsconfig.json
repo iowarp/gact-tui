@@ -7,7 +7,8 @@
     "jsx": "react-jsx",
     // As in web/tsconfig.app.json: the app compiles these sources too.
     "noUncheckedIndexedAccess": false,
-    "types": ["vite/client"]
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"]
   },
-  "include": ["src/**/*", "vite.config.ts"]
+  "include": ["src/**/*", "vite.config.ts", "vite.react.config.ts"]
 }

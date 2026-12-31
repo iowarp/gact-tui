@@ -2,20 +2,31 @@
 // clio-agent serves a copy of them to every page, and has no build of its own for them.
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const made = mkdtempSync(join(tmpdir(), 'view-kit-'));
+
+/** Each file of a folder and its content. */
+const read = (folder) =>
+  JSON.stringify(
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .sort()
+      .map((path) => [relative(folder, path), readFileSync(path, 'base64')]),
+  );
+
 try {
-  await build({ root, logLevel: 'error', build: { outDir: made } });
-  const read = (folder) =>
-    JSON.stringify(
-      readdirSync(folder)
-        .sort()
-        .map((name) => [name, readFileSync(join(folder, name), 'utf8')]),
-    );
+  for (const configFile of ['vite.config.ts', 'vite.react.config.ts'])
+    await build({
+      root,
+      configFile: join(root, configFile),
+      logLevel: 'error',
+      build: { outDir: made },
+    });
   if (read(made) !== read(join(root, 'served'))) {
     console.error(
       'packages/view-kit/served is not the build of its sources. Run ' +

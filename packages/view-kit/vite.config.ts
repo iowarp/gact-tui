@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   build: {
     target: 'es2022',
+    // CLIO shows a page in a current engine: `light-dark()` stays as written.
+    cssTarget: ['chrome123', 'firefox120', 'safari17.5'],
     outDir: 'served',
     emptyOutDir: true,
     minify: true,

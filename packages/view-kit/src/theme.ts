@@ -4,7 +4,7 @@ import type { ViewContext } from '@clio/core/v3';
  * CLIO's look, for a page: the MCP Apps style variables (`--color-background-primary`,
  * `--font-sans`, `--border-radius-md`...) with the values of the theme in use, light or dark.
  * `view-kit.css` gives them defaults, the spacing steps `--space-1` to `--space-8`, and the look
- * of plain HTML.
+ * of plain HTML. The theme's own tokens come too, as `--clio-<token>`, for `view-kit-react.css`.
  */
 
 /** Put the theme, light or dark, and the language on the page. `connect` does it by itself. */
