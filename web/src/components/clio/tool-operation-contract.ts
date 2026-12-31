@@ -154,6 +154,8 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     ...define(t({ message: 'Save', context: 'verb: tool action' }), 'declared', 'path'),
     instruction: 'content',
   },
+  knowledge_create: define(t`Create note`, 'declared', 'path'),
+  knowledge_edit: define(t`Edit note`, 'declared', 'path'),
   connected_data_ndp_organizations: search(t`Find publishers`),
   connected_data_search_ndp: search(t`Search datasets`),
   connected_data_ndp_endpoint_connect: define(

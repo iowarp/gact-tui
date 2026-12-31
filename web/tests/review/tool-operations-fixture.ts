@@ -1,5 +1,6 @@
 import type { Artifact, SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import offerPluginTools from './fixtures/offer-plugin-tools.json';
+import { partialChangeTools } from './fixtures/partial-change-tools';
 
 // Labelled synthetic tool calls for the tool-operations review page.
 
@@ -1130,6 +1131,7 @@ export const fixture: {
       state: 'failed',
       error: "bundled file 'missing.md' not found in skill 'work-with-ndp'",
     },
+    ...partialChangeTools,
     ...looks,
     ...scriptTools,
     ...ownTools,
