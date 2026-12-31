@@ -39,8 +39,3 @@ export function shareA2uiCatalogRows(
   });
   return { ...result, rows };
 }
-
-/** Test seam: forget every shared row. */
-export function resetSharedA2uiCatalogRows(): void {
-  sharedRows.clear();
-}

@@ -55,18 +55,6 @@ export function toolTiming(tool: ToolInvocation | undefined, now: number): ToolT
   return { runMs, waitMs, startupMs, totalMs, waits, startups };
 }
 
-/** Tick only mounted active calls with a real start time, and stop at completion. */
-export function useToolDuration(tool: ToolInvocation | undefined): number | undefined {
-  const ticking = Boolean(
-    tool &&
-      (tool.state === 'running' || tool.state === 'pending') &&
-      !tool.completed_at &&
-      Number.isFinite(Date.parse(tool.started_at ?? '')),
-  );
-  const now = useSharedNow(ticking);
-  return toolDuration(tool, now);
-}
-
 /** Live work/wait timing for a single tool invocation. */
 export function useToolTiming(tool: ToolInvocation | undefined): ToolTiming {
   const ticking = Boolean(

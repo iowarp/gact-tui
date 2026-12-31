@@ -22,8 +22,6 @@ export interface ComputeAction {
   sourceComponentId: string;
 }
 
-export type ComputeEndpointStatus = 'ready' | 'needs_sign_in' | 'unavailable' | 'checking';
-
 export interface ComputeEndpoint {
   id: string;
   title: string;

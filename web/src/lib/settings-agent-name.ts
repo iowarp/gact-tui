@@ -19,21 +19,6 @@ export function resolvedAgentName({
 }
 
 /**
- * The bare product/agent name for Settings (e.g. "CLIO" for "CLIO School" and
- * "CLIO local"): the connected default agent's name, falling back to the
- * brand's agent noun.
- */
-export function agentBaseName({
-  defaultAgentRef,
-  agents,
-}: {
-  defaultAgentRef?: string;
-  agents?: readonly AgentEntry[];
-}): string {
-  return resolvedAgentName({ defaultAgentRef, agents }) || vocab.agent;
-}
-
-/**
  * Format an already-resolved base product/agent name into the Settings
  * Agent-scope label ("CLIO local", "CLIO on gpu-01", or the connection's own
  * label).
@@ -54,29 +39,6 @@ export function formatAgentScopeName({
   } catch {
     return name;
   }
-}
-
-/**
- * The agent an Agent-scope Settings page applies to: the connection's own
- * label, or the service's default agent and where it runs ("CLIO local",
- * "CLIO on gpu-01"). Falls back to the brand's agent noun.
- */
-export function agentScopeName({
-  label,
-  endpoint,
-  defaultAgentRef,
-  agents,
-}: {
-  label?: string;
-  endpoint: string;
-  defaultAgentRef?: string;
-  agents?: readonly AgentEntry[];
-}): string {
-  return formatAgentScopeName({
-    label,
-    endpoint,
-    name: agentBaseName({ defaultAgentRef, agents }),
-  });
 }
 
 /**

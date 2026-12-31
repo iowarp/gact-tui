@@ -12,9 +12,6 @@ export const MIN_VIEWPORT_HEIGHT = 240;
 /** Never taller than this fraction of the window — leaves room for the composer and header chrome above it. */
 export const MAX_VIEWPORT_HEIGHT_RATIO = 0.85;
 
-/** First-open height for a surface with no remembered size yet. */
-export const DEFAULT_VIEWPORT_HEIGHT = 480;
-
 const STORAGE_PREFIX = 'clio.a2ui-viewport-height';
 
 function viewportHeightStorageKey(surfaceKey: string): string {
@@ -67,14 +64,4 @@ export function persistViewportHeight(surfaceKey: string, height: number): void 
   } catch (error) {
     console.warn('a2ui viewport height write skipped reason=session_storage_unavailable', error);
   }
-}
-
-/** The height to open a surface's viewport at: its remembered height, clamped, or the default. */
-export function initialViewportHeight(surfaceKey: string, windowInnerHeight: number): number {
-  const persisted = readPersistedViewportHeight(surfaceKey);
-  if (persisted !== undefined) return clampViewportHeight(persisted, windowInnerHeight);
-  const max = maxViewportHeight(windowInnerHeight);
-  // A first-open tray must leave room to grow. Otherwise a 720px window opens
-  // at its CSS ceiling and the Resize button appears to do nothing.
-  return clampViewportHeight(Math.min(DEFAULT_VIEWPORT_HEIGHT, max - 96), windowInnerHeight);
 }

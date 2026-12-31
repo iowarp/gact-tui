@@ -311,21 +311,6 @@ export function getToolResultBlocks(
     });
 }
 
-/** Move compact file facts into the shared trailing header cluster. */
-export function getToolHeaderMetadata(tool: ToolInvocation): string | undefined {
-  const subject = getToolSubject(tool);
-  const summary = tool.presentation?.summary?.trim() ?? '';
-  if (tool.name === 'workspace_resource_search') {
-    const input =
-      tool.input !== null && typeof tool.input === 'object' && !Array.isArray(tool.input)
-        ? (tool.input as Record<string, unknown>)
-        : undefined;
-    const query = typeof input?.query === 'string' ? input.query.trim() : '';
-    if (query) return t`for “${query}”`;
-  }
-  return subject?.target === 'file' && /^\d[\d,]*\s+bytes?$/iu.test(summary) ? summary : undefined;
-}
-
 const DECLARED_TOOL_STATUSES = new Set<ClioStatusValue>([
   'interrupted',
   'succeeded',

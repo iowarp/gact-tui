@@ -204,12 +204,6 @@ export function mcpAppKeptInline(appInstanceId: string): boolean {
   return Boolean(entry?.keptInline && entry.placement === 'inline');
 }
 
-/** Whether "Return to conversation" puts the App back in a card (it is the latest). */
-export function mcpAppCanReturn(appInstanceId: string): boolean {
-  const entry = useMcpAppLiveSetStore.getState().apps[appInstanceId];
-  return Boolean(entry && isLatest(entry));
-}
-
 /**
  * A tab the workbench restored holds its App's frame (MA19), so it claims the App
  * before the transcript notes it as inline. Without the claim, a restored tab of a
@@ -515,9 +509,3 @@ export function useShownMcpAppIds(): ReadonlySet<string> {
   return useMemo(() => new Set(key ? key.split('\n') : []), [key]);
 }
 
-/** Test seam: forget every App. */
-export function resetMcpAppLiveSet(): void {
-  notedOrder.clear();
-  notedCount = 0;
-  useMcpAppLiveSetStore.setState({ apps: {}, latest: {} });
-}

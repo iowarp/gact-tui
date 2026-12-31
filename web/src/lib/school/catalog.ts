@@ -1,4 +1,3 @@
-import { inTauri } from '@/lib/transport/tauri-runtime';
 import type { CatalogEntry, TutorialId } from './types';
 import { t } from '@lingui/core/macro';
 
@@ -65,10 +64,6 @@ export function schoolCatalog(): readonly CatalogEntry[] {
       load: () => import('./tutorials/remote-deploy'),
     },
   ];
-}
-
-export function visibleSchoolCatalog(desktop = inTauri()): readonly CatalogEntry[] {
-  return schoolCatalog().filter((entry) => entry.requires !== 'desktop' || desktop);
 }
 
 export function findCatalogEntry(id: TutorialId): CatalogEntry | undefined {

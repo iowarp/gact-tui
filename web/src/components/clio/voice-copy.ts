@@ -20,14 +20,6 @@ export function formatVoiceBytes(bytes: number): string {
   return t`${value} MB`;
 }
 
-export function formatVoiceSpeed(bytesPerSecond: number | null): string | null {
-  if (bytesPerSecond === null || !Number.isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
-    return null;
-  }
-  const mbps = (bytesPerSecond / 1_000_000).toFixed(1);
-  return t`${mbps} MB/s`;
-}
-
 export function formatVoiceEta(
   bytesDownloaded: number,
   totalBytes: number,

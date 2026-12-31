@@ -436,24 +436,6 @@ export function useCodeRepoInfo(
   });
 }
 
-export function useCodeSessionRepoInfo(sessionId: string | undefined, enabled = true) {
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  return useQuery({
-    queryKey: [...externalAgentQueryKeys.diff(scope, sessionId ?? ''), 'repo'] as const,
-    enabled: enabled && Boolean(settings.endpoint && sessionId),
-    staleTime: 15_000,
-    retry: false,
-    queryFn: ({ signal }) =>
-      externalAgentRequest<CodeRepoInfo>(
-        settings.endpoint,
-        settings.token,
-        `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/repo`,
-        { signal },
-      ),
-  });
-}
-
 export function useCodeGitStatus(
   sessionId: string | undefined,
   options?: { enabled?: boolean; limit?: number },

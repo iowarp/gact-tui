@@ -349,5 +349,3 @@ export const queryKeys = {
   workspaces: (endpoint: string, scope?: string) =>
     scope ? (['workspaces', endpoint, scope] as const) : (['workspaces', endpoint] as const),
 } as const;
-
-export type ClioQueryKey = ReturnType<(typeof queryKeys)[keyof typeof queryKeys]>;

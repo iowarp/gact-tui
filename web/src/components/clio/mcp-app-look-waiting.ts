@@ -142,8 +142,3 @@ export function revealView(
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   frame?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
 }
-
-/** Tests only: forget every listed look. */
-export function resetWaitingViewLooks(): void {
-  publish([]);
-}

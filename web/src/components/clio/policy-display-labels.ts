@@ -1,4 +1,4 @@
-import type { PolicyProfile, TelemetryRuntimeStatus } from '@clio/core/v3';
+import type { PolicyProfile } from '@clio/core/v3';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /** Human-readable provider options for Step 2 of the Policy Wizard and policy summaries. */
@@ -95,23 +95,10 @@ export function rolloutRingLabel(ring: string | null | undefined): string {
   return t`Everyone`;
 }
 
-export function deploymentModeLabel(mode: string | undefined): string {
-  if (mode === 'hub') return t`Organization Hub`;
-  if (mode === 'enterprise') return t`Enterprise managed`;
-  return t`Personal workstation`;
-}
-
 export function collectorSourceLabel(source: string | undefined): string {
   if (source === 'policy') return t`Organization policy`;
   if (source === 'environment') return t`System environment`;
   if (source === 'hub_enrollment') return t`Hub enrollment`;
-  return t`Not configured`;
-}
-
-export function flowceptConfirmationLabel(status: string | undefined): string {
-  if (status === 'confirmed') return t`Confirmed`;
-  if (status === 'pending') return t`Pending database check`;
-  if (status === 'failed') return t`Unreachable`;
   return t`Not configured`;
 }
 
@@ -249,28 +236,3 @@ export function formatBytes(bytes: number): string {
   return t`${ph({ count: (bytes / (1024 * 1024 * 1024)).toFixed(2) })} GB`;
 }
 
-/** Generate a ready-to-paste AI & Provenance Disclosure statement for papers and reports. */
-export function buildAiProvenanceDisclosure(
-  profile: PolicyProfile | null | undefined,
-  status: TelemetryRuntimeStatus | null | undefined,
-): string {
-  const org = profile?.organization || t`Personal workstation`;
-  const policyName = profile?.name || t`Personal default`;
-  const providers = profile?.models?.allowed_providers?.length
-    ? profile.models.allowed_providers.map(providerLabel).join(', ')
-    : t`User-selected providers`;
-  const agentic = agenticStoreLabel(status?.agentic_store ?? profile?.provenance?.agentic?.store);
-  const artifacts = artifactsProviderLabel(
-    status?.artifacts_provider ?? profile?.provenance?.artifacts?.provider,
-  );
-  const telemetryLine = status?.otel_enabled
-    ? t`Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted).`
-    : t`Production telemetry: disabled (all operational records remain local).`;
-  return [
-    t`AI & Provenance Disclosure`,
-    t`Organization policy: ${ph({ policy: policyName })} (${ph({ org })})`,
-    t`Approved model providers: ${ph({ providers })}`,
-    t`Provenance tracking: ${ph({ agentic })} for agentic steps; ${ph({ artifacts })} for scientific artifacts.`,
-    telemetryLine,
-  ].join('\n');
-}

@@ -418,10 +418,6 @@ export function hostPortError(kind: PolicyKind, subject: string): string | undef
     : t`Use a port from 1 to 65535, like github.com:22.`;
 }
 
-export function priorityError(priority: string): string | undefined {
-  return priority !== '' && !/^-?\d+$/.test(priority.trim()) ? t`Use a whole number.` : undefined;
-}
-
 /**
  * Each rule's rank among the rules' priorities, counted from the lowest (1), so
  * "Priority N" stays small and positive while higher still wins. The agent

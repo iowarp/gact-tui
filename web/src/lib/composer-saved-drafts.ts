@@ -57,12 +57,6 @@ export function deleteSavedDraft(key: string, id: string) {
     );
 }
 
-/** Test seam: forget every saved draft. */
-export function clearSavedDrafts() {
-  drafts.clear();
-  for (const listener of listeners) listener();
-}
-
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {

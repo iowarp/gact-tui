@@ -345,12 +345,6 @@ export function toolActivityName(tool: ToolInvocation): string {
   return t`${action} ${subject}`;
 }
 
-/** How long a finished call worked, excluding human approval waits when recorded. */
-export function toolDurationMs(tool: ToolInvocation): number | undefined {
-  const timing = toolTiming(tool, Date.now());
-  return timing.runMs;
-}
-
 /** Flow and activity fact text: work time alone when no wait or startup, or plain words. */
 export function toolTimingFact(tool: ToolInvocation): string | undefined {
   const timing = toolTiming(tool, Date.now());

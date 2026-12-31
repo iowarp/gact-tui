@@ -25,10 +25,6 @@ export function openVariantTries(detail: OpenVariantTryDetail): void {
   window.dispatchEvent(new CustomEvent(OPEN_VARIANT_TRY_EVENT, { detail }));
 }
 
-export function variantTryTabId(variantsId: string, tryIndex: number): string {
-  return `variant-try:${variantsId}:${tryIndex}`;
-}
-
 function formatScore(score: number): string {
   return score.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }

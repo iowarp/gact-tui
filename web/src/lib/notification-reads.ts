@@ -100,8 +100,3 @@ export function markConversationSeen(sessionId: string, at = new Date().toISOStr
     .slice(0, MAX_SEEN);
   update({ ...reads, seen: Object.fromEntries(entries) });
 }
-
-/** Tests start each case from empty storage. */
-export function resetNotificationReadsForTest() {
-  current = undefined;
-}

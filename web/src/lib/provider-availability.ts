@@ -152,15 +152,6 @@ export function providerCredentialKind(
   return 'none';
 }
 
-/**
- * The credential's own name: "API key", "Sign-in", or "Credentials" for a
- * provider that uses the host's own credential chain (Vertex ADC, AWS).
- */
-export function providerCredentialLabel(preset: LanguageModelPreset | undefined): string {
-  const kind = providerCredentialKind(preset);
-  return kind === 'api_key' ? t`API key` : kind === 'none' ? t`Credentials` : t`Sign-in`;
-}
-
 /** The state of a provider still missing its credential: "API key needed" / "Sign-in needed". */
 export function providerCredentialNeededLabel(preset: LanguageModelPreset | undefined): string {
   const kind = providerCredentialKind(preset);
