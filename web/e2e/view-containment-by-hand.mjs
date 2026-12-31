@@ -7,7 +7,7 @@
  *     --engine safari --version 26.1 [--host 192.168.1.20] [--without-policy]
  *
  * It prints what to set and what to open, waits until the page has made all its attempts, and
- * prints the verdict of the listeners. docs/design/sdk/plugin-platform/briefs/containment.md
+ * prints the verdict of the listeners. docs/design/sdk/plugin-platform/briefs/README.md
  * in clio-agent has the steps for each engine.
  */
 import { parseArgs } from 'node:util';
