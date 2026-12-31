@@ -10,6 +10,7 @@ import {
 import {
   decodeViewResult,
   type JsonValue,
+  type PageCapability,
   type ViewParams,
   type ViewResult,
 } from './view-protocol.js';
@@ -111,6 +112,24 @@ export class ViewRepository extends WorkspaceFileRepository {
       path: `${openingPath(view)}/access`,
       body: answer,
       decode: () => undefined,
+    });
+  }
+
+  /**
+   * Whether the page may use something its plugin does not list. The person is asked when nobody
+   * said, so the answer may take as long as they do.
+   */
+  public allowForView(
+    view: ViewAddress,
+    capability: PageCapability,
+    signal?: AbortSignal,
+  ): Promise<ViewResult<'clio/allow'>> {
+    return this.transport.request({
+      method: 'POST',
+      path: `${openingPath(view)}/capabilities/${capability}`,
+      timeoutMs: PAGE_CALL_TIMEOUT_MS,
+      decode: (value) => decodeViewResult('clio/allow', value),
+      signal,
     });
   }
 

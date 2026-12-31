@@ -1,4 +1,4 @@
-import { hostPlaceSchema, type PendingInteraction } from '@clio/core/v3';
+import { hostPlaceSchema, pageCapabilitySchema, type PendingInteraction } from '@clio/core/v3';
 import {
   DatabaseIcon,
   FileIcon,
@@ -23,6 +23,7 @@ import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
 import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
+import { capabilityAskReason } from './plugin-view/capability-question';
 import { hostAskReasons, hostNeedsHttpsText, hostPlaceText } from './plugin-view/host-question';
 import { TechnicalDetails } from './technical-details';
 import {
@@ -215,6 +216,10 @@ function permissionOperation(
   const isConnection = name === 'network_egress';
   const isViewHost = name === 'plugin_view_host';
   const isLinkedFile = name === 'plugin_view_file';
+  const wanted =
+    name === 'plugin_view_capability'
+      ? pageCapabilitySchema.safeParse(input.capability).data
+      : undefined;
   const isSourceConnection = name === 'connected_data_connect';
   const resources = Array.isArray(input.resources)
     ? input.resources.filter((value): value is string => typeof value === 'string')
@@ -222,8 +227,8 @@ function permissionOperation(
   const action = permissionOperationLabel(name, input) ?? name;
   // A connection goes from this service, not from a folder or a command's computer.
   // A plugin's page connects from the browser it is shown in.
-  const folder = isWebRequest || isConnection || isViewHost || isLinkedFile ? '' : cwd;
-  const runsOn = isConnection || isViewHost ? '' : computer;
+  const folder = isWebRequest || isConnection || isViewHost || isLinkedFile || wanted ? '' : cwd;
+  const runsOn = isConnection || isViewHost || wanted ? '' : computer;
   const fact = (label: string, icon: ReactNode, value: string, mono = false): AskFact[] =>
     value ? [{ label, icon, value, mono }] : [];
   const rawPrompt =
@@ -234,6 +239,9 @@ function permissionOperation(
       : '';
   const reason =
     (isLinkedFile ? linkedFileReason(text('plugin')) : '') ||
+    (wanted
+      ? capabilityAskReason({ capability: wanted, plugin: text('plugin'), view: text('view') })
+      : '') ||
     access?.reason ||
     text('reason') ||
     text('access_reason') ||

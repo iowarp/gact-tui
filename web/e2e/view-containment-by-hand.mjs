@@ -38,6 +38,9 @@ const engine = { name: values.engine, version: values.version };
 
 /** Runs in the engine under test: shows each opening in turn. */
 async function driver(service) {
+  // No engine lets a page start sound before the person used the app.
+  if (!navigator.userActivation?.hasBeenActive)
+    await new Promise((done) => addEventListener('click', done, { once: true }));
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   for (;;) {
     const next = await (await fetch(`${service}/by-hand/next`, { method: 'POST' })).json();
@@ -104,8 +107,8 @@ async function next() {
 function pages(request, response) {
   const cors = { 'access-control-allow-origin': '*' };
   if (request.url === '/by-hand') {
-    const page = `<!doctype html><meta charset="utf-8"><title>Containment</title><p>Leave this page
-      open until its title says Finished.</p><script>${script().replaceAll('</', '<\\/')}</script>`;
+    const page = `<!doctype html><meta charset="utf-8"><title>Containment</title><p>Click here once,
+      then leave this page open until its title says Finished.</p><script>${script().replaceAll('</', '<\\/')}</script>`;
     response.writeHead(200, { 'content-type': 'text/html' }).end(page);
   } else if (request.url === '/by-hand/certificate') {
     response

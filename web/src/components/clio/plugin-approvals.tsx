@@ -14,16 +14,31 @@ interface Approval {
   kind: Kind;
   /** As the service keeps it: `api.example.org`, `POST api.example.org`, `ndp ndp.example.org`. */
   entry: string;
-  /** The method or the sign-in; empty for a host. */
+  /** The method, the sign-in or the capability; empty for a host. */
   about: string;
   host: string;
 }
 
-const KINDS: readonly Kind[] = ['approved_hosts', 'approved_methods', 'approved_sign_ins'];
+const KINDS: readonly Kind[] = [
+  'approved_hosts',
+  'approved_methods',
+  'approved_sign_ins',
+  'approved_capabilities',
+];
+
+/** What its pages may use, as the rest of "You allowed it". */
+function capabilitySentence(capability: string): string {
+  if (capability === 'live_connections')
+    return t`To open live audio and video connections to any computer`;
+  if (capability === 'microphone') return t`To use your microphone in its views`;
+  if (capability === 'camera') return t`To use your camera in its views`;
+  return capability;
+}
 
 function approvalsOf(approvals: Approvals): Approval[] {
   return KINDS.flatMap((kind) =>
     approvals[kind].map((entry) => {
+      if (kind === 'approved_capabilities') return { kind, entry, about: entry, host: '' };
       const space = kind === 'approved_hosts' ? -1 : entry.lastIndexOf(' ');
       return {
         kind,
@@ -43,6 +58,8 @@ function sentenceOf({ kind, about, host }: Approval): string {
       return t`To send ${about} requests to ${host}`;
     case 'approved_sign_ins':
       return t`To use your ${about} sign-in at ${host}`;
+    case 'approved_capabilities':
+      return capabilitySentence(about);
   }
 }
 
@@ -63,7 +80,7 @@ export function PluginApprovals({
   const withdraw = useMutation({
     mutationFn: ({ kind, about, host }: Approval) =>
       repository.withdrawPluginApproval(reference, {
-        host,
+        ...(kind === 'approved_capabilities' ? { capability: about } : { host }),
         ...(kind === 'approved_methods' ? { method: about } : {}),
         ...(kind === 'approved_sign_ins' ? { sign_in: about } : {}),
       }),

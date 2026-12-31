@@ -6,6 +6,7 @@ import {
   type Artifact,
   type ClioRepository,
   type OpenedViewFile,
+  type PageCapability,
   type ViewAccessRequested,
   type ViewChanged,
   type ViewControls,
@@ -19,6 +20,7 @@ import { formatLocale } from '@/lib/locale-format';
 import { isDarkTheme } from '@clio/view-kit/react/theme-values';
 import { pageThemeVariables } from './page-theme';
 import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
+import { PageAccess, type PageUse } from './requests/access';
 import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
 import { asViewFailure } from './requests/failure';
@@ -65,8 +67,13 @@ export interface PageState {
   lines: readonly string[];
   link: LinkQuestion | undefined;
   hosts: readonly ViewHostRequested[];
-  /** Its plugin's code cannot be confined any more, or is to read a file, until the person says. */
+  /**
+   * Its plugin's code cannot be confined any more, is to read a file, or its page wants to use
+   * something the plugin does not list, until the person says.
+   */
   access: ViewAccessRequested | undefined;
+  /** What the person can turn off for this view. */
+  uses: readonly PageUse[];
 }
 
 /** What surrounds the view now. It changes with a render; the page's connection does not. */
@@ -120,6 +127,7 @@ async function unlessOver(answer: Promise<void>): Promise<void> {
  */
 export class PageSession {
   readonly data: ViewData;
+  private readonly use: PageAccess;
   private readonly bridge: ViewBridge;
   private readonly listeners = new Set<() => void>();
   private frame: HTMLIFrameElement | null = null;
@@ -134,6 +142,7 @@ export class PageSession {
     link: undefined,
     hosts: [],
     access: undefined,
+    uses: [],
   };
 
   constructor(
@@ -146,6 +155,19 @@ export class PageSession {
     this.data = new ViewData(repository, opening, (changed) =>
       this.bridge.notify('clio/data/changed', changed),
     );
+    this.use = new PageAccess(
+      repository,
+      opening,
+      `${settingsKey(around.scope, opening)} switches`,
+      {
+        notify: (method, params) => this.bridge.notify(method, params),
+        changed: (uses, allowed) => {
+          this.set({ uses });
+          this.bridge.notify('ui/notifications/host-context-changed', { allowed });
+        },
+      },
+    );
+    this.state = { ...this.state, uses: this.use.uses };
     this.bridge = new ViewBridge(
       opening.id,
       () => this.frame?.contentWindow,
@@ -153,7 +175,10 @@ export class PageSession {
       {
         'ui/notifications/initialized': () => this.set({ drawn: true }),
         'clio/leave': () => this.around.onLeave(),
-        'notifications/cancelled': (id) => this.data.end(id),
+        'notifications/cancelled': (id) => {
+          this.data.end(id);
+          this.use.end(id);
+        },
       },
     );
   }
@@ -176,7 +201,10 @@ export class PageSession {
       hostSettled: (settled) => this.set({ hosts: this.askedBut(settled) }),
       accessRequested: (access) => this.set({ access }),
       accessSettled: () => this.set({ access: undefined }),
-      reload: () => this.reload(),
+      reload: ({ allowed }) => {
+        this.use.granted(allowed);
+        this.reload();
+      },
       changed: (what) => this.changed(what),
       recheck: () => {
         this.around.onRecheck();
@@ -187,6 +215,7 @@ export class PageSession {
       forget();
       stop();
       this.data.clear();
+      this.use.clear();
     };
   }
 
@@ -203,6 +232,7 @@ export class PageSession {
   readonly reload = (): void => {
     this.bridge.restart();
     this.data.clear();
+    this.use.clear();
     this.set({
       loads: this.state.loads + 1,
       drawn: false,
@@ -241,10 +271,13 @@ export class PageSession {
   };
 
   readonly answerAccess = async (allow: boolean): Promise<void> => {
-    const file = this.state.access?.file ?? '';
-    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file }));
+    const { file = '', capability = '' } = this.state.access ?? {};
+    await unlessOver(this.repository.answerViewAccess(this.opening, { allow, file, capability }));
     this.set({ access: undefined });
   };
+
+  /** The person turned something the page uses on or off, for this view. */
+  readonly turn = (capability: PageCapability, on: boolean): void => this.use.turn(capability, on);
 
   private set(changes: Partial<PageState>): void {
     this.state = { ...this.state, ...changes };
@@ -303,6 +336,8 @@ export class PageSession {
           sessionId: opening.session_id,
         }),
       'clio/draft': ({ text }) => (offerDraft(opening.view, text), {}),
+      'clio/allow': this.use.allow,
+      'clio/media': this.use.media,
       'clio/link': ({ url }, { signal }) => this.ask(url, signal),
       'clio/unsupported': ({ message }) => (this.around.onUnsupported?.(message), {}),
     };
@@ -332,6 +367,7 @@ export class PageSession {
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         view: { plugin, id, title: opening.title, placement: opening.placement },
         companions: this.companions,
+        allowed: this.use.allowed,
         ...(this.file ? { file: this.file } : {}),
         ...(locator ? { locator } : {}),
         ...(memory === undefined ? {} : { memory }),

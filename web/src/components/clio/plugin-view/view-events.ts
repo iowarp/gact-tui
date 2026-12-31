@@ -10,6 +10,7 @@ import {
   type ViewChanged,
   type ViewHostRequested,
   type ViewHostSettled,
+  type ViewReload,
 } from '@clio/core/v3';
 
 /**
@@ -20,11 +21,11 @@ export interface ViewEvents {
   /** The page tried to reach a host its plugin may not; the person is asked. */
   hostRequested: (question: ViewHostRequested) => void;
   hostSettled: (question: ViewHostSettled) => void;
-  /** Nothing can confine its plugin's code now; the person is asked whether it may run. */
+  /** Its plugin needs the person's word: for its code, a file, or what its page wants to use. */
   accessRequested: (question: ViewAccessRequested) => void;
   accessSettled: () => void;
-  /** What the page may load has changed: load its frame again. */
-  reload: () => void;
+  /** What the page may load or use has changed: load its frame again. */
+  reload: (now: ViewReload) => void;
   changed: (what: ViewChanged) => void;
   /** Events may have been missed, or the view's plugin may be gone: check. */
   recheck: () => void;
@@ -72,7 +73,8 @@ export function dispatchViewFrame({ eventName, data }: TransportFrame): void {
     deliver(viewAccessRequestedSchema, (events, row) => events.accessRequested(row));
   else if (eventName === 'view.access.settled')
     deliver(viewAccessSettledSchema, (events) => events.accessSettled());
-  else if (eventName === 'view.reload') deliver(viewReloadSchema, (events) => events.reload());
+  else if (eventName === 'view.reload')
+    deliver(viewReloadSchema, (events, row) => events.reload(row));
   else if (eventName === 'view.changed')
     deliver(viewChangedSchema, (events, row) => events.changed(row));
 }

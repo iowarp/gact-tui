@@ -1,17 +1,26 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import {
+  CameraIcon,
   ExternalLinkIcon,
   FileSymlinkIcon,
   KeyRoundIcon,
+  MicIcon,
   NetworkIcon,
+  RadioTowerIcon,
   ShieldAlertIcon,
 } from 'lucide-react';
-import type { ViewAccessRequested, ViewHostRequested, ViewOpening } from '@clio/core/v3';
+import type {
+  PageCapability,
+  ViewAccessRequested,
+  ViewHostRequested,
+  ViewOpening,
+} from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sentenceGap } from '@/lib/locale-format';
 import { openLink } from '@/lib/open-link';
+import { capabilityAskReason, capabilityAskTitle } from './capability-question';
 import { hostAskReasons, hostAskTitle, hostNeedsHttpsText, hostPlaceText } from './host-question';
 import { linkedFileReason } from '@/lib/plugin-question';
 import type { LinkQuestion } from './page-session';
@@ -181,12 +190,54 @@ function OwnAccessAsk({
   );
 }
 
+const CAPABILITY_ICONS = {
+  live_connections: RadioTowerIcon,
+  microphone: MicIcon,
+  camera: CameraIcon,
+};
+
+/** The view's page wants to use something its plugin does not list. */
+function CapabilityAsk({
+  capability,
+  question,
+  onAnswer,
+}: {
+  capability: PageCapability;
+  question: ViewAccessRequested;
+  onAnswer: (allow: boolean) => Promise<void>;
+}) {
+  const { failed, buttons } = useAnswer(onAnswer);
+  const plugin = question.plugin_title || question.plugin;
+  const Icon = CAPABILITY_ICONS[capability];
+  return (
+    <ViewAsk
+      detail={
+        <>
+          <p>{capabilityAskReason({ capability, plugin, view: question.title })}</p>
+          <p>
+            {capability === 'live_connections'
+              ? t`Your answer holds for the whole plugin. Allowing loads the view again.`
+              : t`Your answer holds for the whole plugin.`}
+          </p>
+          {failed}
+        </>
+      }
+      icon={<Icon />}
+      title={capabilityAskTitle({ capability, plugin })}
+    >
+      {buttons}
+    </ViewAsk>
+  );
+}
+
 /** What the view's plugin needs the person's word for on this computer. */
 export function AccessAsk(props: {
   question: ViewAccessRequested;
   onAnswer: (allow: boolean) => Promise<void>;
 }) {
-  return props.question.file ? <LinkedFileAsk {...props} /> : <OwnAccessAsk {...props} />;
+  const { capability, file } = props.question;
+  if (capability) return <CapabilityAsk capability={capability} {...props} />;
+  return file ? <LinkedFileAsk {...props} /> : <OwnAccessAsk {...props} />;
 }
 
 /** An address the page wants opened: shown whole, and opened by the person's click alone. */

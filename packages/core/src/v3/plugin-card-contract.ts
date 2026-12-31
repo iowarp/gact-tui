@@ -84,6 +84,10 @@ export const cardCapabilities = [
   'paths',
   'web',
   'file',
+  /** For its pages, as the two after it. */
+  'live_connections',
+  'microphone',
+  'camera',
 ] as const;
 export type CardCapability = (typeof cardCapabilities)[number];
 
@@ -356,6 +360,8 @@ export const pluginApprovalsSchema = z.object({
   approved_methods: z.array(z.string()).default([]),
   /** Sign-ins of the person's, each at an address: `ndp ndp.example.org`. */
   approved_sign_ins: z.array(z.string()).default([]),
+  /** What its pages may use, beside what the card names: `microphone`. */
+  approved_capabilities: z.array(z.string()).default([]),
 });
 export type PluginApprovals = z.infer<typeof pluginApprovalsSchema>;
 

@@ -5,6 +5,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import { PageButtons } from './page-controls';
+import { PageUses } from './page-uses';
 import type { PageSession, PageState } from './page-session';
 import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
 import { ph, t } from '@lingui/core/macro';
@@ -33,10 +34,11 @@ export function PageFrame({
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <PageButtons buttons={page.controls.buttons} onUse={session.control} />
+      <PageUses onTurn={session.turn} uses={page.uses} />
       <div className="contents">
         {page.access ? (
           <AccessAsk
-            key={page.access.file}
+            key={`${page.access.capability} ${page.access.file}`}
             onAnswer={session.answerAccess}
             question={page.access}
           />
@@ -54,6 +56,8 @@ export function PageFrame({
         {({ theme }) => (
           <>
             <iframe
+              // Sound, video and its own video on the whole screen: every page may.
+              allow="autoplay *; fullscreen *; picture-in-picture *"
               aria-label={title}
               className={EMBED_IFRAME_FILL_CLASS}
               key={page.loads}

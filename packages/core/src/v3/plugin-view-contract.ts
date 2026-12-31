@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  pageCapabilitySchema,
   viewFileNameSchema,
   viewOffSchema,
   viewPlacementSchema,
@@ -266,6 +267,8 @@ export const viewOpeningSchema = z
     network: z.array(networkHost).default([]),
     /** The hosts the person approved for this plugin, apart from what it declares. */
     approved: z.array(networkHost).default([]),
+    /** What its page may use beyond sound and video: stated by the plugin, or allowed. */
+    allowed: z.array(pageCapabilitySchema).default([]),
     /** Requests answered with `off`, for the page's `ui/initialize`. */
     off: z.array(viewOffSchema).default([]),
   })
@@ -334,8 +337,8 @@ export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
 /**
  * `view.access.requested`: a view's plugin needs the person's word for what it may reach on this
  * computer, and the app is to ask. With a `file`, the open one names that file, outside the
- * workspace, and the plugin is to read it. Without one, the plugin has to start where nothing can
- * confine its code. The answer goes to
+ * workspace, and the plugin is to read it. With a `capability`, its page wants to use that.
+ * Without either, the plugin has to start where nothing can confine its code. The answer goes to
  * `POST /v1/workspaces/{workspace}/views/openings/{opening}/access`.
  */
 export const viewAccessRequestedSchema = z.object({
@@ -346,6 +349,8 @@ export const viewAccessRequestedSchema = z.object({
   title: z.string().min(1),
   /** The path of the file it is to read, on the computer the agent runs on. */
   file: z.string().default(''),
+  /** What its page wants to use, which the plugin does not list; empty for the others. */
+  capability: pageCapabilitySchema.or(z.literal('')).default(''),
 });
 export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
 
@@ -358,7 +363,11 @@ export type ViewAccessSettled = z.infer<typeof viewAccessSettledSchema>;
  * a file holds in the workspace while the service runs.
  */
 export const viewAccessAnswerSchema = z
-  .object({ allow: z.boolean(), file: z.string().default('') })
+  .object({
+    allow: z.boolean(),
+    file: z.string().default(''),
+    capability: pageCapabilitySchema.or(z.literal('')).default(''),
+  })
   .strict();
 export type ViewAccessAnswer = z.infer<typeof viewAccessAnswerSchema>;
 
@@ -367,6 +376,7 @@ export const viewReloadSchema = z.object({
   opening: openingId,
   /** As in the opening, now. */
   approved: z.array(networkHost),
+  allowed: z.array(pageCapabilitySchema).default([]),
 });
 export type ViewReload = z.infer<typeof viewReloadSchema>;
 
