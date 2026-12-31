@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { usePluginQuestion } from '@/hooks/use-plugin-question';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
 import {
   appliesToSentence,
   opensSentence,
@@ -84,6 +85,7 @@ function ReadQuestion({
   responseError,
 }: PluginQuestionCardProps & { asked: PluginQuestion }) {
   const { question, containmentUnknown, refresh, review } = usePluginQuestion(asked);
+  const [changed, markRead] = useChangedSinceOpened(question);
   const [codeOpen, setCodeOpen] = useState(false);
   const [comment, setComment] = useState('');
   const [appliesTo, setAppliesTo] = useState(asked.applies_to);
@@ -108,13 +110,15 @@ function ReadQuestion({
       return onResponse(interaction, {
         action,
         ...(comment.trim() ? { answer: comment.trim() } : {}),
-        ...(input || chosen ? { metadata: { input: { ...input, ...chosen } } } : {}),
+        // The service refuses a yes to a version that is not the one on the card any more.
+        metadata: { input: { ...input, ...chosen, version_id: question.version_id } },
       });
     },
   };
   // What is read in a window is answered there too, with the note written on the card.
   const inWindow = (
     <>
+      {changed ? <Changed onRead={markRead} /> : null}
       <AskError error={responseError} />
       <PluginAnswers {...answers} />
     </>
@@ -122,6 +126,7 @@ function ReadQuestion({
   return (
     <>
       <Frame interaction={interaction} title={pluginQuestionTitle(question)}>
+        {changed ? <Changed onRead={markRead} /> : null}
         <AskBody>
           <AskSection className="mt-1 grid gap-3 text-menu">
             <div className="grid gap-0.5 text-muted-foreground">
@@ -194,6 +199,39 @@ function ReadQuestion({
         />
       ) : null}
     </>
+  );
+}
+
+/** The version of each question the person has seen. The card can be drawn anew meanwhile, as when
+ * the window becomes narrow or they look at another conversation. */
+const SEEN = new Map<string, string>();
+
+/** Whether the agent changed the plugin since the person opened its card, and "I have seen it". */
+function useChangedSinceOpened({
+  question_id: id,
+  version_id: version,
+}: PluginQuestion): [boolean, () => void] {
+  const [seen, setSeen] = useState(() => SEEN.get(id) ?? version);
+  useEffect(() => {
+    SEEN.set(id, seen);
+  }, [id, seen]);
+  return [seen !== version, () => setSeen(version)];
+}
+
+/** The plugin moved on under the person's eyes: the card is about the newer version. */
+function Changed({ onRead }: { onRead: () => void }) {
+  return (
+    <AskSection className="mt-1" data-slot="plugin-changed" role="status">
+      <div className="flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 py-1 pr-1 pl-2.5 text-menu">
+        <RefreshIcon aria-hidden="true" className="size-4 shrink-0" />
+        <p className="min-w-0 flex-1">
+          {t`Changed since you opened this. You would accept the version shown now.`}
+        </p>
+        <Button onClick={onRead} size="xs" type="button" variant="ghost">
+          {t`Got it`}
+        </Button>
+      </div>
+    </AskSection>
   );
 }
 

@@ -64,7 +64,6 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     standalone: t`Ask a question`,
     presentedAction: true,
   },
-  make_plugin: define(t`Create plugin`, 'value', 'name'),
   cron_create: {
     ...define(t({ message: 'Schedule', context: 'verb: tool action' })),
     instruction: 'prompt',
