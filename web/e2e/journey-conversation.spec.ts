@@ -1,5 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  apiJson,
   closeNotifications,
   conversationLog,
   modelJournal,
@@ -109,4 +112,64 @@ test('stream, stop, rewind, branch, reload and switch conversations', async ({ p
   await expect(page).toHaveURL(new RegExp(`/sessions/${other}$`));
   await expect(log.getByText('Reply to echo epsilon.')).toBeVisible();
   await expect(log).not.toContainText('Reply to echo alpha.');
+});
+
+/*
+ * A long file is minutes of a model's time. The person sees it being written: the row names the
+ * file as soon as the agent has, the text grows under it, reading back holds it still, and the
+ * same row becomes the finished call.
+ */
+test('watch a file being written, and stop one', async ({ page, request }) => {
+  const content = Array.from({ length: 300 }, (_, n) => `print("step ${n}")\n`).join('');
+  const write = (path: string, typing_s: number) => ({
+    text: 'Writing it.',
+    calls: [{ name: 'fs_write_file', arguments: { path, content } }],
+    typing_s,
+  });
+  await scriptModel(request, [
+    { when: { user: 'the scan', step: 0 }, reply: write('scan.py', 12) },
+    { when: { user: 'the scan' }, reply: { text: 'The scan is written.' } },
+    { when: { user: 'another', step: 0 }, reply: write('another.py', 90) },
+  ]);
+  const { url, sessionId, root } = await newConversation(request, 'Journey writing');
+  await apiJson(request, 'PATCH', `/v1/sessions/${sessionId}`, { approval_mode: 'bypass' });
+  await page.goto(url);
+  const log = conversationLog(page);
+  await send(page, 'Write the scan.');
+
+  const text = log.getByRole('region', { name: 'What the agent is writing' });
+  await expect(text).toContainText('print("step 40")', { timeout: 60_000 });
+  expect(existsSync(join(root, 'scan.py'))).toBe(false);
+  const row = log.locator('[data-slot="tool-activity"]').last();
+  await expect(row).toContainText('Write file');
+  await expect(row).toContainText('scan.py');
+  await expect(row.locator('[data-slot="tool-writing-extent"]')).toContainText(/\d+ lines/u);
+  const id = await row.getAttribute('id');
+
+  // It follows the end; scrolled up, it stays where the reader is while the text grows.
+  await expect(text).toHaveAttribute('data-following', 'true');
+  await text.hover();
+  await page.mouse.wheel(0, -200);
+  await expect(text).toHaveAttribute('data-following', 'false');
+  const place = await text.evaluate((node) => node.scrollTop);
+  await expect(text).toContainText('print("step 140")');
+  expect(await text.evaluate((node) => node.scrollTop)).toBe(place);
+  await page.getByRole('button', { name: 'Follow the end' }).click();
+  await expect(text).toHaveAttribute('data-following', 'true');
+
+  // The page is opened again while the agent writes: nothing of the text is missing.
+  await page.reload();
+  await expect(text).toContainText('print("step 0")');
+
+  await expect(log.getByText('The scan is written.')).toBeVisible({ timeout: 60_000 });
+  await expect(text).toHaveCount(0);
+  expect(readFileSync(join(root, 'scan.py'), 'utf8')).toBe(content);
+  await expect(log.locator(`[id="${id}"]`)).toHaveCount(1);
+
+  await send(page, 'Write another.');
+  await expect(text).toContainText('print("step 10")', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(log.getByText('Reply cancelled', { exact: true })).toBeVisible();
+  await expect(log.getByText('Writing', { exact: true })).toHaveCount(0);
+  expect(existsSync(join(root, 'another.py'))).toBe(false);
 });

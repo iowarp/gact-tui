@@ -4,11 +4,13 @@ import { FileCodeIcon } from 'lucide-react';
 import { CodeBlock, CodeBlockContent } from '@/components/ai-elements/code-block';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
-import { resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
+import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
 import { cn } from '@/lib/utils';
+import { operationInput } from './tool-operation-data';
 import { ResultDialogContent } from './result-dialog-content';
+import { argumentLanguage, mainArguments } from './tool-writing-model';
 import { CopyAction } from './tool-compact-row';
-import { CODE_ARGUMENT_KEYS, visibleCallArguments } from './tool-call-details-model';
+import { argumentLabel, CODE_ARGUMENT_KEYS, visibleCallArguments } from './tool-call-details-model';
 import { plural, t } from '@lingui/core/macro';
 
 const TEXT_BLOCK_KEYS = ['content', 'prompt', 'message', 'query'];
@@ -41,22 +43,6 @@ function formatArgumentValue(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-function argumentLabel(key: string): string {
-  const labels: Record<string, string> = {
-    cwd: t`Working folder`,
-    background: t`Run in background`,
-    path: t`File`,
-    file_path: t`File`,
-    directory: t`Folder`,
-    offset: t`Start line`,
-    limit: t`Line limit`,
-    pattern: t`Pattern`,
-    query: t`Query`,
-    url: t`URL`,
-  };
-  return labels[key] ?? key;
 }
 
 /** Whether ToolCallArguments will render its header and body for this tool invocation. */
@@ -99,7 +85,26 @@ function detectCodeLanguage(
     // i18n-ignore: programming language identifier
     return { language: resolveCodeLanguage('python') ?? PLAIN_TEXT_LANGUAGE, caption: 'python' };
   }
-  return { language: PLAIN_TEXT_LANGUAGE };
+  const language = primaryKey
+    ? argumentLanguage(tool, [primaryKey], operationInput(tool))
+    : PLAIN_TEXT_LANGUAGE;
+  return language === PLAIN_TEXT_LANGUAGE ? { language } : { language, caption: language };
+}
+
+/**
+ * The frames of a main argument that is not one text: each text it holds by name (the files of
+ * `make_plugin`), or all of it as the JSON it is (the components of a widget).
+ */
+function structuredFrames(
+  key: string,
+  value: unknown,
+): Array<{ name: string; code: string; language: CodeLanguage }> | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const rows = Object.entries(value);
+  if (!Array.isArray(value) && rows.length && rows.every(([, text]) => typeof text === 'string'))
+    return rows.map(([name, code]) => ({ name, code, language: languageForPath(name) }));
+  const code = formatArgumentValue(value);
+  return [{ name: argumentLabel(key), code, language: languageForPath('.json') }];
 }
 
 function FramedToolCode({
@@ -195,14 +200,20 @@ export function ToolCallArguments({ tool, info }: { tool: ToolInvocation; info?:
   // Render a framed, line-numbered code block only for actual code/script/command
   // arguments or multi-line text blocks. Short single-line arguments (like a file
   // path in Read file) read as plain text beside their name.
+  const main = mainArguments(tool.name);
+  const structured = entries.find(
+    ([key, value]) => main.includes(key) && typeof value === 'object',
+  );
+  const frames = structured && structuredFrames(...structured);
   const codeEntry = entries.find(
     ([key, value]) =>
       typeof value === 'string' &&
       value.trim().length > 0 &&
       (CODE_ARGUMENT_KEYS.includes(key) ||
+        (main.includes(key) && value.includes('\n')) ||
         (TEXT_BLOCK_KEYS.includes(key) && value.includes('\n'))),
   );
-  const restEntries = codeEntry ? entries.filter(([key]) => key !== codeEntry[0]) : entries;
+  const restEntries = entries.filter(([key]) => key !== codeEntry?.[0] && key !== structured?.[0]);
 
   const languageEntry = codeEntry
     ? restEntries.find(
@@ -242,6 +253,12 @@ export function ToolCallArguments({ tool, info }: { tool: ToolInvocation; info?:
           title={t`Call arguments`}
         />
       ) : null}
+      {frames?.map(({ name, code, language }) => (
+        <div className="min-w-0 space-y-1" key={name}>
+          <p className="truncate font-mono text-xs text-muted-foreground">{name}</p>
+          <FramedToolCode code={code} language={language} title={name} />
+        </div>
+      ))}
       {extraEntries.length > 0 ? (
         <dl
           className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs"

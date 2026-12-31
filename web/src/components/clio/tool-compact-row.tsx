@@ -100,6 +100,8 @@ export function ToolCompactRow({
   // call has already returned, so the row never shows a done mark beside it.
   const statusLabel = waiting
     ? t`Waiting for you`
+    : tool.writing?.state === 'writing' && active
+      ? t({ message: 'Writing', context: 'the agent types what it gives a tool' })
     : denied
       ? t`Denied`
       : declined

@@ -14,6 +14,8 @@ export interface ScriptRule {
     text?: string;
     calls?: { name: string; arguments?: Record<string, unknown> }[];
     delay_s?: number;
+    /** Seconds over which the arguments of the calls are streamed, in small pieces. */
+    typing_s?: number;
   };
 }
 

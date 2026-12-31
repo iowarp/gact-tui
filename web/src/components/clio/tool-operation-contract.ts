@@ -275,3 +275,34 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   relay_sites: define(t`List sites`, 'declared', 'site'),
   relay_status: define(t`Check job`, 'declared', 'operation_id', 'site'),
 };
+
+/**
+ * The main content of a tool's request: the arguments that hold a text, a script or a layout
+ * rather than a target or an option. They show while the agent writes them (the last one it
+ * has begun), and in a frame of their own once the call has them. One row per such tool; a
+ * tool without one shows each argument under its own name.
+ */
+export const TOOL_MAIN_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
+  ask_user: ['questions', 'question'],
+  connected_data_write: ['content'],
+  create_a2ui_surface: ['components', 'data_model'],
+  create_artifact: ['content', 'artifacts'],
+  fs_edit_file: ['old_string', 'new_string'],
+  fs_git_commit: ['message'],
+  fs_write_file: ['content'],
+  log_entry: ['fields'],
+  make_plugin: ['files', 'edits'],
+  plan_exit: ['summary'],
+  plan_update: ['content', 'new'],
+  raise_alert_card: ['body'],
+  run_code: ['code'],
+  run_python: ['code'],
+  run_workflow: ['workflow', 'task'],
+  send_agent_message: ['message'],
+  shell_bash: ['command'],
+  spawn_agent_task: ['task'],
+  spawn_agents_parallel: ['spawns'],
+  update_a2ui_components: ['components'],
+  update_a2ui_data_model: ['value'],
+  write_todos: ['todos'],
+};

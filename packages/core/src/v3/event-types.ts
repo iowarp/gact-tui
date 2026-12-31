@@ -59,6 +59,7 @@ export const GACT_V3_EVENT_TYPES = [
   'subagent.upserted',
   'task.upserted',
   'task.updated',
+  'tool.input.delta',
   'tool.upserted',
   'tool.presentation.delta',
   'variant.closed',
