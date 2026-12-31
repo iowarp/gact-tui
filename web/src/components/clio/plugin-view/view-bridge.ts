@@ -198,7 +198,8 @@ export class ViewBridge {
       if (controller.signal.aborted)
         // i18n-ignore: an error for the page's author, in English like the protocol
         this.refuse(id, 'cancelled', 'The request was cancelled.');
-      else if (error instanceof ViewProtocolError) this.refuse(id, error.reason, error.message);
+      else if (error instanceof ViewProtocolError)
+        this.refuse(id, error.reason, error.message, error.detail);
       else {
         console.error(`Answering a plugin page's ${method} failed:`, error);
         this.refuse(id, 'unavailable', error instanceof Error ? error.message : String(error));
@@ -208,7 +209,12 @@ export class ViewBridge {
     }
   }
 
-  private refuse(id: ViewRequestId, reason: ViewErrorReason, message: string): void {
-    this.post(viewError(id, reason, message));
+  private refuse(
+    id: ViewRequestId,
+    reason: ViewErrorReason,
+    message: string,
+    detail?: string,
+  ): void {
+    this.post(viewError(id, reason, message, detail));
   }
 }

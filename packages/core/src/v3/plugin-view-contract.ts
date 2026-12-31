@@ -171,7 +171,10 @@ export const viewOpeningRequestSchema = z
     /** `<plugin>/<view>`. */
     view: rowId,
     placement: viewPlacementSchema,
-    /** The conversation it is opened in; a left-bar page's own context session. */
+    /**
+     * The conversation it is opened in; a left-bar page's own context session. Without one a
+     * viewer or a tab acts for the workspace.
+     */
     session_id: z.string().min(1).nullable().default(null),
     /** Exactly for a viewer. */
     file: viewFileSourceSchema.nullable().default(null),
@@ -189,8 +192,8 @@ export const viewOpeningRequestSchema = z
         path: ['file'],
         message: 'a viewer, and only one, has a file',
       });
-    if (request.placement !== 'viewer' && request.session_id === null)
-      ctx.addIssue({ code: 'custom', path: ['session_id'], message: 'a tab or page needs one' });
+    if (request.placement === 'page' && request.session_id === null)
+      ctx.addIssue({ code: 'custom', path: ['session_id'], message: 'a page needs one' });
   });
 export type ViewOpeningRequest = z.infer<typeof viewOpeningRequestSchema>;
 
@@ -518,6 +521,8 @@ export const viewOpeningRefusalValues = [
   'view_plugin_off',
   /** The plugin has no such view for this placement. */
   'view_not_found',
+  /** The tab works in a conversation alone, and it was opened without one. */
+  'view_needs_conversation',
   'view_file_not_found',
   /** The viewer's patterns do not match the file's name. */
   'view_file_not_matched',

@@ -17,11 +17,8 @@ import type {
   A2uiReferenceResolution,
 } from './a2ui/index.js';
 import { resolveSessionReference, readResolvedReferenceBytes } from './a2ui/reference-transport.js';
-import type {
-  A2UISurface,
-  A2UISurfaceListSnapshot,
-  A2UISurfaceScope,
-} from './domain.js';
+import type { A2UISurface, A2UISurfaceListSnapshot, A2UISurfaceScope } from './domain.js';
+import { commandQuery, type CommandContext } from './prompt-repository.js';
 import { PresentationRepository } from './presentation-repository.js';
 import { a2uiSurfaceScopeSchema } from './repository-decoders.js';
 import { a2uiSurfaceSchema } from './schemas.js';
@@ -244,6 +241,20 @@ export class A2uiRepository extends PresentationRepository {
     return this.transport.request({
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/plugin-tabs`,
+      decode: (value) => pluginTabListSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The tabs a new conversation will have with the agent chosen for it, before its first message. */
+  public draftPluginTabs(
+    workspaceId: string,
+    draft: Pick<CommandContext, 'agentRef' | 'agentDelta'>,
+    signal?: AbortSignal,
+  ): Promise<PluginTab[]> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugin-tabs${commandQuery({ workspaceId, ...draft })}`,
       decode: (value) => pluginTabListSchema.parse(value),
       signal,
     });

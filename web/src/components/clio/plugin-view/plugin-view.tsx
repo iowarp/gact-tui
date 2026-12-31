@@ -51,6 +51,8 @@ function failureOf({ code, message }: Extract<OpeningState, { status: 'failed' }
   switch (code) {
     case 'view_plugin_off':
       return t`Its plugin is turned off, removed or not trusted.`;
+    case 'view_needs_conversation':
+      return t`It works in a conversation. Open it there once you have sent a message.`;
     case 'view_page_missing':
       return t`The page is missing from the installed plugin. Update the plugin, or install it again.`;
     case 'view_file_not_found':

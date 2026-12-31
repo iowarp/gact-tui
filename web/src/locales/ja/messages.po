@@ -3728,6 +3728,10 @@ msgstr "{label} は利用できないため、これは最後に表示された�
 msgid "{label} is unavailable, so this is its last view. {reason}"
 msgstr "{label} は利用できないため、これは最後に表示された内容です。{reason}"
 
+#: src/components/clio/plugin-tab-view.tsx
+msgid "{label} is waiting for the conversation"
+msgstr ""
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{label} management"
 msgstr "{label}の管理"
@@ -26692,6 +26696,14 @@ msgstr "{agent}に同梱されていたものです。後で「復元」で元�
 
 #: src/components/clio/plugin-card.tsx
 msgid "It was written for another agent and does not state what it does, so it cannot be listed here. Read its code before you decide."
+msgstr ""
+
+#: src/components/clio/plugin-tab-view.tsx
+msgid "It works in a conversation, and starts with your first message."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "It works in a conversation. Open it there once you have sent a message."
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx

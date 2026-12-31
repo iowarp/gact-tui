@@ -54,6 +54,7 @@ import {
   holdsItsView,
   loadResourceViewers,
   subagentTab,
+  type DraftTabsAgent,
   type WorkbenchTab,
 } from './workbench-shared';
 import {
@@ -121,6 +122,8 @@ export interface ClioWorkbenchProps {
   sessionView: ReactNode;
   /** The Agent window before the conversation exists (a new conversation's draft agent). */
   agentView?: ReactNode;
+  /** The agent chosen for a new conversation, whose plugins' tabs the strip shows. */
+  draftAgent?: DraftTabsAgent;
   onOpenTerminal?: () => void;
   /** Optional Desktop-only explanation shown in the Terminal list when launching is blocked. */
   terminalUnavailableDetail?: string;
@@ -188,6 +191,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       diffActionPending,
       sessionView,
       agentView,
+      draftAgent,
       onOpenTerminal,
       terminalUnavailableDetail,
       onOpenDraftBrowserPage,
@@ -538,7 +542,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         closeTabOrCanvas: leaveTab,
         codeChangesCount,
         codeChangesEnabled,
-          onOpenAgent: () => setAgentOpen(true),
+        draftAgent,
+        onOpenAgent: () => setAgentOpen(true),
         onOpenTerminal,
         openInstance,
         openTab,
@@ -547,6 +552,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         setActiveTabId,
         setTabs,
         subagents,
+        workspaceId,
       });
     const stepTabByKey = (delta: -1 | 1) => {
       stepTab(delta);

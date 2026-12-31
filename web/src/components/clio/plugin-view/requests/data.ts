@@ -118,11 +118,11 @@ export class ViewData {
       } while (entry.again);
     } catch (error) {
       if (this.follows.get(id) !== entry) return;
-      const { reason, message } = asViewFailure(error);
+      const { reason, message, detail } = asViewFailure(error);
       // A service that is away comes back, and the app reads again then.
       if (reason === 'unavailable') return;
       this.follows.delete(id);
-      this.tell({ request: id, error: { reason, message } });
+      this.tell({ request: id, error: { reason, message, ...(detail ? { detail } : {}) } });
     } finally {
       entry.reading = false;
     }

@@ -3728,6 +3728,10 @@ msgstr "Η σελίδα «{label}» δεν είναι διαθέσιμη, οπό
 msgid "{label} is unavailable, so this is its last view. {reason}"
 msgstr "Η σελίδα «{label}» δεν είναι διαθέσιμη, οπότε αυτή είναι η τελευταία της προβολή. {reason}"
 
+#: src/components/clio/plugin-tab-view.tsx
+msgid "{label} is waiting for the conversation"
+msgstr ""
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{label} management"
 msgstr "Διαχείριση {label}"
@@ -26692,6 +26696,14 @@ msgstr "{agentNameType, select, common {Περιλαμβανόταν στον π
 
 #: src/components/clio/plugin-card.tsx
 msgid "It was written for another agent and does not state what it does, so it cannot be listed here. Read its code before you decide."
+msgstr ""
+
+#: src/components/clio/plugin-tab-view.tsx
+msgid "It works in a conversation, and starts with your first message."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "It works in a conversation. Open it there once you have sent a message."
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx

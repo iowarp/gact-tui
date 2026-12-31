@@ -5,14 +5,11 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
 import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import {
-  cancelPluginTabOpen,
-  openPluginTab,
-  usePluginTabState,
-} from '@/lib/a2ui/plugin-tab-store';
+import { cancelPluginTabOpen, openPluginTab, usePluginTabState } from '@/lib/a2ui/plugin-tab-store';
 import { serverOwnerName, serverSurfaceReason } from '@/lib/a2ui/server-surface';
 import { ClioA2UISurface } from './a2ui-surface';
 import { PluginPageTab } from './plugin-view/plugin-page-tab';
+import { ViewTabFrame } from './plugin-view/view-tab-frame';
 import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-waiting';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
@@ -24,7 +21,23 @@ type PluginTab = Extract<WorkbenchTab, { kind: 'plugin' }>;
 
 /** A plugin's own workbench tab: a page of its own, or the surfaces its server sends. */
 export function PluginTabView({ tab }: { tab: PluginTab }) {
+  if (tab.draft?.waits) return <WaitingTab tab={tab} />;
   return tab.page ? <PluginPageTab tab={tab} /> : <PluginSurfacesTab tab={tab} />;
+}
+
+/** A tab that uses the conversation, in a new one that has not begun. */
+function WaitingTab({ tab }: { tab: PluginTab }) {
+  const { label, plugin, pluginTitle = '' } = tab;
+  return (
+    <ViewTabFrame label={label} plugin={plugin} pluginTitle={pluginTitle}>
+      <StateView
+        detail={t`It works in a conversation, and starts with your first message.`}
+        kind="empty"
+        size="viewer"
+        title={t`${ph({ label })} is waiting for the conversation`}
+      />
+    </ViewTabFrame>
+  );
 }
 
 /**
@@ -82,9 +95,7 @@ function PluginSurfacesTab({ tab }: { tab: PluginTab }) {
   else if (unavailable && state.surfaces.length === 0)
     body = (
       <StateView
-        detail={
-          reason && state.detail ? `${reason} (${state.detail})` : (reason ?? state.detail)
-        }
+        detail={reason && state.detail ? `${reason} (${state.detail})` : (reason ?? state.detail)}
         kind="unavailable"
         size="viewer"
         title={t`${ph({ label })} is unavailable`}

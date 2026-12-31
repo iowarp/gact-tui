@@ -73,11 +73,15 @@ export interface EditedFile {
   version?: string;
 }
 
-/** CLIO refused a request or could not answer it. `reason` is for code, the message for a person. */
+/**
+ * CLIO refused a request or could not answer it. `reason` is for code, the message for a person,
+ * and `detail`, when there is one, for you: what in the plugin led to it, and what to do there.
+ */
 export class ViewRequestError extends Error {
   public constructor(
     public readonly reason: ViewErrorReason,
     message: string,
+    public readonly detail?: string,
   ) {
     super(message);
     this.name = 'ViewRequestError';
@@ -311,7 +315,7 @@ type Incoming = {
   method?: string;
   params?: unknown;
   result?: unknown;
-  error?: { message: string; data?: { reason?: ViewErrorReason } };
+  error?: { message: string; data?: { reason?: ViewErrorReason; detail?: string } };
 };
 
 /** One piece of `readAll`. The desktop app holds a whole piece in memory a few times over. */
@@ -432,7 +436,8 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
         return;
       }
       followers.delete(request);
-      follower.failed?.(new ViewRequestError(row.error.reason, row.error.message));
+      const { reason, message, detail } = row.error;
+      follower.failed?.(new ViewRequestError(reason, message, detail));
     },
     'clio/answer/changed': ({ request, ...now }: ViewParams<'clio/answer/changed'>) =>
       answers.get(request)?.take(now),
@@ -484,7 +489,13 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     if (!request) return;
     waiting.delete(id!);
     if (error)
-      request.reject(new ViewRequestError(error.data?.reason ?? 'plugin_failed', error.message));
+      request.reject(
+        new ViewRequestError(
+          error.data?.reason ?? 'plugin_failed',
+          error.message,
+          error.data?.detail,
+        ),
+      );
     else request.resolve(result as never);
   });
   // The page has the keyboard to itself. Escape gives it back to CLIO, unless the page used it.

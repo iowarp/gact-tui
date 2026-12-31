@@ -185,6 +185,18 @@ test('a viewer opens a file wherever it is, and the person picks which', async (
   await expect(canvas.getByText('No viewer for .track yet')).toBeVisible();
 });
 
+const TRACK_GUIDE = `\
+from clio import Capability, Plugin, Tab
+
+
+class TrackGuide(Plugin):
+    """Says what the agent writes about a track."""
+
+    title = "Track guide"
+    tabs = [Tab("guide", title="Track guide", icon="list", page="views/book.html")]
+    capabilities = [Capability.answer]
+`;
+
 test('an accepted plugin brings its tab, its page and its viewer, and takes them away', async ({
   page,
   request,
@@ -210,25 +222,48 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   await expect(launcher).toHaveCount(0);
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));
 
-  // The person saves the plugin in My plugins and accepts it.
+  // The person saves the plugin in My plugins and accepts it, and one that follows the answer.
   const { folders } = await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
   const mine = join(folders.personal, 'track-book');
   cpSync(agentCheckoutPath(...FIXTURES, 'track-book'), mine, { recursive: true });
+  const guide = join(folders.personal, 'track-guide');
+  cpSync(mine, guide, { recursive: true });
+  writeFileSync(join(guide, 'plugin.py'), TRACK_GUIDE);
   const { plugins } = await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
-  const waiting = plugins.find(({ ref }) => ref.endsWith('/track-book'))!;
   await expect(launcher).toHaveCount(0);
-  await apiJson(request, 'POST', '/v1/plugins/mine/accept', {
-    ref: waiting.ref,
-    version: waiting.waiting!.version,
-  });
+  for (const name of ['track-book', 'track-guide']) {
+    const { ref, waiting } = plugins.find((row) => row.ref.endsWith(`/${name}`))!;
+    await apiJson(request, 'POST', '/v1/plugins/mine/accept', { ref, version: waiting!.version });
+  }
   // Its page in the left bar needs no conversation, and its viewer none either.
   await expect(leftBar).toBeVisible();
+  const book = pageOf(page, 'Track book');
+
+  // Nor does its tab. One that follows the answer starts with the first message, by itself.
+  await page.getByRole('button', { name: 'New conversation in Track book', exact: true }).click();
+  await expect(page).toHaveURL(/\/new$/u);
+  await launcher.click();
+  await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
+  await strip.getByRole('button', { name: 'Track guide', exact: true }).click();
+  const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
+  await expect(canvas.getByText('Track guide is waiting for the conversation')).toBeVisible();
+  await shot(page, 'new-conversation-1440');
+  await send(page, 'a new walk');
+  await expect(
+    pageOf(page, 'Track guide').getByRole('heading', { name: 'Track book' }),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(page).toHaveURL(/\/sessions\//u);
+  await page.getByRole('tab', { name: /Track book/u }).click();
+  await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
+  await shot(page, 'conversation-began-1440');
+  await page.goBack();
+  await expect(page).toHaveURL(conversation.url);
+
   // The open conversation takes the plugin up at its next message.
   await send(page, 'what can you do with tracks?');
   await expect(launcher).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText('Ready to read tracks.')).toBeVisible({ timeout: 60_000 });
   await launcher.click();
-  const book = pageOf(page, 'Track book');
   await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
   await expect(book.locator('#loaded')).not.toBeEmpty();
   const loaded = await book.locator('#loaded').textContent();
@@ -263,6 +298,7 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
 
   // Removed, its tab closes and its page and viewer go, also without a reload.
   rmSync(mine, { recursive: true });
+  rmSync(guide, { recursive: true });
   await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
   await expect(launcher).toHaveCount(0);
   await expect(page.locator('iframe[aria-label="Track book"]')).toHaveCount(0);

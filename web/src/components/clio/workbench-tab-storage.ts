@@ -1,4 +1,4 @@
-import type { WorkbenchTab } from './workbench-shared';
+import { pluginTab, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 import { workbenchTabIcons } from './workbench-tab-icons';
 import { codeSessionIdFromWorktreeWorkspaceId } from './code/code-api';
@@ -111,6 +111,28 @@ function migratedTab(value: unknown): unknown {
 
 export function saveWorkbenchState(workspaceId: string, state: RestoredWorkbench): void {
   window.localStorage.setItem(workbenchTabsStorageKey(workspaceId), JSON.stringify(state));
+}
+
+/**
+ * The plugins' tabs open in a new conversation are the conversation's once it has begun: they stay
+ * open, in their place, and one that waited for it starts.
+ */
+export function giveDraftTabs(workspaceId: string, sessionId: string): void {
+  const { activeTabId, pinnedIds, tabs } = restoredWorkbenchState(workspaceId);
+  const given = new Map(
+    tabs.flatMap((tab) =>
+      tab.kind === 'plugin' && !tab.sessionId
+        ? [[tab.id as string, pluginTab({ ...tab, sessionId, draft: undefined })] as const]
+        : [],
+    ),
+  );
+  if (!given.size) return;
+  const idOf = (id: string) => given.get(id)?.id ?? id;
+  saveWorkbenchState(workspaceId, {
+    activeTabId: idOf(activeTabId),
+    pinnedIds: pinnedIds.map(idOf),
+    tabs: tabs.map((tab) => given.get(tab.id) ?? tab),
+  });
 }
 
 /** A fresh pocket opens on Files. Tabs hold only what the reader opened, so
