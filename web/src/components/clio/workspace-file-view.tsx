@@ -11,9 +11,8 @@ import { queryKeys } from '@/lib/query-keys';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpenIcon, CodeIcon, EyeIcon } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { cadFormatOf } from './cad-file-format';
 import { ClientFileViewHost } from './client-file-view';
 import { fileName, isSvg } from './resource-media-types';
 import { useRepository } from '@/hooks/use-repository';
@@ -115,7 +114,6 @@ function WorkspaceFileViewContent({
   const { missing, plugin, plainText } = viewers;
   // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
   const shown = plugin || plainText ? undefined : clioViewer;
-  const cad = shown === 'cad' ? cadFormatOf(path) : undefined;
   const office = shown === 'office' ? officeMediaType(path) : undefined;
   const unknownFormat =
     !viewers.pending &&
@@ -130,7 +128,7 @@ function WorkspaceFileViewContent({
     forcedText || (unknownFormat && textProbe.data === true) ? 'text/plain' : detected;
   const text =
     plainText ||
-    (!plugin && !cad && !office && (shown === 'html' || isTextMediaType(resolvedMediaType)));
+    (!plugin && !office && (shown === 'html' || isTextMediaType(resolvedMediaType)));
   const source: FileViewerSource = {
     kind: 'workspace',
     workspaceId,
@@ -141,7 +139,7 @@ function WorkspaceFileViewContent({
   // PDFs and images are read whole, so past the inline cap they are offered, not read.
   const tooLarge =
     !previewAnyway &&
-    (cad || shown === 'pdf' || shown === 'image') &&
+    (shown === 'pdf' || shown === 'image') &&
     size !== undefined &&
     size > INLINE_PREVIEW_MAX_BYTES;
   // Text is read in windows, but past the inline cap nothing is fetched until a window is chosen.
@@ -177,10 +175,6 @@ function WorkspaceFileViewContent({
       size={size}
       source={source}
     />
-  ) : cad ? (
-    <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />}>
-      <WorkspaceCadView format={cad} path={path} source={source} workspaceId={workspaceId} />
-    </Suspense>
   ) : shown === 'pdf' ? (
     <WorkspacePdfView
       fit={embedded ? 'width' : 'page'}
@@ -291,8 +285,8 @@ function WorkspaceFileViewContent({
       workspaceId={workspaceId}
     />
   );
-  // A renderer that draws in the browser (a 3D model) declares itself to the host, which
-  // gives it comments and the agent's look (FV-D1).
+  // A plugin's page declares itself to the host, which gives it comments and the agent's
+  // look (FV-D1).
   const hosted = (
     <ClientFileViewHost path={path} workspaceId={workspaceId}>
       {preview}
@@ -335,10 +329,6 @@ function WorkspaceFileViewContent({
     />
   );
 }
-
-const WorkspaceCadView = lazy(() =>
-  import('./cad-file-view').then((module) => ({ default: module.WorkspaceCadView })),
-);
 
 function WorkspacePdfView({
   workspaceId,

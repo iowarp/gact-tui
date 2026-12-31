@@ -14,10 +14,9 @@ import { connectionScope } from '@/lib/connection-scope';
 import { textFileFormat } from '@/lib/file-presentation';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
-import { cadFormatOf } from './cad-file-format';
 import { officeMediaType } from './comments/file-comments';
 import { useRememberedView } from './remembered-view';
-import { fileName, HDF5_MEDIA_TYPE, inferredWorkspaceMediaType } from './resource-media-types';
+import { fileName, inferredWorkspaceMediaType } from './resource-media-types';
 
 /**
  * Which viewer opens a file, for every place a file opens: the workspace, an artifact's
@@ -27,7 +26,6 @@ import { fileName, HDF5_MEDIA_TYPE, inferredWorkspaceMediaType } from './resourc
 
 /** The viewers the app itself has beside plain text, which shows any file. */
 export type ClioViewer =
-  | 'cad'
   | 'dashboard'
   | 'diagram'
   | 'html'
@@ -45,7 +43,22 @@ export type ClioViewer =
  * The types of files whose viewer is a plugin of CLIO's own marketplace, and the plugin. Without
  * it such a file is neither text nor without a viewer: the app offers to install the plugin.
  */
-const VIEWED_BY_PLUGIN = new Map([[HDF5_MEDIA_TYPE, { id: 'hdf5', title: 'HDF5' }]]);
+const VIEWED_BY_PLUGIN = [
+  {
+    id: 'hdf5',
+    title: 'HDF5',
+    fileTypes: ['.h5', '.hdf5', '.he5', '.nxs', '.nc', '.nc4'],
+  },
+  {
+    id: 'cad',
+    title: 'Parametric CAD',
+    fileTypes: ['.step', '.stp', '.stl', '.3mf', '.obj', '.ply', '.glb', '.gltf'],
+  },
+];
+
+/** The plugin that has the viewer for a file, by its name: a STEP is listed as text. */
+const viewingPlugin = (name: string) =>
+  VIEWED_BY_PLUGIN.find(({ fileTypes }) => fileTypes.includes(fileTypeKey(name)));
 
 /** A list's generic type says nothing, so the name decides, as it does for NetCDF. */
 const NAME_DECIDES = new Set([
@@ -66,12 +79,10 @@ export function clioViewerOf(
   /** What only some places can show: sound and video. */
   { media = false }: { media?: boolean } = {},
 ): ClioViewer | undefined {
-  // A STEP is text and an STL can be listed as text: the name decides, before the text views.
-  if (cadFormatOf(path)) return 'cad';
   if (mediaType === 'application/pdf') return 'pdf';
   if (mediaType.startsWith('image/')) return 'image';
   if (/^(?:audio|video)\//u.test(mediaType)) return media ? 'media' : undefined;
-  if (VIEWED_BY_PLUGIN.has(mediaType)) return undefined;
+  if (viewingPlugin(fileName(path))) return undefined;
   if (officeMediaType(path)) return 'office';
   const name = fileName(path);
   if (/\.(?:mmd|mermaid)$/iu.test(name) || mediaType === 'text/vnd.mermaid') return 'diagram';
@@ -84,8 +95,6 @@ export function clioViewerOf(
 
 function clioViewerTitle(viewer: ClioViewer): string {
   switch (viewer) {
-    case 'cad':
-      return t`3D model`;
     case 'dashboard':
       return t`Dashboard`;
     case 'diagram':
@@ -247,7 +256,7 @@ export function useFileViewers({
     [fileType, listKey, pick, queryClient, repository, sessionId, workspaceId],
   );
   // The plugin whose viewer the file lacks: not one that declined it, and not where none may open.
-  const lacks = VIEWED_BY_PLUGIN.get(detectedMediaType(name));
+  const lacks = viewingPlugin(name);
   const installed = list.data?.viewers.some(({ plugin }) => plugin === lacks?.id);
   const brings = file && installed === false ? lacks : undefined;
   const candidates = selection.openWith.flatMap((id): ViewerCandidate[] => {

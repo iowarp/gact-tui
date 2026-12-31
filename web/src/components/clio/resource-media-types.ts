@@ -2,7 +2,7 @@
 import { NOTEBOOK_MEDIA_TYPE, textFileFormat } from '@/lib/file-presentation';
 import { isTextMediaType } from '@/lib/media-types';
 
-export const HDF5_MEDIA_TYPE = 'application/x-hdf5';
+const HDF5_MEDIA_TYPE = 'application/x-hdf5';
 
 export function fileName(path: string): string {
   return (

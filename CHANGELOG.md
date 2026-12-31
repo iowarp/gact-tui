@@ -12,7 +12,11 @@ UI aren't tracked.
   opens artifacts and attached files too, the agent can look at it, a person can comment on a
   region of it, PNG, NumPy, TIFF and CSV are under Download, and the settings of its plots
   hold in the desktop app and the browser alike. A link into a file outside the workspace asks.
-- Where that plugin is missing, an HDF5 file says so and offers to install it.
+- 3D files (STEP, STL, 3MF, OBJ, PLY, glTF) open in the viewer of the `cad` plugin. It does what
+  the built-in one did, and: how a file was left is found again after its tab was closed, a part
+  that is picked can go into the message, a large STEP file is read without holding the page, and
+  attached files open in it too. The app no longer carries the STEP reader.
+- Where the plugin of an HDF5 or a 3D file is missing, the file says so and offers to install it.
 - A line above a document's PDF says which characters no font on the computer has and what the
   document has that the PDF does not show, with the full list behind Details. A Markdown or HTML
   file exported to PDF says the same in a notification.

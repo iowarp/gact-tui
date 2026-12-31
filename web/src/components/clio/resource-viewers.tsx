@@ -5,13 +5,12 @@ import { queryKeys } from '@/lib/query-keys';
 import type { Artifact, CommentTarget, WorkspaceFileEntry } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { CodeIcon, EyeIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { connectionScope } from '@/lib/connection-scope';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 
 import { FileTextView } from './file-text-view';
-import { cadFormatOf } from './cad-file-format';
 import {
   fileName,
   imageMediaType,
@@ -57,10 +56,6 @@ import { ph, t } from '@lingui/core/macro';
 export { WorkspaceFileView } from './workspace-file-view';
 export { ImageResourceView } from './image-resource-view';
 export { TextResourceView } from './workspace-text-view';
-
-const CadFileView = lazy(() =>
-  import('./cad-file-view').then((module) => ({ default: module.CadFileView })),
-);
 
 type ArtifactViewProps = {
   artifact: Artifact;
@@ -161,18 +156,17 @@ function ArtifactFileView({
   // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
   const shown = plugin || plainText ? undefined : clioViewer;
   const byPlugin = viewers.pending || plugin !== undefined || missing !== undefined;
-  const cad = shown === 'cad' ? cadFormatOf(artifact.name) : undefined;
   const isDashboard = shown === 'dashboard';
   // Images with XML syntax (SVG) open rendered by default; Source is offered one click away.
   const canPreviewImage = shown === 'image';
   const isSvgArtifact = canPreviewImage && isSvg(imageType);
   const isKnownText =
     !byPlugin &&
-    (plainText || (!cad && !canPreviewImage && isTextArtifact(artifact.media_type, artifact.name)));
+    (plainText || (!canPreviewImage && isTextArtifact(artifact.media_type, artifact.name)));
   const isDocument =
     !byPlugin && !plainText && isDocumentArtifact(artifact.media_type, artifact.name);
-  // Images and models are read whole, from the same bytes query.
-  const readsBytes = !byPlugin && (canPreviewImage || cad !== undefined);
+  // Images are read whole.
+  const readsBytes = !byPlugin && canPreviewImage;
   const fallbackFile = useMemo(
     () => uniqueWorkspaceArtifactFile(artifact, workspaceId, files),
     [artifact, files, workspaceId],
@@ -183,7 +177,7 @@ function ArtifactFileView({
   const canLoadInline =
     previewAnyway || (previewSize !== undefined && previewSize <= INLINE_PREVIEW_MAX_BYTES);
   const unknownArtifactFormat =
-    !byPlugin && !cad && !asText && !isKnownText && !canPreviewImage && !isDocument;
+    !byPlugin && !asText && !isKnownText && !canPreviewImage && !isDocument;
   const canProbeArtifact = unknownArtifactFormat && (canLoadInline || Boolean(fallbackPath));
   const artifactProbe = useArtifactTextProbe({
     artifact,
@@ -194,7 +188,7 @@ function ArtifactFileView({
     enabled: canProbeArtifact,
   });
   const sniffedText = unknownArtifactFormat && artifactProbe.data?.isText === true;
-  const canPreviewText = !byPlugin && !cad && (asText || isKnownText || sniffedText);
+  const canPreviewText = !byPlugin && (asText || isKnownText || sniffedText);
   const resolvedMediaType = asText || sniffedText ? 'text/plain' : artifact.media_type;
   const effectiveArtifact =
     resolvedMediaType === artifact.media_type
@@ -367,21 +361,6 @@ function ArtifactFileView({
       />
     ) : (
       <ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />
-    )
-  ) : cad ? (
-    canLoadInline ? (
-      <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: artifact.name })}`} />}>
-        <CadFileView
-          bytes={image.data?.bytes}
-          error={image.error?.message}
-          format={cad}
-          name={fileName(artifact.name)}
-          onRetry={() => void image.refetch()}
-          source={source}
-        />
-      </Suspense>
-    ) : (
-      <ViewerTooLarge onPreview={() => setPreviewAnyway(true)} size={previewSize} source={source} />
     )
   ) : canPreviewImage ? (
     canLoadInline ? (

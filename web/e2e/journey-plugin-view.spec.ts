@@ -523,7 +523,7 @@ test('what the agent looks at and opens never takes the place of what the person
     ['shore.track', [0, 2]],
   ] as const)
     writeTrack(join(conversation.root, name), [...heights]);
-  // Four faces, which only the app draws.
+  // Four faces, which the cad plugin of CLIO's own marketplace draws.
   const corners = ['0 0 0', '10 0 0', '0 10 0', '0 0 10'];
   const faces = corners.map((left) =>
     ['facet normal 0 0 0', 'outer loop']
@@ -581,9 +581,7 @@ test('what the agent looks at and opens never takes the place of what the person
   const journal = JSON.stringify(await modelJournal(request));
   expect(journal).toContain('nothing they have open changed');
   expect(journal).toContain('Track of 3 points, 7 to 9 m');
-  expect(journal).toContain('This image is cairn.stl');
-  expect(journal).toContain('It was drawn off screen');
-  await expect(page.locator('[data-slot="background-file-look"]')).toHaveCount(0);
+  expect(journal).toContain('Model: cairn.stl, one part');
   expect(await tabs.allTextContents()).toEqual(before);
   await expect(front).toHaveAccessibleName('walk.track');
   await expect(readout).toContainText('4 points, 1 to 4 m');
