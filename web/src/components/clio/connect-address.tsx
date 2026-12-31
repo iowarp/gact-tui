@@ -232,7 +232,9 @@ export function ConnectAddressFields({
         </ConnectField>
       </div>
       <ConnectStatusLine tone="lock">
-        {inTauri() ? t`Token saved securely on this device.` : t`Token kept in memory only.`}
+        {inTauri()
+          ? t`Token saved securely on this device.`
+          : t`Token kept until this tab is closed.`}
       </ConnectStatusLine>
     </>
   );

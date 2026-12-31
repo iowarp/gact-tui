@@ -2,7 +2,7 @@
 //
 // Tauri bundles one of these per target triple via `bundle.externalBin`
 // (the embedding brand's config declares it). At runtime the Tauri
-// shell spawns it with `--host` / `--port` / `--token`.
+// shell spawns it with `--host` / `--port` and the bearer token in `CLIO_AUTH_TOKEN`.
 //
 // The launcher's job is to resolve a real backend and exec it with the
 // requested bind args + bearer token. It does not fake or stub the
@@ -68,15 +68,16 @@ type cliArgs struct {
 func parseArgs() (cliArgs, error) {
 	host := flag.String("host", "127.0.0.1", "bind host")
 	port := flag.Int("port", 0, "bind port (required)")
-	token := flag.String("token", "", "bearer token to enforce (required)")
 	flag.Parse()
 	if *port == 0 {
 		return cliArgs{}, errors.New("--port is required")
 	}
-	if *token == "" {
-		return cliArgs{}, errors.New("--token is required")
+	// Never an argument: other programs of this account may list those.
+	token := os.Getenv(envBearer)
+	if token == "" {
+		return cliArgs{}, errors.New(envBearer + " is required")
 	}
-	return cliArgs{host: *host, port: *port, token: *token}, nil
+	return cliArgs{host: *host, port: *port, token: token}, nil
 }
 
 // spawnArgv is the full command line for a resolved runtime: its own

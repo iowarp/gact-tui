@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  agentHeaders,
   agentUrl,
   apiJson,
   conversationLog,
@@ -321,17 +322,26 @@ test('a key is given as a plugin is added, or where its code first needs it', as
     // Neither key is in the conversation, its questions, or what the app shows.
     const kept = await Promise.all(
       ['messages', 'agent'].map(async (part) =>
-        (await request.get(`${agentUrl}/v1/sessions/${conversation.sessionId}/${part}`)).text(),
+        (
+          await request.get(`${agentUrl}/v1/sessions/${conversation.sessionId}/${part}`, {
+            headers: agentHeaders,
+          })
+        ).text(),
       ),
     );
     const asked = await request.get(
       `${agentUrl}/v1/permissions?session_id=${conversation.sessionId}`,
+      { headers: agentHeaders },
     );
     for (const text of [...kept, await asked.text(), await page.content()])
       expect(text).not.toMatch(new RegExp(`${FRONT}|${BACK}`, 'u'));
   } finally {
     service.close();
-    await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
-    await request.delete(`${agentUrl}/v1/plugins/mine?ref=private-local/back-desk`);
+    await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`, {
+      headers: agentHeaders,
+    });
+    await request.delete(`${agentUrl}/v1/plugins/mine?ref=private-local/back-desk`, {
+      headers: agentHeaders,
+    });
   }
 });

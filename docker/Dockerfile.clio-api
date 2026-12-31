@@ -93,7 +93,7 @@ EXPOSE 7777
 
 # /v1/capabilities is the contract probe endpoint — 200 once the server is up.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
-    CMD curl -fsS "http://127.0.0.1:${CLIO_GACT_PORT}/v1/capabilities" >/dev/null || exit 1
+    CMD curl -fsS "http://127.0.0.1:${CLIO_GACT_PORT}/v1/health" >/dev/null || exit 1
 
 # Host/port are env-driven so `docker run -e CLIO_GACT_PORT=...` just works.
 ENTRYPOINT ["sh", "-c", "exec clio-agent-gact --host \"${CLIO_GACT_HOST}\" --port \"${CLIO_GACT_PORT}\""]

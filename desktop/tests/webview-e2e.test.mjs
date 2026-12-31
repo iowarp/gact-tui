@@ -28,6 +28,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { REAL_STACK } from '../../web/e2e/real-stack-ports.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -247,10 +248,13 @@ async function wd(method, path, body, { timeoutMs = WD_REQUEST_TIMEOUT_MS } = {}
   return json;
 }
 
+/** The backend's access key: the real stack's, or that of a CLIO somebody runs by hand. */
+const BACKEND_KEY = process.env['CLIO_GACT_BEARER_TOKEN'] ?? REAL_STACK.agentKey;
+
 async function api(method, path, body) {
   const res = await fetch(`${BACKEND_URL}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${BACKEND_KEY}` },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
   });

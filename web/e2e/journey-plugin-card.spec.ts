@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  agentHeaders,
   agentUrl,
   apiJson,
   conversationLog,
@@ -398,9 +399,9 @@ test('a viewer made for a type of file opens it, also where one is open already'
     .frameLocator('iframe')
     .getByRole('button', { name: 'Log scale' });
   await send(page, 'Please let me switch to a log scale.');
-  await expect(card.getByRole('heading', { name: 'Use the new version of Scan plot?' })).toBeVisible(
-    TURN,
-  );
+  await expect(
+    card.getByRole('heading', { name: 'Use the new version of Scan plot?' }),
+  ).toBeVisible(TURN);
   await expect(pressed).toHaveCount(0);
   await card.getByRole('button', { name: 'Accept', exact: true }).click();
   const updated = canvas.getByText('Scan plot was updated', { exact: true });
@@ -430,7 +431,10 @@ test('a viewer made for a type of file opens it, also where one is open already'
     `/v1/plugins/mine?workspace_id=${conversation.workspaceId}`,
   );
   const ref = plugins.find(({ plugin }) => plugin === 'scan-plot')!.ref;
-  const gone = await request.delete(`${agentUrl}/v1/plugins/mine`, { params: { ref } });
+  const gone = await request.delete(`${agentUrl}/v1/plugins/mine`, {
+    headers: agentHeaders,
+    params: { ref },
+  });
   expect(gone.ok(), await gone.text()).toBe(true);
   await expect(canvas.getByText('Scan plot is not available')).toBeVisible();
   await shot(page, 'viewer-gone-1440');

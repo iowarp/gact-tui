@@ -10,6 +10,7 @@ import {
 } from '@playwright/test';
 import {
   agentCheckoutPath,
+  agentHeaders,
   agentUrl,
   apiJson,
   composerInput,
@@ -46,7 +47,9 @@ async function carry(request: APIRequestContext, source: string, sessionId: stri
   );
   for (const { id, marketplace } of plugins)
     if (id === 'talking-tab')
-      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`, {
+        headers: agentHeaders,
+      });
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
     'POST',

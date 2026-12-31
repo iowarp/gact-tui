@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openFrameOpenMenu } from './file-viewer-setup';
 import {
   agentCheckoutPath,
+  agentHeaders,
   agentUrl,
   apiJson,
   modelJournal,
@@ -49,7 +50,9 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
   );
   for (const { id, marketplace: installed } of plugins)
     if (id === 'sample-bench')
-      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${installed}`);
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${installed}`, {
+        headers: agentHeaders,
+      });
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
     'POST',
@@ -280,7 +283,7 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
 
   // Its plugin is removed: the view says so in its place, and that an edit is not saved.
   await cell.fill('9');
-  const removed = await request.delete(`${agentUrl}${market}`);
+  const removed = await request.delete(`${agentUrl}${market}`, { headers: agentHeaders });
   expect(removed.ok(), await removed.text()).toBe(true);
   await expect(canvas.getByText('Cells is not available')).toBeVisible();
   await expect(canvas).toContainText('are not saved. They are here again if');
