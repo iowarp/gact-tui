@@ -432,9 +432,23 @@ async function call(agentUrl, method, path, body) {
  * @param {string} agentUrl
  * @param {{capabilities?: string[]}} [options] What the plugin lists for its pages, such as
  *   `live_connections`. Without it the plugin lists nothing.
+ *
+ * Its folders go with `remove`, or when this process ends without it: a run that failed, or was
+ * stopped.
  */
 export async function installHostilePlugin(agentUrl, { capabilities = [] } = {}) {
-  const source = mkdtempSync(join(tmpdir(), 'clio-containment-plugin-'));
+  const folders = [];
+  const folder = (name) => {
+    const made = mkdtempSync(join(tmpdir(), `clio-containment-${name}-`));
+    folders.push(made);
+    return made;
+  };
+  const remove = () => {
+    process.off('exit', remove);
+    for (const made of folders.splice(0)) rmSync(made, { recursive: true, force: true });
+  };
+  process.once('exit', remove);
+  const source = folder('plugin');
   cpSync(HOSTILE_PLUGIN, source, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(source, 'plugin.json'), 'utf8'));
   manifest.extensions['ai.iowarp.clio'].capabilities = capabilities;
@@ -447,7 +461,7 @@ export async function installHostilePlugin(agentUrl, { capabilities = [] } = {})
     source,
   });
   await call(agentUrl, 'POST', `/v1/plugins/marketplaces/${marketplace}/trust`, {});
-  const root = mkdtempSync(join(tmpdir(), 'clio-containment-workspace-'));
+  const root = folder('workspace');
   writeFileSync(join(root, 'a.hostile'), 'content');
   const workspace = await call(agentUrl, 'POST', '/v1/workspaces', {
     name: 'View containment',
@@ -477,9 +491,7 @@ export async function installHostilePlugin(agentUrl, { capabilities = [] } = {})
       call(agentUrl, 'POST', `${openings}/${opening}/capabilities/${capability}`),
     answerAccess: (opening, capability, allow) =>
       call(agentUrl, 'POST', `${openings}/${opening}/access`, { capability, allow }),
-    remove: () => {
-      for (const folder of [root, source]) rmSync(folder, { recursive: true, force: true });
-    },
+    remove,
   };
 }
 

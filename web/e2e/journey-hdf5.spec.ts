@@ -1,5 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Download, type FrameLocator, type Page } from '@playwright/test';
 import { frameSettled, openFrameDownloadMenu } from './file-viewer-setup';
@@ -10,6 +9,7 @@ import {
   registerRealStack,
   scriptModel,
   showWorkbenchList,
+  temporaryFolder,
 } from './real-stack';
 
 /*
@@ -227,7 +227,7 @@ test('an object inside an HDF5 file is picked in a message and opened from it', 
 
 test('a link into a file elsewhere asks before it is followed', async ({ page, request }) => {
   // The run is in a project, and what it links to in a folder beside that.
-  const folder = mkdtempSync(join(tmpdir(), 'clio-journey-'));
+  const folder = temporaryFolder();
   const conversation = await newConversation(request, 'Shared raw data', {
     root: join(folder, 'project'),
   });

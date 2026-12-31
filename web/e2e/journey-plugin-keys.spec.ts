@@ -1,7 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -13,6 +12,7 @@ import {
   registerRealStack,
   scriptModel,
   send,
+  temporaryFolder,
   type ScriptRule,
 } from './real-stack';
 
@@ -160,7 +160,7 @@ test('a key is given as a plugin is added, or where its code first needs it', as
 }) => {
   const service = new Desk();
   await service.open();
-  const folder = join(mkdtempSync(join(tmpdir(), 'clio-journey-keys-')), 'front-desk');
+  const folder = join(temporaryFolder(), 'front-desk');
   mkdirSync(join(folder, 'pages'), { recursive: true });
   writeFileSync(join(folder, 'plugin.py'), desk('Front', service.host));
   writeFileSync(join(folder, 'pages', 'desk.html'), PAGE);
@@ -333,6 +333,5 @@ test('a key is given as a plugin is added, or where its code first needs it', as
     service.close();
     await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
     await request.delete(`${agentUrl}/v1/plugins/mine?ref=private-local/back-desk`);
-    rmSync(join(folder, '..'), { recursive: true, force: true });
   }
 });

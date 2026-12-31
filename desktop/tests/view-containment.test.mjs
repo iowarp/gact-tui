@@ -251,8 +251,8 @@ test(
       assert.deepEqual(local.requests, []);
       await plugin.close(opening.id);
     } finally {
-      await app?.stop();
       plugin.remove();
+      await app?.stop();
       listeners.stop();
     }
   },

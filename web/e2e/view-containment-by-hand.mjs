@@ -54,6 +54,8 @@ async function driver(service) {
   document.title = 'Finished';
 }
 
+// Stopped before its end, it still ends as a program does: what it made goes.
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1));
 const plugin = await installHostilePlugin(values.agent);
 const waiting = [...RUNS];
 const openings = [];

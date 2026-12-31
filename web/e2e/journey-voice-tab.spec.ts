@@ -1,5 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   expect,
@@ -18,6 +17,7 @@ import {
   newConversation,
   registerRealStack,
   scriptModel,
+  temporaryFolder,
 } from './real-stack';
 
 /*
@@ -187,35 +187,31 @@ test('a tab reads the answer as it is written, listens, and covers the conversat
 });
 
 test('what a page needs and its plugin does not list is asked for', async ({ page, request }) => {
-  const source = mkdtempSync(join(tmpdir(), 'clio-journey-talking-tab-'));
-  try {
-    cpSync(TALKING_TAB, source, { recursive: true });
-    const file = join(source, 'plugin.py');
-    writeFileSync(
-      file,
-      readFileSync(file, 'utf8').replace(/ {8}Capability\.(?!answer|thinking).*\n/gu, ''),
-    );
-    const conversation = await newConversation(request, 'Not listed');
-    await carry(request, source, conversation.sessionId);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(conversation.url);
-    const voice = await openVoice(page);
+  const source = temporaryFolder();
+  cpSync(TALKING_TAB, source, { recursive: true });
+  const file = join(source, 'plugin.py');
+  writeFileSync(
+    file,
+    readFileSync(file, 'utf8').replace(/ {8}Capability\.(?!answer|thinking).*\n/gu, ''),
+  );
+  const conversation = await newConversation(request, 'Not listed');
+  await carry(request, source, conversation.sessionId);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  const voice = await openVoice(page);
 
-    // Its sound needs nobody's word. Its live connection does: once, and it opens after a reload.
-    await expect(voice.locator('#sound')).toHaveText('played');
-    const card = decisionCard(page, 'permission');
-    await expect(card).toContainText('open live audio and video connections');
-    await expect(card).toContainText('cannot limit where it goes');
-    await shot(page, 'voice-asks-1440');
-    await card.getByRole('button', { name: 'Approve', exact: true }).click();
-    await expect(voice.locator('#live')).toHaveText('open');
-    await expect(card).toHaveCount(0);
+  // Its sound needs nobody's word. Its live connection does: once, and it opens after a reload.
+  await expect(voice.locator('#sound')).toHaveText('played');
+  const card = decisionCard(page, 'permission');
+  await expect(card).toContainText('open live audio and video connections');
+  await expect(card).toContainText('cannot limit where it goes');
+  await shot(page, 'voice-asks-1440');
+  await card.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(voice.locator('#live')).toHaveText('open');
+  await expect(card).toHaveCount(0);
 
-    await voice.getByRole('button', { name: 'Hear me', exact: true }).click();
-    await expect(card).toContainText('use your microphone');
-    await card.getByRole('button', { name: 'Decline', exact: true }).click();
-    await expect(voice.locator('#level')).toHaveText('NotAllowedError');
-  } finally {
-    rmSync(source, { recursive: true, force: true });
-  }
+  await voice.getByRole('button', { name: 'Hear me', exact: true }).click();
+  await expect(card).toContainText('use your microphone');
+  await card.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(voice.locator('#level')).toHaveText('NotAllowedError');
 });
