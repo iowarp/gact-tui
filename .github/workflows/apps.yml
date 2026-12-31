@@ -190,6 +190,7 @@ jobs:
             ~/.cargo/git/
           key: ${{ matrix.os }}-cargo-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock', 'desktop/voice-engine/Cargo.toml', 'desktop/voice-engine/Cargo.lock') }}
           restore-keys: ${{ matrix.os }}-cargo-
+      # gstreamer1.0-plugins-good is what the deb of the app asks for, to play sound.
       - name: Linux desktop and WebDriver dependencies
         if: runner.os == 'Linux'
         run: |
@@ -203,6 +204,7 @@ jobs:
             libasound2-dev \
             patchelf \
             webkit2gtk-driver \
+            gstreamer1.0-plugins-good \
             xvfb
       - run: pnpm install --frozen-lockfile
       # The launcher is its own module, outside the frozen TUI's go.work.

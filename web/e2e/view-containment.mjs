@@ -18,7 +18,7 @@ import { createSocket } from 'node:dgram';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { createServer as createTlsServer } from 'node:https';
-import { connect } from 'node:net';
+import { connect, createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,50 @@ const listen = (server, host) =>
     server.once('error', fail);
     server.listen(0, host, () => done(server.address().port));
   });
+
+/**
+ * A SOCKS 5 proxy without a sign-in, which takes names (RFC 1928).
+ *
+ * @param {(name: string, port: number) => import('node:net').Socket | undefined} reach
+ *   Where a connection goes; nothing refuses it.
+ */
+function createSocksServer(reach) {
+  return createNetServer((client) => {
+    client.on('error', () => undefined);
+    let held = Buffer.alloc(0);
+    let greeted = false;
+    const read = (part) => {
+      held = Buffer.concat([held, part]);
+      if (!greeted) {
+        if (held.length < 2 || held.length < 2 + held[1]) return;
+        held = held.subarray(2 + held[1]);
+        greeted = true;
+        client.write(Buffer.from([5, 0]));
+      }
+      const [, , , kind, length] = held;
+      // 1 is an IPv4 address, 3 a name, 4 an IPv6 address.
+      const from = kind === 3 ? 5 : 4;
+      const size = { 1: 4, 3: length, 4: 16 }[kind];
+      if (held.length < 5 || held.length < from + size + 2) return;
+      client.off('data', read);
+      const address = held.subarray(from, from + size);
+      const name = kind === 3 ? address.toString('latin1') : [...address].join('.');
+      const upstream = reach(name, held.readUInt16BE(from + size));
+      const answer = (code) => client.write(Buffer.from([5, code, 0, 1, 0, 0, 0, 0, 0, 0]));
+      if (!upstream) {
+        answer(2);
+        client.end();
+        return;
+      }
+      upstream.on('error', () => client.destroy());
+      upstream.once('connect', () => {
+        answer(0);
+        client.pipe(upstream).pipe(client);
+      });
+    };
+    client.on('data', read);
+  });
+}
 
 /** A certificate for the two test hosts, made for this run. */
 function certificate() {
@@ -244,6 +288,23 @@ export async function startListeners(
   const proxyPort = await listen(proxy, host);
   servers.push(proxy);
 
+  // The same as a SOCKS proxy, for WebKitGTK: the libsoup of Ubuntu 22.04 (3.0.7) crashes the
+  // engine's network process on any https address it reaches through an HTTP proxy.
+  const plain = createServer((request, response) => {
+    note('proxy', request.headers.host ?? '', request.method, request.url);
+    response.writeHead(200, { 'access-control-allow-origin': '*' }).end('ok');
+  });
+  const plainPort = await listen(plain, '127.0.0.1');
+  servers.push(plain);
+  const socks = createSocksServer((name, port) => {
+    note('proxy', name, 'CONNECT', '');
+    return name.endsWith('.test')
+      ? connect(port === 443 ? internetPort : plainPort, '127.0.0.1')
+      : undefined;
+  });
+  const socksPort = await listen(socks, host);
+  servers.push(socks);
+
   // A service of the person's own, such as a notebook's, on this computer and without TLS.
   const local = createServer((request, response) => {
     note('local', request.headers.host ?? '', request.method, request.url);
@@ -322,6 +383,7 @@ export async function startListeners(
     reports,
     peers,
     proxyPort,
+    socksPort,
     /** Where the peer connections send. */
     host,
     certificate: identity.cert,
@@ -332,7 +394,7 @@ export async function startListeners(
       for (const socket of sockets) socket.close();
       for (const server of servers) {
         server.close();
-        server.closeAllConnections();
+        server.closeAllConnections?.();
       }
     },
   };

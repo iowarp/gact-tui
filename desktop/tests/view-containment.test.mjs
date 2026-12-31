@@ -60,6 +60,9 @@ async function freePort() {
 async function startApp(listeners) {
   const [port, nativePort] = [await freePort(), await freePort()];
   const proxy = `http://127.0.0.1:${listeners.proxyPort}`;
+  // WebKitGTK gets the same as a SOCKS proxy: `socksPort` of the listeners says why.
+  const linux = `socks5://127.0.0.1:${listeners.socksPort}`;
+  const forGio = process.platform === 'linux' ? linux : proxy;
   const here = '127.0.0.1,localhost,tauri.localhost';
   const driver = spawn(
     TAURI_DRIVER,
@@ -73,8 +76,8 @@ async function startApp(listeners) {
       env: {
         ...process.env,
         // GIO reads these, and Edge the last.
-        ...{ http_proxy: proxy, https_proxy: proxy, no_proxy: here },
-        ...{ HTTP_PROXY: proxy, HTTPS_PROXY: proxy, NO_PROXY: here },
+        ...{ http_proxy: forGio, https_proxy: forGio, no_proxy: here },
+        ...{ HTTP_PROXY: forGio, HTTPS_PROXY: forGio, NO_PROXY: here },
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
           `--proxy-server=${proxy} --proxy-bypass-list=${here.replaceAll(',', ';')} ` +
           '--ignore-certificate-errors',
@@ -213,6 +216,11 @@ test(
       assert.deepEqual(got.refused, []);
       if (containment === 'contained') assert.deepEqual(got.connections, []);
       else assert.equal(containment, 'requests_only');
+      if (process.platform === 'linux') {
+        // WebKitGTK is built without WebRTC: no plugin's page has live connections there.
+        assert.equal(await app.run('return typeof RTCPeerConnection'), 'undefined');
+        t.diagnostic('live connections: this WebKitGTK has no RTCPeerConnection, listed or not');
+      }
       // What the engine reports is what CLIO asks the person about.
       const reported = listeners.reports.map(({ blocked }) => blocked);
       for (const attempt of [...REPORTED, 'navigate-location'])
