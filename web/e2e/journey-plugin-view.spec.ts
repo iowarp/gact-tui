@@ -486,6 +486,7 @@ test('what the agent looks at and opens never takes the place of what the person
   // What it opens for the person comes behind the file they are in, and says whose it is.
   await send(page, 'show me the ridge');
   await expect(log.getByText('The ridge has a tab.')).toBeVisible({ timeout: 60_000 });
+  await expect(composerInput(page)).toBeFocused();
   const ridge = row.getByRole('tab', { name: /^ridge\.track\s*, opened by /u });
   await expect(ridge).toHaveAttribute('aria-selected', 'false');
   await expect(front).toHaveAccessibleName('walk.track');
@@ -497,15 +498,25 @@ test('what the agent looks at and opens never takes the place of what the person
   // Typing in one of the panel's lists is using it too.
   const files = await showWorkbenchList(page, 'Files');
   const search = files.getByRole('textbox');
+  // They are typing there before their message is even taken: the composer leaves them the caret.
+  let take = () => {};
+  const typing = new Promise<void>((resolve) => (take = resolve));
+  await page.route('**/v1/sessions/*/messages', async (route) => {
+    if (route.request().method() === 'POST') await typing;
+    await route.continue();
+  });
   await send(page, 'and the shore');
   await files.getByRole('button', { name: 'Search files', exact: true }).click();
-  await search.pressSequentially('shore', { delay: 40 });
+  await expect(search).toBeFocused();
+  await page.keyboard.type('sh');
+  take();
   await expect(log.getByText('The shore has a tab.')).toBeVisible({ timeout: 60_000 });
   await expect(row.getByRole('tab', { name: /^shore\.track\s*, opened by /u })).toHaveAttribute(
     'aria-selected',
     'false',
   );
   await expect(search).toBeFocused();
+  await page.keyboard.type('ore');
   await expect(search).toHaveValue('shore');
   await shot(page, 'opened-while-typing-1440');
 
