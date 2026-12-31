@@ -32,7 +32,7 @@ import {
   UserRoundIcon,
   WrenchIcon,
 } from 'lucide-react';
-import { AdjustIcon, InfoIcon, SettingsIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon, InfoIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
 

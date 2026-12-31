@@ -7,7 +7,7 @@ import type { ConnectedSourceState, SourceProvider, WorkspaceReference } from '@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AddIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   ArrowRightIcon,
   CheckIcon,

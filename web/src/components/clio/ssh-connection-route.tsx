@@ -1,4 +1,4 @@
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { NamedTooltip } from './primitives/icon-button';

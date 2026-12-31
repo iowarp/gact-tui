@@ -9,7 +9,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';

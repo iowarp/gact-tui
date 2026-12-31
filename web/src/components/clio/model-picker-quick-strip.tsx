@@ -1,5 +1,5 @@
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ModelFilterToken } from '@/lib/model-filter-tokens';
 import type { QuickFilter } from '@/lib/model-quick-filters';
 import { cn } from '@clio/view-kit/react/cn';

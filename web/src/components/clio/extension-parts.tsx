@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ExtensionMetaPart, ExtensionStatus } from '@/lib/extension-library-entries';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';

@@ -6,7 +6,7 @@ import { cn } from '@clio/view-kit/react/cn';
 import { useModalFocusReturn } from './modal-focus';
 import { DismissToastsOnOpen } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;

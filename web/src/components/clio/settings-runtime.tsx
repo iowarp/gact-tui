@@ -15,7 +15,7 @@ import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin'
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';

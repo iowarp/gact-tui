@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { NDPEndpointConnection } from '@clio/core/v3';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

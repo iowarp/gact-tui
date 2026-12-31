@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BotIcon, CalendarClockIcon, ChevronRightIcon, ServerIcon } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { CodeBlock } from '@/components/ai-elements/code-block';
 import { type CodeLanguage, resolveCodeLanguage } from '@/lib/code-language';

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { preparationReasonSentence } from '@/lib/mcp-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';

@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { AdjustIcon, MoreIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import {

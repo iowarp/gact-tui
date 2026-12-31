@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useEffectivePolicy, useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { AdjustIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@clio/view-kit/react/cn';

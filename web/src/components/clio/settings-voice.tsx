@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { CloseIcon, DeleteIcon, EditIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, EditIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';

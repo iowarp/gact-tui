@@ -13,7 +13,7 @@ import {
 import type { DraftAgent } from '@/hooks/use-draft-agent-change';
 import { copyText } from '@/lib/clipboard';
 import { agentSearchTarget } from '@/lib/global-search-commands';
-import { DeleteIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { agentDisplayName } from '@/lib/plugin-presentation';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';

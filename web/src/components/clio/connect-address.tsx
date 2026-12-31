@@ -13,7 +13,7 @@ import { IconButton } from '@/components/clio/primitives/icon-button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { internalException, UNEXPECTED_CONNECT_ERROR } from '@/hooks/use-connection-availability';
 import { ServiceVersionError } from '@/lib/service-version-error';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';

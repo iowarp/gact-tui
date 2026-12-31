@@ -26,7 +26,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { InfoTip } from './info-tip';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { MenuRow } from './primitives/menu-row';

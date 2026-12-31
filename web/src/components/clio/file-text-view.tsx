@@ -8,7 +8,7 @@ import {
   WorkflowIcon,
   WrapTextIcon,
 } from 'lucide-react';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { renderedFileText, textFileFormat, type TextFileFormat } from '@/lib/file-presentation';
 import { fileFormatLabel } from '@/lib/media-types';
 import { readNotebook } from '@/lib/notebook';

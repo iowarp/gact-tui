@@ -2,7 +2,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { BoxesIcon, ClipboardPenLineIcon, MessageCircleQuestionIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { EditIcon } from '@/lib/icon-vocabulary';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { jobFromInteraction, withPlannedNode } from '@/lib/job-snapshot';
 import { trailingCommand } from '@/lib/literal-command-text';

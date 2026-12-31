@@ -1,7 +1,7 @@
 import { MinusIcon, PencilLineIcon } from 'lucide-react';
 import { useState, type ReactNode, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   PEER_TOKEN_REQUIRED,
   peerCardChanges,

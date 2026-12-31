@@ -1,5 +1,5 @@
 import { CircleArrowUpIcon, LoaderCircleIcon } from 'lucide-react';
-import { RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { type ComponentProps, useState } from 'react';
 import { toast } from 'sonner';
 import { vocab } from '@/lib/brand-vocabulary';

@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
-import { AddIcon, DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
 import { t } from '@lingui/core/macro';
 

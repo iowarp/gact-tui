@@ -2,7 +2,7 @@ import { useContext, useLayoutEffect, useRef, useState, type RefObject } from 'r
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { NARROW_HIDDEN, SETTINGS_COLUMN } from '@/lib/settings-fold';

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ConnectedSourceState, NDPDataset, SourceProvider } from '@clio/core/v3';
 import { CheckIcon, CircleAlertIcon, SearchIcon } from 'lucide-react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';

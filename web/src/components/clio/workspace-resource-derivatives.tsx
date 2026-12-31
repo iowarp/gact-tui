@@ -12,7 +12,7 @@ import {
   FileStackIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { RefreshAction } from './refresh-button';
 import { useState } from 'react';
 import { toast } from 'sonner';

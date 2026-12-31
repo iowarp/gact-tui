@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';

@@ -17,7 +17,7 @@ import {
 } from '@/lib/shortcuts/hooks';
 import type { KeyPlatform } from '@/lib/shortcuts/keys';
 import { activeShortcutIds, shortcutChords, shortcutLabels } from '@/lib/shortcuts/registry';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
 import { cn } from '@clio/view-kit/react/cn';
 import { useMenuAction } from '@/tauri/menu-actions';

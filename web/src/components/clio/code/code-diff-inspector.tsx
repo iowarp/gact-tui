@@ -15,7 +15,7 @@ import {
   Loader2Icon,
   UploadIcon,
 } from 'lucide-react';
-import { RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

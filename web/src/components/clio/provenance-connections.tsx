@@ -19,7 +19,7 @@ import { useShownByPage } from './infrastructure-reachability';
 import { StateView } from './primitives/state-view';
 import { TechnicalDetails } from './technical-details';
 import { ManagedServiceLogo } from './managed-service-identity';
-import { CheckConnectionIcon, DeleteIcon } from '@/lib/icon-vocabulary';
+import { CheckConnectionIcon, DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ActivityIcon, LinkIcon, PlayIcon, UnlinkIcon } from 'lucide-react';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { IconButton } from './primitives/icon-button';

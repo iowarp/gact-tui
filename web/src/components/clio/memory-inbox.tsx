@@ -1,7 +1,7 @@
 import type { MemoryProposal } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArchiveIcon, CheckIcon, LayersIcon, type LucideIcon } from 'lucide-react';
-import { AddIcon, CloseIcon, EditIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, CloseIcon, EditIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';

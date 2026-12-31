@@ -3,7 +3,7 @@ import { ArrowUpIcon, FileIcon, FolderIcon, SearchIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { sourceBytes, sourceEntryName } from './connected-source-labels';
 import { InfoTip } from './info-tip';

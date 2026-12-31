@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CollapsibleContent } from '@/components/ui/collapsible';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ResultDialogContent } from './result-dialog-content';
 import { ActivityBody } from './activity-row';
 import { cn } from '@clio/view-kit/react/cn';

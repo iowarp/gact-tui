@@ -25,7 +25,7 @@ import {
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@/components/ui/button';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ComposerAttachmentChip } from './composer-attachment-chip';
 import { focusEditorAtOffset } from './composer-editor-model';
 import {

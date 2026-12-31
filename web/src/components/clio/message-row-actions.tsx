@@ -1,7 +1,7 @@
 import type { Message } from '@clio/core/v3';
 import { BookmarkIcon, CopyIcon, LoaderCircleIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { copyText } from '@/lib/clipboard';
 import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { canDeferHoverControls, WIDE_HOVER_DEFERRAL } from '@/lib/hover-deferral';

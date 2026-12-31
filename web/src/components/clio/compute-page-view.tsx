@@ -8,7 +8,7 @@ import {
   Loader2Icon,
   ServerIcon,
 } from 'lucide-react';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';

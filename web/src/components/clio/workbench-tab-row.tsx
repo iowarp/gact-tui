@@ -37,7 +37,7 @@ import {
   addReferenceToComposer,
   useComposerReferenceAvailable,
 } from '@/lib/composer-reference-requests';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { tourAnchor } from '@/lib/school/anchors';
 import { useVariantTryTabLabels } from '@/lib/variant-try-tabs';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';

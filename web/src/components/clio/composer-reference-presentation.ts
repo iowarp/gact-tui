@@ -16,7 +16,7 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { fileCategory } from '@/lib/artifact-categories';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ComponentType, SVGProps } from 'react';
 
 export type ReferenceIcon = ComponentType<SVGProps<SVGSVGElement>>;

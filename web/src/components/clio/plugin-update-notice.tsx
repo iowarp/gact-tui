@@ -4,7 +4,7 @@ import { AppWindowIcon, FileDiffIcon, PencilLineIcon, Undo2Icon } from 'lucide-r
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
 import { openPluginTabHere, settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
 import { PluginChanges } from './plugin-review-dialog';

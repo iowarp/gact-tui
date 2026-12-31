@@ -15,7 +15,7 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { createElement, type ComponentType } from 'react';
-import { GoalIcon, LoopIcon, ScheduleIcon } from '@/lib/icon-vocabulary';
+import { GoalIcon, LoopIcon, ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
 import type { ActivityKind, WorkSlot } from './workbench-activity-model';
 

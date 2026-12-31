@@ -27,7 +27,7 @@ import {
   type ExtensionEntry,
   type ExtensionType,
 } from '@/lib/extension-library-entries';
-import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, SlotButton } from './extension-parts';

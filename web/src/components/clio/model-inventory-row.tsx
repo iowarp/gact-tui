@@ -11,7 +11,7 @@ import {
   RocketIcon,
   SmileIcon,
 } from 'lucide-react';
-import { CloseIcon, DeleteIcon, InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';

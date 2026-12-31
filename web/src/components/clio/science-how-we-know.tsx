@@ -2,7 +2,7 @@ import type { ScienceEntry } from '@clio/core/v3';
 import { FileIcon, GitBranchIcon, LayersIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { hintProps } from '@/lib/hover-hint';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
 import { linkEntryText } from './science-entry-text';
 import { humanizeToolName } from './science-log-explorer';

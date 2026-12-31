@@ -24,7 +24,7 @@ import {
   WrenchIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { EditIcon, GoalIcon, ScheduleIcon } from './icon-vocabulary';
+import { EditIcon, GoalIcon, ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * What a tool does at a glance, one icon per kind: run, read, edit, search,

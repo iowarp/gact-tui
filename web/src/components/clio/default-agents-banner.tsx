@@ -3,7 +3,7 @@ import { PackageXIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys, type ClioQueryNamespace } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';

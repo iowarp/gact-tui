@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { BotIcon, CableIcon, ChevronRightIcon, ServerIcon } from 'lucide-react';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ReactNode } from 'react';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { useConnectionSettings } from '@/providers/connection-provider';

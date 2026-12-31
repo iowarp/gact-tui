@@ -12,7 +12,7 @@ import { useNow } from '@/hooks/use-now';
 import { cn } from '@clio/view-kit/react/cn';
 import { formatDuration } from '@/lib/format';
 import { useCompactRelativeTime } from '@/lib/relative-time';
-import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { StatusIndicator } from '@/components/clio/primitives/status-indicator';

@@ -8,7 +8,7 @@ import {
   PackageIcon,
   ServerIcon,
 } from 'lucide-react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { formatBytes, formatDuration } from '@/lib/format';
 import {

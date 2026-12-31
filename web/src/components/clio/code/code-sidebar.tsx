@@ -16,7 +16,7 @@ import {
   DeleteIcon,
   EditIcon,
   MoreIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 
 import { Button } from '@/components/ui/button';
 import {

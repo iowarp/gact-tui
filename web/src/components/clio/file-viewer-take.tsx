@@ -34,7 +34,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { copyText } from '@/lib/clipboard';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import {
   attempt,

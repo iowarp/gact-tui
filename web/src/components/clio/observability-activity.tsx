@@ -25,7 +25,7 @@ import {
   WaypointsIcon,
 } from 'lucide-react';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
 import {
   createElement,

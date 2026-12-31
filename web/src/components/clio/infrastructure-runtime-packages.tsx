@@ -21,7 +21,7 @@ import {
 } from '@/hooks/use-runtime-packages';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { NPM_DEPENDS_ON_PYTHON, NPM_MISSING } from '@/lib/managed-packages-preparation';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { OpenLink, OverviewSection, SectionAction } from './infrastructure-overview-sections';

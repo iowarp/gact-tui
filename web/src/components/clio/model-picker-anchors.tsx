@@ -1,5 +1,5 @@
 import { ChevronDownIcon, LayersIcon, ListFilterIcon, UsersIcon } from 'lucide-react';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRef, useState, type ComponentType } from 'react';
 import {
   Command,

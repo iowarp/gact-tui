@@ -9,7 +9,7 @@ import { Select as SelectPrimitive } from 'radix-ui';
 import { Select, SelectContent, SelectItem } from '@/components/ui/select';
 import { playAttentionSound } from '@/lib/attention-sound';
 import { vocab } from '@/lib/brand-vocabulary';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   notificationPermission,
   openNotificationSettings,

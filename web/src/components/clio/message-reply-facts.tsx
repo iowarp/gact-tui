@@ -10,7 +10,7 @@ import {
 import type { ReactElement } from 'react';
 import { brand } from '@brand';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatDuration } from '@/lib/format';
 import { formatNumber } from '@/lib/locale-format';
 import { providerDisplayName, providerLogoId } from '@/lib/provider-presentation';

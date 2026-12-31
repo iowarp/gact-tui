@@ -12,7 +12,7 @@ import type { EarlierMessages } from '@/hooks/use-earlier-messages';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
 import { callModel } from '@/lib/flow-run-usage';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';

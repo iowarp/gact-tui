@@ -9,7 +9,7 @@ import {
   omissionPlaces,
   visibleCharacter,
 } from '@/lib/document-rendition';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * One line above a PDF about what the document has and the PDF does not, with the full list

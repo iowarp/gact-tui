@@ -1,5 +1,5 @@
 import type { AgentEntry, Session, Workspace } from '@clio/core/v3';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useMemo, useState } from 'react';
 import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar';
 import { sessionAgentLabel } from '@/lib/plugin-presentation';

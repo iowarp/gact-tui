@@ -24,7 +24,7 @@ import { useSettingsWorkspaceName } from '@/hooks/use-settings-workspace-name';
 import { useUnavailableSettingsSections } from '@/hooks/use-unavailable-settings-sections';
 import { settingsDestinations } from '@/lib/application-destinations';
 import { connectionScope } from '@/lib/connection-scope';
-import { SettingsWindowIcon } from '@/lib/icon-vocabulary';
+import { SettingsWindowIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import { loadedRouteChunk, loadRouteChunk } from '@/lib/route-chunks';
 import { type SettingsScope, SettingsScopeContext } from '@/lib/settings-scope-context';

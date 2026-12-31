@@ -1,5 +1,5 @@
 import { ChevronDownIcon, SearchIcon } from 'lucide-react';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { NamedTooltip } from './primitives/icon-button';
 import { isQuickFilterToken, quickFilters, toggleQuickFilter } from '@/lib/model-quick-filters';

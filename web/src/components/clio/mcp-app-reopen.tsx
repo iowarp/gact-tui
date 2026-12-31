@@ -6,7 +6,7 @@ import {
   type McpAppSavedCall,
 } from '@clio/core/v3';
 import { AlertTriangleIcon, PanelsTopLeftIcon } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { splitTrailingErrorCode } from '@/lib/trailing-error-code';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

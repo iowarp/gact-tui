@@ -21,7 +21,7 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { markFromSelection, withMark } from '@/lib/composer-annotations';
 import { createGalleryRepository } from '@/lib/gallery-repository';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { setModelImageInput, useModelImageInput } from '@/lib/model-image-input';
 import type { ClioModelOption } from '@/lib/model-options';
 import { findTourAnchor, tourAnchor } from '@/lib/school/anchors';

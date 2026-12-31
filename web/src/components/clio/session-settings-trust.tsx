@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SETTING_KEYS, settingSourceText } from '@/lib/session-settings';
 import { IconButton } from './primitives/icon-button';
 import type { ChangeSettings } from './session-settings-view';

@@ -19,7 +19,7 @@ import {
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
 import { connectionScope } from '@/lib/connection-scope';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';

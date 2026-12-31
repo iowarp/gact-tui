@@ -2,7 +2,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { ArrowUpToLineIcon, MessageCircleQuestionIcon } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
-import { CloseIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { plainQuestionText, questionPrompt } from './question-card-model';
 import { IconButton } from './primitives/icon-button';
 import { plural, t } from '@lingui/core/macro';

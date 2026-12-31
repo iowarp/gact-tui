@@ -12,7 +12,7 @@ import {
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { openExternalUrl } from '@/tauri/external-url';
 import { showDownloads } from './show-downloads';

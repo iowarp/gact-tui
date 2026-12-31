@@ -1,7 +1,7 @@
 import type { AttentionBlock, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { ChevronRightIcon, PanelRightIcon } from 'lucide-react';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { formatDuration } from '@/lib/format';

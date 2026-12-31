@@ -3,7 +3,7 @@ import { ExternalLinkIcon, Maximize2Icon, Minimize2Icon, SparklesIcon } from 'lu
 import { useEffect, useState } from 'react';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ChangelogEntry } from '@/lib/changelog';
 import {
   desktopChangesSince,

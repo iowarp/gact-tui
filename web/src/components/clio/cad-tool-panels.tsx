@@ -3,7 +3,7 @@ import { FlipHorizontal2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { PartFacts } from './cad-parts';
 import type { PartFocus } from './cad-scene';
 import type { SectionAxis, SectionState } from './cad-section';

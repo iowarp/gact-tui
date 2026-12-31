@@ -19,7 +19,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { commandGroups, commandSource } from '@/lib/command-table';
 import { newItemKey } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
-import { AddIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { reminderMeta } from '@/lib/reminder-meta';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { MetaLine } from './extension-parts';

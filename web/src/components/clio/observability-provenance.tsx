@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { vocab } from '@/lib/brand-vocabulary';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ResourceLoading } from './resource-states';
 import { TechnicalDetails } from './technical-details';
 import { WorkspaceFoldersBar } from './workspace-folders';

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { EditIcon } from '@/lib/icon-vocabulary';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { AskSection } from './ask-card';
 import { t } from '@lingui/core/macro';

@@ -1,4 +1,4 @@
-import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState, type FormEvent } from 'react';
 import {
   AlertDialog,

@@ -1,6 +1,6 @@
 import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CheckIcon, GripVerticalIcon } from 'lucide-react';
-import { ConfigureIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import { Button } from '@/components/ui/button';

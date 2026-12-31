@@ -8,7 +8,7 @@ import {
   ShieldIcon,
   TerminalIcon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { toast } from 'sonner';
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { queryKeys } from '@/lib/query-keys';

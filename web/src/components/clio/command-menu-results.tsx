@@ -6,7 +6,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
 import { connectionScope } from '@/lib/connection-scope';
-import { MoreIcon, SettingsIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import {
   isPrimarySession,

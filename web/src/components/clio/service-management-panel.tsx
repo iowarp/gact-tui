@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { ConfigureIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
 import { StatusIndicator } from './primitives/status-indicator';
 import { TextTabs } from './primitives/text-tabs';

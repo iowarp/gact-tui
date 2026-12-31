@@ -5,7 +5,7 @@ import {
   LoaderCircleIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ResourcePipelineStage, ResourcePipelineStages } from './resource-availability';
 import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';

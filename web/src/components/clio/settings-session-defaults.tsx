@@ -11,7 +11,7 @@ import {
 import type { SessionDefaults } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {

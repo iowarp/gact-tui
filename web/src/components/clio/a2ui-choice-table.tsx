@@ -22,7 +22,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, resolveRawValue } from '@/lib/a2ui/raw-action';
-import { AddIcon, AdjustIcon, HelpIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, AdjustIcon, HelpIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';

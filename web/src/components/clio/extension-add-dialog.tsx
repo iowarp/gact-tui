@@ -1,7 +1,7 @@
 import type { LocalExtensionInput, MarketplaceSummary, SavedMcpService } from '@clio/core/v3';
 import { useId, useRef, useState } from 'react';
 import { PackageIcon, BoxesIcon, CableIcon } from 'lucide-react';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CapabilitySelection } from './capability-picker';
 import { toast } from 'sonner';
 import { DialogFrame } from './primitives/dialog-frame';

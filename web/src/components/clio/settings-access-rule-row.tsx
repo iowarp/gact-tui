@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';

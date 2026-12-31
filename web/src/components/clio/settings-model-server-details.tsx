@@ -7,7 +7,7 @@ import type {
 import { CircleCheckIcon, ServerIcon } from 'lucide-react';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isLoopbackAddress, serverStatus, serverStatusWords } from '@/lib/local-servers';
 import { providerConnectionLabel, providerCredentialStateLabel } from '@/lib/provider-availability';
 import { CredentialLocationRow } from './credential-location-row';

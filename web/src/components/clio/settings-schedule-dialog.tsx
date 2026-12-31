@@ -2,7 +2,7 @@ import type { CreateScheduledTurnInput, ScheduledTurn } from '@clio/core/v3';
 import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { ScheduleIcon } from '@/lib/icon-vocabulary';
+import { ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatClockTime } from '@/lib/locale-format';
 import { DateTimeField } from './date-time-field';
 import { DialogFrame } from './primitives/dialog-frame';

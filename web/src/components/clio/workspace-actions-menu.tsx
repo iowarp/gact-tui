@@ -15,7 +15,7 @@ import {
   NewConversationIcon,
   RemoveIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import {
   DropdownMenu,
   DropdownMenuContent,

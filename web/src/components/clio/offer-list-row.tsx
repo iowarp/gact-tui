@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useOfferList } from '@/hooks/use-offer-list';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { OfferListDialog } from './offer-list-dialog';
 import { IconButton } from './primitives/icon-button';
 import { SettingsRow } from './settings-row';

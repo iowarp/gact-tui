@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';
 import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { workspaceLabels } from '@/lib/workspace-labels';

@@ -9,7 +9,7 @@ import {
   useExternalAgents,
   useExternalAgentsLock,
 } from '@/lib/external-agents';
-import { AddIcon, DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { listedPeers, lockedSentence, peerFailure, type Peer, type PeerField } from '@/lib/peers';
 import { pluginNameResolver } from '@/lib/plugin-presentation';
 import { ROW_STATE_WRAP } from '@/lib/settings-fold';

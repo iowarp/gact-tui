@@ -14,7 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { usePluginFileActions } from '@/hooks/use-my-plugins';
 import { vocab } from '@/lib/brand-vocabulary';
 import { copyAddress } from '@/lib/extension-library-entries';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   findingPlace,
   pluginFileDescription,

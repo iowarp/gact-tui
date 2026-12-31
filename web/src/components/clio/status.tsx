@@ -13,7 +13,7 @@ import {
   XCircleIcon,
   OctagonIcon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ComponentType, SVGProps } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@clio/view-kit/react/cn';

@@ -42,7 +42,7 @@ import {
   MoreIcon,
   RefreshIcon,
   SettingsIcon,
-} from '../../src/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import { HeldKeyBadge, KeyCap, ShortcutKeys } from '../../src/components/clio/primitives/key-chip';
 import { IconButton } from '../../src/components/clio/primitives/icon-button';
 import { SplitButton } from '../../src/components/clio/primitives/split-button';

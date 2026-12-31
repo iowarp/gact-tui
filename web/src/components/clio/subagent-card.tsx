@@ -2,7 +2,7 @@ import { subagentOpenTarget, SUBAGENT_OPEN_HINT } from './subagent-navigation';
 import type { MessageBlock, RunState, SubagentRun } from '@clio/core/v3';
 import { BotIcon, MessageSquareIcon, ShieldCheckIcon } from 'lucide-react';
 import { useContext, useState, type MouseEvent, type ReactNode } from 'react';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { CollapsibleContent, Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { formatDuration } from '@/lib/format';
 import { getChildAgentAssignment } from './child-agent-presentation';

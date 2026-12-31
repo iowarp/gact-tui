@@ -1,7 +1,7 @@
 import type { SessionSettings } from '@clio/core/v3';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SETTING_KEYS, settingSourceText } from '@/lib/session-settings';
 import { IconButton } from './primitives/icon-button';
 import type { ChangeSettings } from './session-settings-view';

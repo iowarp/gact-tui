@@ -30,7 +30,7 @@ import {
   pluginStatus,
   sourceName,
 } from '@/lib/extension-library-entries';
-import { EditIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceStatus, specTarget } from '@/lib/mcp-service-presentation';
 import { catalogMember } from '@/lib/plugin-catalog-tree';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';

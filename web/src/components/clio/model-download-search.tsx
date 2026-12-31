@@ -12,7 +12,7 @@ import type { RegistryModel } from '@clio/core/v3';
 import { CheckIcon, LockIcon } from 'lucide-react';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { buildModelFacets, hubTaskLabel, type FacetEntry } from '@/lib/model-facets';

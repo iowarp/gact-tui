@@ -2,7 +2,7 @@ import type { AgentDelta, AgentResolution, PluginEntry, PromptBasis } from '@cli
 import { ArrowLeftIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { AgentPluginMenu } from './agent-plugin-menu';
 import { AgentPluginTree } from './agent-plugin-tree';
 import { PackageItemRow } from './agent-package-item-row';

@@ -6,7 +6,7 @@ import { SettingsRow } from '@/components/clio/settings-row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { normalizeEndpoint, type SavedConnection } from '@/lib/connection';
-import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import type { RenameConnectionResult } from '@/providers/connection-provider';
 import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';

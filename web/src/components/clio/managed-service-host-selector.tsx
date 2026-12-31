@@ -25,7 +25,7 @@ import {
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DIALOG_SHEET_CLASS } from '@/lib/dialog-sheet';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { AddIcon, EditIcon, SettingsIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, EditIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';

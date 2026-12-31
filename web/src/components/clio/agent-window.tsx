@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useSessionAgent } from '@/hooks/use-session-agent';
 import { DIALOG_FULL_WINDOW_LAYOUT } from '@/lib/dialog-sheet';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { AgentCompositionView } from './agent-composition-view';

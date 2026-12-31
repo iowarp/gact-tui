@@ -1,7 +1,7 @@
 import type { Artifact, DocumentManifest } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLinkIcon, FileTextIcon, FolderOpenIcon } from 'lucide-react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useMemo } from 'react';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { inTauri } from '@/lib/transport/tauri-runtime';

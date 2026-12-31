@@ -3,7 +3,7 @@ import { Select as SelectPrimitive } from 'radix-ui';
 import { useId, useRef, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectSeparator } from '@/components/ui/select';
 import { useRepository } from '@/hooks/use-repository';
-import { NewConversationIcon } from '@/lib/icon-vocabulary';
+import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { recentSessionsWith } from '@/lib/session-pages';
 import { useConnectionSettings } from '@/providers/connection-provider';

@@ -23,7 +23,7 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { useComposerReferenceAvailable } from '@/lib/composer-reference-requests';
 import { connectionScope } from '@/lib/connection-scope';
-import { AddIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   ndpResourceIconName,
   ndpResourceKind,

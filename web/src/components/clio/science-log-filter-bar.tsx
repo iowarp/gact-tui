@@ -15,7 +15,7 @@ import {
   ShieldCheckIcon,
   WorkflowIcon,
 } from 'lucide-react';
-import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';

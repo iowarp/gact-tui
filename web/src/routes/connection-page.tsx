@@ -8,7 +8,7 @@ import {
   TerminalSquareIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, CloseIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,

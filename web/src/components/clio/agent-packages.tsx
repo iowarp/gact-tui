@@ -4,7 +4,7 @@ import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } fr
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
-import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   agentDisplayName,
   capabilitySummary,

@@ -43,7 +43,7 @@ import {
   isComputeJobActive,
   isComputeJobUnchecked,
 } from '@/lib/compute-job-helpers';
-import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';

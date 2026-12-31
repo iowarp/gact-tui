@@ -5,7 +5,7 @@ import {
   FolderGit2Icon,
   GitBranchIcon,
 } from 'lucide-react';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   Fragment,
   useCallback,

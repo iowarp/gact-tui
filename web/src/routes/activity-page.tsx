@@ -41,7 +41,7 @@ import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import { isComputeJobActive } from '@/lib/compute-job-helpers';
 import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunStatusMark } from '@/components/clio/run-list-row';
 import {

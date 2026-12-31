@@ -14,7 +14,7 @@ import { createElement, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import { downloadBlob } from './surface-export';
 import type { TagTone } from './primitives/tag';

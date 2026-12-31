@@ -13,7 +13,7 @@ import {
   spendLabel,
   type UsageMode,
 } from '@/lib/fleet-usage';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { providerLogoId } from '@/lib/provider-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';

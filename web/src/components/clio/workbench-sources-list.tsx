@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { formatResourceSize } from '@/lib/format';
-import { AddIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedSourceActions } from './connected-source-actions';

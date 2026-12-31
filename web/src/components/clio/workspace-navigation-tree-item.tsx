@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
-import { NewConversationIcon } from '@/lib/icon-vocabulary';
+import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { workspaceLabelText, type WorkspaceDisplayLabel } from '@/lib/workspace-labels';
 import { cn } from '@clio/view-kit/react/cn';
 import { WorkspaceMark } from './workspace-mark';

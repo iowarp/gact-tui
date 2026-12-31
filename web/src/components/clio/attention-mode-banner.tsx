@@ -7,7 +7,7 @@ import { attentionDomainColor } from '@/lib/attention-domain-colors';
 import { formatSharePercent as pct } from '@/lib/attention-text';
 import { truncate } from '@/lib/format';
 import type { AttentionHeatView } from '@/lib/attention-segment-heat';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { AttentionProfileEditor } from './attention-profile-editor';
 import { AttentionHeatViewControls } from './attention-heat-view-controls';
 import { InfoTip } from './info-tip';

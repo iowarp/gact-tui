@@ -32,7 +32,7 @@ import {
 import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatResourceSize } from '@/lib/format';
-import { AddIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';
 import { ArtifactTypeIcon } from './artifact-type-icon';

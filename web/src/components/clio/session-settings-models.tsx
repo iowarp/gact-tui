@@ -2,7 +2,7 @@ import type { AgentResolution, SessionModelChoice, SessionSettings } from '@clio
 import { BotIcon, CpuIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { MAIN_MODEL, SETTING_KEYS, modelChoice, settingSourceText } from '@/lib/session-settings';
 import { findHeldModelOption, findSelectedModelOption } from '@/lib/model-options';
 import { ClioModelPicker } from './model-picker';

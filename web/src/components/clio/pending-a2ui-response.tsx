@@ -12,7 +12,7 @@ import {
   Minimize2Icon,
   MoveDiagonal2Icon,
 } from 'lucide-react';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   type CSSProperties,
   type ReactNode,
@@ -38,7 +38,7 @@ import {
 } from './a2ui-response-viewport-resize';
 import { ClioA2UISurface, type A2UILocalActionHandler } from './a2ui-surface';
 import { AskError, AskSection } from './ask-card';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter } from './interaction-frame-header';
 import { canDismissQuestion } from './question-card-model';

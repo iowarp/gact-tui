@@ -1,7 +1,7 @@
 import type { SftpCredentials } from '@clio/core/v3';
 import { SftpAuthenticationFields } from './sftp-authentication-fields';
 import { ChevronDownIcon, FileKey2Icon, PlugIcon, TerminalSquareIcon } from 'lucide-react';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';

@@ -50,7 +50,7 @@ import {
   useServerSurfaceRefusals,
 } from '@/lib/a2ui/server-surface-refusals';
 import { connectionScope } from '@/lib/connection-scope';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { tourAnchor } from '@/lib/school/anchors';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

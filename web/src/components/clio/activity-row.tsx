@@ -14,7 +14,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { canDeferHoverControls } from '@/lib/hover-deferral';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './primitives/icon-button';
 import { ListRow } from './primitives/list-row';

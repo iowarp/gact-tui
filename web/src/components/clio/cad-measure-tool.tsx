@@ -2,7 +2,7 @@ import { plural, ph, t } from '@lingui/core/macro';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { Vec3 } from './cad-parts';
 import {
   measurementText,

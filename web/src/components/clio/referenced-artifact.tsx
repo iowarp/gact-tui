@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClosedViewCard } from './closed-view-card';

@@ -15,7 +15,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { t, ph } from '@lingui/core/macro';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import {
   COLORMAP_STOPS,

@@ -34,7 +34,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { NPM_DEPENDS_ON_PYTHON } from '@/lib/managed-packages-preparation';
-import { DeleteIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { InfraRow } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';

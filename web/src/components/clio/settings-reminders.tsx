@@ -1,7 +1,7 @@
 import type { PromptDefinition } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { BellIcon } from 'lucide-react';
-import { EditIcon } from '@/lib/icon-vocabulary';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';

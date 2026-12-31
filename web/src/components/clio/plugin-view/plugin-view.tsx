@@ -10,7 +10,7 @@ import {
 import { MAX_STATE_LINE_CHARS, MAX_STATE_LINES, type ViewOpening } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';
 import { FileViewLooks, fileViewId } from '../file-view-look';
 import type { TakeSnapshot } from '../mcp-app-look';

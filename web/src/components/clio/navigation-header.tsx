@@ -15,7 +15,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { NewConversationIcon } from '@/lib/icon-vocabulary';
+import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-route-memory';

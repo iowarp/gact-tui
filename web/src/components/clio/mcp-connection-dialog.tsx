@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
 import { useExtensionsSupported } from '@/hooks/use-session-agent';
 import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-names';
-import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { connectorStatus } from '@/lib/connector-presentation';
 import { formatStructuredError } from './settings-tools-section';
 import { cn } from '@clio/view-kit/react/cn';

@@ -1,4 +1,4 @@
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useKeyPlatform } from '@/lib/shortcuts/hooks';
 import { gestureModifiers } from '@/lib/shortcuts/keys';
 import { MapLegend } from './map-legend';

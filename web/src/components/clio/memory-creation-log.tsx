@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { EditIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import {
   preservedSettingsRouteState,

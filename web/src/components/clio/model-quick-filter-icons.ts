@@ -9,7 +9,7 @@ import {
   WrenchIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { ScheduleIcon } from '@/lib/icon-vocabulary';
+import { ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { QuickFilterId } from '@/lib/model-quick-filters';
 
 /** The quick filters' glyphs, shared by row 2 and the Filters rows' sliders. */

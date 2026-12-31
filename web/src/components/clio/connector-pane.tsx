@@ -5,7 +5,7 @@ import { useConnectorActions, useConnectorChanges } from '@/hooks/use-connectors
 import { useNow } from '@/hooks/use-now';
 import { connectorSetupWords } from '@/lib/connector-plugin';
 import { connectorStatus, type ConnectorChange } from '@/lib/connector-presentation';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';
 import { ConnectorPluginContents } from './connector-plugin-contents';
 import { draftValues, unfilledRequired, type ConnectorDraft } from '@/lib/connector-draft';

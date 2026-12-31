@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheckIcon } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';

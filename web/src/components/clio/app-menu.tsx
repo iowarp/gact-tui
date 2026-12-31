@@ -58,7 +58,7 @@ import {
   NewConversationIcon,
   RefreshIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';

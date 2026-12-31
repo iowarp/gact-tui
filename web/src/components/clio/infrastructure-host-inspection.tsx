@@ -10,7 +10,7 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { displayHostPath } from '@/lib/host-path-display';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   RUNTIME_NAMES,
   desktopFactDetail,

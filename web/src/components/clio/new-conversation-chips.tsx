@@ -20,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { AddIcon, ConfigureIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { NEW_WORKSPACE_EVENT, openMachinesMenu } from '@/lib/clio-menu-request';
 import { NamedTooltip } from './primitives/icon-button';
 import { agentDisplayName } from '@/lib/plugin-presentation';

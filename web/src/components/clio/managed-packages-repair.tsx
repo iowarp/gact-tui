@@ -4,7 +4,7 @@ import { WrenchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useRuntimePackages } from '@/hooks/use-runtime-packages';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { healthWithPreparationStarting } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';

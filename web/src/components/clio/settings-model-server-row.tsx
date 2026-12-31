@@ -20,7 +20,7 @@ import {
   MoreIcon,
   RefreshIcon,
   RetryIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 import {
   isLoopbackAddress,
   normalizeServerAddress,

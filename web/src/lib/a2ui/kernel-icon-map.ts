@@ -90,7 +90,7 @@ import {
   MoreIcon,
   RefreshIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * Catalog icon names (plus the kebab-case/camelCase spellings agents have

@@ -13,7 +13,7 @@ import {
   TimerIcon,
 } from 'lucide-react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { RetryIcon } from '@/lib/icon-vocabulary';
+import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,

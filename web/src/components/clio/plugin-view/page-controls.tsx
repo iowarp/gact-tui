@@ -3,7 +3,7 @@ import { FileDownIcon, TextSelectIcon } from 'lucide-react';
 import type { ViewControls, ViewOpening } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import type { DataSurfaceZoneSelection } from '@/lib/selection-actions';
 import {

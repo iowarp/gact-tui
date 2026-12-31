@@ -31,7 +31,7 @@ import { INFRA_FACTS_GRID, InfraRow } from '@/components/clio/infrastructure-row
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { configSourceLabel } from '@/lib/config-source-label';
 import {
   foundationMeaning,

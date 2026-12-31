@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
 import { shortSource, type ExtensionEntry } from '@/lib/extension-library-entries';
-import { DeleteIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceStatus } from '@/lib/mcp-service-presentation';
 import type { DiscoverItem } from './extension-discover';
 import { MetaLine, SlotButton } from './extension-parts';

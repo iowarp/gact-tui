@@ -27,7 +27,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { stepLabelText, stepMessageText } from '@/lib/infrastructure-operation-text';
-import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ModelDownloadProgress } from './model-download-progress';
 import { cn } from '@clio/view-kit/react/cn';

@@ -8,7 +8,7 @@ import {
   SearchIcon,
   ServerIcon,
 } from 'lucide-react';
-import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   useCallback,
   useEffect,

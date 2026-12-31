@@ -38,7 +38,7 @@ import { ListDetailLayout } from './primitives/detail-pane';
 import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { StatusIndicator } from './primitives/status-indicator';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { RuntimeSettingsPanel } from './settings-runtime';
 import { SettingsRow } from './settings-row';

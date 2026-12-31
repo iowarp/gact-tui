@@ -12,7 +12,7 @@ import {
   discoverCardAction,
 } from '@/lib/discover-card';
 import type { ExtensionEntry } from '@/lib/extension-library-entries';
-import { AddIcon } from '@/lib/icon-vocabulary';
+import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { tourAnchor } from '@/lib/school/anchors';
 import { ConnectorLogo } from './connector-need-rows';

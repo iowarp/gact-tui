@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { RemoteAgentConflict } from './remote-agent-conflict';
 import { useMutation } from '@tanstack/react-query';
 import { LaptopIcon, ServerIcon } from 'lucide-react';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {

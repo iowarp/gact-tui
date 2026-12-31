@@ -7,7 +7,7 @@ import {
   PinIcon,
   PinOffIcon,
 } from 'lucide-react';
-import { EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Link, UNSAFE_NavigationContext } from 'react-router-dom';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';

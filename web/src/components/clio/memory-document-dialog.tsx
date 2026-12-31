@@ -7,7 +7,7 @@ import { memoryChanges } from '@/lib/memory-changes';
 import type { MemoryDocument, MemoryFact, MemoryVersion } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckIcon, DownloadIcon, HistoryIcon, PinIcon, PinOffIcon } from 'lucide-react';
-import { CloseIcon, DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';

@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { planOriginLabel, planStatusLabel } from '@/lib/plan-status';
 import { useLiveStore } from '@/store/live-store';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';

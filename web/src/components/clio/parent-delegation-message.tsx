@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { InfoIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { FlowPayloadSection } from './flow-payload-section';
 import { parseDelegatedInput } from './flow-run-presentation';

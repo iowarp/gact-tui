@@ -2,7 +2,7 @@ import { GripVerticalIcon } from 'lucide-react';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { useId } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
-import { AddIcon, AdjustIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, AdjustIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';

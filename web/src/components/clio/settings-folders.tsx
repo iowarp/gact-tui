@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { announce } from '@/lib/announce';
-import { InfoIcon, RemoveIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';

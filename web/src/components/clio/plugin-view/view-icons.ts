@@ -55,7 +55,7 @@ import {
   RefreshIcon,
   RetryIcon,
   SettingsIcon,
-} from '@/lib/icon-vocabulary';
+} from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * The Lucide names a page's control may wear in CLIO's frame. A curated set, as for a plugin's

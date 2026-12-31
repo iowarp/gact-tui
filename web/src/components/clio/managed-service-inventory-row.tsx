@@ -15,7 +15,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { vocab } from '@/lib/brand-vocabulary';
-import { AddIcon, ConfigureIcon, ManageIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, ConfigureIcon, ManageIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { managedServiceStatus } from '@/lib/managed-service-status';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { InfraRow, type InfraStatus } from './infrastructure-row';

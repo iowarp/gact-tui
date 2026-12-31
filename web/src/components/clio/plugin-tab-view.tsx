@@ -3,7 +3,7 @@ import { TransportError } from '@clio/core/v3';
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
-import { RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import {
   cancelPluginTabOpen,

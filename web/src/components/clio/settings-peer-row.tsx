@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DeleteIcon, EditIcon, InfoIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, InfoIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   peerKindLabel,
   peerProblem,

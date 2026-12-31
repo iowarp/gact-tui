@@ -3,7 +3,7 @@ import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { LoaderCircleIcon } from 'lucide-react';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { foundationTitle, integrationStatus } from '@/routes/infrastructure-foundation';
 import { InfrastructureFoundationGroups } from '@/routes/infrastructure-foundation-groups';

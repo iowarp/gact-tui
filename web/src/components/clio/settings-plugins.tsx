@@ -15,7 +15,7 @@ import {
   marketplaceShipped,
   marketplaceTitle,
 } from '@/lib/extension-library-entries';
-import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { TrustBanner } from './extension-parts';
 import { InstalledPluginList } from './installed-plugin-list';
 import { MarketplaceActions } from './marketplace-actions';

@@ -12,7 +12,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './icon-button';

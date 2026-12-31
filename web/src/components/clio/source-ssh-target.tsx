@@ -10,7 +10,7 @@ import { IconButton } from './primitives/icon-button';
 import { SourceField, SourceStatusLine } from './source-form-parts';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
+import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { sshHostUsesProfile, type SshHost } from '@/lib/ssh-hosts';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';

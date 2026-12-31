@@ -14,7 +14,7 @@ import {
   ShieldCheckIcon,
   UserCheckIcon,
 } from 'lucide-react';
-import { RemoveIcon as FailedIcon } from '@/lib/icon-vocabulary';
+import { RemoveIcon as FailedIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { hintProps } from '@/lib/hover-hint';

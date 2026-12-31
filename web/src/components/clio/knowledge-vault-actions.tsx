@@ -12,7 +12,7 @@ import { useContext, useMemo, type ReactNode, type RefObject } from 'react';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import type { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';
 import { attempt, useAddToMessage, useOpenTake, type CopyTake } from './file-viewer-take-hooks';

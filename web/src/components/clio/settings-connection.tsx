@@ -50,7 +50,7 @@ import {
   type ConnectionSettings,
 } from '@/lib/connection';
 import { serviceUnreachable } from '@/lib/connection-attempt';
-import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isLoopbackAddress } from '@/lib/local-servers';
 import { ServiceVersionError } from '@/lib/service-version-error';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';

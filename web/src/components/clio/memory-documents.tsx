@@ -3,7 +3,7 @@ import { DownloadIcon, HistoryIcon, PinIcon, PinOffIcon, SearchIcon } from 'luci
 import { createElement, forwardRef, useEffect, useState, type Ref } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatNumber } from '@/lib/locale-format';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
 import { InfoTip } from './info-tip';

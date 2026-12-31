@@ -1,6 +1,6 @@
 import type { AsyncProcess, SubagentRun } from '@clio/core/v3';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
-import { CloseIcon, MoreIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useRef, useState } from 'react';
 import { useWorkTaskFocus } from './work-task-focus';
 import { Button } from '@/components/ui/button';

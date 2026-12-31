@@ -2,7 +2,7 @@ import type { HostStorageLocations } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FolderIcon, HardDriveIcon } from 'lucide-react';
-import { EditIcon } from '@/lib/icon-vocabulary';
+import { EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { displayHostPath } from '@/lib/host-path-display';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';

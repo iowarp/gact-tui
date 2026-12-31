@@ -31,7 +31,7 @@ import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { PROTOCOL, vocab } from '@/lib/brand-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { PRIMARY_SESSION_KINDS } from '@/lib/recent-sessions';
-import { SettingsIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { answerNotificationAsk, useNotificationAsk } from '@/lib/notification-ask';
 import { markAllNotificationsRead, useNotificationReads } from '@/lib/notification-reads';
 import type { SessionAttention } from '@/lib/session-attention';

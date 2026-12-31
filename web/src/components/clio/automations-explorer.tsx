@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useRepository } from '@/hooks/use-repository';
-import { AddIcon, DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { isPrimarySession } from '@/lib/recent-sessions';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';

@@ -10,7 +10,7 @@ import {
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {
   DIALOG_FULL_WINDOW_CLASS,
   DIALOG_FULL_WINDOW_LAYOUT,

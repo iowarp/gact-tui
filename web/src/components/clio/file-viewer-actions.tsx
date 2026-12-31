@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { formatBytes } from '@/lib/format';
-import { DeleteIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { FileCopyDialog } from './file-copy-dialog';
 import type { FileViewerAction, FileViewerContentsReader } from './file-viewer-action-context';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';

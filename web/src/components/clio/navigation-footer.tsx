@@ -6,7 +6,7 @@ import { SidebarFooter } from '@/components/ui/sidebar';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
 import { useRepository } from '@/hooks/use-repository';
 import { HISTORY_MODE_LABEL } from '@/lib/context-mode';
-import { SettingsIcon } from '@/lib/icon-vocabulary';
+import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { HeldKeyBadge } from './primitives/key-chip';

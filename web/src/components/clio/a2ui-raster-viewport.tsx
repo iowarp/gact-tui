@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useKeyPlatform } from '@/lib/shortcuts/hooks';
 import { gestureModifiers } from '@/lib/shortcuts/keys';
 import { MinusIcon, MousePointerSquareDashedIcon, ZoomInIcon } from 'lucide-react';
-import { AddIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ArtifactRasterQueryResult } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';

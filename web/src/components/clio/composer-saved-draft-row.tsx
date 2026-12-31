@@ -1,7 +1,7 @@
 import { CornerUpLeftIcon } from 'lucide-react';
 import { useRef } from 'react';
 import type { SavedDraft } from '@/lib/composer-saved-drafts';
-import { DeleteIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { IconButton } from './primitives/icon-button';
 import { Tag } from './primitives/tag';

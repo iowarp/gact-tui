@@ -22,7 +22,7 @@ import { useInfrastructureTargetSelection } from '@/hooks/use-infrastructure-tar
 import { useRegisterInfrastructureTarget } from '@/hooks/use-register-infrastructure-target';
 import { useManagedOperations } from '@/hooks/use-managed-operations';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { AddIcon, InfoIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';

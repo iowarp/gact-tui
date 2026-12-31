@@ -9,7 +9,7 @@ import {
   CircleStopIcon,
   ListChecksIcon,
 } from 'lucide-react';
-import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';

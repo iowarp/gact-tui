@@ -1,7 +1,7 @@
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { MoreIcon } from '@/lib/icon-vocabulary';
+import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ExternalLinkIcon, WandSparklesIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
