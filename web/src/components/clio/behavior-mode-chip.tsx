@@ -9,13 +9,7 @@ import { t } from '@lingui/core/macro';
  * Says in the conversation's header that what plugins do by themselves is watched or switched
  * off for all of it; on is the ordinary state and says nothing.
  */
-export function BehaviorModeChip({
-  sessionId,
-  onOpen,
-}: {
-  sessionId: string;
-  onOpen: () => void;
-}) {
+export function BehaviorModeChip({ sessionId, onOpen }: { sessionId: string; onOpen: () => void }) {
   const { view } = useSessionSettings(sessionId);
   const { conversation } = readModes(view.data?.settings[SETTING_KEYS.behaviors]?.value);
   if (conversation === 'on') return null;

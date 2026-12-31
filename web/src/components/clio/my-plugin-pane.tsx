@@ -69,12 +69,7 @@ export function MyPluginPane({
   const notes = file.diagnostics.filter((row) => !errors.includes(row));
   const folder = file.path.replace(/[\\/][^\\/]*$/u, '');
   return (
-    <DetailPane
-      className={className}
-      icon={<LayersIcon />}
-      onClose={onClose}
-      title={title}
-    >
+    <DetailPane className={className} icon={<LayersIcon />} onClose={onClose} title={title}>
       <div className="grid min-w-0 gap-4 pt-1 text-menu" data-slot="my-plugin">
         <div className="grid min-w-0 gap-1">
           <StatusIndicator label={status.label} tone={status.tone} wrap />
@@ -270,9 +265,7 @@ function Waiting({
       {asked ? (
         <Button
           disabled={busy}
-          onClick={() =>
-            decline.mutate(undefined, { onError: failed(t`It was not declined`) })
-          }
+          onClick={() => decline.mutate(undefined, { onError: failed(t`It was not declined`) })}
           size="sm"
           type="button"
           variant="outline"

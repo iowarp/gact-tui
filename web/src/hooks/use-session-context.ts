@@ -72,9 +72,7 @@ export function useSessionContext(
       const targetKey =
         context?.targetKey ??
         queryKeys.sessionContextState(targetScope, targetSessionId, context?.agentScope ?? scope);
-      const isLatest = context
-        ? finishQueryWriteSuccess(queryClient, context.ticket)
-        : true;
+      const isLatest = context ? finishQueryWriteSuccess(queryClient, context.ticket) : true;
       if (isLatest && !result.compacted && canInvalidateEndpointCache(context?.origin))
         toast.info(t`Context was not compacted`, {
           description: result.reason ?? t`The service did not report a reason.`,

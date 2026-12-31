@@ -222,10 +222,7 @@ export function pluginDisplayName(plugin: Pick<PluginEntry, 'id' | 'title' | 'co
   return plugin.title || plugin.connector?.name || plugin.id;
 }
 
-export function pluginRow(
-  plugin: PluginEntry,
-  options?: { showSource?: boolean },
-): ExtensionEntry {
+export function pluginRow(plugin: PluginEntry, options?: { showSource?: boolean }): ExtensionEntry {
   const showSource = options?.showSource ?? false;
   return {
     kind: 'plugin',
@@ -290,8 +287,7 @@ export function marketplaceTitle(marketplace: Pick<PluginMarketplace, 'name'>): 
   return marketplace.name === LOCAL_MARKETPLACE ? t`My plugins` : marketplace.name;
 }
 
-const GIT_ADDRESS =
-  /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|[\w.-]+@[\w.-]+:|[\w-]+(?:\.[\w-]+)+:)/u;
+const GIT_ADDRESS = /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|[\w.-]+@[\w.-]+:|[\w-]+(?:\.[\w-]+)+:)/u;
 const GITHUB_SHORTHAND = /^github:[^\s]+$/u;
 const OWNER_REPO_SHORTHAND = /^[^./~:\\\s]+\/[^/\\\s]+$/u;
 
@@ -470,7 +466,7 @@ function mcpRow(
     server,
     remote,
     meta: [
-      { text: t`MCP connection` },
+      { text: t`Tool server connection` },
       { text: remote ? t`remote service` : t`local command` },
       // The count is only known once the server has listed its tools.
       ...(server?.status === 'ready' && server.tools_count
@@ -556,9 +552,7 @@ export function extensionEntries({
     rows.push(
       ...roots
         .filter((plugin) => catalogMatches(plugins, plugin, query))
-        .map((plugin) =>
-          pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) }),
-        ),
+        .map((plugin) => pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) })),
     );
   }
   if (type === 'marketplaces') {

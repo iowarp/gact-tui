@@ -83,7 +83,8 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     label: t`Voice`,
     icon: MicIcon,
     group: 'App',
-    keywords: 'voice dictate speech microphone elevenlabs nemotron vocabulary shortcut push to talk',
+    keywords:
+      'voice dictate speech microphone elevenlabs nemotron vocabulary shortcut push to talk',
   },
   {
     id: 'school',
@@ -199,7 +200,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'tools',
-    label: t`Tools and MCP servers`,
+    label: t`Tools and tool servers`,
     icon: WrenchIcon,
     group: 'Agent',
     keywords: 'mcp tools services connections',

@@ -108,8 +108,7 @@ export function AgentCompositionView({
             description: result.reason ?? t`The service did not report a reason.`,
           });
       },
-      onError: (error) =>
-        reportFailure(t`Unable to compact this conversation`, error),
+      onError: (error) => reportFailure(t`Unable to compact this conversation`, error),
     });
   return (
     <AgentComposition

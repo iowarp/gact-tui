@@ -13,7 +13,7 @@ import {
   findingPlace,
   pluginFileDescription,
   pluginFileErrors,
-  pluginFileStatus,
+  pluginFileShortStatus,
   pluginFileTitle,
   pluginFileUse,
 } from '@/lib/my-plugins';
@@ -107,7 +107,7 @@ export function MyPluginList({
         }
         onExplore={() => onOpen(file)}
         selected={file.ref === selected}
-        status={pluginFileStatus(file)}
+        status={pluginFileShortStatus(file)}
       />
     );
   };

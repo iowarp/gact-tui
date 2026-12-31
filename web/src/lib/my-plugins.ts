@@ -26,7 +26,16 @@ export function waitsForPerson(file: PluginFile): boolean {
   return Boolean(file.waiting && !file.waiting.set_aside);
 }
 
-/** What became of a plugin file, in the words of the list. */
+/** The same in the few words a list has room for. */
+export function pluginFileShortStatus(file: PluginFile): { tone: StatusTone; label: string } {
+  const { tone, label } = pluginFileStatus(file);
+  if (tone === 'error') return { tone, label: t`Has a problem` };
+  if (file.running && file.waiting)
+    return { tone, label: waitsForPerson(file) ? t`A change waits` : t`Earlier version` };
+  return { tone, label };
+}
+
+/** What became of a plugin file. */
 export function pluginFileStatus(file: PluginFile): { tone: StatusTone; label: string } {
   if (pluginFileErrors(file).length) {
     return file.running

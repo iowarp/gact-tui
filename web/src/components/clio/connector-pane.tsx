@@ -111,7 +111,7 @@ export function ConnectorPane({
                 label: t`Source`,
                 value: connector.source === 'custom' ? t`Added by you` : t`Catalog`,
               },
-              { label: t`Kind`, value: t`Connector (an MCP server)` },
+              { label: t`Kind`, value: t`Connector (a tool server)` },
               ...(connector.tool_count === null
                 ? []
                 : [{ label: t`Tools`, value: `${connector.tool_count}` }]),

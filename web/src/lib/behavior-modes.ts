@@ -12,11 +12,11 @@ export const MODE_LABELS: Record<BehaviorMode, string> = {
   off: t({ message: 'Off', context: 'mode of a behavior' }),
 };
 
-/** What each mode does, in one sentence. */
+/** What each mode does, in one sentence; said beside the control, whatever is chosen. */
 export const MODE_SENTENCES: Record<BehaviorMode, string> = {
-  on: t`They act.`,
-  watch: t`They run and change nothing: below you read what each would have done.`,
-  off: t`They do not run.`,
+  on: t`On: it acts.`,
+  watch: t`Watch: it runs and changes nothing, and you read below what it would have done.`,
+  off: t`Off: it does not run.`,
 };
 
 /** The setting `hooks.mode` in its object form; anything else reads as everything on. */

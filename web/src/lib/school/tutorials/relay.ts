@@ -8,7 +8,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'intro',
     anchor: 'remote-tools',
     title: t`Reach tools on another machine`,
-    body: t`Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS.`,
+    body: t`Remote tool servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS.`,
   },
   {
     id: 'open-add',
@@ -17,8 +17,8 @@ const getSteps = localizedSteps<Step>(() => [
     spotlightFocus: true,
     waitFor: 'press',
     title: t`Add a remote server by URL`,
-    body: t`Point ${ph({ agent: vocab.agent })} at a remote MCP endpoint to bring its tools into your workspace.`,
-    tryIt: t`Press the + button on Remote MCP servers.`,
+    body: t`Point ${ph({ agent: vocab.agent })} at a remote tool server to bring its tools into your workspace.`,
+    tryIt: t`Press the + button on Remote tool servers.`,
   },
   {
     id: 'add-remote',
@@ -32,7 +32,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'connected',
     anchor: 'remote-tools',
     title: t`Remote server connected`,
-    body: t`lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages.`,
+    body: t`lab-relay now appears in Remote tool servers with its tools ready for conversations and plugin pages.`,
   },
   {
     id: 'open-page',
@@ -56,7 +56,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'done',
     anchor: 'plugin-page',
     title: t`Remote tools ready`,
-    body: t`You added a remote MCP server by URL and ran an interactive plugin page action—all without touching your real setup.`,
+    body: t`You added a remote tool server by URL and ran an interactive plugin page action—all without touching your real setup.`,
   },
 ]);
 

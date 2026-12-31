@@ -46,7 +46,7 @@ function didText(word: string, about: string): string {
       return t`Stopped ${about}`;
     case 'ask':
     case 'defer':
-      return t`Asked you about ${about}`;
+      return t`Asked about ${about}`;
     case 'change':
       return t`Changed ${about}`;
     case 'answer':
@@ -80,7 +80,7 @@ function wouldText(word: string, about: string): string {
       return t`Would have stopped ${about}`;
     case 'ask':
     case 'defer':
-      return t`Would have asked you about ${about}`;
+      return t`Would have asked about ${about}`;
     case 'change':
       return t`Would have changed ${about}`;
     case 'answer':
@@ -149,8 +149,7 @@ const FAILURES: Record<string, string> = {
 };
 
 /** Why it did not count. */
-export const failureText = (failure: string): string =>
-  FAILURES[failure] ?? t`It did not work.`;
+export const failureText = (failure: string): string => FAILURES[failure] ?? t`It did not work.`;
 
 /** One value a behavior replaced. */
 export interface ChangedValue {

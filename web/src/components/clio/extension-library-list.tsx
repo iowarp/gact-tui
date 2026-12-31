@@ -53,7 +53,7 @@ const EMPTY_TITLES: Record<ExtensionType, string> = {
   plugins: t`No plugins yet.`,
   mine: t`No plugins of your own yet.`,
   marketplaces: t`No marketplaces yet.`,
-  mcp: t`No MCP connections yet.`,
+  mcp: t`No tool server connections yet.`,
   skills: t`No skills yet.`,
 };
 

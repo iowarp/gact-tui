@@ -1,4 +1,5 @@
 import { behaviorModes, type BehaviorMode } from '@clio/core/v3';
+import type { ReactNode } from 'react';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import type { BehaviorModeControl } from '@/hooks/use-behaviors';
 import { isAdministrators, MODE_LABELS, MODE_SENTENCES } from '@/lib/behavior-modes';
@@ -6,9 +7,13 @@ import { behaviorName } from '@/lib/plugin-card-text';
 import { settingSourceText } from '@/lib/session-settings';
 import { SegmentedControl } from './primitives/segmented-control';
 import { StateView } from './primitives/state-view';
-import { t } from '@lingui/core/macro';
+import { TechnicalDetails } from './technical-details';
+import { plural, t } from '@lingui/core/macro';
 
 const OPTIONS = behaviorModes.map((value) => ({ value, label: MODE_LABELS[value] }));
+
+/** A few are read at once. */
+const OPEN_AT_ONCE = 4;
 
 /** The quieter of two modes counts. */
 const QUIET: Record<BehaviorMode, number> = { on: 0, watch: 1, off: 2 };
@@ -63,7 +68,9 @@ export function BehaviorModeList({
           onChange={(mode) => set({}, mode)}
           strong
         />
-        <p className="text-muted-foreground">{MODE_SENTENCES[all]}</p>
+        <p className="text-muted-foreground">
+          {behaviorModes.map((mode) => MODE_SENTENCES[mode]).join(' ')}
+        </p>
         {locked ? <p className="text-muted-foreground">{settingSourceText(locked)}</p> : null}
         {byService ? (
           <p className="text-muted-foreground">
@@ -78,7 +85,7 @@ export function BehaviorModeList({
       </div>
       <ul aria-label={t`Behaviors by plugin`} className="grid min-w-0 gap-3">
         {groups.map(({ plugin, behaviors }) => {
-          const name = plugin ? nameOf(plugin) : t`Your hooks file`;
+          const name = plugin ? nameOf(plugin) : t`From your own settings`;
           const chosen = own.plugins[plugin] ?? 'on';
           const covers = quieter(all, effective.plugins[plugin] ?? 'on');
           return (
@@ -95,7 +102,13 @@ export function BehaviorModeList({
               ) : (
                 <h3 className="font-medium">{name}</h3>
               )}
-              <ul className="grid min-w-0 gap-1 border-l pl-3">
+              <Behaviors
+                count={behaviors.length}
+                open={
+                  behaviors.length <= OPEN_AT_ONCE ||
+                  behaviors.some(({ id }) => (own.behaviors[id] ?? 'on') !== 'on')
+                }
+              >
                 {behaviors.map((behavior) => {
                   const title = behaviorName({ title: behavior.title, name: behavior.id });
                   const count = runs[behavior.id] ?? 0;
@@ -130,12 +143,32 @@ export function BehaviorModeList({
                     </li>
                   );
                 })}
-              </ul>
+              </Behaviors>
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+/** The behaviors of one plugin; a long list opens on demand. */
+function Behaviors({
+  count,
+  open,
+  children,
+}: {
+  count: number;
+  open: boolean;
+  children: ReactNode;
+}) {
+  const list = <ul className="grid min-w-0 gap-1.5 border-l pl-3">{children}</ul>;
+  return open ? (
+    list
+  ) : (
+    <TechnicalDetails title={plural(count, { one: '# behavior', other: '# behaviors' })}>
+      {list}
+    </TechnicalDetails>
   );
 }
 

@@ -15,10 +15,7 @@ import {
   useConnectionActionOrigin,
   type ConnectionActionOrigin,
 } from './use-connection-action-origin';
-import {
-  invalidateFlowRunsForHistoryRestore,
-  knownParentSessionId,
-} from './use-flow-run';
+import { invalidateFlowRunsForHistoryRestore, knownParentSessionId } from './use-flow-run';
 import { scienceLogQueryKey } from './use-science-log';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
@@ -367,6 +364,8 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       reportActionError(origin, t`Unable to create a share link`, error),
   });
 
-  const isPending = [compact, fork, restore, rewind, share, undo].some((action) => action.isPending);
+  const isPending = [compact, fork, restore, rewind, share, undo].some(
+    (action) => action.isPending,
+  );
   return { compact, fork, restore, rewind, share, undo, isPending };
 }

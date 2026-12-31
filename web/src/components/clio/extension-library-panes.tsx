@@ -188,7 +188,7 @@ export function BackupDialog({
     >
       <GitHubPublish hasLocalItems={hasLocalItems} />
       <p className="mt-4 leading-5 text-muted-foreground">
-        {t`Or download the marketplace ZIP and upload it yourself. Saved MCP credentials are never included; configure those connections on each host.`}
+        {t`Or download the marketplace ZIP and upload it yourself. Saved sign-ins of tool servers are never included; configure those connections on each host.`}
       </p>
       {!hasLocalItems ? (
         <p className="mt-2 text-muted-foreground">{t`Save an agent, skill or plugin first.`}</p>

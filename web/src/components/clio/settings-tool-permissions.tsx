@@ -35,7 +35,7 @@ function toolCount(count: number): string {
 }
 
 function mcpServerCount(count: number): string {
-  return plural(count, { one: '# MCP server', other: '# MCP servers' });
+  return plural(count, { one: '# tool server', other: '# tool servers' });
 }
 
 /** How long the tools read for this page stay cached once nothing shows them. */
@@ -301,7 +301,11 @@ export function ToolPermissionsSettings() {
         !savedService && (server.source === 'builtin' || server.transport === 'in_process');
       const coveredByPluginTools =
         isBuiltin && pluginToolNames.some((toolName) => toolName.startsWith(`${server.name}_`));
-      if (coveredServers.has(server.name) || coveredByPluginTools || extraServerNames.has(server.name))
+      if (
+        coveredServers.has(server.name) ||
+        coveredByPluginTools ||
+        extraServerNames.has(server.name)
+      )
         continue;
       extraServerNames.add(server.name);
       result.push({
@@ -309,7 +313,7 @@ export function ToolPermissionsSettings() {
         origin: isBuiltin ? 'clio' : 'external',
         title: serviceEntryTitle({ name: server.name, server, saved: savedService }),
         hint: server.name,
-        catalog: t`MCP server`,
+        catalog: t`Tool server`,
         count: server.tools_count,
         read: (signal, options) => repository.serverToolSettings(server.name, signal, options),
         own: true,
@@ -323,7 +327,7 @@ export function ToolPermissionsSettings() {
         origin: 'external',
         title: serviceEntryTitle({ name: service.name, saved: service }),
         hint: service.name,
-        catalog: t`MCP server`,
+        catalog: t`Tool server`,
         count: 0,
         read: (signal, options) => repository.serverToolSettings(service.name, signal, options),
         own: true,
@@ -334,7 +338,7 @@ export function ToolPermissionsSettings() {
       const operational = shipped && isOperationalPlugin(plugin, operationalIds);
       const connectorError =
         plugin.connector?.status === 'unreachable'
-          ? plugin.connector.error ?? undefined
+          ? (plugin.connector.error ?? undefined)
           : undefined;
       const connectorReason =
         plugin.connector?.status === 'unreachable'
@@ -395,8 +399,7 @@ export function ToolPermissionsSettings() {
   const navigate = useNavigate();
   const openConnectionInExtensions = useCallback(
     (connection: string, pluginRef: string) => {
-      const existing =
-        location.state && typeof location.state === 'object' ? location.state : {};
+      const existing = location.state && typeof location.state === 'object' ? location.state : {};
       void navigate(
         {
           pathname: location.pathname.replace(/[^/]+$/, 'plugins'),
@@ -678,7 +681,7 @@ export function ToolPermissionsSettings() {
         heading: externalHeading,
         count: countsByOrigin.external,
         sections: sectionsByOrigin.external,
-        emptyText: t`No external MCP servers or plugins added yet.`,
+        emptyText: t`No external tool servers or plugins added yet.`,
       },
     ];
     const visibleGroups = originGroups.filter((group) => {

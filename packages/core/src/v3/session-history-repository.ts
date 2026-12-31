@@ -177,7 +177,11 @@ export class SessionHistoryRepository {
    * and agent sessions move with it; workspace files stay where they are. The
    * returned session records `metadata.last_workspace_move`.
    */
-  public moveSession(sessionId: string, workspaceId: string, signal?: AbortSignal): Promise<Session> {
+  public moveSession(
+    sessionId: string,
+    workspaceId: string,
+    signal?: AbortSignal,
+  ): Promise<Session> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/move`,

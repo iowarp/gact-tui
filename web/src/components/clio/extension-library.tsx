@@ -544,7 +544,7 @@ function ExtensionLibraryContents({
       {shownCurated.length ? (
         <>
           <SettingsGroupLabel>
-            {type === 'mcp' ? t`MCP servers you add yourself` : t`Suggested`}
+            {type === 'mcp' ? t`Tool servers you add yourself` : t`Suggested`}
           </SettingsGroupLabel>
           <ItemList label={t`Suggested extensions`}>{shownCurated.map(discoverRow)}</ItemList>
         </>
@@ -615,15 +615,7 @@ function ExtensionLibraryContents({
           />
         </div>
       ) : null}
-      <div className="mt-3">
-        {type === 'mine' ? (
-          own.list
-        ) : view === 'yours' ? (
-          yours
-        ) : (
-          discover
-        )}
-      </div>
+      <div className="mt-3">{type === 'mine' ? own.list : view === 'yours' ? yours : discover}</div>
       {manager.report}
     </div>
   );

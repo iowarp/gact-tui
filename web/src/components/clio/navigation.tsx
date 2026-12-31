@@ -197,14 +197,8 @@ const ClioNavigationView = memo(function ClioNavigationView({
     options?: import('@clio/core/v3').SessionExportOptions,
   ) => {
     const origin = captureOrigin();
-    return downloadSessionExport(
-      actions,
-      origin.endpoint,
-      sessionId,
-      title,
-      mode,
-      options,
-      () => canApplyLiveUi(origin),
+    return downloadSessionExport(actions, origin.endpoint, sessionId, title, mode, options, () =>
+      canApplyLiveUi(origin),
     );
   };
   const runNavigationAction = (action: () => Promise<void>, success: string) => {

@@ -1,5 +1,11 @@
 import { PLUGIN_CHANGE_INJECTION_SOURCE, type MessageBlock } from '@clio/core/v3';
-import { AlertCircleIcon, EyeIcon, MessageSquareIcon, SyringeIcon, TerminalIcon } from 'lucide-react';
+import {
+  AlertCircleIcon,
+  EyeIcon,
+  MessageSquareIcon,
+  SyringeIcon,
+  TerminalIcon,
+} from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } from './activity-row';
@@ -199,7 +205,9 @@ function runViewNotice(text: string): RunViewNotice {
   const stderrMatch = /\n?Server stderr \(([^)]+)\):\n/u.exec(body);
   const appError = stderrMatch ? body.slice(0, stderrMatch.index).trim() : body;
   const logPath = stderrMatch?.[1]?.trim();
-  const stderr = stderrMatch ? body.slice(stderrMatch.index + stderrMatch[0].length).trim() : undefined;
+  const stderr = stderrMatch
+    ? body.slice(stderrMatch.index + stderrMatch[0].length).trim()
+    : undefined;
   return {
     state: 'failed',
     label: t`Run view could not open`,
@@ -421,8 +429,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
                     ) : null}
                     {runView.logPath ? (
                       <p className="text-meta text-muted-foreground">
-                        {t`Full log:`}{' '}
-                        <span className="font-mono">{runView.logPath}</span>
+                        {t`Full log:`} <span className="font-mono">{runView.logPath}</span>
                       </p>
                     ) : null}
                   </div>

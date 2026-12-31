@@ -7,17 +7,6 @@ import { t } from '@lingui/core/macro';
 
 type NoticeBlock = Extract<MessageBlock, { type: 'notice' }>;
 
-/** The notices about what behaviors of plugins did to a turn. */
-const SOURCES = new Set([
-  'hook_prompt_changed',
-  'hook_prompt_answered',
-  'hook_turn_finished',
-  'hook_follow_up',
-  'hook_model_again',
-]);
-
-export const isBehaviorNotice = ({ source }: NoticeBlock): boolean => SOURCES.has(source);
-
 function sentence(source: string, by: string): string {
   switch (source) {
     case 'hook_prompt_changed':

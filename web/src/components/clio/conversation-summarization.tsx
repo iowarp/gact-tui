@@ -6,7 +6,8 @@ import { ActivityBody, ActivityDisclosure, ActivityNest, ActivityRow } from './a
 import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { humanizeProtocolValue } from './presentation-labels';
-import { BehaviorNotice, isBehaviorNotice } from './behavior-notice';
+import { isBehaviorNotice } from '@/lib/behavior-notices';
+import { BehaviorNotice } from './behavior-notice';
 import { GoalNotice } from './goal-notice';
 import { MODEL_STALL_SOURCE } from './model-stall';
 import { ModelStallNotice } from './model-stall-notice';

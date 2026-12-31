@@ -17,10 +17,7 @@ import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blo
 import { isPreservedA2uiMessage } from '@/lib/a2ui/rewind-guard';
 import { ReplyFooter } from './reply-footer';
 import { useBrowserPages } from './use-browser-pages';
-import {
-  mergeGroundedSources,
-  trailingGroundedSources,
-} from '@/lib/grounded-message-sources';
+import { mergeGroundedSources, trailingGroundedSources } from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyAwaitingFirstBlock, replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
@@ -309,8 +306,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     }
   }
   const rawBrowserTabs = useMemo(
-    () =>
-      message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : [],
+    () => (message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : []),
     [entities.tools, message],
   );
   const { data: liveBrowserPages } = useBrowserPages(message.session_id, {
@@ -326,10 +322,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const footerSources =
     message.role === 'assistant'
       ? lastAnswerTextBlock
-        ? mergeGroundedSources(
-            trailingGroundedSources(lastAnswerTextBlock.text),
-            turnMemorySources,
-          )
+        ? mergeGroundedSources(trailingGroundedSources(lastAnswerTextBlock.text), turnMemorySources)
         : !turnLive
           ? turnMemorySources
           : []

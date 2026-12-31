@@ -19,7 +19,7 @@ type ToolsTab = 'tool-permissions' | 'tools' | 'relays';
 
 const TABS = [
   { value: 'tool-permissions', label: t`Tools` },
-  { value: 'tools', label: t`MCP servers` },
+  { value: 'tools', label: t`Tool servers` },
   { value: 'relays', label: t`Remote tools` },
 ] as const;
 
@@ -84,8 +84,8 @@ export function ToolsSettingsTabs({
             <PageTabs onValueChange={choose} value={tab} />
           </div>
         }
-        info={t`Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine.`}
-        title={t`Tools and MCP servers`}
+        info={t`Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. Tool servers give agents tools, data, and reusable prompts. Remote tools come from tool servers reached by URL and run on that machine.`}
+        title={t`Tools and tool servers`}
       />
       <div aria-label={TABS.find((item) => item.value === tab)?.label} role="region">
         {tab === 'tool-permissions' ? (

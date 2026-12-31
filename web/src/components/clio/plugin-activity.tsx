@@ -119,12 +119,21 @@ export function PluginActivity({ sessionId }: { sessionId: string }) {
   );
 }
 
-function iconOf(act: BehaviorAct): LucideIcon {
-  if (act.mode === 'watch') return EyeIcon;
-  if (act.did.includes('deny')) return BanIcon;
-  if (act.did.includes('ask') || act.did.includes('defer')) return MessageCircleQuestionIcon;
-  if (act.did.includes('change')) return PencilLineIcon;
-  return act.did.length ? WandSparklesIcon : CircleAlertIcon;
+const ICONS = {
+  watched: EyeIcon,
+  stopped: BanIcon,
+  asked: MessageCircleQuestionIcon,
+  changed: PencilLineIcon,
+  other: WandSparklesIcon,
+  failed: CircleAlertIcon,
+} satisfies Record<string, LucideIcon>;
+
+function iconOf(act: BehaviorAct): keyof typeof ICONS {
+  if (act.mode === 'watch') return 'watched';
+  if (act.did.includes('deny')) return 'stopped';
+  if (act.did.includes('ask') || act.did.includes('defer')) return 'asked';
+  if (act.did.includes('change')) return 'changed';
+  return act.did.length ? 'other' : 'failed';
 }
 
 const sameDay = (at: string) => new Date(at).toDateString() === new Date().toDateString();
@@ -136,7 +145,7 @@ function Act({ act, sessionId }: { act: BehaviorAct; sessionId: string }) {
       ? state.entities.sessions[act.session_id]?.title || t`a subagent`
       : '',
   );
-  const Icon = iconOf(act);
+  const Icon = ICONS[iconOf(act)];
   const failed = Boolean(act.failure);
   const values = changedValues(act);
   const answer = actAnswer(act);

@@ -135,7 +135,7 @@ function runtimeServer(server: McpServerDefinition | undefined): server is McpSe
  */
 export function McpServiceList({
   entries,
-  label = t`MCP servers`,
+  label = t`Tool servers`,
   reconnecting,
   checking,
   checkedByName,
@@ -348,10 +348,7 @@ function McpServiceRow({
                 ) : null}
                 {onReconnect ? (
                   <DropdownMenuItem disabled={reconnecting} onSelect={onReconnect}>
-                    <MenuRow
-                      icon={<RefreshIcon />}
-                      label={failed ? t`Retry` : t`Reconnect`}
-                    />
+                    <MenuRow icon={<RefreshIcon />} label={failed ? t`Retry` : t`Reconnect`} />
                   </DropdownMenuItem>
                 ) : onCheck ? (
                   <DropdownMenuItem disabled={checking} onSelect={onCheck}>
