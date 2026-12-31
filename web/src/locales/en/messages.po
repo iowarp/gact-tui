@@ -5866,6 +5866,10 @@ msgstr "{title} deleted"
 msgid "{title} details"
 msgstr "{title} details"
 
+#: src/lib/session-export/archive-plugin-view.tsx
+msgid "{title} is not in this export as a view"
+msgstr "{title} is not in this export as a view"
+
 #. placeholder {0}: formatList(line.files)
 #: src/lib/plugin-card-text.ts
 msgid "{title} is under Open with… for {0} files."
@@ -9520,6 +9524,10 @@ msgstr "an entry that is no longer in the log"
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr "An existing repository, ideally private. Its other files are left as they are."
+
+#: src/lib/session-export/view-keeper.ts
+msgid "An export keeps {limit} views of plugins, and it has them."
+msgstr "An export keeps {limit} views of plugins, and it has them."
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "An export keeps each memory where it was saved."
@@ -19561,6 +19569,7 @@ msgstr "Disk space check"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/plugin-update-notice.tsx
+#: src/components/clio/plugin-view/page-silent.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/voice-button.tsx
@@ -26520,6 +26529,10 @@ msgstr "It only watches."
 #: src/lib/plugin-card-text.ts
 msgid "It opens your {0} files."
 msgstr "It opens your {0} files."
+
+#: src/lib/session-export/view-keeper.ts
+msgid "It reads more than {size}, which is the most an export keeps of one view."
+msgstr "It reads more than {size}, which is the most an export keeps of one view."
 
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
@@ -44370,6 +44383,10 @@ msgstr "Saved connections"
 msgid "Saved content unavailable"
 msgstr "Saved content unavailable"
 
+#: src/lib/session-export/archive-plugin-view.tsx
+msgid "Saved copy from {savedAt}. It has what the view showed then. Saving, tools and anything live work only in {product}."
+msgstr "Saved copy from {savedAt}. It has what the view showed then. Saving, tools and anything live work only in {product}."
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved directly by you. No model call was used."
 msgstr "Saved directly by you. No model call was used."
@@ -51027,6 +51044,10 @@ msgstr "The agent may perform supported actions without asking first. Workspace 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The agent new sessions run. Its plugins bring tools, skills and guidance; you can still add or remove plugins in a conversation."
 msgstr "The agent new sessions run. Its plugins bring tools, skills and guidance; you can still add or remove plugins in a conversation."
+
+#: src/lib/session-export/view-keeper.ts
+msgid "The agent of this conversation is too old to keep views of plugins. Update it, then export again."
+msgstr "The agent of this conversation is too old to keep views of plugins. Update it, then export again."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "The agent places it"
@@ -58336,6 +58357,10 @@ msgstr "Viewer"
 #: src/components/clio/open-with-dialog.tsx
 msgid "Viewers"
 msgstr "Viewers"
+
+#: src/components/clio/plugin-view/page-silent.tsx
+msgid "Views play no sound or video on this computer: it lacks GStreamer’s “good” plugins. Install the package gst-plugins-good (gstreamer1.0-plugins-good on Debian and Ubuntu), then start {agent} again."
+msgstr "Views play no sound or video on this computer: it lacks GStreamer’s “good” plugins. Install the package gst-plugins-good (gstreamer1.0-plugins-good on Debian and Ubuntu), then start {agent} again."
 
 #: src/components/clio/settings-folders-model.ts
 msgid "Violet"
