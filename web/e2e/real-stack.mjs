@@ -90,8 +90,7 @@ const env = {
   CLIO_LOG: join(root, 'agent.log'),
   CLIO_CORE_PORT: String(REAL_STACK.corePort),
   CLIO_ARC_CTE_FILE_CAPACITY: '256MB',
-  CLIO_DEFAULT_MARKETPLACE:
-    process.env.CLIO_DEFAULT_MARKETPLACE ?? join(checkout, 'external', 'clio-agent-marketplace'),
+  CLIO_DEFAULT_MARKETPLACE: join(checkout, 'external', 'clio-agent-marketplace'),
   CLIO_LM_PROVIDER: 'lm_studio',
   CLIO_LM_API_BASE: `${REAL_STACK.modelUrl}/v1`,
   CLIO_LM_MODEL: 'clio-scripted',

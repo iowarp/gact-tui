@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { StructuredFileRepository } from './structured-file-repository.js';
+import { WorkRepository } from './work-repository.js';
 
 /**
  * The agent's in-app browser as the UI sees it: one session's pages, each streamed live
@@ -91,7 +91,7 @@ export function browserLivePath(sessionId: string, pageId: string): string {
 /** The subprotocol the live view speaks; the bearer rides beside it as `clio-bearer.`. */
 export const BROWSER_LIVE_PROTOCOL = 'clio.browser.v1';
 
-export class BrowserRepository extends StructuredFileRepository {
+export class BrowserRepository extends WorkRepository {
   public async browserPages(sessionId: string, signal?: AbortSignal): Promise<BrowserPage[]> {
     const result = await this.transport.request({
       method: 'GET',

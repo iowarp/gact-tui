@@ -17,7 +17,6 @@ import { cadFormatOf } from './cad-file-format';
 import { ClientFileViewHost } from './client-file-view';
 import { fileName, isSvg } from './resource-media-types';
 import { useRepository } from '@/hooks/use-repository';
-import { useHdf5ViewerSupported } from '@/hooks/use-hdf5-viewer-supported';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { isTextMediaType } from '@/lib/media-types';
 import { INLINE_PREVIEW_MAX_BYTES, VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -35,6 +34,7 @@ import {
 } from './resource-states';
 import { FileViewerShell } from './file-viewer-shell';
 import { PluginFileView } from './plugin-view/plugin-file-view';
+import { PluginViewerMissing } from './plugin-viewer-missing';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
 import { WorkspaceTextView } from './workspace-text-view';
@@ -56,7 +56,7 @@ interface WorkspaceFileViewProps {
   path: string;
   size?: number;
   mediaType?: string;
-  /** HDF5 only: the object to open on, from an `@file.h5::/path` reference. */
+  /** The place to open on, such as the object of an `@file.h5::/path` reference. */
   locator?: string;
   /** PDF only: the page to open on, when the caller already knows which page
    * matters (e.g. the page range an agent's view_pdf call actually viewed). */
@@ -95,12 +95,11 @@ function WorkspaceFileViewContent({
   sessionId,
 }: WorkspaceFileViewProps & { scope: string }) {
   const detected = detectedMediaType(path, mediaType);
-  const hdf5Viewer = useHdf5ViewerSupported();
   const [previewAnyway, setPreviewAnyway] = useState(false);
   // A large text file past the gate opens at its beginning or its end, as chosen.
   const [textStart, setTextStart] = useState<'head' | 'end'>();
   const [forcedText, setForcedText] = useState(false);
-  const clioViewer = clioViewerOf(path, detected, { hdf5: hdf5Viewer });
+  const clioViewer = clioViewerOf(path, detected);
   const pluginFile = useMemo(() => {
     const file = { kind: 'workspace_file' as const, path };
     // A file outside the workspace is none a plugin's page may open.
@@ -113,13 +112,14 @@ function WorkspaceFileViewContent({
     clioViewer,
     sessionId,
   });
-  const { plugin, plainText } = viewers;
+  const { missing, plugin, plainText } = viewers;
   // What CLIO shows the file with: its own viewer, unless plain text or a plugin's was picked.
   const shown = plugin || plainText ? undefined : clioViewer;
   const cad = shown === 'cad' ? cadFormatOf(path) : undefined;
   const office = shown === 'office' ? officeMediaType(path) : undefined;
   const unknownFormat =
     !viewers.pending &&
+    !missing &&
     !plugin &&
     !plainText &&
     !clioViewer &&
@@ -158,6 +158,8 @@ function WorkspaceFileViewContent({
       viewer={plugin}
       workspaceId={workspaceId}
     />
+  ) : missing ? (
+    <PluginViewerMissing plugin={missing} source={source} />
   ) : unknownFormat && textProbe.isPending ? (
     <ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />
   ) : unknownFormat && textProbe.isError ? (
@@ -198,20 +200,6 @@ function WorkspaceFileViewContent({
       workspaceId={workspaceId}
       mediaType={resolvedMediaType}
     />
-  ) : shown === 'hdf5' ? (
-    <Suspense fallback={<ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />}>
-      {/\.nc$/iu.test(path) ? (
-        <WorkspaceNetcdfView
-          locator={locator}
-          path={path}
-          size={size}
-          source={source}
-          workspaceId={workspaceId}
-        />
-      ) : (
-        <Hdf5ViewerFrame locator={locator} path={path} workspaceId={workspaceId} />
-      )}
-    </Suspense>
   ) : office ? (
     <WorkspaceDocumentView
       documentView={(artifact) => (
@@ -351,64 +339,6 @@ function WorkspaceFileViewContent({
 const WorkspaceCadView = lazy(() =>
   import('./cad-file-view').then((module) => ({ default: module.WorkspaceCadView })),
 );
-
-const Hdf5ViewerFrame = lazy(() =>
-  import('./hdf5-viewer-frame').then((module) => ({ default: module.Hdf5ViewerFrame })),
-);
-
-/** Classic NetCDF's magic: "CDF" then version 1, 2 (64-bit offsets) or 5 (CDF-5). */
-function isClassicNetcdf(bytes: Uint8Array | undefined) {
-  return (
-    bytes !== undefined &&
-    bytes[0] === 0x43 &&
-    bytes[1] === 0x44 &&
-    bytes[2] === 0x46 &&
-    [1, 2, 5].includes(bytes[3] ?? 0)
-  );
-}
-
-/**
- * A `.nc` is NetCDF-4 (HDF5, read by the array viewer) or classic NetCDF, which it
- * can't read: its first four bytes decide, before the viewer tries the file.
- */
-function WorkspaceNetcdfView({
-  workspaceId,
-  path,
-  locator,
-  size,
-  source,
-}: {
-  workspaceId: string;
-  path: string;
-  locator?: string;
-  size?: number;
-  source: FileViewerSource;
-}) {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  const magic = useQuery({
-    queryKey: queryKeys.key('workspace-file-magic', scope, workspaceId, path, size),
-    queryFn: ({ signal }) =>
-      repository.readWorkspaceFileRange(workspaceId, path, { start: 0, end: 3 }, signal),
-    retry: false,
-    staleTime: Infinity,
-  });
-  if (magic.isPending)
-    return <ResourceLoading label={t`Loading ${ph({ name: fileName(path) })}`} />;
-  if (magic.isError)
-    return <ViewerReadError error={magic.error.message} onRetry={() => void magic.refetch()} />;
-  if (isClassicNetcdf(magic.data?.subarray(0, 4)))
-    return (
-      <ViewerNoPreview
-        format={t`classic NetCDF`}
-        reason={t`This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5.`}
-        source={source}
-      />
-    );
-  // NetCDF-4, or a read the viewer reports itself.
-  return <Hdf5ViewerFrame locator={locator} path={path} workspaceId={workspaceId} />;
-}
 
 function WorkspacePdfView({
   workspaceId,
