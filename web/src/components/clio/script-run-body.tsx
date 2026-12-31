@@ -94,11 +94,14 @@ export function ScriptRunBody({
         .filter((text): text is string => Boolean(text)),
     ),
   ];
-  const shownPaths = new Set(shown.map((block) => block.path ?? block.text?.trim()));
+  // A scratch file comes as a text block whose `path` is empty, not absent.
+  const shownPaths = new Set(shown.map((block) => block.path || block.text?.trim()));
   return (
     <TooltipProvider>
       <div className="grid min-w-0 gap-2.5" data-slot="script-run-body">
-        {script?.text ? <ScriptSource block={script} onOpen={full ? undefined : onOpen} full={full} /> : null}
+        {script?.text ? (
+          <ScriptSource block={script} onOpen={full ? undefined : onOpen} full={full} />
+        ) : null}
         {taskLink ? (
           <p className="min-w-0 text-muted-foreground" data-slot="script-background">
             {taskName
@@ -163,7 +166,7 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
         {others.length ? (
           <ul className="grid min-w-0 gap-0.5">
             {others.map((block) => {
-              const path = block.path ?? block.text?.trim() ?? '';
+              const path = block.path || block.text?.trim() || '';
               return (
                 <li key={block.id} className="flex min-w-0 items-center gap-1.5" data-hint={path}>
                   <FileIcon

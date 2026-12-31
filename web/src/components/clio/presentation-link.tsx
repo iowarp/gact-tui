@@ -40,9 +40,7 @@ export function PresentationLink({
   const actionLabel = block.action_label?.trim() || undefined;
   const normalizedStatus = block.status?.trim().toLowerCase();
   const isFailed =
-    block.severity === 'error' ||
-    normalizedStatus === 'failed' ||
-    normalizedStatus === 'error';
+    block.severity === 'error' || normalizedStatus === 'failed' || normalizedStatus === 'error';
   const rawLabel = block.label || block.text || uri;
   const humanizedPlan =
     !actionLabel && (block.target === 'file' || block.target === 'artifact')
@@ -213,7 +211,7 @@ export function PresentationLink({
       <span className="flex flex-col items-start gap-1">
         <ArtifactImagePreview
           artifact={artifact}
-          mediaType={block.media_type ?? 'image/png'}
+          mediaType={block.media_type || 'image/png'}
           label={label}
           onOpen={open ? () => open?.({ shiftKey: false }) : undefined}
         />

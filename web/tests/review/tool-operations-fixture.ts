@@ -392,7 +392,21 @@ const scriptTools: ToolInvocation[] = [
     'Check the first three pages',
     SHOWN_CODE,
     `[${[1, 2].map(descriptor).join(', ')}]`,
-    [1, 2].map((i) => ({ ...viewedBlock(i, SCRIPT_SHOWN), id: `attached-${i}` })),
+    [
+      ...[1, 2].map((i) => ({ ...viewedBlock(i, SCRIPT_SHOWN), id: `attached-${i}` })),
+      // A picture from the conversation's scratch folder, as the server sends it: a text block
+      // whose `path` is empty, not absent.
+      {
+        id: 'attached-3',
+        type: 'text' as const,
+        label: 'Viewed',
+        text: '/home/review/.local/state/clio-agent/scratch/vm/sess_review/zoom.png',
+        path: '',
+        media_type: '',
+        status: 'attached_to_model',
+        detail: SCRIPT_SHOWN,
+      },
+    ],
   ),
   ...[1, 2].map((i) =>
     viewFromScript('script-shown', i, {
