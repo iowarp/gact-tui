@@ -257,10 +257,8 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     [claimDraft],
   );
   const { navigationActions } = useWorkspaceNavigationActions(workspaceId, '');
-  const commands = useSessionCommands('', workspaceId, {
-    agentRef: agentChoice || undefined,
-    agentDelta: draftDelta,
-  });
+  const draftAgent = { agentRef: agentChoice || undefined, agentDelta: draftDelta };
+  const commands = useSessionCommands('', workspaceId, draftAgent);
   const sessions = useMemo(
     () => data.allSessions.data ?? data.sessions.data ?? [],
     [data.allSessions.data, data.sessions.data],
@@ -436,6 +434,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
               {t`Session activity appears after you send your first message.`}
             </p>
           }
+          draftAgent={draftAgent}
           agentView={
             draftRef ? (
               <DraftAgentCompositionView

@@ -22,7 +22,7 @@ interface PromptContext {
   workspaceId?: string;
 }
 
-/** The agent a new conversation is to have, before there is a session: its own commands. */
+/** The agent a new conversation is to have, before there is a session: its own commands and tabs. */
 export interface CommandContext extends PromptContext {
   agentRef?: string;
   agentDelta?: AgentDelta;
@@ -46,7 +46,8 @@ function contextQuery(context: PromptContext = {}): string {
   return query.size ? `?${query.toString()}` : '';
 }
 
-function commandQuery({ agentRef, agentDelta, ...context }: CommandContext): string {
+/** The query of what is listed for a session, or for a new conversation with a chosen agent. */
+export function commandQuery({ agentRef, agentDelta, ...context }: CommandContext): string {
   const query = new URLSearchParams(contextQuery(context));
   if (agentRef) query.set('agent_ref', agentRef);
   for (const ref of agentDelta?.add ?? []) query.append('add', ref);

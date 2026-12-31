@@ -1,5 +1,5 @@
 import type { SubagentRun } from '@clio/core/v3';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ActivityIcon,
   BotIcon,
@@ -20,7 +20,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react';
-import { useRepository } from '@/hooks/use-repository';
+import { useOfferedPluginTabs } from '@/hooks/use-offered-plugin-tabs';
 import { useSessionAgent } from '@/hooks/use-session-agent';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { usePluginPages } from '@/lib/a2ui/plugin-pages';
@@ -28,7 +28,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
-import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
+import { loadResourceViewers, type DraftTabsAgent, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchStripItem } from './workbench-strip';
 import { changesTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
 import {
@@ -52,6 +52,7 @@ export function useWorkbenchStrip({
   closeTabOrCanvas,
   codeChangesCount,
   codeChangesEnabled,
+  draftAgent,
   onOpenAgent,
   onOpenTerminal,
   openInstance,
@@ -61,6 +62,7 @@ export function useWorkbenchStrip({
   setActiveTabId,
   setTabs,
   subagents,
+  workspaceId,
 }: {
   activeTabId: string;
   /** The Agent window is open. */
@@ -68,6 +70,8 @@ export function useWorkbenchStrip({
   closeTabOrCanvas: (tabId: string) => void;
   codeChangesCount?: number;
   codeChangesEnabled?: boolean;
+  /** The agent chosen for a new conversation. */
+  draftAgent?: DraftTabsAgent;
   onOpenAgent: () => void;
   onOpenTerminal?: () => void;
   openInstance: (tab: WorkbenchTab) => void;
@@ -77,22 +81,14 @@ export function useWorkbenchStrip({
   setActiveTabId: (tabId: string) => void;
   setTabs: Dispatch<SetStateAction<WorkbenchTab[]>>;
   subagents: readonly SubagentRun[];
+  workspaceId: string;
 }) {
   const canvasVisible = useWorkspaceCanvasVisibility();
   const canvasControl = useWorkspaceCanvasControl();
-  const repository = useRepository();
   const { settings } = useConnectionSettings();
-  // The tabs the conversation's plugins offer. A server without them (or an
-  // older one) has none, and the strip shows only its own lists.
   const queryClient = useQueryClient();
   const scope = connectionScope(settings);
-  const pluginTabs = useQuery({
-    queryKey: ['plugin-tabs', scope, sessionId],
-    queryFn: ({ signal }) => repository.pluginTabs(sessionId, signal),
-    enabled: Boolean(sessionId),
-    retry: false,
-    staleTime: 30_000,
-  }).data;
+  const { offered: pluginTabs, tabOf } = useOfferedPluginTabs(sessionId, workspaceId, draftAgent);
   const pluginPages = usePluginPages();
   // The service says when plugins changed, not when this conversation's agent took one up. That
   // happens with a message or a change of the agent, so the list is read again at both.
@@ -113,9 +109,7 @@ export function useWorkbenchStrip({
     if (!pluginTabs) return;
     const pages = new Set(
       pluginTabs.flatMap((offered) =>
-        offered.content === 'page'
-          ? [pluginTab({ ...offered, label: offered.title, sessionId, tabId: offered.id }).id]
-          : [],
+        offered.content === 'page' || !sessionId ? [`plugin:${sessionId}:${offered.id}`] : [],
       ),
     );
     const gone = [...offeredPages.current].filter(
@@ -141,7 +135,8 @@ export function useWorkbenchStrip({
           (tab.pluginTitle || undefined) === pluginTitle &&
           tab.icon === offered.icon &&
           tab.plugin === offered.plugin &&
-          Boolean(tab.page) === (offered.content === 'page')
+          Boolean(tab.page) === (offered.content === 'page') &&
+          (!tab.draft || tab.draft.waits === Boolean(offered.needs_conversation))
         )
           return tab;
         changed = true;
@@ -152,6 +147,9 @@ export function useWorkbenchStrip({
           icon: offered.icon,
           plugin: offered.plugin,
           page: offered.content === 'page',
+          ...(tab.draft
+            ? { draft: { ...tab.draft, waits: Boolean(offered.needs_conversation) } }
+            : {}),
         };
       });
       return changed ? next : current;
@@ -219,15 +217,7 @@ export function useWorkbenchStrip({
   const onPages = new Set(pluginPages.map((page) => `${page.plugin}\u0000${page.resource}`));
   for (const offered of pluginTabs ?? []) {
     if (offered.resource && onPages.has(`${offered.plugin}\u0000${offered.resource}`)) continue;
-    const tab = pluginTab({
-      label: offered.title,
-      sessionId,
-      tabId: offered.id,
-      plugin: offered.plugin,
-      pluginTitle: offered.plugin_title,
-      icon: offered.icon,
-      page: offered.content === 'page',
-    });
+    const tab = tabOf(offered);
     const id = `plugin:${offered.id}` as const;
     pluginTabFor.set(id, tab);
     const title = offered.title;

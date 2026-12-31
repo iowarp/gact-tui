@@ -1,5 +1,6 @@
 import type {
   Artifact as ArtifactEntity,
+  CommandContext,
   SessionDiff,
   SubagentRun,
   WorkspaceResource,
@@ -170,7 +171,16 @@ export interface PluginTabTarget {
   icon: string;
   /** The tab is a page of the plugin's own, not surfaces its server sends. */
   page?: boolean;
+  /** It is a new conversation's, which has no `sessionId` yet. */
+  draft?: {
+    workspaceId: string;
+    /** It starts with the first message: it shows nothing before. */
+    waits: boolean;
+  };
 }
+
+/** The agent chosen for a new conversation, whose tabs the strip shows. */
+export type DraftTabsAgent = Pick<CommandContext, 'agentRef' | 'agentDelta'>;
 
 export function pluginTab(target: PluginTabTarget): WorkbenchTab {
   return {

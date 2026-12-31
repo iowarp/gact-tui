@@ -93,11 +93,15 @@ export function viewErrorCode(reason: ViewErrorReason): number {
   return -32000;
 }
 
-/** A message this protocol refuses. */
+/**
+ * A message this protocol refuses. The message is for a person, whom the page may show it;
+ * `detail` is for the plugin's author.
+ */
 export class ViewProtocolError extends Error {
   public constructor(
     public readonly reason: ViewErrorReason,
     message: string,
+    public readonly detail?: string,
   ) {
     super(message);
     this.name = 'ViewProtocolError';
@@ -287,6 +291,8 @@ export type ViewContext = z.infer<typeof viewContextSchema>;
 const viewErrorSchema = fromClio({
   reason: viewErrorReasonSchema,
   message: z.string(),
+  /** What led to it in the plugin, and what to do there: for its author. */
+  detail: z.string().optional(),
 });
 
 const dataValue = fromClio({
@@ -788,7 +794,11 @@ export type ViewParams<M extends ViewMethod> = z.infer<(typeof VIEW_METHODS)[M][
 export type ViewParamsInput<M extends ViewMethod> = z.input<(typeof VIEW_METHODS)[M]['params']>;
 export type ViewResult<M extends ViewRequestMethod> = z.infer<(typeof VIEW_METHODS)[M]['result']>;
 
-export type ViewErrorBody = { code: number; message: string; data: { reason: ViewErrorReason } };
+export type ViewErrorBody = {
+  code: number;
+  message: string;
+  data: { reason: ViewErrorReason; detail?: string };
+};
 
 /** One decoded message from `S`. */
 export type ViewMessage<S extends ViewSide = ViewSide> =
@@ -880,8 +890,14 @@ export function decodeViewResult<M extends ViewRequestMethod>(
 }
 
 /** The error answer to a request. */
-export function viewError(id: ViewRequestId, reason: ViewErrorReason, message: string) {
-  const error: ViewErrorBody = { code: viewErrorCode(reason), message, data: { reason } };
+export function viewError(
+  id: ViewRequestId,
+  reason: ViewErrorReason,
+  message: string,
+  detail?: string,
+) {
+  const data = detail ? { reason, detail } : { reason };
+  const error: ViewErrorBody = { code: viewErrorCode(reason), message, data };
   return { jsonrpc: '2.0' as const, id, error };
 }
 

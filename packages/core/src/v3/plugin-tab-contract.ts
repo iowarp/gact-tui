@@ -62,6 +62,8 @@ export const pluginTabSchema = z
     available: z.boolean().default(true),
     reason: z.string().default(''),
     detail: z.string().default(''),
+    /** In the list of a new conversation: the tab starts with the first message. */
+    needs_conversation: z.boolean().optional(),
   })
   .passthrough();
 

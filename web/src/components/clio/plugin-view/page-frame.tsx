@@ -6,6 +6,7 @@ import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import { PageButtons } from './page-controls';
 import { PageListening } from './page-listening';
+import { ConversationHostAsks } from './page-questions';
 import { PageSilent } from './page-silent';
 import { PageUses } from './page-uses';
 import type { PageSession, PageState } from './page-session';
@@ -98,6 +99,7 @@ export function PageFrame({
             question={question}
           />
         ))}
+        {opening.session_id ? <ConversationHostAsks opening={opening} /> : null}
         {page.link ? <LinkAsk key={page.link.url} opening={opening} question={page.link} /> : null}
         {page.save ? (
           <ViewSave

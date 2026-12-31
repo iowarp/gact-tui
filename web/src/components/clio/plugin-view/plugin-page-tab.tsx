@@ -16,8 +16,11 @@ import { ph, t } from '@lingui/core/macro';
 
 /** A plugin's own page as a tab of a conversation. */
 export function PluginPageTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'plugin' }> }) {
-  const { label, plugin, pluginTitle = '', sessionId, tabId } = tab;
-  const workspaceId = useLiveStore((state) => state.entities.sessions[sessionId]?.workspace_id);
+  const { draft, label, plugin, pluginTitle = '', tabId } = tab;
+  const sessionId = draft ? null : tab.sessionId;
+  const workspaceId = useLiveStore((state) =>
+    draft ? draft.workspaceId : state.entities.sessions[tab.sessionId]?.workspace_id,
+  );
   const place = usePluginTabPlace((state) => state.places[tab.id]);
   return (
     <ViewTabFrame label={label} plugin={plugin} pluginTitle={pluginTitle}>
@@ -47,7 +50,8 @@ function TabView({
   label: string;
   place?: { locator: string; at: number };
   placement?: 'tab' | 'page';
-  sessionId: string;
+  /** `null` before the conversation begins: the tab acts for the workspace. */
+  sessionId: string | null;
   view: string;
   workspaceId: string;
 }) {
@@ -57,14 +61,11 @@ function TabView({
   );
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <PageQuestions leftBar={placement === 'page'} sessionId={sessionId} view={view} />
+      {sessionId ? (
+        <PageQuestions leftBar={placement === 'page'} sessionId={sessionId} view={view} />
+      ) : null}
       <div className="min-h-0 flex-1">
-        <PluginView
-          locator={place?.locator}
-          locatorAt={place?.at}
-          target={target}
-          title={label}
-        />
+        <PluginView locator={place?.locator} locatorAt={place?.at} target={target} title={label} />
       </div>
     </div>
   );
