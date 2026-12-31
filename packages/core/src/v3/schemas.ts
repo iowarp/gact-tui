@@ -587,6 +587,8 @@ export const commandResultSchema = z.discriminatedUnion('type', [
     type: z.literal(CommandResultType.refused),
     reason: z.string(),
     message: z.string().default(''),
+    /** The behavior that stopped it, by the name a person knows. */
+    behavior: z.string().default(''),
   }),
   z.object({ type: z.literal(CommandResultType.done) }),
 ]);

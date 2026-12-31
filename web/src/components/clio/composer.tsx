@@ -664,8 +664,15 @@ export function ClioComposer({
               const commandDraft = picks?.draft;
               const commandSubmission = commandDraft?.captureSubmission?.(trimmed);
               restoreFocusAfterSubmitRef.current = true;
+              let stopped = false;
               try {
                 const answer = await onCommand({ commandId: command.id, input: parts.join(' ') });
+                if (answer?.type === CommandResultType.refused) {
+                  // Not a failure: what was typed stays, to be written another way.
+                  toast.info(refusalTitle(answer), { description: answer.message });
+                  stopped = true;
+                  throw new Error(answer.message);
+                }
                 if (commandSubmission) {
                   commandSubmission.clearIfUnchanged();
                 } else if (latestInputRef.current.trim() === trimmed) {
@@ -679,9 +686,11 @@ export function ClioComposer({
               } catch (error) {
                 // PromptInput swallows a rejected submit so the draft survives;
                 // without this the refusal would never reach the person.
-                toast.error(t`${ph({ command: command.title })} was not run`, {
-                  description: composerFailureReason(error, t`The service rejected it.`),
-                });
+                if (!stopped) {
+                  toast.error(t`${ph({ command: command.title })} was not run`, {
+                    description: composerFailureReason(error, t`The service rejected it.`),
+                  });
+                }
                 throw error;
               } finally {
                 commandSubmission?.release();

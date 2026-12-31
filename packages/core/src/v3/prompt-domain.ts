@@ -93,7 +93,7 @@ export type CommandResult =
   | { type: typeof CommandResultType.draft; text: string }
   | { type: typeof CommandResultType.systemMessage; text: string }
   | { type: typeof CommandResultType.turn }
-  | { type: typeof CommandResultType.refused; reason: string; message: string }
+  | { type: typeof CommandResultType.refused; reason: string; message: string; behavior: string }
   | { type: typeof CommandResultType.done };
 
 /** What a person can `@`-summon in a conversation. */

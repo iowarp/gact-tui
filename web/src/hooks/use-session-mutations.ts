@@ -625,9 +625,17 @@ export function useSessionMutations({
           : {}),
       });
       const result = await repository.dispatchCommand(target.id, commandId, input);
-      if (result.result?.type === CommandResultType.draft) {
+      const answer = result.result;
+      // What it wrote for the person, or, when a behavior stopped it, what they typed.
+      const text =
+        answer?.type === CommandResultType.draft
+          ? answer.text
+          : answer?.type === CommandResultType.refused
+            ? `/${commandId.replace(/^\//u, '')} ${input}`.trim()
+            : '';
+      if (text) {
         const box = composerDraftStorageKey(connectionScope(settings), target.id);
-        writeComposerDraftForStorageKey(box, result.result.text, []);
+        writeComposerDraftForStorageKey(box, text, []);
         openWithCaret(target.id);
       }
       openStartedSession(target, controller);
