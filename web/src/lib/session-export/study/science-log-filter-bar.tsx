@@ -32,7 +32,6 @@ import {
   type ScienceVerticalSpace,
 } from './science-map-layout';
 import { PaneResizeHandle } from './science-marks';
-import { ReportActions, type ReportProgress } from './science-report';
 import { plainProse, type StudyHeaderFacts } from './science-study-view';
 import { ph, plural, t } from '@lingui/core/macro';
 
@@ -49,7 +48,6 @@ export interface StudyHeaderProps {
   facts: StudyHeaderFacts;
   views: readonly ScienceView[];
   onOpenView: (view: ScienceView) => void;
-  progress?: ReportProgress;
   verticalSpace?: ScienceVerticalSpace;
   onVerticalSpaceChange?: (space: ScienceVerticalSpace) => void;
   collapsed?: boolean;
@@ -64,7 +62,6 @@ export function StudyHeader({
   facts,
   views,
   onOpenView,
-  progress,
   verticalSpace = 'normal',
   onVerticalSpaceChange,
   collapsed = true,
@@ -288,7 +285,6 @@ export function StudyHeader({
               </button>
             ))}
           </div>
-          {progress ? <ReportActions progress={progress} /> : null}
         </div>
       </div>
       {!collapsed ? (

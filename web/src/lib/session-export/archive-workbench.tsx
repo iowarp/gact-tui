@@ -363,7 +363,7 @@ function stripIdToTabId(id: WorkbenchStripItem['id']): ArchivePrimaryTabId {
       return 'list:runs';
     case 'agent':
       return 'agent';
-    case 'science-log':
+    case 'plugin:study':
       return 'science-log';
     case 'plugin:plan':
       return 'archive:plan';
@@ -535,11 +535,6 @@ export function ArchiveWorkbench({
       onOpenChange(true);
       return;
     }
-    if (tab.kind === 'science-log') {
-      onActiveTabIdChange('science-log');
-      onOpenChange(true);
-      return;
-    }
     if (tab.kind === 'list') {
       onActiveTabIdChange(`list:${tab.view}`);
       onOpenChange(true);
@@ -625,7 +620,7 @@ export function ArchiveWorkbench({
     ];
     if (hasScience) {
       items.push({
-        id: 'science-log',
+        id: 'plugin:study',
         label: t`Science log`,
         icon: <FlaskConicalIcon />,
         pressed: open && activeTabId === 'science-log',

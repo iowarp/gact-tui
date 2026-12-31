@@ -17,7 +17,6 @@ const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
   files: t`Files`,
   artifacts: t`Artifacts`,
   resources: t`Resources`,
-  'science-log': t`Science log`,
   changes: t`Changes`,
   plan: t`Plan`,
 };

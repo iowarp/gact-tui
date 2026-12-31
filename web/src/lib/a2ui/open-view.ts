@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
-import { create } from 'zustand';
 import type { ViewSelection } from '@clio/view-kit/a2ui/view-selection';
 
 /**
  * What the `openView` catalog function needs from the workspace page: opening a
- * study view (its `view` entry id) or a dashboard (its `artifact://` URI) from any
- * conversation of the workspace. Like `openArtifact`'s runtime, the one workspace
+ * dashboard (its `artifact://` URI) from any conversation of the workspace. Like `openArtifact`'s runtime, the one workspace
  * route registers it; catalog functions run outside React.
  */
 export interface A2uiOpenViewRuntime {
@@ -60,32 +58,6 @@ export function subscribeViewSelection(
     if (!set.size) listeners.delete(key);
   };
 }
-
-/** The study view the Science log should show next (its `view` entry id). */
-export const useStudyViewFocus = create<{
-  entry?: string;
-  nonce: number;
-  focus: (entry: string) => void;
-  clear: () => void;
-}>((set) => ({
-  nonce: 0,
-  focus: (entry) => set((state) => ({ entry, nonce: state.nonce + 1 })),
-  clear: () => set({ entry: undefined }),
-}));
-
-/** The study entry the Science log should select next (from a `science-entry:` link). */
-export const useScienceEntryFocus = create<{
-  entryId?: string;
-  studyId?: string;
-  nonce: number;
-  focus: (entryId: string, studyId?: string) => void;
-  clear: () => void;
-}>((set) => ({
-  nonce: 0,
-  focus: (entryId, studyId) =>
-    set((state) => ({ entryId, studyId, nonce: state.nonce + 1 })),
-  clear: () => set({ entryId: undefined, studyId: undefined }),
-}));
 
 /**
  * Applies to a mounted surface's data model each selection `openView` opens onto it,

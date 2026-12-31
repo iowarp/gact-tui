@@ -164,7 +164,7 @@ export const scienceWaitingQuestionSchema = z
 export type ScienceWaitingQuestion = z.infer<typeof scienceWaitingQuestionSchema>;
 
 /** Status of a study's compiled Markdown report (`studies/<study>/report.md`). */
-export const studyReportStatusSchema = z
+const studyReportStatusSchema = z
   .object({
     path: z.string(),
     exists: z.boolean(),
@@ -193,9 +193,6 @@ export const studyReportStatusSchema = z
   })
   .passthrough();
 
-export const StudyReportStatusSchema = studyReportStatusSchema;
-export type StudyReportStatus = z.infer<typeof studyReportStatusSchema>;
-
 export const scienceLogSchema = z.union([
   z
     .object({
@@ -218,7 +215,7 @@ export const scienceLogSchema = z.union([
 export type ScienceLog = z.infer<typeof scienceLogSchema>;
 export type ScienceStudy = Extract<ScienceLog, { in_study: true }>;
 
-/** Read the study a session belongs to, or `in_study: false`. */
+/** Read the study of an exported conversation, or `in_study: false`. */
 export function readScienceLog(
   transport: ClioTransport,
   sessionId: string,
@@ -230,24 +227,4 @@ export function readScienceLog(
     decode: (value) => scienceLogSchema.parse(value),
     signal,
   });
-}
-
-/** Compile and version the study's Markdown report (`studies/<study>/report.md`). */
-export function writeStudyReport(
-  transport: ClioTransport,
-  sessionId: string,
-  signal?: AbortSignal,
-): Promise<StudyReportStatus> {
-  return transport.request({
-    method: 'POST',
-    path: `/v1/sessions/${encodeURIComponent(sessionId)}/science-log/report`,
-    decode: (value) => studyReportStatusSchema.parse(value),
-    signal,
-  });
-}
-
-/** A live `science.entry` event's payload as an entry, or `undefined` when it is not one. */
-export function decodeScienceEntry(value: unknown): ScienceEntry | undefined {
-  const result = scienceEntrySchema.safeParse(value);
-  return result.success ? result.data : undefined;
 }

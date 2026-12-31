@@ -45,8 +45,6 @@ import { tabularJsonDataset } from './json-resource-data';
 import { ResourceLoading } from './resource-states';
 import { DiffLines } from './diff-lines';
 import { patchSummary } from './diff-rows';
-import { StudyReportOutOfDateBar } from './study-report-banner';
-import { parseStudyReportHeader } from '@/lib/study-report';
 import { ph, plural, t } from '@lingui/core/macro';
 import { formatNumber } from '@clio/view-kit/react/locale-format';
 
@@ -86,14 +84,12 @@ export function FileTextView({
   mediaType,
   format: explicitFormat,
   view,
-  workspaceId,
 }: {
   name: string;
   content: string;
   mediaType?: string;
   format?: TextFileFormat;
   view?: 'preview' | 'source';
-  workspaceId?: string;
 }) {
   const shared = useContext(FileViewerInformationHost) !== undefined;
   const inherited = useContext(FileSourceOptions);
@@ -102,10 +98,6 @@ export function FileTextView({
   const localOptions = useMemo(() => ({ wrap, setWrap }), [wrap]);
   const options = inherited ?? localOptions;
   const format = explicitFormat ?? textFileFormat(name, mediaType);
-  const report = useMemo(
-    () => (format === 'markdown' ? parseStudyReportHeader(content) : undefined),
-    [content, format],
-  );
   const dataset = useMemo(
     () => (format === 'json' ? tabularJsonDataset(content, name) : undefined),
     [content, format, name],
@@ -123,25 +115,9 @@ export function FileTextView({
   );
   const lines = useMemo(() => content.split('\n').length, [content]);
   const steps = useMemo(
-    () => (format === 'markdown' && !report ? markdownSteps(content) : 0),
-    [content, format, report],
+    () => (format === 'markdown' ? markdownSteps(content) : 0),
+    [content, format],
   );
-  const reportFacts = useMemo(() => {
-    if (!report) return undefined;
-    const facts: string[] = [];
-    if (report.meta.version !== undefined) {
-      facts.push(t`Version ${ph({ version: report.meta.version })}`);
-    }
-    if (report.meta.entriesAtWrite !== undefined) {
-      facts.push(
-        plural(report.meta.entriesAtWrite, {
-          one: 'from # log entry',
-          other: 'from # log entries',
-        }),
-      );
-    }
-    return facts.length ? facts : undefined;
-  }, [report]);
   // A code file's one view is its source; the frame names its language (frame-bar 05).
   const formatLabel = fileFormatLabel(name, mediaType ?? '');
   const language =
@@ -156,9 +132,7 @@ export function FileTextView({
         ? undefined
         : changes
           ? [changes]
-          : reportFacts
-            ? reportFacts
-            : language
+          : language
               ? [language]
               : steps
                 ? [plural(steps, { one: '# step', other: '# steps' })]
@@ -255,13 +229,10 @@ export function FileTextView({
             value="read"
             className="m-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
           >
-            {report ? (
-              <StudyReportOutOfDateBar meta={report.meta} workspaceId={workspaceId} />
-            ) : null}
             <div className="min-h-0 min-w-0 flex-1">
               <FileReadView
                 name={name}
-                content={report ? report.body : content}
+                content={content}
                 format={format}
                 readingRef={reading}
               />

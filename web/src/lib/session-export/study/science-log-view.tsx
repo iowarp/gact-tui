@@ -1,40 +1,10 @@
-import type {
-  ScienceBuildsOn,
-  ScienceEntry,
-  ScienceStudy,
-  ScienceView,
-  ScienceWaitingQuestion,
-  SubagentRun,
-} from '@clio/core/v3';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import type { ScienceEntry, ScienceStudy, ScienceView } from '@clio/core/v3';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
-import { useOpenTaskHandle } from '@/hooks/use-flow-run';
-import { useRepository } from '@/hooks/use-repository';
-import { scienceLogQueryKey, useWriteStudyReport } from '@/hooks/use-science-log';
-import {
-  activeA2uiOpenViewRuntime,
-  useScienceEntryFocus,
-  useStudyViewFocus,
-} from '@/lib/a2ui/open-view';
-import { connectionScope } from '@/lib/connection-scope';
-import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
+import { activeA2uiOpenViewRuntime } from '@/lib/a2ui/open-view';
 import { cn } from '@clio/view-kit/react/cn';
-import { useConnectionSettings } from '@/providers/connection-provider';
-import { useLiveStore } from '@/store/live-store';
-import { FrameCommentsUnavailable } from './comments/frame-comments';
-import { FrameTalkTake } from './file-viewer-take';
-import { PresentationNavigation } from './presentation-navigation';
+import { FrameCommentsUnavailable } from '@/components/clio/comments/frame-comments';
+import { FrameTalkTake } from '@/components/clio/file-viewer-take';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from '@clio/view-kit/react/frame-bar';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { RunDrawer, ScienceChecksGrid } from './science-checks-grid';
@@ -56,137 +26,17 @@ import {
   type ScienceVerticalSpace,
 } from './science-log-filter-bar';
 import { VERTICAL_SPACE_STEPS } from './science-map-layout';
-import {
-  backlinks,
-  branchTitle,
-  messageForCall,
-  studyName,
-  studyViewDomId,
-} from './science-log-model';
+import { backlinks, branchTitle, studyName, studyViewDomId } from './science-log-model';
 import { ScienceEntryDetailPanel } from './science-log-panel';
 import type { ScienceCallLinks, ScienceFileReference } from './science-log-sources';
 import { scienceLogTake } from './science-log-take';
 import { ScienceMap } from './science-map';
 import { PaneResizeHandle } from './science-marks';
-import { ReportPreview, type ReportProgress } from './science-report';
 import { buildStudyView } from './science-study-view';
-import { StudyViews } from './study-views';
-import type { SubagentOpenTarget } from './subagent-card';
 import { plural, t } from '@lingui/core/macro';
-
-export interface ScienceLogTabProps {
-  sessionId: string;
-  workspaceId: string;
-  onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
-  /** Open a folder in the Files view. */
-  onOpenFolder?: (path: string) => void;
-  /** Open a workspace file in the workbench viewer (defaults to PresentationNavigation). */
-  onOpenFile?: (path: string) => void;
-}
-
-/** The Science log tab: the Map, Findings, Checks by runs, and the filterable Explore. */
-export function ScienceLogTab({
-  sessionId,
-  workspaceId,
-  onOpenSubagent,
-  onOpenFolder,
-  onOpenFile,
-}: ScienceLogTabProps) {
-  const openTask = useOpenTaskHandle(onOpenSubagent);
-  const viewInTranscript = useTranscriptJump(sessionId, workspaceId);
-  const navigation = useContext(PresentationNavigation);
-  const openFile = onOpenFile ?? navigation?.onOpenFile;
-  const repository = useRepository();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  const currentTargetRef = useRef({ scope, sessionId });
-  useEffect(() => {
-    currentTargetRef.current = { scope, sessionId };
-  }, [scope, sessionId]);
-  const writer = useWriteStudyReport(sessionId, workspaceId, openFile);
-  const { log } = writer;
-  const answer = useMutation({
-    mutationFn: ({
-      question,
-      value,
-      repository: targetRepository,
-    }: {
-      question: ScienceWaitingQuestion;
-      value: string;
-      repository: typeof repository;
-      scope: string;
-      sessionId: string;
-    }) =>
-      targetRepository.answerQuestion(question.session_id, question.handle, {
-        answer: value,
-        selected_options: [value],
-      }),
-    onError: (error: Error, variables) => {
-      if (
-        variables.scope === currentTargetRef.current.scope &&
-        variables.sessionId === currentTargetRef.current.sessionId
-      ) {
-        toast.error(error.message);
-      }
-    },
-    onSettled: (_data, _error, variables) =>
-      queryClient.invalidateQueries({
-        queryKey: scienceLogQueryKey(variables.scope, variables.sessionId),
-      }),
-  });
-  if (log.isPending) return <StateView kind="loading" title={t`Loading the study`} />;
-  if (!log.data)
-    return (
-      <StateView
-        detail={log.error?.message}
-        kind="error"
-        title={t`The science log could not be read`}
-      />
-    );
-  if (!log.data.in_study)
-    return <StateView kind="empty" title={t`This session is not part of a study`} />;
-  return (
-    <ScienceLogView
-      answering={
-        answer.isPending &&
-        answer.variables?.scope === scope &&
-        answer.variables?.sessionId === sessionId
-      }
-      key={`${scope}:${sessionId}`}
-      onAnswerQuestion={(question, value) =>
-        answer.mutate({ question, value, repository, scope, sessionId })
-      }
-      onOpenFolder={onOpenFolder}
-      onOpenReport={openFile}
-      onOpenStudy={(row) =>
-        row.session_id
-          ? navigate(
-              `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(row.session_id)}?panel=science-log`,
-            )
-          : undefined
-      }
-      onOpenTask={(handle) => openTask.mutate({ handle, target: 'canvas' })}
-      onViewCall={(session, callId) => void viewInTranscript(session, callId)}
-      onViewInTranscript={(entry) =>
-        void viewInTranscript(entry.session || entry.branch, entry.invocation)
-      }
-      onWriteReport={writer.start}
-      reportError={writer.error}
-      reportStartedAt={writer.startedAt}
-      sessionId={sessionId}
-      study={log.data}
-      views={log.data.views.length ? <StudyViews study={log.data} /> : undefined}
-      writingReport={writer.active}
-    />
-  );
-}
 
 export interface ScienceLogViewProps {
   study: ScienceStudy;
-  /** The session the tab belongs to. */
-  sessionId: string;
   onOpenTask?: (handle: string) => void;
   onOpenFolder?: (path: string) => void;
   onViewInTranscript?: (entry: ScienceEntry) => void;
@@ -198,17 +48,6 @@ export interface ScienceLogViewProps {
   folderAvailable?: (path: string) => boolean;
   /** Attached study views, shown in place when opened. */
   views?: ReactNode;
-  /** Answer a question of the study that waits on the person. */
-  onAnswerQuestion?: (question: ScienceWaitingQuestion, value: string) => void;
-  answering?: boolean;
-  /** Open the study a question builds on. */
-  onOpenStudy?: (row: ScienceBuildsOn) => void;
-  /** Open the compiled report file in the workbench viewer. */
-  onOpenReport?: (path: string) => void;
-  onWriteReport?: () => void;
-  writingReport?: boolean;
-  reportError?: string | null;
-  reportStartedAt?: number;
 }
 
 type LogMode = ScienceLogMode;
@@ -282,14 +121,6 @@ export function ScienceLogView({
   fileHref,
   folderAvailable,
   views,
-  onAnswerQuestion,
-  answering,
-  onOpenStudy,
-  onOpenReport,
-  onWriteReport,
-  writingReport,
-  reportError,
-  reportStartedAt,
 }: ScienceLogViewProps) {
   const view = useMemo(() => buildStudyView(study), [study]);
   const index = useMemo(() => buildStudyIndex(study, view.nameOf), [study, view.nameOf]);
@@ -340,7 +171,6 @@ export function ScienceLogView({
   const [groupBy, setGroupBy] = useState<ScienceGroupBy>('hypothesis');
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [activeViewEntry, setActiveViewEntry] = useState<string>();
-  const [showReport, setShowReport] = useState(false);
   const [paneWidth, setPaneWidth] = useState(960);
 
   const hostRef = useRef<HTMLDivElement>(null);
@@ -427,23 +257,6 @@ export function ScienceLogView({
     }
   };
 
-  // Honor `openView` focus requests from A2UI surfaces.
-  const requestedView = useStudyViewFocus((state) => state.entry);
-  const request = useStudyViewFocus((state) => state.nonce);
-  const [answered, setAnswered] = useState<number>();
-  if (
-    views &&
-    requestedView &&
-    request !== answered &&
-    study.views.some((candidate) => candidate.entry === requestedView)
-  ) {
-    setAnswered(request);
-    setShowReport(false);
-    setActiveViewEntry(requestedView);
-  }
-  useEffect(() => {
-    if (answered !== undefined) useStudyViewFocus.getState().clear();
-  }, [answered]);
   useEffect(() => {
     if (activeViewEntry) {
       document
@@ -451,52 +264,6 @@ export function ScienceLogView({
         ?.scrollIntoView?.({ block: 'start' });
     }
   }, [activeViewEntry]);
-
-  // Honor `science-entry:` focus requests from report or transcript links.
-  const requestedEntryId = useScienceEntryFocus((state) => state.entryId);
-  const requestedStudyId = useScienceEntryFocus((state) => state.studyId);
-  const entryRequest = useScienceEntryFocus((state) => state.nonce);
-  const [answeredEntry, setAnsweredEntry] = useState<number>();
-  if (
-    requestedEntryId &&
-    entryRequest !== answeredEntry &&
-    (!requestedStudyId || requestedStudyId === study.study) &&
-    byId.has(requestedEntryId)
-  ) {
-    setAnsweredEntry(entryRequest);
-    setShowReport(false);
-    setActiveViewEntry(undefined);
-    const targetEntry = byId.get(requestedEntryId);
-    if (targetEntry?.type === 'check') {
-      setSelected(undefined);
-      setSelectedRun(undefined);
-      setTrace({ kind: 'check', check: requestedEntryId });
-      if (mode === 'explore') setMode('findings');
-    } else if (view.resultById.get(requestedEntryId)?.check) {
-      setTrace(undefined);
-      setSelected(undefined);
-      setSelectedRun(requestedEntryId);
-      const nextMode = mode === 'explore' ? 'map' : mode;
-      if (nextMode !== mode) setMode(nextMode);
-      if (nextMode === 'map') {
-        const target = view.resultById.get(requestedEntryId)?.experiment ?? requestedEntryId;
-        setMapReveal({ id: target, at: entryRequest });
-      }
-    } else {
-      setTrace(undefined);
-      setSelectedRun(undefined);
-      setSelected(requestedEntryId);
-      const nextMode = mode === 'explore' || mode === 'checks' ? 'map' : mode;
-      if (nextMode !== mode) setMode(nextMode);
-      if (nextMode === 'map') {
-        const target = view.resultById.get(requestedEntryId)?.experiment ?? requestedEntryId;
-        setMapReveal({ id: target, at: entryRequest });
-      }
-    }
-  }
-  useEffect(() => {
-    if (answeredEntry !== undefined) useScienceEntryFocus.getState().clear();
-  }, [answeredEntry]);
 
   const callLinks: ScienceCallLinks = useMemo(
     () => ({ onViewCall, fileHref, titles, nameOf: view.nameOf }),
@@ -507,28 +274,12 @@ export function ScienceLogView({
     ? study.views.find((candidate) => candidate.entry === activeViewEntry)
     : undefined;
 
-  const progress: ReportProgress | undefined = onWriteReport ? {
-    report: study.report,
-    path: study.report?.path ?? `studies/${study.study}/report.md`,
-    active: Boolean(writingReport),
-    startedAt: reportStartedAt,
-    error: reportError,
-    ideas: view.ideas.size,
-    runs: view.runs.length,
-    onOpen: onOpenReport,
-    onShowStatus: () => setShowReport(true),
-    onWrite: () => {
-      setShowReport(true);
-      onWriteReport();
-    },
-  } : undefined;
-  const crumbs: FrameCrumb[] = openedView || showReport
+  const crumbs: FrameCrumb[] = openedView
     ? [
         { label: t`Science log`, onSelect: () => {
           setActiveViewEntry(undefined);
-          setShowReport(false);
         } },
-        { label: showReport ? t`Report` : openedView?.title || t`Untitled view` },
+        { label: openedView.title || t`Untitled view` },
       ]
     : [{ label: t`Science log` }];
 
@@ -587,7 +338,7 @@ export function ScienceLogView({
         where={<FrameCrumbs parts={crumbs} />}
       />
 
-      {!openedView && !showReport ? (
+      {!openedView ? (
         <StudyHeader
           collapsed={headerCollapsed}
           facts={view.header}
@@ -600,13 +351,12 @@ export function ScienceLogView({
           onOpenView={openView}
           onToggleCollapsed={toggleHeaderCollapsed}
           onVerticalSpaceChange={setVerticalSpace}
-          progress={progress}
           verticalSpace={verticalSpace}
           views={study.views}
         />
       ) : null}
 
-      {!openedView && !showReport && mode === 'explore' ? (
+      {!openedView && mode === 'explore' ? (
         <StudyFilterBar
           expanded={!isNarrow || filtersExpanded}
           filters={filters}
@@ -622,9 +372,7 @@ export function ScienceLogView({
         />
       ) : null}
 
-      {showReport && progress ? (
-        <ReportPreview progress={progress} />
-      ) : openedView ? (
+      {openedView ? (
         <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto p-4">{views}</div>
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -648,9 +396,6 @@ export function ScienceLogView({
               <TabsContent className="min-h-0 min-w-0 flex-1" value="findings">
                 {study.entries.length ? (
                   <ScienceFindings
-                    answering={answering}
-                    onAnswer={onAnswerQuestion}
-                    onOpenStudy={onOpenStudy}
                     onSeeRuns={(checkId) => {
                       setMode('checks');
                       setTrace({ kind: 'check', check: checkId });
@@ -768,62 +513,5 @@ export function ScienceLogView({
         </div>
       )}
     </Tabs>
-  );
-}
-
-/**
- * Scroll the transcript to a recorded tool call (the one that wrote an entry, or
- * one an entry cites): in this session
- * through the transcript's own `#message-…/activity-…` anchor, in another branch
- * by opening that session at the same anchor.
- */
-function useTranscriptJump(sessionId: string, workspaceId: string) {
-  const navigate = useNavigate();
-  const repository = useRepository();
-  return useCallback(
-    async (session: string, callId: string) => {
-      if (!session || !callId) return;
-      const { messages: loadedMessages, tools: loadedTools } = useLiveStore.getState().entities;
-      const loaded = Object.values(loadedMessages);
-      let messageId = messageForCall(loaded, session, callId, loadedTools);
-      if (!messageId) {
-        try {
-          // Page back from the newest messages until the call is found; only one
-          // page is held at a time, never the whole conversation.
-          let before: string | undefined;
-          for (;;) {
-            const page = await repository.transcript(session, undefined, {
-              limit: TRANSCRIPT_PAGE_SIZE,
-              before,
-            });
-            const pageTools = page.tools.length
-              ? {
-                  ...loadedTools,
-                  ...Object.fromEntries(page.tools.map((tool) => [tool.id, tool])),
-                }
-              : loadedTools;
-            messageId = messageForCall(page.messages, session, callId, pageTools);
-            if (messageId || !page.next_cursor || page.next_cursor === before) break;
-            before = page.next_cursor;
-          }
-        } catch {
-          messageId = undefined;
-        }
-      }
-      if (!messageId) {
-        toast.error(t`That tool call is not in the transcript.`);
-        return;
-      }
-      const hash = `#message-${encodeURIComponent(messageId)}/activity-${encodeURIComponent(callId)}`;
-      if (session === sessionId) {
-        if (window.location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
-        else window.location.hash = hash;
-        return;
-      }
-      navigate(
-        `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session)}${hash}`,
-      );
-    },
-    [navigate, repository, sessionId, workspaceId],
   );
 }

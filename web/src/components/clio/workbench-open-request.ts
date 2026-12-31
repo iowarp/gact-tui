@@ -30,8 +30,7 @@ export type CanvasResourceKind =
   | 'files'
   | 'resources'
   | 'artifacts'
-  | 'agent'
-  | 'science-log';
+  | 'agent';
 
 export type ClioWorkbenchOpenRequest =
   | { kind: 'knowledge'; sourceId: string; label: string }
@@ -72,7 +71,6 @@ export type ClioWorkbenchOpenRequest =
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
   /** The Science log tab, optionally focused on one study entry. */
-  | { kind: 'science-log'; entryId?: string; studyId?: string }
   | { kind: 'terminal'; cwd: string }
   /** One page of the shared browser, labelled by its session (a subagent's by its task). */
   | {
@@ -105,7 +103,7 @@ export type ClioWorkbenchOpenRequest =
 /** The requests whose tab depends only on the request and the conversation. */
 export type TabOpenRequest = Exclude<
   ClioWorkbenchOpenRequest,
-  { kind: 'subagent' | 'resources' | 'session' | 'science-log' | 'runs' | 'automations' }
+  { kind: 'subagent' | 'resources' | 'session' | 'runs' | 'automations' }
 >;
 
 /** The tab an open request makes, for the current conversation and workspace. */

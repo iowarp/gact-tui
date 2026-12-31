@@ -45,7 +45,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { RunsSelection } from './components/clio/runs-explorer';
-import { messageForCall } from './components/clio/science-log-model';
+import { messageForCall } from '@/lib/message-for-call';
 import { vocab } from './lib/brand-vocabulary';
 import {
   ArchiveConversation,

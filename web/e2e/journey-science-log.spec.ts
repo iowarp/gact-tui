@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import {
   apiJson,
@@ -77,7 +78,11 @@ async function linkedEntry(request: APIRequestContext, session: string): Promise
   return [study!, entry!];
 }
 
-test('a study is followed from its question to its report', async ({ page, request }) => {
+test('a study is followed from its question to its report', async ({
+  browser,
+  page,
+  request,
+}) => {
   const conversation = await newConversation(request, 'Pendulum', { approval_mode: 'bypass' });
   const asks = { open: 'study the pendulum', go: 'go on with it', close: 'finish the study' };
   await scriptModel(request, turnOf(asks.open, 0, OPENING, OPENED), 'Ready.');
@@ -232,6 +237,24 @@ test('a study is followed from its question to its report', async ({ page, reque
   await openLog(page);
   await expect(section(page, 'Checks')).toHaveAttribute('aria-selected', 'true');
   await expect(log.getByRole('button', { name: 'Open report' })).toBeVisible();
+
+  // An exported conversation carries the study, and opens it without CLIO.
+  await page.getByRole('button', { name: 'Conversation menu', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export' }).click();
+  const exported = page.waitForEvent('download', { timeout: 120_000 });
+  await page.getByRole('menuitem', { name: 'Download HTML' }).click();
+  const archive = join(conversation.root, 'study.html');
+  await (await exported).saveAs(archive);
+  const offline = await browser.newContext({ offline: true, viewport: { width: 1440, height: 900 } });
+  const review = await offline.newPage();
+  review.setDefaultTimeout(30_000);
+  await review.goto(pathToFileURL(archive).href);
+  await review.getByRole('tab', { name: 'Findings', exact: true }).click();
+  await expect(review.locator('[data-findings-group="answer"]')).toContainText(
+    'The arm length sets the period; the weight does not.',
+  );
+  await shot(review, 'export-1440');
+  await offline.close();
 
   // Another study builds on this one, and leads back to it.
   const next = await newSession(request, conversation.workspaceId, 'Friction', 'bypass');

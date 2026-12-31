@@ -7,7 +7,6 @@ import {
   activeA2uiOpenViewRuntime,
   requestViewSelection,
   setActiveA2uiOpenViewRuntime,
-  useStudyViewFocus,
   type A2uiOpenViewRuntime,
 } from '@/lib/a2ui/open-view';
 import type { ViewSelection } from '@clio/view-kit/a2ui/view-selection';
@@ -15,26 +14,7 @@ import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { subscribeWorkbenchReveal } from '@/lib/streaming/workbench-reveal';
 import { ph, t } from '@lingui/core/macro';
 
-type OpenViewRepository = Pick<ClioRepository, 'artifactDetail' | 'dashboard' | 'scienceLog'>;
-
-/** Open a study view: the Science log tab, in Views, on that view. */
-async function openStudyView(
-  repository: OpenViewRepository,
-  sessionId: string,
-  entry: string,
-  selection: ViewSelection | undefined,
-  reveal: (request: ClioWorkbenchOpenRequest) => void,
-): Promise<void> {
-  const study = await repository.scienceLog(sessionId);
-  const view = study.in_study ? study.views.find((row) => row.entry === entry) : undefined;
-  if (!view) {
-    toast.error(t`That view is not one of this conversation's study views.`);
-    return;
-  }
-  if (selection) requestViewSelection(view.session_id, view.surface_id, selection);
-  useStudyViewFocus.getState().focus(entry);
-  reveal({ kind: 'science-log' });
-}
+type OpenViewRepository = Pick<ClioRepository, 'artifactDetail' | 'dashboard'>;
 
 /** Open a saved dashboard of any conversation of the workspace, as published ones open. */
 async function openDashboard(
@@ -62,17 +42,18 @@ async function openDashboard(
  */
 export function useOpenViewRuntime(
   repository: OpenViewRepository,
-  sessionId: string,
   openArtifact: (artifact: Artifact) => void,
-  reveal: (request: ClioWorkbenchOpenRequest) => void,
 ): void {
   useEffect(() => {
     const runtime: A2uiOpenViewRuntime = {
       openView: (view, selection) => {
         const artifactId = /^artifact:\/\/(artifact_[A-Za-z0-9_-]+)$/u.exec(view)?.[1];
-        const opened = artifactId
-          ? openDashboard(repository, artifactId, selection, openArtifact)
-          : openStudyView(repository, sessionId, view, selection, reveal);
+        if (!artifactId) {
+          // A study's view, named by its entry in a surface made before studies were a plugin's.
+          toast.error(t`Open this view from the tab of its study.`);
+          return;
+        }
+        const opened = openDashboard(repository, artifactId, selection, openArtifact);
         opened.catch((error: unknown) =>
           toast.error(
             t`The view could not be opened: ${ph({ reason: error instanceof Error ? error.message : String(error) })}`,
@@ -84,7 +65,7 @@ export function useOpenViewRuntime(
     return () => {
       if (activeA2uiOpenViewRuntime() === runtime) setActiveA2uiOpenViewRuntime(undefined);
     };
-  }, [repository, sessionId, openArtifact, reveal]);
+  }, [repository, openArtifact]);
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   TextQuoteIcon,
 } from 'lucide-react';
 import { copyText } from '@clio/view-kit/react/clipboard';
-import { attempt, type CopyTake, type OpenTake, type TakeRow } from './file-viewer-take-hooks';
+import { attempt, type CopyTake, type OpenTake, type TakeRow } from '@/components/clio/file-viewer-take-hooks';
 import { entryText, type StudyNode } from './science-log-model';
 import { t } from '@lingui/core/macro';
 

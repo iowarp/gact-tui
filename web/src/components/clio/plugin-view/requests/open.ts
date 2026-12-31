@@ -10,7 +10,7 @@ import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { sessionPath } from '../../session-path';
 import type { ClioWorkbenchOpenRequest } from '../../workbench-open-request';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
-import { messageForCall } from '../../science-log-model';
+import { messageForCall } from '@/lib/message-for-call';
 import { asViewFailure } from './failure';
 
 /** Opens a tab of the workbench around this view; absent on a page that has no workbench. */

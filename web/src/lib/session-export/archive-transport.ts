@@ -175,16 +175,14 @@ export class ArchiveTransport implements ClioTransport {
         return request.decode(queryArchiveTable(table, request.body as ArtifactTableQueryRequest));
       }
     }
-    const study = request.path.match(/^\/v1\/studies\/([^/]+)\/table-query$/u);
-    const studyBody = request.body as (ArtifactTableQueryRequest & { source?: string }) | undefined;
-    if (request.method === 'POST' && study) {
-      const studyKey = `study://${decodeURIComponent(study[1]!)}/${studyBody?.source ?? ''}`;
-      const studyTable = await this.resolveTable(studyKey);
-      // A study source answers as it stood at export: the archive holds no later entries.
-      if (studyTable) {
-        const { source: _source, ...query } = studyBody!;
-        return request.decode(queryArchiveTable(studyTable, query));
-      }
+    if (request.method === 'POST' && request.path === '/v1/data-sources/table-query') {
+      const { uri, session_id: _session, ...query } = request.body as ArtifactTableQueryRequest & {
+        uri: string;
+        session_id: string;
+      };
+      const table = await this.resolveTable(uri);
+      // A plugin's rows are as they stood at export: the archive holds no later ones.
+      if (table) return request.decode(queryArchiveTable(table, query));
     }
     // Replay captured read-only POST reads (relay job log pulls & task observations).
     if (

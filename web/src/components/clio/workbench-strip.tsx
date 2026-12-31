@@ -28,7 +28,7 @@ export type WorkbenchTabListView = WorkbenchListView;
 
 export interface WorkbenchStripItem {
   /** A plugin's own tab launches as `plugin:<plugin>/<tab>`. */
-  id: WorkbenchListView | 'changes' | 'agent' | 'science-log' | `plugin:${string}`;
+  id: WorkbenchListView | 'changes' | 'agent' | `plugin:${string}`;
   label: string;
   icon: ReactNode;
   /** 1-based place on the strip; Ctrl+Shift+N (⌥⌘N on a Mac) reaches it. */

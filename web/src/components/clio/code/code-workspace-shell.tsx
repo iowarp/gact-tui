@@ -50,7 +50,6 @@ import { useOpenViewRuntime, useWorkbenchRevealRuntime } from '@/hooks/use-open-
 import { useReferenceThisSelectionAction } from '@/hooks/use-reference-this-selection-action';
 import { useRepository } from '@/hooks/use-repository';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
-import { useScienceLog } from '@/hooks/use-science-log';
 import { useSessionCommands } from '@/hooks/use-session-commands';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
 import { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
@@ -449,7 +448,6 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     settings.endpoint,
     worktreeWorkspaceId,
   ]);
-  const inStudy = useScienceLog(sessionId).data?.in_study;
   const openWork = useCallback(
     () => revealWorkbench({ kind: 'resources', section: 'work' }),
     [revealWorkbench],
@@ -477,7 +475,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     tabs: true,
     localAgent: connectionIsLocal(settings),
   });
-  useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
+  useOpenViewRuntime(repository, openArtifact);
   useWorkbenchRevealRuntime(
     repository,
     sessionId,
@@ -965,7 +963,6 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
                 codeChangesEnabled
                 codeChangesCount={codeChangesCount}
                 endpoint={settings.endpoint}
-                inStudy={inStudy}
                 diffActions={diffActions}
                 terminalActions={terminalActions}
                 terminalUnavailableDetail={terminalUnavailableDetail}

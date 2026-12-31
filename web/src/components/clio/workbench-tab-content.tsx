@@ -25,7 +25,6 @@ import { WorkbenchFlowTab } from './workbench-flow-tab';
 import { WorkbenchPlanTab } from './workbench-plan-tab';
 import { WorkbenchRunTab } from './workbench-run-tab';
 import { WorkbenchVariantTryTab } from './workbench-variant-try-tab';
-import { deferredComponent } from '@/lib/deferred-chunk';
 import { ArtifactBrowser, FileBrowser } from './workbench-resource-browser';
 import { WorkspaceTerminalPanel } from './workspace-terminal-panel';
 const BrowserSurface = lazy(() =>
@@ -66,11 +65,6 @@ const WorkspaceResourceCarousel = lazy(() =>
   })),
 );
 
-// The study graph brings its graph layout libraries; most visits never open it.
-const ScienceLogTab = deferredComponent(() =>
-  import('./science-log-tab').then((module) => module.ScienceLogTab),
-);
-
 function CanvasLoading({ label }: { label: string }) {
   return <StateView kind="loading" size="panel" title={label} />;
 }
@@ -101,8 +95,6 @@ export interface WorkbenchTabContentProps {
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   onUndoDiff: (sessionId: string, workspaceId: string, changeId: string) => Promise<unknown>;
   onOpenTab: (tab: WorkbenchTab) => void;
-  /** Show a folder of this workspace in the Files list. */
-  onShowFolder: (directory: string) => void;
   onReplaceTab: (tabId: string, replacement: WorkbenchTab) => void;
   onSelectFilesPath: (tabId: string, path: string) => void;
   onSelectWorkspaceFilePath: (tabId: string, path: string) => void;
@@ -140,7 +132,6 @@ export function WorkbenchTabContent({
   onOpenSubagent,
   onUndoDiff,
   onOpenTab,
-  onShowFolder,
   onReplaceTab,
   onSelectFilesPath,
   onSelectWorkspaceFilePath,
@@ -163,25 +154,6 @@ export function WorkbenchTabContent({
           onOpenTab={onOpenTab}
           tab={tab}
         />
-      );
-    case 'science-log':
-      return (
-        <Suspense fallback={<CanvasLoading label={t`Loading science log`} />}>
-          <ScienceLogTab
-            key={sessionId}
-            onOpenFolder={(path) =>
-              onShowFolder(
-                workspaceFilePath(
-                  path,
-                  useLiveStore.getState().entities.workspaces[workspaceId]?.path,
-                ),
-              )
-            }
-            onOpenSubagent={onOpenSubagent}
-            sessionId={sessionId}
-            workspaceId={workspaceId}
-          />
-        </Suspense>
       );
     case 'changes':
       return (

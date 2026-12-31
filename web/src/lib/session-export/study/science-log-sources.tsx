@@ -2,7 +2,7 @@ import { parseCallReference, type ScienceEntry, type TransformFile } from '@clio
 import { MessageSquareTextIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { useTransformRecord } from '@/hooks/use-science-log';
+import { useTransformRecord } from './use-exported-study';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { lineage, sourceFiles, type LineageRow, type SourceFile } from './science-log-model';

@@ -1,8 +1,7 @@
 import { a2uiSurfaceSchema, type ScienceStudy, type ScienceView } from '@clio/core/v3';
-import { useMemo, useState } from 'react';
-import { useStudyViewFocus } from '@/lib/a2ui/open-view';
+import { useMemo } from 'react';
 import { useA2uiSessionRegistry } from '@/lib/a2ui/processor-store';
-import { ClioA2UISurface } from './a2ui-surface';
+import { ClioA2UISurface } from '@/components/clio/a2ui-surface';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { branchTitle, studyViewDomId } from './science-log-model';
 import { t } from '@lingui/core/macro';
@@ -14,10 +13,8 @@ import { t } from '@lingui/core/macro';
  */
 export function StudyViews({
   study,
-  readOnly = false,
 }: {
   study: ScienceStudy;
-  readOnly?: boolean;
 }) {
   const titles = useMemo(
     () => new Map(study.branches.map((branch) => [branch.session_id, branchTitle(branch)])),
@@ -25,32 +22,21 @@ export function StudyViews({
   );
   // Each owner's catalogs resolve its surface, whichever session this tab belongs to.
   useA2uiSessionRegistry(study.views.map((view) => view.session_id));
-  // One view at a time: the last one asked for, else the study's first.
-  const [chosen, setChosen] = useState<string>();
-  const requested = useStudyViewFocus((state) => state.entry);
-  const request = useStudyViewFocus((state) => state.nonce);
-  const [answered, setAnswered] = useState<number>();
-  if (requested && request !== answered && study.views.some((view) => view.entry === requested)) {
-    setAnswered(request);
-    setChosen(requested);
-  }
-  const shown = study.views.find((view) => view.entry === chosen) ?? study.views[0];
+  const shown = study.views[0];
   if (!shown) return null;
   const owner =
     shown.session_id === study.root_session_id
       ? 'the study'
       : titles.get(shown.session_id) || shown.session_id;
-  return <StudyViewPanel key={shown.entry} owner={owner} readOnly={readOnly} view={shown} />;
+  return <StudyViewPanel key={shown.entry} owner={owner} view={shown} />;
 }
 
 function StudyViewPanel({
   view,
   owner,
-  readOnly,
 }: {
   view: ScienceView;
   owner: string;
-  readOnly: boolean;
 }) {
   const parsed = useMemo(
     () => (view.surface ? a2uiSurfaceSchema.safeParse(view.surface) : undefined),
@@ -81,7 +67,7 @@ function StudyViewPanel({
       ) : parsed?.success ? (
         <div className="overflow-x-auto">
           <ClioA2UISurface
-            readOnly={readOnly || view.read_only}
+            readOnly
             registerClientMetadata={false}
             surface={parsed.data}
           />
