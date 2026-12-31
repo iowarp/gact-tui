@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
-import { ToggleGroup, ToggleGroupItem } from '@clio/view-kit/react/toggle-group';
-import { cn } from '@clio/view-kit/react/cn';
+import { ToggleGroup, ToggleGroupItem } from './toggle-group.js';
+import { cn } from './cn.js';
 import { NamedTooltip } from './icon-button.js';
 
 export interface SegmentedOption<Value extends string> {

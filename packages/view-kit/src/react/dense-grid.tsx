@@ -12,7 +12,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import { cn } from '@clio/view-kit/react/cn';
+import { cn } from './cn.js';
 import {
   denseGridOrder,
   denseGridRawText,
@@ -269,6 +269,7 @@ export const DenseGrid = memo(function DenseGrid({
                 >
                   <button
                     className="flex h-full w-full min-w-0 cursor-pointer items-center gap-1 px-2 text-left font-sans text-caption font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+                    data-slot="dense-grid-sort"
                     onClick={() => toggleSort(column.key)}
                     type="button"
                   >

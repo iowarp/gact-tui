@@ -8,11 +8,11 @@ import {
   useShieldFocusReturn,
   useTriggerRef,
 } from './modal-shield.js';
-import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
+import { useOverlayContainer } from './overlay-container.js';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { useOpenedByRef } from './input-modality.js';
-import { cn } from '@clio/view-kit/react/cn';
+import { cn } from './cn.js';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
 const DropdownMenuModal = React.createContext(true);

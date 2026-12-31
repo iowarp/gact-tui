@@ -11,12 +11,12 @@ import {
   InboxIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { Button } from '@clio/view-kit/react/button';
-import { InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { cn } from '@clio/view-kit/react/cn';
+import { Button } from './button.js';
+import { InfoIcon, RetryIcon } from './icon-vocabulary.js';
+import { cn } from './cn.js';
 import { NamedTooltip } from './icon-button.js';
 import { RingSpinner } from './ring-spinner.js';
-import { HeldKeyBadge, useShortcutPresentation } from '@clio/view-kit/react/shortcuts';
+import { HeldKeyBadge, useShortcutPresentation } from './shortcuts.js';
 import { t } from '@lingui/core/macro';
 
 export type StateKind =
@@ -307,6 +307,7 @@ export const StateView = memo(function StateView({
       {link && !row ? (
         <button
           type="button"
+          data-slot="state-link"
           disabled={link.disabled}
           onClick={link.onClick}
           className="rounded-sm text-meta text-accent-foreground underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"

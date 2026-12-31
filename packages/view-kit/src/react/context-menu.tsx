@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import { useOpenedByRef } from "./input-modality.js"
-import { cn } from "@clio/view-kit/react/cn"
+import { cn } from "./cn.js"
 import { ModalShield, useShieldFocusOutside } from "./modal-shield.js"
-import { useOverlayContainer } from "@clio/view-kit/react/overlay-container"
+import { useOverlayContainer } from "./overlay-container.js"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 

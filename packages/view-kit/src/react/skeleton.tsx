@@ -1,4 +1,4 @@
-import { cn } from "@clio/view-kit/react/cn"
+import { cn } from "./cn.js"
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

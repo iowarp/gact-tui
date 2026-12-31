@@ -1,0 +1,86 @@
+/* What the parts need beside their own classes, in the app and in a plugin's page. */
+
+@layer utilities {
+  /* Menu primitives explicitly use cursor-default. Apply CLIO's actionable
+     cursor policy to their enabled items without changing their interaction. */
+  :is(
+      [data-slot='dropdown-menu-item'],
+      [data-slot='dropdown-menu-checkbox-item'],
+      [data-slot='dropdown-menu-radio-item'],
+      [data-slot='dropdown-menu-sub-trigger'],
+      [data-slot='context-menu-item'],
+      [data-slot='context-menu-checkbox-item'],
+      [data-slot='context-menu-radio-item'],
+      [data-slot='context-menu-sub-trigger'],
+      [data-slot='select-item'],
+      [data-slot='command-item']
+    ):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
+    cursor: pointer;
+  }
+  /* A menu is above any dialog it opens from, and a name above any menu. */
+  [data-slot='dropdown-menu-content'][data-state],
+  [data-slot='dropdown-menu-sub-content'][data-state],
+  [data-slot='context-menu-content'][data-state],
+  [data-slot='context-menu-sub-content'][data-state],
+  [data-slot='popover-content'][data-state],
+  [data-slot='select-content'][data-state] {
+    z-index: 110;
+  }
+  [data-slot='tooltip-content'][data-state] {
+    z-index: 120;
+  }
+  /* The hover hint (a data-hint or cut text) reads on any surface, toasts
+     included. It takes no pointer and closes on any input, so it may cover
+     everything. */
+  [data-slot='hover-hint'] {
+    z-index: 2147483647;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* Enabled actions share a hand cursor, including raw icon buttons and
+     accessible controls. Utilities retain specific drag/resize cursors. */
+  :where(
+      button,
+      select,
+      summary,
+      [role='button'],
+      [role='tab'],
+      [role='checkbox'],
+      [role='radio'],
+      [role='switch'],
+      input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'])
+    ):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
+    cursor: pointer;
+  }
+  :where(button, select, [role], input):is(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]:not([data-disabled='false'])
+    ) {
+    cursor: default;
+  }
+  /* A hover name is never interactive: a name held open by focus must not
+     block a click on what it covers. Radix positions it in a wrapper. */
+  [data-radix-popper-content-wrapper]:has(> [data-name-tooltip]) {
+    pointer-events: none;
+  }
+}
+
+/* Radix scroll and select viewports draw their own thin scrollbars and hide
+   the native ones with a runtime <style> element. The desktop CSP carries a
+   nonce, so that element is blocked there and WebView2 paints native arrow
+   bars on every axis Radix sets to overflow: scroll. Hide them here instead. */
+[data-radix-scroll-area-viewport],
+[data-radix-select-viewport] {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+[data-radix-scroll-area-viewport]::-webkit-scrollbar,
+[data-radix-select-viewport]::-webkit-scrollbar {
+  display: none;
+}

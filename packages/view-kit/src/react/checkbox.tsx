@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-import { cn } from "@clio/view-kit/react/cn"
+import { cn } from "./cn.js"
 import { CheckIcon } from "lucide-react"
 
 function Checkbox({

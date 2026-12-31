@@ -19,9 +19,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@clio/view-kit/react/dropdown-menu';
-import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { cn } from '@clio/view-kit/react/cn';
+} from './dropdown-menu.js';
+import { CloseIcon } from './icon-vocabulary.js';
+import { cn } from './cn.js';
 import { FrameBackContext } from './frame-back.js';
 import { IconButton, NamedTooltip } from './icon-button.js';
 import { t, ph } from '@lingui/core/macro';
@@ -355,6 +355,7 @@ export const FrameCrumbs = memo(function FrameCrumbs({
           {part.onSelect ? (
             <button
               type="button"
+              data-slot="frame-crumb"
               data-frame-fit=""
               onClick={part.onSelect}
               className="min-w-0 shrink truncate rounded-[4px] px-0.5 text-muted-foreground outline-none group-data-[fold-folders]/frame:hidden hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
@@ -518,6 +519,7 @@ export const FrameTab = memo(
           ) : (
             <button
               type="button"
+              data-slot="frame-tab-trigger"
               role="tab"
               aria-selected={active}
               tabIndex={triggerTabIndex}

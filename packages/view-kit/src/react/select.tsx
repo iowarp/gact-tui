@@ -3,10 +3,10 @@
 import * as React from 'react';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { ModalShield } from './modal-shield.js';
-import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
+import { useOverlayContainer } from './overlay-container.js';
 import { Select as SelectPrimitive } from 'radix-ui';
 
-import { cn } from '@clio/view-kit/react/cn';
+import { cn } from './cn.js';
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react';
 
 const SelectOpen = React.createContext(false);

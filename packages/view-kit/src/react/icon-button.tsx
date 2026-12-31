@@ -6,16 +6,16 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
-import { cn } from '@clio/view-kit/react/cn';
-import { focusIsQuiet, focusMayRaiseName } from '@clio/view-kit/react/quiet-focus';
+import { Button } from './button.js';
+import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip.js';
+import { cn } from './cn.js';
+import { focusIsQuiet, focusMayRaiseName } from './quiet-focus.js';
 import {
   HeldKeyBadge,
   useKeysPresentation,
   useShortcutPresentation,
   type HeldKeySide,
-} from '@clio/view-kit/react/shortcuts';
+} from './shortcuts.js';
 import { TOOLTIP_KEY } from './tooltip-key.js';
 import { t } from '@lingui/core/macro';
 
