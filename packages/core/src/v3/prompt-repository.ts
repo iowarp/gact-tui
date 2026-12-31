@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { prepareA2uiClientMetadata } from './a2ui/index.js';
+import type { AgentDelta } from './plugin-domain.js';
 import type {
   CommandDefinition,
   CommandResult,
@@ -21,6 +22,12 @@ interface PromptContext {
   workspaceId?: string;
 }
 
+/** The agent a new conversation is to have, before there is a session: its own commands. */
+export interface CommandContext extends PromptContext {
+  agentRef?: string;
+  agentDelta?: AgentDelta;
+}
+
 export interface SavePromptInput extends PromptContext {
   scope: 'global' | 'workspace' | 'session';
   profile: string;
@@ -36,6 +43,14 @@ function contextQuery(context: PromptContext = {}): string {
   const query = new URLSearchParams();
   if (context.sessionId) query.set('session_id', context.sessionId);
   if (context.workspaceId) query.set('workspace_id', context.workspaceId);
+  return query.size ? `?${query.toString()}` : '';
+}
+
+function commandQuery({ agentRef, agentDelta, ...context }: CommandContext): string {
+  const query = new URLSearchParams(contextQuery(context));
+  if (agentRef) query.set('agent_ref', agentRef);
+  for (const ref of agentDelta?.add ?? []) query.append('add', ref);
+  for (const ref of agentDelta?.remove ?? []) query.append('remove', ref);
   return query.size ? `?${query.toString()}` : '';
 }
 
@@ -173,11 +188,11 @@ export class PromptRepository extends FleetRepository {
 
   public async commands(
     signal?: AbortSignal,
-    context: PromptContext = {},
+    context: CommandContext = {},
   ): Promise<CommandDefinition[]> {
     const result = await this.transport.request({
       method: 'GET',
-      path: `/v1/commands${contextQuery(context)}`,
+      path: `/v1/commands${commandQuery(context)}`,
       decode: (value) => commandListSchema.parse(value),
       signal,
     });
