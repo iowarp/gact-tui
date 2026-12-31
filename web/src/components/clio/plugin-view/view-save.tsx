@@ -104,7 +104,9 @@ function ChooseVersion({
           <p className="text-xs text-muted-foreground">
             {t`Keep both puts your version beside the file, under a name of its own.`}
             {sentenceGap()}
-            {kept ? t`Keep mine leaves the file as it is now as an earlier version.` : null}
+            {kept
+              ? t`Keep mine replaces the file, and what it holds now stays as an earlier version.`
+              : null}
           </p>
         )}
         <Failure save={save} />

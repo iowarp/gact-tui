@@ -121,13 +121,14 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
   await expect(dialog.getByRole('region', { name: 'Changed lines' })).toContainText('9,Dune');
   await expect(dialog.getByRole('region', { name: 'Changed lines' })).toContainText('4,Dune');
   await shot(page, 'conflict-1440');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await shot(page, 'conflict-390');
   await dialog.getByRole('button', { name: 'Decide later', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(question).toBeVisible();
   await shot(page, 'save-390');
   await question.getByRole('button', { name: 'Choose a version', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await shot(page, 'conflict-390');
   await dialog.getByRole('button', { name: 'Keep both', exact: true }).click();
   await expect(said).toHaveText('saved run (2).cells');
   expect(onDisk()).toContain('9,Dune');
