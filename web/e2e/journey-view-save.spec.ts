@@ -1,5 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { openFrameOpenMenu } from './file-viewer-setup';
@@ -13,6 +12,7 @@ import {
   scriptModel,
   send,
   showWorkbenchList,
+  temporaryFolder,
 } from './real-stack';
 
 /*
@@ -36,7 +36,7 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
 }) => {
   // Everything the agent asks is approved here. A page's edits are still the person's to save.
   const conversation = await newConversation(request, 'Survey', { approval_mode: 'bypass' });
-  const plugin = join(mkdtempSync(join(tmpdir(), 'clio-journey-')), 'sample-bench');
+  const plugin = join(temporaryFolder(), 'sample-bench');
   cpSync(agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'sample-bench'), plugin, {
     recursive: true,
   });

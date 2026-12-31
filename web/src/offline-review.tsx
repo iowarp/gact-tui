@@ -35,6 +35,7 @@ import { ArchiveSource } from './lib/session-export/archive-source-context';
 import { ArchiveTransport } from './lib/session-export/archive-transport';
 import { archiveFileHref, archiveFolderPath } from './lib/session-export/archive-file-reference';
 import { useA2uiSessionRegistry } from './lib/a2ui/processor-store';
+import { usePluginTabPlace } from './lib/a2ui/plugin-tab-place';
 import { ClioA2UISurface } from './components/clio/a2ui-surface';
 import './index.css';
 import './lib/shortcuts/view-kit';
@@ -43,6 +44,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import type { RunsSelection } from './components/clio/runs-explorer';
+import type { PluginTabTarget } from './components/clio/workbench-shared';
 import { messageForCall } from '@/lib/message-for-call';
 import { vocab } from './lib/brand-vocabulary';
 import {
@@ -315,6 +317,14 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
     setWorkbenchOpen(true);
   };
 
+  // A link of a plugin opens its tab, as it does in the app: the page saved here, at that place.
+  const openPluginTab = ({ tabId }: PluginTabTarget, place: string) => {
+    const id = `view:${tabId}`;
+    usePluginTabPlace.getState().show(id, place);
+    setActiveTabId(id);
+    setWorkbenchOpen(true);
+  };
+
   const folderAvailable = (path: string) =>
     manifest.mode !== 'transcript' && archiveFolderPath(path, manifest) !== undefined;
 
@@ -497,6 +507,7 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
                 onOpenArtifact={openArtifact}
                 onOpenFile={openFile}
                 onOpenRun={openRun}
+                onOpenPluginTab={openPluginTab}
                 folderAvailable={folderAvailable}
                 nodeFolder={nodeFolder}
                 onOpenFolder={openFolder}
@@ -620,6 +631,7 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
                               onOpenArtifact={openArtifact}
                               onOpenFile={openFile}
                               onOpenRun={openRun}
+                              onOpenPluginTab={openPluginTab}
                               folderAvailable={folderAvailable}
                               nodeFolder={nodeFolder}
                               onOpenFolder={openFolder}
@@ -703,6 +715,7 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
           onOpenTarget={openTarget}
           onOpenFolder={openFolder}
           onOpenRun={openRun}
+          onOpenPluginTab={openPluginTab}
           onOpenArtifact={openArtifact}
           onOpenFile={openFile}
         />

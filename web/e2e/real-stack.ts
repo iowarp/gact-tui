@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
@@ -93,13 +93,22 @@ export interface Conversation {
   url: string;
 }
 
+const folders: string[] = [];
+
+/** A new folder outside the checkout, which goes when the test is over (`registerRealStack`). */
+export function temporaryFolder(): string {
+  const folder = mkdtempSync(join(tmpdir(), 'clio-journey-'));
+  folders.push(folder);
+  return folder;
+}
+
 /** A fresh workspace folder and an empty session in it, created through the agent's API. */
 export async function newConversation(
   request: APIRequestContext,
   title: string,
   options: { approval_mode?: 'ask' | 'auto-edits' | 'bypass'; root?: string } = {},
 ): Promise<Conversation> {
-  const root = options.root ?? mkdtempSync(join(tmpdir(), 'clio-journey-'));
+  const root = options.root ?? temporaryFolder();
   mkdirSync(root, { recursive: true });
   const workspace = await apiJson<{ id: string }>(request, 'POST', '/v1/workspaces', {
     name: title,
@@ -210,8 +219,8 @@ export const removeBasicCatalog = (request: APIRequestContext): Promise<void> =>
   removeOwnPlugin(request, ({ ref }) => ref.split('/').at(-1) === BASIC_CATALOG_PLUGIN);
 
 /**
- * Connect every page of the test to the real agent, and fail the test on any page
- * error. Console errors and failed requests are not failures by themselves: a real
+ * Connect every page of the test to the real agent, remove the test's folders after it, and
+ * fail the test on any page error. Console errors and failed requests are not failures by themselves: a real
  * journey (a denied tool, a refused frame) produces them on purpose, and the
  * assertions check what the person sees instead.
  */
@@ -231,7 +240,12 @@ export function registerRealStack(): void {
     }, agentUrl);
   });
   test.afterEach(async ({ page }) => {
-    expect(errors.get(page) ?? []).toEqual([]);
+    try {
+      expect(errors.get(page) ?? []).toEqual([]);
+    } finally {
+      for (const folder of folders.splice(0))
+        rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+    }
   });
 }
 

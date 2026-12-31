@@ -55,6 +55,8 @@ import {
   WorkbenchListColumn,
   type WorkbenchActivityView,
 } from '@/components/clio/workbench-list-column';
+import type { ClioConversationProps } from '@/components/clio/conversation-types';
+import { PresentationNavigation } from '@/components/clio/presentation-navigation';
 import { WorkbenchOpen } from '@/components/clio/plugin-view/requests/open';
 import { viewIcon } from '@/components/clio/plugin-view/view-icons';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench-open-request';
@@ -63,6 +65,7 @@ import type { WorkbenchTab } from '@/components/clio/workbench-shared';
 import { WorkbenchStrip, type WorkbenchStripItem } from '@/components/clio/workbench-strip';
 import { useRepository } from '@/hooks/use-repository';
 import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
+import { usePluginTabPlace } from '@/lib/a2ui/plugin-tab-place';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sessionArtifactEntities } from '@/lib/session-artifacts';
@@ -357,6 +360,7 @@ export interface ArchiveWorkbenchProps {
   onOpenTarget: (target: ArchiveTarget) => void;
   onOpenFolder: (path: string) => void;
   onOpenRun: (handle: string, label?: string, sessionId?: string) => void;
+  onOpenPluginTab: ClioConversationProps['onOpenPluginTab'];
   onOpenArtifact: (artifact: Artifact) => void;
   onOpenFile: (path: string) => void;
 }
@@ -422,11 +426,13 @@ export function ArchiveWorkbench({
   onOpenTarget,
   onOpenFolder,
   onOpenRun,
+  onOpenPluginTab,
   onOpenArtifact,
   onOpenFile,
 }: ArchiveWorkbenchProps) {
   const repository = useRepository();
   const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
+  const places = usePluginTabPlace((state) => state.places);
   const snapshot = store.snapshot;
   const manifest = store.index.manifest;
 
@@ -605,6 +611,30 @@ export function ArchiveWorkbench({
         onOpenTarget({ sessionId: request.sessionId ?? activeSessionId, callId: request.callId });
     },
     [activeSessionId, onOpenArtifact, onOpenFile, onOpenFolder, onOpenRun, onOpenTarget],
+  );
+
+  /** What a link in a document of the archive opens, such as one of a report into a plugin's tab. */
+  const navigation = useMemo(
+    () => ({
+      sessionId: activeSessionId,
+      workspaceId,
+      artifacts: Object.fromEntries(sessionArtifacts.map((item) => [item.id, item])),
+      subagents: Object.fromEntries(sessionSubagents.map((item) => [item.id, item])),
+      onOpenArtifact,
+      onOpenFile,
+      onOpenPluginTab,
+      onOpenRun,
+    }),
+    [
+      activeSessionId,
+      onOpenArtifact,
+      onOpenFile,
+      onOpenPluginTab,
+      onOpenRun,
+      sessionArtifacts,
+      sessionSubagents,
+      workspaceId,
+    ],
   );
 
   // A page opens a conversation by its address; here that is a section of the page's left side.
@@ -1020,7 +1050,12 @@ export function ArchiveWorkbench({
       default: {
         const tab = pluginTabs.find(({ id }) => activeTabId === `view:${id}`);
         tabBody = tab?.saved ? (
-          <SavedPluginView key={tab.id} store={store} view={tab.saved} />
+          <SavedPluginView
+            key={tab.id}
+            place={places[activeTabId]}
+            store={store}
+            view={tab.saved}
+          />
         ) : tab?.unsaved ? (
           <UnsavedPluginView view={tab.unsaved} />
         ) : (
@@ -1164,7 +1199,9 @@ export function ArchiveWorkbench({
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden" data-slot="workbench-tab-body">
-              <WorkbenchOpen.Provider value={openFromPage}>{tabBody}</WorkbenchOpen.Provider>
+              <PresentationNavigation.Provider value={navigation}>
+                <WorkbenchOpen.Provider value={openFromPage}>{tabBody}</WorkbenchOpen.Provider>
+              </PresentationNavigation.Provider>
             </div>
           </div>
         )}

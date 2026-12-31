@@ -35,9 +35,12 @@ export function UnsavedPluginView({ view }: { view: UnsavedView }) {
  * read. It can be turned, scrolled and zoomed; what needs CLIO is off, and a line says so.
  */
 export function SavedPluginView({
+  place,
   store,
   view,
 }: {
+  /** What to show in it, as a link to the tab asks. */
+  place?: { locator: string; at: number };
   store: ArchivePieceStore;
   view: ArchiveSavedView;
 }) {
@@ -96,7 +99,12 @@ export function SavedPluginView({
           </p>
           <div className="min-h-0 flex-1">
             <SavedPage.Provider value={frame}>
-              <OpenView opening={opening} target={target} />
+              <OpenView
+                locator={place?.locator}
+                locatorAt={place?.at}
+                opening={opening}
+                target={target}
+              />
             </SavedPage.Provider>
           </div>
         </div>
