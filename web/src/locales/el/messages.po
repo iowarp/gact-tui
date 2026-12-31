@@ -234,8 +234,10 @@ msgstr "{0, plural, one {# προστέθηκε} other {# προστέθηκαν
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
 msgstr "{0, plural, one {# νήμα πράκτορα} other {# νήματα πρακτόρων}}"
 
+#. placeholder {0}: plugin.peers.length
 #. placeholder {0}: summary.agents.length
 #: src/components/clio/marketplace-manager.tsx
+#: src/lib/extension-library-entries.ts
 msgid "{0, plural, one {# agent} other {# agents}}"
 msgstr "{0, plural, one {# πράκτορας} other {# πράκτορες}}"
 
@@ -21374,10 +21376,6 @@ msgstr "Εξωτερικά ({count})"
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "External (0)"
 msgstr "Εξωτερικά (0)"
-
-#: src/lib/extension-library-entries.ts
-msgid "External agent"
-msgstr "Εξωτερικός πράκτορας"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "External agent session"

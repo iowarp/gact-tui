@@ -233,8 +233,10 @@ msgstr ""
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
 msgstr ""
 
+#. placeholder {0}: plugin.peers.length
 #. placeholder {0}: summary.agents.length
 #: src/components/clio/marketplace-manager.tsx
+#: src/lib/extension-library-entries.ts
 msgid "{0, plural, one {# agent} other {# agents}}"
 msgstr ""
 
@@ -21365,10 +21367,6 @@ msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "External (0)"
-msgstr ""
-
-#: src/lib/extension-library-entries.ts
-msgid "External agent"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
