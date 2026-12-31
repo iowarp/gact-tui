@@ -56,7 +56,7 @@ values, including private provider data, are retained and never returned by this
 API. The snapshot identifies workspace, user, environment and packaged-default
 sources. Both canonical and legacy workspace overrides are read-only here. A user
 file value takes precedence over the environment; Use inherited value removes
-that one user override. Transcript files remain required in History mode.
+that one user override.
 
 Revisions include the configuration file and effective setting sources. A stale
 save returns a conflict and the form retains the draft until the user chooses

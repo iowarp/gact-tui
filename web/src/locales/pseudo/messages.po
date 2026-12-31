@@ -1680,7 +1680,7 @@ msgid "{agent} couldn't confirm the language model sign-in."
 msgstr ""
 
 #: src/lib/health-messages.ts
-msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
+msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
 msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
@@ -13937,8 +13937,8 @@ msgstr ""
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr ""
 
-#: src/lib/context-mode.ts
-msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
+#: src/lib/health-messages.ts
+msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
 msgstr ""
 
 #: ../packages/view-kit/src/react/option-picker.tsx
@@ -15959,7 +15959,7 @@ msgid "Conversation memory is still starting."
 msgstr ""
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory is unavailable. Conversations still work, with limited memory."
+msgid "Conversation memory is unavailable. Conversations may stop working until it recovers."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -15967,7 +15967,7 @@ msgid "Conversation memory is working."
 msgstr ""
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory isn't fully working. Conversations still work, with limited memory."
+msgid "Conversation memory isn't fully working. Conversations may stop working until it recovers."
 msgstr ""
 
 #: src/components/clio/session-context-bar.tsx
@@ -23840,10 +23840,6 @@ msgstr ""
 msgid "History could not load"
 msgstr ""
 
-#: src/lib/context-mode.ts
-msgid "History mode"
-msgstr ""
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "History of {name}"
 msgstr ""
@@ -25081,6 +25077,10 @@ msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Install a build of iowarp-core for this platform, then start {agent} again."
 msgstr ""
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -29559,11 +29559,11 @@ msgid "Memory storage is writing too much to its log and may slow {agent} down."
 msgstr ""
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
+msgid "Memory storage isn't fully working. Conversations may stop working until it recovers."
 msgstr ""
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't running. Conversations still work, with limited memory."
+msgid "Memory storage isn't running. Conversations may stop working until it recovers."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -54691,10 +54691,6 @@ msgstr ""
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
-msgstr ""
-
-#: src/components/clio/settings-schema-copy.ts
-msgid "Transcript files are required while this service uses in-memory conversation history."
 msgstr ""
 
 #: src/hooks/use-live-session-transcript.ts

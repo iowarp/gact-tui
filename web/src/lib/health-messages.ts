@@ -19,6 +19,7 @@ type HealthMessages = Pick<
 
 function summaries(): Record<string, string> {
   const { agent } = vocab;
+  const coreAbsent = t`clio-core isn't available on the computer that runs ${agent}, so ${agent} can't start.`;
   return {
     'health.api.ready': t`${agent}'s service is running.`,
     'health.api.degraded': t`${agent}'s service isn't fully working.`,
@@ -42,15 +43,18 @@ function summaries(): Record<string, string> {
     'health.lm_provider.sdk_package_absent': t`The language model's software isn't installed.`,
     'health.lm_provider.cli_binary_absent': t`The language model's software isn't installed.`,
     'health.arc.ready': t`Conversation memory is working.`,
-    'health.arc.degraded': t`Conversation memory isn't fully working. Conversations still work, with limited memory.`,
-    'health.arc.unavailable': t`Conversation memory is unavailable. Conversations still work, with limited memory.`,
+    'health.arc.degraded': t`Conversation memory isn't fully working. Conversations may stop working until it recovers.`,
+    'health.arc.unavailable': t`Conversation memory is unavailable. Conversations may stop working until it recovers.`,
     'health.arc.clio_core_starting': t`Conversation memory is still starting.`,
+    'health.arc.clio_core_binding_absent': coreAbsent,
     'health.clio_core.ready': t`Memory storage is running.`,
-    'health.clio_core.degraded': t`Memory storage isn't fully working. Conversations still work, with limited memory.`,
-    'health.clio_core.unavailable': t`Memory storage isn't running. Conversations still work, with limited memory.`,
+    'health.clio_core.degraded': t`Memory storage isn't fully working. Conversations may stop working until it recovers.`,
+    'health.clio_core.unavailable': t`Memory storage isn't running. Conversations may stop working until it recovers.`,
     'health.clio_core.clio_core_starting': t`Memory storage is still starting.`,
+    'health.clio_core.clio_core_binding_absent': coreAbsent,
     'health.clio_core_attach.ready': t`${agent} is connected to memory storage.`,
-    'health.clio_core_attach.degraded': t`${agent} couldn't connect to memory storage. Conversations still work, with limited memory.`,
+    'health.clio_core_attach.degraded': t`${agent} couldn't connect to memory storage. Conversations may stop working until it recovers.`,
+    'health.clio_core_attach.clio_core_binding_absent': coreAbsent,
     'health.clio_core_config_adoption.ready': t`Memory storage uses this ${agent}'s settings.`,
     'health.clio_core_config_adoption.degraded': t`Memory storage is running with settings from an earlier start.`,
     'health.clio_core_ram_cap.ready': t`Memory storage keeps its memory use within a set limit.`,
@@ -299,6 +303,10 @@ function nextSteps(): Record<
       needs: ['provider'],
       text: (params) =>
         t`Start ${ph({ provider: params.provider })}, or choose another language model in the model picker.`,
+    },
+    'health.next.install_core': {
+      needs: [],
+      text: () => t`Install a build of iowarp-core for this platform, then start ${agent} again.`,
     },
     'health.next.reinstall': { needs: [], text: () => t`Reinstall ${agent}.` },
     'health.next.reinstall_data_support': {

@@ -176,10 +176,6 @@ const serviceHealthSchema = z.object({
     .boolean()
     .nullish()
     .transform((value) => value ?? undefined),
-  context_mode: z
-    .enum(['clio_core', 'history'])
-    .nullish()
-    .transform((value) => value ?? undefined),
   readiness: z
     .enum(['starting', 'ready', 'failed'])
     .nullish()

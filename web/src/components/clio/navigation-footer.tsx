@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { SidebarFooter } from '@/components/ui/sidebar';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
 import { useRepository } from '@/hooks/use-repository';
-import { HISTORY_MODE_LABEL } from '@/lib/context-mode';
 import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
@@ -64,7 +63,7 @@ export function NavigationFooter({
       <InfrastructureLink
         endpoint={endpoint}
         returnState={returnState}
-        serviceNeedsYou={serviceNeedsYou(availability)}
+        serviceNeedsYou={availability?.state === 'degraded'}
       />
       <NamedTooltip label={t`Settings`} shortcut="settings" side="top">
         <Link
@@ -135,9 +134,4 @@ function InfrastructureLink({
       </Link>
     </NamedTooltip>
   );
-}
-
-/** A reachable service that reports itself limited; History mode is a choice, not a fault. */
-function serviceNeedsYou(availability: ConnectionAvailability | undefined): boolean {
-  return availability?.state === 'degraded' && availability.label !== HISTORY_MODE_LABEL;
 }

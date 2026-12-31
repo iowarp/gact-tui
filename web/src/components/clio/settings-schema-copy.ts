@@ -201,7 +201,6 @@ const GROUP_LABELS: Readonly<Record<string, string>> = {
 /** The agent's fixed explanations for a locked setting, by their English text. */
 const REASONS: Readonly<Record<string, string>> = {
   "Set by the connected service's workspace configuration.": t`Set by the connected service's workspace configuration.`,
-  'Transcript files are required while this service uses in-memory conversation history.': t`Transcript files are required while this service uses in-memory conversation history.`,
 };
 
 /**

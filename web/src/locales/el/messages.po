@@ -1681,8 +1681,8 @@ msgid "{agent} couldn't confirm the language model sign-in."
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου.} other {Ο πράκτορας {agent} δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου.}}"
 
 #: src/lib/health-messages.ts
-msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
-msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.} other {Ο πράκτορας {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.}}"
+msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί.} other {Ο πράκτορας {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί.}}"
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{agent} couldn't start"
@@ -13945,9 +13945,9 @@ msgstr "Ο πελάτης ενημερώθηκε και ο κατάλογος α
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Ο πελάτης ενημερώθηκε· δεν βρέθηκαν νέα μοντέλα. Τα νέα μοντέλα ίσως χρειάζονται επίσημη ενημέρωση του πελάτη {company}."
 
-#: src/lib/context-mode.ts
-msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
-msgstr "Το clio-core δεν είναι εγκατεστημένο σε αυτόν τον διακομιστή, επομένως οι συνομιλίες διατηρούνται μόνο στη μνήμη και χάνονται κατά την επανεκκίνηση. Η επεξεργασία και η σύμπτυξη του πλαισίου είναι απενεργοποιημένες."
+#: src/lib/health-messages.ts
+msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
+msgstr "{agentNameType, select, common {Το clio-core δεν είναι διαθέσιμο στον υπολογιστή όπου εκτελείται ο πράκτορας, επομένως ο πράκτορας δεν μπορεί να ξεκινήσει.} other {Το clio-core δεν είναι διαθέσιμο στον υπολογιστή όπου εκτελείται ο πράκτορας {agent}, επομένως δεν μπορεί να ξεκινήσει.}}"
 
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
@@ -15967,16 +15967,16 @@ msgid "Conversation memory is still starting."
 msgstr "Η μνήμη συνομιλίας ξεκινά ακόμη."
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory is unavailable. Conversations still work, with limited memory."
-msgstr "Η μνήμη συνομιλίας δεν είναι διαθέσιμη. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+msgid "Conversation memory is unavailable. Conversations may stop working until it recovers."
+msgstr "Η μνήμη συνομιλίας δεν είναι διαθέσιμη. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί."
 
 #: src/lib/health-messages.ts
 msgid "Conversation memory is working."
 msgstr "Η μνήμη συνομιλίας λειτουργεί."
 
 #: src/lib/health-messages.ts
-msgid "Conversation memory isn't fully working. Conversations still work, with limited memory."
-msgstr "Η μνήμη συνομιλίας δεν λειτουργεί πλήρως. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+msgid "Conversation memory isn't fully working. Conversations may stop working until it recovers."
+msgstr "Η μνήμη συνομιλίας δεν λειτουργεί πλήρως. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί."
 
 #: src/components/clio/session-context-bar.tsx
 msgid "Conversation menu"
@@ -23857,10 +23857,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού
 msgid "History could not load"
 msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού"
 
-#: src/lib/context-mode.ts
-msgid "History mode"
-msgstr "Λειτουργία ιστορικού"
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "History of {name}"
 msgstr "Ιστορικό του πακέτου {name}"
@@ -25099,6 +25095,10 @@ msgstr "{agentNameType, select, common {Εγκαταστήστε το πρόγρ
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
 msgstr "Εγκατάσταση του {target}"
+
+#: src/lib/health-messages.ts
+msgid "Install a build of iowarp-core for this platform, then start {agent} again."
+msgstr "{agentNameType, select, common {Εγκαταστήστε μια έκδοση του iowarp-core για αυτήν την πλατφόρμα και ξεκινήστε ξανά τον πράκτορα.} other {Εγκαταστήστε μια έκδοση του iowarp-core για αυτήν την πλατφόρμα και ξεκινήστε ξανά τον πράκτορα {agent}.}}"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -29576,12 +29576,12 @@ msgid "Memory storage is writing too much to its log and may slow {agent} down."
 msgstr "{agentNameType, select, common {Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει τον πράκτορα.} other {Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει τον πράκτορα {agent}.}}"
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
-msgstr "Η αποθήκευση μνήμης δεν λειτουργεί πλήρως. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+msgid "Memory storage isn't fully working. Conversations may stop working until it recovers."
+msgstr "Η αποθήκευση μνήμης δεν λειτουργεί πλήρως. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί."
 
 #: src/lib/health-messages.ts
-msgid "Memory storage isn't running. Conversations still work, with limited memory."
-msgstr "Η αποθήκευση μνήμης δεν λειτουργεί. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+msgid "Memory storage isn't running. Conversations may stop working until it recovers."
+msgstr "Η αποθήκευση μνήμης δεν λειτουργεί. Οι συνομιλίες ενδέχεται να μη λειτουργούν μέχρι να αποκατασταθεί."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage keeps its memory use within a set limit."
@@ -54710,10 +54710,6 @@ msgstr "Πρακτικά"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
 msgstr "Περιεχόμενο πρακτικών σε αυτή την κλήση"
-
-#: src/components/clio/settings-schema-copy.ts
-msgid "Transcript files are required while this service uses in-memory conversation history."
-msgstr "Τα αρχεία πρακτικών απαιτούνται όσο αυτή η υπηρεσία κρατά το ιστορικό συνομιλιών στη μνήμη."
 
 #: src/hooks/use-live-session-transcript.ts
 msgid "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."
