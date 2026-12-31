@@ -88,8 +88,6 @@ export interface SessionReviewSnapshot {
       /** The id of the page's inert data block that holds this read's base64 bytes. */
       embedded?: string;
       error?: { message: string; status?: number; code?: string; details?: unknown };
-      /** This read answers exactly as the captured read under that key (stored once). */
-      same_as?: string;
     }
   >;
   sessions: Record<string, unknown[]>;

@@ -57,7 +57,6 @@ import {
   archiveSpawnCalls,
   decodedMessages,
   decodedTools,
-  useArchiveSections,
   type ArchiveTarget,
 } from './lib/session-export/archive-orchestration-model';
 import {
@@ -137,8 +136,6 @@ function explicitTabFromHash(): string | null {
       return 'list:sources';
     case '#agent':
       return 'agent';
-    case '#science':
-      return null;
     default:
       return null;
   }
@@ -181,13 +178,19 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
   const childSessions = useMemo(() => orderedSessions.slice(1), [orderedSessions]);
   const manifest = store.index.manifest;
 
-  const sections = useArchiveSections(rootSessionId);
-  const hasScience = Boolean(store.index.in_study) || Boolean(sections.science);
+  // What a plugin keeps of the conversation is shown first, as it was left.
+  const firstTabId = useMemo(() => {
+    const kept = store.snapshot.views?.find(
+      ({ opening, source }) =>
+        source === null && store.index.plugins?.includes(opening.view.split('/')[0]!),
+    );
+    return kept ? `view:${kept.opening.view}` : 'list:runs';
+  }, [store]);
   const { resolvedTheme, setTheme } = useAppearancePreferences();
   const [workbenchOpen, setWorkbenchOpen] = useState(true);
   const [maximized, setMaximized] = useState(false);
   const [selectedTabId, setActiveTabId] = useState<string | null>(() => explicitTabFromHash());
-  const activeTabId = selectedTabId ?? (hasScience ? 'science-log' : 'list:runs');
+  const activeTabId = selectedTabId ?? firstTabId;
   const [detailTabs, setDetailTabs] = useState<ArchiveDetailTab[]>([]);
   const [runsSelected, setRunsSelected] = useState<RunsSelection | undefined>();
   const [filesDirectory, setFilesDirectory] = useState<string | undefined>();
@@ -281,7 +284,7 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
     setDetailTabs((current) => {
       const next = current.filter((item) => item.id !== tabId);
       if (activeTabId === tabId) {
-        setActiveTabId(next.at(-1)?.id ?? (hasScience ? 'science-log' : 'list:runs'));
+        setActiveTabId(next.at(-1)?.id ?? firstTabId);
       }
       return next;
     });
@@ -680,7 +683,6 @@ export function Review({ store, orderedSessions, initialRootView, rootWorkspaceI
           ids={ids}
           activeSessionId={rootSessionId}
           workspaceId={rootWorkspaceId}
-          hasScience={hasScience}
           open={workbenchOpen}
           onOpenChange={setWorkbenchOpen}
           maximized={maximized}

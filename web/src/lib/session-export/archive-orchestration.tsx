@@ -1,4 +1,3 @@
-import { TransportError, type ScienceEntry } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
@@ -6,25 +5,14 @@ import {
   forkAuthorLabel,
 } from '@/components/clio/conversation-fork-origin';
 import { ContentMarkdown } from '@/components/clio/content-markdown';
-import { StateView } from '@clio/view-kit/react/state-view';
-import { messageForCall } from '@/lib/message-for-call';
-import { ScienceLogView } from './study/science-log-view';
-import { StudyViews } from './study/study-views';
 import { ClioStatus } from '@clio/view-kit/react/status';
 import { useRepository } from '@/hooks/use-repository';
-import { useExportedStudy } from './study/use-exported-study';
 import { MODEL_CHOICE_SOURCE } from '@/lib/flow-run-usage';
 import type { ArchiveTranscriptView } from './archive-conversation';
-import {
-  archiveFileHref,
-  archiveFolderPath,
-  type ArchiveFileInventory,
-} from './archive-file-reference';
 import {
   archiveDelegatedAssignment,
   archiveFinalAnswer,
   archiveSubagentSpawn,
-  decodedMessages,
   type ArchiveSpawnCall,
   type ArchiveSessionRow,
   type ArchiveTarget,
@@ -182,111 +170,5 @@ export function ArchiveSessionHeader({
         ) : null}
       </dl>
     </header>
-  );
-}
-
-/**
- * The study's Science log in the archive: its views, tree and log, with
- * citations followable to the entry and to the transcript turn that wrote it;
- * each Observation's sources and each analysis followable to the cited call's
- * turn, cited files and node folders linked to the files the export includes.
- */
-export function ArchiveScienceLog({
-  sessionId,
-  views,
-  inventory,
-  onOpen,
-  onOpenFolder,
-  onOpenRun,
-}: {
-  sessionId: string;
-  views: Readonly<Record<string, ArchiveTranscriptView>>;
-  /** The export's included files, to link cited files and node folders to them. */
-  inventory?: ArchiveFileInventory;
-  onOpen: (target: ArchiveTarget) => void;
-  /** Show an included folder's files (the export's Files section). */
-  onOpenFolder?: (path: string) => void;
-  /** Open a task/run handle in the Runs workbench tab. */
-  onOpenRun?: (handle: string, sessionId?: string) => void;
-}) {
-  const log = useExportedStudy(sessionId);
-  if (log.isPending) {
-    return (
-      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
-        <StateView kind="loading" size="panel" title={t`Loading science log…`} />
-      </div>
-    );
-  }
-  if (!log.data) {
-    const unavailable =
-      log.error instanceof TransportError && log.error.code === 'archive_content_unavailable';
-    return (
-      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
-        {unavailable ? (
-          <StateView
-            detail={t`Not in this archive`}
-            kind="unavailable"
-            size="panel"
-            title={t`Science log unavailable in this view`}
-          />
-        ) : (
-          <StateView
-            detail={log.error?.message}
-            kind="error"
-            size="panel"
-            title={t`The science log could not be read`}
-          />
-        )}
-      </div>
-    );
-  }
-  if (!log.data.in_study) {
-    return (
-      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
-        <StateView kind="empty" size="panel" title={t`This session is not part of a study`} />
-      </div>
-    );
-  }
-  const study = log.data;
-  const viewInTranscript = (entry: ScienceEntry) => {
-    const session = entry.session || entry.branch;
-    if (!session) return;
-    const messageId = entry.invocation
-      ? messageForCall(decodedMessages(views[session]), session, entry.invocation)
-      : undefined;
-    onOpen({ sessionId: session, messageId, callId: entry.invocation || undefined });
-  };
-  const viewCall = (session: string, callId: string) =>
-    onOpen({
-      sessionId: session,
-      messageId: messageForCall(decodedMessages(views[session]), session, callId),
-      callId,
-    });
-  return (
-    <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
-      <ScienceLogView
-        onOpenTask={(handle) => {
-          const branch = study.branches.find((row) => row.handle === handle);
-          if (branch) onOpen({ sessionId: branch.session_id });
-          else onOpenRun?.(handle, sessionId);
-        }}
-        fileHref={
-          inventory
-            ? (file) =>
-                (file.artifactId
-                  ? archiveFileHref(`artifact://${file.artifactId}`, inventory)
-                  : undefined) ?? (file.path ? archiveFileHref(file.path, inventory) : undefined)
-            : undefined
-        }
-        folderAvailable={(path) =>
-          Boolean(inventory && archiveFolderPath(path, inventory) !== undefined)
-        }
-        onOpenFolder={onOpenFolder}
-        onViewCall={viewCall}
-        onViewInTranscript={viewInTranscript}
-        study={study}
-        views={study.views.length ? <StudyViews study={study} /> : undefined}
-      />
-    </div>
   );
 }

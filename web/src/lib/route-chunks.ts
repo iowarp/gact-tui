@@ -70,7 +70,7 @@ const IDLE_PREFETCH: readonly RouteChunk[] = [
  * largest (about 1 MB gzip with the conversation renderer), so it stays off the
  * boot path and arrives here instead; data is still fetched only on
  * navigation. The idle pass also warms
- * the deferred in-page chunks (math and the science log).
+ * the deferred in-page chunks (math).
  */
 export function installRoutePrefetch(target: Document = document): () => void {
   const prefetchLink = (event: Event) => {

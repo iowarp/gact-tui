@@ -16,7 +16,6 @@ import {
   BotIcon,
   BoxIcon,
   ClipboardListIcon,
-  FlaskConicalIcon,
   FolderIcon,
   HistoryIcon,
   LayoutGridIcon,
@@ -78,7 +77,6 @@ import { archiveOmissions, findOmission } from './archive-omission-model';
 import { ArchiveOmissionNotice } from './archive-omissions';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
 import { SavedPluginView, UnsavedPluginView } from './archive-plugin-view';
-import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
 import {
   resolveArchiveSessionSurfaces,
@@ -137,7 +135,6 @@ export type ArchivePrimaryTabId =
   | 'list:activity'
   | 'list:runs'
   | 'agent'
-  | 'science-log'
   | 'archive:plan'
   | 'archive:results'
   | 'archive:evidence';
@@ -341,7 +338,6 @@ export interface ArchiveWorkbenchProps {
   ids: readonly string[];
   activeSessionId: string;
   workspaceId: string;
-  hasScience: boolean;
   /** Whether the right workbench pocket is visible (strip stays visible when collapsed). */
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -372,7 +368,6 @@ const PRIMARY_TAB_LABELS: Record<ArchivePrimaryTabId, string> = {
   'list:activity': t`Activity`,
   'list:runs': t`Runs`,
   agent: t`Agent`,
-  'science-log': t`Science log`,
   'archive:plan': t`Plan`,
   'archive:results': t`Results`,
   'archive:evidence': t`Evidence`,
@@ -392,8 +387,6 @@ function stripIdToTabId(id: WorkbenchStripItem['id']): ArchivePrimaryTabId {
       return 'list:runs';
     case 'agent':
       return 'agent';
-    case 'plugin:study':
-      return 'science-log';
     case 'plugin:plan':
       return 'archive:plan';
     case 'plugin:results':
@@ -412,7 +405,6 @@ export function ArchiveWorkbench({
   ids,
   activeSessionId,
   workspaceId,
-  hasScience,
   open,
   onOpenChange,
   maximized,
@@ -687,15 +679,6 @@ export function ArchiveWorkbench({
         position: 6,
       },
     ];
-    if (hasScience) {
-      items.push({
-        id: 'plugin:study',
-        label: t`Science log`,
-        icon: <FlaskConicalIcon />,
-        pressed: open && activeTabId === 'science-log',
-        position: 7,
-      });
-    }
     for (const { id, title, icon } of pluginTabs)
       items.push({
         id: `plugin:${id}`,
@@ -731,7 +714,6 @@ export function ArchiveWorkbench({
     sessionArtifacts.length,
     sessionTools.length,
     runsCount,
-    hasScience,
     pluginTabs,
     resultsCount,
   ]);
@@ -750,7 +732,6 @@ export function ArchiveWorkbench({
   // Show the pinned primary tabs in the single frame tab row, plus any opened detail tabs.
   const primaryRowIds = useMemo<(ArchivePrimaryTabId | `view:${string}`)[]>(() => {
     const base: (ArchivePrimaryTabId | `view:${string}`)[] = [];
-    if (hasScience) base.push('science-log');
     base.push(...pluginTabs.map(({ id }) => `view:${id}` as const));
     base.push('list:runs', 'archive:plan', 'list:activity', 'list:files', 'list:artifacts');
     // Ensure whichever other primary tab is active (Sources, Agent, Results, Evidence) appears in the row.
@@ -764,7 +745,7 @@ export function ArchiveWorkbench({
       base.push(activeTabId);
     }
     return base;
-  }, [hasScience, pluginTabs, activeTabId]);
+  }, [pluginTabs, activeTabId]);
 
   const activeDetail = detailTabs.find((item) => item.id === activeTabId);
 
@@ -921,18 +902,6 @@ export function ArchiveWorkbench({
     }
   } else {
     switch (activeTabId) {
-      case 'science-log':
-        tabBody = (
-          <ArchiveScienceLog
-            inventory={manifest.mode === 'transcript' ? undefined : manifest}
-            onOpen={onOpenTarget}
-            onOpenFolder={onOpenFolder}
-            onOpenRun={(handle, sid) => onOpenRun(handle, undefined, sid)}
-            sessionId={activeSessionId}
-            views={loadedViews}
-          />
-        );
-        break;
       case 'list:runs':
         tabBody = <WorkbenchListColumn {...listColumnBaseProps} view="runs" />;
         break;

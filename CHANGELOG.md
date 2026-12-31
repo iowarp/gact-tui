@@ -27,6 +27,10 @@ UI aren't tracked.
 
 ### Changed
 
+- An exported conversation shows a study with the page of the Science log itself, as it was left.
+  The app no longer carries a copy of that page, nor rows for the log's tools: a plugin says what
+  the row of its tool names. An export opens on the tab of the plugin that kept something in it.
+  Without scripts, what a plugin keeps reads as a section of the page.
 - Document previews no longer use LibreOffice: the setup list shows "Document previews" in its
   place, and the installer no longer reads or stops its files.
 - A document preview that waits for the document tools shows how far they are and keeps it on

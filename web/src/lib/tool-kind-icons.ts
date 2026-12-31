@@ -14,7 +14,6 @@ import {
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
-  NotebookPenIcon,
   PlugIcon,
   SearchIcon,
   ShapesIcon,
@@ -58,7 +57,6 @@ export const TOOL_KIND_ICONS: ReadonlyArray<readonly [RegExp, LucideIcon]> = [
   [/(task)/u, ClipboardListIcon],
   [/^ask_user/u, MessageSquareIcon],
   [/skill/u, SparklesIcon],
-  [/^(log_entry|query_log|export_measurements)$/u, NotebookPenIcon],
 ];
 
 /** The kind icon for a tool name; a connected server's tool is a plug, anything else a wrench. */

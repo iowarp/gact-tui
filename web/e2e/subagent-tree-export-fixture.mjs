@@ -164,10 +164,6 @@ export function subagentTreeExportHtml(webRoot) {
         'GET /v1/sessions/sess_explore': json(
           session('sess_explore', 'explore root', { agent_id: 'explore' }),
         ),
-        'GET /v1/sessions/sess_root/science-log': json({
-          session_id: 'sess_root',
-          in_study: false,
-        }),
       },
       sessions: {},
       tables: {},

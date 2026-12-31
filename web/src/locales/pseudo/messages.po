@@ -28,10 +28,6 @@ msgstr ""
 msgid ", pinned"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid ", run as {command}"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid ", sorted by {sortColumn} asc"
 msgstr ""
@@ -96,10 +92,6 @@ msgstr ""
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "(optional)"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "(runs ended; results waiting for verdict)"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-panel.tsx
@@ -241,10 +233,8 @@ msgstr ""
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
 msgstr ""
 
-#. placeholder {0}: group.agentCount
 #. placeholder {0}: summary.agents.length
 #: src/components/clio/marketplace-manager.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
 msgid "{0, plural, one {# agent} other {# agents}}"
 msgstr ""
 
@@ -289,11 +279,6 @@ msgstr ""
 #. placeholder {0}: run.extract.kept
 #: src/components/clio/memory-creation-log.tsx
 msgid "{0, plural, one {# candidate fact} other {# candidate facts}}"
-msgstr ""
-
-#. placeholder {0}: layout.cards.length
-#: src/lib/session-export/study/science-map.tsx
-msgid "{0, plural, one {# card} other {# cards}}"
 msgstr ""
 
 #. placeholder {0}: categoryColors.size
@@ -379,12 +364,6 @@ msgstr ""
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 msgstr ""
 
-#. placeholder {0}: filteredEntries.length
-#. placeholder {0}: group.entries.length
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "{0, plural, one {# entry} other {# entries}}"
-msgstr ""
-
 #. placeholder {0}: entry.counts.semantic_events
 #. placeholder {0}: filteredRows.length
 #: src/components/clio/observability-activity.tsx
@@ -439,11 +418,6 @@ msgstr ""
 #. placeholder {0}: section.fragments.length
 #: src/components/clio/composed-prompt-view.tsx
 msgid "{0, plural, one {# fragment} other {# fragments}}"
-msgstr ""
-
-#. placeholder {0}: groups.length
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "{0, plural, one {# group} other {# groups}}"
 msgstr ""
 
 #. placeholder {0}: session.child_count
@@ -595,11 +569,6 @@ msgstr ""
 msgid "{0, plural, one {# omitted} other {# omitted}}"
 msgstr ""
 
-#. placeholder {0}: facts.openConflicts
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{0, plural, one {# open conflict} other {# open conflicts}}"
-msgstr ""
-
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# other version} other {# other versions}}"
@@ -731,14 +700,9 @@ msgstr ""
 msgid "{0, plural, one {# result from {source}} other {# results from {source}}}"
 msgstr ""
 
-#. placeholder {0}: check.results
-#. placeholder {0}: childNodes.length
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/search-results-tab.tsx
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-map.tsx
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr ""
 
@@ -762,9 +726,7 @@ msgid "{0, plural, one {# row} other {# rows}}"
 msgstr ""
 
 #. placeholder {0}: filteredRows.length
-#. placeholder {0}: runs.length
 #: src/components/clio/runs-explorer.tsx
-#: src/lib/session-export/study/science-map.tsx
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr ""
 
@@ -1040,13 +1002,6 @@ msgstr ""
 msgid "{0, plural, one {Called # time} other {Called # times}}"
 msgstr ""
 
-#. placeholder {0}: ideaNumbers.length
-#. placeholder {1}: ideaNumbers.join(', ')
-#. placeholder {2}: ideaNumbers.join(', ')
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{0, plural, one {Combines idea {1}} other {Combines ideas {2}}}"
-msgstr ""
-
 #. placeholder {0}: comparison.ahead
 #: src/lib/source-build.ts
 msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
@@ -1212,11 +1167,6 @@ msgstr ""
 msgid "{0, plural, one {Save # file?} other {Save # files?}}"
 msgstr ""
 
-#. placeholder {0}: check.results
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{0, plural, one {See the result} other {See the # results}}"
-msgstr ""
-
 #. placeholder {0}: sharedPackages.length
 #: src/components/clio/agent-packages.tsx
 msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
@@ -1317,11 +1267,6 @@ msgstr ""
 msgid "{0, plural, one {The workflow's # step in order: {steps}} other {The workflow's # steps in order: {steps}}}"
 msgstr ""
 
-#. placeholder {0}: check.results
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{0, plural, one {This check already has # result on record.} other {This check already has # results on record.}}"
-msgstr ""
-
 #. placeholder {0}: tools.length
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {This tool is no longer available:} other {These # tools are no longer available:}}"
@@ -1383,12 +1328,6 @@ msgstr ""
 msgid "{0} omitted"
 msgstr ""
 
-#. placeholder {0}: check.passes
-#. placeholder {1}: check.failures
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{0} passed, {1} failed"
-msgstr ""
-
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
@@ -1407,23 +1346,6 @@ msgstr ""
 #. placeholder {0}: formatNumber(summary.output_tokens)
 #: src/components/clio/turn-timeline.tsx
 msgid "{0} tokens written"
-msgstr ""
-
-#. placeholder {0}: text(artifact['artifact'])
-#. placeholder {1}: versions.length
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{0} was used in {1} versions: {named}"
-msgstr ""
-
-#. placeholder {0}: stopTitle(stop)
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "{0}, answered by {who}"
-msgstr ""
-
-#. placeholder {0}: stopTitle(stop)
-#. placeholder {1}: stopReasonText(stop)
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "{0}: {1}"
 msgstr ""
 
 #. placeholder {0}: current.status.word
@@ -2258,10 +2180,6 @@ msgstr ""
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
-msgstr ""
-
 #: src/lib/job-charge.ts
 msgid "{claimed} of {total}"
 msgstr ""
@@ -2313,10 +2231,6 @@ msgstr ""
 
 #: src/components/clio/managed-packages-progress.tsx
 msgid "{completed} of {total} ready, {elapsed} so far"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{conflicts, plural, one {# open conflict touches what this cites} other {# open conflicts touch what this cites}}"
 msgstr ""
 
 #: src/components/clio/conversation-fork-checkpoint.tsx
@@ -2540,10 +2454,6 @@ msgstr ""
 
 #: src/components/clio/settings-navigation.tsx
 msgid "{count, plural, one {# matching row} other {# matching rows}}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "{count, plural, one {# measurement} other {# measurements}}"
 msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
@@ -2918,10 +2828,6 @@ msgstr ""
 msgid "{count} more: {tags}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{count} not checked"
-msgstr ""
-
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{count} of {total} brought in"
 msgstr ""
@@ -3120,10 +3026,6 @@ msgstr ""
 
 #: src/components/clio/managed-packages-progress.tsx
 msgid "{elapsed} so far"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{elsewhere, plural, one {# result of a target failed under another idea} other {# results of a target failed under other ideas}}"
 msgstr ""
 
 #: src/components/clio/desktop-window-lifecycle.tsx
@@ -3490,10 +3392,6 @@ msgstr ""
 msgid "{id} text"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "{ideas, plural, one {# idea} other {# ideas}}"
-msgstr ""
-
 #: src/components/clio/session-export-menu.tsx
 msgid "{images, plural, one {# image} other {# images}}"
 msgstr ""
@@ -3555,10 +3453,6 @@ msgstr ""
 msgid "{kind}: {state} — {progress}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "{kind}: {summary}"
-msgstr ""
-
 #. Screen-reader announcement: request kind, then its title
 #: src/components/clio/pending-interactions.tsx
 msgid "{kind}: {words}"
@@ -3579,10 +3473,6 @@ msgstr ""
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "{label} (Interrupted)"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "{label} (result {numbers})"
 msgstr ""
 
 #: src/components/clio/settings-tools-options.ts
@@ -3835,10 +3725,6 @@ msgstr ""
 msgid "{label}: Technical details"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "{label}: view call {callId} in transcript"
-msgstr ""
-
 #: src/lib/connector-presentation.ts
 msgid "{label}. {reason}"
 msgstr ""
@@ -3861,14 +3747,6 @@ msgstr ""
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "{latestVersion} is the latest."
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{leadCites, plural, one {cites # entry} other {cites # entries}}"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{leadResults, plural, one {cites # result} other {cites # results}}"
 msgstr ""
 
 #: src/lib/fleet-usage.ts
@@ -3993,23 +3871,6 @@ msgstr ""
 msgid "{messageLabel}, {toolLabel}, {eventLabel}"
 msgstr ""
 
-#. placeholder {0}: question.targets.length
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{met} of {0} met"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{met} of {targets} targets met"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "{met} of {total} met"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{met}/{targets} targets"
-msgstr ""
-
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr ""
@@ -4043,11 +3904,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{minutes} min {remainder} sec timer"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "{minutes} min {rest} s"
 msgstr ""
 
 #. A duration in minutes and seconds
@@ -4730,21 +4586,8 @@ msgstr ""
 msgid "{passages, plural, one {# passage} other {# passages}}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{passed} of {evidence} evidence checks passed"
-msgstr ""
-
 #: src/components/clio/plugin-check-report.tsx
 msgid "{passed} of {total} passed"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{passed} passed, {failed} failed"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{passed}/{evidence} checks"
 msgstr ""
 
 #: src/components/clio/tool-result-workspace-file.tsx
@@ -5187,14 +5030,6 @@ msgstr ""
 msgid "{rest, plural, one {# more example} other {# more examples}}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "{rest, plural, one {+# more result} other {+# more results}}"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "{results, plural, one {cites # result} other {cites # results}}"
-msgstr ""
-
 #: src/components/clio/settings-context-history.tsx
 msgid "{retained} of {budget} tokens"
 msgstr ""
@@ -5265,10 +5100,6 @@ msgstr ""
 msgid "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "{runs, plural, one {# run} other {# runs}}"
-msgstr ""
-
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is not installed."
 msgstr ""
@@ -5303,8 +5134,6 @@ msgstr ""
 
 #. A duration in seconds
 #: ../packages/view-kit/src/react/format.ts
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
 msgid "{seconds} s"
 msgstr ""
 
@@ -5456,10 +5285,6 @@ msgstr ""
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} models match"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{shown} of {total}"
 msgstr ""
 
 #: src/components/clio/model-picker-search.tsx
@@ -6139,10 +5964,6 @@ msgstr ""
 msgid "{totalCores, plural, one {# core} other {# cores}}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "{totalCount, plural, one {# entry} other {# entries}}"
-msgstr ""
-
 #: src/lib/credential-location.ts
 msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
 msgstr ""
@@ -6748,40 +6569,12 @@ msgstr ""
 msgid "a call of a tool"
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A change to a check was refused"
-msgstr ""
-
 #: src/lib/my-plugins.ts
 msgid "A change waits"
 msgstr ""
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "A change waits for you"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A change was allowed"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A change was refused"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "a check has no result yet"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A check was changed after a result"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A check was waived"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A check was withdrawn"
 msgstr ""
 
 #: src/components/clio/settings-peer-details.tsx
@@ -6819,10 +6612,6 @@ msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "A downloaded copy never changes the originals"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A failing result used the same inputs as a result this stands on"
 msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -7070,10 +6859,6 @@ msgstr ""
 msgid "A restart keeps the steps that finished."
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A result that was set aside"
-msgstr ""
-
 #: src/components/clio/my-plugin-pane.tsx
 msgid "A saved edit to its code is used from the next message without asking. You are still asked when what it can do changes."
 msgstr ""
@@ -7150,10 +6935,6 @@ msgstr ""
 msgid "A tab"
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "a target is not met"
-msgstr ""
-
 #: src/lib/peer-card.ts
 msgid "a token"
 msgstr ""
@@ -7205,14 +6986,6 @@ msgstr ""
 msgid "A viewer"
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A waive was refused"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "A withdrawal was refused"
-msgstr ""
-
 #: src/components/clio/document-workspace.tsx
 msgid "A working copy is open; stable saves become revisions."
 msgstr ""
@@ -7250,8 +7023,6 @@ msgid "A2UI catalog skills"
 msgstr ""
 
 #: src/lib/plan-status.ts
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Abandoned"
 msgstr ""
 
@@ -8630,10 +8401,6 @@ msgstr ""
 msgid "after the agent has answered"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "after the calls behind this result had begun"
-msgstr ""
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "After, version {head}"
 msgstr ""
@@ -8664,7 +8431,6 @@ msgstr ""
 #: src/lib/plugin-presentation.ts
 #: src/lib/session-export/archive-orchestration.tsx
 #: src/lib/session-export/archive-workbench.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Agent"
@@ -8941,10 +8707,6 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "all {state}"
-msgstr ""
-
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "all {title} tools"
 msgstr ""
@@ -8972,7 +8734,6 @@ msgstr ""
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/observability-activity.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "All agents"
 msgstr ""
 
@@ -9012,10 +8773,6 @@ msgstr ""
 msgid "All GPUs"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "All ideas"
-msgstr ""
-
 #: src/components/clio/command-menu.tsx
 msgid "All in Settings"
 msgstr ""
@@ -9026,14 +8783,6 @@ msgstr ""
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "All live activity"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "All matching entries (newest first)"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "All methods"
 msgstr ""
 
 #: src/components/clio/settings-usage.tsx
@@ -9106,16 +8855,8 @@ msgstr ""
 msgid "All states"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "All statuses"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "All steps"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "All text"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
@@ -9125,7 +8866,6 @@ msgstr ""
 
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/search-results-tab.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "All types"
 msgstr ""
 
@@ -9149,14 +8889,6 @@ msgstr ""
 #: src/components/clio/installed-plugin-scope.tsx
 #: src/lib/my-plugins.ts
 msgid "All your conversations"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Allot less vertical space"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Allot more vertical space"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -9288,10 +9020,6 @@ msgstr ""
 msgid "Allowed automatically"
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "allowed by {by}: {waiveReason}"
-msgstr ""
-
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by an access rule"
 msgstr ""
@@ -9383,10 +9111,6 @@ msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Also tested this result"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -9517,11 +9241,6 @@ msgstr ""
 msgid "An encrypted vault cannot be set up with the current storage settings."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "an entry that is no longer in the log"
-msgstr ""
-
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr ""
@@ -9536,10 +9255,6 @@ msgstr ""
 
 #: src/components/clio/managed-service-gpus.ts
 msgid "An instance named {name} already exists."
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "An item of the approved plan's acceptance checklist"
 msgstr ""
 
 #: src/components/clio/secret-store-posture-notice.tsx
@@ -9559,17 +9274,7 @@ msgid "An update waits. Read what it changes, and trust it to use it. The instal
 msgstr ""
 
 #: src/components/clio/settings-folders-model.ts
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Analysis"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Analysis step"
-msgstr ""
-
-#. placeholder {0}: call.callId
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Analysis: <0>{0}</0>"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
@@ -9662,11 +9367,6 @@ msgid "Answer"
 msgstr ""
 
 #: src/components/clio/question-tool-presentation.ts
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-log-panel.tsx
-#: src/lib/session-export/study/science-map.tsx
-#: src/lib/session-export/study/science-study-view.ts
 msgctxt "noun"
 msgid "Answer"
 msgstr ""
@@ -9701,10 +9401,6 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "answer in place of the model"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Answer in the conversation"
 msgstr ""
 
 #: src/components/clio/open-question-list.tsx
@@ -9774,7 +9470,6 @@ msgstr ""
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/use-tool-duration.ts
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Answered"
 msgstr ""
 
@@ -9792,10 +9487,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Answered automatically: nobody was watching this run, so the agent went ahead on its own judgment"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "answered by {who}"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
@@ -9830,10 +9521,6 @@ msgstr ""
 #: src/components/clio/settings-peer-card.tsx
 msgctxt "verb: how an agent replies"
 msgid "Answers"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Answers & final results"
 msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
@@ -10300,7 +9987,6 @@ msgstr ""
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/tool-technical-details.tsx
-#: src/lib/session-export/study/science-log-sources.tsx
 msgid "Arguments"
 msgstr ""
 
@@ -10544,10 +10230,6 @@ msgstr ""
 msgid "Asked for approval, {status}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "asked in {branch}"
-msgstr ""
-
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Asked in a conversation"
 msgstr ""
@@ -10710,14 +10392,6 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Attach the vertical flange"
-msgstr ""
-
-#: src/lib/session-export/study/study-views.tsx
-msgid "Attached as a conversation view before study views were dashboards; shown as it is."
-msgstr ""
-
-#: src/lib/session-export/study/study-views.tsx
-msgid "Attached by {owner}"
 msgstr ""
 
 #: src/components/clio/composer-annotations.tsx
@@ -11107,11 +10781,6 @@ msgstr ""
 msgid "Awaiting input"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Awaiting verdict"
-msgstr ""
-
 #: src/components/clio/flow-run-edits.ts
 msgid "awaiting your approval"
 msgstr ""
@@ -11353,10 +11022,6 @@ msgstr ""
 msgid "Base branch"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Based on"
-msgstr ""
-
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/agent-library-row.tsx
 msgid "Based on {parent}"
@@ -11374,16 +11039,8 @@ msgstr ""
 msgid "Based on {parent}, without {removed}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Basis"
-msgstr ""
-
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Batches sent: {exported}. Waiting on disk: {queued} of {cap} MB."
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "bears on {bears}"
 msgstr ""
 
 #: src/components/clio/resource-dialogs.tsx
@@ -11446,10 +11103,6 @@ msgstr ""
 msgid "before the answer is saved"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "before the calls behind this result began"
-msgstr ""
-
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Before you change it"
 msgstr ""
@@ -11489,10 +11142,6 @@ msgstr ""
 
 #: src/components/clio/behavior-mode-chip.tsx
 msgid "Behaviors only watched"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Behind the answer"
 msgstr ""
 
 #: src/lib/plan-status.ts
@@ -11547,10 +11196,6 @@ msgstr ""
 #: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "between"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "between {entries}"
 msgstr ""
 
 #: src/components/clio/context-control.tsx
@@ -11707,12 +11352,7 @@ msgstr ""
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/lib/session-export/study/science-log-sources.tsx
 msgid "Branch"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "branch of the conversation"
 msgstr ""
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -11912,10 +11552,6 @@ msgstr ""
 msgid "Bucket and prefix"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Budget"
-msgstr ""
-
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/run-record.tsx
 msgid "Build"
@@ -11955,10 +11591,6 @@ msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "Builds and runs code at run time, so its behaviour can't be read from the code alone"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Builds on"
 msgstr ""
 
 #: src/components/clio/latex-model.ts
@@ -12059,10 +11691,6 @@ msgstr ""
 msgid "By {agent} in {conversation}"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "by {branch}"
-msgstr ""
-
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr ""
@@ -12114,7 +11742,6 @@ msgid "Cache write tokens"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
 msgid "Call"
 msgstr ""
 
@@ -12124,10 +11751,6 @@ msgstr ""
 
 #: src/components/clio/tool-call-details.tsx
 msgid "Call arguments"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Call ID"
 msgstr ""
 
 #: src/components/clio/session-settings-tools.tsx
@@ -12235,10 +11858,6 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Can't check updates"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Can't confirm yet whether this run is still going."
 msgstr ""
 
 #: src/lib/connection-attempt.ts
@@ -12763,10 +12382,6 @@ msgstr ""
 msgid "Causal graph zoom"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Caveats"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Cc"
 msgstr ""
@@ -12914,10 +12529,6 @@ msgstr ""
 
 #: src/lib/transcript-message-preview.ts
 msgid "Changed {path}"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Changed after a result: it replaced a check that already had a result"
 msgstr ""
 
 #: src/components/clio/behavior-question-card.tsx
@@ -13069,7 +12680,6 @@ msgstr ""
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Check"
 msgstr ""
 
@@ -13241,10 +12851,6 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Check updates"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Check written"
 msgstr ""
 
 #: src/lib/plugin-question.ts
@@ -13520,14 +13126,6 @@ msgstr ""
 #: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Checks"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "checks are still open"
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
@@ -14141,19 +13739,6 @@ msgstr ""
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Cites"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Claim"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Claims"
-msgstr ""
-
 #: src/lib/model-capability-tags.ts
 msgid "Classifier"
 msgstr ""
@@ -14185,7 +13770,6 @@ msgstr ""
 #: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: ../packages/view-kit/src/react/reui/time-picker.tsx
 #: src/components/clio/workbench-list-column.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "Clear"
 msgstr ""
 
@@ -14290,14 +13874,6 @@ msgstr ""
 msgid "Click to add points, then Finish path."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Click to collapse"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Click to expand"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr ""
@@ -14375,7 +13951,6 @@ msgstr ""
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/sheet.tsx
-#: src/lib/session-export/study/science-checks-grid.tsx
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
 msgid "Close"
@@ -14413,12 +13988,7 @@ msgid "Close check results"
 msgstr ""
 
 #: src/components/clio/primitives/detail-pane.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Close details"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Close How we know"
 msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
@@ -14706,10 +14276,6 @@ msgstr ""
 msgid "Collapse task {title}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Collapse the research question to free vertical space"
-msgstr ""
-
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Collapse workspace {labelText}"
 msgstr ""
@@ -14805,10 +14371,6 @@ msgstr ""
 
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Command output"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Command run"
 msgstr ""
 
 #: src/components/clio/interaction-frame-header.tsx
@@ -14912,10 +14474,6 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "Comments are not available for the science log"
-msgstr ""
-
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Comments on {title}"
 msgstr ""
@@ -14984,10 +14542,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Common Metadata Framework (CMF)"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Compact answer"
 msgstr ""
 
 #: src/components/clio/session-history-confirm-dialog.tsx
@@ -15289,25 +14843,9 @@ msgstr ""
 msgid "Computers"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "concluded"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Concluded"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 msgid "Concurrent subagents"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Conditions"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Confidence"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -15451,15 +14989,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Confirmed"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Conflict"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Conflict, resolved"
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
@@ -16693,16 +16222,8 @@ msgstr ""
 msgid "Copied the contents."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Copied the entry."
-msgstr ""
-
 #: src/components/clio/browser-frame.tsx
 msgid "Copied the link."
-msgstr ""
-
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Copied the log."
 msgstr ""
 
 #: src/components/clio/knowledge-vault-actions.tsx
@@ -16954,16 +16475,8 @@ msgstr ""
 msgid "Copy result"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Copy science log"
-msgstr ""
-
 #: src/components/clio/permission-response.tsx
 msgid "Copy script"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Copy selected entry"
 msgstr ""
 
 #: src/components/clio/share-session-dialog.tsx
@@ -17063,7 +16576,6 @@ msgstr ""
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
 #: src/components/clio/session-usage-readout.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Cost"
 msgstr ""
 
@@ -18494,24 +18006,6 @@ msgstr ""
 msgid "Decide: {request}"
 msgstr ""
 
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "decided by"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Decided by"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Decided by {who}"
-msgstr ""
-
-#. placeholder {0}: check.method
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Decided by: {0}"
-msgstr ""
-
 #: src/components/clio/settings-fleet.tsx
 msgid "Decides whether an action is low risk or needs your approval."
 msgstr ""
@@ -18700,11 +18194,6 @@ msgstr ""
 msgid "Defaults to your interface language."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Deferred"
-msgstr ""
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -18736,10 +18225,6 @@ msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "Delegate {task}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "delegated"
 msgstr ""
 
 #: src/components/clio/injection-presentation.ts
@@ -19086,10 +18571,6 @@ msgstr ""
 msgid "Derivatives unavailable"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Derived from"
-msgstr ""
-
 #: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Desc"
 msgstr ""
@@ -19108,7 +18589,6 @@ msgstr ""
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 #: src/components/clio/settings-prompt-editor.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Description"
 msgstr ""
 
@@ -19249,10 +18729,6 @@ msgstr ""
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Details for result"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Details of {type}"
 msgstr ""
 
 #: src/components/clio/ssh-host-dialog.tsx
@@ -19843,8 +19319,6 @@ msgstr ""
 #: src/components/clio/transcript-content-picker.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/plan-status.ts
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Done"
 msgstr ""
 
@@ -20302,10 +19776,6 @@ msgstr ""
 msgid "Drag to resize interactive surface"
 msgstr ""
 
-#: src/lib/session-export/study/science-marks.tsx
-msgid "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Drag to select map points"
 msgstr ""
@@ -20459,14 +19929,6 @@ msgstr ""
 
 #: src/components/clio/session-rail-layout.ts
 msgid "Earlier plans"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Earlier question"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Earlier question, replaced"
 msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -21218,18 +20680,11 @@ msgstr ""
 msgid "Entire service"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-log-take.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Entry"
-msgstr ""
-
 #: src/components/clio/flow-run-presentation.ts
 msgid "Entry {number}"
 msgstr ""
 
 #: src/lib/credential-location.ts
-#: src/lib/session-export/study/science-log-sources.tsx
 msgid "Environment"
 msgstr ""
 
@@ -21483,10 +20938,6 @@ msgstr ""
 #: src/components/clio/question-choice-context.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/lib/session-export/archive-workbench.tsx
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Evidence"
 msgstr ""
 
@@ -21506,10 +20957,6 @@ msgstr ""
 
 #: src/components/clio/model-storage-locations.tsx
 msgid "Evidence captures"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Evidence of an earlier question: {name}"
 msgstr ""
 
 #: src/components/clio/service-management-facts.tsx
@@ -21771,7 +21218,6 @@ msgid "Expired"
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "Explore"
 msgstr ""
 
@@ -21843,10 +21289,6 @@ msgstr ""
 
 #: src/offline-review.tsx
 msgid "Export coverage & omissions — open Evidence"
-msgstr ""
-
-#: src/components/clio/tool-operation-contract.ts
-msgid "Export measurements"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -22019,7 +21461,6 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
-#: src/lib/session-export/study/science-study-view.ts
 msgid "Failed"
 msgstr ""
 
@@ -22229,7 +21670,6 @@ msgid "File path"
 msgstr ""
 
 #: src/components/clio/skill-tool-presentation.ts
-#: src/lib/session-export/study/science-log-explorer.ts
 msgid "File read"
 msgstr ""
 
@@ -22250,10 +21690,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File unavailable"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "File update"
 msgstr ""
 
 #: src/components/clio/file-viewer-shell.tsx
@@ -22280,7 +21716,6 @@ msgstr ""
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
 #: src/lib/session-export/archive-workbench.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
 msgid "Files"
 msgstr ""
 
@@ -22422,24 +21857,8 @@ msgstr ""
 msgid "Filter artifacts"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Filter by agent"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Filter by entry type"
-msgstr ""
-
 #: src/components/clio/runs-explorer.tsx
 msgid "Filter by execution type"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Filter by idea"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Filter by method"
 msgstr ""
 
 #: src/components/clio/runs-explorer.tsx
@@ -22452,10 +21871,6 @@ msgstr ""
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Filter by state: {stateLabel}, {stateCountShown}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Filter by status"
 msgstr ""
 
 #: src/components/clio/conversation-list-groups.tsx
@@ -22509,7 +21924,6 @@ msgstr ""
 #: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "Filters"
 msgstr ""
 
@@ -22595,10 +22009,6 @@ msgstr ""
 msgid "Find tasks"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Finding"
-msgstr ""
-
 #: src/components/clio/associated-application-items.tsx
 msgid "Finding apps…"
 msgstr ""
@@ -22614,10 +22024,6 @@ msgstr ""
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finding the release to install"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Findings"
 msgstr ""
 
 #: src/components/clio/provider-auth-panel.tsx
@@ -22734,20 +22140,12 @@ msgctxt "verb"
 msgid "Fit"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Fit all"
-msgstr ""
-
 #: src/components/clio/observability-activity.tsx
 msgid "Fit causal graph"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Fit the graph"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Fit the whole study"
 msgstr ""
 
 #: src/components/clio/context-control.tsx
@@ -22863,10 +22261,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Focus on the answer at readable zoom"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
@@ -23165,14 +22559,6 @@ msgstr ""
 msgid "Fork of {forkOf}."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "fork of {source}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "fork of its origin"
-msgstr ""
-
 #: src/components/clio/conversation-fork-origin.ts
 msgid "Forked by the agent"
 msgstr ""
@@ -23228,14 +22614,6 @@ msgstr ""
 
 #: src/components/clio/viewer-registry.ts
 msgid "Formatted document"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Formula"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Formula: {formula}"
 msgstr ""
 
 #: src/components/clio/app-menu.tsx
@@ -23328,11 +22706,6 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#. placeholder {0}: resultNumbers.join(', ')
-#: src/lib/session-export/study/science-study-view.ts
-msgid "From {0}"
-msgstr ""
-
 #: src/lib/plugin-question.ts
 msgid "From {author}"
 msgstr ""
@@ -23415,11 +22788,6 @@ msgstr ""
 
 #: src/lib/session-export/archive-conversation.tsx
 msgid "From beginning"
-msgstr ""
-
-#. placeholder {0}: calls.map((c) => c.callId).join(', ')
-#: src/lib/session-export/study/science-log-model.ts
-msgid "From calls: {0}"
 msgstr ""
 
 #: src/lib/discover-card.ts
@@ -23629,10 +22997,6 @@ msgstr ""
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "General study entries"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -24050,10 +23414,6 @@ msgstr ""
 msgid "Grey: no value"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "Group by:"
-msgstr ""
-
 #: src/lib/document-rendition.ts
 msgid "grouped shapes"
 msgstr ""
@@ -24370,10 +23730,6 @@ msgstr ""
 msgid "Hide outline"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Hide overview map"
-msgstr ""
-
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
 msgstr ""
@@ -24598,10 +23954,6 @@ msgstr ""
 msgid "How it joins this turn"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "How it was run"
-msgstr ""
-
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "How long"
 msgstr ""
@@ -24642,10 +23994,6 @@ msgstr ""
 msgid "How much of the conversation this model is given each turn. This model's provider sets it, so it can't be changed here."
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "How much of the study to draw"
-msgstr ""
-
 #: src/components/clio/settings-connection.tsx
 msgid "How the app reaches the agent. Set by where the app runs: Direct in a browser, Bridge in the desktop app, SSH for an Infrastructure route."
 msgstr ""
@@ -24672,11 +24020,6 @@ msgstr ""
 
 #: src/components/clio/source-detail-access.tsx
 msgid "How to use this folder"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "How we know"
 msgstr ""
 
 #: src/components/clio/dashboard-view.tsx
@@ -24753,23 +24096,6 @@ msgstr ""
 msgid "Id"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Idea"
-msgstr ""
-
-#. placeholder {0}: idea.number
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-map.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Idea {0}"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Ideas tried"
-msgstr ""
-
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Identifier {missingId}"
 msgstr ""
@@ -24829,10 +24155,6 @@ msgstr ""
 
 #: src/components/clio/variant-try-steps.tsx
 msgid "Image ({type})"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "image {digest}"
 msgstr ""
 
 #: src/lib/school/tutorials/data/side-panel-data.ts
@@ -25145,16 +24467,11 @@ msgstr ""
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "In progress"
 msgstr ""
 
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "in the approved plan"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -25285,10 +24602,6 @@ msgstr ""
 
 #: src/hooks/use-connection-availability.ts
 msgid "Incompatible"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Inconclusive"
 msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
@@ -25467,7 +24780,6 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/hub-search-facets.ts
 #: src/lib/model-facets.ts
-#: src/lib/session-export/study/science-log-sources.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Input"
 msgstr ""
@@ -26146,11 +25458,6 @@ msgstr ""
 msgid "Internet domain"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Interpretation"
-msgstr ""
-
 #: src/components/clio/workbench-activity-model.ts
 msgid "interrupted"
 msgstr ""
@@ -26739,10 +26046,6 @@ msgstr ""
 
 #: src/components/clio/delegate-calls.tsx
 msgid "Its calls could not be loaded"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "its calls took {duration}"
 msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
@@ -27380,10 +26683,6 @@ msgstr ""
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Kept for later at your request. It hasn't run."
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
@@ -28041,10 +27340,6 @@ msgstr ""
 msgid "Link folder"
 msgstr ""
 
-#: src/components/clio/tool-operation-contract.ts
-msgid "Link log entries"
-msgstr ""
-
 #: src/components/clio/attention-center.tsx
 msgid "Link lost"
 msgstr ""
@@ -28158,10 +27453,6 @@ msgstr ""
 msgid "List sites"
 msgstr ""
 
-#: src/components/clio/tool-operation-contract.ts
-msgid "List studies"
-msgstr ""
-
 #: src/components/clio/tool-presentation.ts
 msgid "List tasks"
 msgstr ""
@@ -28202,10 +27493,6 @@ msgstr ""
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"
 msgid "Literature"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Literature check"
 msgstr ""
 
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -28977,10 +28264,6 @@ msgstr ""
 msgid "Loading schedules…"
 msgstr ""
 
-#: src/lib/session-export/archive-orchestration.tsx
-msgid "Loading science log…"
-msgstr ""
-
 #: src/components/clio/settings-web-search.tsx
 msgid "Loading search sources…"
 msgstr ""
@@ -29362,7 +28645,6 @@ msgstr ""
 #: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-detail.tsx
-#: src/lib/session-export/study/science-log-take.tsx
 msgid "Log"
 msgstr ""
 
@@ -29558,10 +28840,6 @@ msgstr ""
 msgid "Main procedure"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Main study"
-msgstr ""
-
 #: src/components/clio/settings-security.tsx
 msgid "Maintenance"
 msgstr ""
@@ -29713,7 +28991,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 #: src/components/clio/a2ui-presentation.ts
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 #: src/widget-gallery-demos.ts
 msgid "Map"
 msgstr ""
@@ -29737,10 +29014,6 @@ msgstr ""
 
 #: src/widget-gallery.tsx
 msgid "Map example"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Map of the study. Drag to pan. Ctrl or ⌘ + scroll to zoom."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
@@ -30009,19 +29282,6 @@ msgstr ""
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Mean per token"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Measured"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Measurement export"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Measurements"
 msgstr ""
 
 #: src/components/clio/tool-result-primitives.tsx
@@ -30460,23 +29720,6 @@ msgstr ""
 msgid "Messaging"
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Met"
-msgstr ""
-
-#. placeholder {0}: resultNumbers.length
-#. placeholder {1}: resultNumbers.join(', ')
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Met on {0, plural, one {result} other {results}} {1}"
-msgstr ""
-
-#. placeholder {0}: idea.number
-#. placeholder {1}: resultNumbers.length
-#. placeholder {2}: resultNumbers.join(', ')
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Met under idea {0} ({verdict}): {1, plural, one {result} other {results}} {2}"
-msgstr ""
-
 #: src/components/clio/ndp-nested-fields.tsx
 msgid "Metadata"
 msgstr ""
@@ -30489,15 +29732,6 @@ msgstr ""
 msgid "Metadata-only derivative"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-map.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Method"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Metric"
 msgstr ""
@@ -30591,10 +29825,6 @@ msgstr ""
 
 #: src/lib/latex-diagnostics.ts
 msgid "Missing package"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "mixed"
 msgstr ""
 
 #: src/components/clio/settings-tools-group-row.tsx
@@ -30890,10 +30120,6 @@ msgstr ""
 #: src/components/clio/run-actions.tsx
 #: src/lib/command-menu-scopes.ts
 msgid "More"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "More about {type}"
 msgstr ""
 
 #: src/components/clio/async-task-list.tsx
@@ -31504,7 +30730,6 @@ msgstr ""
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-permissions-requests.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 #: src/routes/activity-page.tsx
 msgid "Needs you"
 msgstr ""
@@ -31983,10 +31208,6 @@ msgstr ""
 msgid "No answer yet, {elapsed}"
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "No answer yet."
-msgstr ""
-
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "No archived conversations"
 msgstr ""
@@ -32058,10 +31279,6 @@ msgstr ""
 
 #: src/components/clio/settings-health-views.tsx
 msgid "No cache activity has been reported yet."
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "No call is recorded for this result"
 msgstr ""
 
 #: src/components/clio/delegate-calls.tsx
@@ -32323,10 +31540,6 @@ msgstr ""
 msgid "No entries"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "No entries match the current filters. Clear a filter or search term to see more of the study."
-msgstr ""
-
 #: src/components/clio/stream-artifact-view.tsx
 msgid "No entries yet."
 msgstr ""
@@ -32417,10 +31630,6 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No files returned by this Endpoint."
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "No files were recorded for this call."
 msgstr ""
 
 #: src/routes/activity-page.tsx
@@ -32834,7 +32043,6 @@ msgid "No other workspace is available."
 msgstr ""
 
 #: src/components/clio/report-tabs.tsx
-#: src/lib/session-export/study/science-study-view.ts
 msgid "No outcome"
 msgstr ""
 
@@ -33022,10 +32230,6 @@ msgstr ""
 msgid "no reason was recorded"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "No reason was recorded"
-msgstr ""
-
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "No receiving collection found on this host"
 msgstr ""
@@ -33079,7 +32283,6 @@ msgid "No response content was recorded for this turn."
 msgstr ""
 
 #: src/components/clio/tool-result-primitives.tsx
-#: src/lib/session-export/study/science-study-view.ts
 msgid "No result"
 msgstr ""
 
@@ -33089,10 +32292,6 @@ msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
 msgid "No result files reported for this job yet."
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "no result has decided it yet"
 msgstr ""
 
 #: src/components/clio/flow-detail-band.tsx
@@ -33150,7 +32349,6 @@ msgid "No runs match the current search and filters."
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
-#: src/lib/session-export/study/science-map.tsx
 msgid "No runs yet"
 msgstr ""
 
@@ -33164,10 +32362,6 @@ msgstr ""
 
 #: src/lib/session-export/archive-workbench.tsx
 msgid "No saved views"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "no script recorded"
 msgstr ""
 
 #: src/components/clio/context-usage.tsx
@@ -33318,10 +32512,6 @@ msgstr ""
 
 #: src/components/clio/transcript-task-row.tsx
 msgid "No task detail was reported."
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "No task status"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -33651,7 +32841,6 @@ msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/connector-presentation.ts
-#: src/lib/session-export/study/science-log-take.tsx
 msgid "Not available here"
 msgstr ""
 
@@ -33707,8 +32896,6 @@ msgstr ""
 #: src/lib/managed-service-status.ts
 #: src/lib/peers.ts
 #: src/lib/provider-availability.ts
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Not checked"
 msgstr ""
 
@@ -33718,11 +32905,6 @@ msgstr ""
 
 #: src/lib/local-servers.ts
 msgid "Not checked yet"
-msgstr ""
-
-#. placeholder {0}: view.humanizeText(unchecked.join('; '))
-#: src/lib/session-export/study/science-map.tsx
-msgid "Not checked: {0}"
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
@@ -33804,12 +32986,7 @@ msgstr ""
 msgid "Not given"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "not in the approved plan"
-msgstr ""
-
 #: src/lib/session-export/archive-omissions.tsx
-#: src/lib/session-export/archive-orchestration.tsx
 msgid "Not in this archive"
 msgstr ""
 
@@ -33899,10 +33076,6 @@ msgstr ""
 msgid "Not measured yet"
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Not met"
-msgstr ""
-
 #: src/components/clio/deploy-progress-model.ts
 msgid "Not needed: connected directly"
 msgstr ""
@@ -33961,10 +33134,6 @@ msgstr ""
 #: src/components/clio/settings-connection-runtime.ts
 #: src/hooks/use-connection-availability.ts
 msgid "Not reachable"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "not recorded"
 msgstr ""
 
 #: src/components/clio/conversation-summarization.tsx
@@ -34461,10 +33630,6 @@ msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
 msgid "Nothing to review"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "nothing was checked and nothing says so"
 msgstr ""
 
 #: src/components/clio/voice-copy.ts
@@ -35034,10 +34199,6 @@ msgstr ""
 msgid "Only whoever runs the agent can change this. Check again when they have."
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "open"
-msgstr ""
-
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
@@ -35047,9 +34208,6 @@ msgstr ""
 #: src/components/clio/open-with-dialog.tsx
 #: src/components/clio/plugin-view/view-asks.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-study-view.ts
 #: src/routes/activity-page.tsx
 msgid "Open"
 msgstr ""
@@ -35061,11 +34219,6 @@ msgstr ""
 
 #: src/components/clio/workbench-list-column.tsx
 msgctxt "state"
-msgid "Open"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgctxt "status"
 msgid "Open"
 msgstr ""
 
@@ -35353,10 +34506,6 @@ msgstr ""
 msgid "Open Compute"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Open conflict"
-msgstr ""
-
 #: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -35420,7 +34569,6 @@ msgid "Open flow view"
 msgstr ""
 
 #: src/components/clio/workspace-actions-menu.tsx
-#: src/lib/session-export/study/science-log-take.tsx
 msgid "Open folder"
 msgstr ""
 
@@ -35682,10 +34830,6 @@ msgstr ""
 msgid "Open repository"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Open result"
-msgstr ""
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Open retained summary in conversation"
 msgstr ""
@@ -35752,10 +34896,6 @@ msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Open System Settings"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Open task"
 msgstr ""
 
 #: src/components/clio/stop-children-dialog.tsx
@@ -36485,14 +35625,6 @@ msgstr ""
 msgid "other parts"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Other results"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Other results of the same check"
-msgstr ""
-
 #: src/components/clio/session-settings-view.tsx
 msgid "Other settings"
 msgstr ""
@@ -36558,7 +35690,6 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/hub-search-facets.ts
 #: src/lib/model-facets.ts
-#: src/lib/session-export/study/science-log-sources.tsx
 msgid "Output"
 msgstr ""
 
@@ -36848,7 +35979,6 @@ msgid "passages and images"
 msgstr ""
 
 #: src/components/clio/plugin-check-report.tsx
-#: src/lib/session-export/study/science-study-view.ts
 msgid "Passed"
 msgstr ""
 
@@ -37542,18 +36672,9 @@ msgstr ""
 msgid "Plan: {title}"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Planned"
-msgstr ""
-
 #: src/components/clio/job-card.tsx
 msgctxt "job component not submitted yet"
 msgid "Planned"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Planned runs"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -38369,22 +37490,6 @@ msgstr ""
 msgid "Produced artifact"
 msgstr ""
 
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "produced by"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Produced by"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "Produced by: {actions}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Produced by: {actions} ({count})"
-msgstr ""
-
 #: src/lib/model-capability-tags.ts
 msgid "Produces {modality}."
 msgstr ""
@@ -38753,10 +37858,6 @@ msgstr ""
 msgid "Provenance"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Provenance & connections"
-msgstr ""
-
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance connections"
 msgstr ""
@@ -38989,10 +38090,6 @@ msgstr ""
 msgid "Pull request title"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Purpose"
-msgstr ""
-
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Push"
 msgstr ""
@@ -39028,10 +38125,6 @@ msgstr ""
 
 #: src/components/clio/settings-about.tsx
 msgid "Python"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Python analysis"
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts
@@ -39096,10 +38189,6 @@ msgstr ""
 msgid "Query {name}"
 msgstr ""
 
-#: src/components/clio/tool-operation-contract.ts
-msgid "Query science log"
-msgstr ""
-
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Query service"
 msgstr ""
@@ -39119,9 +38208,6 @@ msgstr ""
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
 #: src/components/clio/workbench-activity-model.ts
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-map.tsx
-#: src/lib/session-export/study/science-study-view.ts
 msgid "Question"
 msgstr ""
 
@@ -39131,12 +38217,6 @@ msgstr ""
 
 #: src/components/clio/question-answer-reader.tsx
 msgid "Question {number} of {total}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-map.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Question changed"
 msgstr ""
 
 #: src/components/clio/attention-notifier.tsx
@@ -39288,10 +38368,6 @@ msgstr ""
 msgid "ran"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Ran"
-msgstr ""
-
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
 msgstr ""
@@ -39381,10 +38457,6 @@ msgstr ""
 msgid "Rating removed"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Rationale"
-msgstr ""
-
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
 msgstr ""
@@ -39466,11 +38538,6 @@ msgid "Reaches something this version cannot name ({reach})"
 msgstr ""
 
 #: src/components/clio/installed-plugin-card.tsx
-msgid "Read"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgctxt "past tense"
 msgid "Read"
 msgstr ""
 
@@ -39841,10 +38908,6 @@ msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Reading storage…"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Reading the call's record…"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
@@ -40328,22 +39391,11 @@ msgstr ""
 msgid "Record execution provenance."
 msgstr ""
 
-#: src/components/clio/tool-operation-contract.ts
-msgid "Record log entry"
-msgstr ""
-
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgctxt "science log state"
-msgid "recorded"
-msgstr ""
-
 #: src/components/clio/session-summary-row.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Recorded"
 msgstr ""
 
@@ -40389,10 +39441,6 @@ msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Recorded status: {arc_status}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Recorded step"
 msgstr ""
 
 #: src/lib/session-export/archive-evidence.tsx
@@ -40637,16 +39685,6 @@ msgctxt "answer to an ask"
 msgid "Refuse"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Refuted"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Refuted if: {refuting}"
-msgstr ""
-
 #: src/components/clio/comments/comment-model.ts
 #: src/components/clio/source-s3-fields.tsx
 #: src/widget-gallery-demos.ts
@@ -40762,10 +39800,6 @@ msgstr ""
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Rejected {name}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "related branch"
 msgstr ""
 
 #: src/components/clio/conversation-family-label.tsx
@@ -40974,10 +40008,6 @@ msgstr ""
 msgid "Remote API URL"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Remote command"
-msgstr ""
-
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Remote computers"
 msgstr ""
@@ -40991,20 +40021,12 @@ msgstr ""
 msgid "Remote execution"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Remote file check"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Remote file lineage limit"
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote host"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Remote job run"
 msgstr ""
 
 #: src/lib/auth-delegations.ts
@@ -41776,33 +40798,16 @@ msgstr ""
 msgid "Replace the token"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Replaced"
-msgstr ""
-
 #: src/components/clio/flow-detail-band.tsx
 msgid "Replaced ({step})"
 msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Replaced by {replacement}"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "replaced by a new question"
 msgstr ""
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Replaced value"
-msgstr ""
-
-#. placeholder {0}: view.humanizeText(plainProse(check.statement))
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Replaced: {0}"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -42134,14 +41139,6 @@ msgstr ""
 msgid "Research Computing"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Research question"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Research question & framing"
-msgstr ""
-
 #: src/components/clio/flow-run-parts.tsx
 msgid "Research was blocked"
 msgstr ""
@@ -42243,17 +41240,9 @@ msgstr ""
 msgid "Resize artifact list"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Resize detail drawer"
-msgstr ""
-
 #: src/components/clio/plugin-code-view.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Resize file tree"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "Resize How we know"
 msgstr ""
 
 #: src/components/clio/pending-a2ui-response.tsx
@@ -42268,28 +41257,12 @@ msgstr ""
 msgid "Resize source and PDF panes"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Resize study question header"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Resize the check names"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Resize the result details"
-msgstr ""
-
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
 msgstr ""
 
 #: src/components/clio/workspace-resource-browser.tsx
 msgid "Resize workspace resource list"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Resolved"
 msgstr ""
 
 #: src/components/clio/a2ui-surface.tsx
@@ -42637,10 +41610,6 @@ msgstr ""
 msgid "Restricted research"
 msgstr ""
 
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "rests on"
-msgstr ""
-
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
 msgstr ""
@@ -42650,8 +41619,6 @@ msgstr ""
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/session-export/archive-orchestration.tsx
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Result"
 msgstr ""
 
@@ -42660,65 +41627,8 @@ msgctxt "noun"
 msgid "Result"
 msgstr ""
 
-#. placeholder {0}: cited.number
-#. placeholder {0}: result.number
-#. placeholder {0}: run.number
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "result {0}"
-msgstr ""
-
-#. placeholder {0}: result.number
-#. placeholder {0}: run.number
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Result {0}"
-msgstr ""
-
-#. placeholder {0}: result.number
-#. placeholder {1}: of.number
-#: src/lib/session-export/study/science-study-view.ts
-msgid "result {0} of idea {1}"
-msgstr ""
-
-#. placeholder {0}: other.number
-#. placeholder {0}: run.number
-#. placeholder {1}: outcomeLabel(other.outcome).toLowerCase()
-#. placeholder {1}: outcomeLabel(run.outcome)
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Result {0}, {1}"
-msgstr ""
-
-#. placeholder {0}: cited.number
-#. placeholder {0}: run.number
-#. placeholder {1}: citedIdea.number
-#. placeholder {1}: idea.number
-#: src/lib/session-export/study/science-findings.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "result {0}, idea {1}"
-msgstr ""
-
-#. placeholder {0}: run.number
-#. placeholder {1}: run.text
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Result {0}: {1}"
-msgstr ""
-
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Result details"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Result digest"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Result digest (SHA-256)"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Result recorded"
 msgstr ""
 
 #: src/components/clio/command-menu.tsx
@@ -43358,10 +42268,6 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgid "root"
-msgstr ""
-
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Routed to you"
 msgstr ""
@@ -43574,15 +42480,6 @@ msgstr ""
 msgid "Run Shell"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Run status"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Run status unknown"
-msgstr ""
-
 #: src/lib/plugin-question.ts
 msgid "Run the flow {flow} of the plugin {plugin}?"
 msgstr ""
@@ -43675,8 +42572,6 @@ msgstr ""
 #: src/lib/local-servers.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Running"
 msgstr ""
 
@@ -43850,10 +42745,6 @@ msgstr ""
 
 #: src/components/clio/service-installation-method.tsx
 msgid "Runs directly on this computer"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Runs have ended; results are waiting to be read until the verdict is recorded."
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
@@ -44629,10 +43520,6 @@ msgstr ""
 msgid "Says yes for you and records it."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Scene state check"
-msgstr ""
-
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Schedule"
@@ -44696,28 +43583,6 @@ msgstr ""
 msgid "Schedules could not be loaded."
 msgstr ""
 
-#: src/lib/session-export/archive-workbench.tsx
-#: src/lib/session-export/study/science-log-view.tsx
-#: src/lib/tool-domain-labels.ts
-msgid "Science log"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Science log entries"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "Science log entries cannot be added to a message yet"
-msgstr ""
-
-#: src/lib/session-export/archive-orchestration.tsx
-msgid "Science log unavailable in this view"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Science log views"
-msgstr ""
-
 #: src/lib/plugin-presentation.ts
 msgid "Science mode adds this plugin to the conversation."
 msgstr ""
@@ -44743,7 +43608,6 @@ msgid "Scientific surrogates can't hold a conversation."
 msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Scope"
 msgstr ""
 
@@ -44762,7 +43626,6 @@ msgstr ""
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/task-activity-row.tsx
-#: src/lib/session-export/study/science-log-sources.tsx
 #: src/routes/workspace-page.tsx
 msgid "Script"
 msgstr ""
@@ -44970,10 +43833,6 @@ msgstr ""
 msgid "Search endpoint actions"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Search entries"
-msgstr ""
-
 #: src/components/clio/model-picker-no-match.tsx
 msgid "Search every model type"
 msgstr ""
@@ -45011,10 +43870,6 @@ msgstr ""
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Search flows"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Search ideas, runs, agents…"
 msgstr ""
 
 #: src/lib/session-export/archive-file-list.tsx
@@ -45424,7 +44279,6 @@ msgstr ""
 
 #: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Seed"
 msgstr ""
 
@@ -45502,7 +44356,6 @@ msgid "Select All"
 msgstr ""
 
 #: src/components/clio/flow-track.tsx
-#: src/lib/session-export/study/science-log-take.tsx
 msgid "Select an entry"
 msgstr ""
 
@@ -46713,10 +45566,6 @@ msgstr ""
 msgid "Show {name} in this picker"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "Show {next} more of {total}"
-msgstr ""
-
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Show {remaining} more"
@@ -46874,14 +45723,6 @@ msgstr ""
 msgid "Show finished work"
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Show full answer"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Show full answer ({count} claims)"
-msgstr ""
-
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr ""
@@ -46892,10 +45733,6 @@ msgstr ""
 
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Show full research question: {cleanName}"
 msgstr ""
 
 #: src/components/clio/flow-payload-section.tsx
@@ -46910,23 +45747,9 @@ msgstr ""
 msgid "Show hidden endpoints ({count})"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Show in conversation"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Show in Explore"
-msgstr ""
-
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Show in Files"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "Show in log"
 msgstr ""
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
@@ -47044,12 +45867,6 @@ msgstr ""
 msgid "Show older changes"
 msgstr ""
 
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
-msgid "Show on the map"
-msgstr ""
-
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add skills"
 msgstr ""
@@ -47080,10 +45897,6 @@ msgstr ""
 
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Show outline"
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "Show overview map"
 msgstr ""
 
 #: src/components/clio/composer-queue.tsx
@@ -47211,10 +46024,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Show the workflow"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Show this call in the conversation"
 msgstr ""
 
 #: src/components/clio/attention-lookup-results.tsx
@@ -48306,7 +47115,6 @@ msgstr ""
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workspace-file-view.tsx
 #: src/lib/composer-reference-domain.ts
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Source"
 msgstr ""
 
@@ -48608,7 +47416,6 @@ msgstr ""
 
 #: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/tool-operation-result.tsx
-#: src/lib/session-export/study/science-log-filter-bar.tsx
 msgid "Standard"
 msgstr ""
 
@@ -49051,10 +47858,6 @@ msgstr ""
 msgid "state value replaced"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Statement"
-msgstr ""
-
 #: src/components/clio/document-workspace.tsx
 msgid "Static HTML document"
 msgstr ""
@@ -49093,13 +47896,8 @@ msgstr ""
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-prompts.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
 #: src/widget-gallery-demos.ts
 msgid "Status"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Status reason: {reason}"
 msgstr ""
 
 #: src/components/clio/managed-services.tsx
@@ -49149,11 +47947,6 @@ msgstr ""
 msgid "Steer while it runs"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-model.ts
-msgctxt "workflow"
-msgid "step"
-msgstr ""
-
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-timeline.tsx
 msgid "Step"
@@ -49161,10 +47954,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "Step {current} of {count}"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "step {step}"
 msgstr ""
 
 #: src/components/clio/school/school-overlay.tsx
@@ -49450,10 +48239,6 @@ msgstr ""
 msgid "Stopped by agent"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Stopped here"
-msgstr ""
-
 #: src/components/clio/plugin-open-waiting.tsx
 msgid "Stopped waiting for {label}"
 msgstr ""
@@ -49503,10 +48288,6 @@ msgstr ""
 #: src/components/clio/sign-in-error-alert.tsx
 #: src/routes/activity-page.tsx
 msgid "Stopping…"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Stops and decisions"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -49686,7 +48467,6 @@ msgid "Streams to"
 msgstr ""
 
 #: src/components/clio/settings-voice.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Strength"
 msgstr ""
@@ -49745,23 +48525,6 @@ msgstr ""
 
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Structured processing"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Study"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Study log query"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-msgid "Study question"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/study-views.tsx
-msgid "Study view"
 msgstr ""
 
 #: src/lib/document-rendition.ts
@@ -49988,7 +48751,6 @@ msgstr ""
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Summary"
 msgstr ""
@@ -50054,12 +48816,6 @@ msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Support case bundle"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Supported"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -50355,14 +49111,7 @@ msgstr ""
 msgid "Taking back…"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Tall"
-msgstr ""
-
 #: src/components/clio/marketplace-submit-dialog.tsx
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-how-we-know.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "Target"
 msgstr ""
 
@@ -50372,25 +49121,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Targets"
-msgstr ""
-
-#. placeholder {0}: numbers.join(', ')
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Targets met under different ideas: {0}"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Targets of an earlier question: {name}"
-msgstr ""
-
-#. placeholder {0}: question.targets.length
-#: src/lib/session-export/study/science-map.tsx
-msgid "Targets, {met} of {0} met"
 msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
@@ -50525,7 +49255,6 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/hooks/use-variant-run-hydration.ts
-#: src/lib/session-export/study/science-log-sources.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Technical details"
 msgstr ""
@@ -50885,10 +49614,6 @@ msgstr ""
 msgid "The agent and its scripts."
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "The agent asks"
-msgstr ""
-
 #: src/lib/peers.ts
 msgid "The agent at this address sends work to another server, so it isn’t used."
 msgstr ""
@@ -51080,14 +49805,6 @@ msgstr ""
 msgid "The agent suggested this value."
 msgstr ""
 
-#: src/lib/session-export/study/science-study-view.ts
-msgid "The agent tried to close the plan and was stopped"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "The agent tried to conclude and was stopped"
-msgstr ""
-
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr ""
@@ -51167,15 +49884,6 @@ msgstr ""
 #: src/lib/behavior-activity.ts
 #: src/lib/plugin-card-text.ts
 msgid "the answer of a subagent"
-msgstr ""
-
-#. placeholder {0}: short(view.humanizeText(row.question), questionLimit)
-#: src/lib/session-export/study/science-findings.tsx
-msgid "the answer of an earlier study: {0}"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "the answer stands on {stoodOn}"
 msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
@@ -51306,16 +50014,8 @@ msgstr ""
 msgid "The call returned no values to show. Technical details has the exact result."
 msgstr ""
 
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "The call's record is not available: {message}"
-msgstr ""
-
 #: src/lib/flow-run-usage.ts
 msgid "the caller’s model"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "The calls behind this result wrote no files"
 msgstr ""
 
 #: src/components/clio/settings-peer-kept-card.tsx
@@ -51534,10 +50234,6 @@ msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The conversation summary prompt is broken, so long conversations may not fit."
-msgstr ""
-
-#: src/lib/session-export/study/study-views.tsx
-msgid "The conversation that attached this view has since deleted its dashboard."
 msgstr ""
 
 #: src/hooks/use-plugin-change.ts
@@ -52592,14 +51288,6 @@ msgstr ""
 msgid "the query took longer than the server allows."
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "the question of an earlier study"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "the question policy, with no person present"
-msgstr ""
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "The recorded curator task cannot be loaded. Its outcome is unknown."
 msgstr ""
@@ -52740,11 +51428,6 @@ msgstr ""
 
 #: src/hooks/use-execution-provenance.ts
 msgid "the result reached the service limit"
-msgstr ""
-
-#. placeholder {0}: run.outcomeField
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "the result's field {0}"
 msgstr ""
 
 #: src/components/clio/default-agents-banner.tsx
@@ -52894,10 +51577,6 @@ msgstr ""
 
 #: src/providers/connection-provider.tsx
 msgid "The saved sign-in could not be removed."
-msgstr ""
-
-#: src/lib/session-export/archive-orchestration.tsx
-msgid "The science log could not be read"
 msgstr ""
 
 #: src/components/clio/image-reach.ts
@@ -53393,10 +52072,6 @@ msgstr ""
 msgid "The strip, by position"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "The study has no answer yet"
-msgstr ""
-
 #: src/components/clio/session-settings-models.tsx
 msgid "The subagent’s own choice"
 msgstr ""
@@ -53700,10 +52375,6 @@ msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The waiting request resumed with your response."
-msgstr ""
-
-#: src/lib/session-export/study/science-map.tsx
-msgid "The whole study, with the part in view outlined. Drag to move the view."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
@@ -54144,11 +52815,6 @@ msgstr ""
 
 #: src/components/clio/child-session-composer.tsx
 msgid "This child conversation is no longer available under this parent."
-msgstr ""
-
-#. placeholder {0}: claimsOf(view.byId.get(start.kind === 'claim' ? start.answer : ''))[start.kind === 'claim' ? start.index : 0]?.cites.map((id) => view.nameOf(id)).join(', ') ?? ''
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "This claim cites no result. It cites: {0}"
 msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
@@ -54673,10 +53339,6 @@ msgstr ""
 msgid "This question was asked by a delegated agent, so its answer can't include attachments. Remove them, or stop answering to send them as a new message."
 msgstr ""
 
-#: src/lib/session-export/study/science-findings.tsx
-msgid "This question was replaced before it was answered."
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This reference does not name a file the service recognizes."
 msgstr ""
@@ -54912,10 +53574,6 @@ msgstr ""
 msgid "This session has not recorded an effective {agent} toolset yet."
 msgstr ""
 
-#: src/lib/session-export/archive-orchestration.tsx
-msgid "This session is not part of a study"
-msgstr ""
-
 #: src/components/clio/settings-runtime.tsx
 msgid "This setting is locked by your organization's policy and cannot be changed locally."
 msgstr ""
@@ -54988,14 +53646,6 @@ msgstr ""
 
 #: src/components/clio/stream-artifact-view.tsx
 msgid "This stream has no address."
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "This study has declared no checks yet."
-msgstr ""
-
-#: src/lib/session-export/study/science-log-view.tsx
-msgid "This study has written no entries yet"
 msgstr ""
 
 #: src/components/clio/agent-item-details.tsx
@@ -55141,10 +53791,6 @@ msgstr ""
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "This view uses a catalog this workspace does not have installed."
-msgstr ""
-
-#: src/lib/session-export/study/study-views.tsx
-msgid "This view's dashboard could not be read."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
@@ -55343,7 +53989,6 @@ msgstr ""
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/observability-dock.tsx
 #: src/components/clio/workbench-list-column.tsx
-#: src/lib/session-export/study/science-log-explore.tsx
 msgid "Timeline"
 msgstr ""
 
@@ -55363,7 +54008,6 @@ msgstr ""
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-prompt-editor.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Title"
 msgstr ""
 
@@ -55560,7 +54204,6 @@ msgstr ""
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/work-kind-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
-#: src/lib/session-export/study/science-log-sources.tsx
 #: src/routes/runs-rows.ts
 msgid "Tool"
 msgstr ""
@@ -55938,10 +54581,6 @@ msgstr ""
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Trace later use"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Trace thread"
 msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
@@ -56792,10 +55431,6 @@ msgstr ""
 msgid "Unnamed"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "unnamed file"
-msgstr ""
-
 #: src/lib/session-export/archive-omissions.tsx
 msgid "Unnamed record"
 msgstr ""
@@ -56921,11 +55556,6 @@ msgstr ""
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Untitled session"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-view.tsx
-#: src/lib/session-export/study/study-views.tsx
-msgid "Untitled view"
 msgstr ""
 
 #: src/components/clio/code/code-diff-inspector.tsx
@@ -57089,10 +55719,6 @@ msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Update link"
-msgstr ""
-
-#: src/components/clio/tool-operation-contract.ts
-msgid "Update log status"
 msgstr ""
 
 #: src/components/clio/source-review-panel.tsx
@@ -57768,7 +56394,6 @@ msgid "Used as"
 msgstr ""
 
 #: src/components/clio/workbench-activity-detail.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Used by"
 msgstr ""
 
@@ -57898,7 +56523,6 @@ msgstr ""
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/ndp-query-fields.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Value"
 msgstr ""
 
@@ -57984,19 +56608,6 @@ msgstr ""
 msgid "Vaults are edited in place"
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Verdict"
-msgstr ""
-
-#: src/lib/session-export/study/science-checks-grid.tsx
-msgid "Verdict read from"
-msgstr ""
-
-#. placeholder {0}: run.outcomeField
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "Verdict read from the result's field {0}"
-msgstr ""
-
 #: src/components/clio/managed-service-target.tsx
 msgid "Verification"
 msgstr ""
@@ -58074,11 +56685,6 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#. placeholder {0}: index + 1
-#: src/lib/session-export/study/science-study-view.ts
-msgid "version {0}"
-msgstr ""
-
 #. placeholder {0}: file.running.version
 #: src/components/clio/my-plugins.tsx
 msgid "Version {0}"
@@ -58148,14 +56754,6 @@ msgstr ""
 msgid "Vertical displacement chart"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Vertical space allotted to items"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-filter-bar.tsx
-msgid "Vertical space for cards and rows: {spaceLabel}"
-msgstr ""
-
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "via {host}"
 msgstr ""
@@ -58203,7 +56801,6 @@ msgstr ""
 #: src/components/clio/plugin-view/view-tab-frame.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
-#: src/lib/session-export/study/science-log-model.ts
 msgid "View"
 msgstr ""
 
@@ -58226,10 +56823,6 @@ msgstr ""
 
 #: src/components/clio/async-task-list.tsx
 msgid "View assignment"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "View call {callId} in transcript"
 msgstr ""
 
 #: src/components/clio/mcp-app-reopen.tsx
@@ -58266,11 +56859,6 @@ msgstr ""
 
 #: src/components/clio/image-resource-view.tsx
 msgid "View image fullscreen"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-#: src/lib/session-export/study/science-log-take.tsx
-msgid "View in transcript"
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
@@ -58372,10 +56960,6 @@ msgstr ""
 msgid "Vision"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Visual inspection"
-msgstr ""
-
 #: src/lib/transcript-message-preview.ts
 msgid "Visual result"
 msgstr ""
@@ -58386,10 +56970,6 @@ msgstr ""
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Visual view suggestion"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-explorer.ts
-msgid "Visualization check"
 msgstr ""
 
 #: src/components/clio/settings-voice.tsx
@@ -58712,10 +57292,6 @@ msgstr ""
 
 #: src/components/clio/unattended-trust-options.ts
 msgid "Waits for you, even on Automatic."
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Waived"
 msgstr ""
 
 #: src/lib/school/catalog.ts
@@ -59390,10 +57966,6 @@ msgstr ""
 msgid "Which browser"
 msgstr ""
 
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "which decided"
-msgstr ""
-
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr ""
@@ -59408,10 +57980,6 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "which tools the agent has"
-msgstr ""
-
-#: src/lib/session-export/study/science-how-we-know.tsx
-msgid "which wrote"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -59439,13 +58007,8 @@ msgstr ""
 msgid "Who you are, for {agent}. Saved only on this computer."
 msgstr ""
 
-#: src/lib/session-export/study/science-map.tsx
-msgid "Whole study"
-msgstr ""
-
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
-#: src/lib/session-export/study/science-log-panel.tsx
 msgid "Why"
 msgstr ""
 
@@ -59577,11 +58140,6 @@ msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "With the agent"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-model.ts
-#: src/lib/session-export/study/science-study-view.ts
-msgid "Withdrawn"
 msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
@@ -60002,10 +58560,6 @@ msgstr ""
 msgid "Worktree files and changes"
 msgstr ""
 
-#: src/lib/session-export/study/science-log-panel.tsx
-msgid "Would be disproved if"
-msgstr ""
-
 #: src/lib/behavior-activity.ts
 msgid "Would have added a note to the answer"
 msgstr ""
@@ -60128,12 +58682,7 @@ msgid "Writing {label}…"
 msgstr ""
 
 #: src/components/clio/session-evidence-projection.ts
-#: src/lib/session-export/study/science-checks-grid.tsx
 msgid "Written"
-msgstr ""
-
-#: src/lib/session-export/study/science-findings.tsx
-msgid "Written after the calls behind a result it cites had begun"
 msgstr ""
 
 #: src/lib/plugin-question.ts
@@ -60166,10 +58715,6 @@ msgstr ""
 
 #: src/components/clio/tool-writing-preview.tsx
 msgid "Written, not started yet"
-msgstr ""
-
-#: src/lib/session-export/study/science-log-sources.tsx
-msgid "Wrote"
 msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
@@ -60234,10 +58779,6 @@ msgstr ""
 
 #: ../packages/view-kit/src/react/status.tsx
 msgid "Yielded"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "you"
 msgstr ""
 
 #: src/components/clio/command-menu-work-groups.tsx
@@ -60403,10 +58944,6 @@ msgstr ""
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "You responded through {displayName}"
-msgstr ""
-
-#: src/lib/session-export/study/science-study-view.ts
-msgid "you said no"
 msgstr ""
 
 #: src/lib/behavior-activity.ts
@@ -60862,7 +59399,6 @@ msgstr ""
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/lib/session-export/study/science-map.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom in"
 msgstr ""
@@ -60888,7 +59424,6 @@ msgstr ""
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/lib/session-export/study/science-map.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom out"
 msgstr ""

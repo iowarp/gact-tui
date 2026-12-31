@@ -183,6 +183,9 @@ test('a study is followed from its question to its report', async ({
   await shot(page, 'checks-1440');
   await result.getByRole('button', { name: 'Show in conversation' }).click();
   await expect(said(page, 'Update log status')).toBeVisible();
+  // The plugin says what the row of its call names.
+  await expect(conversationLog(page).getByText('refuted', { exact: true })).toBeVisible();
+  await shot(page, 'rows-1440');
 
   // Every entry, searched and opened, with its measurement and what produced it.
   await section(page, 'Explore').click();
@@ -249,12 +252,41 @@ test('a study is followed from its question to its report', async ({
   const review = await offline.newPage();
   review.setDefaultTimeout(30_000);
   await review.goto(pathToFileURL(archive).href);
-  await review.getByRole('tab', { name: 'Findings', exact: true }).click();
-  await expect(review.locator('[data-findings-group="answer"]')).toContainText(
+  const kept = review.frameLocator('iframe[aria-label="Science log"]').locator('body');
+  const mode = (name: string) => kept.getByRole('tab', { name, exact: true });
+  await mode('Findings').click();
+  await expect(kept.locator('[data-findings-group="answer"]')).toContainText(
     'The arm length sets the period; the weight does not.',
   );
   await shot(review, 'export-1440');
+  // With what a cited call ran, which the page reads after a click.
+  await mode('Explore').click();
+  await kept.getByRole('searchbox', { name: 'Search entries' }).fill('0.35 m');
+  await kept.locator('[data-entry-row]').filter({ hasText: '11.9 s at 0.35 m' }).first().click();
+  const source = kept.locator('[data-slot="science-entry-detail"]').first();
+  await source.getByText('Provenance & connections').click();
+  await source.getByText('Produced by:').click();
+  await source.getByText('Technical details').first().click();
+  await expect(source.locator('[data-slot="science-call-record"]')).toContainText('CLIO');
+  await shot(review, 'export-call-1440');
   await offline.close();
+  // Without scripts it reads as text, and a person's own script finds it in the JSON.
+  const plain = await browser.newContext({ offline: true, javaScriptEnabled: false });
+  const text = await plain.newPage();
+  await text.goto(pathToFileURL(archive).href);
+  const read = text.locator('#plugin-science-log');
+  await expect(read.getByRole('heading', { name: 'Science Log' })).toBeVisible();
+  await expect(read).toContainText('The arm length sets the period; the weight does not.');
+  await expect(read.getByRole('cell', { name: 'Met', exact: true })).toBeVisible();
+  await expect(read).toContainText('Large swings were not tried');
+  await read.scrollIntoViewIfNeeded();
+  await shot(text, 'export-text-1440');
+  await plain.close();
+  const { plugins } = await apiJson<{
+    plugins: Record<string, { data: { study: string; calls: Record<string, unknown> } }>;
+  }>(request, 'GET', `/v1/sessions/${conversation.sessionId}/export`);
+  expect(plugins['science-log']!.data.study).toBe(study);
+  expect(Object.keys(plugins['science-log']!.data.calls).length).toBeGreaterThan(0);
 
   // Another study builds on this one, and leads back to it.
   const next = await newSession(request, conversation.workspaceId, 'Friction', 'bypass');
