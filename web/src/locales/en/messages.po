@@ -2765,6 +2765,10 @@ msgstr "{count, plural, one {Page {names}} other {Pages {names}}}"
 msgid "{count, plural, one {Published # file to the originals.} other {Published # files to the originals.}}"
 msgstr "{count, plural, one {Published # file to the originals.} other {Published # files to the originals.}}"
 
+#: src/components/clio/behavior-modes.tsx
+msgid "{count, plural, one {Ran once here} other {Ran # times here}}"
+msgstr "{count, plural, one {Ran once here} other {Ran # times here}}"
+
 #: src/lib/connector-presentation.ts
 msgid "{count, plural, one {Ready, # tool} other {Ready, # tools}}"
 msgstr "{count, plural, one {Ready, # tool} other {Ready, # tools}}"
@@ -39222,11 +39226,6 @@ msgstr "ran"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "Ran"
-
-#. How often a behavior ran in this conversation
-#: src/components/clio/behavior-modes.tsx
-msgid "Ran {count} times here"
-msgstr "Ran {count} times here"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"

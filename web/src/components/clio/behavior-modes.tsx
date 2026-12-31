@@ -130,10 +130,7 @@ export function BehaviorModeList({
                             !behavior.enabled
                               ? t`Switched off in its file`
                               : count
-                                ? t({
-                                    message: `Ran ${count} times here`,
-                                    comment: 'How often a behavior ran in this conversation',
-                                  })
+                                ? plural(count, { one: 'Ran once here', other: 'Ran # times here' })
                                 : t`Did not run here yet`
                           }
                           onChange={(mode) => set({ behavior: behavior.id }, mode)}
