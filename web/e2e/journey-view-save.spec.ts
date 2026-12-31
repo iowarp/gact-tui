@@ -40,6 +40,16 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
   cpSync(agentCheckoutPath('tests', 'fixtures', 'view_plugin', 'sample-bench'), plugin, {
     recursive: true,
   });
+  // Another journey may have left this plugin installed from the fixture itself; this one edits
+  // and removes its own copy.
+  const { plugins } = await apiJson<{ plugins: { id: string; marketplace: string }[] }>(
+    request,
+    'GET',
+    '/v1/plugins',
+  );
+  for (const { id, marketplace: installed } of plugins)
+    if (id === 'sample-bench')
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${installed}`);
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
     'POST',
@@ -247,7 +257,10 @@ test('what a page edits is saved by the person alone, and the agent hears of it'
   // person decides; the tab then goes to the version they made, and from that the next is saved.
   const results = await showWorkbenchList(page, 'Artifacts');
   await shot(page, 'artifacts-1440');
-  await results.getByRole('button', { name: /run\.cells/u }).first().click();
+  await results
+    .getByRole('button', { name: /run\.cells/u })
+    .first()
+    .click();
   await expect(cell).toHaveValue('1');
   await cell.fill('7');
   await offer.click();
