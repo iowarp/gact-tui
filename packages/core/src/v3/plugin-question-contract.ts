@@ -274,7 +274,13 @@ export type PluginExample = z.infer<typeof pluginExamplesSchema>['examples'][num
 const settingValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 export type PluginSettingValue = z.infer<typeof settingValueSchema>;
 
-/** `GET /v1/plugins/{marketplace}/{plugin}/settings`: what the person can set for a plugin. */
+const roleModelSchema = z.object({ provider_id: z.string().min(1), model_id: z.string().min(1) });
+export type PluginRoleModel = z.infer<typeof roleModelSchema>;
+
+/**
+ * `GET /v1/plugins/{marketplace}/{plugin}/settings`: what the person can set for a plugin, and
+ * the models they can choose for its roles.
+ */
 export const pluginSettingsSchema = z.object({
   settings: z
     .array(
@@ -290,8 +296,29 @@ export const pluginSettingsSchema = z.object({
       }),
     )
     .default([]),
+  roles: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        title: z.string().default(''),
+        description: z.string().default(''),
+        /** What the plugin suggests: a model of an account, or the helper model of a `role`. */
+        prefers: z
+          .object({
+            model: z.string().default(''),
+            provider: z.string().default(''),
+            role: z.string().default(''),
+          })
+          .default({}),
+        /** The person's choice; null: the suggestion, else the conversation's model. */
+        model: roleModelSchema.nullable().default(null),
+      }),
+    )
+    .default([]),
 });
-export type PluginSetting = z.infer<typeof pluginSettingsSchema>['settings'][number];
+export type PluginSettings = z.infer<typeof pluginSettingsSchema>;
+export type PluginSetting = PluginSettings['settings'][number];
+export type PluginRole = PluginSettings['roles'][number];
 
 /** `session.updated` with `reason: "plugin_updated"`: what became of the plugin files here. */
 export const pluginFilesUpdatedSchema = z.object({

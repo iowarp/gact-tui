@@ -2,6 +2,8 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  agentUrl,
+  apiJson,
   composerInput,
   conversationLog,
   decisionCard,
@@ -13,6 +15,7 @@ import {
   send,
   type ScriptRule,
 } from './real-stack';
+import { REAL_STACK } from './real-stack-ports.mjs';
 
 /*
  * A plugin of the person's own, from its file to what it does: started from an example in
@@ -43,7 +46,7 @@ async function both(page: Page, name: string): Promise<void> {
 const GUARD = `\
 """Guards the runs."""
 
-from clio import On, Plugin, Power, Setting, hook
+from clio import On, Plugin, Power, Role, Setting, hook
 
 
 @hook(On.tool_call, title="Ask before deleting files", tools="shell_bash", may=[Power.ask])
@@ -84,6 +87,7 @@ class RunGuard(Plugin):
     title = "Run guard"
     hooks = [asks, units, counts, message]
     settings = [Setting("limit", "Most rows", 20, description="How many runs a list shows.")]
+    roles = {"summary": Role("Says in a line what a run is about.", title="Summary")}
 `;
 
 const deletes = (user: string, file: string, then: string): ScriptRule[] => [
@@ -104,6 +108,12 @@ test('a behavior is started, accepted, asks, is watched, and its activity is tol
   page,
   request,
 }) => {
+  // The model server is one a person added, so its model can be chosen.
+  await apiJson(request, 'POST', '/v1/providers/servers', {
+    address: `${REAL_STACK.modelUrl}/v1`,
+    preset_id: 'lm_studio',
+  });
+  await request.get(`${agentUrl}/v1/provider-catalog?provider=lm_studio&refresh=true`);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/plugins');
   await page.getByRole('radio', { name: 'My plugins', exact: true }).click(TURN);
@@ -154,8 +164,21 @@ test('a behavior is started, accepted, asks, is watched, and its activity is tol
   await expect(setting.getByRole('button', { name: 'Use the default for Most rows' })).toBeVisible(
     TURN,
   );
-  await setting.scrollIntoViewIfNeeded();
+  // The model of a job the plugin has: the conversation's until the person chooses.
+  const role = pane.locator('[data-slot="plugin-role"]');
+  await expect(role).toContainText("The conversation's model");
+  await role.getByRole('button', { name: 'Summary', exact: true }).click();
+  const models = page.getByRole('dialog', { name: 'Choose the model for Summary' });
+  await models.getByPlaceholder('Search providers and models').fill('clio-scripted');
+  await models
+    .getByRole('option', { name: /clio-scripted/u })
+    .first()
+    .click(TURN);
+  await expect(role).toContainText('clio-scripted', TURN);
+  await role.scrollIntoViewIfNeeded();
   await both(page, 'in-use');
+  await role.getByRole('button', { name: 'Use the default for Summary' }).click();
+  await expect(role).toContainText("The conversation's model", TURN);
 
   await scriptModel(request, [
     ...deletes('delete the old run', 'old.h5', 'It is gone.'),

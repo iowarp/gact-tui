@@ -13649,6 +13649,10 @@ msgstr "Elegir el modelo rápido"
 msgid "choose the model"
 msgstr "elegir el modelo"
 
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Choose the model for {label}"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Choose the model it runs on."
 msgstr "Elige el modelo con el que se ejecuta."
@@ -26011,7 +26015,7 @@ msgstr "No se creó: {0}"
 msgid "It was not declined"
 msgstr "No se rechazó"
 
-#. placeholder {0}: save.error.message
+#. placeholder {0}: error.message
 #: src/components/clio/plugin-settings-form.tsx
 msgid "It was not saved: {0}"
 msgstr "No se guardó: {0}"
@@ -26189,6 +26193,10 @@ msgstr "Sus entradas se conocen cuando una conversación carga la herramienta."
 #: src/lib/shortcuts/catalog.ts
 msgid "Its menu"
 msgstr "Su menú"
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its models"
+msgstr ""
 
 #: src/components/clio/my-plugin-start-dialog.tsx
 msgid "Its name"
@@ -48778,6 +48786,11 @@ msgstr "Sugerido a partir de tus conversaciones"
 msgid "Suggested plugins"
 msgstr "Complementos sugeridos"
 
+#. placeholder {0}: provider ? `${provider}/${model}` : model
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Suggested: {0}"
+msgstr ""
+
 #: ../packages/view-kit/src/react/command.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -50319,6 +50332,10 @@ msgstr "La conversación de la que vienes"
 msgid "The conversation's agent appears after you send your first message."
 msgstr "El agente de la conversación aparece después de que envíes tu primer mensaje."
 
+#: src/components/clio/plugin-settings-form.tsx
+msgid "The conversation's model"
+msgstr ""
+
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "The conversations of a workspace"
 msgstr "Las conversaciones de un espacio de trabajo"
@@ -50698,6 +50715,10 @@ msgstr "No se pudo leer el JSON de glTF."
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "The GPUs this deployment may use"
 msgstr "Las GPU que puede usar esta implementación"
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "The helper model for {role}"
+msgstr ""
 
 #: src/components/clio/observability-provenance.tsx
 msgid "The history cannot confirm completion or duration for those records."
