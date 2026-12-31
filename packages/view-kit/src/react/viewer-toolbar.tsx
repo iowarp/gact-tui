@@ -19,6 +19,7 @@ export function ToolbarAction({
   children,
   size,
   primary = false,
+  ofView = false,
   ...props
 }: Omit<IconButtonProps, 'icon' | 'size'> & {
   children: ReactNode;
@@ -26,6 +27,8 @@ export function ToolbarAction({
   size?: ComponentProps<typeof Button>['size'];
   /** Primary viewer controls (like PDF zoom) stay out of the early `tools` fold. */
   primary?: boolean;
+  /** A plugin page's own button: it folds before Copy and Download do. */
+  ofView?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const pressed = props['aria-pressed'];
@@ -45,14 +48,14 @@ export function ToolbarAction({
           disabled: Boolean(props.disabled) || Boolean(props.disabledReason),
           reason: props.disabledReason,
           checked: pressed === undefined ? undefined : pressed === true || pressed === 'true',
-          fold: primary ? 'zoom' : 'tools',
+          fold: primary ? 'zoom' : ofView ? 'view' : 'tools',
         },
   );
   return (
     <TooltipProvider>
       <IconButton
         ref={button}
-        data-frame-tool={stayInBar ? undefined : ''}
+        data-frame-tool={stayInBar ? undefined : ofView ? 'view' : ''}
         label={label}
         icon={children}
         size={size === 'icon-xs' ? 'sm' : 'default'}

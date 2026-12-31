@@ -158,7 +158,7 @@ function ViewButton({
 /**
  * The page's own buttons, each with its name, in a row above the page: they are the view's
  * controls, not CLIO's. A page with one button has no row: that button is one of the toolbar's
- * icons, named on hover, and folds into More with the others when the bar is narrow.
+ * icons, named on hover, and folds into More before Copy and Download when the bar is narrow.
  */
 export function PageButtons({
   buttons,
@@ -230,6 +230,7 @@ export function PageControls({
             aria-pressed={lone.pressed}
             disabled={lone.disabled}
             label={lone.label}
+            ofView
             onClick={() => session.control(lone.id)}
           >
             {createElement(viewIcon(lone.icon), { 'aria-hidden': true })}
