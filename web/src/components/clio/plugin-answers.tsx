@@ -8,7 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@clio/view-kit/react/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@clio/view-kit/react/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   APPLIES_TO,
