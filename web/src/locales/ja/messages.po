@@ -2317,10 +2317,6 @@ msgstr "{count, plural, other {提案可能 # 件}}"
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr "{count, plural, other {自動動作#件}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# blocked} other {# blocked}}"
-msgstr "{count, plural, one {# 件ブロック} other {# 件ブロック}}"
-
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {#件のカタログ} other {#件のカタログ}}"
@@ -2386,10 +2382,6 @@ msgstr "{count, plural, other {#日}}"
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr "{count, plural, other {ドキュメント # 件}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# done} other {# done}}"
-msgstr "{count, plural, one {# 件完了} other {# 件完了}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr "{count, plural, other {メールアドレス # 件}}"
@@ -2402,10 +2394,6 @@ msgstr "{count, plural, one {#件のエントリー} other {#件のエントリ�
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {#件の事実} other {#件の事実}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# failed} other {# failed}}"
-msgstr "{count, plural, one {# 件失敗} other {# 件失敗}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/tool-operation.ts
@@ -2493,10 +2481,6 @@ msgstr "{count, plural, other {# 個のパッケージがステージ済みで�
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {#ページ} other {#ページ}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# partial} other {# partial}}"
-msgstr "{count, plural, one {# 件一部完了} other {# 件一部完了}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# phone number} other {# phone numbers}}"
 msgstr "{count, plural, other {電話番号 # 件}}"
@@ -2548,10 +2532,6 @@ msgstr "{count, plural, one {#件の結果} other {#件の結果}}"
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {#行} other {#行}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# running} other {# running}}"
-msgstr "{count, plural, one {# 件実行中} other {# 件実行中}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# section} other {# sections}}"
@@ -2611,10 +2591,6 @@ msgstr "{count, plural, one {#個のツール} other {#個のツール}}"
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, other {バージョン # 件}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# waiting} other {# waiting}}"
-msgstr "{count, plural, one {# 件待機中} other {# 件待機中}}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# web address password} other {# web address passwords}}"
@@ -2767,12 +2743,6 @@ msgstr "{count} ({detail})"
 #: src/lib/job-charge.ts
 msgid "{count} (exclusive)"
 msgstr "{count}（専有）"
-
-#. A count of steps and their state, e.g. "3 skipped"
-#. placeholder {0}: state.word
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count} {0}"
-msgstr "{count} {0}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count} {item}"
@@ -3424,10 +3394,6 @@ msgstr "{returned}件中{kept}件を保持"
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr "{returned}件中{kept}件を保持、{excluded}件を除外"
 
-#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
-msgid "{key}+scroll or pinch to zoom, drag to pan"
-msgstr "{key}+スクロールまたはピンチでズーム、ドラッグでパン"
-
 #: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr "{kind, select, email {メールの下書き} slack {Slackの下書き} other {テキストの下書き}}"
@@ -3834,10 +3800,6 @@ msgstr "{matches}個のモデルが一致"
 msgid "{matches} of {total} models match"
 msgstr "{total}件中{matches}件のモデルが一致"
 
-#: src/components/clio/voice-copy.ts
-msgid "{mbps} MB/s"
-msgstr "{mbps} MB/秒"
-
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr "{member}（この会話にはありません）"
@@ -3873,18 +3835,6 @@ msgstr "{message}会話は引き続き利用でき、このビューでは何も
 #: src/lib/session-export/archive-evidence.tsx
 msgid "{messageLabel}, {toolLabel}, {eventLabel}"
 msgstr "{messageLabel}、{toolLabel}、{eventLabel}"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: available"
-msgstr "{method}：利用可能"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: not offered"
-msgstr "{method}：提供なし"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: unavailable here"
-msgstr "{method}：ここでは利用不可"
 
 #. A duration in milliseconds
 #: ../packages/view-kit/src/react/format.ts
@@ -8099,11 +8049,6 @@ msgstr "{source}のキーを追加"
 msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
 msgstr "「追加」から「マーケットプレイス…」を選ぶと、ラボが git リポジトリやフォルダーで共有するプラグインを取得します。サードパーティのマーケットプレイスのプラグインは、信頼すると読み込まれます。"
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "added"
-msgstr "追加"
-
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -8178,10 +8123,6 @@ msgstr "{step} を追加しました。"
 #: src/lib/behavior-activity.ts
 msgid "Added a note to the answer"
 msgstr "回答にメモを追加しました"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "added after you approved it"
-msgstr "承認後に追加"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Added as {status}"
@@ -8693,10 +8634,6 @@ msgstr "エージェントを利用できません"
 #: src/lib/extension-library-entries.ts
 msgid "Agents wait for trust"
 msgstr "エージェントの信頼待ち"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "AI & Provenance Disclosure"
-msgstr "AI および来歴の開示"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
@@ -9608,7 +9545,6 @@ msgstr "どこでも"
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "APIキー"
 
@@ -9920,10 +9856,6 @@ msgstr "{mode}で承認しました、コンテキストをクリア済み"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Approved model providers"
 msgstr "承認済みモデルプロバイダー"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Approved model providers: {providers}"
-msgstr "承認済みモデルプロバイダー: {providers}"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Approved model providers: {providers}."
@@ -10803,10 +10735,6 @@ msgstr "入力待ち"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting input"
 msgstr "入力待ち"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "awaiting your approval"
-msgstr "承認待ち"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "AWS profile"
@@ -12081,10 +12009,6 @@ msgstr "保留中のメッセージをキャンセル"
 msgid "Cancel recording shortcut"
 msgstr "ショートカット記録をキャンセル"
 
-#: src/components/clio/flow-run-edits.ts
-msgid "cancel refused: {reason}"
-msgstr "キャンセルが拒否されました：{reason}"
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Cancel schedule"
@@ -12193,10 +12117,6 @@ msgstr "キャンセル済み"
 #: src/components/clio/flow-run-edits.ts
 msgid "Cancelled {step} before it ran."
 msgstr "実行前に {step} をキャンセルしました。"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "cancelled before it ran"
-msgstr "実行前にキャンセル"
 
 #: src/components/clio/message-row-actions.tsx
 msgid "Cancelling pending message"
@@ -15014,10 +14934,6 @@ msgstr "確認"
 msgid "Confirmations updated"
 msgstr "確認設定を更新しました"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confirmed"
-msgstr "確認済み"
-
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -17685,7 +17601,6 @@ msgstr "認証情報の保存状態を読み込めませんでした。"
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
-#: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr "認証情報"
 
@@ -20698,10 +20613,6 @@ msgstr "ボールトのパスフレーズを入力してください。"
 msgid "Enterprise and academic seat-backed models via GitHub authentication."
 msgstr "GitHub 認証による企業・学術シート向けモデル。"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Enterprise managed"
-msgstr "企業管理"
-
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
 msgid "Entire service"
@@ -22476,7 +22387,6 @@ msgid "For"
 msgstr "期間"
 
 #: src/components/clio/tool-operation.ts
-#: src/components/clio/tool-presentation.ts
 msgid "for “{query}”"
 msgstr "「{query}」について"
 
@@ -26435,7 +26345,6 @@ msgid "Job output on {site}"
 msgstr "{site} のジョブ出力"
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "ジョブ"
 
@@ -31285,10 +31194,6 @@ msgstr "関連付けられたアプリはありません"
 msgid "No attached document passages or images found"
 msgstr "添付ドキュメントの抜粋や画像は見つかりませんでした"
 
-#: src/components/ai-elements/attachments.tsx
-msgid "No attachments"
-msgstr "添付ファイルなし"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "No automations in any conversation"
 msgstr "どの会話にもオートメーションはありません"
@@ -32847,14 +32752,6 @@ msgstr "通常のファイルではありません"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not a workspace file"
 msgstr "ワークスペースのファイルではありません"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: {reason}"
-msgstr "追加されませんでした：{reason}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: you declined it"
-msgstr "追加されませんでした：拒否しました"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
@@ -35546,7 +35443,6 @@ msgstr "組織とテレメトリ"
 msgid "Organization filter"
 msgstr "組織フィルター"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
@@ -35588,10 +35484,6 @@ msgstr "組織ポリシーの設定は Hub サーバーに接続している場�
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "組織ポリシー既定値"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Organization policy: {policy} ({org})"
-msgstr "組織ポリシー: {policy}（{org}）"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36320,10 +36212,6 @@ msgstr "保留中"
 msgid "Pending attachments"
 msgstr "保留中の添付ファイル"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pending database check"
-msgstr "データベース確認待ち"
-
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr "保留中のリクエスト"
@@ -36443,14 +36331,6 @@ msgstr "権限：{permissions}、この会話用に変更済み"
 #: src/components/clio/tool-operation.ts
 msgid "Personal"
 msgstr "個人"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal default"
-msgstr "個人既定"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal workstation"
-msgstr "個人ワークステーション"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Phase"
@@ -37567,14 +37447,6 @@ msgstr "製品"
 msgid "Product website"
 msgstr "製品のウェブサイト"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: disabled (all operational records remain local)."
-msgstr "運用テレメトリ: 無効（すべての運用記録はローカルに保持されます）。"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
-msgstr "運用テレメトリ: メタデータのみの運用指標（プロンプト、出力、ソースコードは送信されません）。"
-
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -37764,11 +37636,6 @@ msgstr "プロンプト、回答、ソースコード、ファイル内容、個
 msgid "Propose memory change"
 msgstr "メモリーの変更を提案"
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "proposed"
-msgstr "提案済み"
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed"
 msgstr "提案済み"
@@ -37938,10 +37805,6 @@ msgstr "{displayName}の来歴"
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
 msgstr "来歴レコード"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
-msgstr "来歴追跡: エージェントステップは {agentic}、科学成果物は {artifacts}。"
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Provenance verified"
@@ -42677,10 +42540,6 @@ msgstr "実行場所：{folder}"
 msgid "Running jobs"
 msgstr "実行中のジョブ"
 
-#: src/components/clio/managed-service-identity.tsx
-msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr "実行中とは、サービスが応答していることを意味します。接続すると{agent}から利用できるようになります。サービスを停止しても構成は削除されません。"
-
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr "実行中"
@@ -46423,10 +46282,6 @@ msgstr "アカウントからサインアウトしますか？"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign out…"
 msgstr "サインアウト…"
-
-#: src/lib/provider-availability.ts
-msgid "Sign-in"
-msgstr "サインイン"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Sign-in cancelled"
@@ -55558,7 +55413,6 @@ msgstr "コアのピン留めを解除"
 msgid "Unpriced (no price stated)"
 msgstr "価格なし (価格の記載なし)"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "接続できません"
@@ -56213,10 +56067,6 @@ msgstr "このコンピューターのフォルダーを使用"
 msgid "Use a port from 1 to 65535, like github.com:22."
 msgstr "1〜65535のポートを指定してください(例: github.com:22)。"
 
-#: src/components/clio/settings-access-rule-model.ts
-msgid "Use a whole number."
-msgstr "整数を入力してください。"
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Use a ZIP smaller than 2 MiB, or add its repository"
 msgstr "2 MiB未満のZIPを使うか、そのリポジトリを追加してください"
@@ -56513,10 +56363,6 @@ msgstr "ユーザーメッセージ"
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
 msgstr "ユーザーのリクエスト"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "User-selected providers"
-msgstr "ユーザー選択プロバイダー"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Username"

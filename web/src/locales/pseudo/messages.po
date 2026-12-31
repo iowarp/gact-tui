@@ -2316,10 +2316,6 @@ msgstr ""
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr ""
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# blocked} other {# blocked}}"
-msgstr ""
-
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr ""
@@ -2385,10 +2381,6 @@ msgstr ""
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr ""
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# done} other {# done}}"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr ""
@@ -2400,10 +2392,6 @@ msgstr ""
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
-msgstr ""
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# failed} other {# failed}}"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
@@ -2492,10 +2480,6 @@ msgstr ""
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr ""
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# partial} other {# partial}}"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# phone number} other {# phone numbers}}"
 msgstr ""
@@ -2546,10 +2530,6 @@ msgstr ""
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
-msgstr ""
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# running} other {# running}}"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -2609,10 +2589,6 @@ msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# version} other {# versions}}"
-msgstr ""
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# waiting} other {# waiting}}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -2765,12 +2741,6 @@ msgstr ""
 
 #: src/lib/job-charge.ts
 msgid "{count} (exclusive)"
-msgstr ""
-
-#. A count of steps and their state, e.g. "3 skipped"
-#. placeholder {0}: state.word
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count} {0}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -3423,10 +3393,6 @@ msgstr ""
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr ""
 
-#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
-msgid "{key}+scroll or pinch to zoom, drag to pan"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr ""
@@ -3833,10 +3799,6 @@ msgstr ""
 msgid "{matches} of {total} models match"
 msgstr ""
 
-#: src/components/clio/voice-copy.ts
-msgid "{mbps} MB/s"
-msgstr ""
-
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr ""
@@ -3871,18 +3833,6 @@ msgstr ""
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "{messageLabel}, {toolLabel}, {eventLabel}"
-msgstr ""
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: available"
-msgstr ""
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: not offered"
-msgstr ""
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: unavailable here"
 msgstr ""
 
 #. A duration in milliseconds
@@ -8091,11 +8041,6 @@ msgstr ""
 msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
 msgstr ""
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "added"
-msgstr ""
-
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -8169,10 +8114,6 @@ msgstr ""
 
 #: src/lib/behavior-activity.ts
 msgid "Added a note to the answer"
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "added after you approved it"
 msgstr ""
 
 #: src/components/clio/tool-result-primitives.tsx
@@ -8684,10 +8625,6 @@ msgstr ""
 
 #: src/lib/extension-library-entries.ts
 msgid "Agents wait for trust"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "AI & Provenance Disclosure"
 msgstr ""
 
 #: src/components/clio/session-behavior-options.ts
@@ -9600,7 +9537,6 @@ msgstr ""
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/provider-availability.ts
 msgid "API key"
 msgstr ""
 
@@ -9911,10 +9847,6 @@ msgstr ""
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Approved model providers"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Approved model providers: {providers}"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -10794,10 +10726,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting input"
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "awaiting your approval"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -12073,10 +12001,6 @@ msgstr ""
 msgid "Cancel recording shortcut"
 msgstr ""
 
-#: src/components/clio/flow-run-edits.ts
-msgid "cancel refused: {reason}"
-msgstr ""
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Cancel schedule"
@@ -12184,10 +12108,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-edits.ts
 msgid "Cancelled {step} before it ran."
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "cancelled before it ran"
 msgstr ""
 
 #: src/components/clio/message-row-actions.tsx
@@ -15006,10 +14926,6 @@ msgstr ""
 msgid "Confirmations updated"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confirmed"
-msgstr ""
-
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -17677,7 +17593,6 @@ msgstr ""
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
-#: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr ""
 
@@ -20690,10 +20605,6 @@ msgstr ""
 msgid "Enterprise and academic seat-backed models via GitHub authentication."
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Enterprise managed"
-msgstr ""
-
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
 msgid "Entire service"
@@ -22468,7 +22379,6 @@ msgid "For"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
-#: src/components/clio/tool-presentation.ts
 msgid "for “{query}”"
 msgstr ""
 
@@ -26418,7 +26328,6 @@ msgid "Job output on {site}"
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr ""
 
@@ -31268,10 +31177,6 @@ msgstr ""
 msgid "No attached document passages or images found"
 msgstr ""
 
-#: src/components/ai-elements/attachments.tsx
-msgid "No attachments"
-msgstr ""
-
 #: src/components/clio/automations-explorer.tsx
 msgid "No automations in any conversation"
 msgstr ""
@@ -32829,14 +32734,6 @@ msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not a workspace file"
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: {reason}"
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: you declined it"
 msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
@@ -35529,7 +35426,6 @@ msgstr ""
 msgid "Organization filter"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
@@ -35570,10 +35466,6 @@ msgstr ""
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Organization policy: {policy} ({org})"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -36303,10 +36195,6 @@ msgstr ""
 msgid "Pending attachments"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pending database check"
-msgstr ""
-
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr ""
@@ -36425,14 +36313,6 @@ msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "Personal"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal default"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal workstation"
 msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
@@ -37550,14 +37430,6 @@ msgstr ""
 msgid "Product website"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: disabled (all operational records remain local)."
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
-msgstr ""
-
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -37747,11 +37619,6 @@ msgstr ""
 msgid "Propose memory change"
 msgstr ""
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "proposed"
-msgstr ""
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed"
 msgstr ""
@@ -37920,10 +37787,6 @@ msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
 msgstr ""
 
 #: src/components/clio/managed-service-identity.tsx
@@ -42660,10 +42523,6 @@ msgstr ""
 msgid "Running jobs"
 msgstr ""
 
-#: src/components/clio/managed-service-identity.tsx
-msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr ""
-
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr ""
@@ -46405,10 +46264,6 @@ msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign out…"
-msgstr ""
-
-#: src/lib/provider-availability.ts
-msgid "Sign-in"
 msgstr ""
 
 #: src/components/clio/mcp-sign-in.tsx
@@ -55540,7 +55395,6 @@ msgstr ""
 msgid "Unpriced (no price stated)"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr ""
@@ -56195,10 +56049,6 @@ msgstr ""
 msgid "Use a port from 1 to 65535, like github.com:22."
 msgstr ""
 
-#: src/components/clio/settings-access-rule-model.ts
-msgid "Use a whole number."
-msgstr ""
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Use a ZIP smaller than 2 MiB, or add its repository"
 msgstr ""
@@ -56494,10 +56344,6 @@ msgstr ""
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "User-selected providers"
 msgstr ""
 
 #: src/components/clio/ssh-host-dialog.tsx

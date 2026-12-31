@@ -2317,10 +2317,6 @@ msgstr "{count, plural, one {# disponible para sugerir} other {# disponibles par
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr "{count, plural, one {# comportamiento} other {# comportamientos}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# blocked} other {# blocked}}"
-msgstr "{count, plural, one {# bloqueado} other {# bloqueados}}"
-
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {# catálogo} other {# catálogos}}"
@@ -2386,10 +2382,6 @@ msgstr "{count, plural, one {# día} other {# días}}"
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr "{count, plural, one {# documento} other {# documentos}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# done} other {# done}}"
-msgstr "{count, plural, one {# hecho} other {# hechos}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr "{count, plural, one {# dirección de correo} other {# direcciones de correo}}"
@@ -2402,10 +2394,6 @@ msgstr "{count, plural, one {# entrada} other {# entradas}}"
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {# dato} other {# datos}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# failed} other {# failed}}"
-msgstr "{count, plural, one {# fallido} other {# fallidos}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/tool-operation.ts
@@ -2493,10 +2481,6 @@ msgstr "{count, plural, one {# paquete está preparado: {list}} other {# paquete
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# página} other {# páginas}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# partial} other {# partial}}"
-msgstr "{count, plural, one {# parcial} other {# parciales}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# phone number} other {# phone numbers}}"
 msgstr "{count, plural, one {# número de teléfono} other {# números de teléfono}}"
@@ -2548,10 +2532,6 @@ msgstr "{count, plural, one {# resultado} other {# resultados}}"
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# fila} other {# filas}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# running} other {# running}}"
-msgstr "{count, plural, one {# en ejecución} other {# en ejecución}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# section} other {# sections}}"
@@ -2611,10 +2591,6 @@ msgstr "{count, plural, one {# herramienta} other {# herramientas}}"
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# versión} other {# versiones}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# waiting} other {# waiting}}"
-msgstr "{count, plural, one {# en espera} other {# en espera}}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# web address password} other {# web address passwords}}"
@@ -2767,12 +2743,6 @@ msgstr "{count} ({detail})"
 #: src/lib/job-charge.ts
 msgid "{count} (exclusive)"
 msgstr "{count} (exclusivo)"
-
-#. A count of steps and their state, e.g. "3 skipped"
-#. placeholder {0}: state.word
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count} {0}"
-msgstr "{count} {0}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count} {item}"
@@ -3424,10 +3394,6 @@ msgstr "{kept} conservados de {returned}"
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr "{kept} conservados de {returned}, {excluded} excluidos"
 
-#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
-msgid "{key}+scroll or pinch to zoom, drag to pan"
-msgstr "{key}+desplazamiento o pellizcar para hacer zoom, arrastrar para desplazar"
-
 #: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr "{kind, select, email {borrador de correo} slack {borrador de Slack} other {borrador de texto}}"
@@ -3834,10 +3800,6 @@ msgstr "{matches} modelos coinciden"
 msgid "{matches} of {total} models match"
 msgstr "{matches} de {total} modelos coinciden"
 
-#: src/components/clio/voice-copy.ts
-msgid "{mbps} MB/s"
-msgstr "{mbps} MB/s"
-
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr "{member} (no está en esta conversación)"
@@ -3873,18 +3835,6 @@ msgstr "{message} La conversación sigue disponible y esta vista no realizó nin
 #: src/lib/session-export/archive-evidence.tsx
 msgid "{messageLabel}, {toolLabel}, {eventLabel}"
 msgstr "{messageLabel}, {toolLabel}, {eventLabel}"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: available"
-msgstr "{method}: disponible"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: not offered"
-msgstr "{method}: no ofrecido"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: unavailable here"
-msgstr "{method}: no disponible aquí"
 
 #. A duration in milliseconds
 #: ../packages/view-kit/src/react/format.ts
@@ -8099,11 +8049,6 @@ msgstr "Añade tu clave de {source}"
 msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
 msgstr "Añadir y luego Catálogo de complementos… trae los plugins que tu laboratorio comparte desde un repositorio git o una carpeta. Los plugins de un marketplace de terceros se cargan cuando confías en él."
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "added"
-msgstr "añadido"
-
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -8178,10 +8123,6 @@ msgstr "Se añadió {step}."
 #: src/lib/behavior-activity.ts
 msgid "Added a note to the answer"
 msgstr "Añadió una nota a la respuesta"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "added after you approved it"
-msgstr "añadido después de que lo aprobaras"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Added as {status}"
@@ -8693,10 +8634,6 @@ msgstr "Agentes no disponibles"
 #: src/lib/extension-library-entries.ts
 msgid "Agents wait for trust"
 msgstr "Agentes esperan confianza"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "AI & Provenance Disclosure"
-msgstr "Divulgación de IA y procedencia"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
@@ -9608,7 +9545,6 @@ msgstr "En cualquier lugar"
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "Clave de API"
 
@@ -9920,10 +9856,6 @@ msgstr "Aprobado: {mode}, contexto borrado"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Approved model providers"
 msgstr "Proveedores de modelos aprobados"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Approved model providers: {providers}"
-msgstr "Proveedores de modelos aprobados: {providers}"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Approved model providers: {providers}."
@@ -10803,10 +10735,6 @@ msgstr "esperando entrada"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting input"
 msgstr "Esperando entrada"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "awaiting your approval"
-msgstr "esperando tu aprobación"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "AWS profile"
@@ -12081,10 +12009,6 @@ msgstr "Cancelar mensaje pendiente"
 msgid "Cancel recording shortcut"
 msgstr "Cancelar grabación del atajo"
 
-#: src/components/clio/flow-run-edits.ts
-msgid "cancel refused: {reason}"
-msgstr "cancelación rechazada: {reason}"
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Cancel schedule"
@@ -12193,10 +12117,6 @@ msgstr "Cancelado"
 #: src/components/clio/flow-run-edits.ts
 msgid "Cancelled {step} before it ran."
 msgstr "Se canceló {step} antes de que se ejecutara."
-
-#: src/components/clio/flow-run-edits.ts
-msgid "cancelled before it ran"
-msgstr "cancelado antes de ejecutarse"
 
 #: src/components/clio/message-row-actions.tsx
 msgid "Cancelling pending message"
@@ -15014,10 +14934,6 @@ msgstr "Confirmaciones"
 msgid "Confirmations updated"
 msgstr "Confirmaciones actualizadas"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confirmed"
-msgstr "Confirmado"
-
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -17685,7 +17601,6 @@ msgstr "No se pudo cargar el estado del almacenamiento de credenciales."
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
-#: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr "Credenciales"
 
@@ -20698,10 +20613,6 @@ msgstr "Introduce la frase de paso de tu bóveda."
 msgid "Enterprise and academic seat-backed models via GitHub authentication."
 msgstr "Modelos empresariales y académicos mediante autenticación de GitHub."
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Enterprise managed"
-msgstr "Gestionado por empresa"
-
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
 msgid "Entire service"
@@ -22476,7 +22387,6 @@ msgid "For"
 msgstr "Durante"
 
 #: src/components/clio/tool-operation.ts
-#: src/components/clio/tool-presentation.ts
 msgid "for “{query}”"
 msgstr "para «{query}»"
 
@@ -26435,7 +26345,6 @@ msgid "Job output on {site}"
 msgstr "Salida del trabajo en {site}"
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "Trabajos"
 
@@ -31285,10 +31194,6 @@ msgstr "No hay aplicaciones asociadas"
 msgid "No attached document passages or images found"
 msgstr "No se encontraron pasajes ni imágenes de documentos adjuntos"
 
-#: src/components/ai-elements/attachments.tsx
-msgid "No attachments"
-msgstr "Sin adjuntos"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "No automations in any conversation"
 msgstr "No hay automatizaciones en ninguna conversación"
@@ -32847,14 +32752,6 @@ msgstr "No es un archivo normal"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not a workspace file"
 msgstr "No es un archivo del espacio de trabajo"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: {reason}"
-msgstr "no añadido: {reason}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: you declined it"
-msgstr "no añadido: lo rechazaste"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
@@ -35546,7 +35443,6 @@ msgstr "Organización y telemetría"
 msgid "Organization filter"
 msgstr "Filtro de organización"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
@@ -35588,10 +35484,6 @@ msgstr "La configuración de políticas de la organización solo está disponibl
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "Valor predeterminado de política de organización"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Organization policy: {policy} ({org})"
-msgstr "Política de la organización: {policy} ({org})"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36320,10 +36212,6 @@ msgstr "Pendiente"
 msgid "Pending attachments"
 msgstr "Adjuntos pendientes"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pending database check"
-msgstr "Comprobación de base de datos pendiente"
-
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr "Solicitudes pendientes"
@@ -36443,14 +36331,6 @@ msgstr "Permisos: {permissions}, cambiados para esta conversación"
 #: src/components/clio/tool-operation.ts
 msgid "Personal"
 msgstr "Personal"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal default"
-msgstr "Predeterminado personal"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal workstation"
-msgstr "Estación personal"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Phase"
@@ -37567,14 +37447,6 @@ msgstr "Producto"
 msgid "Product website"
 msgstr "Sitio web del producto"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: disabled (all operational records remain local)."
-msgstr "Telemetría de producción: desactivada (todos los registros operativos permanecen locales)."
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
-msgstr "Telemetría de producción: métricas operativas solo de metadatos (no se transmiten prompts, resultados ni código fuente)."
-
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -37764,11 +37636,6 @@ msgstr "Las indicaciones, respuestas, código fuente, contenido de archivos y ru
 msgid "Propose memory change"
 msgstr "Proponer cambio de memoria"
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "proposed"
-msgstr "propuesto"
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed"
 msgstr "Propuesto"
@@ -37938,10 +37805,6 @@ msgstr "Procedencia de {displayName}"
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
 msgstr "Registros de procedencia"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
-msgstr "Seguimiento de procedencia: {agentic} para pasos agénticos; {artifacts} para artefactos científicos."
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Provenance verified"
@@ -42677,10 +42540,6 @@ msgstr "Ejecutándose en: {folder}"
 msgid "Running jobs"
 msgstr "Trabajos en ejecución"
 
-#: src/components/clio/managed-service-identity.tsx
-msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr "En ejecución significa que el servicio responde. Conectar lo pone a disposición {agentNameType, select, common {del agente} other {de {agent}}}; detener el servicio no elimina su configuración."
-
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr "En ejecución ahora"
@@ -46423,10 +46282,6 @@ msgstr "¿Cerrar sesión en la cuenta?"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign out…"
 msgstr "Cerrar sesión…"
-
-#: src/lib/provider-availability.ts
-msgid "Sign-in"
-msgstr "Inicio de sesión"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Sign-in cancelled"
@@ -55558,7 +55413,6 @@ msgstr "Desfijar de Core"
 msgid "Unpriced (no price stated)"
 msgstr "Sin precio (no se indica precio)"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Inaccesible"
@@ -56213,10 +56067,6 @@ msgstr "Usar una carpeta de este equipo"
 msgid "Use a port from 1 to 65535, like github.com:22."
 msgstr "Usa un puerto del 1 al 65535, como github.com:22."
 
-#: src/components/clio/settings-access-rule-model.ts
-msgid "Use a whole number."
-msgstr "Usa un número entero."
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Use a ZIP smaller than 2 MiB, or add its repository"
 msgstr "Usa un ZIP de menos de 2 MiB o añade su repositorio"
@@ -56513,10 +56363,6 @@ msgstr "Mensaje del usuario"
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
 msgstr "Solicitud del usuario"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "User-selected providers"
-msgstr "Proveedores elegidos por el usuario"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Username"

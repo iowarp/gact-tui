@@ -2317,10 +2317,6 @@ msgstr "{count, plural, one {# διαθέσιμο για πρόταση} other {
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr "{count, plural, one {# συμπεριφορά} other {# συμπεριφορές}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# blocked} other {# blocked}}"
-msgstr "{count, plural, one {# αποκλεισμένο} other {# αποκλεισμένα}}"
-
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {# κατάλογος} other {# κατάλογοι}}"
@@ -2386,10 +2382,6 @@ msgstr "{count, plural, one {# ημέρα} other {# ημέρες}}"
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr "{count, plural, one {# έγγραφο} other {# έγγραφα}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# done} other {# done}}"
-msgstr "{count, plural, one {# ολοκληρώθηκε} other {# ολοκληρώθηκαν}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr "{count, plural, one {# διεύθυνση email} other {# διευθύνσεις email}}"
@@ -2402,10 +2394,6 @@ msgstr "{count, plural, one {# καταχώριση} other {# καταχωρίσ
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {# γεγονός} other {# γεγονότα}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# failed} other {# failed}}"
-msgstr "{count, plural, one {# απέτυχε} other {# απέτυχαν}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/tool-operation.ts
@@ -2493,10 +2481,6 @@ msgstr "{count, plural, one {# πακέτο είναι προετοιμασμέ�
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# σελίδα} other {# σελίδες}}"
 
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# partial} other {# partial}}"
-msgstr "{count, plural, one {# μερικό} other {# μερικά}}"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# phone number} other {# phone numbers}}"
 msgstr "{count, plural, one {# αριθμός τηλεφώνου} other {# αριθμοί τηλεφώνου}}"
@@ -2548,10 +2532,6 @@ msgstr "{count, plural, one {# αποτέλεσμα} other {# αποτελέσμ
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# γραμμή} other {# γραμμές}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# running} other {# running}}"
-msgstr "{count, plural, one {# σε εξέλιξη} other {# σε εξέλιξη}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# section} other {# sections}}"
@@ -2611,10 +2591,6 @@ msgstr "{count, plural, one {# εργαλείο} other {# εργαλεία}}"
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# έκδοση} other {# εκδόσεις}}"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count, plural, one {# waiting} other {# waiting}}"
-msgstr "{count, plural, one {# σε αναμονή} other {# σε αναμονή}}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# web address password} other {# web address passwords}}"
@@ -2767,12 +2743,6 @@ msgstr "{count} ({detail})"
 #: src/lib/job-charge.ts
 msgid "{count} (exclusive)"
 msgstr "{count} (αποκλειστικά)"
-
-#. A count of steps and their state, e.g. "3 skipped"
-#. placeholder {0}: state.word
-#: src/components/clio/flow-run-presentation.ts
-msgid "{count} {0}"
-msgstr "{count} {0}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count} {item}"
@@ -3424,10 +3394,6 @@ msgstr "Διατηρήθηκαν {kept} από {returned}"
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr "Διατηρήθηκαν {kept} από {returned}, εξαιρέθηκαν {excluded}"
 
-#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
-msgid "{key}+scroll or pinch to zoom, drag to pan"
-msgstr "{key}+κύλιση ή τσίμπημα για μεγέθυνση, σύρσιμο για μετακίνηση"
-
 #: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr "{kind, select, email {πρόχειρο email} slack {πρόχειρο Slack} other {πρόχειρο κειμένου}}"
@@ -3834,10 +3800,6 @@ msgstr "{matches} μοντέλα ταιριάζουν"
 msgid "{matches} of {total} models match"
 msgstr "{matches} από {total} μοντέλα ταιριάζουν"
 
-#: src/components/clio/voice-copy.ts
-msgid "{mbps} MB/s"
-msgstr "{mbps} MB/s"
-
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr "{member} (όχι σε αυτή τη συνομιλία)"
@@ -3873,18 +3835,6 @@ msgstr "{message} Η συνομιλία παραμένει διαθέσιμη κ
 #: src/lib/session-export/archive-evidence.tsx
 msgid "{messageLabel}, {toolLabel}, {eventLabel}"
 msgstr "{messageLabel}, {toolLabel}, {eventLabel}"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: available"
-msgstr "{method}: διαθέσιμο"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: not offered"
-msgstr "{method}: δεν προσφέρεται"
-
-#: src/components/clio/service-installation-method.tsx
-msgid "{method}: unavailable here"
-msgstr "{method}: μη διαθέσιμο εδώ"
 
 #. A duration in milliseconds
 #: ../packages/view-kit/src/react/format.ts
@@ -8099,11 +8049,6 @@ msgstr "Προσθέστε το κλειδί σας για την πηγή {sour
 msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
 msgstr "Η Προσθήκη και μετά Αγορά πρόσθετων… φέρνει τα plugins που μοιράζεται το εργαστήριό σας από ένα αποθετήριο git ή φάκελο. Τα plugins ενός marketplace τρίτου φορτώνουν μόλις το εμπιστευτείτε."
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "added"
-msgstr "προστέθηκε"
-
 #: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -8178,10 +8123,6 @@ msgstr "Προστέθηκε βήμα {step}."
 #: src/lib/behavior-activity.ts
 msgid "Added a note to the answer"
 msgstr "Πρόσθεσε μια σημείωση στην απάντηση"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "added after you approved it"
-msgstr "προστέθηκε αφού το εγκρίνατε"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Added as {status}"
@@ -8693,10 +8634,6 @@ msgstr "Οι πράκτορες δεν είναι διαθέσιμοι"
 #: src/lib/extension-library-entries.ts
 msgid "Agents wait for trust"
 msgstr "Αναμένει εμπιστοσύνη"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "AI & Provenance Disclosure"
-msgstr "Δήλωση ΤΝ και Προέλευσης"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
@@ -9608,7 +9545,6 @@ msgstr "Οπουδήποτε"
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "Κλειδί API"
 
@@ -9920,10 +9856,6 @@ msgstr "Εγκρίθηκε με {mode}, το πλαίσιο εκκαθαρίστ
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Approved model providers"
 msgstr "Εγκεκριμένοι πάροχοι μοντέλων"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Approved model providers: {providers}"
-msgstr "Εγκεκριμένοι πάροχοι μοντέλων: {providers}"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Approved model providers: {providers}."
@@ -10803,10 +10735,6 @@ msgstr "αναμένει είσοδο"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting input"
 msgstr "Αναμονή εισόδου"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "awaiting your approval"
-msgstr "αναμένει την έγκρισή σας"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "AWS profile"
@@ -12081,10 +12009,6 @@ msgstr "Ακύρωση εκκρεμούς μηνύματος"
 msgid "Cancel recording shortcut"
 msgstr "Ακύρωση καταγραφής συντόμευσης"
 
-#: src/components/clio/flow-run-edits.ts
-msgid "cancel refused: {reason}"
-msgstr "η ακύρωση απορρίφθηκε: {reason}"
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Cancel schedule"
@@ -12193,10 +12117,6 @@ msgstr "Ακυρώθηκε"
 #: src/components/clio/flow-run-edits.ts
 msgid "Cancelled {step} before it ran."
 msgstr "Ακυρώθηκε βήμα {step} πριν εκτελεστεί."
-
-#: src/components/clio/flow-run-edits.ts
-msgid "cancelled before it ran"
-msgstr "ακυρώθηκε πριν εκτελεστεί"
 
 #: src/components/clio/message-row-actions.tsx
 msgid "Cancelling pending message"
@@ -15014,10 +14934,6 @@ msgstr "Επιβεβαιώσεις"
 msgid "Confirmations updated"
 msgstr "Οι επιβεβαιώσεις ενημερώθηκαν"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confirmed"
-msgstr "Επιβεβαιωμένο"
-
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -17685,7 +17601,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση της κατάσταση
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
-#: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr "Διαπιστευτήρια"
 
@@ -20698,10 +20613,6 @@ msgstr "Εισαγάγετε τη φράση πρόσβασης του θησα�
 msgid "Enterprise and academic seat-backed models via GitHub authentication."
 msgstr "Επιχειρησιακά και ακαδημαϊκά μοντέλα μέσω ταυτοποίησης GitHub."
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Enterprise managed"
-msgstr "Επιχειρησιακή διαχείριση"
-
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
 msgid "Entire service"
@@ -22476,7 +22387,6 @@ msgid "For"
 msgstr "Για"
 
 #: src/components/clio/tool-operation.ts
-#: src/components/clio/tool-presentation.ts
 msgid "for “{query}”"
 msgstr "για «{query}»"
 
@@ -26435,7 +26345,6 @@ msgid "Job output on {site}"
 msgstr "Έξοδος εργασίας στην τοποθεσία {site}"
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "Εργασίες"
 
@@ -31285,10 +31194,6 @@ msgstr "Δεν υπάρχουν συσχετισμένες εφαρμογές"
 msgid "No attached document passages or images found"
 msgstr "Δεν βρέθηκαν αποσπάσματα ή εικόνες συνημμένων εγγράφων"
 
-#: src/components/ai-elements/attachments.tsx
-msgid "No attachments"
-msgstr "Χωρίς συνημμένα"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "No automations in any conversation"
 msgstr "Δεν υπάρχουν αυτοματισμοί σε καμία συνομιλία"
@@ -32847,14 +32752,6 @@ msgstr "Δεν είναι κανονικό αρχείο"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not a workspace file"
 msgstr "Δεν είναι αρχείο του χώρου εργασίας"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: {reason}"
-msgstr "δεν προστέθηκε: {reason}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "not added: you declined it"
-msgstr "δεν προστέθηκε: το απορρίψατε"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
@@ -35546,7 +35443,6 @@ msgstr "Οργανισμός και τηλεμετρία"
 msgid "Organization filter"
 msgstr "Φίλτρο οργανισμού"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
@@ -35588,10 +35484,6 @@ msgstr "Η διαμόρφωση πολιτικής οργανισμού είνα
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "Προεπιλογή πολιτικής οργανισμού"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Organization policy: {policy} ({org})"
-msgstr "Πολιτική οργανισμού: {policy} ({org})"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36320,10 +36212,6 @@ msgstr "Σε εκκρεμότητα"
 msgid "Pending attachments"
 msgstr "Συνημμένα σε εκκρεμότητα"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pending database check"
-msgstr "Αναμονή ελέγχου βάσης δεδομένων"
-
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr "Εκκρεμή αιτήματα"
@@ -36443,14 +36331,6 @@ msgstr "Δικαιώματα: {permissions}, άλλαξαν για αυτή τη
 #: src/components/clio/tool-operation.ts
 msgid "Personal"
 msgstr "Προσωπικό"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal default"
-msgstr "Προσωπική προεπιλογή"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Personal workstation"
-msgstr "Προσωπικός σταθμός εργασίας"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Phase"
@@ -37567,14 +37447,6 @@ msgstr "Προϊόν"
 msgid "Product website"
 msgstr "Ιστότοπος προϊόντος"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: disabled (all operational records remain local)."
-msgstr "Τηλεμετρία παραγωγής: ανενεργή (όλα τα λειτουργικά αρχεία παραμένουν τοπικά)."
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
-msgstr "Τηλεμετρία παραγωγής: λειτουργικές μετρικές μόνο μεταδεδομένων (δεν μεταδίδονται προτροπές, αποτελέσματα ή πηγαίος κώδικας)."
-
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -37764,11 +37636,6 @@ msgstr "Προτροπές, απαντήσεις, πηγαίος κώδικας,
 msgid "Propose memory change"
 msgstr "Πρόταση αλλαγής μνήμης"
 
-#: src/components/clio/flow-run-edits.ts
-msgctxt "workflow change"
-msgid "proposed"
-msgstr "προτάθηκε"
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed"
 msgstr "Προτάθηκε"
@@ -37938,10 +37805,6 @@ msgstr "Προέλευση του τεχνουργήματος «{displayName}»
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
 msgstr "Εγγραφές προέλευσης"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
-msgstr "Καταγραφή προέλευσης: {agentic} για βήματα πράκτορα· {artifacts} για επιστημονικά τεχνουργήματα."
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Provenance verified"
@@ -42677,10 +42540,6 @@ msgstr "Εκτελείται στο: {folder}"
 msgid "Running jobs"
 msgstr "Εργασίες σε εξέλιξη"
 
-#: src/components/clio/managed-service-identity.tsx
-msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr "{agentNameType, select, common {«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον πράκτορα· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της.} other {«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον πράκτορα {agent}· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της.}}"
-
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr "Σε εξέλιξη τώρα"
@@ -46423,10 +46282,6 @@ msgstr "Αποσύνδεση από τον λογαριασμό;"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign out…"
 msgstr "Αποσύνδεση…"
-
-#: src/lib/provider-availability.ts
-msgid "Sign-in"
-msgstr "Σύνδεση"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Sign-in cancelled"
@@ -55558,7 +55413,6 @@ msgstr "Ξεκαρφίτσωμα από το Core"
 msgid "Unpriced (no price stated)"
 msgstr "Χωρίς τιμή (δεν αναφέρεται τιμή)"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Μη προσβάσιμο"
@@ -56213,10 +56067,6 @@ msgstr "Χρήση φακέλου σε αυτόν τον υπολογιστή"
 msgid "Use a port from 1 to 65535, like github.com:22."
 msgstr "Χρησιμοποιήστε θύρα από 1 έως 65535, όπως github.com:22."
 
-#: src/components/clio/settings-access-rule-model.ts
-msgid "Use a whole number."
-msgstr "Χρησιμοποιήστε ακέραιο αριθμό."
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Use a ZIP smaller than 2 MiB, or add its repository"
 msgstr "Χρησιμοποιήστε ZIP μικρότερο από 2 MiB ή προσθέστε το αποθετήριό του"
@@ -56513,10 +56363,6 @@ msgstr "Μήνυμα χρήστη"
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
 msgstr "Αίτημα χρήστη"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "User-selected providers"
-msgstr "Πάροχοι επιλεγμένοι από τον χρήστη"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Username"
