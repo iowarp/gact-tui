@@ -12,7 +12,8 @@
 
   This script makes the development pair explicit and repeatable:
     1. resolve the clio-agent ref (default develop) to its full commit;
-    2. build that tree's runtime with its own install/build-gact-runtime.ps1 and
+    2. build that tree's documents helper, which its wheel carries, and its
+       runtime with its own install/build-gact-runtime.ps1, and
        pack it with its own install/pack-gact-runtime.ps1 (reused per commit);
     3. write src-tauri/gact-runtime.pack.json naming that commit and version;
     4. write src-tauri/target/paired-runtime/tauri.paired.conf.json, the overlay
@@ -104,7 +105,8 @@ if ($Rebuild -or -not (Test-Path -LiteralPath $packed) -or -not (Test-Path -Lite
   New-Item -ItemType Directory -Path $tree -Force | Out-Null
   try {
     $treeTar = Join-Path $staging 'src.tar'
-    Invoke-Git ($repoArgs + @('archive', '--format=tar', '-o', $treeTar, $commit)) | Out-Null
+    # The committed bytes, whatever line endings Git gives checkouts: the helper's patches need them.
+    Invoke-Git ($repoArgs + @('-c', 'core.autocrlf=false', 'archive', '--format=tar', '-o', $treeTar, $commit)) | Out-Null
     & tar.exe -xf $treeTar -C $tree
     if ($LASTEXITCODE -ne 0) { throw "pair-dev-runtime: tar.exe exited $LASTEXITCODE" }
     Remove-Item -LiteralPath $treeTar -Force
@@ -112,6 +114,20 @@ if ($Rebuild -or -not (Test-Path -LiteralPath $packed) -or -not (Test-Path -Lite
     $versionLine = Select-String -LiteralPath (Join-Path $tree 'pyproject.toml') -Pattern '^version\s*=\s*"([^"]+)"' |
       Select-Object -First 1
     if (-not $versionLine) { throw 'pair-dev-runtime: pyproject.toml has no version' }
+
+    # The wheel carries the documents helper, a build that Git does not have.
+    $helper = Join-Path $tree 'tools\document-helper'
+    if (Test-Path -LiteralPath $helper) {
+      Push-Location $helper
+      try {
+        & npm.cmd ci --ignore-scripts
+        if ($LASTEXITCODE -ne 0) { throw "pair-dev-runtime: npm ci for the documents helper exited $LASTEXITCODE" }
+        & node.exe build.mjs
+        if ($LASTEXITCODE -ne 0) { throw "pair-dev-runtime: building the documents helper exited $LASTEXITCODE" }
+      } finally {
+        Pop-Location
+      }
+    }
 
     Invoke-Script (Join-Path $tree 'install\build-gact-runtime.ps1') @('-Out', $runtime, '-Source', $tree)
     Invoke-Script (Join-Path $tree 'install\pack-gact-runtime.ps1') @(
