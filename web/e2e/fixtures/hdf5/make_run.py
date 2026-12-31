@@ -1,7 +1,7 @@
 """Write ``run.h5`` and ``raw.h5`` of ``journey-hdf5.spec.ts``: ``python make_run.py [folder]``.
 
 Small, with one of each thing the viewer shows: groups, attributes, a 1-D and a 2-D dataset, a
-3-D stack read by slice, a table of a compound type, a text, and links to another file.
+3-D stack read by slice, a table of a compound type, a text, and links to a file beside it and to one elsewhere.
 """
 
 import sys
@@ -35,6 +35,7 @@ def main(folder: Path) -> None:
         )
         run["note"] = "Second run of the night"
         detector["linked"] = h5py.ExternalLink("raw.h5", "/dark")
+        detector["shared"] = h5py.ExternalLink("../shared/raw.h5", "/dark")
 
 
 if __name__ == "__main__":

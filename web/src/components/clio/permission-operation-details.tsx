@@ -17,7 +17,6 @@ import {
 import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { InfoIcon } from '@/lib/icon-vocabulary';
-import { humanizePluginId } from '@/lib/plugin-presentation';
 import { linkedFileReason } from '@/lib/plugin-question';
 import { cn } from '@/lib/utils';
 import { workspaceFilePath } from '@/lib/workspace-file-path';
@@ -234,7 +233,7 @@ function permissionOperation(
       ? interaction.prompt
       : '';
   const reason =
-    (isLinkedFile ? linkedFileReason(humanizePluginId(text('plugin'))) : '') ||
+    (isLinkedFile ? linkedFileReason(text('plugin')) : '') ||
     access?.reason ||
     text('reason') ||
     text('access_reason') ||

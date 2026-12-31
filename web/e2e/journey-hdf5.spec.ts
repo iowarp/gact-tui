@@ -1,9 +1,11 @@
-import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Download, type FrameLocator, type Page } from '@playwright/test';
 import { openFrameDownloadMenu } from './file-viewer-setup';
 import {
   composerInput,
+  decisionCard,
   newConversation,
   registerRealStack,
   scriptModel,
@@ -199,4 +201,33 @@ test('an object inside an HDF5 file is picked in a message and opened from it', 
     .getByText('run.h5 › /detector/image')
     .click();
   await expect(viewerOf(page).getByRole('figure', { name: 'image' })).toBeVisible();
+});
+
+test('a link into a file elsewhere asks before it is followed', async ({ page, request }) => {
+  // The run is in a project, and what it links to in a folder beside that.
+  const folder = mkdtempSync(join(tmpdir(), 'clio-journey-'));
+  const conversation = await newConversation(request, 'Shared raw data', {
+    root: join(folder, 'project'),
+  });
+  cpSync(join(FILES, 'run.h5'), join(conversation.root, 'run.h5'));
+  cpSync(join(FILES, 'raw.h5'), join(folder, 'shared', 'raw.h5'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'run.h5', exact: true }).click();
+  const viewer = viewerOf(page);
+  const frame = page.getByRole('toolbar', { name: 'File', exact: true });
+  await expect(viewer.getByRole('figure', { name: 'energy' })).toBeVisible();
+  await expect(decisionCard(page, 'permission')).toHaveCount(0);
+
+  await frame.getByRole('button', { name: 'Explorer', exact: true }).click();
+  await viewer.getByRole('treeitem', { name: 'shared', exact: true }).click();
+  const card = decisionCard(page, 'permission');
+  await expect(card).toContainText('outside this workspace');
+  await expect(card).toContainText(join(folder, 'shared', 'raw.h5'));
+  await shot(page, 'link-question-1440');
+  await card.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(frame).toContainText('3 × 4');
+  await expect(viewer.getByRole('figure', { name: 'shared' })).toBeVisible();
+  await shot(page, 'link-followed-1440');
 });
