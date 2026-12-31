@@ -65,6 +65,7 @@ export const cardPartKinds = [
   'tab',
   'viewer',
   'data',
+  'mention',
   'kernel_binding',
 ] as const;
 export type CardPartKind = (typeof cardPartKinds)[number];
@@ -183,6 +184,17 @@ export const pluginViewLineSchema = z.object({
 });
 export type PluginViewLine = z.infer<typeof pluginViewLineSchema>;
 
+/** What a plugin adds to what `@` can name: with `files`, places inside such files. */
+export const pluginNamesLineSchema = z.object({
+  kind: z.literal('names'),
+  name: z.string().min(1),
+  title: z.string().default(''),
+  /** The title in other languages, by language tag. */
+  titles: z.record(z.string(), z.string()).default({}),
+  files: names.default([]),
+});
+export type PluginNamesLine = z.infer<typeof pluginNamesLineSchema>;
+
 const knownLineSchemas = [
   z.object({ kind: z.literal('sees'), ...callFilter }),
   z.object({ kind: z.literal('changes'), ...callFilter, power: word, shows }),
@@ -267,6 +279,7 @@ const knownLineSchemas = [
   z.object({ kind: z.literal('uses'), capability: word }),
   pluginBehaviorLineSchema,
   pluginViewLineSchema,
+  pluginNamesLineSchema,
   z.object({
     kind: z.literal('adds'),
     part: word,

@@ -863,6 +863,7 @@ export type { A2uiAgentCapabilities, CapabilityNegotiation } from './capability-
 export type {
   CommandDefinition,
   CommandKind,
+  CommandResult,
   SummonTargets,
   PromptDefinition,
   PromptProfileDefinition,

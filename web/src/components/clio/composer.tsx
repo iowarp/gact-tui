@@ -1,4 +1,12 @@
-import type { MessageDelivery, UnattendedTrust, WorkspaceReference } from '@clio/core/v3';
+import {
+  CommandResultType,
+  type MessageDelivery,
+  type UnattendedTrust,
+  type WorkspaceReference,
+} from '@clio/core/v3';
+import { useQueryClient } from '@tanstack/react-query';
+import { appendToDraft, withDraftAfter } from '@/hooks/use-composer-draft';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useComposerBehavior } from '@/hooks/use-composer-behavior';
@@ -49,6 +57,7 @@ import { useComposerReferenceController } from './composer-reference-controller'
 import {
   summonReferences,
   toMessagePart,
+  typedPluginItems,
   typedSummons,
   withReferenceMentions,
   type InlineReferenceSelection,
@@ -67,6 +76,7 @@ import {
   useComposerSourceAttachments,
 } from './use-composer-source-attachments';
 import { useSummonTargets } from '@/hooks/use-summon-targets';
+import { listedPluginItems, usePluginMentions } from '@/hooks/use-plugin-mentions';
 import { deleteSavedDraft } from '@/lib/composer-saved-drafts';
 import type { ClioComposerProps } from './composer-types';
 import { useComposerDraftInsertion } from './use-composer-draft-insertion';
@@ -280,6 +290,9 @@ export function ClioComposer({
   const fetchedTargets = useSummonTargets(summonTargetsProp ? '' : (sessionId ?? ''));
   const summonTargets = summonTargetsProp ?? fetchedTargets;
   const summonRows = useMemo(() => summonReferences(summonTargets), [summonTargets]);
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const mentions = usePluginMentions(contextReferences ? workspaceId : '', sessionId);
   const commandQuery = input.trimStart();
   const showCommands = commandQuery.startsWith('/') && !commandQuery.includes(' ');
   const commandPopoverId = `${useId()}-composer-commands`;
@@ -294,6 +307,7 @@ export function ClioComposer({
     editorRef: inputRef,
     focusEditor: focusEditorSoon,
     input,
+    mentions,
     selectedReferences: sourceAttachments.inlineReferences,
     setInput,
     setSelectedReferences: sourceAttachments.setInlineReferences,
@@ -553,12 +567,14 @@ export function ClioComposer({
         <ClioComposerReferenceMenu
           handleRef={composerReferences.menuRef}
           key={composerReferences.pickerOpen ? 'picker' : 'mention'}
+          mentions={mentions}
           onDismiss={composerReferences.dismiss}
           onRestoreFocus={composerReferences.restoreEditorFocus}
           onSelect={composerReferences.select}
           popoverId={composerReferences.popoverId}
           query={composerReferences.query}
           searchInput={composerReferences.pickerOpen}
+          sessionId={sessionId}
           summonTargets={summonTargets}
           summons={summonRows}
           workspaceId={workspaceId}
@@ -645,14 +661,20 @@ export function ClioComposer({
                 toast.error(t`Commands are unavailable for this session`);
                 return;
               }
-              const commandSubmission = picks?.draft?.captureSubmission?.(trimmed);
+              const commandDraft = picks?.draft;
+              const commandSubmission = commandDraft?.captureSubmission?.(trimmed);
               restoreFocusAfterSubmitRef.current = true;
               try {
-                await onCommand({ commandId: command.id, input: parts.join(' ') });
+                const answer = await onCommand({ commandId: command.id, input: parts.join(' ') });
                 if (commandSubmission) {
                   commandSubmission.clearIfUnchanged();
                 } else if (latestInputRef.current.trim() === trimmed) {
                   setInput('');
+                }
+                if (answer?.type === CommandResultType.draft) {
+                  // Into the box of the conversation it ran in, wherever the person is now.
+                  if (commandDraft) appendToDraft(commandDraft, answer.text);
+                  else setInput(withDraftAfter(latestInputRef.current, answer.text));
                 }
               } catch (error) {
                 // PromptInput swallows a rejected submit so the draft survives;
@@ -668,6 +690,13 @@ export function ClioComposer({
               return;
             }
             const picked = selectedReferences.map(({ reference }) => toMessagePart(reference));
+            const typed = typedSummons(text, summonTargets, picked);
+            const listed = listedPluginItems(
+              queryClient,
+              settings.endpoint,
+              sessionId ?? '',
+              workspaceId,
+            );
             const draftSubmission = picks?.draft?.captureSubmission?.(trimmed);
             restoreFocusAfterSubmitRef.current = true;
             setUploadFailure(undefined);
@@ -686,8 +715,10 @@ export function ClioComposer({
                   files,
                   references: [
                     ...picked,
-                    // An `@name` typed in full that exactly names a summon target is one too.
-                    ...typedSummons(text, summonTargets, picked),
+                    // An `@name` typed in full that exactly names a summon target, or what a
+                    // plugin adds, is one too.
+                    ...typed,
+                    ...typedPluginItems(text, listed, [...picked, ...typed]),
                     ...commentSessionParts(annotations),
                   ],
                   // Each typed reference stays where it was typed, as `@path` /
