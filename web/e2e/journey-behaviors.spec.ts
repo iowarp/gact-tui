@@ -5,6 +5,7 @@ import {
   composerInput,
   conversationLog,
   decisionCard,
+  modelJournal,
   newConversation,
   registerRealStack,
   removePluginFile,
@@ -49,13 +50,23 @@ from clio import On, Plugin, Power, Setting, hook
 def asks(ev):
     """Asks before a command that deletes files."""
     if "rm " in ev.arguments["command"]:
-        return hook.ask("This deletes files. Run it?")
+        return hook.ask(
+            "This deletes files. Run it?",
+            options=["Delete", "Delete and list the rest", "Keep them"],
+            approves=["Delete", "Delete and list the rest"],
+        )
 
 
 @hook(On.tool_result, title="Say the units", tools="shell_bash", may=[Power.add])
 def units(ev):
     """Says which unit the runs have."""
     return hook.add("Energies are in keV.")
+
+
+@hook(On.answer, title="Count the words", may=[Power.note])
+def counts(ev):
+    """Says how long the answer is."""
+    return hook.note(f"{len(ev.answer.split())} words.")
 
 
 @hook(On.prompt_submit, title="Mind the message", may=[Power.change, Power.deny])
@@ -71,7 +82,7 @@ class RunGuard(Plugin):
     """Guards the runs of the bench."""
 
     title = "Run guard"
-    hooks = [asks, units, message]
+    hooks = [asks, units, counts, message]
     settings = [Setting("limit", "Most rows", 20, description="How many runs a list shows.")]
 `;
 
@@ -161,8 +172,27 @@ test('a behavior is started, accepted, asks, is watched, and its activity is tol
   await expect(card.getByRole('heading', { name: 'This deletes files. Run it?' })).toBeVisible(
     TURN,
   );
-  await card.getByRole('button', { name: /Yes$/u }).click();
+  // It asks in its own words, with its own answers, and the agent reads the one chosen.
+  await expect(card).toContainText('Ask before deleting files, a behavior of the plugin Run guard');
+  await expect(card).toContainText('rm -f old.h5');
+  await expect(card.getByRole('group', { name: 'Answers' }).getByRole('button')).toHaveText([
+    /Delete$/u,
+    /Delete and list the rest/u,
+    /Keep them/u,
+  ]);
+  await both(page, 'asks');
+  await card.getByRole('button', { name: 'Add a comment' }).click();
+  await card.getByRole('textbox', { name: 'Comment' }).fill('and tell me the size');
+  await card.getByRole('button', { name: 'Delete and list the rest' }).click();
   await expect(log.getByText('It is gone.')).toBeVisible(TURN);
+  expect(existsSync(join(conversation.root, 'old.h5'))).toBe(false);
+  const read = (await modelJournal(request)).map(({ tool_result: result }) => result).join('\n');
+  expect(read).toContain('Delete and list the rest');
+  expect(read).toContain('and tell me the size');
+  // What a behavior did with the answer names it by its title and its plugin.
+  await expect(log.locator('[data-slot="answer-hook-notice"]')).toContainText(
+    'Note from Count the words (Run guard): 3 words.',
+  );
   // The text a behavior gave the agent says whose it is.
   await log.getByRole('button', { name: /^Expand Called 1 tool/u }).click();
   await expect(log.getByText('Added by Say the units (Run guard)')).toBeVisible();
@@ -191,7 +221,7 @@ test('a behavior is started, accepted, asks, is watched, and its activity is tol
   await expect(acts.first()).toContainText('Stopped a message', TURN);
   await expect(
     acts.filter({ hasText: 'Ask before deleting files (Run guard)' }).first(),
-  ).toContainText(/Asked about a call of shell_bash.*You answered: Yes/su);
+  ).toContainText(/Asked about a call of shell_bash.*You answered: Delete and list the rest/su);
   const changed = acts.filter({ hasText: 'Changed a message' });
   await changed.getByRole('button', { name: 'Before and after' }).click();
   await expect(changed).toContainText('Tell me about P123.');
