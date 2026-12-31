@@ -258,6 +258,11 @@ msgstr ""
 msgid "{0, plural, one {# background task} other {# background tasks}}"
 msgstr ""
 
+#. placeholder {0}: behaviors.length
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "{0, plural, one {# behavior} other {# behaviors}}"
+msgstr ""
+
 #. placeholder {0}: capture.bytes_received
 #: src/components/clio/ndp-capture-result.tsx
 msgid "{0, plural, one {# byte retained} other {# bytes retained}}"
@@ -347,6 +352,11 @@ msgstr ""
 #. placeholder {0}: model.downloads
 #: src/components/clio/model-download-search.tsx
 msgid "{0, plural, one {# download} other {# downloads}}"
+msgstr ""
+
+#. placeholder {0}: total - rows.length
+#: src/components/clio/plugin-activity.tsx
+msgid "{0, plural, one {# earlier one is in the exported conversation.} other {# earlier ones are in the exported conversation.}}"
 msgstr ""
 
 #. placeholder {0}: source.pending_edits
@@ -824,8 +834,9 @@ msgstr ""
 
 #. placeholder {0}: sections.steps
 #. placeholder {0}: steps.length
-#. placeholder {0}: tab.activity.length
+#. placeholder {0}: summary.steps
 #: src/components/clio/plan-outline.ts
+#: src/components/clio/turn-timeline.tsx
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{0, plural, one {# step} other {# steps}}"
@@ -888,6 +899,8 @@ msgstr ""
 
 #. placeholder {0}: child.counts.tool_records
 #. placeholder {0}: entry.counts.tool_records
+#. placeholder {0}: summary.tool_calls
+#: src/components/clio/turn-timeline.tsx
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 msgid "{0, plural, one {# tool call} other {# tool calls}}"
@@ -1247,6 +1260,11 @@ msgstr ""
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
 msgstr ""
 
+#. placeholder {0}: steps.length - shown
+#: src/components/clio/turn-timeline.tsx
+msgid "{0, plural, one {Show # more step} other {Show # more steps}}"
+msgstr ""
+
 #. placeholder {0}: tools.length
 #: src/components/clio/session-settings-tools.tsx
 msgid "{0, plural, one {Show # tool} other {Show all # tools}}"
@@ -1402,6 +1420,11 @@ msgstr ""
 #. placeholder {0}: formatDuration(elapsed, 'wall')
 #: src/components/clio/plugin-review-words.tsx
 msgid "{0} so far."
+msgstr ""
+
+#. placeholder {0}: formatNumber(summary.output_tokens)
+#: src/components/clio/turn-timeline.tsx
+msgid "{0} tokens written"
 msgstr ""
 
 #. placeholder {0}: text(artifact['artifact'])
@@ -2123,6 +2146,10 @@ msgstr ""
 msgid "{behavior} ({from})"
 msgstr ""
 
+#: src/lib/behavior-refusal.ts
+msgid "{behavior} stopped this"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "{behavior}, a behavior of the plugin {from}"
 msgstr ""
@@ -2171,6 +2198,30 @@ msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{brief}, {percent}%"
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} answered this message. No model was asked."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} asked the model for another reply."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} changed this before it was sent."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} changed your message before it was sent."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} ended this turn."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "{by} started this turn. You did not send it."
 msgstr ""
 
 #: src/components/clio/task-progress-label.ts
@@ -2338,6 +2389,7 @@ msgstr ""
 msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr ""
@@ -2484,11 +2536,6 @@ msgstr ""
 msgid "{count, plural, one {# matching row} other {# matching rows}}"
 msgstr ""
 
-#: src/components/clio/agent-package-items.ts
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
-
 #: src/components/clio/science-log-model.ts
 msgid "{count, plural, one {# measurement} other {# measurements}}"
 msgstr ""
@@ -2629,6 +2676,8 @@ msgstr ""
 msgid "{count, plural, one {# todo changed} other {# todos changed}}"
 msgstr ""
 
+#: src/components/clio/agent-package-items.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool server} other {# tool servers}}"
 msgstr ""
@@ -3114,6 +3163,10 @@ msgstr ""
 
 #: src/components/clio/composer-references.tsx
 msgid "{file} cannot be read as HDF5 here."
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "{file}, line {line}"
 msgstr ""
 
 #: src/components/clio/composer.tsx
@@ -4064,6 +4117,10 @@ msgid "{n, plural, one {# agent} other {# agents}}"
 msgstr ""
 
 #: src/lib/extension-library-entries.ts
+msgid "{n, plural, one {# behavior} other {# behaviors}}"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# command} other {# commands}}"
 msgstr ""
@@ -4077,18 +4134,12 @@ msgstr ""
 msgid "{n, plural, one {# flow} other {# flows}}"
 msgstr ""
 
-#: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# hook} other {# hooks}}"
 msgstr ""
 
-#: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
-msgid "{n, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
-
-#: src/lib/plugin-offer-contents.ts
-msgid "{n, plural, one {# other MCP server} other {# other MCP servers}}"
+msgid "{n, plural, one {# other tool server} other {# other tool servers}}"
 msgstr ""
 
 #: src/lib/session-attention.ts
@@ -4119,6 +4170,11 @@ msgstr ""
 
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# task input} other {# task inputs}}"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+#: src/lib/plugin-offer-contents.ts
+msgid "{n, plural, one {# tool server} other {# tool servers}}"
 msgstr ""
 
 #: src/lib/extension-library-entries.ts
@@ -4756,10 +4812,6 @@ msgid "{plugin} isn’t installed from a catalog this {agent} can read."
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
-msgid "{plugin} MCP servers"
-msgstr ""
-
-#: src/components/clio/agent-package-items.ts
 msgid "{plugin} prompt parts"
 msgstr ""
 
@@ -4769,6 +4821,10 @@ msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} subagents"
+msgstr ""
+
+#: src/components/clio/agent-package-items.ts
+msgid "{plugin} tool servers"
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
@@ -4942,6 +4998,10 @@ msgstr ""
 
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
+msgstr ""
+
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "{quiet, plural, one {# of them is on Watch or Off} other {# of them are on Watch or Off}}"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -5769,6 +5829,10 @@ msgstr ""
 msgid "{title} is used from now on."
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "{title} is used from the next message"
+msgstr ""
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "{title} list"
 msgstr ""
@@ -5816,6 +5880,14 @@ msgstr ""
 
 #: src/components/clio/plugin-update-notice.tsx
 msgid "{title} was added"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "{title} was not removed"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "{title} was removed"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -5953,7 +6025,7 @@ msgid "{tools, plural, one {# tool} other {# tools}}"
 msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
-msgid "{tools, plural, one {1 MCP server (# tool)} other {1 MCP server (# tools)}}"
+msgid "{tools, plural, one {1 tool server (# tool)} other {1 tool server (# tools)}}"
 msgstr ""
 
 #: src/components/clio/transcript-activity-summary.ts
@@ -6461,7 +6533,7 @@ msgid "1 background task running"
 msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
-msgid "1 MCP server"
+msgid "1 tool server"
 msgstr ""
 
 #: src/lib/model-range-scales.ts
@@ -6592,6 +6664,14 @@ msgstr ""
 msgid "A background script has no model step to attach to, so the model did not see this PDF."
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A behavior"
+msgstr ""
+
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "A behavior is something a plugin does by itself: it can ask you, change, stop or add. Each can act, be only watched, or be off."
+msgstr ""
+
 #: src/components/clio/session-settings-tools.tsx
 msgid "A blocked tool is hidden from the agent, and a call to it is refused. The agent can call a tool itself, from a script it writes, or both."
 msgstr ""
@@ -6617,8 +6697,24 @@ msgstr ""
 msgid "A built-in command already has this name."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "a call of {tool}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "a call of a tool"
+msgstr ""
+
 #: src/components/clio/science-study-view.ts
 msgid "A change to a check was refused"
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "A change waits"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "A change waits for you"
 msgstr ""
 
 #: src/components/clio/science-study-view.ts
@@ -6660,6 +6756,10 @@ msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "A complete source is required to save a variation."
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A computation the agent can call, done the same way every time."
 msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
@@ -6762,6 +6862,10 @@ msgstr ""
 msgid "A memory with this subject already exists. Open it to inspect or update its facts."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "a message"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "A mixture of experts: {active} parameters active per token, of {total} in all."
 msgstr ""
@@ -6798,6 +6902,10 @@ msgstr ""
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr ""
 
+#: src/components/clio/my-plugins.tsx
+msgid "A plugin gives {agent} a tool, a tab, a viewer for a type of file, or a rule it keeps by itself. Ask {agent} for one, or start from an example and change it."
+msgstr ""
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "A plugin named \"{plugin}\" already exists in {repo}."
 msgstr ""
@@ -6822,6 +6930,10 @@ msgstr ""
 msgid "a plugin’s behavior"
 msgstr ""
 
+#: src/components/clio/behavior-notice.tsx
+msgid "A plugin’s behavior"
+msgstr ""
+
 #: src/components/clio/permission-request-text.ts
 msgid "A plugin’s behavior asked, and nobody was there to answer"
 msgstr ""
@@ -6832,6 +6944,10 @@ msgstr ""
 
 #: src/components/clio/permission-request-text.ts
 msgid "A plugin’s behavior blocked it"
+msgstr ""
+
+#: src/lib/behavior-refusal.ts
+msgid "A plugin’s behavior stopped this"
 msgstr ""
 
 #: src/components/clio/server-surface-refusal-row.tsx
@@ -6886,12 +7002,21 @@ msgstr ""
 msgid "A reply is running"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "a reply of the model"
+msgstr ""
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A repository URL, or a folder on the agent host."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
 #: src/lib/plugin-card-text.ts
 msgid "a request to the model"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "a request to the model that failed"
 msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
@@ -6900,6 +7025,10 @@ msgstr ""
 
 #: src/components/clio/science-study-view.ts
 msgid "A result that was set aside"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "A saved edit to its code is used from the next message without asking. You are still asked when what it can do changes."
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -6954,12 +7083,24 @@ msgstr ""
 msgid "A specialist model: it does one task rather than hold a conversation."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "a step of the agent"
+msgstr ""
+
 #: src/components/clio/flow-run-edits.ts
 msgid "a step with that name already exists"
 msgstr ""
 
+#: src/components/clio/plugin-activity.tsx
+msgid "a subagent"
+msgstr ""
+
 #: src/components/clio/attention-center.tsx
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A tab"
 msgstr ""
 
 #: src/components/clio/science-study-view.ts
@@ -6973,6 +7114,10 @@ msgstr ""
 #: src/components/clio/settings-peer-details.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "A token is saved"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A tool"
 msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
@@ -7007,6 +7152,10 @@ msgstr ""
 
 #: src/components/clio/server-surface-refusal-row.tsx
 msgid "A view from {name} was not shown"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A viewer"
 msgstr ""
 
 #: src/components/clio/science-study-view.ts
@@ -7373,6 +7522,7 @@ msgid "Academic disclosure footer"
 msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/my-plugin-pane.tsx
 msgid "Accept"
 msgstr ""
 
@@ -7383,6 +7533,11 @@ msgctxt "answer to an ask"
 msgid "Accept"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Accept future edits"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-answers.tsx
 msgid "Accept future edits too"
 msgstr ""
@@ -7401,8 +7556,16 @@ msgstr ""
 msgid "Accepted proposal"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Accepting…"
+msgstr ""
+
 #: src/components/clio/plugin-answers.tsx
 msgid "Accepts this version, and later edits to its code without asking again. You are still asked when it wants something new: another site, another power, a sign-in or a package, and when {agent} edits it."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Accepts this version, and later edits to its code without asking again. You are still asked when what it can do changes."
 msgstr ""
 
 #: src/components/clio/agent-subagent-facts.tsx
@@ -7807,12 +7970,12 @@ msgstr ""
 msgid "Add a reference"
 msgstr ""
 
-#: src/components/clio/relay-settings.tsx
-msgid "Add a remote MCP server by URL"
-msgstr ""
-
 #: src/lib/school/tutorials/relay.ts
 msgid "Add a remote server by URL"
+msgstr ""
+
+#: src/components/clio/relay-settings.tsx
+msgid "Add a remote tool server by URL"
 msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
@@ -8171,6 +8334,10 @@ msgstr ""
 msgid "Added {step}."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Added a note to the answer"
+msgstr ""
+
 #: src/components/clio/flow-run-edits.ts
 msgid "added after you approved it"
 msgstr ""
@@ -8190,6 +8357,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Added by {agent}"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Added by {behaviors}"
 msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
@@ -8213,6 +8384,10 @@ msgstr ""
 msgid "Added for {original}"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Added text for the agent to {about}"
+msgstr ""
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Added the plugin {target} as you asked"
 msgstr ""
@@ -8227,6 +8402,10 @@ msgstr ""
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Adding and checking…"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "Adding it up…"
 msgstr ""
 
 #: src/components/clio/extension-library-toolbar.tsx
@@ -8359,6 +8538,7 @@ msgid "after"
 msgstr ""
 
 #: src/components/clio/a2ui-compare.tsx
+#: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
 msgid "After"
 msgstr ""
@@ -8824,6 +9004,19 @@ msgstr ""
 msgid "All of {agent}'s background processes belong to this {agent}."
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "All of them"
+msgstr ""
+
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "All of them act"
+msgstr ""
+
+#. placeholder {0}: MODE_LABELS[effective.conversation]
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "All of them: {0}"
+msgstr ""
+
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
 msgstr ""
@@ -8906,6 +9099,7 @@ msgid "All write and delete tools"
 msgstr ""
 
 #: src/components/clio/installed-plugin-scope.tsx
+#: src/lib/my-plugins.ts
 msgid "All your conversations"
 msgstr ""
 
@@ -9564,6 +9758,10 @@ msgstr ""
 msgid "Answered by you"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Answered in place of {about}"
+msgstr ""
+
 #: src/components/clio/permission-request-text.ts
 msgid "Answered in your plugins"
 msgstr ""
@@ -10149,8 +10347,20 @@ msgstr ""
 msgid "Ask {agent}"
 msgstr ""
 
+#: src/components/clio/extension-library-toolbar.tsx
+msgid "Ask {agent} for a plugin"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "Ask {agent} for one"
+msgstr ""
+
 #: src/components/clio/search-assistant.tsx
 msgid "Ask {agent} Search"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Ask {agent} to fix it"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -10263,6 +10473,10 @@ msgstr ""
 msgid "Asked a question"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Asked about {about}"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -10287,6 +10501,10 @@ msgstr ""
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "asked questions"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Asked the model for another reply"
 msgstr ""
 
 #: src/components/clio/summon-chip.tsx
@@ -10354,6 +10572,27 @@ msgstr ""
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Assistant response"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "At"
+msgstr ""
+
+#. placeholder {0}: at(row.at_s)
+#. placeholder {1}: row.tool
+#. placeholder {2}: time(row.after_s)
+#: src/components/clio/turn-timeline.tsx
+msgid "At {0} it called {1} again with almost the same input, {2} after the first."
+msgstr ""
+
+#. placeholder {0}: at(row.at_s)
+#. placeholder {1}: formatNumber(row.chars)
+#. placeholder {2}: row.tool
+#. placeholder {3}: formatNumber(row.share * 100, 0)
+#. placeholder {4}: at(row.repeats_at_s)
+#. placeholder {5}: time(row.step_model_s)
+#: src/components/clio/turn-timeline.tsx
+msgid "At {0} the model wrote {1} characters for {2}, {3}% of them the same as at {4}. That step took {5}."
 msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
@@ -11109,6 +11348,7 @@ msgstr ""
 
 #: src/components/clio/a2ui-compare.tsx
 #: src/components/clio/behavior-question-card.tsx
+#: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
 msgid "Before"
 msgstr ""
@@ -11131,6 +11371,10 @@ msgstr ""
 
 #: src/components/clio/settings-health-views.tsx
 msgid "Before a tool runs"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "Before and after"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -11180,6 +11424,22 @@ msgstr ""
 #. Heading: what a plugin does by itself
 #: src/lib/plugin-card-text.ts
 msgid "Behaviors"
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "Behaviors by plugin"
+msgstr ""
+
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "Behaviors of plugins"
+msgstr ""
+
+#: src/components/clio/behavior-mode-chip.tsx
+msgid "Behaviors off"
+msgstr ""
+
+#: src/components/clio/behavior-mode-chip.tsx
+msgid "Behaviors only watched"
 msgstr ""
 
 #: src/components/clio/science-map.tsx
@@ -11425,6 +11685,10 @@ msgstr ""
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Branching conversations"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "branching or going back"
 msgstr ""
 
 #: src/components/clio/new-conversation-draft.tsx
@@ -12587,6 +12851,10 @@ msgctxt "a file a version changes"
 msgid "Changed"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Changed {about}"
+msgstr ""
+
 #: src/lib/transcript-message-preview.ts
 msgid "Changed {path}"
 msgstr ""
@@ -12691,6 +12959,10 @@ msgstr ""
 
 #: src/components/clio/document-lacks-notice.tsx
 msgid "Characters without a font"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "Characters written"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -12944,6 +13216,10 @@ msgstr ""
 
 #: src/components/clio/provider-panel-footer.tsx
 msgid "checked now"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Checked the answer"
 msgstr ""
 
 #: src/lib/config-source-label.ts
@@ -13421,6 +13697,10 @@ msgstr ""
 msgid "Choose a port between 1024 and 65535."
 msgstr ""
 
+#: src/components/clio/my-plugins.tsx
+msgid "Choose a project"
+msgstr ""
+
 #: src/components/clio/provider-actions.ts
 msgid "Choose a provider first."
 msgstr ""
@@ -13773,6 +14053,10 @@ msgstr ""
 
 #: src/lib/flow-run-usage.ts
 msgid "chosen by you"
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "Chosen conversations"
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -15658,7 +15942,7 @@ msgid "Connector ({origin})"
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
-msgid "Connector (an MCP server)"
+msgid "Connector (a tool server)"
 msgstr ""
 
 #: src/components/clio/connector-view-dialog.tsx
@@ -16534,6 +16818,10 @@ msgstr ""
 msgid "Copy folder path"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Copy its path"
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Copy JSON"
 msgstr ""
@@ -16760,6 +17048,11 @@ msgstr ""
 
 #: src/components/clio/settings-folders.tsx
 msgid "Could not allow {name} again"
+msgstr ""
+
+#. placeholder {0}: error.message
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "Could not be read: {0}"
 msgstr ""
 
 #: src/components/clio/a2ui-mcp-app.tsx
@@ -17032,6 +17325,10 @@ msgstr ""
 
 #: src/lib/html-in-browser.ts
 msgid "Could not open the file in the browser."
+msgstr ""
+
+#: src/components/clio/my-plugin-library.tsx
+msgid "Could not open the folder"
 msgstr ""
 
 #: src/components/clio/host-path-picker.tsx
@@ -17627,6 +17924,10 @@ msgstr ""
 msgid "Create GitHub repository"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Create it"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr ""
@@ -17766,6 +18067,7 @@ msgid "Creating..."
 msgstr ""
 
 #: src/components/clio/connection-empty-service.tsx
+#: src/components/clio/my-plugin-start-dialog.tsx
 msgid "Creating…"
 msgstr ""
 
@@ -18202,6 +18504,7 @@ msgstr ""
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/interaction-frame-header.tsx
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Decline"
 msgstr ""
@@ -18218,6 +18521,7 @@ msgid "Decline with comment"
 msgstr ""
 
 #: src/components/clio/flow-run-edits.ts
+#: src/lib/my-plugins.ts
 msgid "Declined"
 msgstr ""
 
@@ -18540,6 +18844,10 @@ msgstr ""
 msgid "Delete stream data"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Delete the file"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Delete the queued message"
 msgstr ""
@@ -18582,6 +18890,7 @@ msgstr ""
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr ""
@@ -19021,12 +19330,20 @@ msgstr ""
 msgid "Did not run"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "Did not run here yet"
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "did not run or cancelled"
 msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Did not share sign-ins with {machine}."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Did something this app does not know to {about}"
 msgstr ""
 
 #: src/components/clio/conversation-activity-lane.tsx
@@ -19398,6 +19715,14 @@ msgstr ""
 msgid "Does {agent} run there?"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "Does not run: what is above it is Off"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Does something by itself: here it asks before a command that deletes files."
+msgstr ""
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Does the work, within the policy."
 msgstr ""
@@ -19490,6 +19815,10 @@ msgstr ""
 
 #: src/components/clio/run-list-row.tsx
 msgid "Done in {time}, decision needed"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "Done twice"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -20128,6 +20457,10 @@ msgstr ""
 msgid "Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns."
 msgstr ""
 
+#: src/lib/my-plugins.ts
+msgid "Earlier version"
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
 msgstr ""
@@ -20571,6 +20904,10 @@ msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Ended sign-in sharing records"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Ended the turn"
 msgstr ""
 
 #: src/lib/compute-job-helpers.ts
@@ -21103,6 +21440,10 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Everyone"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "Everything else"
 msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -21666,6 +22007,7 @@ msgstr ""
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
+#: src/components/clio/turn-timeline.tsx
 #: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
@@ -21705,6 +22047,10 @@ msgstr ""
 
 #: src/components/clio/latex-model.ts
 msgid "failed just now"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Failed on {about}"
 msgstr ""
 
 #: src/components/clio/a2ui-surface-failure.tsx
@@ -23183,8 +23529,16 @@ msgstr ""
 msgid "From your computer"
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "From your message to the end of the answer."
+msgstr ""
+
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "From your OpenSSH configuration (read-only)"
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "From your own settings"
 msgstr ""
 
 #: src/components/clio/cad-model-view.tsx
@@ -23714,6 +24068,10 @@ msgstr ""
 msgid "H2"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Had the conversation shortened"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgid "Half-year"
 msgstr ""
@@ -23735,6 +24093,18 @@ msgstr ""
 
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Harvey, Maria and Dorian, 212 observations. The map and table share one selection."
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "Has a problem"
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "Has a problem, not in use"
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "Has a problem, the version from before is in use"
 msgstr ""
 
 #: src/components/clio/agent-plugin-menu.tsx
@@ -24624,6 +24994,10 @@ msgstr ""
 msgid "in {delay}"
 msgstr ""
 
+#: src/components/clio/plugin-activity.tsx
+msgid "In {elsewhere}"
+msgstr ""
+
 #: src/components/clio/settings-tool-detail.tsx
 msgid "In {mode}"
 msgstr ""
@@ -24688,6 +25062,10 @@ msgstr ""
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
 msgid "In a tab"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "In all"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -24804,6 +25182,11 @@ msgstr ""
 msgid "In the filters"
 msgstr ""
 
+#. placeholder {0}: workspaceName(row)
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "In the project {0}"
+msgstr ""
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "In the system app"
 msgstr ""
@@ -24820,7 +25203,17 @@ msgstr ""
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-voice.tsx
+#: src/lib/my-plugins.ts
 msgid "In use"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+#: src/lib/my-plugins.ts
+msgid "In use, a change waits for you"
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "In use, an earlier version than its file"
 msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
@@ -25933,6 +26326,10 @@ msgstr ""
 msgid "It did not run."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "It did not work."
+msgstr ""
+
 #: src/lib/plugin-question.ts
 msgid "It does not say who wrote it"
 msgstr ""
@@ -25991,6 +26388,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "It is called {title}."
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "It is empty by default."
 msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
@@ -26073,6 +26474,10 @@ msgstr ""
 msgid "It is used only in the conversations it was added to. In another one, ask for it by name."
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "It is written as a file you can change, and runs once you accept it."
+msgstr ""
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "It may have been deleted or moved."
 msgstr ""
@@ -26099,6 +26504,10 @@ msgstr ""
 
 #: src/lib/peer-card.ts
 msgid "It needs a token."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "It needs a variable it is not given."
 msgstr ""
 
 #: src/lib/peer-card.ts
@@ -26194,6 +26603,10 @@ msgstr ""
 msgid "It took no input"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "It took too long."
+msgstr ""
+
 #: src/lib/a2ui/server-surface.ts
 msgid "It tried to change a view that another server owns."
 msgstr ""
@@ -26204,6 +26617,41 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "It waits for you"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "It wanted to do something it does not say it does."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "It was not accepted"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "It was not changed"
+msgstr ""
+
+#. placeholder {0}: refused.message
+#: src/components/clio/behavior-modes.tsx
+msgid "It was not changed: {0}"
+msgstr ""
+
+#. placeholder {0}: start.error.message
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "It was not created: {0}"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "It was not declined"
+msgstr ""
+
+#. placeholder {0}: save.error.message
+#: src/components/clio/plugin-settings-form.tsx
+msgid "It was not saved: {0}"
 msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
@@ -26220,6 +26668,10 @@ msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "It works without it."
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "It would have been"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -26274,6 +26726,10 @@ msgstr ""
 msgid "Its code does not open files, use the network or run commands by itself."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Its code failed."
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "Its code runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
 msgstr ""
@@ -26282,12 +26738,41 @@ msgstr ""
 msgid "Its contents could not be read. Try another copy of the file."
 msgstr ""
 
+#. placeholder {0}: typeof value === 'number' ? formatNumber(value, 20) : value
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its default is {0}."
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its default is off."
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its default is on."
+msgstr ""
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Its environment is missing. Repair rebuilds it."
 msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Its environment is missing. Repairing the environment puts it back."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Its file"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Its file holds another version"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Its file is deleted from the project’s folder, for everyone who shares it. The project’s conversations go on without it from their next message."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Its file is deleted, with the settings and secrets you gave it. Your conversations go on without it from their next message."
 msgstr ""
 
 #: src/components/clio/installed-plugin-scope.tsx
@@ -26329,6 +26814,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Its menu"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Its name"
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
@@ -26403,6 +26892,18 @@ msgstr ""
 msgid "its preference"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Its program could not be started."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Its program ended with an error."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Its program is not on the computer."
+msgstr ""
+
 #: src/lib/peers.ts
 msgid "Its program isn’t installed on {agent}’s computer."
 msgstr ""
@@ -26423,8 +26924,16 @@ msgstr ""
 msgid "Its run is no longer in this conversation."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Its sandbox could not be set up, so it did not run."
+msgstr ""
+
 #: src/components/clio/settings-peer-details.tsx
 msgid "Its script gives the token with each run"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Its script is not running."
 msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
@@ -26437,6 +26946,14 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its server is not running in this conversation."
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its settings"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Its settings could not be read."
 msgstr ""
 
 #: src/components/clio/resource-states.tsx
@@ -26782,6 +27299,10 @@ msgstr ""
 msgid "Keep<0> schedule</0>"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Keeps notes of a conversation and shows them in a tab beside it."
+msgstr ""
+
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Keeps the image region and recorded source. Heat is available only when the capture includes a verified image-patch mapping."
 msgstr ""
@@ -26895,7 +27416,7 @@ msgid "Lab"
 msgstr ""
 
 #: src/lib/school/tutorials/relay.ts
-msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
+msgid "lab-relay now appears in Remote tool servers with its tools ready for conversations and plugin pages."
 msgstr ""
 
 #: src/components/clio/code/code-diff-inspector.tsx
@@ -28132,10 +28653,6 @@ msgstr ""
 msgid "Loading matching source"
 msgstr ""
 
-#: src/components/clio/settings-tools.tsx
-msgid "Loading MCP servers…"
-msgstr ""
-
 #: src/components/clio/settings-operations.tsx
 msgid "Loading memory statistics…"
 msgstr ""
@@ -28273,7 +28790,7 @@ msgid "Loading reminders…"
 msgstr ""
 
 #: src/components/clio/relay-settings.tsx
-msgid "Loading remote MCP servers…"
+msgid "Loading remote tool servers…"
 msgstr ""
 
 #: src/components/clio/settings-permissions-requests.tsx
@@ -28496,6 +29013,10 @@ msgstr ""
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Loading tool records…"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Loading tool servers…"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
@@ -29324,11 +29845,6 @@ msgstr ""
 msgid "May put your terms where you didn't say them. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
 msgstr ""
 
-#: src/components/clio/extension-discover.tsx
-#: src/lib/extension-library-entries.ts
-msgid "MCP connection"
-msgstr ""
-
 #: src/components/clio/catalog-toolset.tsx
 msgid "MCP or domain"
 msgstr ""
@@ -29345,19 +29861,8 @@ msgstr ""
 msgid "MCP Registry servers"
 msgstr ""
 
-#: src/components/clio/agent-package-items.ts
-#: src/components/clio/connector-plugin-contents.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "MCP server"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP server disconnected"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP server reconnected"
 msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
@@ -29365,47 +29870,11 @@ msgid "MCP server URL"
 msgstr ""
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-mcp-services.tsx
-#: src/components/clio/settings-tools-tabs.tsx
-#: src/components/clio/settings-tools.tsx
 msgid "MCP servers"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP servers couldn’t be loaded."
-msgstr ""
-
-#: src/components/clio/extension-library.tsx
-msgid "MCP servers you add yourself"
 msgstr ""
 
 #: src/components/clio/managed-services.tsx
 msgid "MCP services"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP services give agents tools, data, and reusable prompts. Built-in services ship with the agent; external services are connections you can manage."
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP services in this conversation"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP services on {computer}"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP services on the connected computer"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP services on this computer"
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "MCP tools"
 msgstr ""
 
 #: src/components/clio/attention-heat-view-controls.tsx
@@ -30026,6 +30495,10 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "Mode of {label}"
+msgstr ""
+
 #: src/components/clio/composer-behavior-controls.tsx
 msgid "Mode: {modeLabel}"
 msgstr ""
@@ -30043,6 +30516,7 @@ msgstr ""
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/subagent-card.tsx
+#: src/components/clio/turn-timeline.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/session-export/archive-orchestration.tsx
 #: src/lib/settings-search-rows.ts
@@ -30593,6 +31067,10 @@ msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "My plugin"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+msgid "My plugins"
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -31741,12 +32219,12 @@ msgstr ""
 msgid "No extensions yet."
 msgstr ""
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No external MCP servers or plugins added yet."
-msgstr ""
-
 #: src/components/clio/extension-library-list.tsx
 msgid "No external plugins installed yet. Add a marketplace to install your own."
+msgstr ""
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No external tool servers or plugins added yet."
 msgstr ""
 
 #: src/components/clio/memory-fact-changes.tsx
@@ -31930,6 +32408,10 @@ msgstr ""
 msgid "No limits"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "No line of it runs until you accept it."
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "No lines"
 msgstr ""
@@ -32078,18 +32560,6 @@ msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "No matching tools"
-msgstr ""
-
-#: src/components/clio/extension-library-list.tsx
-msgid "No MCP connections yet."
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "No MCP servers match “{filter}”."
-msgstr ""
-
-#: src/components/clio/settings-tools.tsx
-msgid "No MCP servers yet."
 msgstr ""
 
 #: src/components/clio/memory-documents.tsx
@@ -32283,10 +32753,6 @@ msgid "No package brings hooks."
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
-msgid "No package brings MCP servers."
-msgstr ""
-
-#: src/components/clio/agent-package-items.ts
 msgid "No package brings prompt parts."
 msgstr ""
 
@@ -32296,6 +32762,10 @@ msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "No package brings subagents."
+msgstr ""
+
+#: src/components/clio/agent-package-items.ts
+msgid "No package brings tool servers."
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
@@ -32370,8 +32840,16 @@ msgstr ""
 msgid "No plugin adds tools"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "No plugin of this conversation does anything by itself."
+msgstr ""
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "No plugin tools yet. Extensions that bring tools list them here."
+msgstr ""
+
+#: src/components/clio/extension-library-list.tsx
+msgid "No plugins of your own yet."
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
@@ -32457,7 +32935,7 @@ msgid "No release to compare with."
 msgstr ""
 
 #: src/components/clio/relay-settings.tsx
-msgid "No remote MCP servers yet."
+msgid "No remote tool servers yet."
 msgstr ""
 
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -32750,6 +33228,10 @@ msgstr ""
 msgid "No textual diff available for this file."
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "No times were recorded for this answer"
+msgstr ""
+
 #: src/components/clio/todo-tool-presentation.ts
 msgid "No todos in this list"
 msgstr ""
@@ -32760,6 +33242,18 @@ msgstr ""
 
 #: src/components/clio/session-settings-tools.tsx
 msgid "No tool matches."
+msgstr ""
+
+#: src/components/clio/extension-library-list.tsx
+msgid "No tool server connections yet."
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "No tool servers match “{filter}”."
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "No tool servers yet."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -32885,6 +33379,14 @@ msgstr ""
 msgid "No, only reply outcomes"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Nobody was asked: it did not go on."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Nobody was asked: it went on."
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgid "Node {first}"
 msgstr ""
@@ -32942,6 +33444,10 @@ msgstr ""
 
 #: src/lib/variant-runs.ts
 msgid "None of these drafts was used."
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "None of your plugins match."
 msgstr ""
 
 #: src/components/clio/session-evidence-items.tsx
@@ -33220,6 +33726,7 @@ msgid "Not in this workspace"
 msgstr ""
 
 #: src/components/clio/settings-model-server-details.tsx
+#: src/lib/my-plugins.ts
 msgid "Not in use"
 msgstr ""
 
@@ -33605,6 +34112,7 @@ msgid "Notebook"
 msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-folders-model.ts
@@ -33849,6 +34357,10 @@ msgstr ""
 msgid "Nothing yet."
 msgstr ""
 
+#: src/components/clio/plugin-activity.tsx
+msgid "Nothing yet. What one asks, changes, stops or adds is listed here."
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "nothing, on the internet or on your network"
 msgstr ""
@@ -34008,6 +34520,10 @@ msgstr ""
 msgid "Obsidian Sync vault"
 msgstr ""
 
+#: src/components/clio/my-plugins.tsx
+msgid "Of a project"
+msgstr ""
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -34018,6 +34534,11 @@ msgstr ""
 #: src/components/clio/settings-voice.tsx
 #: src/lib/reasoning-levels.ts
 #: src/lib/session-settings.ts
+msgid "Off"
+msgstr ""
+
+#: src/lib/behavior-modes.ts
+msgctxt "mode of a behavior"
 msgid "Off"
 msgstr ""
 
@@ -34032,6 +34553,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Off: {agent} protects it with a key it makes and sends for you."
+msgstr ""
+
+#: src/lib/behavior-modes.ts
+msgid "Off: it does not run."
 msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
@@ -34142,6 +34667,11 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: src/lib/behavior-modes.ts
+msgctxt "mode of a behavior"
+msgid "On"
+msgstr ""
+
 #: src/components/clio/source-fields.tsx
 msgid "On {hostLabel}"
 msgstr ""
@@ -34222,6 +34752,10 @@ msgstr ""
 
 #: src/components/clio/tool-technical-details.tsx
 msgid "On, blocked access to <0>{roots}</0>"
+msgstr ""
+
+#: src/lib/behavior-modes.ts
+msgid "On: it acts."
 msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -34372,6 +34906,10 @@ msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "Only watched: what is above it is on Watch"
 msgstr ""
 
 #: src/lib/peer-card.ts
@@ -34924,6 +35462,10 @@ msgstr ""
 msgid "Open it to recover the run"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Open its folder"
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Open knowledge"
 msgstr ""
@@ -35153,6 +35695,10 @@ msgstr ""
 
 #: src/widget-gallery-scenarios.ts
 msgid "Open the flagged records or continue the review."
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "Open the folder"
 msgstr ""
 
 #: src/components/clio/node-folder.tsx
@@ -35448,6 +35994,10 @@ msgstr ""
 msgid "opens a menu"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Opens a type of file, here a table that can be sorted by any column."
+msgstr ""
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
 msgstr ""
@@ -35627,7 +36177,7 @@ msgid "or"
 msgstr ""
 
 #: src/components/clio/extension-library-panes.tsx
-msgid "Or download the marketplace ZIP and upload it yourself. Saved MCP credentials are never included; configure those connections on each host."
+msgid "Or download the marketplace ZIP and upload it yourself. Saved sign-ins of tool servers are never included; configure those connections on each host."
 msgstr ""
 
 #: src/components/clio/pending-interaction-question-response.tsx
@@ -35774,6 +36324,10 @@ msgstr ""
 #: src/lib/connector-groups.ts
 #: src/lib/model-facets.ts
 msgid "Other"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "Other agents"
 msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
@@ -36986,6 +37540,12 @@ msgstr ""
 msgid "Plugin"
 msgstr ""
 
+#: src/components/clio/plugin-activity.tsx
+#: src/components/clio/session-actions.tsx
+#: src/components/clio/session-settings-behaviors.tsx
+msgid "Plugin activity"
+msgstr ""
+
 #: src/components/clio/session-settings-tools.tsx
 msgid "Plugin and approval mode"
 msgstr ""
@@ -37160,7 +37720,7 @@ msgid "PNG snapshot"
 msgstr ""
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Point {agent} at a remote MCP endpoint to bring its tools into your workspace."
+msgid "Point {agent} at a remote tool server to bring its tools into your workspace."
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -37307,10 +37867,6 @@ msgstr ""
 msgid "Preparing box selection"
 msgstr ""
 
-#: src/components/clio/settings-tools.tsx
-msgid "Preparing conversation MCP again"
-msgstr ""
-
 #: src/components/clio/model-download-progress.tsx
 msgid "Preparing download"
 msgstr ""
@@ -37333,6 +37889,10 @@ msgstr ""
 
 #: src/components/clio/science-report.tsx
 msgid "Preparing study context…"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Preparing the conversation’s tool servers again"
 msgstr ""
 
 #: src/components/clio/conversation-turn-model.ts
@@ -37448,7 +38008,7 @@ msgid "Press the + button next to Model servers."
 msgstr ""
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Press the + button on Remote MCP servers."
+msgid "Press the + button on Remote tool servers."
 msgstr ""
 
 #: src/components/clio/settings-voice.tsx
@@ -37666,10 +38226,6 @@ msgstr ""
 msgid "private keys"
 msgstr ""
 
-#: src/lib/extension-library-entries.ts
-msgid "Private local marketplace"
-msgstr ""
-
 #: src/components/clio/permission-operation-details.tsx
 msgid "Private network"
 msgstr ""
@@ -37823,6 +38379,7 @@ msgid "Progress continues if you close this window."
 msgstr ""
 
 #: src/components/clio/installed-plugin-scope.tsx
+#: src/components/clio/my-plugins.tsx
 msgid "Project"
 msgstr ""
 
@@ -38650,6 +39207,11 @@ msgstr ""
 msgid "Ran"
 msgstr ""
 
+#. How often a behavior ran in this conversation
+#: src/components/clio/behavior-modes.tsx
+msgid "Ran {count} times here"
+msgstr ""
+
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
 msgstr ""
@@ -39209,6 +39771,10 @@ msgstr ""
 msgid "Reading the conversation"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Reading the examples…"
+msgstr ""
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
@@ -39252,6 +39818,18 @@ msgstr ""
 
 #: src/components/clio/installed-plugin-card.tsx
 msgid "Reading what its plugins can do…"
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "Reading what its plugins do…"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "Reading what they did…"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "Reading your plugins…"
 msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
@@ -40358,18 +40936,6 @@ msgstr ""
 msgid "Remote MCP connector"
 msgstr ""
 
-#: src/components/clio/relay-settings.tsx
-msgid "Remote MCP servers"
-msgstr ""
-
-#: src/components/clio/relay-settings.tsx
-msgid "Remote MCP servers couldn’t be listed."
-msgstr ""
-
-#: src/lib/school/tutorials/relay.ts
-msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
-msgstr ""
-
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
 msgstr ""
@@ -40393,6 +40959,18 @@ msgstr ""
 
 #: src/lib/mcp-service-presentation.ts
 msgid "Remote service"
+msgstr ""
+
+#: src/components/clio/relay-settings.tsx
+msgid "Remote tool servers"
+msgstr ""
+
+#: src/components/clio/relay-settings.tsx
+msgid "Remote tool servers couldn’t be listed."
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote tool servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
 msgstr ""
 
 #: src/components/clio/school/stages/relay-stage.tsx
@@ -40522,6 +41100,7 @@ msgid "Remove {title}"
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/my-plugin-pane.tsx
 msgid "Remove {title}?"
 msgstr ""
 
@@ -40689,7 +41268,7 @@ msgid "Remove saved {name}?"
 msgstr ""
 
 #: src/components/clio/settings-saved-mcp.tsx
-msgid "Remove saved MCP server?"
+msgid "Remove saved tool server?"
 msgstr ""
 
 #: src/components/clio/attention-lookup-panel.tsx
@@ -40746,6 +41325,10 @@ msgstr ""
 
 #: src/components/clio/search-source-row.tsx
 msgid "Remove your {source} key"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Remove…"
 msgstr ""
 
 #: src/components/clio/diff-lines.tsx
@@ -42630,6 +43213,10 @@ msgstr ""
 msgid "Revised by {behavior} on the original answer"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Revised the answer"
+msgstr ""
+
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-inventory-row.tsx
@@ -43469,6 +44056,7 @@ msgstr ""
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
+#: src/components/clio/plugin-settings-form.tsx
 #: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -43489,6 +44077,10 @@ msgstr ""
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Save"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Save {label}"
 msgstr ""
 
 #: src/lib/document-rendition.ts
@@ -43677,7 +44269,7 @@ msgid "Saved {name}, but it couldn’t start"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
-msgid "Saved <0>{savedCopy}</0> in your Private local marketplace. Your repository and current conversation are unchanged."
+msgid "Saved <0>{savedCopy}</0> to My plugins. Your repository and current conversation are unchanged."
 msgstr ""
 
 #: src/components/clio/private-local-details.tsx
@@ -43690,6 +44282,10 @@ msgstr ""
 
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Saved as {name}."
 msgstr ""
 
 #: src/components/clio/save-user-agent-dialog.tsx
@@ -43828,7 +44424,7 @@ msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/plugin-explorer.tsx
-msgid "Saved to Private local marketplace"
+msgid "Saved to My plugins"
 msgstr ""
 
 #: src/lib/session-export/archive-omission-model.ts
@@ -43874,11 +44470,11 @@ msgid "Saves exactly what you enter. No model is called."
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
-msgid "Saves to your Private local marketplace on this agent host. GitHub backup is available from Marketplaces."
+msgid "Saves to My plugins on the computer the agent runs on. GitHub backup is available from Marketplaces."
 msgstr ""
 
 #: src/components/clio/plugin-source-editor.tsx
-msgid "Saves to your Private local marketplace on this agent host. The source repository and current agent stay unchanged."
+msgid "Saves to My plugins on the computer the agent runs on. The source repository and current agent stay unchanged."
 msgstr ""
 
 #: src/components/clio/provider-endpoint-editor.tsx
@@ -44718,6 +45314,7 @@ msgstr ""
 msgid "See how your agent, computers, and services fit together."
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "See its code"
 msgstr ""
@@ -44734,6 +45331,7 @@ msgstr ""
 msgid "See server documentation"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-peer-row.tsx
@@ -45191,6 +45789,10 @@ msgstr ""
 
 #: src/components/clio/subagent-card.tsx
 msgid "Sent"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Sent a request to another model"
 msgstr ""
 
 #: src/components/clio/session-usage-readout.tsx
@@ -45845,6 +46447,10 @@ msgstr ""
 msgid "shapes"
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "Share"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Share {title}"
 msgstr ""
@@ -46160,6 +46766,10 @@ msgstr ""
 
 #: src/lib/session-export/archive-conversation.tsx
 msgid "Show earlier messages"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "Show earlier ones"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
@@ -48016,6 +48626,10 @@ msgstr ""
 msgid "Start a new one"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Start a plugin from an example"
+msgstr ""
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start a separate remote agent"
 msgstr ""
@@ -48046,6 +48660,11 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start flow"
+msgstr ""
+
+#: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/my-plugins.tsx
+msgid "Start from an example…"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -48144,6 +48763,10 @@ msgstr ""
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Started {target} as you asked"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Started another turn"
 msgstr ""
 
 #: src/components/clio/conversation-summarization.tsx
@@ -48495,6 +49118,10 @@ msgstr ""
 msgid "Step {stepNumber} of {totalSteps}"
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "Step by step"
+msgstr ""
+
 #: src/components/clio/policy-payload-preview.tsx
 msgid "Step ID"
 msgstr ""
@@ -48543,6 +49170,7 @@ msgid "Still in the agent’s prompt until compaction"
 msgstr ""
 
 #: src/components/clio/report-tabs.tsx
+#: src/components/clio/turn-timeline.tsx
 msgid "Still running"
 msgstr ""
 
@@ -48751,6 +49379,10 @@ msgstr ""
 
 #: src/components/clio/sign-in-error-alert.tsx
 msgid "Stopped — try again"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Stopped {about}"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
@@ -49234,6 +49866,10 @@ msgstr ""
 msgid "Succeeded"
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Such as lab-notes."
+msgstr ""
+
 #: src/components/clio/settings-fleet.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Suggest Explore while searching"
@@ -49478,6 +50114,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "Switched off in its file"
 msgstr ""
 
 #: src/components/clio/transcript-divider.tsx
@@ -49809,9 +50449,11 @@ msgstr ""
 #: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/plugin-activity.tsx
 #: src/components/clio/plugin-approvals.tsx
 #: src/components/clio/plugin-question-card.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/plugin-settings-form.tsx
 #: src/components/clio/plugin-sign-ins.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -50469,6 +51111,7 @@ msgstr ""
 msgid "the agent’s work on your message"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
 #: src/lib/plugin-card-text.ts
 msgid "the answer of a subagent"
 msgstr ""
@@ -50689,6 +51332,10 @@ msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "The code of {plugin}"
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "The code of {title}"
 msgstr ""
 
 #: src/components/clio/code/code-git-error.tsx
@@ -51003,6 +51650,10 @@ msgstr ""
 msgid "The end of {name} couldn't be read."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "the end of a turn"
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "the end of the agent’s turn, so that it goes on working"
 msgstr ""
@@ -51013,6 +51664,10 @@ msgstr ""
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "The exact text added to the agent's context."
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "The examples could not be read"
 msgstr ""
 
 #: src/lib/session-export/archive-omissions.tsx
@@ -51129,6 +51784,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "the files of this project"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the final answer"
 msgstr ""
 
 #: src/components/clio/browser-opening-state.tsx
@@ -51259,6 +51918,10 @@ msgstr ""
 
 #: src/components/clio/settings-plugins.tsx
 msgid "The installed version stays active until {agent} is updated."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the instructions of a turn"
 msgstr ""
 
 #: src/components/clio/mcp-app-bridge.ts
@@ -51488,12 +52151,20 @@ msgstr ""
 msgid "The microphone needs a secure address (https)."
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "The model"
+msgstr ""
+
 #: src/components/clio/registry-model-card.tsx
 msgid "The model card could not be retrieved."
 msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
 msgid "The model identity or downloaded model folder this runtime will load."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "The model it chose is not connected."
 msgstr ""
 
 #: src/components/clio/composer.tsx
@@ -51523,6 +52194,11 @@ msgstr ""
 
 #: src/components/clio/session-settings-numbers.tsx
 msgid "The model’s own value"
+msgstr ""
+
+#. placeholder {0}: vocab.agent
+#: src/components/clio/turn-timeline.tsx
+msgid "The model's time is what was left between the steps: {0} did not record it for each."
 msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
@@ -51771,6 +52447,10 @@ msgstr ""
 msgid "the program {command} on this computer, for its tool server {name}"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The program it runs in did not start."
+msgstr ""
+
 #: src/lib/mcp-preparation.ts
 msgid "The program that runs this server is not installed on the agent’s computer."
 msgstr ""
@@ -51785,6 +52465,14 @@ msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The programs that start tools are available."
+msgstr ""
+
+#: src/lib/my-plugins.ts
+msgid "The project’s conversations"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "The project’s plugins"
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
@@ -51969,12 +52657,24 @@ msgstr ""
 msgid "The response could not be parsed."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The result"
+msgstr ""
+
 #: src/components/clio/tool-operation-paging.ts
 msgid "The result exceeds the reading limit."
 msgstr ""
 
 #: src/components/clio/tool-operation-paging.ts
 msgid "The result fragment is missing."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the result of {tool}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the result of a tool"
 msgstr ""
 
 #: src/hooks/use-execution-provenance.ts
@@ -52092,6 +52792,10 @@ msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked a command from writing there."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "The sandbox stopped it from reading or writing a file."
 msgstr ""
 
 #: src/components/clio/settings-peer-kept-card.tsx
@@ -52473,6 +53177,10 @@ msgstr ""
 msgid "The service was not installed."
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "The service was started with this. It holds whatever is chosen here."
+msgstr ""
+
 #: src/components/clio/diff-canvas-view.tsx
 msgid "The service will delete {path}, which the agent created."
 msgstr ""
@@ -52589,6 +53297,10 @@ msgstr ""
 msgid "the start of a subagent"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "the start of the conversation"
+msgstr ""
+
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
 msgstr ""
@@ -52643,6 +53355,14 @@ msgstr ""
 msgid "The subagent’s own choice"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The summary"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the summary of the conversation"
+msgstr ""
+
 #: src/components/clio/conversation-summarization.tsx
 msgid "The summary replaced every earlier message"
 msgstr ""
@@ -52679,6 +53399,10 @@ msgstr ""
 msgid "The target is not an SSH host."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The task"
+msgstr ""
+
 #: src/components/clio/task-flow-state.ts
 msgid "The task {execution}, but the checkpoint still says running."
 msgstr ""
@@ -52689,6 +53413,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-view.tsx
 msgid "The task ended before its flow run was recorded."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "the task of a subagent"
 msgstr ""
 
 #: src/components/clio/runs-explorer.tsx
@@ -52703,6 +53431,10 @@ msgstr ""
 msgid "the tasks of its subagents"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The text"
+msgstr ""
+
 #: src/components/clio/composer-attachments.tsx
 msgid "The text file could not be read."
 msgstr ""
@@ -52711,12 +53443,20 @@ msgstr ""
 msgid "The text is not available yet."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "the text of a command"
+msgstr ""
+
 #: src/components/clio/plugin-code-view.tsx
 msgid "The text of this file was not sent."
 msgstr ""
 
 #: src/lib/variant-runs.ts
 msgid "The time to pick ran out. {unused}"
+msgstr ""
+
+#: src/components/clio/turn-timeline.tsx
+msgid "The times could not be read"
 msgstr ""
 
 #: src/lib/peers.ts
@@ -52756,8 +53496,20 @@ msgstr ""
 msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "The tools of the turn"
+msgstr ""
+
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "The turn was stopped while it ran."
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "The type of file it opens"
 msgstr ""
 
 #: src/tauri/desktop-updater.ts
@@ -52800,8 +53552,16 @@ msgstr ""
 msgid "The vault could not be read"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "The version from before is in use until you accept this one."
+msgstr ""
+
 #: src/components/clio/installed-plugin-card.tsx
 msgid "The version from before is used again, from the next message."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "The version in use"
 msgstr ""
 
 #: src/components/clio/plugin-update-notice.tsx
@@ -52954,6 +53714,7 @@ msgid "Theme"
 msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
+#: src/components/clio/turn-timeline.tsx
 msgid "Then"
 msgstr ""
 
@@ -53294,6 +54055,10 @@ msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "This build has no issue tracker"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "This call cannot be changed."
 msgstr ""
 
 #: src/components/clio/skill-tool-result.tsx
@@ -53832,6 +54597,10 @@ msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "This project"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "This project has no plugins. One saved in its folder is there for everyone who works in it."
 msgstr ""
 
 #: src/lib/auth-delegations.ts
@@ -54442,6 +55211,7 @@ msgstr ""
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/turn-timeline.tsx
 msgid "Time"
 msgstr ""
 
@@ -54829,8 +55599,23 @@ msgstr ""
 msgid "Tool scope"
 msgstr ""
 
+#: src/components/clio/agent-package-items.ts
+#: src/components/clio/connector-plugin-contents.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Tool server"
+msgstr ""
+
 #: src/lib/health-integration-title.ts
 msgid "Tool server {subject}"
+msgstr ""
+
+#: src/components/clio/extension-discover.tsx
+#: src/lib/extension-library-entries.ts
+msgid "Tool server connection"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool server disconnected"
 msgstr ""
 
 #: src/lib/health-integration-title.ts
@@ -54841,8 +55626,47 @@ msgstr ""
 msgid "Tool server launchers"
 msgstr ""
 
+#: src/components/clio/settings-tools.tsx
+msgid "Tool server reconnected"
+msgstr ""
+
 #: src/lib/health-integration-title.ts
 msgid "Tool server settings {subject}"
+msgstr ""
+
+#: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-tools-tabs.tsx
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers couldn’t be loaded."
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers give agents tools, data, and reusable prompts. Built-in services ship with the agent; external services are connections you can manage."
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers in this conversation"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers on {computer}"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers on the connected computer"
+msgstr ""
+
+#: src/components/clio/settings-tools.tsx
+msgid "Tool servers on this computer"
+msgstr ""
+
+#: src/components/clio/extension-library.tsx
+msgid "Tool servers you add yourself"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -54876,6 +55700,7 @@ msgstr ""
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/turn-timeline.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/composer-reference-domain.ts
 #: src/lib/model-capability-tags.ts
@@ -54890,7 +55715,7 @@ msgstr ""
 
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/lib/application-destinations.ts
-msgid "Tools and MCP servers"
+msgid "Tools and tool servers"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
@@ -54930,6 +55755,10 @@ msgstr ""
 msgid "Tools of {title}"
 msgstr ""
 
+#: src/components/clio/settings-tools.tsx
+msgid "Tools of tool servers"
+msgstr ""
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools pages"
 msgstr ""
@@ -54955,7 +55784,7 @@ msgid "Tools: Python, Node.js, the browser and document previews"
 msgstr ""
 
 #: src/components/clio/settings-tools-tabs.tsx
-msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
+msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. Tool servers give agents tools, data, and reusable prompts. Remote tools come from tool servers reached by URL and run on that machine."
 msgstr ""
 
 #: src/components/clio/cad-model-view.tsx
@@ -55236,6 +56065,7 @@ msgid "Try {number} selected"
 msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
+#: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/github-revision-picker.tsx
@@ -55244,8 +56074,13 @@ msgstr ""
 #: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/my-plugin-start-dialog.tsx
+#: src/components/clio/my-plugins.tsx
+#: src/components/clio/plugin-activity.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-review-words.tsx
+#: src/components/clio/plugin-settings-form.tsx
+#: src/components/clio/turn-timeline.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
@@ -56632,6 +57467,10 @@ msgstr ""
 msgid "Use inherited {setting}"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "Use it after all"
+msgstr ""
+
 #: src/components/clio/plugin-answers.tsx
 msgid "Use it in:"
 msgstr ""
@@ -56698,6 +57537,14 @@ msgstr ""
 
 #: src/components/clio/connect-address.tsx
 msgid "Use the agent service address, for example {ADDRESS_EXAMPLE}. It can differ from this web page's address."
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Use the default"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Use the default for {label}"
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
@@ -57147,6 +57994,11 @@ msgstr ""
 msgid "version {0}"
 msgstr ""
 
+#. placeholder {0}: file.running.version
+#: src/components/clio/my-plugins.tsx
+msgid "Version {0}"
+msgstr ""
+
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Version {artifact_version}"
 msgstr ""
@@ -57536,6 +58388,11 @@ msgstr ""
 msgid "Wait on page"
 msgstr ""
 
+#. placeholder {0}: time(call.waited_s)
+#: src/components/clio/turn-timeline.tsx
+msgid "Waited {0} for you"
+msgstr ""
+
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -57679,6 +58536,7 @@ msgstr ""
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/turn-timeline.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
@@ -57772,6 +58630,10 @@ msgstr ""
 msgid "Waiting…"
 msgstr ""
 
+#: src/lib/my-plugins.ts
+msgid "Waits for you"
+msgstr ""
+
 #: src/components/clio/unattended-trust-options.ts
 msgid "Waits for you, even on Automatic."
 msgstr ""
@@ -57812,12 +58674,21 @@ msgstr ""
 msgid "was {statusText} when checked"
 msgstr ""
 
+#: src/lib/behavior-modes.ts
+msgctxt "mode of a behavior"
+msgid "Watch"
+msgstr ""
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Watch the drafts"
 msgstr ""
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Watch the tries"
+msgstr ""
+
+#: src/lib/behavior-modes.ts
+msgid "Watch: it runs and changes nothing, and you read below what it would have done."
 msgstr ""
 
 #: src/components/clio/subagent-card.tsx
@@ -57940,6 +58811,10 @@ msgstr ""
 msgid "Welcome to {brandName}"
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "What"
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "what {tools} returns"
 msgstr ""
@@ -57964,6 +58839,7 @@ msgstr ""
 msgid "What changed in {plugin}"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-update-notice.tsx
 msgid "What changed in {title}"
 msgstr ""
@@ -57997,6 +58873,10 @@ msgstr ""
 msgid "What is stripped"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "What is wrong with it"
+msgstr ""
+
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
 msgstr ""
@@ -58013,6 +58893,10 @@ msgstr ""
 msgid "What it can use"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "What it changed could not be used."
+msgstr ""
+
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "What it does"
 msgstr ""
@@ -58025,8 +58909,20 @@ msgstr ""
 msgid "What it needs"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "What it returned is nothing a behavior can do."
+msgstr ""
+
 #: src/components/clio/settings-peer-details.tsx
 msgid "What it says it does, and its skills"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "What it starts as"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "What it wanted cannot be done there."
 msgstr ""
 
 #: src/components/clio/plugin-card.tsx
@@ -58037,12 +58933,32 @@ msgstr ""
 msgid "What its code does by itself"
 msgstr ""
 
+#: src/components/clio/behavior-modes.tsx
+msgid "What its plugins do by themselves could not be read"
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "what its tools return"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "What leaves this computer"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "What may act"
+msgstr ""
+
+#: src/components/clio/behavior-mode-chip.tsx
+msgid "What plugins do by themselves does not run here"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "What plugins do by themselves in this conversation and its subagents, and what they did."
+msgstr ""
+
+#: src/components/clio/behavior-mode-chip.tsx
+msgid "What plugins do by themselves runs here and changes nothing"
 msgstr ""
 
 #: src/components/clio/variant-pick-card.tsx
@@ -58106,12 +59022,33 @@ msgstr ""
 msgid "What the conversation is asked to do when the time comes."
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "What the model reads"
+msgstr ""
+
 #: src/components/clio/agent-window.tsx
 msgid "What the new conversation’s agent is made of."
 msgstr ""
 
 #: src/components/clio/session-settings-models.tsx
 msgid "What the subagent prefers, else the agent’s model."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "What the tool was called with"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "What they did"
+msgstr ""
+
+#. placeholder {0}: formatNumber(total)
+#: src/components/clio/plugin-activity.tsx
+msgid "What they did ({0})"
+msgstr ""
+
+#: src/components/clio/plugin-activity.tsx
+msgid "What they did could not be read"
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx
@@ -58173,6 +59110,10 @@ msgstr ""
 
 #: src/lib/composer-reference-navigation.ts
 msgid "What you summoned has no page of its own."
+msgstr ""
+
+#: src/components/clio/behavior-notice.tsx
+msgid "What you typed"
 msgstr ""
 
 #: src/components/clio/settings-profile.tsx
@@ -58280,6 +59221,10 @@ msgstr ""
 msgid "Where credentials are stored on this device, whether an encrypted vault is locked, and which storage rules your organization enforces."
 msgstr ""
 
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Where it is saved"
+msgstr ""
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Where it is sent"
 msgstr ""
@@ -58304,6 +59249,11 @@ msgstr ""
 msgid "Where should run tracking be stored?"
 msgstr ""
 
+#: src/components/clio/message-reply-card.tsx
+#: src/components/clio/turn-timeline.tsx
+msgid "Where the time went"
+msgstr ""
+
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
 msgstr ""
@@ -58318,6 +59268,10 @@ msgstr ""
 
 #: src/components/clio/settings-security.tsx
 msgid "Whether an unencrypted file may be used when no system credential store is available."
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Whether it counts as failed"
 msgstr ""
 
 #: src/components/clio/settings-security.tsx
@@ -58519,6 +59473,10 @@ msgstr ""
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "With every conversation"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "With my plugins"
 msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
@@ -58952,6 +59910,62 @@ msgstr ""
 msgid "Would be disproved if"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "Would have added a note to the answer"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have added text for the agent to {about}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have answered in place of {about}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have asked about {about}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have asked the model for another reply"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have changed {about}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have checked the answer"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have done something this app does not know to {about}"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have ended the turn"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have had the conversation shortened"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have revised the answer"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have sent a request to another model"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have started another turn"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "Would have stopped {about}"
+msgstr ""
+
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
@@ -58966,6 +59980,10 @@ msgstr ""
 
 #: src/components/clio/memory-create.tsx
 msgid "Write a memory"
+msgstr ""
+
+#: src/components/clio/plugin-settings-form.tsx
+msgid "Write a number."
 msgstr ""
 
 #: src/components/clio/science-report.tsx
@@ -59070,6 +60088,10 @@ msgstr ""
 msgid "Wrote {file}"
 msgstr ""
 
+#: src/components/clio/turn-timeline.tsx
+msgid "Wrote text"
+msgstr ""
+
 #: src/components/clio/comments/comment-model.ts
 msgid "x {xRange}, y {yRange}"
 msgstr ""
@@ -59137,7 +60159,7 @@ msgid "You"
 msgstr ""
 
 #: src/lib/school/tutorials/relay.ts
-msgid "You added a remote MCP server by URL and ran an interactive plugin page action—all without touching your real setup."
+msgid "You added a remote tool server by URL and ran an interactive plugin page action—all without touching your real setup."
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
@@ -59157,6 +60179,10 @@ msgstr ""
 msgid "You answered: {answer}"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "You answered: {choice}"
+msgstr ""
+
 #: src/components/clio/injection-presentation.ts
 msgid "You approved the plan. The agent may now change files to carry it out."
 msgstr ""
@@ -59167,6 +60193,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "You are counted under your team, not by name."
+msgstr ""
+
+#: src/components/clio/my-plugin-pane.tsx
+msgid "You are not asked about this version again. A new change to its file is asked about."
 msgstr ""
 
 #: src/components/clio/plugin-sign-ins.tsx
@@ -59246,6 +60276,10 @@ msgstr ""
 msgid "You declined"
 msgstr ""
 
+#: src/components/clio/my-plugin-pane.tsx
+msgid "You declined it"
+msgstr ""
+
 #: src/components/clio/question-answer-presentation.ts
 msgid "You declined to answer."
 msgstr ""
@@ -59256,6 +60290,10 @@ msgstr ""
 
 #: src/components/clio/tool-compact-row.tsx
 msgid "you denied it"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "You have no plugins of your own yet"
 msgstr ""
 
 #: src/components/clio/conversation-summoned-work.tsx
@@ -59279,8 +60317,16 @@ msgstr ""
 msgid "you said no"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "You said no."
+msgstr ""
+
 #: src/components/clio/memory-source.tsx
 msgid "You said this"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "You said yes."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -59326,6 +60372,10 @@ msgstr ""
 
 #: src/components/clio/connected-source-actions.tsx
 msgid "Your account stays signed in for other sources."
+msgstr ""
+
+#: src/components/clio/behavior-modes.tsx
+msgid "Your administrator's: it always acts."
 msgstr ""
 
 #: src/components/clio/global-search-results.tsx
@@ -59549,12 +60599,17 @@ msgstr ""
 msgid "Your peer"
 msgstr ""
 
+#: src/components/clio/my-plugins.tsx
 #: src/components/clio/private-local-library.tsx
 msgid "Your plugins"
 msgstr ""
 
 #: src/components/clio/behavior-question-card.tsx
 msgid "Your plugins ask about: {operation}"
+msgstr ""
+
+#: src/components/clio/my-plugins.tsx
+msgid "Your plugins could not be read"
 msgstr ""
 
 #: src/components/clio/navigation-footer.tsx
@@ -59657,7 +60712,7 @@ msgstr ""
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/agent-switch-menu.tsx
-#: src/lib/extension-library-entries.ts
+#: src/components/clio/my-plugins.tsx
 msgid "Yours"
 msgstr ""
 
