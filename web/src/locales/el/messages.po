@@ -1692,12 +1692,20 @@ msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να 
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση.} other {Ο πράκτορας {agent} μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση.}}"
 
+#: src/lib/health-messages.ts
+msgid "{agent} can check the certificates of websites and services."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr "{agent}: πρόσβαση σε"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} can't open secure connections, because a certificate setting is wrong."
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -58860,6 +58868,10 @@ msgstr "Πηγές ιστού, με τη σειρά που δοκιμάζοντ�
 #: src/components/clio/settings-about.tsx
 msgid "Website"
 msgstr "Ιστότοπος"
+
+#: src/lib/health-integration-title.ts
+msgid "Website certificates"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Website in the shared browser"

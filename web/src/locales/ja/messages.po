@@ -1692,12 +1692,20 @@ msgstr "{agent}はSSH接続をSSHホストにのみ関連付けられますが�
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "これらのフォルダーを削除するまで、{agent}は再起動後も含めてここにあるファイルを変更できます。プライマリフォルダー上の会話はこのアクセスを共有します。"
 
+#: src/lib/health-messages.ts
+msgid "{agent} can check the certificates of websites and services."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr "{agent} が使える計算資源"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} can't open secure connections, because a certificate setting is wrong."
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -58860,6 +58868,10 @@ msgstr "ウェブのソース(試す順)"
 #: src/components/clio/settings-about.tsx
 msgid "Website"
 msgstr "ウェブサイト"
+
+#: src/lib/health-integration-title.ts
+msgid "Website certificates"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Website in the shared browser"

@@ -60,6 +60,7 @@ const FOUNDATION_ICONS: Record<string, LucideIcon> = {
   api: FolderIcon,
   arc: BrainIcon,
   gateway: WaypointsIcon,
+  certificates: ShieldCheckIcon,
   file_policy: FolderLockIcon,
   lm_provider: CpuIcon,
   clio_core: DatabaseIcon,

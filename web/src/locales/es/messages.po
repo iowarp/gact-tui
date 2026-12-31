@@ -1692,12 +1692,20 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} solo puede v
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede cambiar archivos aquí, incluso después de reiniciar, hasta que quites estas carpetas. Las conversaciones en la carpeta principal comparten este acceso."
 
+#: src/lib/health-messages.ts
+msgid "{agent} can check the certificates of websites and services."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr "{agent} puede usar"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} can't open secure connections, because a certificate setting is wrong."
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -58860,6 +58868,10 @@ msgstr "Fuentes web, en el orden en que se prueban"
 #: src/components/clio/settings-about.tsx
 msgid "Website"
 msgstr "Sitio web"
+
+#: src/lib/health-integration-title.ts
+msgid "Website certificates"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Website in the shared browser"

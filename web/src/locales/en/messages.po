@@ -1691,6 +1691,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} can attach a
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 
+#: src/lib/health-messages.ts
+msgid "{agent} can check the certificates of websites and services."
+msgstr "{agent} can check the certificates of websites and services."
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr "{agent} can reach"
@@ -1698,6 +1702,10 @@ msgstr "{agent} can reach"
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
 msgstr "{agent} can read this, not change it. You can remove the rule in Settings."
+
+#: src/lib/health-messages.ts
+msgid "{agent} can't open secure connections, because a certificate setting is wrong."
+msgstr "{agent} can't open secure connections, because a certificate setting is wrong."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can't reach any compute yet"
@@ -58859,6 +58867,10 @@ msgstr "Web sources, in the order they are tried"
 #: src/components/clio/settings-about.tsx
 msgid "Website"
 msgstr "Website"
+
+#: src/lib/health-integration-title.ts
+msgid "Website certificates"
+msgstr "Website certificates"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Website in the shared browser"

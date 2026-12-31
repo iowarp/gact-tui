@@ -33,6 +33,7 @@ function knownTitles(): Record<string, string> {
     default_marketplace: t`Default agents`,
     doctor: t`Health checks`,
     fence_ssh: t`Protected SSH`,
+    certificates: t`Website certificates`,
     file_policy: t`Workspace file access`,
     gateway: t`Tool gateway`,
     lm_provider: t`Language model provider`,

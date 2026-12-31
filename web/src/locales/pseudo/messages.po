@@ -1691,12 +1691,20 @@ msgstr ""
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr ""
 
+#: src/lib/health-messages.ts
+msgid "{agent} can check the certificates of websites and services."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} can't open secure connections, because a certificate setting is wrong."
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -58841,6 +58849,10 @@ msgstr ""
 
 #: src/components/clio/settings-about.tsx
 msgid "Website"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Website certificates"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts

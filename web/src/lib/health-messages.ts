@@ -96,6 +96,8 @@ function summaries(): Record<string, string> {
     'health.hdf5.degraded': t`HDF5 files can't be read.`,
     'health.parquet.ready': t`Parquet files can be read.`,
     'health.parquet.degraded': t`Parquet files can't be read.`,
+    'health.certificates.ready': t`${agent} can check the certificates of websites and services.`,
+    'health.certificates.degraded': t`${agent} can't open secure connections, because a certificate setting is wrong.`,
     'health.sandbox.ready': t`Agent commands run with operating-system protection.`,
     'health.sandbox.degraded': t`Operating-system protection is off; the agent still follows workspace access rules.`,
     'health.sandbox.skipped': t`Operating-system protection isn't set up; the agent still follows workspace access rules.`,
