@@ -63,9 +63,16 @@ export function pluginOrigin({
 /** Where a plugin can be used, as the answers to "Use it in". */
 export const APPLIES_TO: Record<PluginAppliesTo, string> = {
   here: t`This conversation`,
-  workspace: t`This project`,
+  workspace: t`This workspace`,
   every_conversation: t`All my conversations`,
 };
+
+/** Every place a plugin can be used, in the order the choice lists them. */
+export const APPLIES_TO_ORDER: readonly PluginAppliesTo[] = [
+  'here',
+  'workspace',
+  'every_conversation',
+];
 
 /** What a choice of where it is used means, from the moment it is accepted. */
 export function chosenSentence(appliesTo: PluginAppliesTo): string {
@@ -73,7 +80,7 @@ export function chosenSentence(appliesTo: PluginAppliesTo): string {
     case 'here':
       return t`It is used in this conversation only, from the next message. You can change that later on its page.`;
     case 'workspace':
-      return t`It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it.`;
+      return t`It is used in this workspace’s conversations, from the next message. Its file moves into the workspace’s folder, for everyone who shares it.`;
     case 'every_conversation':
       return t`It is used in all your conversations, from the next message.`;
   }
@@ -99,7 +106,7 @@ export function appliesToSentence(question: PluginQuestion): string {
     return t`A yes has it used in all your conversations, from the next message.`;
   }
   if (question.applies_to === 'workspace') {
-    return t`A yes has it used in this project’s conversations, from the next message.`;
+    return t`A yes has it used in this workspace’s conversations, from the next message.`;
   }
   if (question.place && question.difference) {
     return t`A yes has it used in the conversations it was added to, this one included.`;

@@ -132,7 +132,7 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await expect(row(card, 'Its page')).toContainText(/this card lists and the sites you approve/u);
   await expect(card).toContainText('Shows the runs of the bench.');
   // It is for this conversation, unless the person chooses more.
-  await expect(card.getByRole('radio', { name: 'This conversation' })).toBeChecked();
+  await expect(card.getByRole('combobox', { name: 'Use it in:' })).toHaveText('This conversation');
   await expect(card).toContainText('It is used in this conversation only');
   await shot(page, 'new-1440');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -183,8 +183,9 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await page.setViewportSize({ width: 1440, height: 900 });
   await card.getByRole('button', { name: 'Open in a window' }).click();
   await expect(whole).toContainText('The decision is yours.');
-  await whole.getByRole('radio', { name: 'This project' }).click();
-  await expect(whole).toContainText('Its file moves into the project’s folder');
+  await whole.getByRole('combobox', { name: 'Use it in:' }).click();
+  await page.getByRole('option', { name: 'This workspace' }).click();
+  await expect(whole).toContainText('Its file moves into the workspace’s folder');
   await shot(page, 'review-window-1440');
   await whole.getByText('That is all of it.').scrollIntoViewIfNeeded();
   await whole.getByRole('button', { name: 'Accept', exact: true }).click();

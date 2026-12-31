@@ -1,10 +1,21 @@
 import type { PluginAppliesTo, PluginOpens, PluginQuestionAnswer } from '@clio/core/v3';
 import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
-import { APPLIES_TO, chosenSentence, opensNowSentence } from '@/lib/plugin-question';
+import {
+  APPLIES_TO,
+  APPLIES_TO_ORDER,
+  chosenSentence,
+  opensNowSentence,
+} from '@/lib/plugin-question';
 import { cn } from '@/lib/utils';
 import { APPROVE_TONE } from './approval-decision';
 import { AskButton, AskOptions, AskSection } from './ask-card';
@@ -131,21 +142,34 @@ function ScopeChoice({
         <span className="font-medium" id={`${id}-label`}>
           {t`Use it in:`}
         </span>
-        <RadioGroup
-          aria-describedby={`${id}-means`}
-          aria-labelledby={`${id}-label`}
-          className="flex w-auto flex-wrap gap-x-4 gap-y-1.5"
+        <Select
           disabled={disabled}
           onValueChange={(next) => onChange(next as PluginAppliesTo)}
           value={value}
         >
-          {choices.map((choice) => (
-            <label className="flex cursor-pointer items-center gap-1.5" key={choice}>
-              <RadioGroupItem value={choice} />
-              {APPLIES_TO[choice]}
-            </label>
-          ))}
-        </RadioGroup>
+          <SelectTrigger
+            aria-describedby={`${id}-means`}
+            aria-labelledby={`${id}-label`}
+            className="h-7 w-auto min-w-48 text-menu"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {APPLIES_TO_ORDER.map((choice) => {
+              const offered = choices.includes(choice);
+              return (
+                <SelectItem disabled={!offered} key={choice} value={choice}>
+                  {APPLIES_TO[choice]}
+                  {offered ? null : (
+                    <span className="block text-muted-foreground">
+                      {t`This conversation is in no workspace.`}
+                    </span>
+                  )}
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
       </div>
       <p aria-live="polite" className="text-muted-foreground" id={`${id}-means`}>
         {chosenSentence(value)}

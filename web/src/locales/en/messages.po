@@ -7051,8 +7051,8 @@ msgid "A yes has it used in this conversation, from the next message."
 msgstr "A yes has it used in this conversation, from the next message."
 
 #: src/lib/plugin-question.ts
-msgid "A yes has it used in this project’s conversations, from the next message."
-msgstr "A yes has it used in this project’s conversations, from the next message."
+msgid "A yes has it used in this workspace’s conversations, from the next message."
+msgstr "A yes has it used in this workspace’s conversations, from the next message."
 
 #: src/lib/plugin-question.ts
 msgid "A yes trusts it, and has it used only where it is added."
@@ -26104,16 +26104,16 @@ msgid "It is used in all your conversations."
 msgstr "It is used in all your conversations."
 
 #: src/components/clio/installed-plugin-scope.tsx
-msgid "It is used in its project’s conversations. Its file is in the project’s folder."
-msgstr "It is used in its project’s conversations. Its file is in the project’s folder."
+msgid "It is used in its workspace’s conversations. Its file is in the workspace’s folder."
+msgstr "It is used in its workspace’s conversations. Its file is in the workspace’s folder."
 
 #: src/lib/plugin-question.ts
 msgid "It is used in this conversation only, from the next message. You can change that later on its page."
 msgstr "It is used in this conversation only, from the next message. You can change that later on its page."
 
 #: src/lib/plugin-question.ts
-msgid "It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it."
-msgstr "It is used in this project’s conversations, from the next message. Its file moves into the project’s folder, for everyone who shares it."
+msgid "It is used in this workspace’s conversations, from the next message. Its file moves into the workspace’s folder, for everyone who shares it."
+msgstr "It is used in this workspace’s conversations, from the next message. Its file moves into the workspace’s folder, for everyone who shares it."
 
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "It is used only in the conversations it was added to. In another one, ask for it by name."
@@ -26337,8 +26337,8 @@ msgid "Its environment is missing. Repairing the environment puts it back."
 msgstr "Its environment is missing. Repairing the environment puts it back."
 
 #: src/components/clio/installed-plugin-scope.tsx
-msgid "Its file is in the project’s folder now, and the project’s conversations use it. You find it with the agent of one of them."
-msgstr "Its file is in the project’s folder now, and the project’s conversations use it. You find it with the agent of one of them."
+msgid "Its file is in the workspace’s folder now, and the workspace’s conversations use it. You find it with the agent of one of them."
+msgstr "Its file is in the workspace’s folder now, and the workspace’s conversations use it. You find it with the agent of one of them."
 
 #. placeholder {0}: question.path
 #: src/components/clio/plugin-question-card.tsx
@@ -50926,8 +50926,8 @@ msgid "The conversation's agent appears after you send your first message."
 msgstr "The conversation's agent appears after you send your first message."
 
 #: src/components/clio/installed-plugin-scope.tsx
-msgid "The conversations of a project"
-msgstr "The conversations of a project"
+msgid "The conversations of a workspace"
+msgstr "The conversations of a workspace"
 
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "The conversations that use it could not be read."
@@ -53538,6 +53538,10 @@ msgstr "This conversation has no resolved agent"
 msgid "This conversation has running background work. Choose whether to stop only the reply or stop everything it started."
 msgstr "This conversation has running background work. Choose whether to stop only the reply or stop everything it started."
 
+#: src/components/clio/plugin-answers.tsx
+msgid "This conversation is in no workspace."
+msgstr "This conversation is in no workspace."
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation isn't available"
 msgstr "This conversation isn't available"
@@ -53901,10 +53905,6 @@ msgstr "This permanently deletes this deployment’s databases, environment cach
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "This plugin has no tools"
 msgstr "This plugin has no tools"
-
-#: src/lib/plugin-question.ts
-msgid "This project"
-msgstr "This project"
 
 #: src/lib/auth-delegations.ts
 msgid "this provider"
@@ -54419,6 +54419,7 @@ msgstr "This workbook is empty"
 
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
+#: src/lib/plugin-question.ts
 #: src/lib/turn-memory-sources.ts
 msgid "This workspace"
 msgstr "This workspace"

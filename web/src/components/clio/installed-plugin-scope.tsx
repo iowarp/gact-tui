@@ -23,7 +23,7 @@ import { t } from '@lingui/core/macro';
 
 const LABELS: Record<PluginAppliesTo, string> = {
   here: t`Only the conversations below`,
-  workspace: t`The conversations of a project`,
+  workspace: t`The conversations of a workspace`,
   every_conversation: t`All your conversations`,
 };
 
@@ -31,7 +31,7 @@ const LABELS: Record<PluginAppliesTo, string> = {
 function usedSentence({ applies_to: at }: PluginFile): string {
   if (at === 'every_conversation') return t`It is used in all your conversations.`;
   if (at === 'workspace') {
-    return t`It is used in its project’s conversations. Its file is in the project’s folder.`;
+    return t`It is used in its workspace’s conversations. Its file is in the workspace’s folder.`;
   }
   return t`It is used only in the conversations it was added to. In another one, ask for it by name.`;
 }
@@ -93,7 +93,7 @@ export function InstalledPluginScope({
       toast.success(
         now.ref === ref || now.place !== 'project'
           ? usedSentence(now)
-          : t`Its file is in the project’s folder now, and the project’s conversations use it. You find it with the agent of one of them.`,
+          : t`Its file is in the workspace’s folder now, and the workspace’s conversations use it. You find it with the agent of one of them.`,
       );
     },
     onError: (error) =>
