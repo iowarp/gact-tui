@@ -1236,6 +1236,11 @@ msgstr "{0, plural, one {Σε εκτέλεση, με # μοντέλο.} other {�
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Ίδια κλίμακα με τη συνδεδεμένη προβολή} other {Ίδια κλίμακα με # συνδεδεμένες προβολές}}"
 
+#. placeholder {0}: changes.length
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "{0, plural, one {Save # file?} other {Save # files?}}"
+msgstr ""
+
 #. placeholder {0}: check.results
 #: src/components/clio/science-findings.tsx
 msgid "{0, plural, one {See the result} other {See the # results}}"
@@ -2230,6 +2235,10 @@ msgstr ""
 msgid "{by} started this turn. You did not send it."
 msgstr ""
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "{bytes, plural, one {# byte} other {# bytes}}"
+msgstr ""
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} εξόδου"
@@ -3194,6 +3203,18 @@ msgstr "{files, plural, one {# αρχείο, {size}} other {# αρχεία, {siz
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "{files, plural, one {# file} other {# files}}"
 msgstr "{files, plural, one {# αρχείο} other {# αρχεία}}"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "{files} changed since the view read it."
+msgstr ""
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "{files} changed while you edited it"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "{files} was removed while you edited it"
+msgstr ""
 
 #: src/components/clio/data-table-request-state.tsx
 msgid "{filterCount, plural, one {Clear it} other {Clear them}}"
@@ -6903,6 +6924,10 @@ msgstr "Μείγμα ειδικών: {active} ενεργές παράμετρο�
 #: src/lib/model-capability-tags.ts
 msgid "A mixture of experts: {sizes} in all."
 msgstr "Μείγμα ειδικών: {sizes} συνολικά."
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "A new file of {size}."
+msgstr ""
 
 #: src/components/clio/workspace-route-state.ts
 msgid "A new subagent"
@@ -13794,6 +13819,10 @@ msgstr "Επιλέξτε τιμή ίση ή προγενέστερη από {0}.
 msgid "Choose a vault"
 msgstr "Επιλέξτε θησαυροφυλάκιο"
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Choose a version"
+msgstr ""
+
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-source-connect.tsx
@@ -18482,6 +18511,10 @@ msgstr "Η απόσβεση ξεκινά από"
 msgid "Decayed maximum"
 msgstr "Μέγιστο με απόσβεση"
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Decide later"
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Decide what {agent} may do without asking you first. Ask first is the safest choice."
 msgstr "{agentNameType, select, common {Αποφασίστε τι μπορεί να κάνει ο πράκτορας χωρίς να σας ρωτήσει πρώτα. Η επιλογή Ερώτηση πρώτα είναι η ασφαλέστερη.} other {Αποφασίστε τι μπορεί να κάνει ο πράκτορας {agent} χωρίς να σας ρωτήσει πρώτα. Η επιλογή Ερώτηση πρώτα είναι η ασφαλέστερη.}}"
@@ -19801,6 +19834,10 @@ msgstr "Να μην ερωτηθώ ξανά για το μηχάνημα «{mach
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't ask again for these machines"
 msgstr "Να μην ερωτηθώ ξανά για αυτά τα μηχανήματα"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Don't save"
+msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't share"
@@ -22293,6 +22330,10 @@ msgstr "Ενημέρωση αρχείου"
 msgid "File views"
 msgstr "Προβολές αρχείου"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "File you saved from a view"
+msgstr ""
+
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/permission-operation-details.tsx
@@ -23441,6 +23482,10 @@ msgstr "Από {via}"
 #: src/lib/plugin-presentation.ts
 msgid "From {via} mode"
 msgstr "Από τη λειτουργία {via}"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "From {view}: {summary}"
+msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "From a connected source"
@@ -27257,6 +27302,14 @@ msgstr "Συνέχιση ερωτήσεων"
 msgid "Keep automation"
 msgstr "Διατήρηση αυτοματισμού"
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Keep both"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Keep both puts your version beside the file, under a name of its own."
+msgstr ""
+
 #: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Keep conversation"
@@ -27285,6 +27338,14 @@ msgstr "Διατήρηση"
 
 #: src/lib/plugin-card-text.ts
 msgid "keep its settings"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Keep mine"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Keep mine replaces the file, and what it holds now stays as an earlier version."
 msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
@@ -27345,6 +27406,10 @@ msgstr "Διατήρηση του αναλυτικού ιστορικού εκτ
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Keep the change"
 msgstr "Διατήρηση της αλλαγής"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Keep the file as it is"
+msgstr ""
 
 #: src/components/clio/settings-peer-dialog.tsx
 msgid "Keep the saved one"
@@ -27721,6 +27786,10 @@ msgstr "Αφήστε το κενό για το Amazon S3. Για χώρο απο
 msgid "Leave it empty to use the name from the machine."
 msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το όνομα του μηχανήματος."
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Leave it removed"
+msgstr ""
+
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Leave it running and start another"
 msgstr "Να συνεχίσει να εκτελείται και εκκίνηση άλλου"
@@ -27966,6 +28035,10 @@ msgstr "Γραμμές"
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "Lines follow SPOTTER's text map: each line of a message as it was written is one band, so a paragraph written over several lines shows several bands. Words are the pieces the tokenizer first cuts text into (a word with its leading space, a number, a run of punctuation), before it splits them into model tokens. Lines, words and tokens are all scaled to the hottest band on levels 1 to 9, so a band below half a level is left blank. The capture keeps only the top 10% of tokens in each part of the prompt. Max takes the hottest kept token; Mean averages every token of the line or word, counting the ones not kept as zero, so it is a lower bound. A band with no kept token is left blank."
 msgstr "Οι γραμμές ακολουθούν τον χάρτη κειμένου του SPOTTER: κάθε γραμμή ενός μηνύματος, όπως γράφτηκε, είναι μία ζώνη, οπότε μια παράγραφος γραμμένη σε πολλές γραμμές εμφανίζει πολλές ζώνες. Οι λέξεις είναι τα κομμάτια στα οποία ο tokenizer κόβει πρώτα το κείμενο (μια λέξη με το αρχικό της κενό, ένας αριθμός, μια σειρά σημείων στίξης), πριν τα χωρίσει σε tokens του μοντέλου. Οι γραμμές, οι λέξεις και τα tokens κλιμακώνονται όλα ως προς την πιο θερμή ζώνη σε επίπεδα 1 έως 9, οπότε μια ζώνη κάτω από μισό επίπεδο μένει κενή. Η καταγραφή διατηρεί μόνο το ανώτερο 10% των tokens σε κάθε τμήμα της προτροπής. Το Μέγ. παίρνει το πιο θερμό διατηρημένο token· ο Μέσος όρος υπολογίζει τον μέσο όρο όλων των tokens της γραμμής ή της λέξης, μετρώντας ως μηδέν όσα δεν διατηρήθηκαν, άρα αποτελεί κάτω όριο. Μια ζώνη χωρίς διατηρημένο token μένει κενή."
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Lines with − are in the file now, lines with + are in your version from {view}."
+msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/question-interaction-forms.tsx
@@ -31687,6 +31760,10 @@ msgstr "Νέος χώρος εργασίας…"
 msgid "Newer"
 msgstr "Νεότερα"
 
+#: src/components/clio/plugin-view/requests/propose.ts
+msgid "Newer changes took its place."
+msgstr ""
+
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Newer messages didn’t load"
 msgstr "Τα νεότερα μηνύματα δεν φορτώθηκαν"
@@ -34226,6 +34303,10 @@ msgstr "Τίποτα δεν απάντησε εγκαίρως σε αυτή τη
 #: src/hooks/use-connection-availability.ts
 msgid "Nothing answered at this address yet. If the service was just started, this page connects by itself once it is up; otherwise start it or check the address."
 msgstr "Τίποτα δεν απάντησε ακόμη σε αυτή τη διεύθυνση. Αν η υπηρεσία μόλις ξεκίνησε, αυτή η σελίδα συνδέεται αυτόματα μόλις είναι έτοιμη· διαφορετικά, εκκινήστε την ή ελέγξτε τη διεύθυνση."
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Nothing changes: the file is like this already."
+msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Nothing connected yet."
@@ -41806,6 +41887,10 @@ msgstr "Αντικαταστάθηκε: {0}"
 msgid "Replaces"
 msgstr ""
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Replaces {now} with {size}."
+msgstr ""
+
 #: src/components/clio/permission-operation-details.tsx
 msgid "Replaces all matches"
 msgstr "Αντικαθιστά όλες τις αντιστοιχίες"
@@ -44139,6 +44224,7 @@ msgstr "Σάββατο"
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/plugin-settings-form.tsx
 #: src/components/clio/plugin-sign-ins.tsx
+#: src/components/clio/plugin-view/view-save.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -44159,6 +44245,10 @@ msgstr "Αποθήκευση"
 msgctxt "verb: tool action"
 msgid "Save"
 msgstr "Αποθήκευση"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Save {file}?"
+msgstr ""
 
 #: src/components/clio/plugin-settings-form.tsx
 msgid "Save {label}"
@@ -44332,6 +44422,10 @@ msgstr "Αποθήκευση παράκαμψης χώρου εργασίας"
 #: src/components/clio/settings-voice.tsx
 msgid "Saved"
 msgstr "Αποθηκεύτηκε"
+
+#: src/components/clio/plugin-view/use-on-saved.ts
+msgid "Saved {files}"
+msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Saved {name}"
@@ -58996,6 +59090,10 @@ msgstr ""
 msgid "What it does"
 msgstr "Τι κάνει"
 
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "What it holds now is too large to keep as an earlier version. Saving replaces it for good."
+msgstr ""
+
 #: src/components/clio/runtime-package-row.tsx
 msgid "What it is"
 msgstr "Τι είναι"
@@ -60814,6 +60912,10 @@ msgstr "Οι όροι σας"
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"
 msgstr "Το θησαυροφυλάκιό σας είναι έτοιμο"
+
+#: src/components/clio/plugin-view/view-save.tsx
+msgid "Your version from {view} can still be saved."
+msgstr ""
 
 #: src/components/clio/browser-frame.tsx
 msgid "Your web browser lists its own downloads"
