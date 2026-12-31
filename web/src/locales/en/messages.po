@@ -1617,7 +1617,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} can change f
 
 #: src/lib/health-messages.ts
 msgid "{agent} can check the certificates of websites and services."
-msgstr "{agent} can check the certificates of websites and services."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} can check the certificates of websites and services."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
@@ -1625,11 +1625,11 @@ msgstr "{agent} can reach"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
-msgstr "{agent} can read this, not change it. You can remove the rule in Settings."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} can read this, not change it. You can remove the rule in Settings."
 
 #: src/lib/health-messages.ts
 msgid "{agent} can't open secure connections, because a certificate setting is wrong."
-msgstr "{agent} can't open secure connections, because a certificate setting is wrong."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} can't open secure connections, because a certificate setting is wrong."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can't reach any compute yet"
@@ -1757,15 +1757,15 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is connected
 
 #: src/components/clio/plugin-view/page-listening.tsx
 msgid "{agent} is listening"
-msgstr "{agent} is listening"
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is listening"
 
 #: src/components/clio/plugin-view/page-listening.tsx
 msgid "{agent} is listening. What you say is sent when you stop."
-msgstr "{agent} is listening. What you say is sent when you stop."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is listening. What you say is sent when you stop."
 
 #: src/components/clio/plugin-view/page-listening.tsx
 msgid "{agent} is listening. What you say waits in the message box."
-msgstr "{agent} is listening. What you say waits in the message box."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is listening. What you say waits in the message box."
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} is not installed on that machine yet."
@@ -1877,7 +1877,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} prepares its
 
 #: src/lib/plugin-question.ts
 msgid "{agent} proposes “{place}”; you choose."
-msgstr "{agent} proposes “{place}”; you choose."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} proposes “{place}”; you choose."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -6194,19 +6194,19 @@ msgstr "{view} wants to follow what the agent thinks in this conversation, and {
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to hear your microphone, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
-msgstr "{view} wants to hear your microphone, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
+msgstr "{view} wants to hear your microphone, and {plugin} does not list it. {agentNameType, select, common {The agent} other {{agent}}} opens it, says above the view while it is on, and has a switch there to turn it off."
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to open a live audio and video connection, and {plugin} does not list it. {agent} cannot limit where it goes, so what the view shows and hears can be sent to any computer."
-msgstr "{view} wants to open a live audio and video connection, and {plugin} does not list it. {agent} cannot limit where it goes, so what the view shows and hears can be sent to any computer."
+msgstr "{view} wants to open a live audio and video connection, and {plugin} does not list it. {agentNameType, select, common {The agent} other {{agent}}} cannot limit where it goes, so what the view shows and hears can be sent to any computer."
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
-msgstr "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
+msgstr "{view} wants to see your camera, and {plugin} does not list it. {agentNameType, select, common {The agent} other {{agent}}} opens it, says above the view while it is on, and has a switch there to turn it off."
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants what you say to {agent} sent when you stop talking, and {plugin} does not list it. Without it, the words wait in the message box until you send them."
-msgstr "{view} wants what you say to {agent} sent when you stop talking, and {plugin} does not list it. Without it, the words wait in the message box until you send them."
+msgstr "{view} wants what you say to {agentNameType, select, common {the agent} other {{agent}}} sent when you stop talking, and {plugin} does not list it. Without it, the words wait in the message box until you send them."
 
 #: src/components/clio/plugin-view/plugin-file-view.tsx
 msgid "{viewer} cannot show this file"
@@ -6762,7 +6762,7 @@ msgstr "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 
 #: src/components/clio/my-plugins.tsx
 msgid "A plugin gives {agent} a tool, a tab, a viewer for a type of file, or a rule it keeps by itself. Ask {agent} for one, or start from an example and change it."
-msgstr "A plugin gives {agent} a tool, a tab, a viewer for a type of file, or a rule it keeps by itself. Ask {agent} for one, or start from an example and change it."
+msgstr "A plugin gives {agentNameType, select, common {the agent} other {{agent}}} a tool, a tab, a viewer for a type of file, or a rule it keeps by itself. Ask {agentNameType, select, common {the agent} other {{agent}}} for one, or start from an example and change it."
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "A plugin named \"{plugin}\" already exists in {repo}."
@@ -10109,11 +10109,11 @@ msgstr "Ask {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Ask {agent} for a plugin"
-msgstr "Ask {agent} for a plugin"
+msgstr "Ask {agentNameType, select, common {the agent} other {{agent}}} for a plugin"
 
 #: src/components/clio/my-plugins.tsx
 msgid "Ask {agent} for one"
-msgstr "Ask {agent} for one"
+msgstr "Ask {agentNameType, select, common {the agent} other {{agent}}} for one"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Ask {agent} Search"
@@ -10121,7 +10121,7 @@ msgstr "Ask {agentNameType, select, common {Agent} other {{agent}}} Search"
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "Ask {agent} to fix it"
-msgstr "Ask {agent} to fix it"
+msgstr "Ask {agentNameType, select, common {the agent} other {{agent}}} to fix it"
 
 #: src/widget-gallery-demos.ts
 msgid "Ask {agent} to use the connected source"
@@ -25649,7 +25649,7 @@ msgstr "It can't run here right now."
 
 #: src/lib/plugin-card-text.ts
 msgid "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
-msgstr "It cannot approve anything for you, or read {agent}’s own files, or any password or key that this card does not list."
+msgstr "It cannot approve anything for you, or read {agentNameType, select, common {the agent} other {{agent}}}’s own files, or any password or key that this card does not list."
 
 #: src/components/clio/connector-pane.tsx
 msgid "It cannot be enabled on this computer."
@@ -25745,11 +25745,11 @@ msgstr "It is installed while its environment is prepared."
 
 #: src/lib/plugin-keys.ts
 msgid "It is kept in {agent}’s vault and given to {programs}, which can read it."
-msgstr "It is kept in {agent}’s vault and given to {programs}, which can read it."
+msgstr "It is kept in {agentNameType, select, common {the agent} other {{agent}}}’s vault and given to {programs}, which can read it."
 
 #: src/lib/plugin-keys.ts
 msgid "It is kept in {agent}’s vault and sent to {hosts} only."
-msgstr "It is kept in {agent}’s vault and sent to {hosts} only."
+msgstr "It is kept in {agentNameType, select, common {the agent} other {{agent}}}’s vault and sent to {hosts} only."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "It is not used yet. What it can do is below; trust its source to use it."
@@ -25877,7 +25877,7 @@ msgstr "It needs the Python environment, which is missing. Repairing Python puts
 
 #: src/components/clio/plugin-question-card.tsx
 msgid "It needs your {key}. Give it here, or later when {agent} asks."
-msgstr "It needs your {key}. Give it here, or later when {agent} asks."
+msgstr "It needs your {key}. Give it here, or later when {agentNameType, select, common {the agent} other {{agent}}} asks."
 
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "It no longer says its version."
@@ -26391,7 +26391,7 @@ msgstr "Its view was not shown. {reason}"
 
 #: src/components/clio/plugin-viewer-missing.tsx
 msgid "Its viewer is a plugin that comes with {agent}, and it is not on this computer yet."
-msgstr "Its viewer is a plugin that comes with {agent}, and it is not on this computer yet."
+msgstr "Its viewer is a plugin that comes with {agentNameType, select, common {the agent} other {{agent}}}, and it is not on this computer yet."
 
 #: src/components/clio/plugin-sign-ins.tsx
 msgid "Its views read from there with it too, when they are open."
@@ -26964,7 +26964,7 @@ msgstr "Later generation: {share} retained source mass"
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
-msgstr "Later is fine: leave it empty, and {agent} asks when {plugin} needs it."
+msgstr "Later is fine: leave it empty, and {agentNameType, select, common {the agent} other {{agent}}} asks when {plugin} needs it."
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Later output is below. Scroll down to read it."
@@ -28858,7 +28858,7 @@ msgstr "macOS session"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Made by {agent} from its files"
-msgstr "Made by {agent} from its files"
+msgstr "Made by {agentNameType, select, common {the agent} other {{agent}}} from its files"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -36999,7 +36999,7 @@ msgstr "PNG snapshot"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Point {agent} at a remote tool server to bring its tools into your workspace."
-msgstr "Point {agent} at a remote tool server to bring its tools into your workspace."
+msgstr "Point {agentNameType, select, common {the agent} other {{agent}}} at a remote tool server to bring its tools into your workspace."
 
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
@@ -51086,7 +51086,7 @@ msgstr "The notes could not be listed"
 
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
-msgstr "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
+msgstr "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agentNameType, select, common {the agent} other {{agent}}} runs."
 
 #: src/components/clio/resource-availability.ts
 msgid "The original attachment is available to the agent."
@@ -52955,7 +52955,7 @@ msgstr "This computer can't be removed"
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
-msgstr "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agentNameType, select, common {the agent} other {{agent}}}’s own files included, and go online anywhere."
 
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
@@ -57026,7 +57026,7 @@ msgstr "Viewers"
 
 #: src/components/clio/plugin-view/page-silent.tsx
 msgid "Views play no sound or video on this computer: it lacks GStreamer’s “good” plugins. Install the package gst-plugins-good (gstreamer1.0-plugins-good on Debian and Ubuntu), then start {agent} again."
-msgstr "Views play no sound or video on this computer: it lacks GStreamer’s “good” plugins. Install the package gst-plugins-good (gstreamer1.0-plugins-good on Debian and Ubuntu), then start {agent} again."
+msgstr "Views play no sound or video on this computer: it lacks GStreamer’s “good” plugins. Install the package gst-plugins-good (gstreamer1.0-plugins-good on Debian and Ubuntu), then start {agentNameType, select, common {the agent} other {{agent}}} again."
 
 #: src/components/clio/settings-folders-model.ts
 msgid "Violet"
