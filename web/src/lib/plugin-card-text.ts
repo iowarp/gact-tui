@@ -334,6 +334,9 @@ const CAPABILITIES: Record<CardCapability, string> = {
   live_connections: t`any computer, with live audio, video and data connections from its views. No browser can limit where they go, so what a view shows and hears can be sent there`,
   microphone: t`hear your microphone in its views, while you let it`,
   camera: t`see your camera in its views, while you let it`,
+  answer: t`read the agent’s answers in its views, as they are written`,
+  thinking: t`read the agent’s visible thinking in its views, as it is written`,
+  send_messages: t`send what you say to ${agent} in its views as your message, when you stop talking`,
 };
 
 /** A view's title for the person. */

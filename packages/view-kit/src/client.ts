@@ -1,5 +1,6 @@
 import type {
   JsonValue,
+  ListenOutcome,
   PageCapability,
   ViewContext,
   ViewControls,
@@ -14,6 +15,7 @@ import type {
   ViewRequestMethod,
   ViewResult,
 } from '@clio/core/v3';
+import { Answers, type Answer } from './answer.js';
 import { ClioMedia, onLiveConnection } from './media.js';
 import { drawView, type ViewPicture } from './picture.js';
 import { applyTheme } from './theme.js';
@@ -192,6 +194,27 @@ export interface View {
    * how the view is now.
    */
   enlarge(enlarged: boolean): Promise<boolean>;
+  /**
+   * What the agent answers in the conversation, as it writes it: `changed` has the newest answer
+   * now, when there is one, and each time it grows. With `thinking`, its visible thinking too.
+   * Never its tool calls: a data function has those (`host.calls`). Answers a function that stops
+   * it. The person is asked when the plugin lists neither `answer` nor `thinking`.
+   */
+  followAnswer(
+    changed: (answer: Answer) => void,
+    options?: { thinking?: boolean; failed?: (error: ViewRequestError) => void },
+  ): () => void;
+  /**
+   * Have CLIO listen, with its own dictation, for the person to talk in place of typing. CLIO
+   * shows that it listens and the person can stop it; the page has neither the microphone nor the
+   * words. They go in the message box, and are sent when the plugin lists `send_messages` and the
+   * person has not turned that off. Answers what became of them, once it is over: by itself when
+   * they stop talking, unless `untilPause` is false, or with `stopListening`. Aborting
+   * `options.signal` drops what was said. `talkButton` makes a button of it.
+   */
+  listen(options?: CallOptions & { untilPause?: boolean }): Promise<ListenOutcome>;
+  /** The person has said it: take the words, or with `discard` drop them. */
+  stopListening(options?: { discard?: boolean }): Promise<void>;
   /** Put text in the message box. Only the person sends it. */
   draft(text: string): Promise<void>;
   /** Show the person an address to open. `false`: they did not. */
@@ -292,6 +315,7 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     (kind, options) => send<ViewResult<'clio/media'>>('clio/media', { kind }, options),
     (requestId) => tell('notifications/cancelled', { requestId }),
   );
+  const answers = new Map<ViewRequestId, Answers>();
   const done = (method: string, params: object) =>
     send<object>(method, params).answer.then(() => undefined);
 
@@ -305,7 +329,7 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     } = await (handlers.look ? handlers.look(asked) : drawView(document.body, asked));
     return { image, width, height, scale, skipped, lines: shown };
   };
-  const answers: Record<string, (params: never) => Awaitable<object>> = {
+  const requests: Record<string, (params: never) => Awaitable<object>> = {
     'clio/focus': async ({ locator }: ViewParams<'clio/focus'>) => ({
       found: (await handlers.focus?.(locator)) ?? false,
     }),
@@ -333,6 +357,8 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
       followers.delete(request);
       follower.failed?.(new ViewRequestError(row.error.reason, row.error.message));
     },
+    'clio/answer/changed': ({ request, ...now }: ViewParams<'clio/answer/changed'>) =>
+      answers.get(request)?.take(now),
     'clio/media/data': ({ request, bytes }: ViewParams<'clio/media/data'>) =>
       media.data(request, bytes),
     'clio/media/ended': ({ request }: ViewParams<'clio/media/ended'>) => media.ended(request),
@@ -355,7 +381,7 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
 
   const answer = async (id: ViewRequestId, method: string, params: unknown) => {
     try {
-      const handler = answers[method];
+      const handler = requests[method];
       if (!handler) throw new ViewRequestError('unknown_method', `This kit has no ${method}.`);
       post({ id, result: await handler(params as never) });
     } catch (error) {
@@ -488,6 +514,30 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
     allow,
     enlarge: async (enlarged) =>
       (await send<{ enlarged: boolean }>('clio/enlarge', { enlarged }).answer).enlarged,
+    followAnswer: (changed, { thinking = false, failed } = {}) => {
+      const { id, answer: first } = send<ViewResult<'clio/answer'>>('clio/answer', { thinking });
+      const taken = new Answers(changed);
+      answers.set(id, taken);
+      first.then(
+        ({ answer }) => answer && answers.has(id) && taken.take(answer),
+        (error: ViewRequestError) => {
+          if (answers.delete(id)) failed?.(error);
+        },
+      );
+      return () => {
+        if (answers.delete(id)) tell('notifications/cancelled', { requestId: id });
+      };
+    },
+    listen: async ({ untilPause = true, ...options } = {}) =>
+      (
+        await send<{ outcome: ListenOutcome }>(
+          'clio/listen',
+          { action: 'start', untilPause },
+          options,
+        ).answer
+      ).outcome,
+    stopListening: ({ discard = false } = {}) =>
+      done('clio/listen', { action: discard ? 'discard' : 'finish' }),
     media: (kind, options) => media.open(kind, options),
     draft: (text) => done('clio/draft', { text }),
     link: async (url) => (await send<{ opened: boolean }>('clio/link', { url }).answer).opened,

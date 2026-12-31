@@ -5,6 +5,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { WorkbenchEmbedHost } from '../workbench-embed-host';
 import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from '../workbench-embed-style';
 import { PageButtons } from './page-controls';
+import { PageListening } from './page-listening';
 import { PageUses } from './page-uses';
 import type { PageSession, PageState } from './page-session';
 import { AccessAsk, HostAsk, LinkAsk } from './view-asks';
@@ -35,6 +36,11 @@ export function PageFrame({
     <div className="flex h-full min-h-0 flex-col" data-slot="plugin-view" data-view={opening.view}>
       <PageButtons buttons={page.controls.buttons} onUse={session.control} />
       <PageUses onTurn={session.turn} uses={page.uses} />
+      {page.listening ? (
+        <PageListening
+          sends={page.uses.some(({ capability, on }) => capability === 'send_messages' && on)}
+        />
+      ) : null}
       <div className="contents">
         {page.access ? (
           <AccessAsk

@@ -33,7 +33,7 @@ export interface AccessTold {
 }
 
 /** What has a switch above the page. A live connection has none: it is in the page's policy. */
-const SWITCHED: readonly PageCapability[] = ['microphone', 'camera'];
+const SWITCHED: readonly PageCapability[] = ['microphone', 'camera', 'send_messages'];
 
 /**
  * What a page may use beyond sound and video: `clio/allow` and `clio/media`. The plugin states
@@ -134,7 +134,8 @@ export class PageAccess {
     this.tell();
   }
 
-  private async ask(capability: PageCapability, signal: AbortSignal): Promise<boolean> {
+  /** Whether the page may use it, after asking the person when nobody said. */
+  async ask(capability: PageCapability, signal: AbortSignal): Promise<boolean> {
     if (this.off.has(capability)) return false;
     if (this.may.has(capability)) return true;
     try {

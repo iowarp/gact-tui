@@ -21,12 +21,14 @@ import { isDarkTheme } from '@clio/view-kit/react/theme-values';
 import { pageThemeVariables } from './page-theme';
 import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
 import { PageAccess, type PageUse } from './requests/access';
+import { ViewAnswers } from './requests/answer';
 import { ViewData } from './requests/data';
 import { offerDraft } from './requests/draft';
 import type { Enlarge } from './requests/enlarge';
 import { asViewFailure } from './requests/failure';
 import { fileRead } from './requests/file-read';
 import { keepSettings, keptSettings, recallView, rememberView } from './requests/memory';
+import { listenFor } from './requests/listen';
 import { openTarget } from './requests/open';
 import { a2uiAction, toolCall } from './requests/tools';
 import { unanswered } from './requests/unanswered';
@@ -75,6 +77,8 @@ export interface PageState {
   access: ViewAccessRequested | undefined;
   /** What the person can turn off for this view. */
   uses: readonly PageUse[];
+  /** CLIO's own dictation listens for this view. */
+  listening: boolean;
 }
 
 /** What surrounds the view now. It changes with a render; the page's connection does not. */
@@ -130,6 +134,7 @@ async function unlessOver(answer: Promise<void>): Promise<void> {
 export class PageSession {
   readonly data: ViewData;
   private readonly use: PageAccess;
+  private readonly answered: ViewAnswers;
   private readonly bridge: ViewBridge;
   private readonly listeners = new Set<() => void>();
   private frame: HTMLIFrameElement | null = null;
@@ -145,6 +150,7 @@ export class PageSession {
     hosts: [],
     access: undefined,
     uses: [],
+    listening: false,
   };
 
   constructor(
@@ -169,6 +175,9 @@ export class PageSession {
         },
       },
     );
+    this.answered = new ViewAnswers(opening.session_id, (changed) =>
+      this.bridge.notify('clio/answer/changed', changed),
+    );
     this.state = { ...this.state, uses: this.use.uses };
     this.bridge = new ViewBridge(
       opening.id,
@@ -183,6 +192,7 @@ export class PageSession {
         'notifications/cancelled': (id) => {
           this.data.end(id);
           this.use.end(id);
+          this.answered.end(id);
         },
       },
     );
@@ -221,6 +231,7 @@ export class PageSession {
       stop();
       this.data.clear();
       this.use.clear();
+      this.answered.clear();
     };
   }
 
@@ -231,8 +242,7 @@ export class PageSession {
     const was = this.enlarged;
     this.around = around;
     const { enlarged } = this;
-    if (enlarged !== was)
-      this.bridge.notify('ui/notifications/host-context-changed', { enlarged });
+    if (enlarged !== was) this.bridge.notify('ui/notifications/host-context-changed', { enlarged });
     // Before it has loaded, the page reads the newest one as it starts.
     if (moved) this.bridge.request('clio/focus', { locator }).catch(() => undefined);
   }
@@ -242,6 +252,7 @@ export class PageSession {
     this.bridge.restart();
     this.data.clear();
     this.use.clear();
+    this.answered.clear();
     this.set({
       loads: this.state.loads + 1,
       drawn: false,
@@ -362,6 +373,21 @@ export class PageSession {
         }),
       'clio/draft': ({ text }) => (offerDraft(opening.view, text), {}),
       'clio/enlarge': ({ enlarged }) => this.enlarge(enlarged),
+      'clio/answer': async ({ thinking }, { id, signal }) => {
+        for (const needed of thinking ? (['answer', 'thinking'] as const) : (['answer'] as const))
+          if (!(await this.use.ask(needed, signal)))
+            throw new ViewProtocolError(
+              'refused',
+              // i18n-ignore: an error for the page's author, in English like the protocol
+              `The person does not let this view read the agent's ${needed}.`,
+            );
+        return this.answered.follow(id, thinking);
+      },
+      'clio/listen': listenFor(opening, {
+        listening: (listening) => this.set({ listening }),
+        maySend: () => this.use.allowed.includes('send_messages'),
+        reveal: () => this.around.enlarge?.set(false),
+      }),
       'clio/allow': this.use.allow,
       'clio/media': this.use.media,
       'clio/link': ({ url }, { signal }) => this.ask(url, signal),

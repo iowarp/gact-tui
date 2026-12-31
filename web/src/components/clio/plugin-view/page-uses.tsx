@@ -1,4 +1,4 @@
-import { CameraIcon, MicIcon, type LucideIcon } from 'lucide-react';
+import { CameraIcon, MicIcon, SendIcon, type LucideIcon } from 'lucide-react';
 import type { PageCapability } from '@clio/core/v3';
 import { Switch } from '@/components/ui/switch';
 import type { PageUse } from './requests/access';
@@ -14,6 +14,13 @@ function wordsOf({ capability, on, active }: PageUse): { icon: LucideIcon; words
         : active
           ? t`This view sees your camera now`
           : t`This view may use your camera`,
+    };
+  if (capability === 'send_messages')
+    return {
+      icon: SendIcon,
+      words: on
+        ? t`What you say here is sent when you stop talking`
+        : t`What you say here waits in the message box`,
     };
   return {
     icon: MicIcon,

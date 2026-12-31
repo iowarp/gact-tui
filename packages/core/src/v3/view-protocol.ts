@@ -221,6 +221,12 @@ export const pageCapabilityValues = [
   'live_connections',
   'microphone',
   'camera',
+  /** The agent's answer in the conversation, as it is written. */
+  'answer',
+  /** Its visible thinking, beside the answer. */
+  'thinking',
+  /** Send what the person said to CLIO as their message, when they stop talking. */
+  'send_messages',
 ] as const;
 export const pageCapabilitySchema = z.enum(pageCapabilityValues);
 export type PageCapability = z.infer<typeof pageCapabilitySchema>;
@@ -375,6 +381,32 @@ const linkUrl = z
   .regex(/^https?:\/\/[^\s/?#@]+(?:[/?#]\S*)?$/iu, 'must be an http or https address');
 
 const proposalStateValues = ['conflict', 'saved', 'discarded', 'failed'] as const;
+
+/** Text the agent wrote: all of a part after `start`, in place of what the page has there. */
+const answerPartSchema = fromClio({
+  id: z.string().min(1),
+  kind: z.enum(['text', 'thinking']),
+  start: z.number().int().nonnegative(),
+  text: z.string(),
+});
+/** The newest answer. `ended`: it is whole, or was stopped. */
+const answerNowSchema = fromClio({
+  id: z.string().min(1),
+  parts: z.array(answerPartSchema),
+  ended: z.boolean(),
+});
+
+/** What became of what the person said to CLIO's dictation. */
+export const listenOutcomeValues = [
+  'sent',
+  /** It waits in the message box. */
+  'drafted',
+  /** Nothing was heard. */
+  'nothing',
+  /** The person or the page stopped it. */
+  'discarded',
+] as const;
+export type ListenOutcome = (typeof listenOutcomeValues)[number];
 
 interface ViewMethodSpec {
   from: ViewSide;
@@ -537,6 +569,32 @@ export const VIEW_METHODS = {
     result: fromClio({ allowed: z.boolean() }),
   },
   /**
+   * The agent's answer in the view's conversation, as it is written, and with `thinking` its
+   * visible thinking. Never what it asks of its tools, or what they return. What comes after
+   * follows as `clio/answer/changed`, until the page cancels the request.
+   */
+  'clio/answer': {
+    from: 'page',
+    params: fromPage({ thinking: z.boolean().default(false) }),
+    /** The newest answer as it is now; null: the agent has not answered yet. */
+    result: fromClio({ answer: answerNowSchema.nullable() }),
+  },
+  /**
+   * CLIO's own dictation, for the person to talk in place of typing. The page never has the
+   * microphone or the words: they go in the message box, and are sent when the page may
+   * (`send_messages`). `start` is answered once it is over; with `untilPause` that is when the
+   * person stops talking.
+   */
+  'clio/listen': {
+    from: 'page',
+    params: fromPage({
+      action: z.enum(['start', 'finish', 'discard']).default('start'),
+      untilPause: z.boolean().default(true),
+    }),
+    /** Null for `finish` and `discard`: the `start` request has the outcome. */
+    result: fromClio({ outcome: z.enum(listenOutcomeValues).nullable() }),
+  },
+  /**
    * The person's microphone or camera, which CLIO opens: a browser gives neither to a page
    * without an origin. What it gives follows as `clio/media/data`, until the page cancels the
    * request or `clio/media/ended` comes.
@@ -603,6 +661,11 @@ export const VIEW_METHODS = {
       dataBytes.extend({ request: requestId }),
       fromClio({ request: requestId, error: viewErrorSchema }),
     ]),
+  },
+  /** What was written since. Another `id` is a new answer. */
+  'clio/answer/changed': {
+    from: 'clio',
+    params: answerNowSchema.extend({ request: requestId }),
   },
   /** The next samples of a microphone, or the next picture of a camera. */
   'clio/media/data': {

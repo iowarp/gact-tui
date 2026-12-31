@@ -32,6 +32,11 @@ function capabilitySentence(capability: string): string {
     return t`To open live audio and video connections to any computer`;
   if (capability === 'microphone') return t`To use your microphone in its views`;
   if (capability === 'camera') return t`To use your camera in its views`;
+  if (capability === 'answer')
+    return t`To read the agent’s answers in its views as they are written`;
+  if (capability === 'thinking')
+    return t`To read the agent’s visible thinking in its views as it is written`;
+  if (capability === 'send_messages') return t`To send what you say in its views as your message`;
   return capability;
 }
 

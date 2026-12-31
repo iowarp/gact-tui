@@ -84,10 +84,13 @@ export const cardCapabilities = [
   'paths',
   'web',
   'file',
-  /** For its pages, as the two after it. */
+  /** For its pages, as those after it. */
   'live_connections',
   'microphone',
   'camera',
+  'answer',
+  'thinking',
+  'send_messages',
 ] as const;
 export type CardCapability = (typeof cardCapabilities)[number];
 

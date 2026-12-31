@@ -5,9 +5,11 @@ import {
   ExternalLinkIcon,
   FileSymlinkIcon,
   KeyRoundIcon,
+  MessageSquareTextIcon,
   MicIcon,
   NetworkIcon,
   RadioTowerIcon,
+  SendIcon,
   ShieldAlertIcon,
 } from 'lucide-react';
 import type {
@@ -194,6 +196,9 @@ const CAPABILITY_ICONS = {
   live_connections: RadioTowerIcon,
   microphone: MicIcon,
   camera: CameraIcon,
+  answer: MessageSquareTextIcon,
+  thinking: MessageSquareTextIcon,
+  send_messages: SendIcon,
 };
 
 /** The view's page wants to use something its plugin does not list. */
