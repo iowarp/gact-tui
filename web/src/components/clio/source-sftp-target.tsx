@@ -13,7 +13,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { CircleAlertIcon } from 'lucide-react';
 import { ConfigureIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from '@clio/view-kit/react/icon-button';

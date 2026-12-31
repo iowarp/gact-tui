@@ -2,7 +2,7 @@ import type { McpServerDefinition } from '@clio/core/v3';
 import { mcpServerPreparation } from '@/lib/mcp-preparation';
 import { cn } from '@clio/view-kit/react/cn';
 import { RefreshButton } from './refresh-button';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 /**

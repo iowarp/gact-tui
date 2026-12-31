@@ -3,7 +3,7 @@ import { memo, useEffect, useState } from 'react';
 import { BrainIcon, ServerIcon } from 'lucide-react';
 import { useNow } from '@/hooks/use-now';
 import { currentTurnAssistantMessages } from '@/lib/current-turn-messages';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import type { TurnPreparationProps } from './turn-preparation';
 import { ActivityRow } from './activity-row';
 import {
@@ -11,7 +11,7 @@ import {
   hasActiveToolWaitDependency,
   infrastructurePreparationLabel,
 } from './infrastructure-preparation-label';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 interface TurnWaitFeedbackProps extends TurnPreparationProps {

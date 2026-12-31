@@ -1,5 +1,5 @@
 import type { ConnectedSourceState, SourceMode, SourceProviderId } from '@clio/core/v3';
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { plural, t } from '@lingui/core/macro';
 
 /** An entry as the provider names it; `path` may be a portable alias of that name. */

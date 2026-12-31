@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Button } from '@clio/view-kit/react/button';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
 import {
@@ -24,7 +24,7 @@ import { useNow } from '@/hooks/use-now';
 import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
 import { connectionScope } from '@/lib/connection-scope';
 import { sessionExternalAgentMeta } from '@/lib/external-agents';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { queryKeys } from '@/lib/query-keys';
 import { agentTaskToSubagent, classifyProcessFlow } from '@/lib/session-agent-tasks';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -33,7 +33,7 @@ import { ClioConversation } from './conversation';
 import { FlowRunCard } from './flow-run-card';
 import { flowLabel } from './flow-tool-presentation';
 import { SubagentModel } from './subagent-model';
-import { clioStatusLabel } from './status';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ChildSessionComposer } from './child-session-composer';
 import { PresentationNavigation } from './presentation-navigation';

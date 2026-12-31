@@ -16,7 +16,7 @@ import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
-import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
+import { A2uiPageAsksProvider } from '@clio/view-kit/a2ui/page-asks';
 import { connectionIsLocal } from '@/lib/connection';
 import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';
 import { abortableDelay } from '@/lib/streaming/reconnect';

@@ -16,7 +16,7 @@
  * of values), with this component as the source, and read back the same way, so
  * charts, tables and maps bound to that path link with the view.
  */
-import { parseSelectionState, type SelectionValue } from './selection-state';
+import { parseSelectionState, type SelectionValue } from '@clio/view-kit/a2ui/selection-state';
 
 export interface McpAppChannel {
   key: string;

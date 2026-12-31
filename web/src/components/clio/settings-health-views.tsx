@@ -1,14 +1,14 @@
 import type { HookInspection, MemoryStatistics, RuntimeMetrics } from '@clio/core/v3';
 import { GaugeIcon, WebhookIcon, ZapIcon } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@clio/view-kit/react/progress';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { humanizeToolName } from './tool-presentation';
 import { plural, t, ph } from '@lingui/core/macro';
-import { formatDuration } from '@/lib/format';
-import { formatDateTime, formatNumber } from '@/lib/locale-format';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { formatDateTime, formatNumber } from '@clio/view-kit/react/locale-format';
 
 function metricTitle(name: string) {
   return toolLabel(

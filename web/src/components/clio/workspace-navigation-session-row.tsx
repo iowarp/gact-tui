@@ -23,7 +23,7 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { useLeftBarDialog } from '@/hooks/use-left-bar-dialog';
 import { hasUnseenActivity, sessionInteractionAt } from '@/lib/recent-sessions';
 import { canForkSession, isSessionRunning, isUserBranch } from '@/lib/session-state';

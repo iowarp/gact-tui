@@ -1,7 +1,7 @@
 import type { ComputeJob } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { formatDuration } from '@/lib/format';
-import { formatClockTime } from '@/lib/locale-format';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { formatClockTime } from '@clio/view-kit/react/locale-format';
 import type { RunRow } from '@/routes/runs-rows';
 
 const ACTIVE_STATES = new Set(['running', 'queued', 'ending']);

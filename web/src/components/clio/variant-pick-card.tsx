@@ -1,6 +1,6 @@
 import { ChevronRightIcon, GitForkIcon, ListTreeIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { followTranscriptLink } from '@/lib/inline-question';
 import type { VariantRunView, VariantTabView } from '@/lib/variant-runs';
 import {
@@ -24,9 +24,9 @@ import {
 import { askKeyAttributes } from './ask-card-keys';
 import { respondFromControl } from './interaction-control';
 import { SPLIT_WORKBENCH_QUERY } from './workbench-shared';
-import { proseInputProps } from '@/lib/identifier-input';
+import { proseInputProps } from '@clio/view-kit/react/identifier-input';
 import { t, ph, plural } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 export type VariantPick = (candidateId: string, comment: string) => Promise<void>;
 

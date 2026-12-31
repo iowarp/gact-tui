@@ -1,5 +1,5 @@
 import { TransportError, type AgentResolution, type SessionSettingsPatch } from '@clio/core/v3';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { useSessionSettings, settingsNotOffered } from '@/hooks/use-session-settings';
 import {
   SETTING_KEYS,

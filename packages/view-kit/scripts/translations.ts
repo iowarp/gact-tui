@@ -6,7 +6,7 @@ import type { LinguiConfigNormalized } from '@lingui/conf';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
 import type { Plugin } from 'vite';
 
-const SOURCES = ['react', 'mesh'].map((name) =>
+const SOURCES = ['react', 'mesh', 'a2ui', 'page'].map((name) =>
   fileURLToPath(new URL(`../src/${name}`, import.meta.url)),
 );
 const LOCALES = fileURLToPath(new URL('../../../web/src/locales', import.meta.url));
@@ -21,7 +21,9 @@ async function translations(config: LinguiConfigNormalized): Promise<string> {
   const ids = new Set<string>();
   const [extractor] = config.extractors as { extract: Function }[];
   for (const folder of SOURCES)
-    for (const name of (await readdir(folder)).filter((file) => /\.tsx?$/u.test(file)).sort()) {
+    for (const name of (await readdir(folder, { recursive: true }))
+      .filter((file) => /\.tsx?$/u.test(file))
+      .sort()) {
       const file = join(folder, name);
       await extractor!.extract(file, readFileSync(file, 'utf8'), ({ id }: { id: string }) => ids.add(id), {
         linguiConfig: config,

@@ -6,20 +6,20 @@ import { ArrowUpRightIcon, FileArchiveIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@clio/view-kit/react/button';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@clio/view-kit/react/progress';
 import { useRepository } from '@/hooks/use-repository';
 import { isPrimarySession } from '@/lib/recent-sessions';
 import { recentSessionsWith } from '@/lib/session-pages';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsLoadError } from './settings-health-load-error';
 import { notOffered } from './settings-health-reason';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { ScheduleSelect, type ScheduleSelectOption } from './settings-schedule-fields';
 import { plural, t, ph } from '@lingui/core/macro';
-import { formatDateTime, formatNumber } from '@/lib/locale-format';
+import { formatDateTime, formatNumber } from '@clio/view-kit/react/locale-format';
 import { Trans } from '@lingui/react/macro';
 
 function number(value: number) {

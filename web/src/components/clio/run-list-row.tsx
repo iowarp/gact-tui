@@ -10,12 +10,12 @@ import { memo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } f
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@clio/view-kit/react/cn';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { useCompactRelativeTime } from '@/lib/relative-time';
 import { CloseIcon, HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
-import { StatusIndicator } from '@/components/clio/primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import {
   RUN_ACTIONS_WIDTH,
@@ -26,7 +26,7 @@ import {
   runStateLabel,
 } from '@/components/clio/run-presentation';
 import { runSourceLabel, type RunRow, type RunSource } from '@/routes/runs-rows';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
 
 /*

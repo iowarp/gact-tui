@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ChevronRightIcon, GlobeIcon, TerminalSquareIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';

@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { shortSource, type ExtensionEntry } from '@/lib/extension-library-entries';
 import { DeleteIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { serviceStatus } from '@/lib/mcp-service-presentation';
@@ -13,7 +13,7 @@ import type { DiscoverItem } from './extension-discover';
 import { MetaLine, SlotButton } from './extension-parts';
 import { McpConnectionDetails } from './mcp-connection-details';
 import { DetailPane } from './primitives/detail-pane';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { SettingsGroupLabel } from './settings-row';

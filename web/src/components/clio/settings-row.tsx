@@ -1,13 +1,13 @@
 import { useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import { Label } from '@clio/view-kit/react/label';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { NARROW_HIDDEN, SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { SettingsResultsContext } from '@/lib/settings-search-results';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { SearchHighlight } from './search-highlight';
 import { t } from '@lingui/core/macro';
 

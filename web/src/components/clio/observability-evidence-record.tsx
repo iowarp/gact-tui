@@ -1,5 +1,5 @@
 import type { ActivityIcon } from 'lucide-react';
-import { ClioStatus, type ClioStatusValue } from './status';
+import { ClioStatus, type ClioStatusValue } from '@clio/view-kit/react/status';
 
 /** One row of session evidence: an icon, a label with its state, and a short detail. */
 export function EvidenceRecord({

@@ -11,7 +11,7 @@ import {
   ShieldIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph } from '@lingui/core/macro';
 

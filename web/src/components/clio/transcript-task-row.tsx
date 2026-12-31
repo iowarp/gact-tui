@@ -1,18 +1,18 @@
 import type { Task } from '@clio/core/v3';
 import { ListChecksIcon } from 'lucide-react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { useState } from 'react';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } from './activity-row';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import type { KeyValueItem } from './primitives/key-value-grid';
 import { DetailsSection, TechnicalDetailsFacts } from './tool-technical-details';
-import { StatusIndicator } from './primitives/status-indicator';
-import { clioStatusLabel } from './status';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { delegateTone } from './delegate-tone';
 import { useTranscriptDisclosure } from './transcript-disclosure-context';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 /**
  * A task the agent tracked, as an activity row: "Task", its title, then its

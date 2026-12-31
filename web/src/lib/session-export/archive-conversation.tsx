@@ -25,7 +25,7 @@ import {
 } from '@/components/clio/conversation-message-projection';
 import type { ClioConversationProps } from '@/components/clio/conversation-types';
 import { Button } from '@clio/view-kit/react/button';
-import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
+import { A2uiReferenceSessionProvider } from '@clio/view-kit/a2ui/reference-session';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { messageMarkIds } from '@/lib/message-marks';
 import { useLiveStore } from '@/store/live-store';

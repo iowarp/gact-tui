@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
 import {
@@ -32,7 +32,7 @@ import { cn } from '@clio/view-kit/react/cn';
 import type { ProviderGroup } from './model-picker-model';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { ph, plural, t } from '@lingui/core/macro';
 
 interface ModelServerRowProps {

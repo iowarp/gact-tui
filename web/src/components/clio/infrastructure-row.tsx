@@ -13,10 +13,10 @@ import {
   type RefObject,
 } from 'react';
 import { ListGroupLabel, ListRow } from '@/components/clio/primitives/list-row';
-import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
-import { statusWordClass } from '@/components/clio/primitives/status-word-tone';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
+import { statusWordClass } from '@clio/view-kit/react/status-word-tone';
 import { withAddressBreaks } from '@/lib/address-breaks';
-import { isRowMenuKey } from '@/lib/settings-row-keys';
+import { isRowMenuKey } from '@clio/view-kit/a2ui/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 
 /**

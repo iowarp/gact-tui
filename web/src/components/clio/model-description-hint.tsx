@@ -1,5 +1,5 @@
 import type { ReactNode, SyntheticEvent } from 'react';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { LazyHoverCard } from './primitives/lazy-hover-card';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ModelFactSummary } from '@/lib/model-facts';

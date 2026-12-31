@@ -7,10 +7,10 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+} from '@clio/view-kit/react/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { memoryScopeOptions, type MemoryPickerOption } from './memory-document-helpers';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { PickerFooter } from './primitives/picker-footer';
 import { t } from '@lingui/core/macro';
 

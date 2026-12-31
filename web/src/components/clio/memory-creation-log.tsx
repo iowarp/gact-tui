@@ -20,10 +20,10 @@ import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatLocale, formatNumber } from '@/lib/locale-format';
+import { formatLocale, formatNumber } from '@clio/view-kit/react/locale-format';
 import { Trans } from '@lingui/react/macro';
 
 const STATES: Record<string, string> = {

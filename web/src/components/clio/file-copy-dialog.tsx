@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@clio/view-kit/react/select';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';

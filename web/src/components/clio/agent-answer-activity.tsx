@@ -20,13 +20,13 @@ import {
 import type { ReactNode } from 'react';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { ActivityBody, ActivityDisclosure, ActivityRow } from './activity-row';
-import { StatusIndicator } from './primitives/status-indicator';
-import { ClioStatus, type ClioStatusValue } from './status';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { ClioStatus, type ClioStatusValue } from '@clio/view-kit/react/status';
 import { revealPendingInteraction } from './interaction-control';
 import { humanizeProtocolValue } from './presentation-labels';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { isAgentMcpInteraction, questionInteractionRequestLabel } from './agent-answer-domain';
 import { useTranscriptDisclosure } from './transcript-disclosure-context';
 import { ph, t } from '@lingui/core/macro';

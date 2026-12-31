@@ -11,7 +11,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ClosedViewCard } from './closed-view-card';
-import { LoadingFeedback } from './loading-feedback';
+import { LoadingFeedback } from '@clio/view-kit/react/loading-feedback';
 import { ClioArtifactAttachments, ClioArtifactCard, type ClioArtifactCardProps } from './artifact-card';
 import { plural, t } from '@lingui/core/macro';
 

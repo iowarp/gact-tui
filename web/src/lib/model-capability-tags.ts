@@ -3,7 +3,7 @@ import { vocab } from './brand-vocabulary';
 import { modelFactSummary, parameterSizeLabel } from './model-facts';
 import type { ClioModelOption } from './model-options';
 import { plural, t, ph } from '@lingui/core/macro';
-import { formatNumber } from './locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /**
  * A model's capability tags in ONE normalized shape, read from the service's

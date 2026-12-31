@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';

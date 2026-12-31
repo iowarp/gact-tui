@@ -17,7 +17,7 @@ import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { MetaGap, ScheduleWords } from './settings-schedule-fields';
 import { formatDateTime, scheduleStatus } from './settings-schedule-time';
 import { ph, plural, t } from '@lingui/core/macro';

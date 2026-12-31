@@ -8,11 +8,11 @@ import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';
 import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { workspaceLabels } from '@/lib/workspace-labels';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { t, ph } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 export interface ClioArchivedSessionsDialogProps {
   open: boolean;

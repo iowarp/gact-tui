@@ -18,11 +18,11 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { DocumentLacksNotice } from './document-lacks-notice';
 import { documentPdfFileName } from './document-pdf';
 import { PREPARING_PDF_EXPORT } from './document-open-menu';
-import { type FileViewerAction, useFileViewerActions } from './file-viewer-action-context';
+import { type FileViewerAction, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { DocumentPreparationState } from './managed-packages-progress';
 import { ClioPdfPreview } from './pdf-preview';
 import { RenditionFailureState } from './rendition-failure-state';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 
 /**
  * An Office file opened outside a conversation: the service renders the workspace file's

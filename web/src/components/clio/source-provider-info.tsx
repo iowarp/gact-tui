@@ -1,6 +1,6 @@
 import type { SourceProvider } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { t, ph } from '@lingui/core/macro';
 
 /** One explanation follows each provider across Settings and workspace attachment. */

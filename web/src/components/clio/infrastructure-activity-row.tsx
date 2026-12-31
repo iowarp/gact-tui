@@ -21,10 +21,10 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { useRepository } from '@/hooks/use-repository';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { stepLabelText, stepMessageText } from '@/lib/infrastructure-operation-text';
 import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
@@ -41,11 +41,11 @@ import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row'
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { ClioRelativeTime } from './relative-time';
 import { t, ph } from '@lingui/core/macro';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 
 export interface InfrastructureActivityItem {
   id: string;

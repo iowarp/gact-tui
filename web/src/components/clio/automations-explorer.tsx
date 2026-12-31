@@ -30,7 +30,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { Tag } from './primitives/tag';
 import { ProviderConnectCard } from './a2ui-connect-card';
 import { ScheduleDialog } from './settings-schedule-dialog';

@@ -15,12 +15,12 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Select, SelectContent, SelectItem } from '@clio/view-kit/react/select';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
-import { SettingsSelectField } from './model-select-field';
-import { DialogFrame } from './primitives/dialog-frame';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import {

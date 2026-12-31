@@ -20,7 +20,7 @@ import { conversationAnswer, unfilledRequired, type ConnectorDraft } from '@/lib
 import { pendingInteractionDomId, respondFromControl } from './interaction-control';
 import { McpSignInDialog } from './mcp-sign-in';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 

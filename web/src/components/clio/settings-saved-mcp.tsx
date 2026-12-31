@@ -2,7 +2,7 @@ import type { SavedMcpService } from '@clio/core/v3';
 import { useState } from 'react';
 import { useRemoveSavedMcp } from '@/hooks/use-saved-mcp-services';
 import { DeleteIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { ph, t } from '@lingui/core/macro';
 
 /**

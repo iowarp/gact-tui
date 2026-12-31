@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { brand } from '@brand';
 import { CircleAlertIcon } from 'lucide-react';
-import { formatBytes, formatDuration } from '@/lib/format';
+import { formatBytes, formatDuration } from '@clio/view-kit/react/format';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
   clearPendingUpdateMarker,
@@ -11,7 +11,7 @@ import {
   type UpdateStep,
 } from '@/store/update-flow-store';
 import { BrandStatusHeader } from './brand-status-header';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { StepList, type StepListStep } from './primitives/step-list';
 import { updatePageShown, useUpdatePaneHosted } from './update-page-host';

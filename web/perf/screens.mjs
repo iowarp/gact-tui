@@ -128,7 +128,7 @@ async function overlay(page) {
 }
 
 async function openCanvas(page) {
-  const open = control(page, 'button', 'Open workspace canvas');
+  const open = control(page, 'button', 'Show the workbench');
   if (await open.isVisible().catch(() => false)) {
     await open.click();
     await page.waitForTimeout(500);
@@ -232,6 +232,7 @@ async function pickMode(page, names) {
   // the frame lists them in its … menu (workbench-lineage step 6).
   const menus = [
     page.locator('[data-modes-folded]').filter({ visible: true }).first(),
+    control(page, 'button', 'Activity views', { exact: true }),
     page
       .locator('[data-fold-modes-menu]')
       .filter({ visible: true })
@@ -401,7 +402,7 @@ function seededSettingsShots() {
     url,
     setup,
     settingsModels: 'spec',
-    ready: 'main',
+    ready: '[data-frame="window"]',
     settleMs: 1500,
     ...extra,
   });
@@ -593,15 +594,6 @@ function updateShots() {
       ready: '[data-slot="update-page"] [role="alert"]',
       initScript: [desktopStub, { marker, version: '0.11.3' }],
     },
-    {
-      surface: 'updates',
-      state: 'whats-new',
-      url: '/',
-      connected: false,
-      ready: '[role="dialog"]',
-      allowLoading: true,
-      initScript: [desktopStub, { desktop: true, version: APP_VERSION, seen: '0.11.3-beta.11' }],
-    },
   ];
 }
 
@@ -625,16 +617,6 @@ function catalogue({ settings, infrastructure }) {
     });
   return [
     s('connect', 'first-run', '/', null, { connected: false, ready: 'main' }),
-    s('connect', 'local-startup', '/', null, {
-      connected: false,
-      ready: '[aria-label="Startup progress"] [aria-current="step"]',
-      allowLoading: true,
-      settleMs: 2500,
-      initScript: [
-        desktopStub,
-        { desktop: true, version: APP_VERSION, seen: APP_VERSION, boot: {} },
-      ],
-    }),
     s('connect', 'unreachable-service', '/', null, {
       connected: 'http://127.0.0.1:9',
       ready: 'main',
@@ -699,6 +681,8 @@ function catalogue({ settings, infrastructure }) {
       'transcript-outline',
       SESSION,
       async (page) => {
+        // Beside the workbench the rail gives way to its button, as it does on a phone.
+        if (page.viewportSize().width >= 1024) await openCanvas(page);
         await press(page, 'button', 'Open transcript outline');
         await overlay(page);
       },
@@ -747,31 +731,12 @@ function catalogue({ settings, infrastructure }) {
       'menu-service-status',
       SESSION,
       async (page) => {
-        await press(page, 'button', /^[^:]+: .+, this computer$/u);
+        await press(page, 'button', /^Machine: /u);
         await overlay(page);
         await settleSavedAgents(page);
       },
       { savedAgents: true },
     ),
-    s(
-      'session',
-      'menu-clio-add-agent',
-      SESSION,
-      async (page) => {
-        await press(page, 'button', /^[^:]+: .+, this computer$/u);
-        await overlay(page);
-        await settleSavedAgents(page);
-        // By key, so moving the pointer away before the capture keeps it open.
-        await page.getByRole('menuitem', { name: /^Add an agent/u }).focus();
-        await page.keyboard.press('ArrowRight');
-        await page.waitForTimeout(400);
-      },
-      { savedAgents: true },
-    ),
-    s('session', 'infrastructure-status-expanded', SESSION, async (page) => {
-      await press(page, 'button', /^Infrastructure: /u);
-      await page.waitForTimeout(500);
-    }),
     menu('menu-conversation-actions', 'button', /^Actions for /u),
     s('session', 'menu-conversation-export', SESSION, async (page) => {
       await press(page, 'button', /^Actions for /u);
@@ -783,7 +748,7 @@ function catalogue({ settings, infrastructure }) {
     menu('composer-model-picker', 'button', 'Change model'),
     menu('composer-reasoning-effort', 'button', /^Reasoning effort/u),
     menu('composer-execution-mode', 'button', /^Mode: /u),
-    menu('composer-confirmation-policy', 'button', /^Confirmation policy/u),
+    menu('composer-permission-policy', 'button', /^Permission policy/u),
     menu('composer-attach-files', 'button', 'Attach files'),
     menu('composer-add-reference', 'button', 'Add a reference'),
     s('session', 'composer-draft', SESSION, async (page) => {
@@ -963,7 +928,7 @@ function catalogue({ settings, infrastructure }) {
       async (page) => {
         await press(page, 'button', 'Archived conversations', { exact: true });
         await page.getByRole('button', { name: 'Delete Soil moisture regrid' }).click();
-        await page.getByRole('dialog', { name: 'Delete Soil moisture regrid?' }).waitFor();
+        await page.getByRole('alertdialog', { name: 'Delete Soil moisture regrid?' }).waitFor();
         await page.waitForTimeout(300);
       },
       { route: 'archived-sessions' },
@@ -1104,32 +1069,6 @@ function catalogue({ settings, infrastructure }) {
       },
       { settleMs: 1500 },
     ),
-    // A pick in a list tab takes the tab's place, with Back to the list.
-    s('canvas', 'artifact-picked', SESSION, async (page) => {
-      await stripList(page, 'Artifacts');
-      await page
-        .getByRole('region', { name: 'Artifacts list' })
-        .getByRole('button')
-        .filter({ hasText: /\.\w+/u })
-        .filter({ visible: true })
-        .first()
-        .click();
-      await page.mouse.move(2, 2);
-      await page.waitForTimeout(1200);
-    }),
-    // Shift opens the pick in a tab of its own and keeps the list.
-    s('canvas', 'artifact-shift-picked', SESSION, async (page) => {
-      await stripList(page, 'Artifacts');
-      await page
-        .getByRole('region', { name: 'Artifacts list' })
-        .getByRole('button')
-        .filter({ hasText: /\.\w+/u })
-        .filter({ visible: true })
-        .first()
-        .click({ modifiers: ['Shift'] });
-      await page.mouse.move(2, 2);
-      await page.waitForTimeout(1200);
-    }),
     s('canvas', 'file-picked', SESSION, async (page) => {
       await openFile(page, 'results/stations.csv');
       await page.mouse.move(2, 2);
@@ -1181,7 +1120,7 @@ function catalogue({ settings, infrastructure }) {
       await page.keyboard.press('Control+Backquote');
       await page.waitForTimeout(900);
     }),
-    s('canvas', 'agent-customize', SESSION, async (page) => {
+    s('new-conversation', 'agent-customize', '/workspaces/ws_flat_ndp/new', async (page) => {
       await press(page, 'button', 'Customize the agent');
       await page.waitForTimeout(800);
     }),
@@ -1201,7 +1140,7 @@ function catalogue({ settings, infrastructure }) {
     s('new-conversation', 'welcome', '/workspaces/ws_flat_ndp/new', null, { ready: 'main h1' }),
     ...settings.map(({ href, name }) =>
       s('settings', slug(name), href, null, {
-        ready: 'main',
+        ready: '[data-frame="window"]',
         settleMs: 1500,
       }),
     ),
@@ -2129,7 +2068,12 @@ async function capture(browser, stack, shot, { theme, width }) {
   const result = { surface: shot.surface, state: shot.state, theme, width };
   try {
     await page.goto(`${stack.baseURL}${shot.url}`, { timeout: 30_000 });
-    const ready = shot.ready ?? (shot.url.includes('/sessions/') ? MESSAGE : 'main');
+    const ready = shot.ready ??
+      (shot.url.includes('/sessions/')
+        ? MESSAGE
+        : shot.url.startsWith('/settings/')
+          ? '[data-frame="window"]'
+          : 'main');
     await page.locator(ready).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(shot.settleMs ?? 900);

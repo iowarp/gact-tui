@@ -1,6 +1,6 @@
 import { ph, plural, t } from '@lingui/core/macro';
 import type { JobCharge, JobSnapshot } from './job-snapshot';
-import { formatLocale } from './locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 function formatHoursNumber(hours: number): string {
   return new Intl.NumberFormat(formatLocale(), {

@@ -9,8 +9,8 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { Progress } from '@/components/ui/progress';
+} from '@clio/view-kit/react/popover';
+import { Progress } from '@clio/view-kit/react/progress';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';

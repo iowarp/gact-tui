@@ -8,6 +8,7 @@ import {
   newConversation,
   produceA2ui,
   registerRealStack,
+  removeBasicCatalog,
 } from './real-stack';
 
 /*
@@ -16,6 +17,8 @@ import {
  */
 
 registerRealStack();
+
+test.afterAll(({ request }) => removeBasicCatalog(request));
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EXAMPLES = resolve(__dirname, '../src/test-fixtures/a2ui/v0_9_1/examples');

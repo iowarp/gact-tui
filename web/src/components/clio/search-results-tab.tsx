@@ -1,7 +1,7 @@
 import type { MemorySearchHit } from '@clio/core/v3';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Command, CommandList } from '@/components/ui/command';
+import { Command, CommandList } from '@clio/view-kit/react/command';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
 import { COMMAND_MENU_SCOPES, type CommandMenuScope } from '@/lib/command-menu-scopes';
 import { connectionScope } from '@/lib/connection-scope';

@@ -1,4 +1,4 @@
-import { isMacOS } from '@/lib/platform';
+import { isMacOS } from '@clio/view-kit/react/platform';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { SHORTCUT_CATALOG, type ShortcutDefinition } from './catalog';
 import {
@@ -16,7 +16,7 @@ import {
   parseChord,
   type KeyPlatform,
   type ParsedChord,
-} from './keys';
+} from '@clio/view-kit/react/keys';
 
 /** The platform this page runs on, for showing and matching keys. */
 export function detectKeyPlatform(): KeyPlatform {

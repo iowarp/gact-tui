@@ -19,7 +19,7 @@ import {
 } from '@/lib/peers';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow, ItemRowTrigger } from './primitives/item-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { TruncatedText } from './primitives/truncated-text';
 import { ph, t } from '@lingui/core/macro';
 

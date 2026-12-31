@@ -4,7 +4,7 @@ import { CloseIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabu
 import { useEffect, useRef, useState } from 'react';
 import { useWorkTaskFocus } from './work-task-focus';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import {
   AlertDialog,
   AlertDialogAction,

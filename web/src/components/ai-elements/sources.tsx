@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Slot } from 'radix-ui';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/ui/external-link';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { sourceKindFromHref, type GroundedSourceKind } from '@/lib/grounded-message-sources';
 import { parseMarkdownContentReference } from '@/lib/markdown-content-reference';

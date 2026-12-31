@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { everyWeekday, formatDateTime, parseCron } from './settings-schedule-time';
 import { t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

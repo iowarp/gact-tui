@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { useRepository } from '@/hooks/use-repository';
 import { useAuthSubject } from '@/hooks/use-auth-subject';
 import { useConnectionSettings } from '@/providers/connection-provider';

@@ -1,6 +1,6 @@
 import type { Message, MessageBlock } from '@clio/core/v3';
 import { plural, selectOrdinal, t } from '@lingui/core/macro';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 
 export type NoticeBlock = Extract<MessageBlock, { type: 'notice' }>;
 

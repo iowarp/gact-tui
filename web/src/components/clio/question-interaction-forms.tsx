@@ -11,8 +11,9 @@ import {
   ShieldCheckIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { FieldGroup } from '@/components/ui/field';
-import { consumeShiftExternalLink, linkBrowserTooltip, openLink } from '@/lib/open-link';
+import { FieldGroup } from '@clio/view-kit/react/field';
+import { linkBrowserTooltip, openLink } from '@/lib/open-link';
+import { consumeShiftExternalLink } from '@clio/view-kit/a2ui/link-intent';
 import { serverOwnerName } from '@/lib/a2ui/server-surface';
 import { AskBody, AskButton, AskError, AskFacts, AskOptions, AskSection } from './ask-card';
 import { BinaryAsk } from './ask-binary';

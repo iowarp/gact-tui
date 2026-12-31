@@ -1,6 +1,6 @@
 import { ChevronDownIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useState } from 'react';
-import { PopoverTrigger } from '@/components/ui/popover';
+import { PopoverTrigger } from '@clio/view-kit/react/popover';
 import { useSidebar } from '@/components/ui/sidebar';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
 import { cn } from '@clio/view-kit/react/cn';

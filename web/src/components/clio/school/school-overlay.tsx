@@ -621,6 +621,7 @@ export function SchoolOverlay({
           'pointer-events-auto fixed z-[120] rounded-[10px] border border-border bg-popover p-4 text-ui leading-[1.45] text-popover-foreground shadow-xl outline-none',
           position ? undefined : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
         )}
+        data-keeps-dialog=""
         data-tour-card=""
         {...(box ? {} : { 'data-tour-fallback': step.anchor ?? 'none' })}
         {...(focusMissing ? { 'data-tour-focus-missing': focusMissing } : {})}

@@ -2,8 +2,8 @@ import type { AcceptedParameter } from '@clio/core/v3';
 import { ChevronRightIcon } from 'lucide-react';
 import { type ReactNode, useContext, useState } from 'react';
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Input } from '@/components/ui/input';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
+import { Input } from '@clio/view-kit/react/input';
 import { Slider } from '@clio/view-kit/react/slider';
 import { settingFromHash } from '@/lib/settings-search-rows';
 import { SettingsResultsContext } from '@/lib/settings-search-results';

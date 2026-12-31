@@ -358,6 +358,40 @@ test('a page made of CLIO’s own parts works and looks as the app does', async 
   expect(faults).toEqual([]);
 });
 
+test('a surface in a page is drawn by CLIO’s own renderer, and its button runs the tool', async ({
+  page,
+  request,
+}) => {
+  const conversation = await newConversation(request, 'Dives');
+  await carryPlugin(request, 'dive-log', conversation.sessionId);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  await page.getByRole('button', { name: 'Show the workbench', exact: true }).click();
+  const strip = page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+  await strip.getByRole('button', { name: 'Dives', exact: true }).click();
+  const dives = pageOf(page, 'Dives');
+  await expect(dives.getByText('5 dives, 0 checked')).toBeVisible();
+  await expect(dives.locator('[data-slot="a2ui-chart"] canvas')).toBeVisible();
+  await expect(dives.getByRole('cell', { name: 'D-04' })).toBeVisible();
+  await shot(page, 'a2ui-1440');
+
+  // The button runs the plugin's tool; the surface follows, and the typed text stays.
+  const which = dives.getByLabel('Dive', { exact: true });
+  const check = dives.getByRole('button', { name: 'Mark checked', exact: true });
+  await which.fill('D-04');
+  await check.click();
+  await expect(dives.getByText('5 dives, 1 checked')).toBeVisible();
+  await expect(which).toHaveValue('D-04');
+  // The tool's own failure is said where the person pressed.
+  await which.fill('D-99');
+  await check.click();
+  await expect(dives.getByText('There is no dive D-99.')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(which).toBeVisible();
+  await shot(page, 'a2ui-390');
+  await expect(page.getByRole('button', { name: /Called 2 tools/u })).toHaveCount(1);
+});
+
 test('a viewer of a plugin reads its file by range and follows it', async ({ page, request }) => {
   const conversation = await newConversation(request, 'Tracks');
   await carryFieldLab(request);

@@ -1,7 +1,7 @@
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { StepList, type StepListStep } from './primitives/step-list';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 import { useStepClock, type StepClock } from './use-step-clock';
 

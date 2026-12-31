@@ -2,7 +2,7 @@ import type { Connector, MessageBlock, PluginEntry } from '@clio/core/v3';
 import { SyringeIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { useConnectors } from '@/hooks/use-connectors';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { usePluginCatalog } from '@/hooks/use-session-agent';

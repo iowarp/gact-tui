@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
 
 /** Everything the app has read of a workspace's files, by the head of the query's key. */

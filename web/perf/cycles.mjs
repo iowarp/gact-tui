@@ -180,7 +180,7 @@ const surfaces = {
     };
   },
   'file viewers': async ({ page, r }) => {
-    const open = page.getByRole('button', { name: 'Open workspace canvas' }).first();
+    const open = page.getByRole('button', { name: 'Show the workbench' }).first();
     if (await open.isVisible().catch(() => false)) await open.click();
     await settle(page, 800);
     return async () => {

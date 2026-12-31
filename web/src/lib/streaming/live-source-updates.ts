@@ -1,3 +1,4 @@
+import { latestArtifactSource } from '@clio/view-kit/a2ui/live-source';
 import { decodeEventEnvelope, type TransportFrame } from '@clio/core/v3';
 import type { Query, QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query-keys';
@@ -69,22 +70,6 @@ export function liveSourceChangeForFrame(frame: TransportFrame): LiveSourceChang
   const workspaceId = text(subject.workspace_id) || text(body.workspace_id);
   const name = text(subject.name) || text(body.name);
   return workspaceId && name ? { kind: 'artifact', workspaceId, name } : undefined;
-}
-
-/** The workspace and name of `artifact://<workspace>/<name>@latest`, or `undefined`. */
-export function latestArtifactSource(
-  uri: unknown,
-): { workspaceId: string; name: string } | undefined {
-  if (typeof uri !== 'string') return undefined;
-  const match = /^artifact:\/\/([A-Za-z0-9_-]+)\/([^@\s?#]+)@latest$/u.exec(uri);
-  if (!match) return undefined;
-  let name = match[2]!;
-  try {
-    name = decodeURIComponent(name);
-  } catch {
-    // A name that is not percent-encoded is matched as written.
-  }
-  return { workspaceId: match[1]!, name };
 }
 
 /** Whether a cached reference resolution follows the artifact a change names. */

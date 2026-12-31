@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { openExternalUrl } from '@/tauri/external-url';
@@ -20,8 +20,8 @@ import { FrameTalkTake, TakeMenuRows } from './file-viewer-take';
 import { attempt, type OpenTake, type TakeRow } from './file-viewer-take-hooks';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { downloadBytes } from './surface-export';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { t } from '@lingui/core/macro';
 
 export interface BrowserNavigation {

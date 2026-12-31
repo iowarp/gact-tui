@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { ph, t } from '@lingui/core/macro';
 
 const permissions = [

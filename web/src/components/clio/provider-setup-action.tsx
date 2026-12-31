@@ -3,7 +3,7 @@ import { DownloadIcon } from 'lucide-react';
 import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

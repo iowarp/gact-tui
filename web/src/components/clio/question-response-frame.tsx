@@ -1,7 +1,7 @@
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
+import { embedsQuestionSurface } from '@clio/view-kit/a2ui/question-navigation';
 import type { AskPager } from './ask-card-keys';
 import { AskHint, AskPagerControls } from './ask-card';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';

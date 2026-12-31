@@ -15,12 +15,12 @@ msgstr "— s"
 msgid ", changed in this conversation"
 msgstr ", changed in this conversation"
 
-#: src/components/clio/settings-tools-picker.tsx
-#: src/components/clio/settings-tools-value-summary.tsx
+#: ../packages/view-kit/src/a2ui/settings-tools-value-summary.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgid ", default"
 msgstr ", default"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 msgid ", done"
 msgstr ", done"
 
@@ -32,11 +32,11 @@ msgstr ", pinned"
 msgid ", run as {command}"
 msgstr ", run as {command}"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid ", sorted by {sortColumn} asc"
 msgstr ", sorted by {sortColumn} asc"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid ", sorted by {sortColumn} desc"
 msgstr ", sorted by {sortColumn} desc"
 
@@ -48,7 +48,7 @@ msgstr ", unsaved changes"
 msgid ", your answer"
 msgstr ", your answer"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "; dashed: {overlay}"
 msgstr "; dashed: {overlay}"
 
@@ -65,7 +65,7 @@ msgstr "“{control}”"
 msgid "“{example}”"
 msgstr "“{example}”"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 
@@ -297,7 +297,7 @@ msgid "{0, plural, one {# card} other {# cards}}"
 msgstr "{0, plural, one {# card} other {# cards}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# category on the map. Colours repeat; filter to compare them.} other {# categories on the map. Colours repeat; filter to compare them.}}"
 msgstr "{0, plural, one {# category on the map. Colours repeat; filter to compare them.} other {# categories on the map. Colours repeat; filter to compare them.}}"
 
@@ -504,7 +504,7 @@ msgid "{0, plural, one {# link} other {# links}}"
 msgstr "{0, plural, one {# link} other {# links}}"
 
 #. placeholder {0}: orderedPoints.length
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {# location} other {# locations}}"
 msgstr "{0, plural, one {# location} other {# locations}}"
 
@@ -526,7 +526,7 @@ msgid "{0, plural, one {# memory} other {# memories}}"
 msgstr "{0, plural, one {# memory} other {# memories}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 msgstr "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 
@@ -633,7 +633,7 @@ msgid "{0, plural, one {# pending response} other {# pending responses}}"
 msgstr "{0, plural, one {# pending response} other {# pending responses}}"
 
 #. placeholder {0}: Math.round(column.getSize())
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "{0, plural, one {# pixel wide} other {# pixels wide}}"
 msgstr "{0, plural, one {# pixel wide} other {# pixels wide}}"
 
@@ -650,7 +650,7 @@ msgid "{0, plural, one {# problem} other {# problems}}"
 msgstr "{0, plural, one {# problem} other {# problems}}"
 
 #. placeholder {0}: profiles.length
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{0, plural, one {# profile} other {# profiles}}"
 msgstr "{0, plural, one {# profile} other {# profiles}}"
 
@@ -760,9 +760,9 @@ msgstr "{0, plural, one {# risk} other {# risks}}"
 #. placeholder {0}: preview.rows.length
 #. placeholder {0}: rows.length
 #. placeholder {0}: server ? server.totalRows : rows.length
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/components/clio/csv-view.tsx
-#: src/components/clio/data-table.tsx
 msgid "{0, plural, one {# row} other {# rows}}"
 msgstr "{0, plural, one {# row} other {# rows}}"
 
@@ -786,37 +786,37 @@ msgid "{0, plural, one {# search} other {# searches}}"
 msgstr "{0, plural, one {# search} other {# searches}}"
 
 #. placeholder {0}: selected.length
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "{0, plural, one {# selected feature of {totalText}} other {# selected features of {totalText}}}"
 msgstr "{0, plural, one {# selected feature of {totalText}} other {# selected features of {totalText}}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# selected mesh node} other {# selected mesh nodes}}"
 msgstr "{0, plural, one {# selected mesh node} other {# selected mesh nodes}}"
 
 #. placeholder {0}: highlightedIds.size
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {# selected point of {pointsText}} other {# selected points of {pointsText}}}"
 msgstr "{0, plural, one {# selected point of {pointsText}} other {# selected points of {pointsText}}}"
 
 #. placeholder {0}: visibleSelectedValues.length
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{0, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 msgstr "{0, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 
 #. placeholder {0}: selectedTracks.size
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{0, plural, one {# selected track containing {selectedPointsText} of {totalText} points} other {# selected tracks containing {selectedPointsText} of {totalText} points}}"
 msgstr "{0, plural, one {# selected track containing {selectedPointsText} of {totalText} points} other {# selected tracks containing {selectedPointsText} of {totalText} points}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "{0, plural, one {# selected workflow step} other {# selected workflow steps}}"
 msgstr "{0, plural, one {# selected workflow step} other {# selected workflow steps}}"
 
 #. placeholder {0}: selected.length
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# selected} other {# selected}}"
 
@@ -920,12 +920,12 @@ msgid "{0, plural, one {# tool} other {# tools}}"
 msgstr "{0, plural, one {# tool} other {# tools}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# track on the map. Colours repeat; filter to compare them. Zoom in for observations.} other {# tracks on the map. Colours repeat; filter to compare them. Zoom in for observations.}}"
 msgstr "{0, plural, one {# track on the map. Colours repeat; filter to compare them. Zoom in for observations.} other {# tracks on the map. Colours repeat; filter to compare them. Zoom in for observations.}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# track on the map. Colours repeat; filter to compare them.} other {# tracks on the map. Colours repeat; filter to compare them.}}"
 msgstr "{0, plural, one {# track on the map. Colours repeat; filter to compare them.} other {# tracks on the map. Colours repeat; filter to compare them.}}"
 
@@ -1085,7 +1085,7 @@ msgid "{0, plural, one {Enter no more than # character.} other {Enter no more th
 msgstr "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
 
 #. placeholder {0}: focus.length
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 
@@ -1310,17 +1310,17 @@ msgid "{0, plural, one {The {flow} flow's # call as it ran: {calls}} other {The 
 msgstr "{0, plural, one {The {flow} flow's # call as it ran: {calls}} other {The {flow} flow's # calls as they ran: {calls}}}"
 
 #. placeholder {0}: points.length
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "{0, plural, one {the filtered current view (# feature)} other {the filtered current view (# features)}}"
 msgstr "{0, plural, one {the filtered current view (# feature)} other {the filtered current view (# features)}}"
 
 #. placeholder {0}: points.length
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 msgstr "{0, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 
 #. placeholder {0}: filteredRows.length
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{0, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{0, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 
@@ -1386,7 +1386,7 @@ msgstr "{0} is now the default agent."
 
 #. placeholder {0}: hidden.length
 #. placeholder {1}: hidden.map((item) => item.title).join(', ')
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "{0} more: {1}"
 msgstr "{0} more: {1}"
 
@@ -1987,7 +1987,7 @@ msgstr "{agentNameType, select, common {Agent} other {{agent}}} Search could not
 msgid "{agent} settings"
 msgstr "{agentNameType, select, common {Agent settings} other {{agent} settings}}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{agent} step"
 msgstr "{agentNameType, select, common {Agent step} other {{agent} step}}"
 
@@ -2139,7 +2139,7 @@ msgstr "{approvals, plural, one {# approval} other {# approvals}}"
 msgid "{attention, plural, one {# needs attention} other {# need attention}}"
 msgstr "{attention, plural, one {# needs attention} other {# need attention}}"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr "{beforeLabel} vs {afterLabel}"
 
@@ -2238,7 +2238,7 @@ msgstr "{bytesText} output"
 msgid "{calls, plural, one {# call from this script} other {# calls from this script}}"
 msgstr "{calls, plural, one {# call from this script} other {# calls from this script}}"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "{chance}% rain"
 msgstr "{chance}% rain"
 
@@ -2278,15 +2278,15 @@ msgstr "{claimed} of {total} cores across {nodes}"
 msgid "{code} on {computer}"
 msgstr "{code} on {computer}"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{colormap} colour scale"
 msgstr "{colormap} colour scale"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "{column} for {name}"
 msgstr "{column} for {name}"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "{column}: {name}"
 msgstr "{column}: {name}"
 
@@ -2926,11 +2926,11 @@ msgstr "{count} not checked"
 msgid "{count} of {total} brought in"
 msgstr "{count} of {total} brought in"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{count} profiles of {variable} against {vertical}, {excluded} excluded"
 msgstr "{count} profiles of {variable} against {vertical}, {excluded} excluded"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{count} profiles, {excluded} excluded"
 msgstr "{count} profiles, {excluded} excluded"
 
@@ -3023,7 +3023,7 @@ msgstr "{detail} ({elapsed}) You can keep using {agentNameType, select, common {
 msgid "{detail} (exit code {code})"
 msgstr "{detail} (exit code {code})"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value} ({position} of {count})"
 
@@ -3207,11 +3207,11 @@ msgstr "{files} changed while you edited it"
 msgid "{files} was removed while you edited it"
 msgstr "{files} was removed while you edited it"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "{filterCount, plural, one {Clear it} other {Clear them}}"
 msgstr "{filterCount, plural, one {Clear it} other {Clear them}}"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "{filterCount, plural, one {This viewer has a filter of its own active, which may be the cause.} other {This viewer has # filters of its own active, which may be the cause.}}"
 msgstr "{filterCount, plural, one {This viewer has a filter of its own active, which may be the cause.} other {This viewer has # filters of its own active, which may be the cause.}}"
 
@@ -3245,11 +3245,11 @@ msgstr "{flow} follow-up"
 msgid "{flow} run"
 msgstr "{flow} run"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{format} (current view)"
 msgstr "{format} (current view)"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{format} (full dataset)"
 msgstr "{format} (full dataset)"
 
@@ -3286,7 +3286,7 @@ msgstr "{free}."
 msgid "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
 msgstr "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "{from} - {to} of {recordCount}"
 msgstr "{from} - {to} of {recordCount}"
 
@@ -3302,23 +3302,23 @@ msgstr "{head} and {rest} more"
 msgid "{heading} ({count})"
 msgstr "{heading} ({count})"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading} 3D view"
 msgstr "{heading} 3D view"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "{heading} chart"
 msgstr "{heading} chart"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{heading} raster image"
 msgstr "{heading} raster image"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading}, colored by {field} from {min} to {max} {unit}"
 msgstr "{heading}, colored by {field} from {min} to {max} {unit}"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading}, geometry only"
 msgstr "{heading}, geometry only"
 
@@ -3375,11 +3375,11 @@ msgstr "{hidden, plural, one {# more workspace} other {# more workspaces}}"
 msgid "{hidden, plural, one {# more} other {# more}}"
 msgstr "{hidden, plural, one {# more} other {# more}}"
 
-#: src/components/clio/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# more} other {+# more}}"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
 msgstr "{hidden, plural, one {and # more category} other {and # more categories}}"
 
@@ -3436,12 +3436,12 @@ msgid "{hours} {minutes}"
 msgstr "{hours} {minutes}"
 
 #. A duration in whole hours
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours} h"
 msgstr "{hours} h"
 
 #. A duration in hours and minutes
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
@@ -3450,14 +3450,14 @@ msgid "{hours}; site bills per node"
 msgstr "{hours}; site bills per node"
 
 #. Hours in a narrow column, like "10h"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/lib/format.ts
 msgid "{hours}h"
 msgstr "{hours}h"
 
 #. Hours and minutes in a narrow column; keep it as short as "1h 4m"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours}h {minutes}m"
 msgstr "{hours}h {minutes}m"
 
@@ -3523,11 +3523,11 @@ msgstr "{kept} kept of {returned}"
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr "{kept} kept of {returned}, {excluded} excluded"
 
-#: src/components/mermaidcn/zoom-pan.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
 msgid "{key}+scroll or pinch to zoom, drag to pan"
 msgstr "{key}+scroll or pinch to zoom, drag to pan"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 
@@ -3564,7 +3564,7 @@ msgstr "{kind}: {summary}"
 msgid "{kind}: {words}"
 msgstr "{kind}: {words}"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "{km} km, {level}: {value}"
 msgstr "{km} km, {level}: {value}"
 
@@ -3572,7 +3572,7 @@ msgstr "{km} km, {level}: {value}"
 msgid "{label} — refreshing"
 msgstr "{label} — refreshing"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-options.ts
 msgid "{label} (default; choose a value to override it)"
 msgstr "{label} (default; choose a value to override it)"
@@ -3601,7 +3601,7 @@ msgstr "{label} address"
 msgid "{label} changes"
 msgstr "{label} changes"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "{label} choices"
 msgstr "{label} choices"
 
@@ -3613,7 +3613,7 @@ msgstr "{label} collapsed"
 msgid "{label} color scale"
 msgstr "{label} color scale"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "{label} columns"
 msgstr "{label} columns"
 
@@ -3631,7 +3631,7 @@ msgstr "{label} could not be opened"
 msgid "{label} could not be saved. Check that it is one line of text, and try again."
 msgstr "{label} could not be saved. Check that it is one line of text, and try again."
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "{label} date"
 msgstr "{label} date"
 
@@ -3655,7 +3655,7 @@ msgstr "{label} expanded, {items}"
 msgid "{label} failed"
 msgstr "{label} failed"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{label} for {draft} draft"
 msgstr "{label} for {draft} draft"
 
@@ -3668,7 +3668,7 @@ msgstr "{label} for {name}"
 msgid "{label} has nothing to show yet"
 msgstr "{label} has nothing to show yet"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "{label} indeterminate"
 msgstr "{label} indeterminate"
 
@@ -3735,7 +3735,7 @@ msgstr "{label} management"
 msgid "{label} management tabs"
 msgstr "{label} management tabs"
 
-#: src/components/clio/number-slider.tsx
+#: ../packages/view-kit/src/a2ui/number-slider.tsx
 msgid "{label} maximum"
 msgstr "{label} maximum"
 
@@ -3743,7 +3743,7 @@ msgstr "{label} maximum"
 msgid "{label} memories"
 msgstr "{label} memories"
 
-#: src/components/clio/number-slider.tsx
+#: ../packages/view-kit/src/a2ui/number-slider.tsx
 msgid "{label} minimum"
 msgstr "{label} minimum"
 
@@ -3791,7 +3791,7 @@ msgstr "{label} URL"
 msgid "{label} was added. {check}"
 msgstr "{label} was added. {check}"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "{label}, {activeCount} active"
 msgstr "{label}, {activeCount} active"
 
@@ -3879,11 +3879,11 @@ msgstr "{level}, {items}"
 msgid "{line}: {reason}"
 msgstr "{line}: {reason}"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "{lineCount, plural, one {the whole diff (# line)} other {the whole diff (# lines)}}"
 msgstr "{lineCount, plural, one {the whole diff (# line)} other {the whole diff (# lines)}}"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "{lineCount, plural, one {the whole file (# line)} other {the whole file (# lines)}}"
 msgstr "{lineCount, plural, one {the whole file (# line)} other {the whole file (# lines)}}"
 
@@ -3903,12 +3903,12 @@ msgid "{list} and {count} more"
 msgstr "{list} and {count} more"
 
 #. A short list, its last item
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "{list} and {item}"
 msgstr "{list} and {item}"
 
 #. A short list, one more item
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "{list}, {item}"
 msgstr "{list}, {item}"
 
@@ -3981,7 +3981,7 @@ msgstr "{memoryCount, plural, one {Used # memory} other {Used # memories}}"
 msgid "{message} (row {row})."
 msgstr "{message} (row {row})."
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message} The conversation remains available, and no action was taken by this view."
 
@@ -4019,12 +4019,12 @@ msgid "{method}: unavailable here"
 msgstr "{method}: unavailable here"
 
 #. A duration in milliseconds
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{milliseconds} ms"
 msgstr "{milliseconds} ms"
 
 #. Milliseconds in a narrow column, like "40ms"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{milliseconds}ms"
 msgstr "{milliseconds}ms"
 
@@ -4033,11 +4033,11 @@ msgid "{minutes, plural, one {Thought for # minute} other {Thought for # minutes
 msgstr "{minutes, plural, one {Thought for # minute} other {Thought for # minutes}}"
 
 #. A duration in minutes
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{minutes} min {remainder} sec timer"
 msgstr "{minutes} min {remainder} sec timer"
 
@@ -4047,7 +4047,7 @@ msgid "{minutes} min {rest} s"
 msgstr "{minutes} min {rest} s"
 
 #. A duration in minutes and seconds
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes} min {seconds} s"
 msgstr "{minutes} min {seconds} s"
 
@@ -4055,14 +4055,14 @@ msgstr "{minutes} min {seconds} s"
 msgid "{minutes} min left"
 msgstr "{minutes} min left"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{minutes} min timer"
 msgstr "{minutes} min timer"
 
 #. Minutes in a narrow column, like "23m"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes}m"
 
@@ -4071,7 +4071,7 @@ msgid "{minutes}m {remSeconds}s"
 msgstr "{minutes}m {remSeconds}s"
 
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes}m {seconds}s"
 
@@ -4716,7 +4716,7 @@ msgstr "{org} policy ({ring})"
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{page} of {listPageCount}"
 msgstr "{page} of {listPageCount}"
 
@@ -4881,11 +4881,11 @@ msgstr "{plugin} wants to open a link"
 msgid "{plugins, plural, one {# plugin} other {# plugins}}"
 msgstr "{plugins, plural, one {# plugin} other {# plugins}}"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "{position} of {count}"
 msgstr "{position} of {count}"
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 #: src/components/clio/pending-interactions.tsx
 msgid "{position} of {total}"
 msgstr "{position} of {total}"
@@ -5058,7 +5058,7 @@ msgstr "{ranks, plural, one {# rank} other {# ranks}}"
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}, with comment"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{reading}, category {category}"
 msgstr "{reading}, category {category}"
 
@@ -5235,7 +5235,7 @@ msgstr "{root}: {free} free, not writable"
 msgid "{root}: {free} free, writable"
 msgstr "{root}: {free} free, writable"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
 msgstr "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
 
@@ -5301,19 +5301,19 @@ msgid "{seconds, plural, one {Thought for # second} other {Thought for # seconds
 msgstr "{seconds, plural, one {Thought for # second} other {Thought for # seconds}}"
 
 #. A duration in seconds
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
-#: src/lib/format.ts
 msgid "{seconds} s"
 msgstr "{seconds} s"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{seconds} sec timer"
 msgstr "{seconds} sec timer"
 
 #. Seconds in a narrow column, like "41s"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
-#: src/lib/format.ts
 msgid "{seconds}s"
 msgstr "{seconds}s"
 
@@ -5329,27 +5329,27 @@ msgstr "{section}: choose another section"
 msgid "{selected, plural, one {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPU is selected. vLLM needs them to match.} other {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPUs are selected. vLLM needs them to match.}}"
 msgstr "{selected, plural, one {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPU is selected. vLLM needs them to match.} other {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPUs are selected. vLLM needs them to match.}}"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{selected} of {total} selected"
 msgstr "{selected} of {total} selected"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{selectedCount, plural, one {# selected row of {totalText}{sortSuffix}} other {# selected rows of {totalText}{sortSuffix}}}"
 msgstr "{selectedCount, plural, one {# selected row of {totalText}{sortSuffix}} other {# selected rows of {totalText}{sortSuffix}}}"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{selectedCount, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 msgstr "{selectedCount, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedCurves, plural, one {# selected curve containing {selectedRowsText} of {totalText} rows} other {# selected curves containing {selectedRowsText} of {totalText} rows}}"
 msgstr "{selectedCurves, plural, one {# selected curve containing {selectedRowsText} of {totalText} rows} other {# selected curves containing {selectedRowsText} of {totalText} rows}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedRows, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 msgstr "{selectedRows, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedRows, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 msgstr "{selectedRows, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 
@@ -5684,7 +5684,7 @@ msgstr "{subject}: {reason}"
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
 msgstr "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
 
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 msgid "{summary} ({count})"
 msgstr "{summary} ({count})"
 
@@ -5812,7 +5812,7 @@ msgstr "{text}. {sentence}"
 msgid "{thoughts, plural, =1 {thought once} other {thought # times}}"
 msgstr "{thoughts, plural, =1 {thought once} other {thought # times}}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{time} left"
 msgstr "{time} left"
 
@@ -5883,7 +5883,7 @@ msgstr "{title} list"
 msgid "{title} log"
 msgstr "{title} log"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{title} map"
 msgstr "{title} map"
 
@@ -5895,11 +5895,11 @@ msgstr "{title} restored"
 msgid "{title} returned"
 msgstr "{title} returned"
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 msgid "{title} scopes"
 msgstr "{title} scopes"
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 msgid "{title} sections"
 msgstr "{title} sections"
 
@@ -5944,7 +5944,7 @@ msgstr "{title}, a tab beside the conversation"
 msgid "{title}, a viewer for {files} files"
 msgstr "{title}, a viewer for {files} files"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "{title}, failed at step {current} of {count}"
 msgstr "{title}, failed at step {current} of {count}"
 
@@ -5952,7 +5952,7 @@ msgstr "{title}, failed at step {current} of {count}"
 msgid "{title}, last lines"
 msgstr "{title}, last lines"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "{title}, step {current} of {count}"
 msgstr "{title}, step {current} of {count}"
 
@@ -5962,7 +5962,7 @@ msgstr "{title}, step {current} of {count}"
 msgid "{title}: {0}"
 msgstr "{title}: {0}"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{title}: {beforeLabel} vs {afterLabel}"
 msgstr "{title}: {beforeLabel} vs {afterLabel}"
 
@@ -5970,7 +5970,7 @@ msgstr "{title}: {beforeLabel} vs {afterLabel}"
 msgid "{title}: {file}"
 msgstr "{title}: {file}"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "{title}: all"
 msgstr "{title}: all"
 
@@ -6114,15 +6114,15 @@ msgstr "{total, plural, one {# member} other {# members}}"
 msgid "{total, plural, one {# result} other {# results}}"
 msgstr "{total, plural, one {# result} other {# results}}"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{total, plural, one {the filtered current view ({shownText} of # point)} other {the filtered current view ({shownText} of # points)}}"
 msgstr "{total, plural, one {the filtered current view ({shownText} of # point)} other {the filtered current view ({shownText} of # points)}}"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{total, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 msgstr "{total, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{total, plural, one {the filtered current view (# row){sortSuffix}} other {the filtered current view (# rows){sortSuffix}}}"
 msgstr "{total, plural, one {the filtered current view (# row){sortSuffix}} other {the filtered current view (# rows){sortSuffix}}}"
 
@@ -6154,11 +6154,11 @@ msgstr "{totalMinutes, plural, one {# minute} other {# minutes}}"
 msgid "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
 msgstr "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
 msgstr "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
 
@@ -6260,15 +6260,15 @@ msgstr "{value} MB"
 msgid "{value} parameters."
 msgstr "{value} parameters."
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{valueLabel} colour scale"
 msgstr "{valueLabel} colour scale"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{variable} {unit} against {vertical} {verticalUnit}"
 msgstr "{variable} {unit} against {vertical} {verticalUnit}"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{variable} along {km} km against {vertical}, {stations} stations"
 
@@ -6457,7 +6457,7 @@ msgstr "{workspace}, archived {when}"
 msgid "{workspaces, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaces, plural, one {# workspace} other {# workspaces}}"
 
-#: src/components/clio/dashboard-presentation.ts
+#: ../packages/view-kit/src/a2ui/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{y} against {x}"
 
@@ -6646,7 +6646,7 @@ msgstr "32 languages and regions, {sizeLabel}"
 msgid "32 languages and regions, {unpackedSize} on disk"
 msgstr "32 languages and regions, {unpackedSize} on disk"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "3D view unavailable: {failure}"
 msgstr "3D view unavailable: {failure}"
 
@@ -6840,7 +6840,7 @@ msgstr "A general model: it can hold a conversation."
 msgid "A git repository URL or a folder on the service's host."
 msgstr "A git repository URL or a folder on the service's host."
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "A grid layer could not be read: {reason}"
 msgstr "A grid layer could not be read: {reason}"
 
@@ -7285,7 +7285,7 @@ msgstr "About {setting}"
 msgid "About {size} to download."
 msgstr "About {size} to download."
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
 msgid "About {title}"
@@ -7721,7 +7721,7 @@ msgstr "Accounts couldn’t be loaded."
 msgid "ACE host"
 msgstr "ACE host"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Action"
 msgstr "Action"
@@ -8063,7 +8063,7 @@ msgstr "Add by command"
 msgid "Add by URL or command"
 msgstr "Add by URL or command"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add Cc"
 msgstr "Add Cc"
 
@@ -8163,7 +8163,7 @@ msgstr "Add peer"
 msgid "Add plugin"
 msgstr "Add plugin"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add recipient"
 msgstr "Add recipient"
 
@@ -8175,7 +8175,7 @@ msgstr "Add region"
 msgid "Add remote marketplace…"
 msgstr "Add remote marketplace…"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Add selection to attention set"
 msgstr "Add selection to attention set"
 
@@ -8201,7 +8201,7 @@ msgstr "Add source to message"
 msgid "Add SSH host"
 msgstr "Add SSH host"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add subject"
 msgstr "Add subject"
 
@@ -8570,12 +8570,12 @@ msgstr "Advanced sign-in settings"
 msgid "Advice for this draft"
 msgstr "Advice for this draft"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "after"
 msgstr "after"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
 msgid "After"
@@ -8613,7 +8613,7 @@ msgstr "after each step of the agent"
 msgid "After existing rules"
 msgstr "After existing rules"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "After optimization"
 msgstr "After optimization"
 
@@ -8633,6 +8633,7 @@ msgstr "After, version {head}"
 msgid "agent"
 msgstr "agent"
 
+#: ../packages/view-kit/src/page/a2ui-host.tsx
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/agent-window.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -9100,7 +9101,7 @@ msgstr "All states"
 msgid "All statuses"
 msgstr "All statuses"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "All steps"
 msgstr "All steps"
 
@@ -9407,11 +9408,11 @@ msgstr "Always on"
 msgid "Always open {type} files with this"
 msgstr "Always open {type} files with this"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "AM"
 msgstr "AM"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "AM/PM"
 msgstr "AM/PM"
 
@@ -9427,7 +9428,7 @@ msgstr "Ambiguous"
 msgid "AMD GPU detected."
 msgstr "AMD GPU detected."
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Amount"
 msgstr "Amount"
 
@@ -9558,7 +9559,7 @@ msgstr "Analysis step"
 msgid "Analysis: <0>{0}</0>"
 msgstr "Analysis: <0>{0}</0>"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "and {more} more"
 msgstr "and {more} more"
 
@@ -10025,9 +10026,9 @@ msgstr "Applies to upcoming session-recall requests."
 msgid "Applies when subsequent responses are saved."
 msgstr "Applies when subsequent responses are saved."
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/memory-inbox.tsx
-#: src/components/reui/date-selector.tsx
 msgid "Apply"
 msgstr "Apply"
 
@@ -10362,11 +10363,11 @@ msgstr "As it is written"
 msgid "As launched"
 msgstr "As launched"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "As of {observed}"
 msgstr "As of {observed}"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Asc"
 msgstr "Asc"
 
@@ -10473,7 +10474,7 @@ msgstr "Ask me"
 msgid "Ask people to label each workspace's sensitivity before using a model."
 msgstr "Ask people to label each workspace's sensitivity before using a model."
 
-#: src/components/clio/a2ui-time-series-fallback.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr "Ask the agent to redraw it to see it again."
 
@@ -10862,7 +10863,7 @@ msgstr "Attributed seat"
 msgid "Audio"
 msgstr "Audio"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio blocked"
 msgstr "Audio blocked"
 
@@ -10870,11 +10871,11 @@ msgstr "Audio blocked"
 msgid "Audio file"
 msgstr "Audio file"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio from {host} not loaded"
 msgstr "Audio from {host} not loaded"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio unavailable"
 msgstr "Audio unavailable"
 
@@ -11113,7 +11114,7 @@ msgstr "AWS region"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAI API version."
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
@@ -11160,7 +11161,7 @@ msgstr "Back to {label}"
 msgid "Back to {site}"
 msgstr "Back to {site}"
 
-#: src/components/clio/dialog-return-chip.tsx
+#: ../packages/view-kit/src/a2ui/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "Back to {title}"
 
@@ -11375,12 +11376,12 @@ msgstr "bears on {bears}"
 msgid "Becomes the {workspace} boundary. Files aren’t moved."
 msgstr "Becomes the {workspace} boundary. Files aren’t moved."
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "before"
 msgstr "before"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 #: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
@@ -11415,7 +11416,7 @@ msgstr "Before and after"
 msgid "before each request to the model"
 msgstr "before each request to the model"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Before optimization"
 msgstr "Before optimization"
 
@@ -11529,7 +11530,7 @@ msgstr "Best of several"
 msgid "Beta updates"
 msgstr "Beta updates"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "between"
 msgstr "between"
@@ -11640,7 +11641,7 @@ msgstr "Blocked: hidden from the agent"
 msgid "Blue"
 msgstr "Blue"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "Body for {draft} draft"
 
@@ -11657,35 +11658,35 @@ msgstr "bounded"
 msgid "Bounded tools"
 msgstr "Bounded tools"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select chart points"
 msgstr "Box select chart points"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select chart rows"
 msgstr "Box select chart rows"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Box select map points"
 msgstr "Box select map points"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Box select mesh nodes"
 msgstr "Box select mesh nodes"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Box select raster region"
 msgstr "Box select raster region"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Box select. Drag a rectangle to select a region."
 msgstr "Box select. Drag a rectangle to select a region."
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select. Drag a rectangle to select rows. Click again to exit."
 msgstr "Box select. Drag a rectangle to select rows. Click again to exit."
 
-#: src/components/clio/use-chart-view.ts
+#: ../packages/view-kit/src/a2ui/use-chart-view.ts
 msgid "Box selection is unavailable for this chart."
 msgstr "Box selection is unavailable for this chart."
 
@@ -12162,7 +12163,7 @@ msgstr "Calls by {name}"
 msgid "Calls: {label}"
 msgstr "Calls: {label}"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Camera and color scale linked with other views"
 msgstr "Camera and color scale linked with other views"
 
@@ -12281,6 +12282,9 @@ msgstr "Can't sign in to the running {agentNameType, select, common {agent} othe
 msgid "Can't start"
 msgstr "Can't start"
 
+#: ../packages/view-kit/src/react/date-time-field.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/code/code-diff-inspector.tsx
@@ -12292,7 +12296,6 @@ msgstr "Can't start"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
-#: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/encrypted-vault-dialog.tsx
@@ -12314,7 +12317,6 @@ msgstr "Can't start"
 #: src/components/clio/path-picker.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/plugin-open-waiting.tsx
-#: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-endpoint-editor.tsx
 #: src/components/clio/reply-failure-recovery.tsx
@@ -12328,7 +12330,6 @@ msgstr "Can't start"
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
 msgid "Cancel"
@@ -12386,7 +12387,7 @@ msgstr "Cancel download?"
 msgid "Cancel downloading “{label}”? Cleanup must finish before this task settles."
 msgstr "Cancel downloading “{label}”? Cleanup must finish before this task settles."
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Cancel drawing"
 msgstr "Cancel drawing"
 
@@ -12473,10 +12474,10 @@ msgstr "Cancellation is already in progress for this task."
 msgid "Cancellation is requested from its owner and may take time to finish."
 msgstr "Cancellation is requested from its owner and may take time to finish."
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/runs-explorer.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Cancellation requested"
 msgstr "Cancellation requested"
@@ -12504,6 +12505,7 @@ msgctxt "question outcome"
 msgid "cancelled"
 msgstr "cancelled"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -12517,7 +12519,6 @@ msgstr "cancelled"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
@@ -12595,7 +12596,7 @@ msgstr "Capture"
 msgid "Capture attention context"
 msgstr "Capture attention context"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Capture labelled regions"
 msgstr "Capture labelled regions"
 
@@ -12637,7 +12638,7 @@ msgstr "Capture unavailable: {error}"
 msgid "Captured {time}"
 msgstr "Captured {time}"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Captured at {when} while live; showing the entries it had then."
 msgstr "Captured at {when} while live; showing the entries it had then."
 
@@ -12653,7 +12654,7 @@ msgstr "Captured surface with labelled selection boxes"
 msgid "Captured values"
 msgstr "Captured values"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Captured while live; showing the entries it had then."
 msgstr "Captured while live; showing the entries it had then."
 
@@ -12673,11 +12674,11 @@ msgstr "Card: {repository}, revision {revision}"
 msgid "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
 msgstr "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "carousel"
 msgstr "carousel"
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 msgid "Carousel"
 msgstr "Carousel"
 
@@ -12748,7 +12749,7 @@ msgstr "Causal graph zoom"
 msgid "Caveats"
 msgstr "Caveats"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Cc"
 msgstr "Cc"
 
@@ -13019,7 +13020,7 @@ msgstr "Charged units"
 msgid "chars"
 msgstr "chars"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/widget-gallery-demos.ts
 msgid "Chart"
@@ -13029,7 +13030,7 @@ msgstr "Chart"
 msgid "Chart example"
 msgstr "Chart example"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Chart unavailable"
 msgstr "Chart unavailable"
 
@@ -13571,12 +13572,12 @@ msgstr "Choice sent"
 msgid "Choices for {group}"
 msgstr "Choices for {group}"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Choices for {name}"
 msgstr "Choices for {name}"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "choose"
 msgstr "choose"
@@ -13595,7 +13596,7 @@ msgstr "Choose {0}"
 msgid "Choose {agent} Search model"
 msgstr "Choose {agentNameType, select, common {Agent} other {{agent}}} Search model"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose {label}"
 msgstr "Choose {label}"
 
@@ -13645,7 +13646,7 @@ msgstr "Choose a connection"
 msgid "Choose a conversation"
 msgstr "Choose a conversation"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a date"
 msgstr "Choose a date"
 
@@ -13710,8 +13711,8 @@ msgstr "Choose a model"
 msgid "Choose a model for new sessions"
 msgstr "Choose a model for new sessions"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/dashboard-capture-action.tsx
-#: src/components/clio/surface-toolbar.tsx
 msgid "Choose a model that accepts images to capture a region"
 msgstr "Choose a model that accepts images to capture a region"
 
@@ -13789,12 +13790,12 @@ msgid "Choose a theme, or follow your system setting."
 msgstr "Choose a theme, or follow your system setting."
 
 #. placeholder {0}: min.replace('T', ' ')
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a value on or after {0}."
 msgstr "Choose a value on or after {0}."
 
 #. placeholder {0}: (max ?? '').replace('T', ' ')
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a value on or before {0}."
 msgstr "Choose a value on or before {0}."
 
@@ -13865,7 +13866,7 @@ msgstr "Choose at least one skill, plugin or MCP connection"
 msgid "Choose below"
 msgstr "Choose below"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Choose Box select or hold Shift and drag to select matching rows."
 msgstr "Choose Box select or hold Shift and drag to select matching rows."
 
@@ -13945,7 +13946,7 @@ msgstr "Choose Note to see it."
 msgid "Choose one in the vault list or the note graph."
 msgstr "Choose one in the vault list or the note graph."
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Choose options"
 msgstr "Choose options"
 
@@ -14037,7 +14038,7 @@ msgstr "Choose the practice host Lab cluster from the SSH host selector. You can
 msgid "Choose the remote port and whether the agent should keep running after you close the app."
 msgstr "Choose the remote port and whether the agent should keep running after you close the app."
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Choose time"
 msgstr "Choose time"
 
@@ -14081,7 +14082,7 @@ msgstr "Choose workspace search model"
 msgid "Choose Yes or No."
 msgstr "Choose Yes or No."
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/folder-attach-form.tsx
@@ -14163,14 +14164,14 @@ msgstr "Clay"
 msgid "Cleaning up"
 msgstr "Cleaning up"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/workbench-list-column.tsx
-#: src/components/reui/date-selector.tsx
-#: src/components/reui/time-picker.tsx
 msgid "Clear"
 msgstr "Clear"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 #: src/components/clio/attention-lookup-panel.tsx
 msgctxt "verb"
 msgid "Clear"
@@ -14180,7 +14181,7 @@ msgstr "Clear"
 msgid "Clear context first"
 msgstr "Clear context first"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Clear date"
 msgstr "Clear date"
 
@@ -14227,19 +14228,19 @@ msgstr "Clear the search or show more kinds."
 msgid "Clear the terminal"
 msgstr "Clear the terminal"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Clear timer for {title}"
 msgstr "Clear timer for {title}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Click a curve to pick it."
 msgstr "Click a curve to pick it."
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Click a point to select it. {primary}-click selects its curve. Shift-click toggles a point; {primaryShift}-click merges or removes a curve. Drag selects points; {primary}-drag selects curves. {alt}-drag pans and {primary}-scroll zooms."
 msgstr "Click a point to select it. {primary}-click selects its curve. Shift-click toggles a point; {primaryShift}-click merges or removes a curve. Drag selects points; {primary}-drag selects curves. {alt}-drag pans and {primary}-scroll zooms."
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks."
 msgstr "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks."
 
@@ -14267,7 +14268,7 @@ msgstr "Click on page"
 msgid "Click Sources"
 msgstr "Click Sources"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click to add points, then Finish path."
 msgstr "Click to add points, then Finish path."
 
@@ -14279,11 +14280,11 @@ msgstr "Click to collapse"
 msgid "Click to expand"
 msgstr "Click to expand"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr "Click to place the point."
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click two opposite corners."
 msgstr "Click two opposite corners."
 
@@ -14327,11 +14328,13 @@ msgstr "Client updated; no new models found. New models may need an official {co
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
 msgstr "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "close"
 msgstr "close"
 
+#: ../packages/view-kit/src/react/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog.tsx
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
 #: src/components/clio/archived-sessions-dialog.tsx
@@ -14347,7 +14350,6 @@ msgstr "close"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
-#: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
@@ -14355,7 +14357,6 @@ msgstr "close"
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
-#: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
@@ -14496,11 +14497,11 @@ msgstr "Close workspace canvas"
 msgid "Closed"
 msgstr "Closed"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Closed at {when}; showing its last entries."
 msgstr "Closed at {when}; showing its last entries."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Closed; showing its last entries."
 msgstr "Closed; showing its last entries."
 
@@ -14586,7 +14587,7 @@ msgstr "Code plugin is unavailable"
 msgid "Code thread unavailable"
 msgstr "Code thread unavailable"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Code unavailable"
 
@@ -14724,8 +14725,8 @@ msgstr "Collection UUID"
 msgid "Collections and transfers through Globus"
 msgstr "Collections and transfers through Globus"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 msgid "colored by {field}"
 msgstr "colored by {field}"
 
@@ -14734,12 +14735,12 @@ msgstr "colored by {field}"
 msgid "Colour"
 msgstr "Colour"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Colour scale from {low} to {high} {unit}, {stops} stops"
 msgstr "Colour scale from {low} to {high} {unit}, {stops} stops"
 
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Columns"
 msgstr "Columns"
 
@@ -15054,7 +15055,7 @@ msgstr "Compacts the conversation before the agent's next step; its tools go in 
 msgid "Compacts the conversation now; the change goes in with it."
 msgstr "Compacts the conversation now; the change goes in with it."
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "Compare {beforeLabel} and {afterLabel}"
 msgstr "Compare {beforeLabel} and {afterLabel}"
 
@@ -15127,6 +15128,7 @@ msgctxt "goal or loop state"
 msgid "completed"
 msgstr "completed"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-presentation.ts
@@ -15137,7 +15139,6 @@ msgstr "completed"
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-school.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -15757,11 +15758,11 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr "connecting"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
-#: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/routes/connection-page.tsx
 msgid "Connecting"
@@ -16049,7 +16050,7 @@ msgstr "Containers"
 msgid "Contains"
 msgstr "Contains"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Contains…"
 msgstr "Contains…"
 
@@ -16057,7 +16058,7 @@ msgstr "Contains…"
 msgid "Content"
 msgstr "Content"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
 msgstr "Content from other sites is not loaded automatically in agent views."
 
@@ -16613,6 +16614,7 @@ msgstr "Converting and resizing images in document tools will stop working."
 msgid "Cool"
 msgstr "Cool"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -16623,7 +16625,6 @@ msgstr "Cool"
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/text-file-copy-action.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -16713,7 +16714,7 @@ msgstr "Copied to {hostLabel}"
 msgid "Copied: {folder}"
 msgstr "Copied: {folder}"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/flow-payload-section.tsx
@@ -16731,7 +16732,7 @@ msgctxt "menu bar"
 msgid "Copy"
 msgstr "Copy"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgctxt "verb"
 msgid "Copy"
 msgstr "Copy"
@@ -16953,8 +16954,8 @@ msgstr "Copy SKILL.md"
 msgid "Copy skills and plugins folder"
 msgstr "Copy skills and plugins folder"
 
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/mermaid-diagram.tsx
 msgid "Copy source"
 msgstr "Copy source"
 
@@ -17070,7 +17071,7 @@ msgstr "Could not add image regions."
 msgid "Could not add the connection"
 msgstr "Could not add the connection"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Could not add this selection"
 msgstr "Could not add this selection"
 
@@ -17177,7 +17178,7 @@ msgstr "Could not copy source"
 msgid "Could not copy the address"
 msgstr "Could not copy the address"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Could not copy the draft"
 msgstr "Could not copy the draft"
 
@@ -17664,11 +17665,11 @@ msgstr "Couldn't connect {site}"
 msgid "Couldn't connect to {where}"
 msgstr "Couldn't connect to {where}"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Couldn't copy"
 msgstr "Couldn't copy"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Couldn't copy source"
 msgstr "Couldn't copy source"
 
@@ -17680,7 +17681,7 @@ msgstr "Couldn't download {filename}: {reason} Export it again."
 msgid "Couldn't download {filename}: the service did not send the file. Export it again."
 msgstr "Couldn't download {filename}: the service did not send the file. Export it again."
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Couldn't download {label}"
 msgstr "Couldn't download {label}"
 
@@ -17728,7 +17729,7 @@ msgstr "Couldn’t load the requests."
 msgid "Couldn't open it in the browser."
 msgstr "Couldn't open it in the browser."
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "Couldn't open the page"
@@ -18173,19 +18174,19 @@ msgstr "Cron"
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
 msgstr "Crossref and OpenAlex answer faster when a search names a contact."
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "CSV (current view)"
 msgstr "CSV (current view)"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "CSV (full dataset)"
 msgstr "CSV (full dataset)"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "CSV data"
 msgstr "CSV data"
 
@@ -18197,11 +18198,11 @@ msgstr "CSV parse log"
 msgid "CSV parse log ({count})"
 msgstr "CSV parse log ({count})"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "CSV sampled selection"
 msgstr "CSV sampled selection"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "CSV sampled view"
 msgstr "CSV sampled view"
 
@@ -18221,7 +18222,7 @@ msgstr "Curator model"
 msgid "Curator usage"
 msgstr "Curator usage"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/global-search-results.tsx
 msgid "Current"
@@ -18302,15 +18303,15 @@ msgstr "Cut off at the model’s output limit; not run"
 msgid "Cut short"
 msgstr "Cut short"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "D marks a default value. Choose a value to override it."
 msgstr "D marks a default value. Choose a value to override it."
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Daily"
 msgstr "Daily"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Daily forecast"
 msgstr "Daily forecast"
 
@@ -18369,9 +18370,9 @@ msgstr "Data source accounts"
 msgid "Data sources"
 msgstr "Data sources"
 
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/data-table-request-state.tsx
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/widget-gallery-demos.ts
 msgid "Data table"
 msgstr "Data table"
@@ -18413,18 +18414,18 @@ msgstr "Datasets"
 msgid "Datasets from National Data Platform catalogs"
 msgstr "Datasets from National Data Platform catalogs"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Date"
 msgstr "Date"
 
-#: src/components/clio/a2ui-date-time-input.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-date-time-input.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Date and time"
 msgstr "Date and time"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
-#: src/components/reui/date-selector.tsx
 msgid "Day"
 msgstr "Day"
 
@@ -18566,6 +18567,7 @@ msgstr "Decompressing zstd-compressed runtime archives will stop working."
 msgid "Deep research"
 msgstr "Deep research"
 
+#: ../packages/view-kit/src/react/option-picker.tsx
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
 #: src/components/clio/model-context-window-choice.tsx
@@ -18576,7 +18578,6 @@ msgstr "Deep research"
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
-#: src/components/clio/settings-tools-picker.tsx
 msgid "Default"
 msgstr "Default"
 
@@ -18620,7 +18621,7 @@ msgstr "Default data classification applied to new workspaces on enrolled comput
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "Default in {mode}: {permission}. Choose a value to override it."
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "Default mail app"
 
@@ -18689,8 +18690,8 @@ msgctxt "tool outcome"
 msgid "degraded"
 msgstr "degraded"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/job-card.tsx
-#: src/components/clio/status.tsx
 msgid "Degraded"
 msgstr "Degraded"
 
@@ -18781,7 +18782,7 @@ msgid "Delete"
 msgstr "Delete"
 
 #. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
-#: src/lib/shortcuts/keys.ts
+#: ../packages/view-kit/src/react/keys.ts
 msgctxt "keyboard key"
 msgid "Delete"
 msgstr "Delete"
@@ -18937,9 +18938,9 @@ msgctxt "tool outcome"
 msgid "denied"
 msgstr "denied"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
 msgid "Denied"
@@ -19064,7 +19065,7 @@ msgstr "Derivatives unavailable"
 msgid "Derived from"
 msgstr "Derived from"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Desc"
 msgstr "Desc"
 
@@ -19262,59 +19263,59 @@ msgstr "Diagnostic details"
 msgid "Diagnostic notes or error excerpt"
 msgstr "Diagnostic notes or error excerpt"
 
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-registry.ts
 #: src/widget-gallery-demos.ts
 msgid "Diagram"
 msgstr "Diagram"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram clicks must name a relative workspace-folder target."
 msgstr "Diagram clicks must name a relative workspace-folder target."
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "Diagram contains an unsupported executable or HTML directive"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "Diagram could not be rendered"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram exceeds the rendering limit"
 msgstr "Diagram exceeds the rendering limit"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram folders"
 msgstr "Diagram folders"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram renderer did not return SVG"
 msgstr "Diagram renderer did not return SVG"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram renderer returned invalid SVG"
 msgstr "Diagram renderer returned invalid SVG"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram repeats a folder target for one node."
 msgstr "Diagram repeats a folder target for one node."
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram source is empty"
 msgstr "Diagram source is empty"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
 msgid "Diagram unavailable"
 msgstr "Diagram unavailable"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram view"
 msgstr "Diagram view"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram zoom"
 msgstr "Diagram zoom"
 
@@ -19390,7 +19391,7 @@ msgstr "Diff content unavailable"
 msgid "Diff output was truncated for display."
 msgstr "Diff output was truncated for display."
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
 msgstr "Diff unavailable"
 
@@ -19589,7 +19590,7 @@ msgstr "Display scale"
 msgid "Displays the mobile sidebar."
 msgstr "Displays the mobile sidebar."
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "Distance (km) along the path; vertical: {vertical} {units}"
 msgstr "Distance (km) along the path; vertical: {vertical} {units}"
 
@@ -19709,7 +19710,7 @@ msgstr "Document tools setup"
 msgid "Document tools setup stopped before it finished"
 msgstr "Document tools setup stopped before it finished"
 
-#: src/components/clio/a2ui-markdown.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-markdown.tsx
 msgid "Document unavailable"
 msgstr "Document unavailable"
 
@@ -19785,7 +19786,7 @@ msgstr "Don't save"
 msgid "Don't share"
 msgstr "Don't share"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr "done"
@@ -19796,7 +19797,7 @@ msgctxt "flow step state"
 msgid "done"
 msgstr "done"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -19826,7 +19827,7 @@ msgctxt "run state"
 msgid "Done"
 msgstr "Done"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Done by {agent}"
 msgstr "Done by {agentNameType, select, common {the agent} other {{agent}}}"
 
@@ -19862,6 +19863,7 @@ msgstr "Done. Keep exploring, or press Next."
 msgid "Dot files and folders"
 msgstr "Dot files and folders"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -19873,7 +19875,6 @@ msgstr "Dot files and folders"
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/storage-tool-presentation.ts
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Download"
@@ -20092,9 +20093,9 @@ msgstr "Downloaded models on {hostLabel}"
 msgid "Downloaded to workspace Files, {amount}"
 msgstr "Downloaded to workspace Files, {amount}"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/model-inventory-row.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Downloading"
 msgstr "Downloading"
@@ -20195,7 +20196,7 @@ msgstr "Draft {number}"
 msgid "Draft {number} selected"
 msgstr "Draft {number} selected"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Draft copied"
 msgstr "Draft copied"
 
@@ -20207,7 +20208,7 @@ msgstr "Draft pull request"
 msgid "Draft the report with citations"
 msgstr "Draft the report with citations"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Draft versions"
 msgstr "Draft versions"
 
@@ -20231,7 +20232,7 @@ msgstr "Drafts expire {full}"
 msgid "Drag {name} in layout"
 msgstr "Drag {name} in layout"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Drag a rectangle to select mesh nodes. Click again to orbit."
 msgstr "Drag a rectangle to select mesh nodes. Click again to orbit."
 
@@ -20259,7 +20260,7 @@ msgstr "Drag the divider or use arrow keys to inspect before and after."
 msgid "Drag to mark a region"
 msgstr "Drag to mark a region"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Drag to pan, {primary}-scroll to zoom"
 msgstr "Drag to pan, {primary}-scroll to zoom"
 
@@ -20283,23 +20284,23 @@ msgstr "Drag to resize interactive surface"
 msgid "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
 msgstr "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Drag to select map points"
 msgstr "Drag to select map points"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Drag to select mesh nodes"
 msgstr "Drag to select mesh nodes"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Drag to select points. {primary}-drag selects whole curves. Shift adds or removes."
 msgstr "Drag to select points. {primary}-drag selects whole curves. Shift adds or removes."
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Draw a box"
 msgstr "Draw a box"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Draw a path"
 msgstr "Draw a path"
 
@@ -20978,7 +20979,7 @@ msgstr "Engine storage"
 msgid "English"
 msgstr "English"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Enlarge {name}"
 msgstr "Enlarge {name}"
 
@@ -21541,11 +21542,11 @@ msgstr "Excel workbook"
 msgid "Excerpt {number}"
 msgstr "Excerpt {number}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Exclude"
 msgstr "Exclude"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Excluded profiles"
 msgstr "Excluded profiles"
 
@@ -21635,10 +21636,10 @@ msgstr "Exit attention mode"
 msgid "Exit file fullscreen"
 msgstr "Exit file fullscreen"
 
+#: ../packages/view-kit/src/a2ui/surface-full-screen.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/pending-a2ui-response.tsx
-#: src/components/clio/surface-full-screen.tsx
-#: src/components/clio/surface-toolbar.tsx
 msgid "Exit full screen"
 msgstr "Exit full screen"
 
@@ -21951,7 +21952,7 @@ msgstr "Facts I state directly"
 msgid "Facts to apply, one per line"
 msgstr "Facts to apply, one per line"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr "failed"
@@ -21972,6 +21973,7 @@ msgctxt "tool outcome"
 msgid "failed"
 msgstr "failed"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-attachments.tsx
@@ -21994,7 +21996,6 @@ msgstr "failed"
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -22026,7 +22027,7 @@ msgstr "failed {hours}h ago"
 msgid "failed {minutes}m ago"
 msgstr "failed {minutes}m ago"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "Failed at step {current} of {count}"
 msgstr "Failed at step {current} of {count}"
 
@@ -22042,11 +22043,11 @@ msgstr "failed just now"
 msgid "Failed on {about}"
 msgstr "Failed on {about}"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Failed safely"
 msgstr "Failed safely"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Failed to render diagram"
 msgstr "Failed to render diagram"
 
@@ -22106,7 +22107,7 @@ msgstr "Feeds"
 msgid "Fetch page"
 msgstr "Fetch page"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "fewer"
 msgstr "fewer"
 
@@ -22164,7 +22165,7 @@ msgstr "File"
 msgid "File actions"
 msgstr "File actions"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File blocked"
 msgstr "File blocked"
 
@@ -22184,7 +22185,7 @@ msgstr "File created by the agent"
 msgid "File drop area"
 msgstr "File drop area"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File from {host} not loaded"
 msgstr "File from {host} not loaded"
 
@@ -22229,7 +22230,7 @@ msgstr "File representations"
 msgid "File search"
 msgstr "File search"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File unavailable"
 msgstr "File unavailable"
 
@@ -22366,15 +22367,15 @@ msgstr "Fill the required rows first"
 msgid "Fill the required rows first."
 msgstr "Fill the required rows first."
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, contains"
 msgstr "Filter {columnLabel}, contains"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, maximum"
 msgstr "Filter {columnLabel}, maximum"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, minimum"
 msgstr "Filter {columnLabel}, minimum"
 
@@ -22479,7 +22480,7 @@ msgstr "Filter value {number}"
 msgid "Filter workspace files"
 msgstr "Filter workspace files"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgstr "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 
@@ -22487,7 +22488,7 @@ msgstr "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgid "Filtered to this reply ({count})"
 msgstr "Filtered to this reply ({count})"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -22514,7 +22515,7 @@ msgstr "Find a model"
 msgid "Find a previous decision, locate a passage, or ask what your files say.<0/>Press Enter to search with the selected model."
 msgstr "Find a previous decision, locate a passage, or ask what your files say.<0/>Press Enter to search with the selected model."
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Find a profile"
 msgstr "Find a profile"
 
@@ -22607,7 +22608,7 @@ msgstr "Findings"
 msgid "Finish"
 msgstr "Finish"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Finish path"
 msgstr "Finish path"
 
@@ -22842,7 +22843,7 @@ msgstr "Flows"
 msgid "Flows couldn't be loaded"
 msgstr "Flows couldn't be loaded"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
 msgstr "Focus {focusLabel}"
 
@@ -22850,7 +22851,7 @@ msgstr "Focus {focusLabel}"
 msgid "Focus on the answer at readable zoom"
 msgstr "Focus on the answer at readable zoom"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Focus selected step"
 msgstr "Focus selected step"
 
@@ -23231,7 +23232,7 @@ msgctxt "menu bar"
 msgid "Forward"
 msgstr "Forward"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr "Fr"
@@ -23423,7 +23424,7 @@ msgstr "From connector {via}"
 msgid "From conversation mode"
 msgstr "From conversation mode"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From date for {label}"
 msgstr "From date for {label}"
 
@@ -23499,11 +23500,11 @@ msgstr "From these packages"
 msgid "From this computer"
 msgstr "From this computer"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From year"
 msgstr "From year"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From year for {label}"
 msgstr "From year for {label}"
 
@@ -23568,9 +23569,9 @@ msgstr "Full report"
 msgid "Full schema"
 msgstr "Full schema"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/flow-run-view.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Full screen"
 msgstr "Full screen"
@@ -23653,11 +23654,11 @@ msgstr "Generating charts and plots in Python will stop working."
 msgid "Generating PDF documents from Python will stop working."
 msgstr "Generating PDF documents from Python will stop working."
 
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "GeoJSON data"
 msgstr "GeoJSON data"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "geometry only"
 msgstr "geometry only"
 
@@ -23839,11 +23840,11 @@ msgstr "Go to"
 msgid "Go to models"
 msgstr "Go to models"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Go to next page"
 msgstr "Go to next page"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Go to previous page"
 msgstr "Go to previous page"
 
@@ -24015,7 +24016,7 @@ msgstr "Granting access…"
 msgid "Green"
 msgstr "Green"
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Grey: no value"
 msgstr "Grey: no value"
 
@@ -24031,11 +24032,11 @@ msgstr "grouped shapes"
 msgid "Guide"
 msgstr "Guide"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "H1"
 msgstr "H1"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "H2"
 msgstr "H2"
 
@@ -24043,7 +24044,7 @@ msgstr "H2"
 msgid "Had the conversation shortened"
 msgstr "Had the conversation shortened"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Half-year"
 msgstr "Half-year"
 
@@ -24158,9 +24159,9 @@ msgstr "Health details unavailable."
 msgid "Health: {status}"
 msgstr "Health: {status}"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/job-card.tsx
-#: src/components/clio/status.tsx
 msgid "Healthy"
 msgstr "Healthy"
 
@@ -24456,7 +24457,7 @@ msgid "History recording is unconfirmed. Check the task before retrying."
 msgstr "History recording is unconfirmed. Check the task before retrying."
 
 #. A key cap: keep the key held down
-#: src/lib/shortcuts/keys.ts
+#: ../packages/view-kit/src/react/keys.ts
 msgid "hold {key}"
 msgstr "hold {key}"
 
@@ -24528,15 +24529,15 @@ msgstr "Hosts could not be searched. Try again, or open Infrastructure."
 msgid "Hosts it may reach"
 msgstr "Hosts it may reach"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Hour"
 msgstr "Hour"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Hourly"
 msgstr "Hourly"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Hourly forecast"
 msgstr "Hourly forecast"
 
@@ -24709,7 +24710,7 @@ msgstr "Human interaction"
 msgid "Hurricane tracks"
 msgstr "Hurricane tracks"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "I did this"
 msgstr "I did this"
 
@@ -24717,12 +24718,12 @@ msgstr "I did this"
 msgid "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
 msgstr "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
 
+#: ../packages/view-kit/src/a2ui/kernel-catalog-icon.tsx
 #: src/components/clio/settings-folders.tsx
-#: src/lib/a2ui/kernel-catalog-icon.tsx
 msgid "Icon"
 msgstr "Icon"
 
-#: src/lib/a2ui/kernel-catalog-icon.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog-icon.tsx
 msgid "Icon: {rawName}"
 msgstr "Icon: {rawName}"
 
@@ -24778,7 +24779,7 @@ msgstr "If it fails, what it guards does not happen."
 msgid "If it's text, show it as text."
 msgstr "If it's text, show it as text."
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "If nothing opens, choose Gmail or Outlook instead."
 msgstr "If nothing opens, choose Gmail or Outlook instead."
 
@@ -24817,8 +24818,8 @@ msgstr "image {digest}"
 msgid "Image artifact"
 msgstr "Image artifact"
 
-#: src/components/clio/a2ui-compare.tsx
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image blocked"
 msgstr "Image blocked"
 
@@ -24846,7 +24847,7 @@ msgstr "Image editor"
 msgid "Image editors can't hold a conversation."
 msgstr "Image editors can't hold a conversation."
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image from {host} not loaded"
 msgstr "Image from {host} not loaded"
 
@@ -24858,7 +24859,7 @@ msgstr "Image generator"
 msgid "Image generators can't hold a conversation."
 msgstr "Image generators can't hold a conversation."
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image unavailable"
 msgstr "Image unavailable"
 
@@ -25110,7 +25111,7 @@ msgstr "In place"
 msgid "In place. {agent} works on your original folder, and its changes affect your files."
 msgstr "In place. {agentNameType, select, common {The agent} other {{agent}}} works on your original folder, and its changes affect your files."
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "in progress"
 msgstr "in progress"
 
@@ -25213,7 +25214,7 @@ msgstr "Include a letter or number in the connection name"
 msgid "Include a letter or number in the extension name"
 msgstr "Include a letter or number in the extension name"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Include all"
 msgstr "Include all"
 
@@ -25420,7 +25421,7 @@ msgstr "Infrastructure: a computer needs sign-in"
 msgid "Infrastructure: a service needs attention"
 msgstr "Infrastructure: a service needs attention"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Ingredients"
 msgstr "Ingredients"
 
@@ -26032,11 +26033,11 @@ msgstr "Interact with your data visually"
 msgid "Interactive"
 msgstr "Interactive"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Interactive agent surface unavailable"
 msgstr "Interactive agent surface unavailable"
 
-#: src/components/mermaidcn/zoom-pan.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
 msgid "Interactive diagram canvas"
 msgstr "Interactive diagram canvas"
 
@@ -26048,7 +26049,7 @@ msgstr "Interactive examples"
 msgid "Interactive hurricane walkthrough"
 msgstr "Interactive hurricane walkthrough"
 
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "Interactive Mermaid diagram"
 msgstr "Interactive Mermaid diagram"
 
@@ -26064,7 +26065,7 @@ msgstr "Interactive SSH testing requires {product}."
 msgid "Interactive SSH transport requires {product}."
 msgstr "Interactive SSH transport requires {product}."
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Interactive surface"
 msgstr "Interactive surface"
 
@@ -26072,7 +26073,7 @@ msgstr "Interactive surface"
 msgid "Interactive surface or MCP task"
 msgstr "Interactive surface or MCP task"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Interactive surface unavailable"
 msgstr "Interactive surface unavailable"
 
@@ -26138,9 +26139,9 @@ msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr "interrupted"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/model-inventory-row.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-wait-presentation.ts
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -26201,7 +26202,7 @@ msgstr "Into a submenu, back"
 msgid "Intro"
 msgstr "Intro"
 
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "Invalid Date"
 msgstr "Invalid Date"
 
@@ -26221,7 +26222,7 @@ msgstr "Investigates"
 msgid "IP addresses"
 msgstr "IP addresses"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "is"
 msgstr "is"
@@ -27046,7 +27047,7 @@ msgstr "Jobs on {name}"
 msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr "Jobs, cluster runs and working conversations appear here while they run."
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "JPG image"
 msgstr "JPG image"
 
@@ -27055,12 +27056,12 @@ msgstr "JPG image"
 msgid "JSON"
 msgstr "JSON"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "JSON (current view)"
 msgstr "JSON (current view)"
 
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "JSON data"
 msgstr "JSON data"
 
@@ -27113,7 +27114,7 @@ msgstr "Kafka topic"
 msgid "KDE Wallet"
 msgstr "KDE Wallet"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/primitives/row-confirm.tsx
 #: src/components/clio/settings-access-rule-row.tsx
@@ -27152,7 +27153,7 @@ msgstr "Keep {product} available in the system tray, if your desktop shows one, 
 msgid "Keep {product} running?"
 msgstr "Keep {product} running?"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Keep {profile}"
 msgstr "Keep {profile}"
 
@@ -27476,7 +27477,7 @@ msgstr "Language model provider"
 msgid "Large result saved to a file"
 msgstr "Large result saved to a file"
 
-#: src/components/clio/viewer-zoom-controls.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Largest zoom"
 msgstr "Largest zoom"
 
@@ -27611,11 +27612,11 @@ msgstr "Launch result"
 msgid "Layered map"
 msgstr "Layered map"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "Layered on top of the agent's own query."
 msgstr "Layered on top of the agent's own query."
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Layers"
 msgstr "Layers"
 
@@ -28154,8 +28155,8 @@ msgstr "Literature check"
 msgid "live"
 msgstr "live"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/connection-names.ts
-#: src/components/clio/status.tsx
 msgid "Live"
 msgstr "Live"
 
@@ -28179,11 +28180,11 @@ msgstr "Live transcript updates had a gap, so turns cannot be verified from the 
 msgid "Live view"
 msgstr "Live view"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Live, last update {last}."
 msgstr "Live, last update {last}."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Live, no entries yet."
 msgstr "Live, no entries yet."
 
@@ -28375,7 +28376,7 @@ msgstr "Loaded widget catalog"
 msgid "Loading"
 msgstr "Loading"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Loading {heading} mesh"
 msgstr "Loading {heading} mesh"
 
@@ -28402,17 +28403,17 @@ msgstr "Loading {name} models…"
 msgid "Loading {provider} models…"
 msgstr "Loading {provider} models…"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
 #: src/components/clio/plugin-view/page-frame.tsx
 msgid "Loading {title}"
 msgstr "Loading {title}"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Loading {title} map"
 msgstr "Loading {title} map"
 
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Loading {title} map…"
 msgstr "Loading {title} map…"
 
@@ -28470,7 +28471,7 @@ msgstr "Loading artifacts"
 msgid "Loading attached context"
 msgstr "Loading attached context"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading audio…"
 msgstr "Loading audio…"
 
@@ -28510,7 +28511,7 @@ msgstr "Loading catalog"
 msgid "Loading changes"
 msgstr "Loading changes"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Loading chart…"
 msgstr "Loading chart…"
 
@@ -28530,7 +28531,7 @@ msgstr "Loading comments…"
 msgid "Loading compaction history…"
 msgstr "Loading compaction history…"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "Loading comparison images…"
 msgstr "Loading comparison images…"
 
@@ -28568,7 +28569,7 @@ msgstr "Loading conversation…"
 msgid "Loading conversations…"
 msgstr "Loading conversations…"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "Loading data table"
 msgstr "Loading data table"
 
@@ -28593,8 +28594,8 @@ msgstr "Loading derivative"
 msgid "Loading derivatives"
 msgstr "Loading derivatives"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "Loading diagram"
 msgstr "Loading diagram"
 
@@ -28641,7 +28642,7 @@ msgstr "Loading file"
 msgid "Loading file viewer…"
 msgstr "Loading file viewer…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Loading file…"
 msgstr "Loading file…"
@@ -28693,7 +28694,7 @@ msgstr "Loading hooks…"
 msgid "Loading image preview…"
 msgstr "Loading image preview…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading image…"
 msgstr "Loading image…"
 
@@ -28721,7 +28722,7 @@ msgstr "Loading lineage"
 msgid "Loading logs…"
 msgstr "Loading logs…"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Loading map…"
 msgstr "Loading map…"
 
@@ -28881,11 +28882,11 @@ msgstr "Loading resource"
 msgid "Loading revisions…"
 msgstr "Loading revisions…"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "Loading rows"
 msgstr "Loading rows"
 
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 msgid "Loading rows…"
 msgstr "Loading rows…"
 
@@ -29005,7 +29006,7 @@ msgstr "Loading streams"
 msgid "Loading structured node"
 msgstr "Loading structured node"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "Loading table…"
 msgstr "Loading table…"
 
@@ -29075,7 +29076,7 @@ msgstr "Loading the study"
 msgid "Loading this agent’s commands…"
 msgstr "Loading this agent’s commands…"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "Loading this file timed out."
 msgstr "Loading this file timed out."
 
@@ -29108,7 +29109,7 @@ msgstr "Loading usage…"
 msgid "Loading vaults…"
 msgstr "Loading vaults…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading video…"
 msgstr "Loading video…"
 
@@ -29245,7 +29246,7 @@ msgstr "Local runtime unavailable: {runtimeIssue}"
 msgid "Local-only data classifications"
 msgstr "Local-only data classifications"
 
-#: src/components/clio/a2ui-artifact.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr "Locating this file on the connected service…"
 
@@ -29256,13 +29257,13 @@ msgstr "Locating this file on the connected service…"
 msgid "Location"
 msgstr "Location"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Locations"
 msgstr "Locations"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Locations list"
 msgstr "Locations list"
 
@@ -29661,27 +29662,27 @@ msgstr "Manual"
 msgid "Manual entry"
 msgstr "Manual entry"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/widget-gallery-demos.ts
 msgid "Map"
 msgstr "Map"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Map background unavailable"
 msgstr "Map background unavailable"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Map category colours"
 msgstr "Map category colours"
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Map colour summary"
 msgstr "Map colour summary"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Map data layer unavailable"
 msgstr "Map data layer unavailable"
 
@@ -29693,8 +29694,8 @@ msgstr "Map example"
 msgid "Map of the study. Drag to pan. Ctrl or ⌘ + scroll to zoom."
 msgstr "Map of the study. Drag to pan. Ctrl or ⌘ + scroll to zoom."
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Map unavailable"
 msgstr "Map unavailable"
 
@@ -29738,7 +29739,7 @@ msgstr "Mark regions across the dashboard"
 msgid "Mark regions anywhere on the displayed dashboard, across its charts and views"
 msgstr "Mark regions anywhere on the displayed dashboard, across its charts and views"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Mark regions in this chart"
 msgstr "Mark regions in this chart"
 
@@ -29824,9 +29825,9 @@ msgstr "Matching file passage"
 msgid "Matching messages"
 msgstr "Matching messages"
 
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/context-control.tsx
-#: src/components/clio/data-table-column-filter.tsx
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 #: src/lib/model-range-scales.ts
@@ -30325,11 +30326,11 @@ msgstr "Merges, replaces and retires remembered facts."
 msgid "Meridional section"
 msgstr "Meridional section"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Mermaid diagram"
 msgstr "Mermaid diagram"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Mermaid source"
 msgstr "Mermaid source"
 
@@ -30486,7 +30487,7 @@ msgstr "Migrating…"
 msgid "milliseconds"
 msgstr "milliseconds"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 #: src/lib/model-range-scales.ts
 msgid "Min"
 msgstr "Min"
@@ -30519,7 +30520,7 @@ msgstr "Minimize"
 msgid "Minimum magnitude"
 msgstr "Minimum magnitude"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Minute"
 msgstr "Minute"
 
@@ -30551,7 +30552,7 @@ msgstr "mixed"
 msgid "Mixed"
 msgstr "Mixed"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Monday, two letters"
 msgid "Mo"
 msgstr "Mo"
@@ -30827,17 +30828,17 @@ msgstr "Monitor"
 msgid "Monitoring and provenance"
 msgstr "Monitoring and provenance"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Month"
 msgstr "Month"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "more"
 msgstr "more"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 #: src/components/clio/run-actions.tsx
-#: src/components/clio/settings-tools-picker.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/lib/command-menu-scopes.ts
 msgid "More"
 msgstr "More"
@@ -30919,7 +30920,7 @@ msgstr "More for {group}"
 msgid "More for {label}"
 msgstr "More for {label}"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
@@ -30999,7 +31000,7 @@ msgstr "Most steps a workflow's editors may add to one run. A workflow may ask f
 msgid "Motion"
 msgstr "Motion"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "move"
 msgstr "move"
@@ -31070,11 +31071,11 @@ msgstr "Move to"
 msgid "Move to Applications"
 msgstr "Move to Applications"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Move to Left"
 msgstr "Move to Left"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Move to Right"
 msgstr "Move to Right"
 
@@ -31152,7 +31153,7 @@ msgstr "My source"
 msgid "My workspace"
 msgstr "My workspace"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -31228,7 +31229,7 @@ msgstr "National Data Platform"
 msgid "Native"
 msgstr "Native"
 
-#: src/components/clio/map-initial-view.ts
+#: ../packages/view-kit/src/a2ui/map-initial-view.ts
 msgid "Natural Earth coarse land outline"
 msgstr "Natural Earth coarse land outline"
 
@@ -31390,9 +31391,9 @@ msgctxt "flow step state"
 msgid "needs inspection"
 msgstr "needs inspection"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/observability-dock-shell.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Needs inspection"
 msgstr "Needs inspection"
@@ -31691,7 +31692,7 @@ msgstr "Newer packages, if there are any, wait for you to accept them."
 msgid "Newest entry"
 msgstr "Newest entry"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -31734,11 +31735,11 @@ msgstr "Next frame"
 msgid "Next group"
 msgstr "Next group"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Next locations page"
 msgstr "Next locations page"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Next month"
 msgstr "Next month"
 
@@ -31776,7 +31777,7 @@ msgstr "Next run {time}, {timezone}"
 msgid "Next run not scheduled"
 msgstr "Next run not scheduled"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "Next slide"
 msgstr "Next slide"
 
@@ -31792,7 +31793,7 @@ msgstr "Next steps"
 msgid "Next tab"
 msgstr "Next tab"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Next time"
 msgstr "Next time"
 
@@ -32046,7 +32047,7 @@ msgstr "No changed files"
 msgid "No changes yet"
 msgstr "No changes yet"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgid "No choice matches."
 msgstr "No choice matches."
 
@@ -32189,15 +32190,15 @@ msgstr "No custody receipt was returned for {path}"
 msgid "No daily limit; paced"
 msgstr "No daily limit; paced"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "no data"
 msgstr "no data"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "No data"
 msgstr "No data"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "No data, category {category}"
 msgstr "No data, category {category}"
 
@@ -32233,7 +32234,7 @@ msgstr "No desktop session"
 msgid "No detail reported."
 msgstr "No detail reported."
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "No diagram code provided"
 msgstr "No diagram code provided"
 
@@ -32309,7 +32310,7 @@ msgstr "No fact changes."
 msgid "No facts found in the pasted text."
 msgstr "No facts found in the pasted text."
 
-#: src/components/clio/a2ui-fact-groups.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-fact-groups.tsx
 msgid "No facts recorded yet."
 msgstr "No facts recorded yet."
 
@@ -32494,11 +32495,11 @@ msgstr "No lines"
 msgid "No loaded skills recorded in this session."
 msgstr "No loaded skills recorded in this session."
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
 msgstr "No locations match the current filters. Adjust Filters to see them."
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "No locations to show."
 msgstr "No locations to show."
 
@@ -32599,7 +32600,7 @@ msgstr "No matching files."
 msgid "No matching lines"
 msgstr "No matching lines"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "No matching options."
 msgstr "No matching options."
 
@@ -32743,7 +32744,7 @@ msgstr "No notes yet"
 msgid "No OAuth (open access or request headers)"
 msgstr "No OAuth (open access or request headers)"
 
-#: src/components/clio/chart-data-notice.tsx
+#: ../packages/view-kit/src/a2ui/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "No observations match this view."
 
@@ -32806,7 +32807,7 @@ msgstr "No output recorded"
 msgid "No output was recorded."
 msgstr "No output was recorded."
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "No overlay categories in this view"
 msgstr "No overlay categories in this view"
 
@@ -32854,7 +32855,7 @@ msgstr "No pages"
 msgid "No paper or dataset sources are available on this service."
 msgstr "No paper or dataset sources are available on this service."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "No part of this model is named {names}, so its opacity is not applied."
 msgstr "No part of this model is named {names}, so its opacity is not applied."
 
@@ -32935,7 +32936,7 @@ msgstr "No problems found."
 msgid "No problems."
 msgstr "No problems."
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "No profiles in this table."
 msgstr "No profiles in this table."
 
@@ -33073,21 +33074,21 @@ msgstr "No retained excerpts"
 msgid "No reviewer feedback was recorded."
 msgstr "No reviewer feedback was recorded."
 
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 #: ../packages/view-kit/src/react/dense-grid.tsx
-#: src/components/clio/chart-view-helpers.ts
 #: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "No rows"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "No rows available."
 msgstr "No rows available."
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No rows match the current filters."
 msgstr "No rows match the current filters."
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No rows were provided for this data view."
 msgstr "No rows were provided for this data view."
 
@@ -33140,7 +33141,7 @@ msgstr "No sections to show. Add sections with Customize."
 msgid "No sections yet."
 msgstr "No sections yet."
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No selected rows match the current view."
 msgstr "No selected rows match the current view."
 
@@ -33844,7 +33845,7 @@ msgstr "Not managed by an organization. Endpoint comes from this computer's syst
 msgid "Not measured"
 msgstr "Not measured"
 
-#: src/components/clio/a2ui-fact-groups.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-fact-groups.tsx
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
 msgstr "Not measured yet"
@@ -34002,7 +34003,7 @@ msgstr "not sent"
 msgid "Not sent"
 msgstr "Not sent"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-peer-details.tsx
@@ -34062,7 +34063,7 @@ msgstr "Not signed in. Credentials would be saved in encrypted vault"
 msgid "Not signed in. Managed by {storeName}"
 msgstr "Not signed in. Managed by {storeName}"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "not started"
 msgstr "not started"
 
@@ -34236,7 +34237,7 @@ msgstr "Nothing has run yet"
 msgid "Nothing here can confine the plugin, so its tools ask"
 msgstr "Nothing here can confine the plugin, so its tools ask"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/command-menu.tsx
 msgid "Nothing here yet."
 msgstr "Nothing here yet."
@@ -34301,11 +34302,11 @@ msgstr "Nothing is running right now across your conversations."
 msgid "Nothing is scheduled in {title}"
 msgstr "Nothing is scheduled in {title}"
 
-#: src/components/clio/bound-data-query.tsx
+#: ../packages/view-kit/src/a2ui/bound-data-query.tsx
 msgid "Nothing is selected for “{column}” yet."
 msgstr "Nothing is selected for “{column}” yet."
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "Nothing is selected for this {noun} yet."
 msgstr "Nothing is selected for this {noun} yet."
 
@@ -34318,7 +34319,7 @@ msgid "Nothing matches"
 msgstr "Nothing matches"
 
 #. placeholder {0}: query.trim()
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing matches “{0}”."
 msgstr "Nothing matches “{0}”."
 
@@ -34338,7 +34339,7 @@ msgstr "Nothing matches “{search}”."
 msgid "Nothing matches {shown}"
 msgstr "Nothing matches {shown}"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing matches these filters."
 msgstr "Nothing matches these filters."
 
@@ -34387,7 +34388,7 @@ msgstr "Nothing running right now"
 msgid "Nothing saved here yet."
 msgstr "Nothing saved here yet."
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing to choose from yet."
 msgstr "Nothing to choose from yet."
 
@@ -34419,7 +34420,7 @@ msgstr "nothing was checked and nothing says so"
 msgid "Nothing was heard."
 msgstr "Nothing was heard."
 
-#: src/components/clio/a2ui-markdown.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-markdown.tsx
 msgid "Nothing written yet."
 msgstr "Nothing written yet."
 
@@ -34477,11 +34478,11 @@ msgstr "Notify parent about"
 msgid "now"
 msgstr "now"
 
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
-#: src/components/reui/time-picker.tsx
 #: src/lib/relative-time.ts
 msgid "Now"
 msgstr "Now"
@@ -34653,9 +34654,9 @@ msgctxt "transcript connection state"
 msgid "offline"
 msgstr "offline"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/connection-names.ts
 #: src/components/clio/settings-connection.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Offline"
 msgstr "Offline"
@@ -34672,7 +34673,7 @@ msgstr "Offline buffer limit"
 msgid "Offline buffer retention"
 msgstr "Offline buffer retention"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Offline map: Natural Earth land outline and saved scientific data"
 msgstr "Offline map: Natural Earth land outline and saved scientific data"
 
@@ -34692,7 +34693,7 @@ msgstr "Offline, no workspaces"
 msgid "Offline, no workspaces. Retry"
 msgstr "Offline, no workspaces. Retry"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -35056,7 +35057,7 @@ msgstr "Open {filename}"
 msgid "Open {flow} run"
 msgstr "Open {flow} run"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Open {host} in your browser"
 msgstr "Open {host} in your browser"
 
@@ -35327,7 +35328,7 @@ msgstr "Open current workspace file"
 msgid "Open data sources"
 msgstr "Open data sources"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Open diff"
 msgstr "Open diff"
 
@@ -35372,7 +35373,7 @@ msgstr "Open flow view"
 msgid "Open folder"
 msgstr "Open folder"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Open folder {path}"
 msgstr "Open folder {path}"
 
@@ -35431,7 +35432,7 @@ msgstr "Open in Extensions"
 msgid "Open in folder"
 msgstr "Open in folder"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Open in Mail"
 msgstr "Open in Mail"
 
@@ -35843,7 +35844,7 @@ msgstr "Open this paper from a conversation to build it."
 msgid "Open this session in its workspace to view the saved file."
 msgstr "Open this session in its workspace to view the saved file."
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Open time picker"
 msgstr "Open time picker"
 
@@ -35976,7 +35977,7 @@ msgstr "Opening a folder requires the desktop application."
 msgid "Opening a side conversation…"
 msgstr "Opening a side conversation…"
 
-#: src/lib/a2ui/kernel-catalog-functions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-functions.ts
 msgid "Opening another view needs a live workspace."
 msgstr "Opening another view needs a live workspace."
 
@@ -36055,7 +36056,7 @@ msgstr "Opening tunnel"
 msgid "Opening web pages, reading live websites, and taking browser screenshots will stop working."
 msgstr "Opening web pages, reading live websites, and taking browser screenshots will stop working."
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Opening your default mail app"
 msgstr "Opening your default mail app"
 
@@ -36223,7 +36224,7 @@ msgstr "Optional. The source keeps its own name without one."
 msgid "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
 msgstr "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx
@@ -36231,7 +36232,7 @@ msgstr "Optionally redact and submit a sanitized diagnostic bundle to your organ
 msgid "Options"
 msgstr "Options"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Options choices"
 msgstr "Options choices"
 
@@ -36269,7 +36270,7 @@ msgstr "Or use your SSH agent / OpenSSH configuration"
 msgid "Orbit, probe the field, and box select part of the specimen."
 msgstr "Orbit, probe the field, and box select part of the specimen."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Orbiting here moves every linked view, and they share one color scale."
 msgstr "Orbiting here moves every linked view, and they share one color scale."
 
@@ -36372,12 +36373,12 @@ msgstr "Original"
 msgid "Original changed"
 msgstr "Original changed"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 #: src/components/clio/resource-processing-presentation.ts
 msgid "Original file"
 msgstr "Original file"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Original image"
 msgstr "Original image"
 
@@ -36488,7 +36489,7 @@ msgstr "Outline"
 msgid "Outline LaTeX paper"
 msgstr "Outline LaTeX paper"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Outlook work or school"
 msgstr "Outlook work or school"
 
@@ -36567,15 +36568,15 @@ msgstr "Over SSH"
 msgid "Overfull box"
 msgstr "Overfull box"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay {variable} at {percent}% opacity"
 msgstr "Overlay {variable} at {percent}% opacity"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay {variable} is not shown: {unavailable}"
 msgstr "Overlay {variable} is not shown: {unavailable}"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay categories in this view"
 msgstr "Overlay categories in this view"
 
@@ -36641,7 +36642,7 @@ msgstr "Page"
 msgid "Page {currentPage} of {pageCount}"
 msgstr "Page {currentPage} of {pageCount}"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Page {page} of {listPageCount}; showing locations {first}–{last}"
 msgstr "Page {page} of {listPageCount}; showing locations {first}–{last}"
 
@@ -36735,7 +36736,7 @@ msgstr "Parquet files can't be read."
 msgid "Parsed collections and their first available node."
 msgstr "Parsed collections and their first available node."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgctxt "mesh part"
 msgid "Part"
 msgstr "Part"
@@ -36887,7 +36888,7 @@ msgstr "Paste your {provider} key"
 msgid "Paste your key"
 msgstr "Paste your key"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "Patch file"
 msgstr "Patch file"
 
@@ -36945,7 +36946,7 @@ msgstr "Pause agent"
 msgid "Pause media while I speak"
 msgstr "Pause media while I speak"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Pause requested"
 msgstr "Pause requested"
@@ -36976,13 +36977,13 @@ msgctxt "goal or loop state"
 msgid "paused"
 msgstr "paused"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-schedule-row.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Paused"
@@ -37060,9 +37061,9 @@ msgstr "Peers could not be loaded"
 msgid "pending"
 msgstr "pending"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "Pending"
@@ -37136,10 +37137,10 @@ msgctxt "delegate outcome"
 msgid "permission needed"
 msgstr "permission needed"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/connected-source-picker.tsx
-#: src/components/clio/status.tsx
 msgid "Permission needed"
 msgstr "Permission needed"
 
@@ -37264,7 +37265,7 @@ msgstr "Pick OpenAI or Anthropic in the left column. A practice key is prefilled
 msgid "picked entry {winner}"
 msgstr "picked entry {winner}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Picked profile"
 msgstr "Picked profile"
 
@@ -37311,11 +37312,11 @@ msgstr "Pin as a canvas tab"
 msgid "Pin to Core"
 msgstr "Pin to Core"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to left"
 msgstr "Pin to left"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to right"
 msgstr "Pin to right"
 
@@ -37365,7 +37366,7 @@ msgstr "Pinned, attached to agent"
 msgid "Pinned, in last request"
 msgstr "Pinned, in last request"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Place a point"
 msgstr "Place a point"
 
@@ -37708,42 +37709,42 @@ msgstr "Plugins that leave too"
 msgid "Plugins to add"
 msgstr "Plugins to add"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "PM"
 msgstr "PM"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export failed: {reason}"
 msgstr "PNG export failed: {reason}"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export failed: canvas returned no image data."
 msgstr "PNG export failed: canvas returned no image data."
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export is unavailable while the page is hidden."
 msgstr "PNG export is unavailable while the page is hidden."
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the map graphics context was lost."
 msgstr "PNG export stopped because the map graphics context was lost."
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the map was closed."
 msgstr "PNG export stopped because the map was closed."
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the page became hidden."
 msgstr "PNG export stopped because the page became hidden."
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export timed out waiting for a map frame."
 msgstr "PNG export timed out waiting for a map frame."
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "PNG image"
 msgstr "PNG image"
 
@@ -37751,7 +37752,7 @@ msgstr "PNG image"
 msgid "PNG image (displayed view)"
 msgstr "PNG image (displayed view)"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "PNG snapshot"
 msgstr "PNG snapshot"
 
@@ -37899,7 +37900,7 @@ msgstr "Preparing {path}"
 msgid "Preparing attachment…"
 msgstr "Preparing attachment…"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Preparing box selection"
 msgstr "Preparing box selection"
 
@@ -38103,9 +38104,9 @@ msgstr "Preview needs the document runtime"
 msgid "Preview only"
 msgstr "Preview only"
 
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan-status.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/document-workspace.tsx
-#: src/components/mermaidcn/zoom-pan-status.tsx
 msgid "Preview unavailable"
 msgstr "Preview unavailable"
 
@@ -38166,7 +38167,7 @@ msgstr "Previous draft"
 msgid "Previous frame"
 msgstr "Previous frame"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr "Previous locations page"
 
@@ -38174,7 +38175,7 @@ msgstr "Previous locations page"
 msgid "Previous model: {previous}"
 msgstr "Previous model: {previous}"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Previous month"
 msgstr "Previous month"
 
@@ -38194,7 +38195,7 @@ msgstr "Previous region"
 msgid "Previous request"
 msgstr "Previous request"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "Previous slide"
 msgstr "Previous slide"
 
@@ -38202,7 +38203,7 @@ msgstr "Previous slide"
 msgid "Previous tab"
 msgstr "Previous tab"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Previous time"
 msgstr "Previous time"
 
@@ -38380,7 +38381,7 @@ msgstr "Profile saved"
 msgid "Profile stack"
 msgstr "Profile stack"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Profiles"
 msgstr "Profiles"
 
@@ -38578,8 +38579,8 @@ msgstr "Proposed {step}."
 msgid "Proposed by"
 msgstr "Proposed by"
 
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 #: src/components/clio/memory-inbox.tsx
-#: src/lib/a2ui/kernel-catalog.tsx
 msgid "Proposed change"
 msgstr "Proposed change"
 
@@ -38969,6 +38970,10 @@ msgstr "Push your private marketplace to a GitHub repository so you can install 
 msgid "Pushed {0} to {1}"
 msgstr "Pushed {0} to {1}"
 
+#: ../packages/view-kit/src/page/a2ui-view.tsx
+msgid "Put in the message box"
+msgstr "Put in the message box"
+
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -38993,19 +38998,19 @@ msgstr "Python packages"
 msgid "Python packages environment"
 msgstr "Python packages environment"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Q1"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q2"
 msgstr "Q2"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q3"
 msgstr "Q3"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q4"
 msgstr "Q4"
 
@@ -39026,7 +39031,7 @@ msgctxt "source state"
 msgid "Quarantined"
 msgstr "Quarantined"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Quarter"
 msgstr "Quarter"
 
@@ -39145,6 +39150,7 @@ msgctxt "activity chip"
 msgid "queued"
 msgstr "queued"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity-model.ts
@@ -39154,7 +39160,6 @@ msgstr "queued"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/compute-job-helpers.ts
@@ -39296,11 +39301,11 @@ msgstr "Range at least {minimum}."
 msgid "Range up to {maximum}."
 msgstr "Range up to {maximum}."
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Raster"
 msgstr "Raster"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Raster unavailable: {error}"
 msgstr "Raster unavailable: {error}"
 
@@ -39766,7 +39771,7 @@ msgstr "Reading OpenDocument (.odt, .ods, .odp) files will stop working."
 msgid "Reading plugin…"
 msgstr "Reading plugin…"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Reading profiles"
 msgstr "Reading profiles"
 
@@ -39778,7 +39783,7 @@ msgstr "Reading recent logs from {hostLabel}…"
 msgid "Reading runtime packages…"
 msgstr "Reading runtime packages…"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "Reading section"
 msgstr "Reading section"
 
@@ -40261,8 +40266,8 @@ msgctxt "transcript connection state"
 msgid "reconnecting"
 msgstr "reconnecting"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Reconnecting"
 msgstr "Reconnecting"
@@ -40390,7 +40395,7 @@ msgstr "Recovered conversation context"
 msgid "Recovered from the matching workspace file."
 msgstr "Recovered from the matching workspace file."
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Recovering"
 msgstr "Recovering"
 
@@ -40443,15 +40448,15 @@ msgstr "Reference copied"
 msgid "Reference preview"
 msgstr "Reference preview"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference selected text"
 msgstr "Reference selected text"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference selected text in your message"
 msgstr "Reference selected text in your message"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 #: src/components/clio/school/stages/conversation-stage.tsx
 #: src/hooks/use-reference-this-selection-action.ts
 #: src/widget-gallery.tsx
@@ -40459,7 +40464,7 @@ msgstr "Reference selected text in your message"
 msgid "Reference this"
 msgstr "Reference this"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference this data in your message"
 msgstr "Reference this data in your message"
 
@@ -40612,7 +40617,7 @@ msgstr "Region containing the model."
 msgid "Region height percent"
 msgstr "Region height percent"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Region selected. Use Zoom to selection or Reference this."
 msgstr "Region selected. Use Zoom to selection or Reference this."
 
@@ -40839,9 +40844,9 @@ msgstr "Reload sources"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Reload the conversation if anything looks out of date."
 
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/plugin-view/page-controls.tsx
-#: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
 msgstr "Reload view"
 
@@ -41568,7 +41573,7 @@ msgstr "Render effective prompt"
 msgid "Render, Source"
 msgstr "Render, Source"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Rendered diagram"
 msgstr "Rendered diagram"
 
@@ -41584,7 +41589,7 @@ msgstr "Rendering model card…"
 msgid "Rendering PDF preview…"
 msgstr "Rendering PDF preview…"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Rendering..."
 
@@ -41776,7 +41781,7 @@ msgstr "Replanning suggestion"
 msgid "Replay"
 msgstr "Replay"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Replay assembly"
 msgstr "Replay assembly"
 
@@ -42155,15 +42160,15 @@ msgstr "Reset to setup"
 msgid "Reset vault"
 msgstr "Reset vault"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Reset view"
 msgstr "Reset view"
 
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/chart-zoom-actions.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/chart-zoom-actions.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Reset zoom"
 msgstr "Reset zoom"
 
@@ -42191,7 +42196,7 @@ msgstr "Resetting the vault deletes it and removes all saved sign-ins and API ke
 msgid "Resetting…"
 msgstr "Resetting…"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "Resize {column}"
 msgstr "Resize {column}"
 
@@ -42308,7 +42313,7 @@ msgstr "Resources of {title}"
 msgid "Resources unavailable"
 msgstr "Resources unavailable"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Respond"
 msgstr "Respond"
 
@@ -42370,7 +42375,7 @@ msgstr "Response time (ms)"
 msgid "Response unavailable"
 msgstr "Response unavailable"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/work-record-controls.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
@@ -42785,6 +42790,7 @@ msgstr "Retries a temporary provider failure before any response has streamed."
 msgid "Retrieval"
 msgstr "Retrieval"
 
+#: ../packages/view-kit/src/react/loading-feedback.tsx
 #: ../packages/view-kit/src/react/state-view.tsx
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
@@ -42822,7 +42828,6 @@ msgstr "Retrieval"
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
-#: src/components/clio/loading-feedback.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
@@ -43308,7 +43313,7 @@ msgstr "Right pocket"
 msgid "risk notes"
 msgstr "risk notes"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Risk: {risk}"
 msgstr "Risk: {risk}"
 
@@ -43336,11 +43341,11 @@ msgstr "Router"
 msgid "Row"
 msgstr "Row"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Row {row}"
 msgstr "Row {row}"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -43617,6 +43622,7 @@ msgctxt "flow step state"
 msgid "running"
 msgstr "running"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-run-announcer.tsx
@@ -43630,7 +43636,6 @@ msgstr "running"
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/session-rail-layout.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -43943,7 +43948,7 @@ msgstr "Runtime version"
 msgid "S3 Object Storage"
 msgstr "S3 Object Storage"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Saturday, two letters"
 msgid "Sa"
 msgstr "Sa"
@@ -44034,7 +44039,7 @@ msgstr "Sampling"
 msgid "Sampling and time"
 msgstr "Sampling and time"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Sampling…"
 msgstr "Sampling…"
 
@@ -44783,7 +44788,7 @@ msgstr "Scripts can't call it"
 msgid "Scripts only"
 msgstr "Scripts only"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Scroll daily forecast"
 msgstr "Scroll daily forecast"
 
@@ -44795,7 +44800,7 @@ msgstr "Scroll flow map left"
 msgid "Scroll flow map right"
 msgstr "Scroll flow map right"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Scroll hourly forecast"
 
@@ -44803,7 +44808,7 @@ msgstr "Scroll hourly forecast"
 msgid "Scroll page"
 msgstr "Scroll page"
 
-#: src/components/ai-elements/code-block.tsx
+#: ../packages/view-kit/src/react/code-block.tsx
 msgid "Scrollable code"
 msgstr "Scrollable code"
 
@@ -44836,11 +44841,11 @@ msgstr "Search {0}"
 msgid "Search {agent}"
 msgstr "Search {agentNameType, select, common {the agent} other {{agent}}}"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search {label}"
 msgstr "Search {label}"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search {label}…"
 msgstr "Search {label}…"
 
@@ -45015,11 +45020,11 @@ msgstr "Search NDP datasets"
 msgid "Search notes"
 msgstr "Search notes"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search options"
 msgstr "Search options"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search options…"
 msgstr "Search options…"
 
@@ -45281,7 +45286,7 @@ msgstr "Seat the M6 hex heads on the base and upright faces and torque evenly."
 msgid "Seat the reinforcement gussets"
 msgstr "Seat the reinforcement gussets"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Second"
 msgstr "Second"
 
@@ -45305,7 +45310,7 @@ msgstr "Seconds between records"
 msgid "Secret access key"
 msgstr "Secret access key"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Section"
@@ -45402,8 +45407,8 @@ msgstr "Segmenters can't hold a conversation."
 msgid "Select"
 msgstr "Select"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Select {label}"
 msgstr "Select {label}"
 
@@ -45411,7 +45416,7 @@ msgstr "Select {label}"
 msgid "Select {title}"
 msgstr "Select {title}"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Select a {field} by keyboard"
 msgstr "Select a {field} by keyboard"
 
@@ -45435,7 +45440,7 @@ msgstr "Select a plugin to see what it adds."
 msgid "Select a profile point"
 msgstr "Select a profile point"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Select a row by keyboard"
 msgstr "Select a row by keyboard"
 
@@ -45504,15 +45509,15 @@ msgstr "Select content for attention"
 msgid "Select data"
 msgstr "Select data"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date"
 msgstr "Select date"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date range..."
 msgstr "Select date range..."
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date..."
 msgstr "Select date..."
 
@@ -45564,7 +45569,7 @@ msgstr "Select Sources in the Settings sidebar to see available cloud storage pr
 msgid "Select text to mark it."
 msgstr "Select text to mark it."
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Select time"
 msgstr "Select time"
 
@@ -45622,7 +45627,7 @@ msgstr "Selected rows become a precise, reusable reference in the conversation."
 msgid "Selected text"
 msgstr "Selected text"
 
-#: src/lib/surface-text-selection.ts
+#: ../packages/view-kit/src/a2ui/surface-text-selection.ts
 msgid "Selected text: {text}"
 msgstr "Selected text: {text}"
 
@@ -45639,7 +45644,7 @@ msgstr "Selected: {choices}"
 msgid "Selected: {name}"
 msgstr "Selected: {name}"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Selected: {steps}"
 msgstr "Selected: {steps}"
 
@@ -45651,11 +45656,11 @@ msgstr "Selection"
 msgid "Selection actions"
 msgstr "Selection actions"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Selection added to attention set"
 msgstr "Selection added to attention set"
 
-#: src/components/clio/use-chart-view.ts
+#: ../packages/view-kit/src/a2ui/use-chart-view.ts
 msgid "Selection is unavailable for this chart."
 msgstr "Selection is unavailable for this chart."
 
@@ -45679,7 +45684,7 @@ msgstr "Selections travel between views of the same observations. Play the walkt
 msgid "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
 msgstr "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/question-choice-card.tsx
@@ -45758,8 +45763,8 @@ msgstr "Send run history to a shared organization server, with local buffering u
 msgid "Send this request too."
 msgstr "Send this request too."
 
-#: src/components/clio/a2ui-layered-map.tsx
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Send to agent"
 msgstr "Send to agent"
 
@@ -45775,6 +45780,7 @@ msgstr "send what you say as your message"
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 
+#: ../packages/view-kit/src/page/a2ui-view.tsx
 #: src/components/clio/a2ui-surface.tsx
 msgid "Sending action"
 msgstr "Sending action"
@@ -46687,9 +46693,9 @@ msgstr "Show {remaining} more"
 msgid "Show {title}"
 msgstr "Show {title}"
 
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/conversation-list-groups.tsx
-#: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Show all"
@@ -46811,9 +46817,9 @@ msgstr "Show every section"
 msgid "Show exact records of what is not in this archive"
 msgstr "Show exact records of what is not in this archive"
 
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/knowledge-note-body.tsx
-#: src/components/clio/layered-map-category-legend.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Show fewer"
 msgstr "Show fewer"
@@ -46945,7 +46951,7 @@ msgstr "Show loaded raw events ({0})"
 msgid "Show loaded skill instructions"
 msgstr "Show loaded skill instructions"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Show locations list"
 msgstr "Show locations list"
 
@@ -47076,7 +47082,7 @@ msgstr "Show result for {action}"
 msgid "Show result for denied {action}"
 msgstr "Show result for denied {action}"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "Show selected ({count})"
 
@@ -47190,11 +47196,11 @@ msgstr "Show where it continued"
 msgid "Showing {loaded} of {total} active tasks."
 msgstr "Showing {loaded} of {total} active tasks."
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points."
 msgstr "Showing {returned} of {matched} points."
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points. Trajectories may be incomplete."
 msgstr "Showing {returned} of {matched} points. Trajectories may be incomplete."
 
@@ -47206,19 +47212,19 @@ msgstr "Showing {shown} of {total} characters"
 msgid "Showing {shown} of {total} records. Source retains the complete file."
 msgstr "Showing {shown} of {total} records. Source retains the complete file."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, cut at the row limit."
 msgstr "Showing {shown} of {total} rows, cut at the row limit."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, downsampled ({method}), cut at the row limit."
 msgstr "Showing {shown} of {total} rows, downsampled ({method}), cut at the row limit."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, downsampled ({method})."
 msgstr "Showing {shown} of {total} rows, downsampled ({method})."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows."
 msgstr "Showing {shown} of {total} rows."
 
@@ -47986,7 +47992,7 @@ msgstr "Skip"
 msgid "Skip tutorial"
 msgstr "Skip tutorial"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "skipped"
 msgstr "skipped"
 
@@ -48012,7 +48018,7 @@ msgstr "Skips a run while the last is still going"
 msgid "slicers"
 msgstr "slicers"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "slide"
 msgstr "slide"
 
@@ -48044,7 +48050,7 @@ msgstr "Small group"
 msgid "Small groups stay visible. Larger lists open in a searchable dropdown. Try choosing one plant or several from 150 example options."
 msgstr "Small groups stay visible. Larger lists open in a searchable dropdown. Try choosing one plant or several from 150 example options."
 
-#: src/components/clio/viewer-zoom-controls.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
 msgstr "Smallest zoom"
 
@@ -48084,8 +48090,8 @@ msgstr "Some calls need attention"
 msgid "Some calls were denied"
 msgstr "Some calls were denied"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Some category colours repeat; use labels or filter to compare them."
 msgstr "Some category colours repeat; use labels or filter to compare them."
 
@@ -48304,7 +48310,7 @@ msgstr "Source details"
 msgid "Source facts ({count})"
 msgstr "Source facts ({count})"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "Source file"
 msgstr "Source file"
 
@@ -48369,7 +48375,7 @@ msgstr "source, {relation}"
 msgid "Source: {source}"
 msgstr "Source: {source}"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Source: {sourceNode}"
 msgstr "Source: {sourceNode}"
 
@@ -48579,7 +48585,7 @@ msgid "Standard error:\n"
 msgstr "Standard error:\n"
 "{stderr}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
@@ -49113,7 +49119,7 @@ msgstr "step"
 msgid "Step"
 msgstr "Step"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "Step {current} of {count}"
 msgstr "Step {current} of {count}"
 
@@ -49125,7 +49131,7 @@ msgstr "step {step}"
 msgid "Step {step} of {count}"
 msgstr "Step {step} of {count}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Step {stepNumber} of {totalSteps}"
 msgstr "Step {stepNumber} of {totalSteps}"
 
@@ -49153,7 +49159,7 @@ msgstr "Step output"
 msgid "Step weights"
 msgstr "Step weights"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -49197,8 +49203,8 @@ msgstr "Still waiting for {label} to answer."
 msgid "Still waiting. This is taking longer than expected. Check {agent} directly, or try again."
 msgstr "Still waiting. This is taking longer than expected. Check {agentNameType, select, common {the agent} other {{agent}}} directly, or try again."
 
-#: src/components/clio/a2ui-dialog.tsx
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
@@ -49360,6 +49366,7 @@ msgctxt "tool outcome"
 msgid "stopped"
 msgstr "stopped"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -49369,7 +49376,6 @@ msgstr "stopped"
 #: src/components/clio/message-completion-footer.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -49432,8 +49438,8 @@ msgstr "Stopped; not run"
 msgid "Stopped: {status}"
 msgstr "Stopped: {status}"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/status.tsx
 msgid "Stopping"
 msgstr "Stopping"
 
@@ -49591,7 +49597,7 @@ msgctxt "transcript connection state"
 msgid "stream gap"
 msgstr "stream gap"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Stream gap"
 msgstr "Stream gap"
 
@@ -49726,7 +49732,7 @@ msgstr "Study view"
 msgid "style sheets"
 msgstr "style sheets"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
 msgid "Su"
 msgstr "Su"
@@ -49776,7 +49782,7 @@ msgstr "Subagent turn ended"
 msgid "Subagents"
 msgstr "Subagents"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 #: src/components/clio/memory-create.tsx
 msgid "Subject"
 msgstr "Subject"
@@ -49872,8 +49878,8 @@ msgstr "Subscription"
 msgid "Subscription (billed by a plan)"
 msgstr "Subscription (billed by a plan)"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/settings-health-views.tsx
-#: src/components/clio/status.tsx
 msgid "Succeeded"
 msgstr "Succeeded"
 
@@ -49915,9 +49921,9 @@ msgstr "Suggested from your conversations"
 msgid "Suggested plugins"
 msgstr "Suggested plugins"
 
+#: ../packages/view-kit/src/react/command.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
-#: src/components/ui/command.tsx
 msgid "Suggestions"
 msgstr "Suggestions"
 
@@ -50024,8 +50030,8 @@ msgstr "Supported"
 msgid "Surface mesh sample"
 msgstr "Surface mesh sample"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "SVG image"
 msgstr "SVG image"
 
@@ -50190,7 +50196,7 @@ msgstr "Sync stopped"
 msgid "Syncing history…"
 msgstr "Syncing history…"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Syntax Error"
 msgstr "Syntax Error"
 
@@ -50268,7 +50274,7 @@ msgstr "Tab to look inside"
 msgid "Table"
 msgstr "Table"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "Table unavailable"
 msgstr "Table unavailable"
 
@@ -50657,7 +50663,7 @@ msgstr "Test connection"
 msgid "Test microphone"
 msgstr "Test microphone"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing connection…"
 msgstr "Testing connection…"
@@ -50710,7 +50716,7 @@ msgstr "Text to replace"
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
 msgstr "Texture images are not shown; the viewport uses the model’s material colours."
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Thursday, two letters"
 msgid "Th"
 msgstr "Th"
@@ -50803,7 +50809,7 @@ msgstr "The {agentNameType, select, common {agent} other {{agent}}} service coul
 msgid "The {id} flow"
 msgstr "The {id} flow"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "The {noun} loads when it scrolls into view."
 msgstr "The {noun} loads when it scrolls into view."
 
@@ -50826,6 +50832,10 @@ msgstr "The <0/> button in the notifications bell opens this page."
 #: src/components/clio/session-usage-readout.tsx
 msgid "The account this conversation runs on is not connected."
 msgstr "The account this conversation runs on is not connected."
+
+#: ../packages/view-kit/src/page/a2ui-view.tsx
+msgid "The action could not be completed."
+msgstr "The action could not be completed."
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "The address could not be copied."
@@ -51164,11 +51174,11 @@ msgstr "The application runs natively; its databases require containers."
 msgid "The approval could not be taken back. Try again."
 msgstr "The approval could not be taken back. Try again."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the artifact is not a CSV or Parquet table."
 msgstr "the artifact is not a CSV or Parquet table."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the artifact is not in this workspace."
 msgstr "the artifact is not in this workspace."
 
@@ -51337,7 +51347,7 @@ msgstr "The Chromium the browser tools drive."
 msgid "The clipboard is unavailable here; select the JSON to copy it."
 msgstr "The clipboard is unavailable here; select the JSON to copy it."
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "The clipboard is unavailable or the browser denied access."
 msgstr "The clipboard is unavailable or the browser denied access."
 
@@ -51420,7 +51430,7 @@ msgstr "The connected agent reconnected. Retry to load current settings."
 msgid "The connected runtime could not be reached."
 msgstr "The connected runtime could not be reached."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service could not be reached to load this file."
 msgstr "The connected service could not be reached to load this file."
 
@@ -51428,16 +51438,16 @@ msgstr "The connected service could not be reached to load this file."
 msgid "The connected service could not start the search assistant."
 msgstr "The connected service could not start the search assistant."
 
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 #: src/components/clio/settings-connection.tsx
-#: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr "The connected service did not accept this viewer’s access token."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service no longer has this file."
 msgstr "The connected service no longer has this file."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service refused access to this file."
 msgstr "The connected service refused access to this file."
 
@@ -51543,7 +51553,7 @@ msgstr "The curator finished, but its memory tools failed and no changes were sa
 msgid "The current provider has no diffusion models, so there is nothing to show."
 msgstr "The current provider has no diffusion models, so there is nothing to show."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "the current view, {viewDetails}"
 msgstr "the current view, {viewDetails}"
 
@@ -51595,7 +51605,7 @@ msgstr "The desktop secret service is not reachable in this session."
 msgid "The diagram could not be drawn; the workflow below carries the same steps."
 msgstr "The diagram could not be drawn; the workflow below carries the same steps."
 
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "The diagram could not be rendered."
 msgstr "The diagram could not be rendered."
 
@@ -51781,7 +51791,7 @@ msgstr "The file server said \"permission denied\"."
 msgid "The file text is not available yet."
 msgstr "The file text is not available yet."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The file was retrieved but could not be displayed here."
 msgstr "The file was retrieved but could not be displayed here."
 
@@ -51915,7 +51925,7 @@ msgstr "The image bytes could not be decoded."
 msgid "The image could not be loaded."
 msgstr "The image could not be loaded."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "The image was not saved: {snapshotError}"
 msgstr "The image was not saved: {snapshotError}"
 
@@ -52142,7 +52152,7 @@ msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} serv
 msgid "The map and the table share one selection."
 msgstr "The map and the table share one selection."
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "The map tiles could not be loaded."
 msgstr "The map tiles could not be loaded."
 
@@ -52154,7 +52164,7 @@ msgstr "The MCP Registry couldn’t be searched."
 msgid "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 msgstr "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "The mesh source is not a registered artifact id."
 msgstr "The mesh source is not a registered artifact id."
 
@@ -52446,7 +52456,7 @@ msgstr "The process started; service readiness was not confirmed."
 msgid "The processor completed without publishing any structured collections for this document."
 msgstr "The processor completed without publishing any structured collections for this document."
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "The profiles could not be read"
 msgstr "The profiles could not be read"
 
@@ -52542,11 +52552,11 @@ msgstr "the Python package index used by uv and pip"
 msgid "The quarantine was not lifted"
 msgstr "The quarantine was not lifted"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the query asks for {limit} rows; this server returns at most {max_rows}."
 msgstr "the query asks for {limit} rows; this server returns at most {max_rows}."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the query took longer than the server allows."
 msgstr "the query took longer than the server allows."
 
@@ -52586,7 +52596,7 @@ msgstr "The recording source returned a limited number of records."
 msgid "The referenced capture or aggregation profile is unavailable. No replacement was selected."
 msgstr "The referenced capture or aggregation profile is unavailable. No replacement was selected."
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "the referenced file is not a valid {shape} workflow: {error}"
 msgstr "the referenced file is not a valid {shape} workflow: {error}"
 
@@ -52668,7 +52678,7 @@ msgstr "The request remains available in the response stack."
 msgid "The request was cancelled"
 msgstr "The request was cancelled"
 
-#: src/lib/a2ui/kernel-catalog-functions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-functions.ts
 msgid "The requested artifact is not available in this session."
 msgstr "The requested artifact is not available in this session."
 
@@ -52838,7 +52848,7 @@ msgstr "The saved connection could not be removed."
 msgid "The saved dashboard definition is invalid."
 msgstr "The saved dashboard definition is invalid."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr "The saved file no longer matches its recorded contents."
 
@@ -52871,15 +52881,15 @@ msgstr "The script had already attached as many files as one result may carry, s
 msgid "The script sent no text."
 msgstr "The script sent no text."
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section could not be read"
 msgstr "The section could not be read"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section is not a registered file"
 msgstr "The section is not a registered file"
 
-#: src/components/clio/a2ui-tabs.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "The selected dashboard tab is unavailable."
 
@@ -52895,7 +52905,7 @@ msgstr "The selected note"
 msgid "The selected recording source is unavailable or reports a problem."
 msgstr "The selected recording source is unavailable or reports a problem."
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 msgid "The selected slide is unavailable."
 msgstr "The selected slide is unavailable."
 
@@ -52924,11 +52934,11 @@ msgstr "The server exited before it could connect."
 msgid "The server hasn’t written any output."
 msgstr "The server hasn’t written any output."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
 msgstr "the server refused the data query at {where}: {reason}"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the server refused the data query: {reason}"
 msgstr "the server refused the data query: {reason}"
 
@@ -53356,11 +53366,11 @@ msgstr "The strip, by position"
 msgid "The study has no answer yet"
 msgstr "The study has no answer yet"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the study is not on this server."
 msgstr "the study is not on this server."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the study source is not measurements, entries or records/<name>."
 msgstr "the study source is not measurements, entries or records/<name>."
 
@@ -53396,15 +53406,15 @@ msgstr "The synthesis: {state}."
 msgid "The tab you're in"
 msgstr "The tab you're in"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table has no column {columns}."
 msgstr "the table has no column {columns}."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table has no column named in the query."
 msgstr "the table has no column named in the query."
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table is larger than this server will query."
 msgstr "the table is larger than this server will query."
 
@@ -53673,7 +53683,7 @@ msgstr "The waiting request resumed with your response."
 msgid "The whole study, with the part in view outlined. Drag to move the view."
 msgstr "The whole study, with the part in view outlined. Drag to move the view."
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "the whole workflow"
 msgstr "the whole workflow"
 
@@ -53795,7 +53805,7 @@ msgstr "These files no longer match the version this session recorded. The archi
 msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
 msgstr "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 
@@ -53891,7 +53901,7 @@ msgstr "This {agentNameType, select, common {agent} other {{agent}}} version doe
 msgid "This {agent} version has no fast model"
 msgstr "This {agentNameType, select, common {agent} other {{agent}}} version has no fast model"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
 msgstr "This {noun} lost its graphics context; the browser keeps only a few open at once."
 
@@ -53911,7 +53921,7 @@ msgstr "This A2A agent did not advertise configurable settings (Agent Card is re
 msgid "This action is not available in this client."
 msgstr "This action is not available in this client."
 
-#: src/lib/a2ui/kernel-catalog-card-actions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-card-actions.ts
 msgid "This action is not available right now."
 msgstr "This action is not available right now."
 
@@ -54050,7 +54060,7 @@ msgstr "This becomes the saved card when you save."
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "This belongs to one server or app and stays on this computer."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "this browser cannot draw 3D graphics (WebGL is off)."
 msgstr "this browser cannot draw 3D graphics (WebGL is off)."
 
@@ -54105,11 +54115,11 @@ msgstr "This change is no longer in the session and the reference names no file.
 msgid "This change was undone."
 msgstr "This change was undone."
 
-#: src/components/clio/chart-data-notice.tsx
+#: ../packages/view-kit/src/a2ui/chart-data-notice.tsx
 msgid "This chart has no “{param}” selection, so it neither follows nor shares the linked selection."
 msgstr "This chart has no “{param}” selection, so it neither follows nor shares the linked selection."
 
-#: src/components/clio/a2ui-time-series-fallback.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "This chart type is no longer supported"
 msgstr "This chart type is no longer supported"
 
@@ -54354,11 +54364,11 @@ msgstr "This field is not displaying the referenced revision."
 msgid "This field is required."
 msgstr "This field is required."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file belongs to a workspace this conversation cannot reach."
 msgstr "This file belongs to a workspace this conversation cannot reach."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file could not be loaded."
 msgstr "This file could not be loaded."
 
@@ -54366,7 +54376,7 @@ msgstr "This file could not be loaded."
 msgid "This file is gone in this version."
 msgstr "This file is gone in this version."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "This file is not registered on the connected service."
 
@@ -54374,7 +54384,7 @@ msgstr "This file is not registered on the connected service."
 msgid "This file is not text, so it is not shown here."
 msgstr "This file is not text, so it is not shown here."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file is still uploading or being processed."
 msgstr "This file is still uploading or being processed."
 
@@ -54520,11 +54530,11 @@ msgstr "This maps the collection folder to the same directory on this host. It m
 msgid "This memory could not be loaded."
 msgstr "This memory could not be loaded."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {field} result, so that part of the view is off."
 msgstr "This mesh has no {field} result, so that part of the view is off."
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {first} or {second} result, so that part of the view is off."
 msgstr "This mesh has no {first} or {second} result, so that part of the view is off."
 
@@ -54644,7 +54654,7 @@ msgstr "This question was asked by a delegated agent, so its answer can't includ
 msgid "This question was replaced before it was answered."
 msgstr "This question was replaced before it was answered."
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This reference does not name a file the service recognizes."
 msgstr "This reference does not name a file the service recognizes."
 
@@ -54791,7 +54801,7 @@ msgstr "This service can’t read an agent’s card. Update it, then try again."
 msgid "This service did not report whether the model card is complete."
 msgstr "This service did not report whether the model card is complete."
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "This service did not return {variable}. It may need an update."
 msgstr "This service did not return {variable}. It may need an update."
 
@@ -54974,7 +54984,7 @@ msgstr "This subagent has no prompt of its own."
 msgid "This supporting service needs attention."
 msgstr "This supporting service needs attention."
 
-#: src/lib/a2ui/processor-store.ts
+#: ../packages/view-kit/src/a2ui/surface-model.ts
 msgid "This surface's data is missing what incremental updates need (a per-message revision stamp or a lifecycle id), so it rebuilds fully on every change -- any input you have not submitted yet is lost each time."
 msgstr "This surface's data is missing what incremental updates need (a per-message revision stamp or a lifecycle id), so it rebuilds fully on every change -- any input you have not submitted yet is lost each time."
 
@@ -54992,7 +55002,7 @@ msgstr "This task has already moved on to a newer turn."
 msgid "This thread needs rewind recovery before continuing."
 msgstr "This thread needs rewind recovery before continuing."
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
 msgstr "This time does not exist in the local time zone. Choose another time."
 
@@ -55078,7 +55088,7 @@ msgstr "This view cannot show the full sequence of work or all relationships bet
 msgid "This view hears your microphone now"
 msgstr "This view hears your microphone now"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This view is not attached to a conversation, so its files cannot be loaded."
 msgstr "This view is not attached to a conversation, so its files cannot be loaded."
 
@@ -55115,7 +55125,7 @@ msgstr "This view uses a catalog this workspace does not have installed."
 msgid "This view's dashboard could not be read."
 msgstr "This view's dashboard could not be read."
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "This view's file is not a registered artifact: {invalid}"
 msgstr "This view's file is not a registered artifact: {invalid}"
 
@@ -55227,10 +55237,10 @@ msgstr "Three storms, one linked selection"
 msgid "Thursday"
 msgstr "Thursday"
 
-#: src/components/clio/a2ui-date-time-input.tsx
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-date-time-input.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 #: src/components/clio/compute-job-components.tsx
-#: src/components/clio/date-time-field.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/turn-timeline.tsx
@@ -55287,7 +55297,7 @@ msgstr "Time zone"
 msgid "Time zone {timezone}"
 msgstr "Time zone {timezone}"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 #: src/components/clio/session-work.tsx
 msgid "Time zone: {timezone}"
 msgstr "Time zone: {timezone}"
@@ -55319,7 +55329,7 @@ msgstr "Timeline"
 msgid "timelines"
 msgstr "timelines"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Timer finished"
 msgstr "Timer finished"
 
@@ -55343,7 +55353,7 @@ msgstr "Titles, summaries and other small calls."
 msgid "Titles, summaries and other small calls. Helper models use it unless you choose one."
 msgstr "Titles, summaries and other small calls. Helper models use it unless you choose one."
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "To"
 msgstr "To"
 
@@ -55351,7 +55361,7 @@ msgstr "To"
 msgid "To connect to {host}"
 msgstr "To connect to {host}"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To date for {label}"
 msgstr "To date for {label}"
 
@@ -55399,16 +55409,16 @@ msgstr "to what @ can name: {title}"
 msgid "to what @ can name: {title}, inside {files} files"
 msgstr "to what @ can name: {title}, inside {files} files"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To year"
 msgstr "To year"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To year for {label}"
 msgstr "To year for {label}"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/conversation-day-groups.ts
-#: src/components/reui/date-selector.tsx
 msgid "Today"
 msgstr "Today"
 
@@ -55875,7 +55885,7 @@ msgstr "Total {total}"
 msgid "Total cost"
 msgstr "Total cost"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Total map locations"
 msgstr "Total map locations"
 
@@ -56165,7 +56175,7 @@ msgstr "Try signing in again"
 msgid "Trying again…"
 msgstr "Trying again…"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Tuesday, two letters"
 msgid "Tu"
 msgstr "Tu"
@@ -56424,6 +56434,7 @@ msgstr "Unapplied changes"
 msgid "Unattributed prompt"
 msgstr "Unattributed prompt"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/extension-library-list.tsx
@@ -56440,7 +56451,6 @@ msgstr "Unattributed prompt"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
@@ -56474,8 +56484,8 @@ msgstr "Unavailable on this computer"
 msgid "Unavailable options"
 msgstr "Unavailable options"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Uncategorized"
 msgstr "Uncategorized"
 
@@ -56645,12 +56655,12 @@ msgctxt "token count"
 msgid "unknown"
 msgstr "unknown"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/components/clio/status.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
@@ -56791,7 +56801,7 @@ msgstr "Unpacking the runtime: {done} of {total} MB"
 msgid "Unpin"
 msgstr "Unpin"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Unpin {resolvedTitle} column"
 msgstr "Unpin {resolvedTitle} column"
 
@@ -56904,7 +56914,7 @@ msgstr "Untracked"
 msgid "Up"
 msgstr "Up"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Up next"
 msgstr "Up next"
 
@@ -57213,7 +57223,7 @@ msgstr "Updating {wordmark}"
 msgid "Updating {wordmark} to {version}"
 msgstr "Updating {wordmark} to {version}"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Updating chart…"
 msgstr "Updating chart…"
 
@@ -57221,8 +57231,8 @@ msgstr "Updating chart…"
 msgid "Updating client…"
 msgstr "Updating client…"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Updating map…"
 msgstr "Updating map…"
 
@@ -57235,7 +57245,7 @@ msgstr "updating memory"
 msgid "Updating packages…"
 msgstr "Updating packages…"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "Updating rows…"
 msgstr "Updating rows…"
 
@@ -57576,7 +57586,7 @@ msgstr "Use Reprocess in Derivatives when a document processor is available."
 msgid "Use saved facts and preferences in later conversations. Turning this off keeps existing memories."
 msgstr "Use saved facts and preferences in later conversations. Turning this off keeps existing memories."
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Use selected location"
 msgstr "Use selected location"
 
@@ -57697,7 +57707,7 @@ msgstr "Use this jump host"
 msgid "Use this sign-in on other machines"
 msgstr "Use this sign-in on other machines"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Use this version"
 msgstr "Use this version"
 
@@ -57850,7 +57860,7 @@ msgstr "Validate that this plugin stands on its own and open a pull request to i
 msgid "Validated by MCP schema"
 msgstr "Validated by MCP schema"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Validation detail"
 msgstr "Validation detail"
 
@@ -57862,7 +57872,7 @@ msgstr "Validation rules"
 msgid "value"
 msgstr "value"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/ndp-query-fields.tsx
@@ -57886,8 +57896,8 @@ msgstr "Values above 1 discourage repeating recent tokens; 1 turns it off."
 msgid "Values: {values}"
 msgstr "Values: {values}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/environment-table.tsx
 msgid "Variable"
 msgstr "Variable"
@@ -58143,11 +58153,11 @@ msgstr "Via {parent}"
 msgid "Video"
 msgstr "Video"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video blocked"
 msgstr "Video blocked"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video from {host} not loaded"
 msgstr "Video from {host} not loaded"
 
@@ -58159,7 +58169,7 @@ msgstr "Video generator"
 msgid "Video generators can't hold a conversation."
 msgstr "Video generators can't hold a conversation."
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video unavailable"
 msgstr "Video unavailable"
 
@@ -58307,7 +58317,7 @@ msgstr "View the exact text added to the agent's context"
 msgid "View the task, its state, and what it reported"
 msgstr "View the task, its state, and what it reported"
 
-#: src/components/clio/bound-data-query.tsx
+#: ../packages/view-kit/src/a2ui/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 
@@ -58571,10 +58581,10 @@ msgctxt "delegate outcome"
 msgid "waiting for you"
 msgstr "waiting for you"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/turn-timeline.tsx
@@ -58593,7 +58603,7 @@ msgstr "Waiting for you to log in…"
 msgid "Waiting for you to sign in…"
 msgstr "Waiting for you to sign in…"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "waiting for your answer"
 msgstr "waiting for your answer"
 
@@ -58744,7 +58754,7 @@ msgstr "watching this session"
 msgid "Wayland session"
 msgstr "Wayland session"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
 msgstr "We"
@@ -58758,7 +58768,7 @@ msgstr "Weather"
 msgid "Weather for"
 msgstr "Weather for"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Weather for {location}"
 msgstr "Weather for {location}"
 
@@ -58766,7 +58776,7 @@ msgstr "Weather for {location}"
 msgid "Weather forecast"
 msgstr "Weather forecast"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"
 msgstr "Weather unavailable: {error}"
 
@@ -59472,7 +59482,7 @@ msgstr "Width"
 msgid "Will inherit after saving"
 msgstr "Will inherit after saving"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Wind {speed} {unit}"
 msgstr "Wind {speed} {unit}"
 
@@ -59631,7 +59641,7 @@ msgstr "Workbench lists"
 msgid "workflow"
 msgstr "workflow"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 #: src/components/clio/flow-tool-presentation.ts
 #: src/lib/composer-reference-domain.ts
 #: src/widget-gallery-demos.ts
@@ -59658,11 +59668,11 @@ msgstr "Workflow run"
 msgid "Workflow run, restarted"
 msgstr "Workflow run, restarted"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Workflow steps"
 msgstr "Workflow steps"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Workflow unavailable"
 msgstr "Workflow unavailable"
 
@@ -60167,8 +60177,8 @@ msgstr "x {xRange}, y {yRange}"
 msgid "X11 session"
 msgstr "X11 session"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Year"
 msgstr "Year"
 
@@ -60211,7 +60221,7 @@ msgctxt "delegate outcome"
 msgid "yielded"
 msgstr "yielded"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Yielded"
 msgstr "Yielded"
 
@@ -60828,12 +60838,12 @@ msgstr "Zoom causal graph in"
 msgid "Zoom causal graph out"
 msgstr "Zoom causal graph out"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/science-map.tsx
-#: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom in"
 msgstr "Zoom in"
@@ -60846,7 +60856,7 @@ msgstr "Zoom In"
 msgid "Zoom in, out"
 msgstr "Zoom in, out"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Zoom in. Scroll over the diagram to zoom, drag to pan"
 msgstr "Zoom in. Scroll over the diagram to zoom, drag to pan"
 
@@ -60854,12 +60864,12 @@ msgstr "Zoom in. Scroll over the diagram to zoom, drag to pan"
 msgid "Zoom or pan the map."
 msgstr "Zoom or pan the map."
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/science-map.tsx
-#: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom out"
 msgstr "Zoom out"
@@ -60868,18 +60878,18 @@ msgstr "Zoom out"
 msgid "Zoom Out"
 msgstr "Zoom Out"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Zoom out. Scroll over the diagram to zoom, drag to pan"
 msgstr "Zoom out. Scroll over the diagram to zoom, drag to pan"
 
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/chart-zoom-actions.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/chart-zoom-actions.tsx
 msgid "Zoom to selection"
 msgstr "Zoom to selection"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Zoom unavailable: selected rows have no numeric x and y values."
 msgstr "Zoom unavailable: selected rows have no numeric x and y values."
 

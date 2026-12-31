@@ -16,12 +16,12 @@ msgstr "— s"
 msgid ", changed in this conversation"
 msgstr "、この会話で変更"
 
-#: src/components/clio/settings-tools-picker.tsx
-#: src/components/clio/settings-tools-value-summary.tsx
+#: ../packages/view-kit/src/a2ui/settings-tools-value-summary.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgid ", default"
 msgstr "、既定値"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 msgid ", done"
 msgstr "、完了"
 
@@ -33,11 +33,11 @@ msgstr "、ピン留め"
 msgid ", run as {command}"
 msgstr "、{command}として実行"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid ", sorted by {sortColumn} asc"
 msgstr "、{sortColumn}で昇順に並べ替え"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid ", sorted by {sortColumn} desc"
 msgstr "、{sortColumn}で降順に並べ替え"
 
@@ -49,7 +49,7 @@ msgstr "、未保存の変更"
 msgid ", your answer"
 msgstr "、あなたの回答"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "; dashed: {overlay}"
 msgstr "、破線: {overlay}"
 
@@ -66,7 +66,7 @@ msgstr "「{control}」"
 msgid "“{example}”"
 msgstr "「{example}」"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "「{label}」はノードごとの値です。しきい値には要素ごとの値が必要なため、しきい値はオフになっています。"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# card} other {# cards}}"
 msgstr "{0, plural, one {#件のカード} other {#件のカード}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# category on the map. Colours repeat; filter to compare them.} other {# categories on the map. Colours repeat; filter to compare them.}}"
 msgstr "{0, plural, one {地図上に#個のカテゴリがあります。色が重複しているため、比較するにはフィルターを使用してください。} other {地図上に#個のカテゴリがあります。色が重複しているため、比較するにはフィルターを使用してください。}}"
 
@@ -505,7 +505,7 @@ msgid "{0, plural, one {# link} other {# links}}"
 msgstr "{0, plural, one {#件のリンク} other {#件のリンク}}"
 
 #. placeholder {0}: orderedPoints.length
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {# location} other {# locations}}"
 msgstr "{0, plural, one {#か所} other {#か所}}"
 
@@ -527,7 +527,7 @@ msgid "{0, plural, one {# memory} other {# memories}}"
 msgstr "{0, plural, one {# 件のメモリ} other {# 件のメモリ}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 msgstr "{0, plural, one {#個のメッシュノードを選択} other {#個のメッシュノードを選択}}"
 
@@ -634,7 +634,7 @@ msgid "{0, plural, one {# pending response} other {# pending responses}}"
 msgstr "{0, plural, one {#件の保留中の応答} other {#件の保留中の応答}}"
 
 #. placeholder {0}: Math.round(column.getSize())
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "{0, plural, one {# pixel wide} other {# pixels wide}}"
 msgstr "{0, plural, one {幅#ピクセル} other {幅#ピクセル}}"
 
@@ -651,7 +651,7 @@ msgid "{0, plural, one {# problem} other {# problems}}"
 msgstr "{0, plural, one {#件の問題} other {#件の問題}}"
 
 #. placeholder {0}: profiles.length
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{0, plural, one {# profile} other {# profiles}}"
 msgstr "{0, plural, one {プロファイル # 件} other {プロファイル # 件}}"
 
@@ -761,9 +761,9 @@ msgstr "{0, plural, one {#件のリスク} other {#件のリスク}}"
 #. placeholder {0}: preview.rows.length
 #. placeholder {0}: rows.length
 #. placeholder {0}: server ? server.totalRows : rows.length
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/components/clio/csv-view.tsx
-#: src/components/clio/data-table.tsx
 msgid "{0, plural, one {# row} other {# rows}}"
 msgstr "{0, plural, one {#行} other {#行}}"
 
@@ -787,37 +787,37 @@ msgid "{0, plural, one {# search} other {# searches}}"
 msgstr "{0, plural, other {#件の検索}}"
 
 #. placeholder {0}: selected.length
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "{0, plural, one {# selected feature of {totalText}} other {# selected features of {totalText}}}"
 msgstr "{0, plural, one {{totalText}件中#件の地物を選択} other {{totalText}件中#件の地物を選択}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# selected mesh node} other {# selected mesh nodes}}"
 msgstr "{0, plural, one {選択した#個のメッシュノード} other {選択した#個のメッシュノード}}"
 
 #. placeholder {0}: highlightedIds.size
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {# selected point of {pointsText}} other {# selected points of {pointsText}}}"
 msgstr "{0, plural, one {{pointsText}点中#点を選択} other {{pointsText}点中#点を選択}}"
 
 #. placeholder {0}: visibleSelectedValues.length
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{0, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 msgstr "{0, plural, one {{totalText}点中#点を選択} other {{totalText}点中#点を選択}}"
 
 #. placeholder {0}: selectedTracks.size
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{0, plural, one {# selected track containing {selectedPointsText} of {totalText} points} other {# selected tracks containing {selectedPointsText} of {totalText} points}}"
 msgstr "{0, plural, one {選択した#件のトラック（{totalText}点中{selectedPointsText}点）} other {選択した#件のトラック（{totalText}点中{selectedPointsText}点）}}"
 
 #. placeholder {0}: selectedNodes.length
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "{0, plural, one {# selected workflow step} other {# selected workflow steps}}"
 msgstr "{0, plural, one {選択した#個のワークフローステップ} other {選択した#個のワークフローステップ}}"
 
 #. placeholder {0}: selected.length
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {#件選択} other {#件選択}}"
 
@@ -921,12 +921,12 @@ msgid "{0, plural, one {# tool} other {# tools}}"
 msgstr "{0, plural, one {#個のツール} other {#個のツール}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# track on the map. Colours repeat; filter to compare them. Zoom in for observations.} other {# tracks on the map. Colours repeat; filter to compare them. Zoom in for observations.}}"
 msgstr "{0, plural, one {地図上に#本の航跡があります。色が重複しているため、比較するにはフィルターを使用してください。観測点を見るにはズームインしてください。} other {地図上に#本の航跡があります。色が重複しているため、比較するにはフィルターを使用してください。観測点を見るにはズームインしてください。}}"
 
 #. placeholder {0}: categoryColors.size
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{0, plural, one {# track on the map. Colours repeat; filter to compare them.} other {# tracks on the map. Colours repeat; filter to compare them.}}"
 msgstr "{0, plural, one {地図上に#本の航跡があります。色が重複しているため、比較するにはフィルターを使用してください。} other {地図上に#本の航跡があります。色が重複しているため、比較するにはフィルターを使用してください。}}"
 
@@ -1086,7 +1086,7 @@ msgid "{0, plural, one {Enter no more than # character.} other {Enter no more th
 msgstr "{0, plural, other {#文字以内で入力してください。}}"
 
 #. placeholder {0}: focus.length
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {選択したプロファイル # 件を除外}}"
 
@@ -1311,17 +1311,17 @@ msgid "{0, plural, one {The {flow} flow's # call as it ran: {calls}} other {The 
 msgstr "{0, plural, one {{flow}フローの実行された#件の呼び出し: {calls}} other {{flow}フローの実行された#件の呼び出し: {calls}}}"
 
 #. placeholder {0}: points.length
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "{0, plural, one {the filtered current view (# feature)} other {the filtered current view (# features)}}"
 msgstr "{0, plural, one {フィルター適用後の現在の表示（#件の地物）} other {フィルター適用後の現在の表示（#件の地物）}}"
 
 #. placeholder {0}: points.length
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{0, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 msgstr "{0, plural, one {フィルター適用後の現在の表示（#点）} other {フィルター適用後の現在の表示（#点）}}"
 
 #. placeholder {0}: filteredRows.length
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{0, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{0, plural, one {フィルター適用後の現在の表示（#行）} other {フィルター適用後の現在の表示（#行）}}"
 
@@ -1387,7 +1387,7 @@ msgstr "{0} を既定のエージェントに設定しました。"
 
 #. placeholder {0}: hidden.length
 #. placeholder {1}: hidden.map((item) => item.title).join(', ')
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "{0} more: {1}"
 msgstr "ほか{0}件: {1}"
 
@@ -1988,7 +1988,7 @@ msgstr "{agent}検索を閉じられませんでした"
 msgid "{agent} settings"
 msgstr "{agent}の設定"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{agent} step"
 msgstr "{agent}の手順"
 
@@ -2140,7 +2140,7 @@ msgstr "{approvals, plural, one {承認#件} other {承認#件}}"
 msgid "{attention, plural, one {# needs attention} other {# need attention}}"
 msgstr "{attention, plural, one {#件に対応が必要} other {#件に対応が必要}}"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr "{beforeLabel} と {afterLabel}"
 
@@ -2239,7 +2239,7 @@ msgstr "出力{bytesText}"
 msgid "{calls, plural, one {# call from this script} other {# calls from this script}}"
 msgstr "{calls, plural, one {このスクリプトからの呼び出し#件} other {このスクリプトからの呼び出し#件}}"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "{chance}% rain"
 msgstr "降水確率{chance}%"
 
@@ -2279,15 +2279,15 @@ msgstr "{nodes}にわたる{total}コア中{claimed}コア"
 msgid "{code} on {computer}"
 msgstr "{computer}上の{code}"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{colormap} colour scale"
 msgstr "{colormap}カラースケール"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "{column} for {name}"
 msgstr "{name} の{column}"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "{column}: {name}"
 msgstr "{column}: {name}"
 
@@ -2927,11 +2927,11 @@ msgstr "{count}件未確認"
 msgid "{count} of {total} brought in"
 msgstr "{total}件中{count}件を含める"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{count} profiles of {variable} against {vertical}, {excluded} excluded"
 msgstr "{vertical} に対する {variable} のプロファイル {count} 件、除外 {excluded} 件"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{count} profiles, {excluded} excluded"
 msgstr "プロファイル {count} 件、除外 {excluded} 件"
 
@@ -3024,7 +3024,7 @@ msgstr "{detail}（{elapsed}）完了するまでの間も{agent}を使い続け
 msgid "{detail} (exit code {code})"
 msgstr "{detail}（終了コード {code}）"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value}（{position}/{count}）"
 
@@ -3208,11 +3208,11 @@ msgstr ""
 msgid "{files} was removed while you edited it"
 msgstr ""
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "{filterCount, plural, one {Clear it} other {Clear them}}"
 msgstr "{filterCount, plural, one {クリア} other {すべてクリア}}"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "{filterCount, plural, one {This viewer has a filter of its own active, which may be the cause.} other {This viewer has # filters of its own active, which may be the cause.}}"
 msgstr "{filterCount, plural, one {このビューアーには独自のフィルターが有効になっており、それが原因の可能性があります。} other {このビューアーには独自のフィルターが#件有効になっており、それが原因の可能性があります。}}"
 
@@ -3246,11 +3246,11 @@ msgstr "{flow}のフォローアップ"
 msgid "{flow} run"
 msgstr "{flow}の実行"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{format} (current view)"
 msgstr "{format}（現在の表示）"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{format} (full dataset)"
 msgstr "{format}（データセット全体）"
 
@@ -3287,7 +3287,7 @@ msgstr "{free}。"
 msgid "{from, plural, one {# earlier line is in the finished call} other {# earlier lines are in the finished call}}"
 msgstr ""
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "{from} - {to} of {recordCount}"
 msgstr "{from} - {to} / {recordCount}"
 
@@ -3303,23 +3303,23 @@ msgstr "{head} ほか {rest} 件"
 msgid "{heading} ({count})"
 msgstr "{heading}（{count}）"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading} 3D view"
 msgstr "{heading}の3Dビュー"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "{heading} chart"
 msgstr "{heading}のグラフ"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{heading} raster image"
 msgstr "{heading}のラスター画像"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading}, colored by {field} from {min} to {max} {unit}"
 msgstr "{heading}、{field}で色分け（{min}～{max} {unit}）"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "{heading}, geometry only"
 msgstr "{heading}、ジオメトリのみ"
 
@@ -3376,11 +3376,11 @@ msgstr "{hidden, plural, one {他#件のワークスペース} other {他#件の
 msgid "{hidden, plural, one {# more} other {# more}}"
 msgstr "{hidden, plural, one {他#件} other {他#件}}"
 
-#: src/components/clio/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {他#件} other {他#件}}"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
 msgstr "{hidden, plural, one {ほか#件のカテゴリ} other {ほか#件のカテゴリ}}"
 
@@ -3437,12 +3437,12 @@ msgid "{hours} {minutes}"
 msgstr "{hours}{minutes}"
 
 #. A duration in whole hours
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours} h"
 msgstr "{hours} 時間"
 
 #. A duration in hours and minutes
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours} h {minutes} min"
 msgstr "{hours} 時間 {minutes} 分"
 
@@ -3451,14 +3451,14 @@ msgid "{hours}; site bills per node"
 msgstr "{hours}（サイトはノード単位で課金）"
 
 #. Hours in a narrow column, like "10h"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/lib/format.ts
 msgid "{hours}h"
 msgstr "{hours}時間"
 
 #. Hours and minutes in a narrow column; keep it as short as "1h 4m"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{hours}h {minutes}m"
 msgstr "{hours}時間{minutes}分"
 
@@ -3524,11 +3524,11 @@ msgstr "{returned}件中{kept}件を保持"
 msgid "{kept} kept of {returned}, {excluded} excluded"
 msgstr "{returned}件中{kept}件を保持、{excluded}件を除外"
 
-#: src/components/mermaidcn/zoom-pan.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
 msgid "{key}+scroll or pinch to zoom, drag to pan"
 msgstr "{key}+スクロールまたはピンチでズーム、ドラッグでパン"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{kind, select, email {email draft} slack {slack draft} other {text draft}}"
 msgstr "{kind, select, email {メールの下書き} slack {Slackの下書き} other {テキストの下書き}}"
 
@@ -3565,7 +3565,7 @@ msgstr "{kind}: {summary}"
 msgid "{kind}: {words}"
 msgstr "{kind}：{words}"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "{km} km, {level}: {value}"
 msgstr "{km} km、{level}: {value}"
 
@@ -3573,7 +3573,7 @@ msgstr "{km} km、{level}: {value}"
 msgid "{label} — refreshing"
 msgstr "{label} — 更新中"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-options.ts
 msgid "{label} (default; choose a value to override it)"
 msgstr "{label}（既定値。上書きするには値を選択）"
@@ -3602,7 +3602,7 @@ msgstr "{label}のアドレス"
 msgid "{label} changes"
 msgstr "{label}の変更点"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "{label} choices"
 msgstr "{label}の選択肢"
 
@@ -3614,7 +3614,7 @@ msgstr "{label}を折りたたみました"
 msgid "{label} color scale"
 msgstr "{label}のカラースケール"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "{label} columns"
 msgstr "{label}の列"
 
@@ -3632,7 +3632,7 @@ msgstr "{label} を開けませんでした"
 msgid "{label} could not be saved. Check that it is one line of text, and try again."
 msgstr "「{label}」を保存できませんでした。1行のテキストか確認して、もう一度お試しください。"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "{label} date"
 msgstr "{label}の日付"
 
@@ -3656,7 +3656,7 @@ msgstr "{label}を展開しました、{items}"
 msgid "{label} failed"
 msgstr "{label}に失敗しました"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "{label} for {draft} draft"
 msgstr "{draft}の下書きの{label}"
 
@@ -3669,7 +3669,7 @@ msgstr "{name}の{label}"
 msgid "{label} has nothing to show yet"
 msgstr "{label} にはまだ表示する内容がありません"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "{label} indeterminate"
 msgstr "{label}不確定"
 
@@ -3736,7 +3736,7 @@ msgstr "{label}の管理"
 msgid "{label} management tabs"
 msgstr "{label}の管理タブ"
 
-#: src/components/clio/number-slider.tsx
+#: ../packages/view-kit/src/a2ui/number-slider.tsx
 msgid "{label} maximum"
 msgstr "{label}の最大値"
 
@@ -3744,7 +3744,7 @@ msgstr "{label}の最大値"
 msgid "{label} memories"
 msgstr "{label}のメモリー"
 
-#: src/components/clio/number-slider.tsx
+#: ../packages/view-kit/src/a2ui/number-slider.tsx
 msgid "{label} minimum"
 msgstr "{label}の最小値"
 
@@ -3792,7 +3792,7 @@ msgstr "{label}のURL"
 msgid "{label} was added. {check}"
 msgstr "{label}を追加しました。{check}"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "{label}, {activeCount} active"
 msgstr "{label}、{activeCount}件が有効"
 
@@ -3880,11 +3880,11 @@ msgstr "{level}、{items}"
 msgid "{line}: {reason}"
 msgstr "{line}：{reason}"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "{lineCount, plural, one {the whole diff (# line)} other {the whole diff (# lines)}}"
 msgstr "{lineCount, plural, one {差分全体（#行）} other {差分全体（#行）}}"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "{lineCount, plural, one {the whole file (# line)} other {the whole file (# lines)}}"
 msgstr "{lineCount, plural, one {ファイル全体（#行）} other {ファイル全体（#行）}}"
 
@@ -3904,12 +3904,12 @@ msgid "{list} and {count} more"
 msgstr "{list} ほか {count} 件"
 
 #. A short list, its last item
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "{list} and {item}"
 msgstr "{list}、{item}"
 
 #. A short list, one more item
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "{list}, {item}"
 msgstr "{list}、{item}"
 
@@ -3982,7 +3982,7 @@ msgstr "{memoryCount, plural, one {メモリ # 件を使用} other {メモリ # 
 msgid "{message} (row {row})."
 msgstr "{message}（{row}行目）。"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message}会話は引き続き利用でき、このビューでは何も操作は行われていません。"
 
@@ -4020,12 +4020,12 @@ msgid "{method}: unavailable here"
 msgstr "{method}：ここでは利用不可"
 
 #. A duration in milliseconds
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{milliseconds} ms"
 msgstr "{milliseconds} ミリ秒"
 
 #. Milliseconds in a narrow column, like "40ms"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{milliseconds}ms"
 msgstr "{milliseconds}ミリ秒"
 
@@ -4034,11 +4034,11 @@ msgid "{minutes, plural, one {Thought for # minute} other {Thought for # minutes
 msgstr "{minutes, plural, one {#分間思考しました} other {#分間思考しました}}"
 
 #. A duration in minutes
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes} min"
 msgstr "{minutes} 分"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{minutes} min {remainder} sec timer"
 msgstr "{minutes}分{remainder}秒のタイマー"
 
@@ -4048,7 +4048,7 @@ msgid "{minutes} min {rest} s"
 msgstr "{minutes}分{rest}秒"
 
 #. A duration in minutes and seconds
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes} min {seconds} s"
 msgstr "{minutes} 分 {seconds} 秒"
 
@@ -4056,14 +4056,14 @@ msgstr "{minutes} 分 {seconds} 秒"
 msgid "{minutes} min left"
 msgstr "残り {minutes} 分"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{minutes} min timer"
 msgstr "{minutes}分のタイマー"
 
 #. Minutes in a narrow column, like "23m"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes}分"
 
@@ -4072,7 +4072,7 @@ msgid "{minutes}m {remSeconds}s"
 msgstr "{minutes}分{remSeconds}秒"
 
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
-#: src/lib/format.ts
+#: ../packages/view-kit/src/react/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes}分{seconds}秒"
 
@@ -4717,7 +4717,7 @@ msgstr "{org} のポリシー（{ring}）"
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {他のバージョンに#件のコメント} other {他のバージョンに#件のコメント}}"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{page} of {listPageCount}"
 msgstr "{page} / {listPageCount}"
 
@@ -4882,11 +4882,11 @@ msgstr ""
 msgid "{plugins, plural, one {# plugin} other {# plugins}}"
 msgstr "{plugins, plural, one {# プラグイン} other {# プラグイン}}"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "{position} of {count}"
 msgstr "{position} / {count}"
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 #: src/components/clio/pending-interactions.tsx
 msgid "{position} of {total}"
 msgstr "{position} / {total}"
@@ -5059,7 +5059,7 @@ msgstr "{ranks, plural, one {#ランク} other {#ランク}}"
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}、コメントあり"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "{reading}, category {category}"
 msgstr "{reading}、カテゴリ {category}"
 
@@ -5236,7 +5236,7 @@ msgstr "{root}：空き{free}、書き込み不可"
 msgid "{root}: {free} free, writable"
 msgstr "{root}：空き{free}、書き込み可能"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
 msgstr "{beforeLabel} {rounded}%、{afterLabel} {afterRounded}%"
 
@@ -5302,19 +5302,19 @@ msgid "{seconds, plural, one {Thought for # second} other {Thought for # seconds
 msgstr "{seconds, plural, one {#秒間思考しました} other {#秒間思考しました}}"
 
 #. A duration in seconds
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
-#: src/lib/format.ts
 msgid "{seconds} s"
 msgstr "{seconds} 秒"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{seconds} sec timer"
 msgstr "{seconds}秒のタイマー"
 
 #. Seconds in a narrow column, like "41s"
+#: ../packages/view-kit/src/react/format.ts
 #: src/components/clio/automations-explorer.tsx
-#: src/lib/format.ts
 msgid "{seconds}s"
 msgstr "{seconds}秒"
 
@@ -5330,27 +5330,27 @@ msgstr "{section}: 別のセクションを選択"
 msgid "{selected, plural, one {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPU is selected. vLLM needs them to match.} other {Tensor parallel size × pipeline parallel size is {tp} × {pp} = {product}, but # GPUs are selected. vLLM needs them to match.}}"
 msgstr "{selected, plural, one {テンソル並列サイズ × パイプライン並列サイズは{tp} × {pp} = {product}ですが、選択されているGPUは#個です。vLLMではこれらが一致している必要があります。} other {テンソル並列サイズ × パイプライン並列サイズは{tp} × {pp} = {product}ですが、選択されているGPUは#個です。vLLMではこれらが一致している必要があります。}}"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{selected} of {total} selected"
 msgstr "{total}件中{selected}件を選択"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{selectedCount, plural, one {# selected row of {totalText}{sortSuffix}} other {# selected rows of {totalText}{sortSuffix}}}"
 msgstr "{selectedCount, plural, one {{totalText}行中#行を選択{sortSuffix}} other {{totalText}行中#行を選択{sortSuffix}}}"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{selectedCount, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 msgstr "{selectedCount, plural, one {{totalText}行中#行を選択} other {{totalText}行中#行を選択}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedCurves, plural, one {# selected curve containing {selectedRowsText} of {totalText} rows} other {# selected curves containing {selectedRowsText} of {totalText} rows}}"
 msgstr "{selectedCurves, plural, one {選択した#本の曲線（{totalText}行中{selectedRowsText}行）} other {選択した#本の曲線（{totalText}行中{selectedRowsText}行）}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedRows, plural, one {# selected point of {totalText}} other {# selected points of {totalText}}}"
 msgstr "{selectedRows, plural, one {{totalText}件中#件のポイントを選択} other {{totalText}件中#件のポイントを選択}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{selectedRows, plural, one {# selected row of {totalText}} other {# selected rows of {totalText}}}"
 msgstr "{selectedRows, plural, one {{totalText}行中#行を選択} other {{totalText}行中#行を選択}}"
 
@@ -5685,7 +5685,7 @@ msgstr "{subject}: {reason}"
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
 msgstr "{success}。ただし、会話は圧縮されませんでした（{failure}）。変更は代わりにインジェクションとして送信され、次回の圧縮時にシステムプロンプトに組み込まれます。"
 
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 msgid "{summary} ({count})"
 msgstr "{summary} ({count})"
 
@@ -5813,7 +5813,7 @@ msgstr "{text}。{sentence}"
 msgid "{thoughts, plural, =1 {thought once} other {thought # times}}"
 msgstr "{thoughts, plural, =1 {1回思考} other {#回思考}}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{time} left"
 msgstr "残り{time}"
 
@@ -5884,7 +5884,7 @@ msgstr "{title}リスト"
 msgid "{title} log"
 msgstr "{title}のログ"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "{title} map"
 msgstr "{title}の地図"
 
@@ -5896,11 +5896,11 @@ msgstr "{title}を復元しました"
 msgid "{title} returned"
 msgstr "{title}が結果を返しました"
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 msgid "{title} scopes"
 msgstr "{title}のスコープ"
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 msgid "{title} sections"
 msgstr "{title}のセクション"
 
@@ -5945,7 +5945,7 @@ msgstr ""
 msgid "{title}, a viewer for {files} files"
 msgstr ""
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "{title}, failed at step {current} of {count}"
 msgstr "{title}、ステップ {current}/{count} で失敗"
 
@@ -5953,7 +5953,7 @@ msgstr "{title}、ステップ {current}/{count} で失敗"
 msgid "{title}, last lines"
 msgstr "{title}、最後の行"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "{title}, step {current} of {count}"
 msgstr "{title}、ステップ {current}/{count}"
 
@@ -5963,7 +5963,7 @@ msgstr "{title}、ステップ {current}/{count}"
 msgid "{title}: {0}"
 msgstr "{title}: {0}"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "{title}: {beforeLabel} vs {afterLabel}"
 msgstr "{title}: {beforeLabel} と {afterLabel}"
 
@@ -5971,7 +5971,7 @@ msgstr "{title}: {beforeLabel} と {afterLabel}"
 msgid "{title}: {file}"
 msgstr "{title}: {file}"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "{title}: all"
 msgstr "{title}: すべて"
 
@@ -6115,15 +6115,15 @@ msgstr "{total, plural, one {#件のメンバー} other {#件のメンバー}}"
 msgid "{total, plural, one {# result} other {# results}}"
 msgstr "{total, plural, one {#件の結果} other {#件の結果}}"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{total, plural, one {the filtered current view ({shownText} of # point)} other {the filtered current view ({shownText} of # points)}}"
 msgstr "{total, plural, one {フィルター適用後の現在の表示（#点中{shownText}点）} other {フィルター適用後の現在の表示（#点中{shownText}点）}}"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "{total, plural, one {the filtered current view (# point)} other {the filtered current view (# points)}}"
 msgstr "{total, plural, one {フィルター適用後の現在の表示（#点）} other {フィルター適用後の現在の表示（#点）}}"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{total, plural, one {the filtered current view (# row){sortSuffix}} other {the filtered current view (# rows){sortSuffix}}}"
 msgstr "{total, plural, one {フィルター適用後の現在の表示（#行）{sortSuffix}} other {フィルター適用後の現在の表示（#行）{sortSuffix}}}"
 
@@ -6155,11 +6155,11 @@ msgstr "{totalMinutes, plural, one {# 分} other {# 分}}"
 msgid "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
 msgstr "{totalMinutes, plural, one {約 1 分} other {約 # 分}}"
 
-#: src/components/clio/chart-zone-description.ts
+#: ../packages/view-kit/src/a2ui/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{totalRows, plural, one {フィルター適用後の現在の表示（#行）} other {フィルター適用後の現在の表示（#行）}}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
 msgstr "{totalSteps, plural, one {{completedCount}/# ステップ完了} other {{completedCount}/# ステップ完了}}"
 
@@ -6261,15 +6261,15 @@ msgstr "{value} MB"
 msgid "{value} parameters."
 msgstr "パラメーター数{value}。"
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "{valueLabel} colour scale"
 msgstr "{valueLabel}のカラースケール"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "{variable} {unit} against {vertical} {verticalUnit}"
 msgstr "{vertical} {verticalUnit} に対する {variable} {unit}"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{km} km にわたる {vertical} に対する {variable}、観測点 {stations} 点"
 
@@ -6458,7 +6458,7 @@ msgstr "{workspace}、{when}にアーカイブ"
 msgid "{workspaces, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaces, plural, other {# 個のワークスペース}}"
 
-#: src/components/clio/dashboard-presentation.ts
+#: ../packages/view-kit/src/a2ui/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{x}に対する{y}"
 
@@ -6647,7 +6647,7 @@ msgstr "32 の言語と地域、{sizeLabel}"
 msgid "32 languages and regions, {unpackedSize} on disk"
 msgstr "32 の言語と地域、ディスク上 {unpackedSize}"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "3D view unavailable: {failure}"
 msgstr "3Dビューを利用できません：{failure}"
 
@@ -6841,7 +6841,7 @@ msgstr "汎用モデル: 会話ができます。"
 msgid "A git repository URL or a folder on the service's host."
 msgstr "gitリポジトリのURL、またはサービスのホスト上のフォルダー。"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "A grid layer could not be read: {reason}"
 msgstr "格子レイヤーを読み込めませんでした: {reason}"
 
@@ -7286,7 +7286,7 @@ msgstr "{setting} について"
 msgid "About {size} to download."
 msgstr "ダウンロードサイズは約{size}です。"
 
-#: src/components/clio/primitives/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
 msgid "About {title}"
@@ -7722,7 +7722,7 @@ msgstr "アカウントを読み込めませんでした。"
 msgid "ACE host"
 msgstr "ACEホスト"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Action"
 msgstr "操作"
@@ -8064,7 +8064,7 @@ msgstr "コマンドで追加"
 msgid "Add by URL or command"
 msgstr "URLまたはコマンドで追加"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add Cc"
 msgstr "Ccを追加"
 
@@ -8164,7 +8164,7 @@ msgstr "追加する"
 msgid "Add plugin"
 msgstr "プラグインを追加"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add recipient"
 msgstr "宛先を追加"
 
@@ -8176,7 +8176,7 @@ msgstr "領域を追加"
 msgid "Add remote marketplace…"
 msgstr "リモートマーケットプレイスを追加…"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Add selection to attention set"
 msgstr "選択範囲をアテンションセットに追加"
 
@@ -8202,7 +8202,7 @@ msgstr "ソースをメッセージに追加"
 msgid "Add SSH host"
 msgstr "SSHホストを追加"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Add subject"
 msgstr "件名を追加"
 
@@ -8571,12 +8571,12 @@ msgstr "サインインの詳細設定"
 msgid "Advice for this draft"
 msgstr "この下書きへのアドバイス"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "after"
 msgstr "より後"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
 msgid "After"
@@ -8614,7 +8614,7 @@ msgstr ""
 msgid "After existing rules"
 msgstr "既存のルールの後"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "After optimization"
 msgstr "最適化後"
 
@@ -8634,6 +8634,7 @@ msgstr "以降、バージョン{head}"
 msgid "agent"
 msgstr "エージェント"
 
+#: ../packages/view-kit/src/page/a2ui-host.tsx
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/agent-window.tsx
 #: src/components/clio/flow-step-details.tsx
@@ -9101,7 +9102,7 @@ msgstr "すべての状態"
 msgid "All statuses"
 msgstr "すべての状態"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "All steps"
 msgstr "すべての手順"
 
@@ -9408,11 +9409,11 @@ msgstr "常にオン"
 msgid "Always open {type} files with this"
 msgstr ""
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "AM"
 msgstr "午前"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "AM/PM"
 msgstr "午前/午後"
 
@@ -9428,7 +9429,7 @@ msgstr "あいまい"
 msgid "AMD GPU detected."
 msgstr "AMD GPUが検出されました。"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Amount"
 msgstr "量"
 
@@ -9559,7 +9560,7 @@ msgstr "解析ステップ"
 msgid "Analysis: <0>{0}</0>"
 msgstr "解析：<0>{0}</0>"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "and {more} more"
 msgstr "ほか {more} 件"
 
@@ -10026,9 +10027,9 @@ msgstr "今後のセッション想起リクエストに適用されます。"
 msgid "Applies when subsequent responses are saved."
 msgstr "以降の応答が保存されるときに適用されます。"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/memory-inbox.tsx
-#: src/components/reui/date-selector.tsx
 msgid "Apply"
 msgstr "適用"
 
@@ -10363,11 +10364,11 @@ msgstr "表記どおり"
 msgid "As launched"
 msgstr "起動時の設定"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "As of {observed}"
 msgstr "{observed}時点"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Asc"
 msgstr "昇順"
 
@@ -10474,7 +10475,7 @@ msgstr ""
 msgid "Ask people to label each workspace's sensitivity before using a model."
 msgstr "モデルを使用する前に、各ワークスペースの機密区分を指定するよう求めます。"
 
-#: src/components/clio/a2ui-time-series-fallback.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr "もう一度表示するには、エージェントに再描画を依頼してください。"
 
@@ -10863,7 +10864,7 @@ msgstr "帰属シート"
 msgid "Audio"
 msgstr "音声"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio blocked"
 msgstr "音声がブロックされました"
 
@@ -10871,11 +10872,11 @@ msgstr "音声がブロックされました"
 msgid "Audio file"
 msgstr "音声ファイル"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio from {host} not loaded"
 msgstr "{host}の音声は読み込まれていません"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Audio unavailable"
 msgstr "音声を利用できません"
 
@@ -11114,7 +11115,7 @@ msgstr "AWSリージョン"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAIのAPIバージョン。"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
@@ -11161,7 +11162,7 @@ msgstr "{label}に戻る"
 msgid "Back to {site}"
 msgstr "{site}に戻る"
 
-#: src/components/clio/dialog-return-chip.tsx
+#: ../packages/view-kit/src/a2ui/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "{title} に戻る"
 
@@ -11376,12 +11377,12 @@ msgstr "{bears}に関係"
 msgid "Becomes the {workspace} boundary. Files aren’t moved."
 msgstr "{workspace}の境界になります。ファイルは移動されません。"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "before"
 msgstr "より前"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 #: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/plugin-activity.tsx
 #: src/widget-gallery-demos.ts
@@ -11416,7 +11417,7 @@ msgstr ""
 msgid "before each request to the model"
 msgstr ""
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Before optimization"
 msgstr "最適化前"
 
@@ -11530,7 +11531,7 @@ msgstr "複数案からベストを選択"
 msgid "Beta updates"
 msgstr "ベータ版のアップデート"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "between"
 msgstr "の間"
@@ -11641,7 +11642,7 @@ msgstr "ブロック: エージェントには非表示"
 msgid "Blue"
 msgstr "青"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "{draft}の下書きの本文"
 
@@ -11658,35 +11659,35 @@ msgstr "上限で"
 msgid "Bounded tools"
 msgstr "制限付きツール"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select chart points"
 msgstr "グラフのポイントを矩形選択"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select chart rows"
 msgstr "グラフの行を矩形選択"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Box select map points"
 msgstr "地図のポイントを矩形選択"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Box select mesh nodes"
 msgstr "メッシュノードを矩形選択"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Box select raster region"
 msgstr "ラスター領域を矩形選択"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Box select. Drag a rectangle to select a region."
 msgstr "矩形選択。矩形をドラッグして領域を選択します。"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Box select. Drag a rectangle to select rows. Click again to exit."
 msgstr "矩形選択。矩形をドラッグして行を選択します。もう一度クリックすると終了します。"
 
-#: src/components/clio/use-chart-view.ts
+#: ../packages/view-kit/src/a2ui/use-chart-view.ts
 msgid "Box selection is unavailable for this chart."
 msgstr "このグラフでは範囲選択を利用できません。"
 
@@ -12163,7 +12164,7 @@ msgstr "{name}による呼び出し"
 msgid "Calls: {label}"
 msgstr "呼び出し: {label}"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Camera and color scale linked with other views"
 msgstr "カメラとカラースケールを他のビューとリンク"
 
@@ -12282,6 +12283,9 @@ msgstr "実行中の{agent}にサインインできません"
 msgid "Can't start"
 msgstr "起動できません"
 
+#: ../packages/view-kit/src/react/date-time-field.tsx
+#: ../packages/view-kit/src/react/dialog-frame.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/code/code-diff-inspector.tsx
@@ -12293,7 +12297,6 @@ msgstr "起動できません"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
-#: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/encrypted-vault-dialog.tsx
@@ -12315,7 +12318,6 @@ msgstr "起動できません"
 #: src/components/clio/path-picker.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/plugin-open-waiting.tsx
-#: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-endpoint-editor.tsx
 #: src/components/clio/reply-failure-recovery.tsx
@@ -12329,7 +12331,6 @@ msgstr "起動できません"
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
 msgid "Cancel"
@@ -12387,7 +12388,7 @@ msgstr "ダウンロードをキャンセルしますか？"
 msgid "Cancel downloading “{label}”? Cleanup must finish before this task settles."
 msgstr "「{label}」のダウンロードをキャンセルしますか？このタスクが完了する前にクリーンアップを終える必要があります。"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Cancel drawing"
 msgstr "描画をキャンセル"
 
@@ -12474,10 +12475,10 @@ msgstr "このタスクのキャンセルはすでに進行中です。"
 msgid "Cancellation is requested from its owner and may take time to finish."
 msgstr "キャンセルは所有者に要求されるため、完了まで時間がかかる場合があります。"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/runs-explorer.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Cancellation requested"
 msgstr "キャンセルを要求しました"
@@ -12505,6 +12506,7 @@ msgctxt "question outcome"
 msgid "cancelled"
 msgstr "キャンセル済み"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -12518,7 +12520,6 @@ msgstr "キャンセル済み"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
@@ -12596,7 +12597,7 @@ msgstr "取得"
 msgid "Capture attention context"
 msgstr "アテンションコンテキストを記録"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Capture labelled regions"
 msgstr "ラベル付き領域をキャプチャ"
 
@@ -12638,7 +12639,7 @@ msgstr "キャプチャを利用できません：{error}"
 msgid "Captured {time}"
 msgstr "{time} に取得"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Captured at {when} while live; showing the entries it had then."
 msgstr "{when}にライブ中にキャプチャされました。その時点のエントリーを表示しています。"
 
@@ -12654,7 +12655,7 @@ msgstr "ラベル付きの選択ボックスがあるキャプチャ画面"
 msgid "Captured values"
 msgstr "キャプチャされた値"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Captured while live; showing the entries it had then."
 msgstr "ライブ中にキャプチャされました。その時点のエントリーを表示しています。"
 
@@ -12674,11 +12675,11 @@ msgstr "カード：{repository}、リビジョン{revision}"
 msgid "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
 msgstr "カード：{repository}、リビジョン{revision}。機能メタデータ：{metadata}"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "carousel"
 msgstr "カルーセル"
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 msgid "Carousel"
 msgstr "カルーセル"
 
@@ -12749,7 +12750,7 @@ msgstr "因果グラフのズーム"
 msgid "Caveats"
 msgstr "注意事項"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Cc"
 msgstr "Cc"
 
@@ -13020,7 +13021,7 @@ msgstr "課金ユニット"
 msgid "chars"
 msgstr "文字"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/widget-gallery-demos.ts
 msgid "Chart"
@@ -13030,7 +13031,7 @@ msgstr "グラフ"
 msgid "Chart example"
 msgstr "グラフの例"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Chart unavailable"
 msgstr "グラフを利用できません"
 
@@ -13572,12 +13573,12 @@ msgstr "選択を送信しました"
 msgid "Choices for {group}"
 msgstr "{group}の選択肢"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Choices for {name}"
 msgstr "{name}の選択肢"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "choose"
 msgstr "選択"
@@ -13596,7 +13597,7 @@ msgstr "{0}を選択"
 msgid "Choose {agent} Search model"
 msgstr "{agent}検索のモデルを選択"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose {label}"
 msgstr "{label}を選択"
 
@@ -13646,7 +13647,7 @@ msgstr "接続を選択"
 msgid "Choose a conversation"
 msgstr "会話を選択"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a date"
 msgstr "日付を選択"
 
@@ -13711,8 +13712,8 @@ msgstr "モデルを選択"
 msgid "Choose a model for new sessions"
 msgstr "新しいセッションのモデルを選択"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/dashboard-capture-action.tsx
-#: src/components/clio/surface-toolbar.tsx
 msgid "Choose a model that accepts images to capture a region"
 msgstr "領域をキャプチャするには画像に対応したモデルを選択してください"
 
@@ -13790,12 +13791,12 @@ msgid "Choose a theme, or follow your system setting."
 msgstr "テーマを選択するか、システム設定に従います。"
 
 #. placeholder {0}: min.replace('T', ' ')
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a value on or after {0}."
 msgstr "{0}以降の値を選択してください。"
 
 #. placeholder {0}: (max ?? '').replace('T', ' ')
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "Choose a value on or before {0}."
 msgstr "{0}以前の値を選択してください。"
 
@@ -13866,7 +13867,7 @@ msgstr "スキル、プラグイン、MCP接続のいずれかを1つ以上選�
 msgid "Choose below"
 msgstr "下で選択"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Choose Box select or hold Shift and drag to select matching rows."
 msgstr "矩形選択を選ぶか、Shiftを押しながらドラッグして一致する行を選択します。"
 
@@ -13946,7 +13947,7 @@ msgstr "表示するにはノートを選択してください。"
 msgid "Choose one in the vault list or the note graph."
 msgstr "保管庫のリストまたはノートグラフから選択してください。"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Choose options"
 msgstr "オプションを選択"
 
@@ -14038,7 +14039,7 @@ msgstr "SSHホスト選択から練習用ホストLab clusterを選びます。�
 msgid "Choose the remote port and whether the agent should keep running after you close the app."
 msgstr "リモートポートと、アプリを閉じた後もエージェントを実行し続けるかどうかを選びます。"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Choose time"
 msgstr "時刻を選択"
 
@@ -14082,7 +14083,7 @@ msgstr "ワークスペース検索モデルを選択"
 msgid "Choose Yes or No."
 msgstr "「はい」か「いいえ」を選んでください。"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/folder-attach-form.tsx
@@ -14164,14 +14165,14 @@ msgstr "クレイ"
 msgid "Cleaning up"
 msgstr "クリーンアップ中"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/workbench-list-column.tsx
-#: src/components/reui/date-selector.tsx
-#: src/components/reui/time-picker.tsx
 msgid "Clear"
 msgstr "クリア"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 #: src/components/clio/attention-lookup-panel.tsx
 msgctxt "verb"
 msgid "Clear"
@@ -14181,7 +14182,7 @@ msgstr "クリア"
 msgid "Clear context first"
 msgstr "先にコンテキストをクリア"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Clear date"
 msgstr "日付をクリア"
 
@@ -14228,19 +14229,19 @@ msgstr "検索をクリアするか、表示する種類を増やしてくださ
 msgid "Clear the terminal"
 msgstr "ターミナルをクリア"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Clear timer for {title}"
 msgstr "{title}のタイマーをクリア"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Click a curve to pick it."
 msgstr "曲線をクリックして選択します。"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Click a point to select it. {primary}-click selects its curve. Shift-click toggles a point; {primaryShift}-click merges or removes a curve. Drag selects points; {primary}-drag selects curves. {alt}-drag pans and {primary}-scroll zooms."
 msgstr "ポイントをクリックすると選択されます。{primary}+クリックでその曲線を選択します。Shift+クリックでポイントの選択を切り替え、{primaryShift}+クリックで曲線を結合または削除します。ドラッグでポイントを、{primary}+ドラッグで曲線を選択します。{alt}+ドラッグでパン、{primary}+スクロールでズームします。"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks."
 msgstr "ポイントをクリックすると選択されます。{primary}+クリックでそのトラックを選択します。Shift+クリックでポイントの選択を切り替え、{primaryShift}+クリックでトラックを結合または削除します。ドラッグでポイントを、{primary}+ドラッグでトラックを選択します。"
 
@@ -14268,7 +14269,7 @@ msgstr "ページ上をクリック"
 msgid "Click Sources"
 msgstr "ソースをクリック"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click to add points, then Finish path."
 msgstr "クリックして点を追加し、「経路を完了」を押します。"
 
@@ -14280,11 +14281,11 @@ msgstr "クリックして折りたたむ"
 msgid "Click to expand"
 msgstr "クリックして展開"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr "クリックして点を置きます。"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Click two opposite corners."
 msgstr "対角の 2 点をクリックします。"
 
@@ -14328,11 +14329,13 @@ msgstr "クライアントをアップデートしました。新しいモデル
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
 msgstr "このサーバーにはclio-coreがインストールされていないため、会話はメモリーにのみ保持され、再起動すると失われます。コンテキストの編集と圧縮はオフです。"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "close"
 msgstr "閉じる"
 
+#: ../packages/view-kit/src/react/dialog-frame.tsx
+#: ../packages/view-kit/src/react/dialog.tsx
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
 #: src/components/clio/archived-sessions-dialog.tsx
@@ -14348,7 +14351,6 @@ msgstr "閉じる"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
-#: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
@@ -14356,7 +14358,6 @@ msgstr "閉じる"
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
-#: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
@@ -14497,11 +14498,11 @@ msgstr "ワークスペースキャンバスを閉じる"
 msgid "Closed"
 msgstr "終了"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Closed at {when}; showing its last entries."
 msgstr "{when}に終了しました。最後のエントリーを表示しています。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Closed; showing its last entries."
 msgstr "終了しました。最後のエントリーを表示しています。"
 
@@ -14587,7 +14588,7 @@ msgstr "コードプラグインは利用できません"
 msgid "Code thread unavailable"
 msgstr "コードスレッドを利用できません"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "コードは利用できません"
 
@@ -14725,8 +14726,8 @@ msgstr "コレクションのUUID"
 msgid "Collections and transfers through Globus"
 msgstr "Globus経由のコレクションと転送"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 msgid "colored by {field}"
 msgstr "{field}で色分け"
 
@@ -14735,12 +14736,12 @@ msgstr "{field}で色分け"
 msgid "Colour"
 msgstr "色"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Colour scale from {low} to {high} {unit}, {stops} stops"
 msgstr "カラースケール {low} から {high} {unit}、{stops} 段階"
 
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Columns"
 msgstr "列"
 
@@ -15055,7 +15056,7 @@ msgstr "エージェントの次のステップの前に会話を圧縮し、そ
 msgid "Compacts the conversation now; the change goes in with it."
 msgstr "今すぐ会話を圧縮し、その際に変更を反映します。"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "Compare {beforeLabel} and {afterLabel}"
 msgstr "{beforeLabel} と {afterLabel} を比較"
 
@@ -15128,6 +15129,7 @@ msgctxt "goal or loop state"
 msgid "completed"
 msgstr "完了"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-presentation.ts
@@ -15138,7 +15140,6 @@ msgstr "完了"
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-school.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -15758,11 +15759,11 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr "接続中"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
-#: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/routes/connection-page.tsx
 msgid "Connecting"
@@ -16050,7 +16051,7 @@ msgstr "コンテナー"
 msgid "Contains"
 msgstr ""
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Contains…"
 msgstr "次を含む…"
 
@@ -16058,7 +16059,7 @@ msgstr "次を含む…"
 msgid "Content"
 msgstr ""
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Content from other sites is not loaded automatically in agent views."
 msgstr "エージェントのビューでは、他のサイトのコンテンツは自動的に読み込まれません。"
 
@@ -16614,6 +16615,7 @@ msgstr "ドキュメントツールでの画像の変換とサイズ変更がで
 msgid "Cool"
 msgstr "クール"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -16624,7 +16626,6 @@ msgstr "クール"
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/text-file-copy-action.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -16714,7 +16715,7 @@ msgstr "{hostLabel}にコピーしました"
 msgid "Copied: {folder}"
 msgstr "コピーしました：{folder}"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/flow-payload-section.tsx
@@ -16732,7 +16733,7 @@ msgctxt "menu bar"
 msgid "Copy"
 msgstr "コピー"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgctxt "verb"
 msgid "Copy"
 msgstr "コピー"
@@ -16954,8 +16955,8 @@ msgstr "SKILL.mdをコピー"
 msgid "Copy skills and plugins folder"
 msgstr "スキルとプラグインのフォルダーをコピー"
 
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/mermaid-diagram.tsx
 msgid "Copy source"
 msgstr "ソースをコピー"
 
@@ -17071,7 +17072,7 @@ msgstr "画像の領域を追加できませんでした。"
 msgid "Could not add the connection"
 msgstr "接続を追加できませんでした"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Could not add this selection"
 msgstr "この選択範囲を追加できませんでした"
 
@@ -17178,7 +17179,7 @@ msgstr "ソースをコピーできませんでした"
 msgid "Could not copy the address"
 msgstr "アドレスをコピーできませんでした"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Could not copy the draft"
 msgstr "下書きをコピーできませんでした"
 
@@ -17665,11 +17666,11 @@ msgstr "{site} に接続できませんでした"
 msgid "Couldn't connect to {where}"
 msgstr "{where} に接続できませんでした"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Couldn't copy"
 msgstr "コピーできませんでした"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Couldn't copy source"
 msgstr "ソースをコピーできませんでした"
 
@@ -17681,7 +17682,7 @@ msgstr "{filename}をダウンロードできませんでした:{reason}もう�
 msgid "Couldn't download {filename}: the service did not send the file. Export it again."
 msgstr "{filename}をダウンロードできませんでした:サービスからファイルが送信されませんでした。もう一度エクスポートしてください。"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Couldn't download {label}"
 msgstr "{label}をダウンロードできませんでした"
 
@@ -17729,7 +17730,7 @@ msgstr "リクエストを読み込めませんでした。"
 msgid "Couldn't open it in the browser."
 msgstr "ブラウザーで開けませんでした。"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "ページを開けませんでした"
@@ -18174,19 +18175,19 @@ msgstr "Cron"
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
 msgstr "検索に連絡先を付けると、CrossrefとOpenAlexの応答が速くなります。"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "CSV (current view)"
 msgstr "CSV（現在の表示）"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "CSV (full dataset)"
 msgstr "CSV（データセット全体）"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "CSV data"
 msgstr "CSVデータ"
 
@@ -18198,11 +18199,11 @@ msgstr "CSV解析ログ"
 msgid "CSV parse log ({count})"
 msgstr "CSV解析ログ（{count}）"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "CSV sampled selection"
 msgstr "サンプリングした選択範囲のCSV"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "CSV sampled view"
 msgstr "サンプリングしたビューのCSV"
 
@@ -18222,7 +18223,7 @@ msgstr "キュレーターモデル"
 msgid "Curator usage"
 msgstr "キュレーター使用量"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/global-search-results.tsx
 msgid "Current"
@@ -18303,15 +18304,15 @@ msgstr ""
 msgid "Cut short"
 msgstr "途中で打ち切り"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 msgid "D marks a default value. Choose a value to override it."
 msgstr "Dは既定値を示します。上書きするには値を選択してください。"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Daily"
 msgstr "日別"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Daily forecast"
 msgstr "日別の予報"
 
@@ -18370,9 +18371,9 @@ msgstr "データソースのアカウント"
 msgid "Data sources"
 msgstr "データソース"
 
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/data-table-request-state.tsx
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/widget-gallery-demos.ts
 msgid "Data table"
 msgstr "データ表"
@@ -18414,18 +18415,18 @@ msgstr "データセット"
 msgid "Datasets from National Data Platform catalogs"
 msgstr "National Data Platformカタログのデータセット"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Date"
 msgstr "日付"
 
-#: src/components/clio/a2ui-date-time-input.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-date-time-input.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Date and time"
 msgstr "日付と時刻"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
-#: src/components/reui/date-selector.tsx
 msgid "Day"
 msgstr "日"
 
@@ -18567,6 +18568,7 @@ msgstr "zstd で圧縮されたランタイムアーカイブの展開ができ�
 msgid "Deep research"
 msgstr "ディープリサーチ"
 
+#: ../packages/view-kit/src/react/option-picker.tsx
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
 #: src/components/clio/model-context-window-choice.tsx
@@ -18577,7 +18579,6 @@ msgstr "ディープリサーチ"
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
-#: src/components/clio/settings-tools-picker.tsx
 msgid "Default"
 msgstr "既定"
 
@@ -18621,7 +18622,7 @@ msgstr "登録済みコンピューター上の新しいワークスペースに
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "{mode}でのデフォルト: {permission}。上書きするには値を選択してください。"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "既定のメールアプリ"
 
@@ -18690,8 +18691,8 @@ msgctxt "tool outcome"
 msgid "degraded"
 msgstr "機能低下"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/job-card.tsx
-#: src/components/clio/status.tsx
 msgid "Degraded"
 msgstr "低下"
 
@@ -18782,7 +18783,7 @@ msgid "Delete"
 msgstr "削除"
 
 #. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
-#: src/lib/shortcuts/keys.ts
+#: ../packages/view-kit/src/react/keys.ts
 msgctxt "keyboard key"
 msgid "Delete"
 msgstr "Delete"
@@ -18938,9 +18939,9 @@ msgctxt "tool outcome"
 msgid "denied"
 msgstr "拒否"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
 msgid "Denied"
@@ -19065,7 +19066,7 @@ msgstr "派生物は利用できません"
 msgid "Derived from"
 msgstr "由来"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Desc"
 msgstr "降順"
 
@@ -19263,59 +19264,59 @@ msgstr "診断の詳細"
 msgid "Diagnostic notes or error excerpt"
 msgstr "診断メモまたはエラー抜粋"
 
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-registry.ts
 #: src/widget-gallery-demos.ts
 msgid "Diagram"
 msgstr "図"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram clicks must name a relative workspace-folder target."
 msgstr "図のクリックでは、ワークスペースフォルダーの相対ターゲットを指定する必要があります。"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "図にサポートされていない実行可能ディレクティブまたはHTMLディレクティブが含まれています"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "図を描画できませんでした"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram exceeds the rendering limit"
 msgstr "図が描画の上限を超えています"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram folders"
 msgstr "図のフォルダー"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram renderer did not return SVG"
 msgstr "図のレンダラーがSVGを返しませんでした"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram renderer returned invalid SVG"
 msgstr "図のレンダラーが無効なSVGを返しました"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram repeats a folder target for one node."
 msgstr "図で1つのノードに同じフォルダーターゲットが重複しています。"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Diagram source is empty"
 msgstr "図のソースが空です"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
 msgid "Diagram unavailable"
 msgstr "図を利用できません"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram view"
 msgstr "図のビュー"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Diagram zoom"
 msgstr "図のズーム"
 
@@ -19391,7 +19392,7 @@ msgstr "差分の内容を利用できません"
 msgid "Diff output was truncated for display."
 msgstr "表示のため差分出力は一部省略されました。"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
 msgstr "差分は利用できません"
 
@@ -19590,7 +19591,7 @@ msgstr "表示スケール"
 msgid "Displays the mobile sidebar."
 msgstr "モバイル用のサイドバーを表示します。"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "Distance (km) along the path; vertical: {vertical} {units}"
 msgstr "経路に沿った距離 (km)、鉛直: {vertical} {units}"
 
@@ -19710,7 +19711,7 @@ msgstr "ドキュメントツールのセットアップ"
 msgid "Document tools setup stopped before it finished"
 msgstr "ドキュメントツールの準備が完了前に止まりました"
 
-#: src/components/clio/a2ui-markdown.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-markdown.tsx
 msgid "Document unavailable"
 msgstr "ドキュメントを表示できません"
 
@@ -19786,7 +19787,7 @@ msgstr ""
 msgid "Don't share"
 msgstr "共有しない"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr "完了"
@@ -19797,7 +19798,7 @@ msgctxt "flow step state"
 msgid "done"
 msgstr "完了"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -19827,7 +19828,7 @@ msgctxt "run state"
 msgid "Done"
 msgstr "完了"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Done by {agent}"
 msgstr "{agent}が完了"
 
@@ -19863,6 +19864,7 @@ msgstr "完了です。引き続き操作するか、「次へ」を押してく
 msgid "Dot files and folders"
 msgstr "ドットファイルとフォルダー"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -19874,7 +19876,6 @@ msgstr "ドットファイルとフォルダー"
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/storage-tool-presentation.ts
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Download"
@@ -20093,9 +20094,9 @@ msgstr "{hostLabel}にダウンロード済みのモデル"
 msgid "Downloaded to workspace Files, {amount}"
 msgstr "ワークスペースのファイルにダウンロードしました、{amount}"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/model-inventory-row.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Downloading"
 msgstr "ダウンロード中"
@@ -20196,7 +20197,7 @@ msgstr "下書き{number}"
 msgid "Draft {number} selected"
 msgstr "下書き{number}を選択済み"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Draft copied"
 msgstr "下書きをコピーしました"
 
@@ -20208,7 +20209,7 @@ msgstr "下書きプルリクエスト"
 msgid "Draft the report with citations"
 msgstr "引用付きのレポートを執筆"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Draft versions"
 msgstr "下書きのバージョン"
 
@@ -20232,7 +20233,7 @@ msgstr "下書きの有効期限{full}"
 msgid "Drag {name} in layout"
 msgstr "レイアウト内で{name}をドラッグ"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Drag a rectangle to select mesh nodes. Click again to orbit."
 msgstr "矩形をドラッグしてメッシュノードを選択します。もう一度クリックすると回転操作に戻ります。"
 
@@ -20260,7 +20261,7 @@ msgstr "区切り線をドラッグするか矢印キーで変更前後を比較
 msgid "Drag to mark a region"
 msgstr "ドラッグして領域をマーク"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Drag to pan, {primary}-scroll to zoom"
 msgstr "ドラッグでパン、{primary}+スクロールでズーム"
 
@@ -20284,23 +20285,23 @@ msgstr "ドラッグしてインタラクティブサーフェスのサイズを
 msgid "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
 msgstr "ドラッグしてサイズ変更します。矢印キーで移動、Home/Endキーで最小・最大、ダブルクリックで元に戻します。"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Drag to select map points"
 msgstr "ドラッグして地図上の点を選択"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Drag to select mesh nodes"
 msgstr "ドラッグしてメッシュノードを選択"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Drag to select points. {primary}-drag selects whole curves. Shift adds or removes."
 msgstr "ドラッグしてポイントを選択します。{primary}+ドラッグで曲線全体を選択します。Shiftで追加または削除します。"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Draw a box"
 msgstr "範囲を描く"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Draw a path"
 msgstr "経路を描く"
 
@@ -20979,7 +20980,7 @@ msgstr "エンジンストレージ"
 msgid "English"
 msgstr "英語"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Enlarge {name}"
 msgstr "{name}を拡大"
 
@@ -21542,11 +21543,11 @@ msgstr "Excelブック"
 msgid "Excerpt {number}"
 msgstr "抜粋{number}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Exclude"
 msgstr "除外"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Excluded profiles"
 msgstr "除外したプロファイル"
 
@@ -21636,10 +21637,10 @@ msgstr "アテンションモードを終了"
 msgid "Exit file fullscreen"
 msgstr "ファイルの全画面表示を終了"
 
+#: ../packages/view-kit/src/a2ui/surface-full-screen.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/pending-a2ui-response.tsx
-#: src/components/clio/surface-full-screen.tsx
-#: src/components/clio/surface-toolbar.tsx
 msgid "Exit full screen"
 msgstr "全画面を終了"
 
@@ -21952,7 +21953,7 @@ msgstr "自分で直接伝えた事実"
 msgid "Facts to apply, one per line"
 msgstr "適用する事実 (1行に1つ)"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr "失敗"
@@ -21973,6 +21974,7 @@ msgctxt "tool outcome"
 msgid "failed"
 msgstr "失敗"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-attachments.tsx
@@ -21995,7 +21997,6 @@ msgstr "失敗"
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -22027,7 +22028,7 @@ msgstr "{hours}時間前に失敗"
 msgid "failed {minutes}m ago"
 msgstr "{minutes}分前に失敗"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "Failed at step {current} of {count}"
 msgstr "ステップ {current}/{count} で失敗"
 
@@ -22043,11 +22044,11 @@ msgstr "たった今失敗"
 msgid "Failed on {about}"
 msgstr ""
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Failed safely"
 msgstr "安全に失敗しました"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Failed to render diagram"
 msgstr "図の描画に失敗しました"
 
@@ -22107,7 +22108,7 @@ msgstr "渡す"
 msgid "Fetch page"
 msgstr "ページを取得"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "fewer"
 msgstr "減らす"
 
@@ -22165,7 +22166,7 @@ msgstr "ファイル"
 msgid "File actions"
 msgstr "ファイルの操作"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File blocked"
 msgstr "ファイルがブロックされました"
 
@@ -22185,7 +22186,7 @@ msgstr "エージェントが作成したファイル"
 msgid "File drop area"
 msgstr "ファイルのドロップ領域"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File from {host} not loaded"
 msgstr "{host}のファイルは読み込まれていません"
 
@@ -22230,7 +22231,7 @@ msgstr "ファイルの表示形式"
 msgid "File search"
 msgstr "ファイル検索"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "File unavailable"
 msgstr "ファイルを利用できません"
 
@@ -22367,15 +22368,15 @@ msgstr "先に必須の行を入力してください"
 msgid "Fill the required rows first."
 msgstr "先に必須の行を入力してください。"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, contains"
 msgstr "{columnLabel}を絞り込む、含む"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, maximum"
 msgstr "{columnLabel}を絞り込む、最大"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 msgid "Filter {columnLabel}, minimum"
 msgstr "{columnLabel}を絞り込む、最小"
 
@@ -22480,7 +22481,7 @@ msgstr "フィルター値{number}"
 msgid "Filter workspace files"
 msgstr "ワークスペースのファイルをフィルター"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgstr "フィルター適用後の{totalText}行中{startText}～{endText}行目{sortSuffix}"
 
@@ -22488,7 +22489,7 @@ msgstr "フィルター適用後の{totalText}行中{startText}～{endText}行�
 msgid "Filtered to this reply ({count})"
 msgstr "この返信で絞り込み中 ({count})"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -22515,7 +22516,7 @@ msgstr "モデルを探す"
 msgid "Find a previous decision, locate a passage, or ask what your files say.<0/>Press Enter to search with the selected model."
 msgstr "以前の決定を探したり、一節を見つけたり、ファイルの内容について質問したりできます。<0/>Enterを押すと、選択したモデルで検索します。"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Find a profile"
 msgstr "プロファイルを検索"
 
@@ -22608,7 +22609,7 @@ msgstr "知見"
 msgid "Finish"
 msgstr "完了"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Finish path"
 msgstr "経路を完了"
 
@@ -22843,7 +22844,7 @@ msgstr "フロー"
 msgid "Flows couldn't be loaded"
 msgstr "フローを読み込めませんでした"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
 msgstr "{focusLabel}にフォーカス"
 
@@ -22851,7 +22852,7 @@ msgstr "{focusLabel}にフォーカス"
 msgid "Focus on the answer at readable zoom"
 msgstr "読みやすい倍率で回答を中心に表示"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Focus selected step"
 msgstr "選択したステップにフォーカス"
 
@@ -23232,7 +23233,7 @@ msgctxt "menu bar"
 msgid "Forward"
 msgstr "進む"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr "金"
@@ -23424,7 +23425,7 @@ msgstr "コネクター{via}から"
 msgid "From conversation mode"
 msgstr "会話モードから"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From date for {label}"
 msgstr "{label}の開始日"
 
@@ -23500,11 +23501,11 @@ msgstr "これらのパッケージから"
 msgid "From this computer"
 msgstr "このコンピューターから"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From year"
 msgstr "開始年"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "From year for {label}"
 msgstr "{label}の開始年"
 
@@ -23569,9 +23570,9 @@ msgstr "完全なレポート"
 msgid "Full schema"
 msgstr "完全なスキーマ"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/flow-run-view.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Full screen"
 msgstr "全画面"
@@ -23654,11 +23655,11 @@ msgstr "Python でのグラフやプロットの作成ができなくなりま�
 msgid "Generating PDF documents from Python will stop working."
 msgstr "Python から PDF 文書を生成できなくなります。"
 
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "GeoJSON data"
 msgstr "GeoJSONデータ"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "geometry only"
 msgstr "ジオメトリのみ"
 
@@ -23840,11 +23841,11 @@ msgstr "移動"
 msgid "Go to models"
 msgstr "モデルに移動"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Go to next page"
 msgstr "次のページへ"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Go to previous page"
 msgstr "前のページへ"
 
@@ -24016,7 +24017,7 @@ msgstr "アクセスを付与中…"
 msgid "Green"
 msgstr "緑"
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Grey: no value"
 msgstr "グレー: 値なし"
 
@@ -24032,11 +24033,11 @@ msgstr "グループ化された図形"
 msgid "Guide"
 msgstr "ガイド"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "H1"
 msgstr "上期"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "H2"
 msgstr "下期"
 
@@ -24044,7 +24045,7 @@ msgstr "下期"
 msgid "Had the conversation shortened"
 msgstr ""
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Half-year"
 msgstr "半期"
 
@@ -24159,9 +24160,9 @@ msgstr "状態の詳細を利用できません。"
 msgid "Health: {status}"
 msgstr "ヘルス：{status}"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/job-card.tsx
-#: src/components/clio/status.tsx
 msgid "Healthy"
 msgstr "正常"
 
@@ -24457,7 +24458,7 @@ msgid "History recording is unconfirmed. Check the task before retrying."
 msgstr "履歴の記録が確認されていません。再試行する前にタスクを確認してください。"
 
 #. A key cap: keep the key held down
-#: src/lib/shortcuts/keys.ts
+#: ../packages/view-kit/src/react/keys.ts
 msgid "hold {key}"
 msgstr "{key}を押し続ける"
 
@@ -24529,15 +24530,15 @@ msgstr "ホストを検索できませんでした。もう一度試すか、イ
 msgid "Hosts it may reach"
 msgstr "接続できるホスト"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Hour"
 msgstr "時"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Hourly"
 msgstr "時間別"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Hourly forecast"
 msgstr "時間別の予報"
 
@@ -24710,7 +24711,7 @@ msgstr "人による操作"
 msgid "Hurricane tracks"
 msgstr "ハリケーンの経路"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "I did this"
 msgstr "完了しました"
 
@@ -24718,12 +24719,12 @@ msgstr "完了しました"
 msgid "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
 msgstr "このプラグインとプルリクエストの説明を確認し、自分の GitHub アカウントから {repo} へプルリクエストを作成することを承認します。"
 
+#: ../packages/view-kit/src/a2ui/kernel-catalog-icon.tsx
 #: src/components/clio/settings-folders.tsx
-#: src/lib/a2ui/kernel-catalog-icon.tsx
 msgid "Icon"
 msgstr "アイコン"
 
-#: src/lib/a2ui/kernel-catalog-icon.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog-icon.tsx
 msgid "Icon: {rawName}"
 msgstr "アイコン: {rawName}"
 
@@ -24779,7 +24780,7 @@ msgstr ""
 msgid "If it's text, show it as text."
 msgstr "テキストであれば、テキストとして表示します。"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "If nothing opens, choose Gmail or Outlook instead."
 msgstr "何も開かない場合は、GmailまたはOutlookを選択してください。"
 
@@ -24818,8 +24819,8 @@ msgstr "イメージ{digest}"
 msgid "Image artifact"
 msgstr "画像アーティファクト"
 
-#: src/components/clio/a2ui-compare.tsx
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image blocked"
 msgstr "画像がブロックされました"
 
@@ -24847,7 +24848,7 @@ msgstr "画像編集"
 msgid "Image editors can't hold a conversation."
 msgstr "画像編集モデルは会話できません。"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image from {host} not loaded"
 msgstr "{host}の画像は読み込まれていません"
 
@@ -24859,7 +24860,7 @@ msgstr "画像生成"
 msgid "Image generators can't hold a conversation."
 msgstr "画像生成モデルは会話できません。"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Image unavailable"
 msgstr "画像を利用できません"
 
@@ -25111,7 +25112,7 @@ msgstr "その場で使用"
 msgid "In place. {agent} works on your original folder, and its changes affect your files."
 msgstr "その場で使用。{agent}は元のフォルダーで作業し、その変更はあなたのファイルに反映されます。"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "in progress"
 msgstr "実行中"
 
@@ -25214,7 +25215,7 @@ msgstr "接続名には文字または数字を含めてください"
 msgid "Include a letter or number in the extension name"
 msgstr "拡張機能名に文字または数字を含めてください"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Include all"
 msgstr "すべて含める"
 
@@ -25421,7 +25422,7 @@ msgstr "インフラストラクチャ: コンピューターにサインイン�
 msgid "Infrastructure: a service needs attention"
 msgstr "インフラストラクチャ: サービスに対応が必要です"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Ingredients"
 msgstr "材料"
 
@@ -26033,11 +26034,11 @@ msgstr "データを視覚的に操作する"
 msgid "Interactive"
 msgstr "対話型"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Interactive agent surface unavailable"
 msgstr "エージェントのインタラクティブサーフェスを利用できません"
 
-#: src/components/mermaidcn/zoom-pan.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan.tsx
 msgid "Interactive diagram canvas"
 msgstr "インタラクティブな図のキャンバス"
 
@@ -26049,7 +26050,7 @@ msgstr "インタラクティブな例"
 msgid "Interactive hurricane walkthrough"
 msgstr "ハリケーンのインタラクティブな解説"
 
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "Interactive Mermaid diagram"
 msgstr "インタラクティブなMermaid図"
 
@@ -26065,7 +26066,7 @@ msgstr "対話型のSSHテストには{product}が必要です。"
 msgid "Interactive SSH transport requires {product}."
 msgstr "対話型のSSHトランスポートには{product}が必要です。"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Interactive surface"
 msgstr "インタラクティブサーフェス"
 
@@ -26073,7 +26074,7 @@ msgstr "インタラクティブサーフェス"
 msgid "Interactive surface or MCP task"
 msgstr "インタラクティブサーフェスまたはMCPタスク"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Interactive surface unavailable"
 msgstr "インタラクティブサーフェスを利用できません"
 
@@ -26139,9 +26140,9 @@ msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr "中断"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/model-inventory-row.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-wait-presentation.ts
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -26202,7 +26203,7 @@ msgstr "サブメニューに入る、戻る"
 msgid "Intro"
 msgstr "はじめに"
 
-#: src/lib/locale-format.ts
+#: ../packages/view-kit/src/react/locale-format.ts
 msgid "Invalid Date"
 msgstr "無効な日付"
 
@@ -26222,7 +26223,7 @@ msgstr "調査内容"
 msgid "IP addresses"
 msgstr "IP アドレス"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "date filter"
 msgid "is"
 msgstr "が次の日"
@@ -27047,7 +27048,7 @@ msgstr "{name}のジョブ"
 msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr "ジョブ、クラスターでの実行、作業中の会話は、実行中にここに表示されます。"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "JPG image"
 msgstr "JPG画像"
 
@@ -27056,12 +27057,12 @@ msgstr "JPG画像"
 msgid "JSON"
 msgstr "JSON"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "JSON (current view)"
 msgstr "JSON（現在の表示）"
 
-#: src/components/clio/a2ui-data-table.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "JSON data"
 msgstr "JSONデータ"
 
@@ -27114,7 +27115,7 @@ msgstr "Kafkaトピック"
 msgid "KDE Wallet"
 msgstr "KDE Wallet"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/primitives/row-confirm.tsx
 #: src/components/clio/settings-access-rule-row.tsx
@@ -27153,7 +27154,7 @@ msgstr "{product}をシステムトレイ（デスクトップにある場合）
 msgid "Keep {product} running?"
 msgstr "{product}を実行したままにしますか？"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Keep {profile}"
 msgstr "{profile} を保持"
 
@@ -27477,7 +27478,7 @@ msgstr "言語モデルのプロバイダー"
 msgid "Large result saved to a file"
 msgstr "大きな結果をファイルに保存しました"
 
-#: src/components/clio/viewer-zoom-controls.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Largest zoom"
 msgstr "最大ズーム"
 
@@ -27612,11 +27613,11 @@ msgstr "起動結果"
 msgid "Layered map"
 msgstr "レイヤーマップ"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "Layered on top of the agent's own query."
 msgstr "エージェント自身のクエリに重ねて適用されます。"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Layers"
 msgstr "レイヤー"
 
@@ -28155,8 +28156,8 @@ msgstr "文献確認"
 msgid "live"
 msgstr "ライブ"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/connection-names.ts
-#: src/components/clio/status.tsx
 msgid "Live"
 msgstr "ライブ"
 
@@ -28180,11 +28181,11 @@ msgstr "ライブのトランスクリプト更新に欠落が発生したため
 msgid "Live view"
 msgstr "ライブビュー"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Live, last update {last}."
 msgstr "ライブ、最終更新{last}。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Live, no entries yet."
 msgstr "ライブ、まだエントリーはありません。"
 
@@ -28376,7 +28377,7 @@ msgstr "読み込まれたウィジェットカタログ"
 msgid "Loading"
 msgstr "読み込み中"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Loading {heading} mesh"
 msgstr "{heading}のメッシュを読み込み中"
 
@@ -28403,17 +28404,17 @@ msgstr "{name}のモデルを読み込み中…"
 msgid "Loading {provider} models…"
 msgstr "{provider}のモデルを読み込み中…"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
 #: src/components/clio/plugin-view/page-frame.tsx
 msgid "Loading {title}"
 msgstr "{title}を読み込み中"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Loading {title} map"
 msgstr "{title}の地図を読み込み中"
 
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Loading {title} map…"
 msgstr "{title}の地図を読み込み中…"
 
@@ -28471,7 +28472,7 @@ msgstr "成果物を読み込み中"
 msgid "Loading attached context"
 msgstr "添付されたコンテキストを読み込み中"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading audio…"
 msgstr "音声を読み込み中…"
 
@@ -28511,7 +28512,7 @@ msgstr "カタログを読み込み中"
 msgid "Loading changes"
 msgstr "変更を読み込み中"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Loading chart…"
 msgstr "グラフを読み込み中…"
 
@@ -28531,7 +28532,7 @@ msgstr "コメントを読み込み中…"
 msgid "Loading compaction history…"
 msgstr "圧縮の履歴を読み込み中…"
 
-#: src/components/clio/a2ui-compare.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-compare.tsx
 msgid "Loading comparison images…"
 msgstr "比較画像を読み込んでいます…"
 
@@ -28569,7 +28570,7 @@ msgstr "会話を読み込み中…"
 msgid "Loading conversations…"
 msgstr "会話を読み込み中…"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "Loading data table"
 msgstr "データ表を読み込み中"
 
@@ -28594,8 +28595,8 @@ msgstr "派生物を読み込み中"
 msgid "Loading derivatives"
 msgstr "派生物を読み込み中"
 
-#: src/components/clio/a2ui-mermaid-catalog.tsx
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mermaid-catalog.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "Loading diagram"
 msgstr "図を読み込み中"
 
@@ -28642,7 +28643,7 @@ msgstr "ファイルを読み込み中"
 msgid "Loading file viewer…"
 msgstr "ファイルビューアーを読み込み中…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Loading file…"
 msgstr "ファイルを読み込み中…"
@@ -28694,7 +28695,7 @@ msgstr "フックを読み込み中…"
 msgid "Loading image preview…"
 msgstr "画像のプレビューを読み込み中…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading image…"
 msgstr "画像を読み込み中…"
 
@@ -28722,7 +28723,7 @@ msgstr "系譜を読み込み中"
 msgid "Loading logs…"
 msgstr "ログを読み込み中…"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Loading map…"
 msgstr "地図を読み込み中…"
 
@@ -28882,11 +28883,11 @@ msgstr "リソースを読み込み中"
 msgid "Loading revisions…"
 msgstr "リビジョンを読み込み中…"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "Loading rows"
 msgstr "行を読み込み中"
 
-#: src/components/clio/chart-view-helpers.ts
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 msgid "Loading rows…"
 msgstr "行を読み込み中…"
 
@@ -29006,7 +29007,7 @@ msgstr "ストリームを読み込み中"
 msgid "Loading structured node"
 msgstr "構造化ノードを読み込み中"
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "Loading table…"
 msgstr "表を読み込み中…"
 
@@ -29076,7 +29077,7 @@ msgstr "研究を読み込み中"
 msgid "Loading this agent’s commands…"
 msgstr "このエージェントのコマンドを読み込み中…"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "Loading this file timed out."
 msgstr "このファイルの読み込みがタイムア̊6トしました。"
 
@@ -29109,7 +29110,7 @@ msgstr "使用量を読み込み中…"
 msgid "Loading vaults…"
 msgstr "保管庫を読み込み中…"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Loading video…"
 msgstr "動画を読み込み中…"
 
@@ -29246,7 +29247,7 @@ msgstr "ローカルランタイムは利用できません：{runtimeIssue}"
 msgid "Local-only data classifications"
 msgstr "ローカル限定のデータ分類"
 
-#: src/components/clio/a2ui-artifact.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr "接続されたサービス上でこのファイルを探しています…"
 
@@ -29257,13 +29258,13 @@ msgstr "接続されたサービス上でこのファイルを探しています
 msgid "Location"
 msgstr "場所"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Locations"
 msgstr "場所"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Locations list"
 msgstr "場所の一覧"
 
@@ -29662,27 +29663,27 @@ msgstr "手動"
 msgid "Manual entry"
 msgstr "手動入力"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/widget-gallery-demos.ts
 msgid "Map"
 msgstr "地図"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Map background unavailable"
 msgstr "地図の背景を利用できません"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Map category colours"
 msgstr "地図のカテゴリの色"
 
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Map colour summary"
 msgstr "地図の色の概要"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Map data layer unavailable"
 msgstr "地図のデータレイヤーを利用できません"
 
@@ -29694,8 +29695,8 @@ msgstr "地図の例"
 msgid "Map of the study. Drag to pan. Ctrl or ⌘ + scroll to zoom."
 msgstr "研究マップ。ドラッグで移動し、Ctrl または ⌘ を押しながらスクロールして拡大・縮小します。"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Map unavailable"
 msgstr "地図を利用できません"
 
@@ -29739,7 +29740,7 @@ msgstr "ダッシュボード全体で領域をマーク"
 msgid "Mark regions anywhere on the displayed dashboard, across its charts and views"
 msgstr "表示中のダッシュボードのどこでも、グラフやビューをまたいで領域をマークします"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Mark regions in this chart"
 msgstr "このグラフで領域をマーク"
 
@@ -29825,9 +29826,9 @@ msgstr "一致するファイルの箇所"
 msgid "Matching messages"
 msgstr "一致するメッセージ"
 
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/context-control.tsx
-#: src/components/clio/data-table-column-filter.tsx
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 #: src/lib/model-range-scales.ts
@@ -30326,11 +30327,11 @@ msgstr "記憶された事実を統合、置き換え、廃止します。"
 msgid "Meridional section"
 msgstr "南北断面"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Mermaid diagram"
 msgstr "Mermaid図"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Mermaid source"
 msgstr "Mermaidソース"
 
@@ -30487,7 +30488,7 @@ msgstr "移行中…"
 msgid "milliseconds"
 msgstr "ミリ秒"
 
-#: src/components/clio/data-table-column-filter.tsx
+#: ../packages/view-kit/src/a2ui/data-table-column-filter.tsx
 #: src/lib/model-range-scales.ts
 msgid "Min"
 msgstr "最小"
@@ -30520,7 +30521,7 @@ msgstr "最小化"
 msgid "Minimum magnitude"
 msgstr "最小マグニチュード"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Minute"
 msgstr "分"
 
@@ -30552,7 +30553,7 @@ msgstr "混在"
 msgid "Mixed"
 msgstr "混在"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Monday, two letters"
 msgid "Mo"
 msgstr "月"
@@ -30828,17 +30829,17 @@ msgstr "監視"
 msgid "Monitoring and provenance"
 msgstr "監視と来歴"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Month"
 msgstr "月"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "more"
 msgstr "増やす"
 
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 #: src/components/clio/run-actions.tsx
-#: src/components/clio/settings-tools-picker.tsx
-#: src/components/clio/surface-toolbar.tsx
 #: src/lib/command-menu-scopes.ts
 msgid "More"
 msgstr "その他"
@@ -30920,7 +30921,7 @@ msgstr "{group}のその他"
 msgid "More for {label}"
 msgstr "{label}のその他の操作"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
@@ -31000,7 +31001,7 @@ msgstr "ワークフローの編集者が1回の実行に追加できるステ�
 msgid "Motion"
 msgstr "モーション"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "move"
 msgstr "移動"
@@ -31071,11 +31072,11 @@ msgstr "移動先"
 msgid "Move to Applications"
 msgstr "アプリケーションフォルダーに移動"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Move to Left"
 msgstr "左へ移動"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Move to Right"
 msgstr "右へ移動"
 
@@ -31153,7 +31154,7 @@ msgstr "マイソース"
 msgid "My workspace"
 msgstr "マイワークスペース"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -31229,7 +31230,7 @@ msgstr "National Data Platform"
 msgid "Native"
 msgstr "ネイティブ"
 
-#: src/components/clio/map-initial-view.ts
+#: ../packages/view-kit/src/a2ui/map-initial-view.ts
 msgid "Natural Earth coarse land outline"
 msgstr "Natural Earthの簡略陸地輪郭"
 
@@ -31391,9 +31392,9 @@ msgctxt "flow step state"
 msgid "needs inspection"
 msgstr "要確認"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/observability-dock-shell.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Needs inspection"
 msgstr "要確認"
@@ -31692,7 +31693,7 @@ msgstr ""
 msgid "Newest entry"
 msgstr "最新のエントリー"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -31735,11 +31736,11 @@ msgstr "次のフレーム"
 msgid "Next group"
 msgstr "次のグループ"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Next locations page"
 msgstr "場所の次のページ"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Next month"
 msgstr "次の月"
 
@@ -31777,7 +31778,7 @@ msgstr "次回の実行{time}、{timezone}"
 msgid "Next run not scheduled"
 msgstr "次回の実行は予定されていません"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "Next slide"
 msgstr "次のスライド"
 
@@ -31793,7 +31794,7 @@ msgstr "次のステップ"
 msgid "Next tab"
 msgstr "次のタブ"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Next time"
 msgstr "次の時刻"
 
@@ -32047,7 +32048,7 @@ msgstr "変更されたファイルはありません"
 msgid "No changes yet"
 msgstr "まだ変更はありません"
 
-#: src/components/clio/settings-tools-picker.tsx
+#: ../packages/view-kit/src/react/option-picker.tsx
 msgid "No choice matches."
 msgstr "一致する選択肢はありません。"
 
@@ -32190,15 +32191,15 @@ msgstr "{path}の受領証明が返されませんでした"
 msgid "No daily limit; paced"
 msgstr "1 日の上限なし。間隔を空けて実行"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "no data"
 msgstr "データなし"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "No data"
 msgstr "データなし"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "No data, category {category}"
 msgstr "データなし、カテゴリ {category}"
 
@@ -32234,7 +32235,7 @@ msgstr "デスクトップセッションなし"
 msgid "No detail reported."
 msgstr "詳細は報告されていません。"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "No diagram code provided"
 msgstr "図のコードが指定されていません"
 
@@ -32310,7 +32311,7 @@ msgstr "事実の変更はありません。"
 msgid "No facts found in the pasted text."
 msgstr "貼り付けたテキストに事実が見つかりませんでした。"
 
-#: src/components/clio/a2ui-fact-groups.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-fact-groups.tsx
 msgid "No facts recorded yet."
 msgstr "記録された情報はまだありません。"
 
@@ -32495,11 +32496,11 @@ msgstr "行なし"
 msgid "No loaded skills recorded in this session."
 msgstr "このセッションに記録された読み込み済みスキルはありません。"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
 msgstr "現在のフィルターに一致する場所はありません。表示するにはフィルターを調整してください。"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "No locations to show."
 msgstr "表示する場所はありません。"
 
@@ -32600,7 +32601,7 @@ msgstr "一致するファイルはありません。"
 msgid "No matching lines"
 msgstr "一致する行なし"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "No matching options."
 msgstr "一致するオプションはありません。"
 
@@ -32744,7 +32745,7 @@ msgstr "まだノートがありません"
 msgid "No OAuth (open access or request headers)"
 msgstr "OAuthなし (オープンアクセスまたはリクエストヘッダー)"
 
-#: src/components/clio/chart-data-notice.tsx
+#: ../packages/view-kit/src/a2ui/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "この表示に一致する観測値はありません。"
 
@@ -32807,7 +32808,7 @@ msgstr "出力は記録されていません"
 msgid "No output was recorded."
 msgstr "出力は記録されていません。"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "No overlay categories in this view"
 msgstr "このビューにオーバーレイカテゴリはありません"
 
@@ -32855,7 +32856,7 @@ msgstr "ページなし"
 msgid "No paper or dataset sources are available on this service."
 msgstr "このサービスでは論文やデータセットのソースを利用できません。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "No part of this model is named {names}, so its opacity is not applied."
 msgstr "このモデルには {names} という名前のパーツがないため、その不透明度は適用されません。"
 
@@ -32936,7 +32937,7 @@ msgstr "問題は見つかりませんでした。"
 msgid "No problems."
 msgstr "問題はありません。"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "No profiles in this table."
 msgstr "この表にはプロファイルがありません。"
 
@@ -33074,21 +33075,21 @@ msgstr "保持された抜粋はありません"
 msgid "No reviewer feedback was recorded."
 msgstr "レビュー担当者のフィードバックは記録されていません。"
 
+#: ../packages/view-kit/src/a2ui/chart-view-helpers.ts
 #: ../packages/view-kit/src/react/dense-grid.tsx
-#: src/components/clio/chart-view-helpers.ts
 #: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "行なし"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "No rows available."
 msgstr "利用できる行はありません。"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No rows match the current filters."
 msgstr "現在のフィルターに一致する行はありません。"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No rows were provided for this data view."
 msgstr "このデータビューには行が提供されていません。"
 
@@ -33141,7 +33142,7 @@ msgstr "表示するセクションがありません。「カスタマイズ」
 msgid "No sections yet."
 msgstr "まだセクションがありません。"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "No selected rows match the current view."
 msgstr "現在のビューに一致する選択行はありません。"
 
@@ -33845,7 +33846,7 @@ msgstr "組織により管理されていません。送信先はこのコンピ
 msgid "Not measured"
 msgstr "未計測"
 
-#: src/components/clio/a2ui-fact-groups.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-fact-groups.tsx
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
 msgstr "未計測"
@@ -34003,7 +34004,7 @@ msgstr "未送信"
 msgid "Not sent"
 msgstr "未送信"
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-peer-details.tsx
@@ -34063,7 +34064,7 @@ msgstr "未サインイン。認証情報は暗号化ボールトに保存され
 msgid "Not signed in. Managed by {storeName}"
 msgstr "未サインイン。{storeName} で管理"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "not started"
 msgstr "未開始"
 
@@ -34237,7 +34238,7 @@ msgstr "まだ何も実行されていません"
 msgid "Nothing here can confine the plugin, so its tools ask"
 msgstr ""
 
-#: src/components/clio/a2ui-choice-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/command-menu.tsx
 msgid "Nothing here yet."
 msgstr "まだ何もありません。"
@@ -34302,11 +34303,11 @@ msgstr "すべての会話で現在実行中の作業はありません。"
 msgid "Nothing is scheduled in {title}"
 msgstr "{title}には何もスケジュールされていません"
 
-#: src/components/clio/bound-data-query.tsx
+#: ../packages/view-kit/src/a2ui/bound-data-query.tsx
 msgid "Nothing is selected for “{column}” yet."
 msgstr "「{column}」ではまだ何も選択されていません。"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "Nothing is selected for this {noun} yet."
 msgstr "この{noun}ではまだ何も選択されていません。"
 
@@ -34319,7 +34320,7 @@ msgid "Nothing matches"
 msgstr "一致する項目はありません"
 
 #. placeholder {0}: query.trim()
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing matches “{0}”."
 msgstr "「{0}」に一致するものはありません。"
 
@@ -34339,7 +34340,7 @@ msgstr "「{search}」に一致するものはありません。"
 msgid "Nothing matches {shown}"
 msgstr "{shown}と一致するものはありません"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing matches these filters."
 msgstr "このフィルターに一致するものはありません。"
 
@@ -34388,7 +34389,7 @@ msgstr "現在実行中のものはありません"
 msgid "Nothing saved here yet."
 msgstr "まだ何も保存されていません。"
 
-#: src/components/clio/a2ui-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-picker.tsx
 msgid "Nothing to choose from yet."
 msgstr "まだ選べるものがありません。"
 
@@ -34420,7 +34421,7 @@ msgstr "何も検証されておらず、その旨も記載されていません
 msgid "Nothing was heard."
 msgstr "音声が検出されませんでした。"
 
-#: src/components/clio/a2ui-markdown.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-markdown.tsx
 msgid "Nothing written yet."
 msgstr "まだ何も書かれていません。"
 
@@ -34478,11 +34479,11 @@ msgstr "親に通知"
 msgid "now"
 msgstr "今"
 
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/behavior-question-card.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
-#: src/components/reui/time-picker.tsx
 #: src/lib/relative-time.ts
 msgid "Now"
 msgstr "現在"
@@ -34654,9 +34655,9 @@ msgctxt "transcript connection state"
 msgid "offline"
 msgstr "オフライン"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/connection-names.ts
 #: src/components/clio/settings-connection.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Offline"
 msgstr "オフライン"
@@ -34673,7 +34674,7 @@ msgstr "オフラインバッファ上限"
 msgid "Offline buffer retention"
 msgstr "オフラインバッファ保持期間"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Offline map: Natural Earth land outline and saved scientific data"
 msgstr "オフライン地図：Natural Earthの陸地輪郭と保存済みの科学データ"
 
@@ -34693,7 +34694,7 @@ msgstr "オフライン、ワークスペースはありません"
 msgid "Offline, no workspaces. Retry"
 msgstr "オフライン、ワークスペースなし。再試行"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -35057,7 +35058,7 @@ msgstr "{filename}を開く"
 msgid "Open {flow} run"
 msgstr "{flow}の実行を開く"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Open {host} in your browser"
 msgstr "ブラウザーで{host}を開く"
 
@@ -35328,7 +35329,7 @@ msgstr "現在のワークスペースファイルを開く"
 msgid "Open data sources"
 msgstr "データソースを開く"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Open diff"
 msgstr "差分を開く"
 
@@ -35373,7 +35374,7 @@ msgstr "フロー表示を開く"
 msgid "Open folder"
 msgstr "フォルダーを開く"
 
-#: src/components/clio/mermaid-security.ts
+#: ../packages/view-kit/src/a2ui/mermaid-security.ts
 msgid "Open folder {path}"
 msgstr "フォルダー{path}を開く"
 
@@ -35432,7 +35433,7 @@ msgstr "拡張機能で開く"
 msgid "Open in folder"
 msgstr "フォルダーで開く"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Open in Mail"
 msgstr "メールで開く"
 
@@ -35844,7 +35845,7 @@ msgstr "ビルドするには、会話からこの論文を開いてください
 msgid "Open this session in its workspace to view the saved file."
 msgstr "保存されたファイルを表示するには、このセッションをそのワークスペースで開いてください。"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Open time picker"
 msgstr "時刻ピッカーを開く"
 
@@ -35977,7 +35978,7 @@ msgstr "フォルダーを開くにはデスクトップアプリが必要です
 msgid "Opening a side conversation…"
 msgstr "サイド会話を開いています…"
 
-#: src/lib/a2ui/kernel-catalog-functions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-functions.ts
 msgid "Opening another view needs a live workspace."
 msgstr "別のビューを開くには、アクティブなワークスペースが必要です。"
 
@@ -36056,7 +36057,7 @@ msgstr "トンネルを開いています"
 msgid "Opening web pages, reading live websites, and taking browser screenshots will stop working."
 msgstr "Web ページを開く、公開中のサイトを読む、ブラウザーのスクリーンショットを撮る、といった操作ができなくなります。"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Opening your default mail app"
 msgstr "既定のメールアプリを開いています"
 
@@ -36224,7 +36225,7 @@ msgstr "任意。指定しない場合、ソースは元の名前のままです
 msgid "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
 msgstr "必要に応じて機密情報をマスクし、匿名化診断バンドルを組織 Hub へ送信します。"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx
@@ -36232,7 +36233,7 @@ msgstr "必要に応じて機密情報をマスクし、匿名化診断バンド
 msgid "Options"
 msgstr "オプション"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Options choices"
 msgstr "オプションの選択肢"
 
@@ -36270,7 +36271,7 @@ msgstr "またはSSHエージェント / OpenSSHの構成を使用"
 msgid "Orbit, probe the field, and box select part of the specimen."
 msgstr "回転させ、場を調べ、試験片の一部をボックス選択します。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Orbiting here moves every linked view, and they share one color scale."
 msgstr "ここで回転すると、リンクされたすべてのビューが動き、1つのカラースケールを共有します。"
 
@@ -36373,12 +36374,12 @@ msgstr "オリジナル"
 msgid "Original changed"
 msgstr "元のファイルが変更されました"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 #: src/components/clio/resource-processing-presentation.ts
 msgid "Original file"
 msgstr "元のファイル"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Original image"
 msgstr "元の画像"
 
@@ -36489,7 +36490,7 @@ msgstr "アウトライン"
 msgid "Outline LaTeX paper"
 msgstr "LaTeX 論文の構成を作成"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Outlook work or school"
 msgstr "Outlook（職場または学校）"
 
@@ -36568,15 +36569,15 @@ msgstr "SSH 経由"
 msgid "Overfull box"
 msgstr "Overfull box"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay {variable} at {percent}% opacity"
 msgstr "{variable}を不透明度{percent}%でオーバーレイ表示"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay {variable} is not shown: {unavailable}"
 msgstr "オーバーレイ{variable}は表示されていません: {unavailable}"
 
-#: src/components/clio/raster-overlay-legend.tsx
+#: ../packages/view-kit/src/a2ui/raster-overlay-legend.tsx
 msgid "Overlay categories in this view"
 msgstr "このビューのオーバーレイカテゴリ"
 
@@ -36642,7 +36643,7 @@ msgstr "ページ"
 msgid "Page {currentPage} of {pageCount}"
 msgstr "{currentPage}/{pageCount}ページ"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Page {page} of {listPageCount}; showing locations {first}–{last}"
 msgstr "{listPageCount}ページ中{page}ページ目、場所{first}–{last}を表示"
 
@@ -36736,7 +36737,7 @@ msgstr "Parquet ファイルを読み取れません。"
 msgid "Parsed collections and their first available node."
 msgstr "解析されたコレクションと、その最初の利用可能なノードです。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgctxt "mesh part"
 msgid "Part"
 msgstr "パーツ"
@@ -36888,7 +36889,7 @@ msgstr "{provider}のキーを貼り付け"
 msgid "Paste your key"
 msgstr "キーを貼り付け"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "Patch file"
 msgstr "パッチファイル"
 
@@ -36946,7 +36947,7 @@ msgstr "エージェントを一時停止"
 msgid "Pause media while I speak"
 msgstr "話している間はメディアを一時停止"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Pause requested"
 msgstr "一時停止を要求済み"
@@ -36977,13 +36978,13 @@ msgctxt "goal or loop state"
 msgid "paused"
 msgstr "一時停止"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-schedule-row.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Paused"
@@ -37061,9 +37062,9 @@ msgstr "外部エージェントを読み込めませんでした"
 msgid "pending"
 msgstr "保留中"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "Pending"
@@ -37137,10 +37138,10 @@ msgctxt "delegate outcome"
 msgid "permission needed"
 msgstr "権限が必要"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/connected-source-picker.tsx
-#: src/components/clio/status.tsx
 msgid "Permission needed"
 msgstr "権限が必要です"
 
@@ -37265,7 +37266,7 @@ msgstr "左列でOpenAIまたはAnthropicを選びます。練習用キーが入
 msgid "picked entry {winner}"
 msgstr "エントリー{winner}を選択"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Picked profile"
 msgstr "選択したプロファイル"
 
@@ -37312,11 +37313,11 @@ msgstr "キャンバスタブとしてピン留め"
 msgid "Pin to Core"
 msgstr "コアにピン留め"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to left"
 msgstr "左に固定"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to right"
 msgstr "右に固定"
 
@@ -37366,7 +37367,7 @@ msgstr "固定、エージェントに添付"
 msgid "Pinned, in last request"
 msgstr "固定、前回のリクエストに含む"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Place a point"
 msgstr "点を置く"
 
@@ -37709,42 +37710,42 @@ msgstr "同時に削除されるプラグイン"
 msgid "Plugins to add"
 msgstr "追加できるプラグイン"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "PM"
 msgstr "午後"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export failed: {reason}"
 msgstr "PNGのエクスポートに失敗しました: {reason}"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export failed: canvas returned no image data."
 msgstr "PNGのエクスポートに失敗しました: キャンバスが画像データを返しませんでした。"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export is unavailable while the page is hidden."
 msgstr "ページが非表示の間はPNGのエクスポートを利用できません。"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the map graphics context was lost."
 msgstr "地図のグラフィックスコンテキストが失われたため、PNGのエクスポートを停止しました。"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the map was closed."
 msgstr "地図が閉じられたため、PNGのエクスポートを停止しました。"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export stopped because the page became hidden."
 msgstr "ページが非表示になったため、PNGのエクスポートを停止しました。"
 
-#: src/components/clio/map-export.ts
+#: ../packages/view-kit/src/a2ui/map-export.ts
 msgid "PNG export timed out waiting for a map frame."
 msgstr "地図のフレームを待機中にPNGのエクスポートがタイムアウトしました。"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "PNG image"
 msgstr "PNG画像"
 
@@ -37752,7 +37753,7 @@ msgstr "PNG画像"
 msgid "PNG image (displayed view)"
 msgstr "PNG画像（表示中のビュー）"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "PNG snapshot"
 msgstr "PNGスナップショット"
 
@@ -37900,7 +37901,7 @@ msgstr "{path}を準備中"
 msgid "Preparing attachment…"
 msgstr "添付ファイルを準備中…"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Preparing box selection"
 msgstr "矩形選択を準備中"
 
@@ -38104,9 +38105,9 @@ msgstr "プレビューにはドキュメントランタイムが必要です"
 msgid "Preview only"
 msgstr "プレビューのみ"
 
+#: ../packages/view-kit/src/a2ui/mermaidcn/zoom-pan-status.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/document-workspace.tsx
-#: src/components/mermaidcn/zoom-pan-status.tsx
 msgid "Preview unavailable"
 msgstr "プレビューは利用できません"
 
@@ -38167,7 +38168,7 @@ msgstr "前の下書き"
 msgid "Previous frame"
 msgstr "前のフレーム"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr "場所の前のページ"
 
@@ -38175,7 +38176,7 @@ msgstr "場所の前のページ"
 msgid "Previous model: {previous}"
 msgstr "以前のモデル：{previous}"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Previous month"
 msgstr "前の月"
 
@@ -38195,7 +38196,7 @@ msgstr "前の領域"
 msgid "Previous request"
 msgstr "前のリクエスト"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "Previous slide"
 msgstr "前のスライド"
 
@@ -38203,7 +38204,7 @@ msgstr "前のスライド"
 msgid "Previous tab"
 msgstr "前のタブ"
 
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
 msgid "Previous time"
 msgstr "前の時刻"
 
@@ -38381,7 +38382,7 @@ msgstr "プロフィールを保存しました"
 msgid "Profile stack"
 msgstr "プロファイルスタック"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Profiles"
 msgstr "プロファイル"
 
@@ -38579,8 +38580,8 @@ msgstr "{step} を提案しました。"
 msgid "Proposed by"
 msgstr "提案者"
 
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 #: src/components/clio/memory-inbox.tsx
-#: src/lib/a2ui/kernel-catalog.tsx
 msgid "Proposed change"
 msgstr "提案された変更"
 
@@ -38970,6 +38971,10 @@ msgstr "別のセッションや {agent} ホームでこのプラグインをイ
 msgid "Pushed {0} to {1}"
 msgstr "{0} を {1} にプッシュしました"
 
+#: ../packages/view-kit/src/page/a2ui-view.tsx
+msgid "Put in the message box"
+msgstr ""
+
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -38994,19 +38999,19 @@ msgstr "Python パッケージ"
 msgid "Python packages environment"
 msgstr "Python パッケージ環境"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Q1"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q2"
 msgstr "Q2"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q3"
 msgstr "Q3"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Q4"
 msgstr "Q4"
 
@@ -39027,7 +39032,7 @@ msgctxt "source state"
 msgid "Quarantined"
 msgstr "隔離済み"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Quarter"
 msgstr "四半期"
 
@@ -39146,6 +39151,7 @@ msgctxt "activity chip"
 msgid "queued"
 msgstr "待機中"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity-model.ts
@@ -39155,7 +39161,6 @@ msgstr "待機中"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/compute-job-helpers.ts
@@ -39297,11 +39302,11 @@ msgstr "範囲：{minimum}以上。"
 msgid "Range up to {maximum}."
 msgstr "範囲：{maximum}以下。"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Raster"
 msgstr "ラスター"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Raster unavailable: {error}"
 msgstr "ラスターを利用できません：{error}"
 
@@ -39767,7 +39772,7 @@ msgstr "OpenDocument (.odt、.ods、.odp) ファイルを読み込めなくな�
 msgid "Reading plugin…"
 msgstr "プラグインを読み取り中…"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Reading profiles"
 msgstr "プロファイルを読み込み中"
 
@@ -39779,7 +39784,7 @@ msgstr "{hostLabel}から最近のログを読み込み中…"
 msgid "Reading runtime packages…"
 msgstr "ランタイムパッケージを読み込んでいます…"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "Reading section"
 msgstr "断面を読み込み中"
 
@@ -40262,8 +40267,8 @@ msgctxt "transcript connection state"
 msgid "reconnecting"
 msgstr "再接続中"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Reconnecting"
 msgstr "再接続中"
@@ -40391,7 +40396,7 @@ msgstr "復元された会話のコンテキスト"
 msgid "Recovered from the matching workspace file."
 msgstr "一致するワークスペースファイルから復元しました。"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Recovering"
 msgstr "回復中"
 
@@ -40444,15 +40449,15 @@ msgstr "参照をコピーしました"
 msgid "Reference preview"
 msgstr "参照プレビュー"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference selected text"
 msgstr "選択したテキストを参照"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference selected text in your message"
 msgstr "選択したテキストをメッセージで参照"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 #: src/components/clio/school/stages/conversation-stage.tsx
 #: src/hooks/use-reference-this-selection-action.ts
 #: src/widget-gallery.tsx
@@ -40460,7 +40465,7 @@ msgstr "選択したテキストをメッセージで参照"
 msgid "Reference this"
 msgstr "これを参照"
 
-#: src/components/clio/data-reference-this-button.tsx
+#: ../packages/view-kit/src/a2ui/data-reference-this-button.tsx
 msgid "Reference this data in your message"
 msgstr "このデータをメッセージで参照"
 
@@ -40613,7 +40618,7 @@ msgstr "モデルを含むリージョン。"
 msgid "Region height percent"
 msgstr "領域の高さ（%）"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Region selected. Use Zoom to selection or Reference this."
 msgstr "領域を選択しました。「選択範囲にズーム」または「これを参照」を使用してください。"
 
@@ -40840,9 +40845,9 @@ msgstr "ソースを再読み込み"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "表示が古いように見える場合は、会話を再読み込みしてください。"
 
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/plugin-view/page-controls.tsx
-#: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
 msgstr "ビューを再読み込み"
 
@@ -41569,7 +41574,7 @@ msgstr "有効なプロンプトをレンダリング"
 msgid "Render, Source"
 msgstr "レンダリング、ソース"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Rendered diagram"
 msgstr "描画された図"
 
@@ -41585,7 +41590,7 @@ msgstr "モデルカードをレンダリング中…"
 msgid "Rendering PDF preview…"
 msgstr "PDFプレビューをレンダリング中…"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "描画中..."
 
@@ -41777,7 +41782,7 @@ msgstr "再計画の提案"
 msgid "Replay"
 msgstr "再生"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Replay assembly"
 msgstr "組み立てを再生"
 
@@ -42156,15 +42161,15 @@ msgstr "セットアップにリセット"
 msgid "Reset vault"
 msgstr "ボールトをリセット"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "Reset view"
 msgstr "ビューをリセット"
 
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/chart-zoom-actions.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/chart-zoom-actions.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Reset zoom"
 msgstr "ズームをリセット"
 
@@ -42192,7 +42197,7 @@ msgstr "ボールトをリセットすると、ボールトが削除され、こ
 msgid "Resetting…"
 msgstr "リセット中…"
 
-#: src/components/clio/data-grid-table.tsx
+#: ../packages/view-kit/src/a2ui/data-grid-table.tsx
 msgid "Resize {column}"
 msgstr "{column}のサイズを変更"
 
@@ -42309,7 +42314,7 @@ msgstr "{title}のリソース"
 msgid "Resources unavailable"
 msgstr "リソースは利用できません"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Respond"
 msgstr "応答"
 
@@ -42371,7 +42376,7 @@ msgstr "応答時間 (ms)"
 msgid "Response unavailable"
 msgstr "応答を利用できません"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/work-record-controls.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
@@ -42786,6 +42791,7 @@ msgstr "応答のストリーミングが始まる前に、プロバイダーの
 msgid "Retrieval"
 msgstr "検索取得"
 
+#: ../packages/view-kit/src/react/loading-feedback.tsx
 #: ../packages/view-kit/src/react/state-view.tsx
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
@@ -42823,7 +42829,6 @@ msgstr "検索取得"
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
-#: src/components/clio/loading-feedback.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
@@ -43309,7 +43314,7 @@ msgstr "右ポケット"
 msgid "risk notes"
 msgstr "リスクに関する注記"
 
-#: src/lib/a2ui/kernel-catalog.tsx
+#: ../packages/view-kit/src/a2ui/kernel-catalog.tsx
 msgid "Risk: {risk}"
 msgstr "リスク: {risk}"
 
@@ -43337,11 +43342,11 @@ msgstr "ルーター"
 msgid "Row"
 msgstr "行"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Row {row}"
 msgstr "行{row}"
 
-#: src/components/reui/data-grid/data-grid-pagination.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-pagination.tsx
 msgid "Rows per page"
 msgstr "ページあたりの行数"
 
@@ -43618,6 +43623,7 @@ msgctxt "flow step state"
 msgid "running"
 msgstr "実行中"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-run-announcer.tsx
@@ -43631,7 +43637,6 @@ msgstr "実行中"
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/session-rail-layout.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -43944,7 +43949,7 @@ msgstr "ランタイムのバージョン"
 msgid "S3 Object Storage"
 msgstr "S3 オブジェクトストレージ"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Saturday, two letters"
 msgid "Sa"
 msgstr "土"
@@ -44035,7 +44040,7 @@ msgstr "サンプリング"
 msgid "Sampling and time"
 msgstr "サンプリングと時間"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "Sampling…"
 msgstr "サンプリング中…"
 
@@ -44784,7 +44789,7 @@ msgstr "スクリプトからは呼び出せません"
 msgid "Scripts only"
 msgstr "スクリプトのみ"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Scroll daily forecast"
 msgstr "日別の予報をスクロール"
 
@@ -44796,7 +44801,7 @@ msgstr "フローマップを左にスクロール"
 msgid "Scroll flow map right"
 msgstr "フローマップを右にスクロール"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "時間別の予報をスクロール"
 
@@ -44804,7 +44809,7 @@ msgstr "時間別の予報をスクロール"
 msgid "Scroll page"
 msgstr "ページをスクロール"
 
-#: src/components/ai-elements/code-block.tsx
+#: ../packages/view-kit/src/react/code-block.tsx
 msgid "Scrollable code"
 msgstr "スクロール可能なコード"
 
@@ -44837,11 +44842,11 @@ msgstr "{0}を検索"
 msgid "Search {agent}"
 msgstr "{agent}を検索"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search {label}"
 msgstr "{label}を検索"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search {label}…"
 msgstr "{label}を検索…"
 
@@ -45016,11 +45021,11 @@ msgstr "NDPデータセットを検索"
 msgid "Search notes"
 msgstr "ノートを検索"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search options"
 msgstr "オプションを検索"
 
-#: src/components/clio/a2ui-choice-picker.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-choice-picker.tsx
 msgid "Search options…"
 msgstr "オプションを検索…"
 
@@ -45282,7 +45287,7 @@ msgstr "M6 六角ボルトを底面と垂直面に収め、均等に締め付け
 msgid "Seat the reinforcement gussets"
 msgstr "補強ガセットを取り付ける"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Second"
 msgstr "秒"
 
@@ -45306,7 +45311,7 @@ msgstr "レコード間の秒数"
 msgid "Secret access key"
 msgstr "シークレットアクセスキー"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Section"
@@ -45403,8 +45408,8 @@ msgstr "セグメンターは会話できません。"
 msgid "Select"
 msgstr "選択"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "Select {label}"
 msgstr "{label}を選択"
 
@@ -45412,7 +45417,7 @@ msgstr "{label}を選択"
 msgid "Select {title}"
 msgstr "{title}を選択"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Select a {field} by keyboard"
 msgstr "キーボードで{field}を選択"
 
@@ -45436,7 +45441,7 @@ msgstr "プラグインを選択すると、追加される内容が表示され
 msgid "Select a profile point"
 msgstr "プロファイルの点を選択"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Select a row by keyboard"
 msgstr "キーボードで行を選択"
 
@@ -45505,15 +45510,15 @@ msgstr "アテンション用の内容を選択"
 msgid "Select data"
 msgstr "データを選択する"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date"
 msgstr "日付を選択"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date range..."
 msgstr "日付範囲を選択..."
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Select date..."
 msgstr "日付を選択..."
 
@@ -45565,7 +45570,7 @@ msgstr "設定サイドバーで「ソース」を選ぶと、利用可能なク
 msgid "Select text to mark it."
 msgstr "テキストを選択してマークします。"
 
-#: src/components/reui/time-picker.tsx
+#: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Select time"
 msgstr "時刻を選択"
 
@@ -45623,7 +45628,7 @@ msgstr "選択した行は、会話の中で正確に再利用できる参照に
 msgid "Selected text"
 msgstr "選択したテキスト"
 
-#: src/lib/surface-text-selection.ts
+#: ../packages/view-kit/src/a2ui/surface-text-selection.ts
 msgid "Selected text: {text}"
 msgstr "選択したテキスト：{text}"
 
@@ -45640,7 +45645,7 @@ msgstr "選択：{choices}"
 msgid "Selected: {name}"
 msgstr "選択: {name}"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Selected: {steps}"
 msgstr "選択済み：{steps}"
 
@@ -45652,11 +45657,11 @@ msgstr "選択"
 msgid "Selection actions"
 msgstr "選択範囲の操作"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "Selection added to attention set"
 msgstr "選択範囲をアテンションセットに追加しました"
 
-#: src/components/clio/use-chart-view.ts
+#: ../packages/view-kit/src/a2ui/use-chart-view.ts
 msgid "Selection is unavailable for this chart."
 msgstr "このグラフでは選択を利用できません。"
 
@@ -45680,7 +45685,7 @@ msgstr "選択は同じ観測データのビュー間で共有されます。解
 msgid "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
 msgstr "組織ネットワーク内のセルフホスト OpenAI 互換または vLLM エンドポイント。"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/question-choice-card.tsx
@@ -45759,8 +45764,8 @@ msgstr "実行履歴を組織の共有サーバーへ送信し、保存が確認
 msgid "Send this request too."
 msgstr "このリクエストも送信してください。"
 
-#: src/components/clio/a2ui-layered-map.tsx
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "Send to agent"
 msgstr "エージェントに送信"
 
@@ -45776,6 +45781,7 @@ msgstr ""
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "保存済みのNDPアカウントトークンをこのAPIに送信します。アドレス側があなたのアカウントを受け入れ、アクセスを許可する必要があります。"
 
+#: ../packages/view-kit/src/page/a2ui-view.tsx
 #: src/components/clio/a2ui-surface.tsx
 msgid "Sending action"
 msgstr "操作を送信中"
@@ -46688,9 +46694,9 @@ msgstr "さらに{remaining}件を表示"
 msgid "Show {title}"
 msgstr "{title}を表示"
 
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/conversation-list-groups.tsx
-#: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Show all"
@@ -46812,9 +46818,9 @@ msgstr "すべてのセクションを表示"
 msgid "Show exact records of what is not in this archive"
 msgstr "このアーカイブに含まれないものの正確な記録を表示"
 
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/knowledge-note-body.tsx
-#: src/components/clio/layered-map-category-legend.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -46946,7 +46952,7 @@ msgstr "読み込まれた生イベントを表示 ({0})"
 msgid "Show loaded skill instructions"
 msgstr "読み込まれたスキルの指示を表示"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Show locations list"
 msgstr "場所の一覧を表示"
 
@@ -47077,7 +47083,7 @@ msgstr "{action}の結果を表示"
 msgid "Show result for denied {action}"
 msgstr "拒否された{action}の結果を表示"
 
-#: src/components/clio/data-table.tsx
+#: ../packages/view-kit/src/a2ui/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "選択項目を表示（{count}）"
 
@@ -47191,11 +47197,11 @@ msgstr "続きの場所を表示"
 msgid "Showing {loaded} of {total} active tasks."
 msgstr "アクティブなタスク {total} 件中 {loaded} 件を表示しています。"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points."
 msgstr "{matched}ポイント中{returned}ポイントを表示しています。"
 
-#: src/components/clio/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points. Trajectories may be incomplete."
 msgstr "{matched}ポイント中{returned}ポイントを表示しています。軌跡が不完全な可能性があります。"
 
@@ -47207,19 +47213,19 @@ msgstr "{total}文字中{shown}文字を表示"
 msgid "Showing {shown} of {total} records. Source retains the complete file."
 msgstr "{total}件中{shown}件のレコードを表示しています。ソースには完全なファイルが保持されています。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, cut at the row limit."
 msgstr "{total}行中{shown}行を表示しています（行数の上限で打ち切り）。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, downsampled ({method}), cut at the row limit."
 msgstr "{total}行中{shown}行を表示しています（{method}でダウンサンプリング、行数の上限で打ち切り）。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows, downsampled ({method})."
 msgstr "{total}行中{shown}行を表示しています（{method}でダウンサンプリング）。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "Showing {shown} of {total} rows."
 msgstr "{total}行中{shown}行を表示しています。"
 
@@ -47987,7 +47993,7 @@ msgstr "スキップ"
 msgid "Skip tutorial"
 msgstr "チュートリアルをスキップ"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "skipped"
 msgstr "スキップ"
 
@@ -48013,7 +48019,7 @@ msgstr "前回の実行中は次の実行をスキップします"
 msgid "slicers"
 msgstr "スライサー"
 
-#: src/components/ui/carousel.tsx
+#: ../packages/view-kit/src/react/carousel.tsx
 msgid "slide"
 msgstr "スライド"
 
@@ -48045,7 +48051,7 @@ msgstr "小グループ"
 msgid "Small groups stay visible. Larger lists open in a searchable dropdown. Try choosing one plant or several from 150 example options."
 msgstr "小さなグループは常に表示されます。長いリストは検索可能なドロップダウンで開きます。150個のサンプル選択肢から、1つまたは複数のプラントを選んでみてください。"
 
-#: src/components/clio/viewer-zoom-controls.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
 msgstr "最小ズーム"
 
@@ -48085,8 +48091,8 @@ msgstr "一部の呼び出しに確認が必要です"
 msgid "Some calls were denied"
 msgstr "一部の呼び出しが拒否されました"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Some category colours repeat; use labels or filter to compare them."
 msgstr "一部のカテゴリの色が重複しています。比較するにはラベルを使うかフィルターを使用してください。"
 
@@ -48305,7 +48311,7 @@ msgstr "ソースの詳細"
 msgid "Source facts ({count})"
 msgstr "元の事実 ({count})"
 
-#: src/components/clio/a2ui-code-view.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-code-view.tsx
 msgid "Source file"
 msgstr "ソースファイル"
 
@@ -48370,7 +48376,7 @@ msgstr "ソース、{relation}"
 msgid "Source: {source}"
 msgstr "ソース: {source}"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Source: {sourceNode}"
 msgstr "ソース：{sourceNode}"
 
@@ -48580,7 +48586,7 @@ msgid "Standard error:\n"
 msgstr "標準エラー：\n"
 "{stderr}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
@@ -49114,7 +49120,7 @@ msgstr "ステップ"
 msgid "Step"
 msgstr "ステップ"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "Step {current} of {count}"
 msgstr "ステップ {current}/{count}"
 
@@ -49126,7 +49132,7 @@ msgstr "ステップ{step}"
 msgid "Step {step} of {count}"
 msgstr "ステップ{step}/{count}"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Step {stepNumber} of {totalSteps}"
 msgstr "ステップ {stepNumber} / {totalSteps}"
 
@@ -49154,7 +49160,7 @@ msgstr "ステップ出力"
 msgid "Step weights"
 msgstr "ステップの重み"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -49198,8 +49204,8 @@ msgstr "{label} からの応答を待っています。"
 msgid "Still waiting. This is taking longer than expected. Check {agent} directly, or try again."
 msgstr "まだ待機中です。想定より時間がかかっています。{agent}を直接確認するか、もう一度お試しください。"
 
-#: src/components/clio/a2ui-dialog.tsx
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
@@ -49361,6 +49367,7 @@ msgctxt "tool outcome"
 msgid "stopped"
 msgstr "停止"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -49370,7 +49377,6 @@ msgstr "停止"
 #: src/components/clio/message-completion-footer.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -49433,8 +49439,8 @@ msgstr ""
 msgid "Stopped: {status}"
 msgstr "停止：{status}"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/status.tsx
 msgid "Stopping"
 msgstr "停止中"
 
@@ -49592,7 +49598,7 @@ msgctxt "transcript connection state"
 msgid "stream gap"
 msgstr "ストリーム欠落"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Stream gap"
 msgstr "ストリームの欠落"
 
@@ -49727,7 +49733,7 @@ msgstr "研究ビュー"
 msgid "style sheets"
 msgstr "スタイルシート"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
 msgid "Su"
 msgstr "日"
@@ -49777,7 +49783,7 @@ msgstr "サブエージェントのターンが終了しました"
 msgid "Subagents"
 msgstr "サブエージェント"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 #: src/components/clio/memory-create.tsx
 msgid "Subject"
 msgstr "件名"
@@ -49873,8 +49879,8 @@ msgstr "サブスクリプション"
 msgid "Subscription (billed by a plan)"
 msgstr "サブスクリプション (プランで課金)"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/settings-health-views.tsx
-#: src/components/clio/status.tsx
 msgid "Succeeded"
 msgstr "成功"
 
@@ -49916,9 +49922,9 @@ msgstr "あなたの会話からの提案"
 msgid "Suggested plugins"
 msgstr "提案するプラグイン"
 
+#: ../packages/view-kit/src/react/command.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
-#: src/components/ui/command.tsx
 msgid "Suggestions"
 msgstr "候補"
 
@@ -50025,8 +50031,8 @@ msgstr "支持"
 msgid "Surface mesh sample"
 msgstr "表面メッシュのサンプル"
 
-#: src/components/clio/a2ui-chart.tsx
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "SVG image"
 msgstr "SVG画像"
 
@@ -50191,7 +50197,7 @@ msgstr "同期を停止しました"
 msgid "Syncing history…"
 msgstr "履歴を同期中…"
 
-#: src/components/mermaidcn/mermaid.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Syntax Error"
 msgstr "構文エラー"
 
@@ -50269,7 +50275,7 @@ msgstr "Tabで中を表示"
 msgid "Table"
 msgstr "表"
 
-#: src/components/clio/data-table-request-state.tsx
+#: ../packages/view-kit/src/a2ui/data-table-request-state.tsx
 msgid "Table unavailable"
 msgstr "表を利用できません"
 
@@ -50658,7 +50664,7 @@ msgstr "接続をテスト"
 msgid "Test microphone"
 msgstr "マイクをテスト"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing connection…"
 msgstr "接続をテスト中…"
@@ -50711,7 +50717,7 @@ msgstr ""
 msgid "Texture images are not shown; the viewport uses the model’s material colours."
 msgstr "テクスチャ画像は表示されません。ビューポートではモデルのマテリアルカラーを使用します。"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Thursday, two letters"
 msgid "Th"
 msgstr "木"
@@ -50804,7 +50810,7 @@ msgstr "{agent}サービスをインストールできませんでした。"
 msgid "The {id} flow"
 msgstr "{id}フロー"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "The {noun} loads when it scrolls into view."
 msgstr "{noun}はスクロールして表示されたときに読み込まれます。"
 
@@ -50827,6 +50833,10 @@ msgstr "通知ベル内の <0/> ボタンからこのページを開けます。
 #: src/components/clio/session-usage-readout.tsx
 msgid "The account this conversation runs on is not connected."
 msgstr "この会話が実行されているアカウントは接続されていません。"
+
+#: ../packages/view-kit/src/page/a2ui-view.tsx
+msgid "The action could not be completed."
+msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "The address could not be copied."
@@ -51165,11 +51175,11 @@ msgstr "アプリケーションはネイティブに実行されますが、デ
 msgid "The approval could not be taken back. Try again."
 msgstr ""
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the artifact is not a CSV or Parquet table."
 msgstr "成果物がCSVまたはParquetの表ではありません。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the artifact is not in this workspace."
 msgstr "成果物がこのワークスペースにありません。"
 
@@ -51338,7 +51348,7 @@ msgstr "ブラウザーツールが操作する Chromium です。"
 msgid "The clipboard is unavailable here; select the JSON to copy it."
 msgstr "ここではクリップボードを利用できません。JSONを選択してコピーしてください。"
 
-#: src/components/clio/surface-toolbar.tsx
+#: ../packages/view-kit/src/a2ui/surface-toolbar.tsx
 msgid "The clipboard is unavailable or the browser denied access."
 msgstr "クリップボードを利用できないか、ブラウザーがアクセスを拒否しました。"
 
@@ -51421,7 +51431,7 @@ msgstr "接続中のエージェントが再接続しました。再試行して
 msgid "The connected runtime could not be reached."
 msgstr "接続されたランタイムに到達できませんでした。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service could not be reached to load this file."
 msgstr "このファイルを読み込むために接続先のサービスに到達できませんでした。"
 
@@ -51429,16 +51439,16 @@ msgstr "このファイルを読み込むために接続先のサービスに到
 msgid "The connected service could not start the search assistant."
 msgstr "接続済みサービスが検索アシスタントを起動できませんでした。"
 
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 #: src/components/clio/settings-connection.tsx
-#: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr "接続先のサービスがこのビューアーのアクセストークンを受け付けませんでした。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service no longer has this file."
 msgstr "接続先のサービスにこのファイルはもうありません。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The connected service refused access to this file."
 msgstr "接続先のサービスがこのファイルへのアクセスを拒否しました。"
 
@@ -51544,7 +51554,7 @@ msgstr "キュレーターは完了しましたが、メモリーツールが失
 msgid "The current provider has no diffusion models, so there is nothing to show."
 msgstr "現在のプロバイダーには拡散モデルがないため、表示するものはありません。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "the current view, {viewDetails}"
 msgstr "現在の表示、{viewDetails}"
 
@@ -51596,7 +51606,7 @@ msgstr "このセッションではデスクトップのシークレットサー
 msgid "The diagram could not be drawn; the workflow below carries the same steps."
 msgstr "図を描画できませんでした。下のワークフローに同じステップが含まれています。"
 
-#: src/components/mermaidcn/mermaid-preview.tsx
+#: ../packages/view-kit/src/a2ui/mermaidcn/mermaid-preview.tsx
 msgid "The diagram could not be rendered."
 msgstr "図を描画できませんでした。"
 
@@ -51782,7 +51792,7 @@ msgstr "ファイルサーバーの応答：「権限がありません」"
 msgid "The file text is not available yet."
 msgstr "ファイルのテキストはまだ利用できません。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The file was retrieved but could not be displayed here."
 msgstr "ファイルは取得されましたが、ここに表示できませんでした。"
 
@@ -51916,7 +51926,7 @@ msgstr "画像のバイトをデコードできませんでした。"
 msgid "The image could not be loaded."
 msgstr "画像を読み込めませんでした。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "The image was not saved: {snapshotError}"
 msgstr "画像は保存されませんでした：{snapshotError}"
 
@@ -52143,7 +52153,7 @@ msgstr "管理対象の{agent}サービスは利用できません。"
 msgid "The map and the table share one selection."
 msgstr "地図と表は1つの選択を共有します。"
 
-#: src/components/clio/scientific-map-view.tsx
+#: ../packages/view-kit/src/a2ui/scientific-map-view.tsx
 msgid "The map tiles could not be loaded."
 msgstr "地図タイルを読み込めませんでした。"
 
@@ -52155,7 +52165,7 @@ msgstr "MCP Registryを検索できませんでした。"
 msgid "The mesh format could not be identified; set the viewport format to glb, gltf, obj, stl, ply, fbx, 3mf, vtk, vtp, or drc."
 msgstr "メッシュの形式を特定できませんでした。ビューポートの形式をglb、gltf、obj、stl、ply、fbx、3mf、vtk、vtp、drcのいずれかに設定してください。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "The mesh source is not a registered artifact id."
 msgstr "メッシュのソースが登録済みの成果物IDではありません。"
 
@@ -52447,7 +52457,7 @@ msgstr "プロセスは開始されましたが、サービスの準備完了は
 msgid "The processor completed without publishing any structured collections for this document."
 msgstr "プロセッサーは、このドキュメントの構造化コレクションを公開せずに完了しました。"
 
-#: src/components/clio/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "The profiles could not be read"
 msgstr "プロファイルを読み込めませんでした"
 
@@ -52543,11 +52553,11 @@ msgstr "uv および pip が使用する Python パッケージインデック�
 msgid "The quarantine was not lifted"
 msgstr "隔離は解除されませんでした"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the query asks for {limit} rows; this server returns at most {max_rows}."
 msgstr "クエリは{limit}行を要求していますが、このサーバーが返すのは最大{max_rows}行です。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the query took longer than the server allows."
 msgstr "クエリがサーバーの許容時間を超えました。"
 
@@ -52587,7 +52597,7 @@ msgstr "記録ソースが返したレコード数は限られています。"
 msgid "The referenced capture or aggregation profile is unavailable. No replacement was selected."
 msgstr "参照されたキャプチャまたは集計プロファイルは利用できません。代替は選択されていません。"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "the referenced file is not a valid {shape} workflow: {error}"
 msgstr "参照先のファイルは有効な{shape}ワークフローではありません：{error}"
 
@@ -52669,7 +52679,7 @@ msgstr "リクエストは応答スタックで引き続き利用できます。
 msgid "The request was cancelled"
 msgstr "リクエストはキャンセルされました"
 
-#: src/lib/a2ui/kernel-catalog-functions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-functions.ts
 msgid "The requested artifact is not available in this session."
 msgstr "要求された成果物はこのセッションでは利用できません。"
 
@@ -52839,7 +52849,7 @@ msgstr "保存された接続を削除できませんでした。"
 msgid "The saved dashboard definition is invalid."
 msgstr "保存されたダッシュボードの定義が無効です。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr "保存されたファイルが、記録された内容と一致しなくなりました。"
 
@@ -52872,15 +52882,15 @@ msgstr "スクリプトは1つの結果に添付できる上限までファイ�
 msgid "The script sent no text."
 msgstr "スクリプトはテキストを送信しませんでした。"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section could not be read"
 msgstr "断面を読み込めませんでした"
 
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section is not a registered file"
 msgstr "断面は登録済みのファイルではありません"
 
-#: src/components/clio/a2ui-tabs.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "選択したダッシュボードのタブは利用できません。"
 
@@ -52896,7 +52906,7 @@ msgstr "選択したノート"
 msgid "The selected recording source is unavailable or reports a problem."
 msgstr "選択した記録ソースは利用できないか、問題を報告しています。"
 
-#: src/components/clio/a2ui-carousel.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-carousel.tsx
 msgid "The selected slide is unavailable."
 msgstr "選択したスライドは利用できません。"
 
@@ -52925,11 +52935,11 @@ msgstr "接続できる前にサーバーが終了しました。"
 msgid "The server hasn’t written any output."
 msgstr "サーバーはまだ何も出力していません。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
 msgstr "サーバーが{where}でデータクエリを拒否しました：{reason}"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the server refused the data query: {reason}"
 msgstr "サーバーがデータクエリを拒否しました：{reason}"
 
@@ -53357,11 +53367,11 @@ msgstr "ストリップ（位置で選択）"
 msgid "The study has no answer yet"
 msgstr "この研究にはまだ回答がありません"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the study is not on this server."
 msgstr "研究がこのサーバーにありません。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the study source is not measurements, entries or records/<name>."
 msgstr "研究のソースがmeasurements、entries、records/<name> のいずれでもありません。"
 
@@ -53397,15 +53407,15 @@ msgstr "統合：{state}。"
 msgid "The tab you're in"
 msgstr "現在のタブ"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table has no column {columns}."
 msgstr "表に列{columns}がありません。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table has no column named in the query."
 msgstr "クエリで指定された列が表にありません。"
 
-#: src/components/clio/table-query-rows.ts
+#: ../packages/view-kit/src/a2ui/table-query-rows.ts
 msgid "the table is larger than this server will query."
 msgstr "表が、このサーバーでクエリできるサイズを超えています。"
 
@@ -53674,7 +53684,7 @@ msgstr "待機中のリクエストは、あなたの応答で再開されまし
 msgid "The whole study, with the part in view outlined. Drag to move the view."
 msgstr "研究全体（表示中の範囲を枠で表示）。ドラッグして表示位置を移動します。"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "the whole workflow"
 msgstr "ワークフロー全体"
 
@@ -53796,7 +53806,7 @@ msgstr "これらのファイルは、このセッションが記録したバー
 msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
 msgstr "これらの指示と記録はこのセッション中に保存されました。セッションまたは保存された出力を展開すると、必要に応じてデコードされます。"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "これらのポイントには選択に使う「{selectionField}」の値がありません。ここでポイントを選択しても何も起こりません。"
 
@@ -53892,7 +53902,7 @@ msgstr "このバージョンの{agent}には個別の高速モデルがない�
 msgid "This {agent} version has no fast model"
 msgstr "このバージョンの{agent}には高速モデルがありません"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
 msgstr "この{noun}はグラフィックスコンテキストを失いました。ブラウザーが同時に開いておけるのは少数のみです。"
 
@@ -53912,7 +53922,7 @@ msgstr "このA2Aエージェントは設定可能な項目を公開していま
 msgid "This action is not available in this client."
 msgstr "この操作はこのクライアントでは利用できません。"
 
-#: src/lib/a2ui/kernel-catalog-card-actions.ts
+#: ../packages/view-kit/src/a2ui/kernel-catalog-card-actions.ts
 msgid "This action is not available right now."
 msgstr "この操作は現在利用できません。"
 
@@ -54051,7 +54061,7 @@ msgstr "保存すると、このカードが保存済みのカードになりま
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "これは単一のサーバーまたはアプリに紐づいており、このコンピューターにとどまります。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "this browser cannot draw 3D graphics (WebGL is off)."
 msgstr "このブラウザーでは3Dグラフィックスを描画できません（WebGLがオフです）。"
 
@@ -54106,11 +54116,11 @@ msgstr "この変更はセッションにもうなく、参照にはファイル
 msgid "This change was undone."
 msgstr "この変更は元に戻されました。"
 
-#: src/components/clio/chart-data-notice.tsx
+#: ../packages/view-kit/src/a2ui/chart-data-notice.tsx
 msgid "This chart has no “{param}” selection, so it neither follows nor shares the linked selection."
 msgstr "このグラフには「{param}」の選択がないため、リンクされた選択に追従も共有もしません。"
 
-#: src/components/clio/a2ui-time-series-fallback.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "This chart type is no longer supported"
 msgstr "このグラフの種類はサポートされなくなりました"
 
@@ -54355,11 +54365,11 @@ msgstr "このフィールドには参照されたリビジョンが表示され
 msgid "This field is required."
 msgstr "この項目は必須です。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file belongs to a workspace this conversation cannot reach."
 msgstr "このファイルは、この会話からアクセスできないワークスペースに属しています。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file could not be loaded."
 msgstr "このファイルを読み込めませんでした。"
 
@@ -54367,7 +54377,7 @@ msgstr "このファイルを読み込めませんでした。"
 msgid "This file is gone in this version."
 msgstr ""
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "このファイルは接続先のサービスに登録されていません。"
 
@@ -54375,7 +54385,7 @@ msgstr "このファイルは接続先のサービスに登録されていませ
 msgid "This file is not text, so it is not shown here."
 msgstr ""
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file is still uploading or being processed."
 msgstr "このファイルはまだアップロード中または処理中です。"
 
@@ -54521,11 +54531,11 @@ msgstr "コレクションのフォルダーを、このホスト上の同じデ
 msgid "This memory could not be loaded."
 msgstr "このメモリーを読み込めませんでした。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {field} result, so that part of the view is off."
 msgstr "このメッシュには{field}の結果がないため、ビューのその部分はオフになっています。"
 
-#: src/components/clio/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {first} or {second} result, so that part of the view is off."
 msgstr "このメッシュには{first}または{second}の結果がないため、ビューのその部分はオフになっています。"
 
@@ -54645,7 +54655,7 @@ msgstr "この質問は委任されたエージェントからのものなので
 msgid "This question was replaced before it was answered."
 msgstr "この問いは回答前に置き換えられました。"
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This reference does not name a file the service recognizes."
 msgstr "この参照は、サービスが認識するファイルを指定していません。"
 
@@ -54792,7 +54802,7 @@ msgstr "このサービスはエージェントのカードを読み取れませ
 msgid "This service did not report whether the model card is complete."
 msgstr "このサービスはモデルカードが完全かどうかを報告しませんでした。"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
 msgid "This service did not return {variable}. It may need an update."
 msgstr "このサービスは{variable}を返しませんでした。更新が必要な場合があります。"
 
@@ -54975,7 +54985,7 @@ msgstr "このサブエージェントには独自のプロンプトがありま
 msgid "This supporting service needs attention."
 msgstr "このサポートサービスに対応が必要です。"
 
-#: src/lib/a2ui/processor-store.ts
+#: ../packages/view-kit/src/a2ui/surface-model.ts
 msgid "This surface's data is missing what incremental updates need (a per-message revision stamp or a lifecycle id), so it rebuilds fully on every change -- any input you have not submitted yet is lost each time."
 msgstr "このサーフェスのデータには、増分更新に必要な情報（メッセージごとのリビジョンスタンプまたはライフサイクルID）がないため、変更のたびに完全に再構築されます。まだ送信していない入力はその都度失われます。"
 
@@ -54993,7 +55003,7 @@ msgstr "このタスクはすでに新しいターンに進んでいます。"
 msgid "This thread needs rewind recovery before continuing."
 msgstr "続行する前にこのスレッドの巻き戻し復旧が必要です。"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
 msgstr "この時刻はローカルのタイムゾーンに存在しません。別の時刻を選択してください。"
 
@@ -55079,7 +55089,7 @@ msgstr "このビューでは、作業の順序全体やレコード間のすべ
 msgid "This view hears your microphone now"
 msgstr ""
 
-#: src/lib/a2ui/reference-failure.ts
+#: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This view is not attached to a conversation, so its files cannot be loaded."
 msgstr "このビューは会話に紐付いていないため、ファイルを読み込めません。"
 
@@ -55116,7 +55126,7 @@ msgstr "このビューは、このワークスペースにインストールさ
 msgid "This view's dashboard could not be read."
 msgstr "このビューのダッシュボードを読み取れませんでした。"
 
-#: src/components/clio/viewer-file-gate.tsx
+#: ../packages/view-kit/src/a2ui/viewer-file-gate.tsx
 msgid "This view's file is not a registered artifact: {invalid}"
 msgstr "このビューのファイルは登録済みの成果物ではありません：{invalid}"
 
@@ -55228,10 +55238,10 @@ msgstr "3つの嵐、1つの連動した選択"
 msgid "Thursday"
 msgstr "木曜日"
 
-#: src/components/clio/a2ui-date-time-input.tsx
-#: src/components/clio/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-date-time-input.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-layered-map.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 #: src/components/clio/compute-job-components.tsx
-#: src/components/clio/date-time-field.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/turn-timeline.tsx
@@ -55288,7 +55298,7 @@ msgstr "タイムゾーン"
 msgid "Time zone {timezone}"
 msgstr "タイムゾーン {timezone}"
 
-#: src/components/clio/date-time-field.tsx
+#: ../packages/view-kit/src/react/date-time-field.tsx
 #: src/components/clio/session-work.tsx
 msgid "Time zone: {timezone}"
 msgstr "タイムゾーン: {timezone}"
@@ -55320,7 +55330,7 @@ msgstr "タイムライン"
 msgid "timelines"
 msgstr "タイムライン"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Timer finished"
 msgstr "タイマー終了"
 
@@ -55344,7 +55354,7 @@ msgstr "タイトル、要約、その他の小さな呼び出し。"
 msgid "Titles, summaries and other small calls. Helper models use it unless you choose one."
 msgstr "タイトル、要約、その他の小さな呼び出し。別のモデルを選択しない限り、ヘルパーモデルもこれを使用します。"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "To"
 msgstr "宛先"
 
@@ -55352,7 +55362,7 @@ msgstr "宛先"
 msgid "To connect to {host}"
 msgstr ""
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To date for {label}"
 msgstr "{label}の終了日"
 
@@ -55400,16 +55410,16 @@ msgstr ""
 msgid "to what @ can name: {title}, inside {files} files"
 msgstr ""
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To year"
 msgstr "終了年"
 
-#: src/components/clio/data-filter-popover.tsx
+#: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "To year for {label}"
 msgstr "{label}の終了年"
 
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 #: src/components/clio/conversation-day-groups.ts
-#: src/components/reui/date-selector.tsx
 msgid "Today"
 msgstr "今日"
 
@@ -55876,7 +55886,7 @@ msgstr "合計 {total}"
 msgid "Total cost"
 msgstr "合計コスト"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Total map locations"
 msgstr "地図上の場所の合計"
 
@@ -56166,7 +56176,7 @@ msgstr "もう一度サインインを試す"
 msgid "Trying again…"
 msgstr "再試行中…"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Tuesday, two letters"
 msgid "Tu"
 msgstr "火"
@@ -56425,6 +56435,7 @@ msgstr "未適用の変更"
 msgid "Unattributed prompt"
 msgstr "出所不明のプロンプト"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/extension-library-list.tsx
@@ -56441,7 +56452,6 @@ msgstr "出所不明のプロンプト"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
@@ -56475,8 +56485,8 @@ msgstr "このコンピューターでは利用できません"
 msgid "Unavailable options"
 msgstr "利用できないオプション"
 
-#: src/components/clio/layered-map-category-legend.tsx
-#: src/components/clio/map-legend.tsx
+#: ../packages/view-kit/src/a2ui/layered-map-category-legend.tsx
+#: ../packages/view-kit/src/a2ui/map-legend.tsx
 msgid "Uncategorized"
 msgstr "未分類"
 
@@ -56646,12 +56656,12 @@ msgctxt "token count"
 msgid "unknown"
 msgstr "不明"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/components/clio/status.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
@@ -56792,7 +56802,7 @@ msgstr "ランタイムを展開中：{done} / {total} MB"
 msgid "Unpin"
 msgstr "固定を解除"
 
-#: src/components/reui/data-grid/data-grid-column-header.tsx
+#: ../packages/view-kit/src/react/reui/data-grid/data-grid-column-header.tsx
 msgid "Unpin {resolvedTitle} column"
 msgstr "{resolvedTitle}列の固定を解除"
 
@@ -56905,7 +56915,7 @@ msgstr "未追跡"
 msgid "Up"
 msgstr "上へ"
 
-#: src/components/clio/a2ui-steps.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-steps.tsx
 msgid "Up next"
 msgstr "次の手順"
 
@@ -57214,7 +57224,7 @@ msgstr "{wordmark}をアップデート中"
 msgid "Updating {wordmark} to {version}"
 msgstr "{wordmark}を{version}にアップデート中"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Updating chart…"
 msgstr "グラフを更新中…"
 
@@ -57222,8 +57232,8 @@ msgstr "グラフを更新中…"
 msgid "Updating client…"
 msgstr "クライアントをアップデート中…"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/clio/a2ui-map-geojson-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-geojson-source.tsx
 msgid "Updating map…"
 msgstr "地図を更新中…"
 
@@ -57236,7 +57246,7 @@ msgstr "メモリーを更新中"
 msgid "Updating packages…"
 msgstr ""
 
-#: src/components/clio/a2ui-data-table.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "Updating rows…"
 msgstr "行を更新中…"
 
@@ -57577,7 +57587,7 @@ msgstr "ドキュメントプロセッサーが利用可能になったら、派
 msgid "Use saved facts and preferences in later conversations. Turning this off keeps existing memories."
 msgstr "保存した事実と好みを以降の会話で使います。オフにしても既存のメモリーは残ります。"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "Use selected location"
 msgstr "選択した場所を使用"
 
@@ -57698,7 +57708,7 @@ msgstr "このジャンプホストを使用"
 msgid "Use this sign-in on other machines"
 msgstr "他のマシンでこのサインインを使用"
 
-#: src/components/clio/a2ui-message-draft.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-message-draft.tsx
 msgid "Use this version"
 msgstr "このバージョンを使用"
 
@@ -57851,7 +57861,7 @@ msgstr "このプラグインが単体で成立することを検証し、GitHub
 msgid "Validated by MCP schema"
 msgstr "MCPスキーマで検証済み"
 
-#: src/components/clio/a2ui-surface-failure.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-surface-failure.tsx
 msgid "Validation detail"
 msgstr "検証の詳細"
 
@@ -57863,7 +57873,7 @@ msgstr "検証ルール"
 msgid "value"
 msgstr "値"
 
-#: src/components/clio/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/ndp-query-fields.tsx
@@ -57887,8 +57897,8 @@ msgstr "1より大きい値にすると直近のトークンを繰り返しに�
 msgid "Values: {values}"
 msgstr "値: {values}"
 
-#: src/components/clio/a2ui-profile-stack.tsx
-#: src/components/clio/a2ui-section.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/environment-table.tsx
 msgid "Variable"
 msgstr "変数"
@@ -58144,11 +58154,11 @@ msgstr "{parent}経由"
 msgid "Video"
 msgstr "動画"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video blocked"
 msgstr "動画がブロックされました"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video from {host} not loaded"
 msgstr "{host}の動画は読み込まれていません"
 
@@ -58160,7 +58170,7 @@ msgstr "動画生成"
 msgid "Video generators can't hold a conversation."
 msgstr "動画生成モデルは会話できません。"
 
-#: src/components/clio/a2ui-media.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-media.tsx
 msgid "Video unavailable"
 msgstr "動画を利用できません"
 
@@ -58308,7 +58318,7 @@ msgstr "エージェントのコンテキストに追加された正確なテキ
 msgid "View the task, its state, and what it reported"
 msgstr "タスク、その状態、報告内容を表示"
 
-#: src/components/clio/bound-data-query.tsx
+#: ../packages/view-kit/src/a2ui/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "表示できません: {path}にバインドされたフィルター「{column}」に有効な{op}の値がありません。"
 
@@ -58572,10 +58582,10 @@ msgctxt "delegate outcome"
 msgid "waiting for you"
 msgstr "あなたの対応待ち"
 
+#: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/turn-timeline.tsx
@@ -58594,7 +58604,7 @@ msgstr "ログインを待っています…"
 msgid "Waiting for you to sign in…"
 msgstr "サインインを待っています…"
 
-#: src/components/clio/a2ui-step-list.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 msgid "waiting for your answer"
 msgstr "回答待ち"
 
@@ -58745,7 +58755,7 @@ msgstr "このセッションを監視中"
 msgid "Wayland session"
 msgstr "Wayland セッション"
 
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
 msgstr "水"
@@ -58759,7 +58769,7 @@ msgstr "天気"
 msgid "Weather for"
 msgstr "天気"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Weather for {location}"
 msgstr "{location}の天気"
 
@@ -58767,7 +58777,7 @@ msgstr "{location}の天気"
 msgid "Weather forecast"
 msgstr "天気予報"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"
 msgstr "天気を利用できません：{error}"
 
@@ -59473,7 +59483,7 @@ msgstr "幅"
 msgid "Will inherit after saving"
 msgstr "保存後に継承されます"
 
-#: src/components/clio/a2ui-weather.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-weather.tsx
 msgid "Wind {speed} {unit}"
 msgstr "風速{speed} {unit}"
 
@@ -59632,7 +59642,7 @@ msgstr "ワークベンチのリスト"
 msgid "workflow"
 msgstr "ワークフロー"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 #: src/components/clio/flow-tool-presentation.ts
 #: src/lib/composer-reference-domain.ts
 #: src/widget-gallery-demos.ts
@@ -59659,11 +59669,11 @@ msgstr "ワークフローの実行"
 msgid "Workflow run, restarted"
 msgstr "ワークフローの実行（再開）"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Workflow steps"
 msgstr "ワークフローのステップ"
 
-#: src/components/clio/a2ui-workflow-catalog.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-workflow-catalog.tsx
 msgid "Workflow unavailable"
 msgstr "ワークフローを利用できません"
 
@@ -60168,8 +60178,8 @@ msgstr "x {xRange}、y {yRange}"
 msgid "X11 session"
 msgstr "X11 セッション"
 
-#: src/components/clio/a2ui-map-data-source.tsx
-#: src/components/reui/date-selector.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map-data-source.tsx
+#: ../packages/view-kit/src/react/reui/date-selector.tsx
 msgid "Year"
 msgstr "年"
 
@@ -60212,7 +60222,7 @@ msgctxt "delegate outcome"
 msgid "yielded"
 msgstr "制御を返却"
 
-#: src/components/clio/status.tsx
+#: ../packages/view-kit/src/react/status.tsx
 msgid "Yielded"
 msgstr "移譲済み"
 
@@ -60829,12 +60839,12 @@ msgstr "因果グラフを拡大"
 msgid "Zoom causal graph out"
 msgstr "因果グラフを縮小"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/science-map.tsx
-#: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom in"
 msgstr "ズームイン"
@@ -60847,7 +60857,7 @@ msgstr "拡大"
 msgid "Zoom in, out"
 msgstr "拡大、縮小"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Zoom in. Scroll over the diagram to zoom, drag to pan"
 msgstr "拡大。図の上でスクロールしてズーム、ドラッグして移動します"
 
@@ -60855,12 +60865,12 @@ msgstr "拡大。図の上でスクロールしてズーム、ドラッグして
 msgid "Zoom or pan the map."
 msgstr "地図をズームまたは移動してください。"
 
-#: src/components/clio/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
-#: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/science-map.tsx
-#: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom out"
 msgstr "ズームアウト"
@@ -60869,18 +60879,18 @@ msgstr "ズームアウト"
 msgid "Zoom Out"
 msgstr "縮小"
 
-#: src/components/clio/mermaid-diagram.tsx
+#: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
 msgid "Zoom out. Scroll over the diagram to zoom, drag to pan"
 msgstr "縮小。図の上でスクロールしてズーム、ドラッグして移動します"
 
-#: src/components/clio/a2ui-map.tsx
-#: src/components/clio/a2ui-mesh-viewport.tsx
-#: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/chart-zoom-actions.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-map.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-raster-viewport.tsx
+#: ../packages/view-kit/src/a2ui/chart-zoom-actions.tsx
 msgid "Zoom to selection"
 msgstr "選択範囲にズーム"
 
-#: src/components/clio/a2ui-chart.tsx
+#: ../packages/view-kit/src/a2ui/a2ui-chart.tsx
 msgid "Zoom unavailable: selected rows have no numeric x and y values."
 msgstr "ズームできません：選択した行に数値のxとyの値がありません。"
 

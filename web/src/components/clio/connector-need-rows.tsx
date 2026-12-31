@@ -3,7 +3,7 @@ import { KeyRoundIcon, LogInIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,

@@ -10,14 +10,14 @@ import { ndpSearchText } from './use-ndp-catalog';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@clio/view-kit/react/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   Command,
   CommandEmpty,
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
+} from '@clio/view-kit/react/command';
 import { t } from '@lingui/core/macro';
 
 export type NDPOrganizationChoice = { id: string; endpoint_id: string };

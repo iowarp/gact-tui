@@ -11,7 +11,7 @@ import { mcpServiceEntries } from '@/lib/mcp-service-entries';
 import { serviceEntryTitle, serviceKind } from '@/lib/mcp-service-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { MCP_PREPARING_POLL_MS } from '@/lib/runtime-limits';
-import { newItemKey } from '@/lib/settings-row-keys';
+import { newItemKey } from '@clio/view-kit/a2ui/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CredentialLocationRow } from './credential-location-row';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';

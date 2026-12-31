@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colormapRgb } from '@/theme/data-scales';
+import { colormapRgb } from '@clio/view-kit/a2ui/data-scales';
 import {
   hexRgb,
   overlayCategories,
@@ -7,7 +7,7 @@ import {
   paintRaster,
   rasterCsv,
   type Rgb,
-} from './raster-overlay';
+} from '@clio/view-kit/a2ui/raster-overlay';
 
 const RED: Rgb = [255, 0, 0];
 const BLUE: Rgb = [0, 0, 255];

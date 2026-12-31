@@ -25,7 +25,7 @@ import { providerGroupStatus, type ProviderGroup } from './model-picker-model';
 import { ModelSelectField } from './model-select-field';
 import { SaveBar } from './primitives/save-bar';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { ReasoningLevelSegmented } from './reasoning-level-segmented';
 import {
   modelSettingsUpdate,

@@ -26,14 +26,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { ClioArchivedSessionsDialog } from '@/components/clio/archived-sessions-dialog';
 import { ExternalAgentSettings } from '@/components/clio/external-agent-settings';

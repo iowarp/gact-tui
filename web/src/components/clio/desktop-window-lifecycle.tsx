@@ -14,7 +14,7 @@ import { Checkbox } from '@clio/view-kit/react/checkbox';
 import { Spinner } from '@clio/view-kit/react/spinner';
 import { useDesktopZoom } from '@/hooks/use-desktop-zoom';
 import { vocab } from '@/lib/brand-vocabulary';
-import { isMacOS, isWindows } from '@/lib/platform';
+import { isMacOS, isWindows } from '@clio/view-kit/react/platform';
 import { countRunningSessions } from '@/lib/running-sessions';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';

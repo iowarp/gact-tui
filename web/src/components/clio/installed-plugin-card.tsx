@@ -9,7 +9,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { LOCAL_MARKETPLACE } from '@/lib/extension-library-entries';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { cardRows, isEmptyDifference } from '@/lib/plugin-card-text';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
@@ -19,7 +19,7 @@ import { PluginCard } from './plugin-card';
 import { PluginSettingsForm } from './plugin-settings-form';
 import { viewEngine } from './plugin-view/view-engine';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ph, plural, t } from '@lingui/core/macro';
 
 const { agent } = vocab;

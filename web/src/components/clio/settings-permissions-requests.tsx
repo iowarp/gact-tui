@@ -4,7 +4,7 @@ import { KeyRoundIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import {
   legacyToolCallName,
   permissionOperationLabel,
@@ -12,7 +12,7 @@ import {
 } from './permission-operation-labels';
 import { permissionReasonText, permissionSummaryText } from './permission-request-text';
 import { ItemList, ItemRow } from './primitives/item-row';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { RULE_COLUMNS } from './settings-access-rule-model';
 import { GroupEmptyLine, GroupErrorLine } from './settings-permissions-lines';
 import { StateView } from '@clio/view-kit/react/state-view';

@@ -1,9 +1,9 @@
 import { useId, useMemo, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { plural, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 interface ArchiveFile {
   archive_path: string;

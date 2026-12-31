@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import clioWorkspaceCatalog from '@/test-fixtures/a2ui/v0_9_1/catalogs/clio-workspace/v1/catalog.json';
-import { KERNEL_COMPONENTS } from './kernel-catalog';
+import { KERNEL_COMPONENTS } from './app-catalog';
 
 /**
  * G2 (#23): the client kernel catalog caps Grid `gap`/`columns` at 12 while

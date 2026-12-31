@@ -17,7 +17,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ResourceLoading, ResourceUnavailable } from './resource-states';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t, ph } from '@lingui/core/macro';
 
 // Dagre loads once a lineage graph is actually shown.

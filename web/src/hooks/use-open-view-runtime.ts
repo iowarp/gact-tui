@@ -9,8 +9,8 @@ import {
   setActiveA2uiOpenViewRuntime,
   useStudyViewFocus,
   type A2uiOpenViewRuntime,
-  type ViewSelection,
 } from '@/lib/a2ui/open-view';
+import type { ViewSelection } from '@clio/view-kit/a2ui/view-selection';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { subscribeWorkbenchReveal } from '@/lib/streaming/workbench-reveal';
 import { ph, t } from '@lingui/core/macro';

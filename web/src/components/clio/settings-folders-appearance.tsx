@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { WORKSPACE_COLOURS, WORKSPACE_ICONS, workspaceIcon } from './settings-folders-model';
 import { t } from '@lingui/core/macro';
 

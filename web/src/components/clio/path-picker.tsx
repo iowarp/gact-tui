@@ -14,9 +14,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@clio/view-kit/react/input-group';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { vocab } from '@/lib/brand-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';

@@ -13,7 +13,7 @@ import { AddIcon, DeleteIcon, RefreshIcon } from '@clio/view-kit/react/icon-voca
 import { listedPeers, lockedSentence, peerFailure, type Peer, type PeerField } from '@/lib/peers';
 import { pluginNameResolver } from '@/lib/plugin-presentation';
 import { ROW_STATE_WRAP } from '@/lib/settings-fold';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';

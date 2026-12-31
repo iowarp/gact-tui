@@ -1,7 +1,7 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { isLocalServerPreset, normalizeServerAddress } from '@/lib/local-servers';
 import { t, ph } from '@lingui/core/macro';

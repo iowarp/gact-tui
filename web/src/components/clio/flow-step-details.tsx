@@ -37,7 +37,7 @@ import {
 import { StepFolder } from './node-folder';
 import { delegationPrompt, isParentDelegation } from './parent-delegation';
 import { isQuestionWaitTool } from './question-tool-presentation';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { ClioToolInvocation } from './tool-invocation';
 import { TranscriptReasoningPassage } from './transcript-reasoning-passage';
 import { ph, plural, t } from '@lingui/core/macro';

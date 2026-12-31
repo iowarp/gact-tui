@@ -11,7 +11,7 @@ import {
   type Peer,
 } from '@/lib/peers';
 import { cn } from '@clio/view-kit/react/cn';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { PeerKeptCard } from './settings-peer-kept-card';
 import { t } from '@lingui/core/macro';

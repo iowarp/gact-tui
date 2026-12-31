@@ -1,4 +1,4 @@
-import { type CodeLanguage, languageForPath } from './code-language';
+import { type CodeLanguage, languageForPath } from '@clio/view-kit/react/code-language';
 import { t } from '@lingui/core/macro';
 
 /** One output a notebook cell keeps, reduced to what the reader can show. */

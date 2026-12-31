@@ -31,7 +31,7 @@ import {
   type ScienceFileReference,
 } from './science-log-sources';
 import { PaneResizeHandle } from './science-marks';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { t, ph } from '@lingui/core/macro';
 
 export interface ScienceLogListProps {

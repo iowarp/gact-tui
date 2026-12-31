@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { FileViewerAction, FileViewerContentsReader } from './file-viewer-action-context';
+import type { FileViewerAction, FileViewerContentsReader } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import type { RendererModes } from './file-viewer-modes';
 
 /** Keeps one entry per registering renderer, unchanged when the contents are the same. */

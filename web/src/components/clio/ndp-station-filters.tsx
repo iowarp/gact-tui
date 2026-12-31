@@ -1,5 +1,5 @@
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import type { NDPRecord } from './ndp-endpoint-data';
 import { t } from '@lingui/core/macro';
 

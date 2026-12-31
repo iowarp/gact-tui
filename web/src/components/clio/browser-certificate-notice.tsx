@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 /** The certificate's facts, for the hover card and the screen reader. */
 function certificateFacts(certificate: BrowserCertificate): string[] {

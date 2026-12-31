@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useAuthSubjects } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
@@ -34,11 +34,11 @@ import { SignInErrorAlert } from './sign-in-error-alert';
 import { SlotButton } from './extension-parts';
 import type { ObsidianChoice } from './obsidian-source-form';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { SettingsSourceConnect } from './settings-source-connect';

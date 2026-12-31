@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { CircleOffIcon } from 'lucide-react';
 import { serverOwnerName, serverSurfaceReason } from '@/lib/a2ui/server-surface';
 import type { ServerSurfaceRefusal } from '@/lib/a2ui/server-surface-refusals';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 
 /**
  * A plugin view CLIO would not show (HS1): one quiet line where the view would

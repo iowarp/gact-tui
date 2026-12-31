@@ -20,7 +20,7 @@ import {
   VIEWER_DEFERRED_ATTRIBUTE,
   VIEWER_OFFSCREEN_ATTRIBUTE,
   withGatedViewersMounted,
-} from './viewer-capture-mount';
+} from '@clio/view-kit/a2ui/viewer-capture-mount';
 
 interface VisualNode extends HTMLElement {
   __clioMap?: MapLibreMap;

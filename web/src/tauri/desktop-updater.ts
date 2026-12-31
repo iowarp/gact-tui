@@ -14,7 +14,7 @@ import {
   BACKGROUND_UPDATE_CHECK_MIN_INTERVAL_MS,
   UPDATE_CHECK_TIMEOUT_MS,
 } from '@/lib/runtime-limits';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { compareReleaseVersions, displayReleaseVersion, releaseTag } from '@/lib/release-version';
 import {

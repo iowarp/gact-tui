@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { WindowShell } from '@/components/clio/primitives/dialog-frame';
+import { WindowShell } from '@clio/view-kit/react/dialog-frame';
 import { FrameClioMenu } from '@/components/clio/frame-clio-menu';
 import { WindowLinkBrowser } from '@/components/clio/plugin-page-browser';
 import { StateView } from '@clio/view-kit/react/state-view';

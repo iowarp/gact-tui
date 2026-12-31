@@ -179,6 +179,20 @@ export async function allowBasicCatalog(
   });
 }
 
+/** Take that plugin away again: one stack serves every spec, and the next may start with none. */
+export async function removeBasicCatalog(request: APIRequestContext): Promise<void> {
+  const { plugins } = await apiJson<{ plugins: { ref: string }[] }>(
+    request,
+    'GET',
+    '/v1/plugins/mine',
+  );
+  const made = plugins.find(({ ref }) => ref.split('/').at(-1) === BASIC_CATALOG_PLUGIN);
+  if (!made) return;
+  const ref = encodeURIComponent(made.ref);
+  const removed = await request.delete(`${agentUrl}/v1/plugins/mine?ref=${ref}`);
+  expect(removed.ok(), await removed.text()).toBe(true);
+}
+
 /**
  * Connect every page of the test to the real agent, and fail the test on any page
  * error. Console errors and failed requests are not failures by themselves: a real

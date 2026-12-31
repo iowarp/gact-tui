@@ -9,17 +9,17 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { useObjectUrl } from '@/hooks/use-object-url';
+import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
 import { OverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { cn } from '@clio/view-kit/react/cn';
-import { FileViewerInformationHost } from './file-viewer-context';
-import { useFileViewerFacts } from './file-viewer-facts';
+import { FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
+import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { ResourceLoading, ViewerReadError } from './resource-states';
-import { downloadBytes } from './surface-export';
-import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
-import { ViewerToolbarHost } from './viewer-toolbar-context';
-import { ViewerZoomControls } from './viewer-zoom-controls';
-import { themedSvgBytes, useHtmlPreviewTheme } from './html-preview-theme';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
+import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
+import { ViewerZoomControls } from '@clio/view-kit/a2ui/viewer-zoom-controls';
+import { themedSvgBytes, useHtmlPreviewTheme } from '@clio/view-kit/a2ui/html-preview-theme';
 import { useElementFullscreen } from './use-element-fullscreen';
 import { t } from '@lingui/core/macro';
 

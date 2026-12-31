@@ -1,7 +1,7 @@
 import type { SearchAllowance, SearchSource, WebSearchSource } from '@clio/core/v3';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatClockTime, formatLocale, formatNumber } from '@/lib/locale-format';
+import { formatClockTime, formatLocale, formatNumber } from '@clio/view-kit/react/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /** A search source's state in words, with the tone its status mark carries. */

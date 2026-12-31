@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Frame, FrameHeader, FramePanel, FrameTitle } from '@/components/reui/frame';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { cn } from '@clio/view-kit/react/cn';
 import { useHasConnection } from '@/providers/connection-provider';
@@ -59,7 +59,7 @@ import {
   McpAppCommentsIcon,
   McpAppRegionLayer,
 } from './comments/mcp-app-comments';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import {
   McpAppBlankNotice,
   McpAppFrameMenu,
@@ -74,7 +74,7 @@ import {
   type ReportedPaint,
 } from './mcp-app-first-paint';
 import { t } from '@lingui/core/macro';
-import { formatClockTime } from '@/lib/locale-format';
+import { formatClockTime } from '@clio/view-kit/react/locale-format';
 import {
   EMBED_IFRAME_FILL_CLASS,
   EMBED_IFRAME_INLINE_CLASS,

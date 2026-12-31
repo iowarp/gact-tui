@@ -1,10 +1,10 @@
 import { useContext, useEffect, useMemo, useRef, type ClipboardEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ThemedToken } from 'shiki';
-import type { CodeLanguage } from '@/lib/code-language';
-import { TokenSpan } from '@/components/ai-elements/code-block';
+import type { CodeLanguage } from '@clio/view-kit/react/code-language';
+import { TokenSpan } from '@clio/view-kit/react/code-block';
 import { cn } from '@clio/view-kit/react/cn';
-import { indentColumns, leadingWhitespace, splitIndent } from '@/lib/source-indent';
+import { indentColumns, leadingWhitespace, splitIndent } from '@clio/view-kit/react/source-indent';
 import { SourceWindowContext } from '@/lib/source-window';
 import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { useChunkedHighlight } from './source-highlight';

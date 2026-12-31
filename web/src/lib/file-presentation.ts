@@ -1,6 +1,6 @@
 import { getFileType, getFileTypeColor } from '@/components/reui/file-type';
 import { cn } from '@clio/view-kit/react/cn';
-import { languageForPath } from './code-language';
+import { languageForPath } from '@clio/view-kit/react/code-language';
 
 /** Use the original filename, with MIME fallback for extensionless files. */
 export function fileIdentityType(name: string, mediaType = ''): string {

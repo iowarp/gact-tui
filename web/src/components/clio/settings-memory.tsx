@@ -37,7 +37,7 @@ import { MemoryInbox } from './memory-inbox';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { RuntimeSettingsPanel } from './settings-runtime';

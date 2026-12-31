@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useTheme } from '@/providers/appearance-provider';
-import { Toaster as Sonner, toast, type ToasterProps } from 'sonner';
+import { Toaster as Sonner, type ToasterProps } from 'sonner';
 import { CheckIcon, CircleAlertIcon, Loader2Icon, TriangleAlertIcon } from 'lucide-react';
 import { CloseIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t } from '@lingui/core/macro';
@@ -130,17 +129,4 @@ function ToastDetailsDescription({ description, detail }: { description: string;
   );
 }
 
-/**
- * A dialog takes over from the notices shown before it opened: a toast left
- * over from the action that led here would otherwise sit on the dialog's
- * title or actions. Toasts raised while the dialog is open still show.
- */
-/* Render it inside the dialog's content, which mounts only while it is open. */
-function DismissToastsOnOpen() {
-  useEffect(() => {
-    toast.dismiss();
-  }, []);
-  return null;
-}
-
-export { DismissToastsOnOpen, ToastDetailsDescription, Toaster };
+export { ToastDetailsDescription, Toaster };

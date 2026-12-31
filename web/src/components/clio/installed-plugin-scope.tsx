@@ -18,7 +18,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { recentSessionsWith } from '@/lib/session-pages';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t } from '@lingui/core/macro';
 
 const LABELS: Record<PluginAppliesTo, string> = {

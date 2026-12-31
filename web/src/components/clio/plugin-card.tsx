@@ -31,7 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import {
   authorSays,
   cardRows,
@@ -48,7 +48,7 @@ import {
 import { cn } from '@clio/view-kit/react/cn';
 import { PluginApprovals } from './plugin-approvals';
 import { PluginSignIns } from './plugin-sign-ins';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ph, t } from '@lingui/core/macro';
 
 const ICONS: Record<CardRowId, LucideIcon> = {

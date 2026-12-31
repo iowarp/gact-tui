@@ -1,6 +1,6 @@
 import type { OperationReuse } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { t, ph } from '@lingui/core/macro';
 
 /** What the service measured or reported, never a guess. Every field is optional. */

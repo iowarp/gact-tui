@@ -1,6 +1,6 @@
 import type { ManagedServiceDefinition } from '@clio/core/v3';
 import { ActivityIcon, NetworkIcon, PackageIcon } from 'lucide-react';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { BrandIcon } from './brand-icon';
 import { vocab } from '@/lib/brand-vocabulary';
 import { managedServiceStatus } from '@/lib/managed-service-status';

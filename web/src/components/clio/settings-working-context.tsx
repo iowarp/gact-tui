@@ -1,4 +1,4 @@
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { formatTokens, modelEffectiveContext } from './context-control-model';
 import { SettingsChoice, SettingsRow } from './settings-row';
 import type { WorkingContextState } from './use-working-context';

@@ -4,9 +4,9 @@ import type { Artifact, StreamEntry } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { describeStream, streamRowsQueryPrefix, useStreamLease } from './table-query-rows';
+import { describeStream, streamRowsQueryPrefix, useStreamLease } from '@clio/view-kit/a2ui/table-query-rows';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatLocale, formatNumber } from '@/lib/locale-format';
+import { formatLocale, formatNumber } from '@clio/view-kit/react/locale-format';
 
 /** The most entries the panel reads at once (a stream's window is at most 1,000). */
 const STREAM_PANEL_ENTRIES = 200;

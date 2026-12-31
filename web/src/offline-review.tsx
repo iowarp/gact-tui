@@ -82,7 +82,7 @@ import {
 import { artifactDisplayName } from './lib/dashboard-presentation';
 import { cn } from '@clio/view-kit/react/cn';
 import { plural, t } from '@lingui/core/macro';
-import { formatDateTime } from './lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 
 const { product } = vocab;
 

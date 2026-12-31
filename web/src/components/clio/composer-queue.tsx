@@ -7,13 +7,13 @@ import { toast } from 'sonner';
 import { composerFailureReason, unreadableReply } from './composer-failure';
 import { Sortable } from '@/components/reui/sortable';
 import { Button } from '@clio/view-kit/react/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import type { SavedDraft } from '@/lib/composer-saved-drafts';
 import { COMPOSER_QUEUE_VIEWPORT_MAX_HEIGHT_PX } from '@/lib/runtime-limits';
 import { QueuedMessageRow } from './composer-queue-row';
 import { SavedDraftRow } from './composer-saved-draft-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { plural, t, ph } from '@lingui/core/macro';
 
 /** Queue state and actions passed through the shared composer. */

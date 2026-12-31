@@ -8,10 +8,10 @@ import {
   AttachmentHoverCardContent,
   AttachmentHoverCardTrigger,
 } from '@/components/ai-elements/attachments';
-import { useObjectUrl } from '@/hooks/use-object-url';
+import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { FileTypeIcon } from './file-type-icon';
 import {
   AttachedFolderIcon,
@@ -22,8 +22,8 @@ import {
   hostFolderStatement,
 } from './host-folder';
 import { PathText } from './path-text';
-import { TechnicalDetails } from './technical-details';
-import { downloadBytes } from './surface-export';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { resourceAvailability, resourcePipelineStages } from './resource-availability';
 import {

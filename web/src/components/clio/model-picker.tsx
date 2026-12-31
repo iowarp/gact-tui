@@ -9,8 +9,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import type { ClioModelOption } from '@/lib/model-options';

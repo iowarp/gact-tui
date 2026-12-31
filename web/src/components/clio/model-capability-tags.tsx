@@ -1,4 +1,4 @@
-import { Badge } from '@/components/reui/badge';
+import { Badge } from '@clio/view-kit/react/reui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   modelCapabilityTagLabel,

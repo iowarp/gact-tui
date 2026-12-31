@@ -16,10 +16,10 @@ import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin'
 import { useRepository } from '@/hooks/use-repository';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { memoryQueryKeys } from '@/lib/memory-cache';
-import { downloadBlob } from './surface-export';
+import { downloadBlob } from '@clio/view-kit/a2ui/surface-export';
 import type { TagTone } from './primitives/tag';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 const TIME_FORMAT = new Intl.DateTimeFormat(formatLocale(), {
   dateStyle: 'medium',

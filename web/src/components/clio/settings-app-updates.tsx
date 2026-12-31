@@ -10,12 +10,12 @@ import { useState, useSyncExternalStore } from 'react';
 import { DownloadIcon, LoaderCircleIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@clio/view-kit/react/button';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@clio/view-kit/react/progress';
 import { Switch } from '@/components/ui/switch';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { setUpdateChannel, useUpdateChannel } from '@/lib/update-channel';
 import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { displayReleaseVersion } from '@/lib/release-version';
 import {
   checkForDesktopUpdate,
@@ -27,13 +27,13 @@ import {
   subscribeDesktopUpdate,
   type DesktopUpdateProgress,
 } from '@/tauri/desktop-updater';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { RefreshButton } from './refresh-button';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { desktopCheckIssue, versionCheckIssueDetail } from './version-check-issue';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { t, ph } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 type UpdateKind =
   | 'unknown'

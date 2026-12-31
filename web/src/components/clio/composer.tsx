@@ -34,7 +34,7 @@ import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
 import { useSpotterModelSelection } from '@/hooks/use-spotter-model-selection';
 import { cn } from '@clio/view-kit/react/cn';
 import { COMPOSER_ATTACHMENT_MAX_BYTES } from '@/lib/composer-paste';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { compactModelName, type ClioModelOption } from '@/lib/model-options';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import {
@@ -86,7 +86,7 @@ import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
 import { AddToVocabularyPopover } from './add-to-vocabulary';
 import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
 import { plural, t, ph } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 export type { ClioComposerProps } from './composer-types';
 

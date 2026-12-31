@@ -2,7 +2,7 @@ import type { LanguageModelPreset } from '@clio/core/v3';
 import { LoaderCircleIcon, ServerIcon } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { useState } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Select, SelectContent, SelectItem } from '@clio/view-kit/react/select';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import {
@@ -12,8 +12,8 @@ import {
 } from '@/lib/local-servers';
 import { tourAnchor } from '@/lib/school/anchors';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
-import { SettingsSelectField } from './model-select-field';
-import { DialogFrame } from './primitives/dialog-frame';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { SettingsRow } from './settings-row';
 import { t, ph } from '@lingui/core/macro';
 

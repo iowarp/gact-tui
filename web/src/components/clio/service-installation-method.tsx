@@ -4,7 +4,7 @@ import {
   installationMethod,
   type InstallationMethod as Method,
 } from './service-installation-model';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,

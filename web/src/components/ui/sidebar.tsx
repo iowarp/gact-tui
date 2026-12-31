@@ -2,12 +2,12 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
+import { Input } from '@clio/view-kit/react/input';
+import { Separator } from '@clio/view-kit/react/separator';
 import {
   Sheet,
   SheetContent,

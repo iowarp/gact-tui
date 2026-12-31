@@ -10,7 +10,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import { memoryErrorText } from './memory-document-helpers';
 import { MemoryPicker, MemoryScopePicker, type MemoryScopeOptions } from './memory-scope-picker';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
 import { t, ph, plural } from '@lingui/core/macro';

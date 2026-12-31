@@ -12,7 +12,7 @@ import type {
 import { openHumanQuestions } from '@/lib/inline-question';
 import { vocab } from '@/lib/brand-vocabulary';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
-import { formatCompactBytes, formatDuration } from '@/lib/format';
+import { formatCompactBytes, formatDuration } from '@clio/view-kit/react/format';
 import type { EvidenceSource } from './observability-evidence-sources';
 import { permissionTitle } from './permission-operation-labels';
 import { questionToolTitle } from './question-tool-presentation';

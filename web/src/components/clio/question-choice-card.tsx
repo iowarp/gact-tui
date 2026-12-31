@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { AskButton, AskSection } from './ask-card';
 import { AskRow, AskRows } from './ask-rows';
 import { plainQuestionText } from './question-card-model';

@@ -1,8 +1,8 @@
 import type { EffectiveParameter, GpuFact, OwnedResource, ServerParameter } from '@clio/core/v3';
 import { useRef } from 'react';
-import { Badge } from '@/components/reui/badge';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@clio/view-kit/react/reui/badge';
+import { Field, FieldDescription, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,

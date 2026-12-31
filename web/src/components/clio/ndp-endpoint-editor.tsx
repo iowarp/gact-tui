@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { NDPEndpointInput } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { ConnectedSshHostPicker } from './connected-ssh-host-picker';
 import { sshRouteHost } from '@/lib/ssh-hosts';
 import { sshTargetDefinition } from './managed-service-target-utils';

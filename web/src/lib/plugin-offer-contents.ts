@@ -1,6 +1,6 @@
 import type { PluginEntry } from '@clio/core/v3';
 import { plural, t } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 /** The connector behind an offer: its id (its server's name) and listed tool count. */
 export interface OfferedConnector {

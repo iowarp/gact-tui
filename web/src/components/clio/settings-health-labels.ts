@@ -1,4 +1,4 @@
-import type { StatusTone } from './primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { healthIntegrationTitle } from '@/lib/health-integration-title';
 import { t } from '@lingui/core/macro';
 

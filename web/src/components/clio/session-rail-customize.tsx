@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import { AddIcon, AdjustIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { Switch } from '@/components/ui/switch';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';

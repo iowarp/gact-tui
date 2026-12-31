@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import type { highlightCode } from '@/components/ai-elements/code-block';
+import type { highlightCode } from '@clio/view-kit/react/code-block';
 
 export { jsonLine } from './json-line';
 
@@ -27,7 +27,7 @@ export function useHighlightedLines(code: string, language?: string): Highlighte
     };
     const load = async () => {
       try {
-        const { highlightCode: highlight } = await import('@/components/ai-elements/code-block');
+        const { highlightCode: highlight } = await import('@clio/view-kit/react/code-block');
         const cached = highlight(code, language, (result) => apply(result.tokens));
         if (cached) apply(cached.tokens);
       } catch {

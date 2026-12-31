@@ -3,21 +3,21 @@ import { useMemo, useState } from 'react';
 import { FileIcon, ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { plural, ph, t } from '@lingui/core/macro';
-import { CodeBlock, HANGING_SOURCE_WRAP } from '@/components/ai-elements/code-block';
+import { CodeBlock, HANGING_SOURCE_WRAP } from '@clio/view-kit/react/code-block';
 import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
-import { formatBytes } from '@/lib/format';
-import { formatList, formatNumber } from '@/lib/locale-format';
+import { formatBytes } from '@clio/view-kit/react/format';
+import { formatList, formatNumber } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
-import { resolveCodeLanguage } from '@/lib/code-language';
+import { resolveCodeLanguage } from '@clio/view-kit/react/code-language';
 import { parsePrintedValue } from './python-literal';
 import { workspaceImages } from './image-reach';
 import { WorkspaceImageStrip } from './workspace-image-thumbnail';
 import { fileName } from './resource-media-types';
 import { attached, backgroundTaskLink, type PrintedLine, printedLines } from './script-run';
 import { PresentationLink } from './presentation-link';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import {
   DetailsSection,
   LONG_BLOCK_BOUND,

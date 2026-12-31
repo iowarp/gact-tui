@@ -2,7 +2,7 @@ import type { ContextControls, ProviderCatalog } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { createElement, useState, type SyntheticEvent } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import {

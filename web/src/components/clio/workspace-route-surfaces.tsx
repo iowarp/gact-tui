@@ -11,8 +11,8 @@ import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store'
 import { DeleteResourceDialog, type ResourceActions } from './resource-dialogs';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator } from './primitives/status-indicator';
-import { TechnicalDetails } from './technical-details';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { SessionWorkStatus } from './session-work';
 import { plural, t, ph } from '@lingui/core/macro';
 

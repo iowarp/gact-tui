@@ -1,7 +1,7 @@
 import { workspaceName } from '@/lib/workspace-labels';
 import type { MemorySearchHit } from '@clio/core/v3';
 import { FolderIcon, MessageSquareTextIcon } from 'lucide-react';
-import { CommandGroup, CommandItem } from '@/components/ui/command';
+import { CommandGroup, CommandItem } from '@clio/view-kit/react/command';
 import { capRows, inCommandMenuScope, type CommandMenuScope } from '@/lib/command-menu-scopes';
 import { sessionInteractionAt } from '@/lib/recent-sessions';
 import type { CommandMenuResource, CommandMenuResults } from './command-menu-results';

@@ -9,7 +9,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { PresentationNavigation } from './presentation-navigation';
 import { ConnectedSourcePicker } from './connected-source-picker';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { t, ph } from '@lingui/core/macro';
 
 /** A tool may offer setup; only a user opens this private, owner-checked surface. */

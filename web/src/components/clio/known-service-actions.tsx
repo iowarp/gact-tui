@@ -17,15 +17,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldError, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import { safeConnectionRemovalError } from '@/lib/connection';
 import type { RenameConnectionResult } from '@/providers/connection-provider';
 import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';

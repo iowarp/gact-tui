@@ -48,7 +48,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   computeSignInPath,
   useComputeSitesNeedingSignIn,
@@ -78,7 +78,7 @@ import { matchesRunState } from '@/lib/session-agent-tasks';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { cn } from '@clio/view-kit/react/cn';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { useSharedNow } from '@/lib/shared-clock';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 import { ph, plural, t } from '@lingui/core/macro';
 import {
   cancelDescription,

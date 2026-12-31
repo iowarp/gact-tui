@@ -7,18 +7,18 @@ import {
   FileViewerActionRegistry,
   FileViewerContentsRegistry,
   type FileViewerAction,
-} from '../file-viewer-action-context';
+} from '@clio/view-kit/a2ui/file-viewer-action-context';
 import {
   FileViewerFactsRegistry,
   FileViewerTitleRegistry,
   factText,
   isErrorFact,
   type FileViewerTitle,
-} from '../file-viewer-facts';
+} from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { MenuRow, assignJumpLetters } from '../primitives/menu-row';
 import { sameActions, sameFacts, sameReader, useEntryRegistry } from '../use-entry-registry';
-import { ViewerToolbarHost } from '../viewer-toolbar-context';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
 import { t } from '@lingui/core/macro';
 
 /** An action of the page in the … menu: a toggle is a checked row. */

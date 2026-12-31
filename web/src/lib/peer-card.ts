@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { ExternalAgentRequestError } from '@/lib/external-agents';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import type { PeerFailure } from '@/lib/peers';
 
 /**

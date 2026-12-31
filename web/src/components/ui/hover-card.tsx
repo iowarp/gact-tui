@@ -2,7 +2,7 @@ import * as React from "react"
 import { HoverCard as HoverCardPrimitive, Slot } from "radix-ui"
 
 import { cn } from "@clio/view-kit/react/cn"
-import { isBehindModal, subscribeToModals } from "./modal-focus"
+import { isBehindModal, subscribeToModals } from "@clio/view-kit/react/modal-focus"
 import { useOverlayContainer } from "@clio/view-kit/react/overlay-container"
 
 const HoverCardTriggerRef = React.createContext<React.RefObject<HTMLElement | null> | null>(null)

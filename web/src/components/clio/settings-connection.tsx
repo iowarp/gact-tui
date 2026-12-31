@@ -8,7 +8,7 @@ import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from '@/components/clio/primitives/item-row';
 import { JumpLabel, menuAcceleratorKeyDown } from '@/components/clio/primitives/menu-row';
 import { SaveBar } from '@/components/clio/primitives/save-bar';
-import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsSectionHeading } from '@/components/clio/settings-section-heading';
 import { Button } from '@clio/view-kit/react/button';
@@ -19,8 +19,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Input } from '@clio/view-kit/react/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   Select,
   SelectContent,
@@ -41,7 +41,7 @@ import {
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AFTER_DIALOG, announce } from '@/lib/announce';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import {
   ConnectionUserFacingError,
   InfrastructureTargetGoneError,

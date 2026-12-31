@@ -17,7 +17,7 @@ import {
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog, type EncryptedVaultDialogMode } from './encrypted-vault-dialog';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { NoticeStrip, type NoticeStripTone } from './notice-strip';
 import { ph, t } from '@lingui/core/macro';
 

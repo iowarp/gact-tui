@@ -21,10 +21,10 @@ import {
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { useFrameModes } from './primitives/frame-modes';
+import { useFrameModes } from '@clio/view-kit/react/frame-modes';
 import { HeldKeyBadge, ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, MenuAcceleratorKey, jumpLetterIndex } from './primitives/menu-row';
-import { ToolbarAction } from './viewer-toolbar';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
 import {
   FileViewerModeSlotContext,
   isSourceMode,

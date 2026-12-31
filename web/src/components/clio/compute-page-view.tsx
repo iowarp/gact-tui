@@ -23,7 +23,7 @@ import {
 } from '@/components/clio/machines/machine-compute-surface';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import {
   computeJobKey,
   disambiguateComputeJobLabels,

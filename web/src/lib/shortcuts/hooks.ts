@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import type { ShortcutDefinition } from './catalog';
-import type { KeyPlatform } from './keys';
+import type { KeyPlatform } from '@clio/view-kit/react/keys';
 import {
   detectKeyPlatform,
   getShortcut,

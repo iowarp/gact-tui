@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import { plural, t } from '@lingui/core/macro';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
-import { truncate } from '@/lib/format';
-import { formatLocale } from '@/lib/locale-format';
+import { truncate } from '@clio/view-kit/react/format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import type { RunRow } from '@/routes/runs-rows';
 
 /** The runs page's wording: its filters, footer notes and the cancel confirmation. */

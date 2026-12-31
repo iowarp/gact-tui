@@ -2,7 +2,7 @@ import type { FlowRun, SubagentRun } from '@clio/core/v3';
 import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@clio/view-kit/react/dialog';
 import {
   useFlowQuestions,
   useFlowRun,
@@ -16,7 +16,7 @@ import {
   useSessionAgentRef,
   type FlowPresentation,
 } from '@/hooks/use-flow-presentation';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { FlowDetailBand } from './flow-detail-band';
@@ -39,7 +39,7 @@ import { flowRunTitle } from './flow-tool-presentation';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, t } from '@lingui/core/macro';
 

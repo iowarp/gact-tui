@@ -5,12 +5,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/to
 import type { AttentionModeState } from '@/hooks/use-attention-mode';
 import { attentionDomainColor } from '@/lib/attention-domain-colors';
 import { formatSharePercent as pct } from '@/lib/attention-text';
-import { truncate } from '@/lib/format';
+import { truncate } from '@clio/view-kit/react/format';
 import type { AttentionHeatView } from '@/lib/attention-segment-heat';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { AttentionProfileEditor } from './attention-profile-editor';
 import { AttentionHeatViewControls } from './attention-heat-view-controls';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { FrameBar } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';

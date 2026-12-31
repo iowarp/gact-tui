@@ -1,7 +1,7 @@
 import type { GpuFact, ManagedServiceDefinition } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,
@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@clio/view-kit/react/select';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { HostPathPicker } from './host-path-picker';
 import { ServiceAccessChoice } from './managed-service-access';
 import { ManagedServiceContextControl } from './managed-service-context';
@@ -17,7 +17,7 @@ import { ServerParametersForm } from './managed-service-parameters';
 import { MonitoringImageStorage } from './monitoring-image-storage';
 import { ServiceInstallationMethod } from './service-installation-method';
 import { t, ph } from '@lingui/core/macro';
-import { sentenceGap } from '@/lib/locale-format';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 
 /** Shared definition-driven setup and reconfiguration form. Paths belong to the named host. */
 export function ManagedServiceForm({

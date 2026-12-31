@@ -32,7 +32,7 @@ import {
   type FlowVerdict,
 } from '@/components/clio/flow-run-presentation';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { plural, t, ph } from '@lingui/core/macro';
 
 /** How a run is drawn: as a railroad, or as a graph with the reason it is not a railroad. */

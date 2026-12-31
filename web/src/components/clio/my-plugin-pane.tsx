@@ -28,8 +28,8 @@ import { PluginCard } from './plugin-card';
 import { PluginChanges } from './plugin-review-dialog';
 import { PluginWindow } from './plugin-window';
 import { DetailPane } from './primitives/detail-pane';
-import { DialogFrame } from './primitives/dialog-frame';
-import { StatusIndicator } from './primitives/status-indicator';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 const { agent } = vocab;

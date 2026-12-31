@@ -1,4 +1,4 @@
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t, ph } from '@lingui/core/macro';

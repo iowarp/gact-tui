@@ -7,11 +7,11 @@ import type {
   WorkspaceResource,
   ToolInvocation,
 } from '@clio/core/v3';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@clio/view-kit/react/select';
 import { referenceKindTitle } from '@/lib/composer-reference-domain';
 import type { ClioContextTarget } from '@/lib/context-targets';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { ContextCompactionControls } from './context-compaction-controls';
 import { contextTokens } from './context-composition-model';
 import { ContextDisclosure } from './context-disclosure';

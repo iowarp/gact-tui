@@ -1,9 +1,9 @@
 import { brand } from '@brand';
 import type { Artifact, MemorySearchHit } from '@clio/core/v3';
 import { BoxIcon, FileIcon, MessageSquareTextIcon } from 'lucide-react';
-import { CommandGroup, CommandItem } from '@/components/ui/command';
+import { CommandGroup, CommandItem } from '@clio/view-kit/react/command';
 import { messageSnippetText } from '@/lib/message-snippet';
-import { formatCompactBytes } from '@/lib/format';
+import { formatCompactBytes } from '@clio/view-kit/react/format';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
 import {
   MoreResultsItem,

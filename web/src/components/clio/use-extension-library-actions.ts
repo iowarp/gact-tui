@@ -8,7 +8,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { ph, t } from '@lingui/core/macro';
 
 /** The extension library's writes: refresh after a change, reconnect an MCP server, export the private marketplace. */

@@ -23,7 +23,8 @@ import type { ChangeSettings } from './session-settings-view';
 import { SettingsGroupLabel } from './settings-row';
 import { CALLERS_ICON, PERMISSION_ICON } from './settings-tools-columns';
 import { callersOptions, permissionOptions } from './settings-tools-options';
-import { ChoicePicker, ToolFilterField, type PickerOption } from './settings-tools-picker';
+import { ToolFilterField } from './settings-tools-picker';
+import { ChoicePicker, type PickerOption } from '@clio/view-kit/react/option-picker';
 import { localizedBuiltinToolTitle } from './tool-presentation';
 import { plural, t } from '@lingui/core/macro';
 

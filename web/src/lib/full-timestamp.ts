@@ -1,4 +1,4 @@
-import { formatLocale } from './locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 // Building a formatter is costly; every row's hover time shares this one.
 const FULL = new Intl.DateTimeFormat(formatLocale(), { dateStyle: 'medium', timeStyle: 'short' });

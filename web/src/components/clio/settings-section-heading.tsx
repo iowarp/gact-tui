@@ -1,7 +1,7 @@
 import { type ReactNode, useContext } from 'react';
 import { SettingsScopeContext } from '@/lib/settings-scope-context';
 import { NARROW_HIDDEN } from '@/lib/settings-fold';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { SettingsScopeIcon } from './settings-scope-icon';
 import { t } from '@lingui/core/macro';
 

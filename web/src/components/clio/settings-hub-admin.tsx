@@ -26,7 +26,7 @@ import {
 import { PolicyLockBadge } from './policy-lock-badge';
 import { PolicyWizardDialog } from './policy-wizard-dialog';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { SettingsLoadError } from './settings-health-load-error';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';

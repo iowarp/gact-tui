@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { SearchSource } from '@clio/core/v3';
 import { KeyRoundIcon } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ExternalLink } from '@/components/ui/external-link';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { searchSourceText } from '@/lib/search-source-text';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { t } from '@lingui/core/macro';
 
 /**

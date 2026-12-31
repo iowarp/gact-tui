@@ -6,12 +6,12 @@ import { toast } from 'sonner';
 import type { CommentTarget, LatexOutlineNode, LatexReport } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
-import { useContainerQuery } from '@/hooks/use-container-query';
+import { useContainerQuery } from '@clio/view-kit/react/use-container-query';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
-import { useSharedNow } from '@/lib/shared-clock';
+import { useSharedNow } from '@clio/view-kit/react/shared-clock';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CommentCapture } from './comments/comment-capture';
 import { commentTargetKey } from './comments/comment-session';
@@ -19,12 +19,12 @@ import { pdfRegionAnchor } from './comments/region-anchors';
 import type { PdfHighlight } from './document-pdf-viewer';
 import { FileModeControls } from './file-mode-controls';
 import { FileViewerModeSlotContext } from './file-viewer-modes';
-import { FileViewerInformationHost } from './file-viewer-context';
+import { FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
 import {
   FileViewerFactsRegistry,
   errorFact,
   useFileViewerTitle,
-} from './file-viewer-facts';
+} from '@clio/view-kit/a2ui/file-viewer-facts';
 import { LatexFacts, LatexFormat, LatexFrame } from './latex-frame-controls';
 import { LatexListSections } from './latex-list';
 import {
@@ -43,8 +43,8 @@ import { LatexSplitPane } from './latex-split-pane';
 import { ClioPdfPreview } from './pdf-preview';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { ViewerToolbarContent } from './viewer-toolbar';
-import { ViewerToolbarHost } from './viewer-toolbar-context';
+import { ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
 import { matchesListQuery, useWorkbenchListSearch } from './workbench-list-search';
 import { WorkbenchTabList } from './workbench-tab-list';
 import { WorkbenchTabListSlot } from './workbench-tab-list-context';

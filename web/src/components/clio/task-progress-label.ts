@@ -1,5 +1,5 @@
 import { plural, t } from '@lingui/core/macro';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 
 /** "12 entries", "3 / 10 entries indexed": counted against the total when one is known. */
 function entriesLabel(done: number, total: number | undefined, indexed: boolean): string {

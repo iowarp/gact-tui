@@ -7,7 +7,7 @@ import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { recentSessionsWith } from '@/lib/session-pages';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { SettingsSelectField } from './model-select-field';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
 import { SettingsRow } from './settings-row';
 import { useSourceWorkOwner } from './source-work-owner';
 import { t } from '@lingui/core/macro';

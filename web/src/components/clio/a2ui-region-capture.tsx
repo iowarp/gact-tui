@@ -4,9 +4,9 @@ import {
   geographicBounds,
   mapSurface,
   type CaptureSurface,
-  type CaptureTarget,
   type Region,
 } from './a2ui-region-evidence';
+import type { CaptureTarget } from '@clio/view-kit/a2ui/host';
 export type { CaptureSurface } from './a2ui-region-evidence';
 import { attachCommentSession } from './comments/comment-model';
 import { a2uiAttachment } from './comments/a2ui-attachment';
@@ -15,7 +15,6 @@ import { isAppFrame, paintAppFrames } from './a2ui-app-capture';
 import { CommentControls } from './comments/comment-controls';
 import { CommentEditor, type ScreenBox } from './comments/comment-editor';
 import {
-  createContext,
   useContext,
   useCallback,
   useEffect,
@@ -29,23 +28,15 @@ import {
 import { createPortal } from 'react-dom';
 import { Button } from '@clio/view-kit/react/button';
 import { useModelImageInput } from '@/lib/model-image-input';
-import { SurfaceAttentionContext } from '@/lib/a2ui/attention-selection';
+import { SurfaceAttentionContext } from '@/lib/a2ui/attention-context';
+import { A2uiRegionCaptureContext } from '@/lib/a2ui/region-capture-context';
 import { imageAttentionRegion } from '@/lib/a2ui/attention-selection-coordinates';
-import { InfoTip } from './info-tip';
-import { mapPngBlob } from './map-export';
-import type { MapDebugSurface } from './scientific-map-view';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
+import { mapPngBlob } from '@clio/view-kit/a2ui/map-export';
+import type { MapDebugSurface } from '@clio/view-kit/a2ui/scientific-map-view';
 import { readThemeColor, readThemeFont } from '@clio/view-kit/react/theme-values';
-import { isTransparentColor } from './surface-export';
+import { isTransparentColor } from '@clio/view-kit/a2ui/surface-export';
 import { ph, plural, t } from '@lingui/core/macro';
-
-interface CaptureContext {
-  allowed: boolean;
-  start: (target: CaptureTarget) => void;
-  selectingComponentId?: string;
-}
-
-// oxlint-disable-next-line react/only-export-components
-export const A2uiRegionCaptureContext = createContext<CaptureContext | undefined>(undefined);
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

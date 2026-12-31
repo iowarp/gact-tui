@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { useTransformRecord } from '@/hooks/use-science-log';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 import { lineage, sourceFiles, type LineageRow, type SourceFile } from './science-log-model';
 import { humanizeToolName, summarizeCallAction } from './science-log-explorer';
 import { t, ph } from '@lingui/core/macro';

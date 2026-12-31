@@ -19,15 +19,15 @@ import {
   failureText,
   fieldText,
 } from '@/lib/behavior-activity';
-import { formatDuration } from '@/lib/format';
-import { formatClockTime, formatDateTime, formatNumber } from '@/lib/locale-format';
+import { formatDuration } from '@clio/view-kit/react/format';
+import { formatClockTime, formatDateTime, formatNumber } from '@clio/view-kit/react/locale-format';
 import { behaviorSource } from '@/lib/plugin-card-text';
 import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { BehaviorModeList } from './behavior-modes';
 import { PluginWindow } from './plugin-window';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { plural, t } from '@lingui/core/macro';
 
 /** Rows shown at first, and with each "Show more". */

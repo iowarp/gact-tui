@@ -22,9 +22,9 @@ import { INLINE_PREVIEW_MAX_BYTES, VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime
 import { WorkspaceFileLineage } from './artifact-lineage-view';
 import { ClioDocumentWorkspace } from './document-workspace';
 import { PREPARING_PDF_EXPORT } from './document-open-menu';
-import { useFileViewerActions } from './file-viewer-action-context';
+import { useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { ClioPdfPreview } from './pdf-preview';
-import { PendingPageReadout, PendingZoomControls } from './viewer-zoom-controls';
+import { PendingPageReadout, PendingZoomControls } from '@clio/view-kit/a2ui/viewer-zoom-controls';
 import {
   ResourceLoading,
   ViewerNoPreview,

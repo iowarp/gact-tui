@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import {
   Select,
   SelectContent,
@@ -25,8 +25,8 @@ import { NDPDatasetRow } from './ndp-dataset-row';
 import { useNdpCatalog } from './use-ndp-catalog';
 import { NDPOrganizationFilter } from './ndp-organization-filter';
 import { NDPEndpointPanel } from './ndp-endpoint-panel';
-import { InfoTip } from './info-tip';
-import { formatNumber } from '@/lib/locale-format';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 import { plural, t } from '@lingui/core/macro';
 
 type Selection = { dataset: NDPDataset; ids: string[] };

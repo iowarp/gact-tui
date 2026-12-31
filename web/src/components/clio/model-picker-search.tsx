@@ -17,7 +17,7 @@ import { ModelPickerAnchors, ModelPickerFieldTokens } from './model-picker-ancho
 import { ModelPickerFacetPanel, type FacetPanelHandle } from './model-picker-facet-panel';
 import { rangeFilterSections } from './model-picker-filter-ranges';
 import { ModelPickerQuickStrip } from './model-picker-quick-strip';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { t, ph } from '@lingui/core/macro';
 
 interface ModelPickerSearchProps {

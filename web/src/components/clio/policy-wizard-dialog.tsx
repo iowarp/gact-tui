@@ -35,9 +35,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@clio/view-kit/react/dialog';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -47,12 +47,12 @@ import {
   useProbeCollectorUrl,
 } from '@/hooks/use-policy-telemetry';
 import { vocab } from '@/lib/brand-vocabulary';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import {
   formatRemovedItemsSummary,
   getProviderOptions,
@@ -61,9 +61,9 @@ import {
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyPayloadPreview } from './policy-payload-preview';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { Tag } from './primitives/tag';
-import { downloadText } from './surface-export';
+import { downloadText } from '@clio/view-kit/a2ui/surface-export';
 
 interface PolicyWizardDialogProps {
   open: boolean;

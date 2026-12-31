@@ -31,11 +31,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import type { RuntimePackagesState } from '@/hooks/use-runtime-packages';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { NPM_DEPENDS_ON_PYTHON } from '@/lib/managed-packages-preparation';
 import { DeleteIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { formatDateTime, formatList } from '@/lib/locale-format';
+import { formatDateTime, formatList } from '@clio/view-kit/react/locale-format';
 import { InfraRow } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { IconButton } from '@clio/view-kit/react/icon-button';
@@ -59,7 +59,7 @@ import {
   versionAndActor,
 } from './runtime-package-labels';
 import { ClioRelativeTime } from './relative-time';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;

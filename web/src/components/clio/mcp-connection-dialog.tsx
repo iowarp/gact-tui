@@ -17,7 +17,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
@@ -28,12 +28,12 @@ import { connectorStatus } from '@/lib/connector-presentation';
 import { formatStructuredError } from './settings-tools-section';
 import { cn } from '@clio/view-kit/react/cn';
 import { EnvironmentTable } from './environment-table';
-import { SettingsSelectField } from './model-select-field';
-import { DialogFrame } from './primitives/dialog-frame';
+import { SettingsSelectField } from '@clio/view-kit/react/select-field';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { SettingsRow } from './settings-row';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { tourAnchor } from '@/lib/school/anchors';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ph, plural, t } from '@lingui/core/macro';

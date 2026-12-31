@@ -12,7 +12,7 @@ import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
 import { holdModalBodyPointerEvents } from '@clio/view-kit/react/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { wrapOptionTabInModals } from '@/components/ui/modal-focus';
+import { wrapOptionTabInModals } from '@clio/view-kit/react/modal-focus';
 import { installWindowChromeMetrics } from '@/tauri/window-chrome';
 
 holdModalBodyPointerEvents();

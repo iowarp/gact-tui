@@ -14,13 +14,13 @@ import {
 import { CloseIcon, DeleteIcon, InfoIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { registryModelTags } from '@/lib/registry-model-tags';
 import { displayedTags } from '@/lib/model-capability-tags';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@clio/view-kit/react/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@clio/view-kit/react/dialog';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -37,7 +37,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { ClioRelativeTime } from './relative-time';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { ModelCapabilityTags } from './model-capability-tags';
 import { RegistryModelDetails } from './registry-model-details';
 import { t, ph } from '@lingui/core/macro';

@@ -1,5 +1,5 @@
 import { ServerIcon } from 'lucide-react';
-import { StatusIndicator } from '@/components/clio/primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
 import { cn } from '@clio/view-kit/react/cn';

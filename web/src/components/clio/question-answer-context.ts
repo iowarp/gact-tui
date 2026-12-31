@@ -18,7 +18,7 @@ interface QuestionDraftState {
   values: Readonly<Record<string, Draft>>;
   update: (id: string, change: (draft: Draft) => Draft) => void;
 }
-import type { SurfaceQuestionTarget } from '@/lib/a2ui/question-navigation';
+import type { SurfaceQuestionTarget } from '@clio/view-kit/a2ui/question-navigation';
 
 /**
  * "This question is being answered in the main composer": the inline question

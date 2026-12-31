@@ -1,9 +1,9 @@
 import type { Message, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { ActivityIcon, BracesIcon, GitForkIcon } from 'lucide-react';
 import { lazy, Suspense, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
 import { withSubagentOrigins } from '@/lib/subagent-origins';
 import { ClioContextCanvasPanel } from './context-canvas-panel';
@@ -18,7 +18,7 @@ import {
 import { ClioActivityTimelineList } from './activity-timeline-list';
 import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-provenance';
 import { WorkspaceFoldersBar } from './workspace-folders';
-import { ClioStatus } from './status';
+import { ClioStatus } from '@clio/view-kit/react/status';
 import { isQuestionWaitTool } from './question-tool-presentation';
 import { taskFlow } from './task-flow-state';
 import {

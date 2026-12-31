@@ -20,7 +20,7 @@ import { ExtensionRow, MetaLine } from './extension-parts';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList } from './primitives/item-row';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 
 export type CatalogEntry = Extract<ExtensionEntry, { kind: 'connector' }>;

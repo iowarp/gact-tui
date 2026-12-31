@@ -13,8 +13,8 @@ import type {
 } from '@clio/core/v3';
 import { toast } from 'sonner';
 import type { ExtensionAdd } from '@/components/clio/extension-add-dialog';
-import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { copyText } from '@/lib/clipboard';
+import type { StatusTone } from '@clio/view-kit/react/status-indicator';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import {
   bundlingPlugin,
   connectorPluginContents,

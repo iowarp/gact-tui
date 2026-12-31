@@ -7,7 +7,7 @@ import { behaviorName } from '@/lib/plugin-card-text';
 import { settingSourceText } from '@/lib/session-settings';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { plural, t } from '@lingui/core/macro';
 
 const OPTIONS = behaviorModes.map((value) => ({ value, label: MODE_LABELS[value] }));

@@ -14,8 +14,8 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+} from '@clio/view-kit/react/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { PickerFooter } from '@/components/clio/primitives/picker-footer';
 import { cn } from '@clio/view-kit/react/cn';
 import { CloseIcon, SettingsWindowIcon } from '@clio/view-kit/react/icon-vocabulary';
@@ -26,7 +26,7 @@ import {
   inputTextRoom,
   useFittingText,
 } from '@/components/clio/primitives/use-fitting-text';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type SettingsDestination = ApplicationDestination;

@@ -1,12 +1,12 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { type PackagePreparation, preparationFromHealth } from '@/lib/managed-packages-preparation';
 import { useNow } from '@/hooks/use-now';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { StepList, type StepListStep } from './primitives/step-list';
-import { TechnicalDetails } from './technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { t, ph } from '@lingui/core/macro';
 
 const STEP_STATE: Record<

@@ -2,7 +2,7 @@ import type { PluginPageStatus } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { StepList, type StepListStep, type StepState } from './primitives/step-list';
 import { t } from '@lingui/core/macro';

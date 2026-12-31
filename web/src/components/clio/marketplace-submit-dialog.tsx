@@ -8,9 +8,9 @@ import {
 import { GitPullRequestIcon, UploadCloudIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { ExternalLink } from '@/components/ui/external-link';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
+import { Input } from '@clio/view-kit/react/input';
+import { Label } from '@clio/view-kit/react/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -19,10 +19,10 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { GitHubPublish } from './marketplace-github-publish';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, t } from '@lingui/core/macro';
 

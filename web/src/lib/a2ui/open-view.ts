@@ -1,12 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-
-/** A selection `openView` applies in the view it opens: written at `path` there. */
-export interface ViewSelection {
-  path: string;
-  field: string;
-  values: string[];
-}
+import type { ViewSelection } from '@clio/view-kit/a2ui/view-selection';
 
 /**
  * What the `openView` catalog function needs from the workspace page: opening a

@@ -2,7 +2,7 @@
 
 import { Button } from '@clio/view-kit/react/button';
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { cn } from '@clio/view-kit/react/cn';
 import { ChevronsUpDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';

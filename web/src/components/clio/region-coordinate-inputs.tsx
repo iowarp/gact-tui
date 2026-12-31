@@ -1,4 +1,4 @@
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { t } from '@lingui/core/macro';
 
 type Box = { x: number; y: number; width: number; height: number };

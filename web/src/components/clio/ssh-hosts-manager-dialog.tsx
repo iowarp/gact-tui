@@ -21,8 +21,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@clio/view-kit/react/dialog';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { profileSshHosts, type SshHost } from '@/lib/ssh-hosts';
 import { useDesktopHost } from '@/providers/desktop-host-context';
 import type { SshProfile } from '@/tauri/ssh-profiles';

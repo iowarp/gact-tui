@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useReducedMotionConfig } from 'motion/react';
 import { toast } from 'sonner';
 import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
-import { isAppModalOpen, useAppModalOpen } from '@/components/ui/modal-focus';
+import { isAppModalOpen, useAppModalOpen } from '@clio/view-kit/react/modal-focus';
 import { findTourAnchor } from '@/lib/school/anchors';
 import { LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';
 import type { Placement, Tutorial, TutorialStatus } from '@/lib/school/types';

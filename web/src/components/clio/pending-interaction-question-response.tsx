@@ -2,7 +2,7 @@ import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/
 import {
   embedsQuestionSurface,
   usesSurfaceQuestionNotice,
-} from '@/lib/a2ui/question-navigation';
+} from '@clio/view-kit/a2ui/question-navigation';
 import { answerWord, binaryPair } from '@/lib/binary-answers';
 import { AskButton, AskError, AskOptions, AskSubject } from './ask-card';
 import { BinaryAsk } from './ask-binary';

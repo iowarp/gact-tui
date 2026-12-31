@@ -7,7 +7,7 @@ import {
   type Task,
   type ToolInvocation,
 } from '@clio/core/v3';
-import { truncate } from '@/lib/format';
+import { truncate } from '@clio/view-kit/react/format';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import type { ThoughtSource } from './transcript-reasoning';
 import { isParentDelegation } from './parent-delegation';

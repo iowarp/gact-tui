@@ -9,7 +9,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { ItemList } from './primitives/item-row';
 import { SaveBar } from './primitives/save-bar';
 import { StateView } from '@clio/view-kit/react/state-view';

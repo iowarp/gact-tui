@@ -31,13 +31,13 @@ import {
   type McpServiceKind,
 } from '@/lib/mcp-service-presentation';
 import { reconnectableNamespace } from '@/lib/mcp-preparation';
-import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
+import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@clio/view-kit/a2ui/settings-row-keys';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { useConnector, useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { ConnectorLogo } from './connector-need-rows';
 import { SlotButton } from './extension-parts';

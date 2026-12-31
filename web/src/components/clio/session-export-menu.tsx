@@ -10,7 +10,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@clio/view-kit/react/dropdown-menu';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
 import { KeyMenuItem } from './menu-key-items';
 import { ResponsiveMenuSub } from './responsive-menu-sub';

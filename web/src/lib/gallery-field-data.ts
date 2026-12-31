@@ -1,5 +1,5 @@
 import type { ArtifactGridInfo, ArtifactSectionSample, ArtifactTileRequest } from '@clio/core/v3';
-import { colormapRgb, type Colormap } from '@/theme/data-scales';
+import { colormapRgb, type Colormap } from '@clio/view-kit/a2ui/data-scales';
 
 /**
  * Synthetic data for the gallery's field components: a month of a gridded

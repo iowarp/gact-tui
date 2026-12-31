@@ -7,8 +7,8 @@ import {
   type ClioRepository,
 } from '@clio/core/v3';
 import type { QueryClient } from '@tanstack/react-query';
-import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './kernel-catalog';
-import { wrapKernelComponentWithPresets } from './kernel-presets';
+import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './app-catalog';
+import { wrapKernelComponentWithPresets } from '@clio/view-kit/a2ui/kernel-presets';
 import { A2UI_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { a2uiCapabilitiesQueryKey, a2uiCatalogsQueryKey } from './processor-store';
 import { shouldRetryA2uiRegistryFailure } from './registry-failure';

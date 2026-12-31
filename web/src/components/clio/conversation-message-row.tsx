@@ -5,7 +5,7 @@ import { m } from 'motion/react';
 import { memo, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@clio/view-kit/react/cn';
-import { formatClockTime, formatDateTime } from '@/lib/locale-format';
+import { formatClockTime, formatDateTime } from '@clio/view-kit/react/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
@@ -45,7 +45,7 @@ import {
   MessageRowActions,
   PendingCancelButton,
 } from './message-row-actions';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { Tag } from './primitives/tag';
 import { messageToolCallCounts } from './message-tool-call-counts';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';

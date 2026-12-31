@@ -1,7 +1,7 @@
 import { PanelRightCloseIcon, PanelRightOpenIcon } from 'lucide-react';
 import { Fragment, useContext, useLayoutEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ToolbarAction } from './viewer-toolbar';
+import { ToolbarAction } from '@clio/view-kit/react/viewer-toolbar';
 import type { WorkbenchListKind } from './workbench-list-width';
 import { WorkbenchTabListSlot, type TabListSlot } from './workbench-tab-list-context';
 import { t, ph } from '@lingui/core/macro';

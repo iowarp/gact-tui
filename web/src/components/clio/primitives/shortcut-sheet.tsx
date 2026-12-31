@@ -6,8 +6,8 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+} from '@clio/view-kit/react/dialog';
+import { Input } from '@clio/view-kit/react/input';
 import { SHORTCUT_GROUPS, type ShortcutDefinition } from '@/lib/shortcuts/catalog';
 import {
   KeyPlatformContext,
@@ -15,16 +15,17 @@ import {
   useShortcut,
   useShortcutList,
 } from '@/lib/shortcuts/hooks';
-import type { KeyPlatform } from '@/lib/shortcuts/keys';
+import type { KeyPlatform } from '@clio/view-kit/react/keys';
 import { activeShortcutIds, shortcutChords, shortcutLabels } from '@/lib/shortcuts/registry';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
+import { DIALOG_FULL_WINDOW_CLASS } from '@clio/view-kit/react/dialog-sheet';
 import { cn } from '@clio/view-kit/react/cn';
 import { useMenuAction } from '@/tauri/menu-actions';
-import { KeyCap, ShortcutKeys } from './key-chip';
+import { ShortcutKeys } from './key-chip';
+import { KeyCap } from '@clio/view-kit/react/key-cap';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { formatList, formatLocale } from '@/lib/locale-format';
+import { formatList, formatLocale } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
 
 /** What a screen reader hears after the visible name: ", when focused" (", " is "、" in Japanese). */

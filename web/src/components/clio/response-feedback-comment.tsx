@@ -8,8 +8,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from '@clio/view-kit/react/dialog';
+import { Label } from '@clio/view-kit/react/label';
 import { Textarea } from '@/components/ui/textarea';
 import { t } from '@lingui/core/macro';
 

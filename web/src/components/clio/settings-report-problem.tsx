@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import { connectionScope } from '@/lib/connection-scope';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -26,7 +26,7 @@ import { SanitizedCaseBundleDialog } from './sanitized-case-bundle-dialog';
 import { ReportPreview } from './settings-report-problem-preview';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
-import { downloadText } from './surface-export';
+import { downloadText } from '@clio/view-kit/a2ui/surface-export';
 import { ph, t } from '@lingui/core/macro';
 
 /** Log lines a report starts with; Show more doubles it up to the service's limit. */

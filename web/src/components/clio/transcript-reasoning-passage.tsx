@@ -1,9 +1,9 @@
 import { BrainIcon } from 'lucide-react';
-import { CollapsibleContent, Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { CollapsibleContent, Collapsible, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { ActivityBody, ActivityDisclosure, ActivityRow } from './activity-row';
 import { CopyAction } from './tool-compact-row';
 import { GroundedMessageResponse } from './grounded-message-response';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { useTranscriptDisclosure } from './transcript-disclosure-context';
 import { TranscriptReasoning, type ThoughtSource } from './transcript-reasoning';
 import { useReasoningDuration } from './use-reasoning-duration';

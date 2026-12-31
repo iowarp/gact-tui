@@ -1,6 +1,6 @@
 import type { WorkspaceResource } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { t, ph, plural } from '@lingui/core/macro';
 
 /**

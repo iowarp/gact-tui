@@ -1,4 +1,4 @@
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { cn } from '@clio/view-kit/react/cn';
 
 /** A typed number in the control column (C): right-aligned digits, a muted unit inside the field. */

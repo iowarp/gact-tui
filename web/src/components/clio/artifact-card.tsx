@@ -25,35 +25,35 @@ import {
   type AttachmentData,
 } from '@/components/ai-elements/attachments';
 import { MessageResponse } from '@/components/ai-elements/message';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useObjectUrl } from '@/hooks/use-object-url';
-import { formatBytes } from '@/lib/format';
+import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { fileFormatLabel } from '@/lib/media-types';
 import { artifactDisplayName, isDashboardArtifact } from '@/lib/dashboard-presentation';
 import { useCompactRelativeTime } from '@/lib/relative-time';
 import { isScientificDocument, paperLabels } from '@/lib/scientific-document';
 import {
-  IMMUTABLE_QUERY,
   INLINE_PREVIEW_MAX_BYTES,
   TEXT_PREVIEW_MAX_BYTES,
   TEXT_PREVIEW_RENDER_CHARS,
 } from '@/lib/runtime-limits';
+import { IMMUTABLE_QUERY } from '@clio/view-kit/a2ui/limits';
 import { cn } from '@clio/view-kit/react/cn';
-import { describeReferenceError } from '@/lib/a2ui/reference-failure';
+import { describeReferenceError } from '@clio/view-kit/a2ui/reference-failure';
 import {
   isMissingArtifactPayload,
   uniqueWorkspaceArtifactFile,
   verifyArtifactRecovery,
 } from './artifact-custody';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { isStreamArtifact } from './stream-artifact';
 import { Button } from '@clio/view-kit/react/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { ReplyChip } from './reply-chip';
 import { fileRowTint } from '@/lib/file-presentation';

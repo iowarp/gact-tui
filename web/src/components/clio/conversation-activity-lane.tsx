@@ -15,7 +15,7 @@ import {
 import { WaitingForYou } from './agent-answer-activity';
 import { transcriptRunSummary } from './transcript-activity-summary';
 import { ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import {
   ActivityRunsFold,
   useActivityReveal,
@@ -23,7 +23,7 @@ import {
 } from './transcript-disclosure-context';
 import { aggregateToolTiming, formatToolElapsed } from './use-tool-duration';
 import { t, ph, plural } from '@lingui/core/macro';
-import { formatList, listSeparator } from '@/lib/locale-format';
+import { formatList, listSeparator } from '@clio/view-kit/react/locale-format';
 
 /** Rows a live step shows before the earlier ones fold behind "Show N earlier". */
 const LANE_LIMIT = 6;

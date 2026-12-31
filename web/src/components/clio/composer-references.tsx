@@ -17,13 +17,14 @@ import {
   type MouseEvent,
   type Ref,
 } from 'react';
-import { MenuKeyHints } from '@/components/clio/primitives/menu-key-hints';
+import { MenuKeyHints } from '@clio/view-kit/react/menu-key-hints';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
-import { QUERY_STALE_TIME_MS, REFERENCE_ROW_LIMIT, SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
+import { QUERY_STALE_TIME_MS, REFERENCE_ROW_LIMIT } from '@/lib/runtime-limits';
+import { SEARCH_DEBOUNCE_MS } from '@clio/view-kit/a2ui/limits';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   isSummonReference,
@@ -45,7 +46,7 @@ import {
 } from './composer-suggestion-popup';
 import { ComposerUnavailableSummons } from './composer-unavailable-summons';
 import { useHoveredRow } from './use-hovered-row';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { plural, t, ph } from '@lingui/core/macro';
 
 /** The local-file group: its list loads only while the group is open. */

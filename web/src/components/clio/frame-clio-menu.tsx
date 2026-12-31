@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { PopoverAnchor } from '@/components/ui/popover';
+import { PopoverAnchor } from '@clio/view-kit/react/popover';
 import { cn } from '@clio/view-kit/react/cn';
 import { MachinesPopover } from './machines/machines-menu';
 import { useMachinesMenuState } from './machines/use-machines-menu-state';

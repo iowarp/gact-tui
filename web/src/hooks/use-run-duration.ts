@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { replyDuration } from '@/components/clio/message-reply-facts';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';

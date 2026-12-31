@@ -11,7 +11,7 @@ import { GitBranchIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { OverlayContainer } from '@clio/view-kit/react/overlay-container';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
@@ -29,8 +29,8 @@ import {
   FileViewerActionRegistry,
   FileViewerContentsRegistry,
   type FileViewerAction,
-} from './file-viewer-action-context';
-import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-context';
+} from '@clio/view-kit/a2ui/file-viewer-action-context';
+import { FileSourceOptions, FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
 import {
   FILE_SIZE_FACT,
   FileViewerFactsRegistry,
@@ -39,7 +39,7 @@ import {
   factText,
   isErrorFact,
   type FileViewerTitle,
-} from './file-viewer-facts';
+} from '@clio/view-kit/a2ui/file-viewer-facts';
 import { fileViewerReference } from './file-viewer-location';
 import { PresentationNavigation } from './presentation-navigation';
 import { usePluginMentions } from '@/hooks/use-plugin-mentions';
@@ -55,9 +55,9 @@ import {
 } from './use-entry-registry';
 import { useElementFullscreen } from './use-element-fullscreen';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
-import { useFrameModes } from './primitives/frame-modes';
+import { useFrameModes } from '@clio/view-kit/react/frame-modes';
 import { useRememberedView } from './remembered-view';
-import { ViewerToolbarHost } from './viewer-toolbar-context';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
 import type { OpenWith } from './viewer-registry';
 import { t } from '@lingui/core/macro';
 

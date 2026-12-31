@@ -1,5 +1,5 @@
 import type { ServiceObservation } from '@clio/core/v3';
-import type { ClioStatusValue } from '@/components/clio/status';
+import type { ClioStatusValue } from '@clio/view-kit/react/status';
 import { t } from '@lingui/core/macro';
 
 /** What a managed service is, from the one record every Infrastructure surface reads. */

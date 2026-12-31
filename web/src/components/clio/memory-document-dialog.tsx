@@ -11,13 +11,13 @@ import { CloseIcon, DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocab
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@clio/view-kit/react/button';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import {
   liveFactCount,
   memoryCategoryIcon,
@@ -33,14 +33,14 @@ import { MemorySourceIcon } from './memory-source';
 import { MEMORY_CATEGORY_LABELS } from './memory-presentation';
 import { ClioRelativeTime } from './relative-time';
 import { DetailPane } from './primitives/detail-pane';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { MemoryErrorLine } from './memory-error-line';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { SegmentedControl } from '@clio/view-kit/react/segmented-control';
 import { Tag } from './primitives/tag';
-import { proseInputProps } from '@/lib/identifier-input';
+import { proseInputProps } from '@clio/view-kit/react/identifier-input';
 import { t, ph, plural } from '@lingui/core/macro';
 
 type SessionHref = (sessionId: string) => string | undefined;

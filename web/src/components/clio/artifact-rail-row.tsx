@@ -5,10 +5,10 @@ import { toast } from 'sonner';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { Spinner } from '@clio/view-kit/react/spinner';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { t } from '@lingui/core/macro';
 
 /** Rail inventory stays one line; the artifact's full card belongs in its main view. */

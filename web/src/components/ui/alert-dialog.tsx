@@ -3,8 +3,8 @@ import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 
 import { cn } from '@clio/view-kit/react/cn';
-import { useModalFocusReturn } from './modal-focus';
-import { DismissToastsOnOpen } from '@/components/ui/sonner';
+import { useModalFocusReturn } from '@clio/view-kit/react/modal-focus';
+import { DismissToastsOnOpen } from '@clio/view-kit/react/dismiss-toasts';
 import { Button } from '@clio/view-kit/react/button';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 

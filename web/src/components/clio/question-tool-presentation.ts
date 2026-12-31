@@ -1,8 +1,8 @@
 import type { PendingInteraction, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { interactionAnswerLabels, isCausalQuestionInteraction } from './agent-answer-domain';
 import { ph, t, plural } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
-import { stripInlineMarkdown } from '@/lib/format';
+import { formatList } from '@clio/view-kit/react/locale-format';
+import { stripInlineMarkdown } from '@clio/view-kit/react/format';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

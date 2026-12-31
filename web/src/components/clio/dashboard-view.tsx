@@ -5,23 +5,23 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { loadSessionReviewRenderer } from '@/lib/session-export/renderer-assets';
 import { ClioA2UISurface } from './a2ui-surface';
-import { ArtifactReferenceContext } from './artifact-reference-context';
+import { ArtifactReferenceContext } from '@clio/view-kit/a2ui/artifact-reference-context';
 import { A2uiRegionCaptureProvider, captureRenderedSurfacePng } from './a2ui-region-capture';
-import { SurfaceToolbar } from './surface-toolbar';
+import { SurfaceToolbar } from '@clio/view-kit/a2ui/surface-toolbar';
 import { reportUnavailablePreparedExport } from './session-export-download';
-import { downloadPreparedExport } from './surface-export';
+import { downloadPreparedExport } from '@clio/view-kit/a2ui/surface-export';
 import { ResourceUnavailable } from './resource-states';
 import { useSavedA2uiCatalogs } from '@/lib/a2ui/saved-catalogs';
-import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
+import { FileViewerActionRegistry, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { visualCapturePixelRatio } from './a2ui-visual-viewer';
-import { useFileViewerFacts, useFileViewerTitle } from './file-viewer-facts';
+import { useFileViewerFacts, useFileViewerTitle } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { cn } from '@clio/view-kit/react/cn';
 import { DashboardCaptureAction } from './dashboard-capture-action';
 import { dashboardTabCount } from './dashboard-tabs';
 import {
   DashboardCaptureTargetContext,
   DashboardPresentationContext,
-} from './dashboard-presentation';
+} from '@clio/view-kit/a2ui/dashboard-presentation';
 import { plural, t } from '@lingui/core/macro';
 
 /** Open a compiled dashboard through the ordinary side-panel artifact viewer. */

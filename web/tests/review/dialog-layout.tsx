@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../../src/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import {
   AlertDialog,
   AlertDialogCancel,

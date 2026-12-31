@@ -6,7 +6,7 @@ import type {
   OperationStep,
   OperationStepProgress,
 } from '@clio/core/v3';
-import { formatBytes } from '@/lib/format';
+import { formatBytes } from '@clio/view-kit/react/format';
 import { formatElapsed } from './deploy-progress-model';
 import { t } from '@lingui/core/macro';
 

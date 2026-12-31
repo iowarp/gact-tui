@@ -1,12 +1,12 @@
 import { createContext, useContext, useRef, type ComponentProps } from 'react';
 import { defaultRemarkPlugins, type ExtraProps } from 'streamdown';
-import { CodeBlock } from '@/components/ai-elements/code-block';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { CodeBlock } from '@clio/view-kit/react/code-block';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import {
   DOCUMENT_MARKDOWN_CLASS_NAME,
   READ_TYPE_SCALE,
   normalizeConvertedMarkdown,
-} from '@/lib/document-markdown';
+} from '@clio/view-kit/a2ui/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
 import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';

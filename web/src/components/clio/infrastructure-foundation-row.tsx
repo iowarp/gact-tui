@@ -29,7 +29,7 @@ import { Link } from 'react-router-dom';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { INFRA_FACTS_GRID, InfraRow } from '@/components/clio/infrastructure-row';
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
-import { TechnicalDetails } from '@/components/clio/technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { Button, buttonVariants } from '@clio/view-kit/react/button';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { configSourceLabel } from '@/lib/config-source-label';

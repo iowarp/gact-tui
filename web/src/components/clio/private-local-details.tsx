@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { FileViewerShell } from './file-viewer-shell';
 import { ph, t } from '@lingui/core/macro';
 

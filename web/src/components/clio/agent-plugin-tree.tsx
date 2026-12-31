@@ -9,7 +9,7 @@ import { BoxesIcon, ChevronRightIcon, PackageIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';

@@ -1,8 +1,8 @@
 import type { Message } from '@clio/core/v3';
-import { truncate } from './format';
+import { truncate } from '@clio/view-kit/react/format';
 import { TRANSCRIPT_PREVIEW_TRUNCATE_CHARS } from './runtime-limits';
 import { ph, plural, t } from '@lingui/core/macro';
-import { formatLocale } from './locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 export interface TranscriptMessagePreview {
   title: string;

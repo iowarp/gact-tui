@@ -1,7 +1,7 @@
 import type { ObservabilityActivityItem } from './observability-activity';
-import type { ClioStatusValue } from './status';
+import type { ClioStatusValue } from '@clio/view-kit/react/status';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 /** Lane colors read the theme's chart and category tokens, so they follow theme changes. */
 const CAUSAL_COLORS = [

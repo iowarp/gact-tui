@@ -8,11 +8,11 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import type { ExtensionMetaPart, ExtensionStatus } from '@/lib/extension-library-entries';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
+import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@clio/view-kit/a2ui/settings-row-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ItemRow } from './primitives/item-row';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { t } from '@lingui/core/macro';
 
 /**

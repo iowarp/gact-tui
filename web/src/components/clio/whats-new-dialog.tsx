@@ -1,7 +1,7 @@
 import { brand } from '@brand';
 import { ExternalLinkIcon, Maximize2Icon, Minimize2Icon, SparklesIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ChangelogEntry } from '@/lib/changelog';
@@ -17,7 +17,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@clio/view-kit/react/cn';
 import { readPendingUpdateMarker } from '@/store/update-flow-store';
 import { BrandIcon } from './brand-icon';
-import { DialogFrame } from './primitives/dialog-frame';
+import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { FrameTab } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ReleaseChanges } from './whats-new-release-changes';

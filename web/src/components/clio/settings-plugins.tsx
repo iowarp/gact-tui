@@ -22,7 +22,7 @@ import { MarketplaceActions } from './marketplace-actions';
 import { DetailPane } from './primitives/detail-pane';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid } from './primitives/key-value-grid';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { marketplaceSlot, type MarketplaceManager } from './marketplace-manager';
 import { ph, plural, t } from '@lingui/core/macro';

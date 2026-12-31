@@ -1,5 +1,5 @@
 import { plural, t } from '@lingui/core/macro';
-import { formatList, formatLocale } from '@/lib/locale-format';
+import { formatList, formatLocale } from '@clio/view-kit/react/locale-format';
 
 /** The plan's section that says what will count as done, under its own heading. */
 export interface PlanChecklist {

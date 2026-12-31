@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { BotIcon, CableIcon, ChevronRightIcon, ServerIcon } from 'lucide-react';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ReactNode } from 'react';
-import { CommandGroup, CommandItem } from '@/components/ui/command';
+import { CommandGroup, CommandItem } from '@clio/view-kit/react/command';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { knownConnectionKey, matchesKnownConnection } from '@/hooks/use-known-connections';
 import { agentSearchTarget, type GlobalSearchCommand } from '@/lib/global-search-commands';
@@ -19,7 +19,8 @@ import { THEMES, type ThemeId } from '@/theme/contract';
 import { changeLocalePreference, currentLocalePreference } from '@/i18n/runtime';
 import { SearchHighlight } from './search-highlight';
 import { agentAvailabilityLabel } from './connection-names';
-import { KeyCap, ShortcutKeys } from './primitives/key-chip';
+import { ShortcutKeys } from './primitives/key-chip';
+import { KeyCap } from '@clio/view-kit/react/key-cap';
 import { useGlobalSearchMatches, type GlobalSearchMatches } from './use-global-search-matches';
 import { t, ph, plural } from '@lingui/core/macro';
 

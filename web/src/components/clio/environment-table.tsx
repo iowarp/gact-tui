@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { Textarea } from '@/components/ui/textarea';
 import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-names';
 import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { identifierInputProps } from '@/lib/identifier-input';
+import { identifierInputProps } from '@clio/view-kit/react/identifier-input';
 import { ph, t } from '@lingui/core/macro';
 
 type Row = { name: string; value: string };

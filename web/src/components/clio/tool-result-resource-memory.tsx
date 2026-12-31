@@ -5,7 +5,7 @@ import { BoundedResult } from './bounded-result';
 import { PresentationLink } from './presentation-link';
 import { Button } from '@clio/view-kit/react/button';
 import { Badge } from '@clio/view-kit/react/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { cn } from '@clio/view-kit/react/cn';
 import { BlockBody, PagedBlock } from './tool-result-primitives';
 import { t, ph } from '@lingui/core/macro';

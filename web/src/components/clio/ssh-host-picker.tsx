@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { TriangleAlertIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { profileSshHosts, sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
 import { useDesktopHost } from '@/providers/desktop-host-context';
 import { vocab } from '@/lib/brand-vocabulary';

@@ -7,7 +7,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from '@/components/ui/carousel';
+} from '@clio/view-kit/react/carousel';
 import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 

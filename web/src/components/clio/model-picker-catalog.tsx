@@ -1,7 +1,7 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LoadingFeedback } from './loading-feedback';
+import { LoadingFeedback } from '@clio/view-kit/react/loading-feedback';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { PickerFooter, type PickerHint } from './primitives/picker-footer';
 import {

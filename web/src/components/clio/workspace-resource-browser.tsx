@@ -14,7 +14,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { FileUpIcon, PanelRightOpenIcon } from 'lucide-react';
 import {
   lazy,
@@ -25,7 +25,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import { formatResourceSize } from '@/lib/format';
+import { formatResourceSize } from '@clio/view-kit/react/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { ResourceLoading } from './resource-states';
 import { t, ph } from '@lingui/core/macro';

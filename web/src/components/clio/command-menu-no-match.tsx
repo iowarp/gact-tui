@@ -1,5 +1,5 @@
 import { LayersIcon, SearchXIcon } from 'lucide-react';
-import { CommandGroup, CommandItem } from '@/components/ui/command';
+import { CommandGroup, CommandItem } from '@clio/view-kit/react/command';
 import { ResultTrail } from './global-search-results';
 import type { ReactNode } from 'react';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';

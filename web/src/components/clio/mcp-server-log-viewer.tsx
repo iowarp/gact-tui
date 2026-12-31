@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,15 +21,15 @@ import {
 } from '@clio/view-kit/react/dropdown-menu';
 import { useMcpServerLog } from '@/hooks/use-mcp-server-log';
 import { useRepository } from '@/hooks/use-repository';
-import { formatBytes } from '@/lib/format';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatBytes } from '@clio/view-kit/react/format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { visibleLogLines } from '@/lib/log-line-window';
 import { cn } from '@clio/view-kit/react/cn';
 import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { StateView } from '@clio/view-kit/react/state-view';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { CopyAction } from './tool-compact-row';
 import { t } from '@lingui/core/macro';
 

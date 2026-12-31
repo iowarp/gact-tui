@@ -10,20 +10,20 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+} from '@clio/view-kit/react/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { DialogSheetHandle } from './primitives/dialog-frame';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
+import { DialogSheetHandle } from '@clio/view-kit/react/dialog-frame';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { DIALOG_SHEET_CLASS } from '@/lib/dialog-sheet';
+import { DIALOG_SHEET_CLASS } from '@clio/view-kit/react/dialog-sheet';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { AddIcon, EditIcon, SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';

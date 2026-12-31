@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatList, sentenceGap } from '@/lib/locale-format';
+import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
 import { DiffLines } from '../diff-lines';
 import { isConflict, type ViewProposals, type WaitingSave } from './requests/propose';
 import { ViewAsk } from './view-asks';

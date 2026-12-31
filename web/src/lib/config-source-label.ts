@@ -1,7 +1,7 @@
 import { ph, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 import { scopeLabel } from '@/components/clio/settings-prompt-scope';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 /*
  * A /v1/health row's `config_source` is a diagnostic code ("runtime:browser",

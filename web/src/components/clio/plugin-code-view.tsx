@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@clio/view-kit/react/select';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@clio/view-kit/react/use-mobile';
 import { firstPluginFile, type PluginCodeFile, type PluginFileMark } from '@/lib/plugin-code-files';
 import { DiffLines } from './diff-lines';
 import { FileViewerShell, type FileViewerTab } from './file-viewer-shell';
@@ -16,7 +16,7 @@ import { StateView } from '@clio/view-kit/react/state-view';
 import { ResourceLoading } from './resource-states';
 import { ScopedDocumentNavigation } from './scoped-document-navigation';
 import { detectedMediaType } from './viewer-registry';
-import { ViewerToolbarHost } from './viewer-toolbar-context';
+import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
 import { WorkbenchFileTree } from './workbench-file-tree';
 import { buildFileTree } from './workbench-file-tree-model';
 import { ph, t } from '@lingui/core/macro';

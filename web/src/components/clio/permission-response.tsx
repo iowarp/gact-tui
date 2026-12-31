@@ -7,7 +7,7 @@ import {
   ShieldQuestionIcon,
   UserRoundIcon,
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@clio/view-kit/react/dialog';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';

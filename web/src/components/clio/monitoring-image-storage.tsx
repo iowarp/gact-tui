@@ -1,4 +1,4 @@
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
 import {
   Select,
   SelectContent,
@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@clio/view-kit/react/select';
-import { InfoTip } from './info-tip';
+import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { t } from '@lingui/core/macro';
 
 /** Image storage is separate from database volumes; only Podman can scope both per deployment. */

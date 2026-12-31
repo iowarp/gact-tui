@@ -7,7 +7,7 @@ import {
   type ContextSizingSpec,
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 /**
  * What the person has chosen in a context control. An empty `choice` keeps

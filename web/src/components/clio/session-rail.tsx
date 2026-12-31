@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@clio/view-kit/react/collapsible';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ListGroupLabel } from '@/components/clio/primitives/list-row';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
@@ -16,7 +16,7 @@ import {
   type SessionRailSectionId,
 } from './session-rail-layout';
 import { t } from '@lingui/core/macro';
-import { formatNumber } from '@/lib/locale-format';
+import { formatNumber } from '@clio/view-kit/react/locale-format';
 
 const ROW = '[data-rail-row]';
 

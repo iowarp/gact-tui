@@ -1,8 +1,8 @@
 import type { ThemedToken } from 'shiki';
 import { bundledLanguages } from 'shiki/langs';
 import type { CodeHighlighterPlugin, ThemeInput } from 'streamdown';
-import { highlightCode } from '@/components/ai-elements/code-block';
-import { resolveCodeLanguage } from '@/lib/code-language';
+import { highlightCode } from '@clio/view-kit/react/code-block';
+import { resolveCodeLanguage } from '@clio/view-kit/react/code-language';
 import { isLargeSource } from '@/lib/source-window';
 
 type HighlightResult = NonNullable<ReturnType<CodeHighlighterPlugin['highlight']>>;

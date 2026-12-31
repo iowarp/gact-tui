@@ -15,7 +15,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { configSourceLabel } from '@/lib/config-source-label';
 import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
-import { TechnicalDetails } from '@/components/clio/technical-details';
+import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import {
   sandboxReasonLabel,
   useSyncExternalAgentsWithSandbox,
@@ -30,7 +30,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { restartClio } from '@/tauri/managed-backend';
 import { vocab } from '@/lib/brand-vocabulary';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import {
   foundationMeaning,

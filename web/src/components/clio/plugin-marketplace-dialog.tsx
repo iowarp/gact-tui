@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+} from '@clio/view-kit/react/dialog';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
 

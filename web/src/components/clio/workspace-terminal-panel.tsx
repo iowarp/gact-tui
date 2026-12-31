@@ -12,7 +12,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { copyText } from '@/lib/clipboard';
+import { copyText } from '@clio/view-kit/react/clipboard';
 import {
   attachEmbeddedTerminalContainer,
   ensureEmbeddedTerminal,
@@ -28,7 +28,7 @@ import { attempt, type CopyTake, type OpenTake } from './file-viewer-take-hooks'
 import { PresentationNavigation } from './presentation-navigation';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
 import { IconButton } from '@clio/view-kit/react/icon-button';
-import { downloadBytes } from './surface-export';
+import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
 import { t, ph } from '@lingui/core/macro';
 
 export interface WorkspaceTerminalPanelProps {

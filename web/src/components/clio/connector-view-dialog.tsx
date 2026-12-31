@@ -1,6 +1,6 @@
 import type { Connector } from '@clio/core/v3';
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@clio/view-kit/react/dialog';
 import { useInvalidateConnectors } from '@/hooks/use-connectors';
 import { ConnectorPane } from './connector-pane';
 import { McpSignInDialog } from './mcp-sign-in';

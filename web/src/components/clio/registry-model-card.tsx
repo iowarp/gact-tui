@@ -1,6 +1,6 @@
 import type { ModelRegistryDetails } from '@clio/core/v3';
 import { MessageResponse } from '@/components/ai-elements/message';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { defaultRemarkPlugins } from 'streamdown';
 import { registryCardBody, registryCardLinks } from '@/lib/registry-model-markdown';
 import { t, ph } from '@lingui/core/macro';

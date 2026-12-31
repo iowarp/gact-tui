@@ -1,6 +1,6 @@
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { asRecord } from './tool-result-shared';
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '@clio/view-kit/react/format';
 import { getToolActionLabel } from './tool-presentation';
 import { TOOL_OPERATIONS, type OperationDefinition } from './tool-operation-contract';
 import {
@@ -17,7 +17,7 @@ import {
   type OperationTask,
 } from './tool-operation-data';
 import { ph, plural, t as tx } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 
 export interface ToolOperation {
   action: string;

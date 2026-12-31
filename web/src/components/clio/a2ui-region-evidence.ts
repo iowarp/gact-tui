@@ -1,4 +1,4 @@
-import type { MapDebugSurface } from './scientific-map-view';
+import type { MapDebugSurface } from '@clio/view-kit/a2ui/scientific-map-view';
 
 export interface Region {
   id: string;

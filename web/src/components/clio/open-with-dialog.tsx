@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from '@clio/view-kit/react/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { OpenWith } from './viewer-registry';
 import { ph, t } from '@lingui/core/macro';

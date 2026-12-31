@@ -8,8 +8,8 @@ import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { useQuestionAnswer } from './question-answer-context';
 import { TOOLTIP_KEY } from '@clio/view-kit/react/tooltip-key';
-import { StatusIndicator } from './primitives/status-indicator';
-import { clioStatusLabel } from './status';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { clioStatusLabel } from '@clio/view-kit/react/status';
 import { t } from '@lingui/core/macro';
 
 /**

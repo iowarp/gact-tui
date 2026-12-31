@@ -5,7 +5,7 @@ import type {
   WorkspaceResource,
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
-import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
+import type { OpeningBrowserPageDetail } from '@clio/view-kit/a2ui/browser-page-events';
 import type { ActivityKind } from './workbench-activity-model';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 

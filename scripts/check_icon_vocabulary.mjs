@@ -12,6 +12,7 @@ const vocabularyModule = ['packages', 'view-kit', 'src', 'react', 'icon-vocabula
 const registryPrefixes = ['ai-elements', 'kibo-ui', 'mermaidcn', 'reui', 'theokit', 'ui'].map(
   (dir) => `web${sep}src${sep}components${sep}${dir}${sep}`,
 );
+registryPrefixes.push(['packages', 'view-kit', 'src', 'react', 'reui', ''].join(sep));
 
 const vocabularyGlyphs = [
   'Settings',

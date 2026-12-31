@@ -22,7 +22,7 @@ import {
   Attachments,
 } from '@/components/ai-elements/attachments';
 import { SortableItem, SortableItemHandle } from '@/components/reui/sortable';
-import { Input } from '@/components/ui/input';
+import { Input } from '@clio/view-kit/react/input';
 import { referenceKindLabel } from '@/lib/composer-reference-domain';
 import { CloseIcon, DeleteIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useShortcut } from '@/lib/shortcuts/hooks';
@@ -36,7 +36,7 @@ import {
   ResourcePipelineStatusLines,
   ResourcePipelineSummaryIcon,
 } from './resource-pipeline-status';
-import { proseInputProps } from '@/lib/identifier-input';
+import { proseInputProps } from '@clio/view-kit/react/identifier-input';
 import { plural, t } from '@lingui/core/macro';
 
 type ResourceRefPart = Extract<ComposerMessagePart, { type: 'resource_ref' }>;

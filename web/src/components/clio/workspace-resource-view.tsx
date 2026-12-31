@@ -26,13 +26,13 @@ import {
   TimelineSeparator,
   TimelineTitle,
 } from '@/components/reui/timeline';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@clio/view-kit/react/alert';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { useObjectUrl } from '@/hooks/use-object-url';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
+import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
-import { formatResourceSize } from '@/lib/format';
+import { formatResourceSize } from '@clio/view-kit/react/format';
 import { isTextApplication, isTextMediaType } from '@/lib/media-types';
 import { queryKeys } from '@/lib/query-keys';
 import { ACTIVE_SESSION_POLL_MS, INLINE_PREVIEW_MAX_BYTES } from '@/lib/runtime-limits';
@@ -66,7 +66,7 @@ import { AttachmentPreviewCarousel } from './attachment-preview-carousel';
 import { AttachedFolderIcon, hostFolderOf, resourceDisplayName } from './host-folder';
 import { HostFolderView } from './host-folder-view';
 import { t, ph } from '@lingui/core/macro';
-import { formatDateTime } from '@/lib/locale-format';
+import { formatDateTime } from '@clio/view-kit/react/locale-format';
 
 interface WorkspaceResourceViewProps {
   resource: WorkspaceResource;

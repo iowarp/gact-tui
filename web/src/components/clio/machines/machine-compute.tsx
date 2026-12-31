@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { pluginPageRoute } from '@/lib/a2ui/plugin-pages';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { formatList } from '@/lib/locale-format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import {

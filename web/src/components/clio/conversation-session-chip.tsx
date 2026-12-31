@@ -9,8 +9,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+} from '@clio/view-kit/react/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { sessionInteractionAt } from '@/lib/recent-sessions';
 import { isManagedChildSession } from '@/lib/session-state';
 import { cn } from '@clio/view-kit/react/cn';

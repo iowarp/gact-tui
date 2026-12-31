@@ -1,7 +1,10 @@
 import type { McpAppSavedDownload } from '@clio/core/v3';
 import { useCallback, useContext } from 'react';
 import { toast } from 'sonner';
-import { OPEN_BROWSER_PAGE_EVENT, type OpenBrowserPageDetail } from '@/lib/html-in-browser';
+import {
+  OPEN_BROWSER_PAGE_EVENT,
+  type OpenBrowserPageDetail,
+} from '@clio/view-kit/a2ui/browser-page-events';
 import type { BridgeHooks } from './mcp-app-bridge';
 import { mcpAppLabel } from './mcp-app-live-set';
 import { PresentationNavigation } from './presentation-navigation';

@@ -15,16 +15,16 @@ import {
 } from 'lucide-react';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { ExternalLink } from '@/components/ui/external-link';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
+import { Field, FieldLabel } from '@clio/view-kit/react/field';
+import { Input } from '@clio/view-kit/react/input';
 import { useAuthSubject } from '@/hooks/use-auth-subject';
 import { deviceVerificationUrl } from '@/lib/device-sign-in';
 import { prepareLink } from '@/lib/open-link';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { SignInErrorAlert } from './sign-in-error-alert';
-import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
-import { statusWordClass } from './primitives/status-word-tone';
+import { StatusIndicator, type StatusTone } from '@clio/view-kit/react/status-indicator';
+import { statusWordClass } from '@clio/view-kit/react/status-word-tone';
 import { ph, t } from '@lingui/core/macro';
 
 /** Map the 7 canonical auth states to one uniform status badge everywhere. */

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { IconButton, NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
-import { ExternalLink } from '@/components/ui/external-link';
+import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import {

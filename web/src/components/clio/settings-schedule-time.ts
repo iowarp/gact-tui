@@ -1,6 +1,6 @@
 import type { ScheduledTurn } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { formatDateTime as formatLocaleDateTime } from '@/lib/locale-format';
+import { formatDateTime as formatLocaleDateTime } from '@clio/view-kit/react/locale-format';
 
 function formatDisabledReason(reason?: string): string {
   if (!reason) return '';

@@ -70,7 +70,7 @@ import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { Slot } from 'radix-ui';
 
 import { cn } from '@clio/view-kit/react/cn';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 
 /** Stable `filteredItems` for a level swap; a fixed identity cannot loop. */
 const EMPTY: CascaderNode<never>[] = [];

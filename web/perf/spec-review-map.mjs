@@ -76,7 +76,7 @@ export const surfaces = [
       { app: 'session--composer-mention', spec: [...fp(10), ...ps(11)] },
       { app: 'session--composer-slash-commands', spec: [...fp(10), ...ps(8)] },
       {
-        app: 'session--composer-(execution-mode|confirmation-policy|permission-duration|reasoning-effort)',
+        app: 'session--composer-(execution-mode|permission-policy|permission-duration|reasoning-effort)',
         spec: [...cs(10), ...fp(9)],
       },
       { app: 'session--queued-messages', spec: [...fp(9)] },
@@ -103,7 +103,7 @@ export const surfaces = [
       },
       { app: 'canvas--strip-[1-7]', spec: [...rp(1, 2), ...ln(12)] },
       { app: 'canvas--terminal', spec: [...ln(13, 12)] },
-      { app: 'canvas--agent-customize', spec: [...rp(2)] },
+      { app: 'new-conversation--agent-customize', spec: [...rp(2)] },
       { app: 'canvas--maximized', spec: [...rp(4), ...tb(1)] },
       { app: 'scale--large-file-tree', spec: [...rp(1), ...ln(7)] },
     ],
@@ -188,8 +188,6 @@ export const surfaces = [
     title: 'Connect, Infrastructure, runs, bell, CLIO menu',
     pairs: [
       { app: 'session--menu-service-status', spec: [...fp(5), ...ci(1, 16)] },
-      { app: 'session--menu-clio-add-agent', spec: [...ci(1, 4)] },
-      { app: 'session--infrastructure-status-expanded', spec: [...ci(3, 9)] },
       { app: 'infrastructure--.*', spec: [...ci(9, 11, 13)] },
       { app: 'runs--(executions|state-filter)', spec: [...ra(2, 1, 6)] },
       { app: 'runs--flows', spec: [...ra(4, 9)] },

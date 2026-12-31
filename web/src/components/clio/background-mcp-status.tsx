@@ -12,7 +12,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { ph, t } from '@lingui/core/macro';
 import { isBackgroundDependency } from './infrastructure-preparation-label';
-import { StatusIndicator } from './primitives/status-indicator';
+import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 
 function dependencyLabel(dependency: InfrastructureDependency): {
   statusWord: string;
