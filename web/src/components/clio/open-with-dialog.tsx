@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { Checkbox } from '@clio/view-kit/react/checkbox';
 import {
@@ -10,6 +10,8 @@ import {
   DialogTitle,
 } from '@clio/view-kit/react/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { unsavedIn, WorkbenchTabId } from './plugin-view/unsaved';
+import { useUnsavedQuestion } from './plugin-view/unsaved-question';
 import type { OpenWith } from './viewer-registry';
 import { ph, t } from '@lingui/core/macro';
 
@@ -40,6 +42,10 @@ function OpenWithChooser({ onDone, openWith }: { onDone: () => void; openWith: O
   const [keep, setKeep] = useState<boolean>();
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState('');
+  const tabId = useContext(WorkbenchTabId) ?? '';
+  const { leave, question } = useUnsavedQuestion();
+  /** Another viewer takes the page away, and the edits in it that nobody saved. */
+  const instead = (go: () => Promise<void>) => leave(unsavedIn([tabId]), () => void go());
   const keeps = keep ?? always === viewer;
 
   const save = async (choice: string | null) => {
@@ -126,16 +132,20 @@ function OpenWithChooser({ onDone, openWith }: { onDone: () => void; openWith: O
           <Button
             className="sm:mr-auto"
             disabled={saving}
-            onClick={() => void goBack()}
+            onClick={() => instead(goBack)}
             variant="ghost"
           >
             {t`Back to the default`}
           </Button>
         ) : null}
-        <Button disabled={saving} onClick={() => void show()}>
+        <Button
+          disabled={saving}
+          onClick={() => (viewer === current ? void show() : instead(show))}
+        >
           {t`Open`}
         </Button>
       </DialogFooter>
+      {question}
     </>
   );
 }

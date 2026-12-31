@@ -4532,6 +4532,14 @@ msgstr "{name} was not added back"
 msgid "{name} was not removed"
 msgstr "{name} was not removed"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{name} was updated"
+msgstr "{name} was updated"
+
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{name} was updated. Your changes to {file} are not saved: the new version opens once you save them."
+msgstr "{name} was updated. Your changes to {file} are not saved: the new version opens once you save them."
+
 #: src/components/clio/workspace-folders.tsx
 msgid "{name}, {note}. Copy {path}"
 msgstr "{name}, {note}. Copy {path}"
@@ -5869,6 +5877,11 @@ msgstr "{title} deleted"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title} details"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{title} is not available"
+msgstr "{title} is not available"
 
 #: src/lib/session-export/archive-plugin-view.tsx
 msgid "{title} is not in this export as a view"
@@ -23869,6 +23882,14 @@ msgstr "Go back to the version before"
 msgid "Go forward"
 msgstr "Go forward"
 
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Go on without saving"
+msgstr "Go on without saving"
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Go on without saving?"
+msgstr "Go on without saving?"
+
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
 msgstr "Go to"
@@ -26926,6 +26947,14 @@ msgstr "Its plugin does not declare the component catalog it uses."
 #: src/lib/composer-reference-navigation.ts
 msgid "Its plugin gave no file to open."
 msgstr "Its plugin gave no file to open."
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin has no such view any more."
+msgstr "Its plugin has no such view any more."
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin is turned off, removed or not trusted, or this conversation’s agent does not have it."
+msgstr "Its plugin is turned off, removed or not trusted, or this conversation’s agent does not have it."
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 msgid "Its plugin is turned off, removed or not trusted."
@@ -35314,6 +35343,10 @@ msgstr "Open a workspace file"
 msgid "Open Activity"
 msgstr "Open Activity"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open again"
+msgstr "Open again"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr "Open Agent"
@@ -35846,6 +35879,10 @@ msgstr "Open the live view"
 msgid "Open the model picker"
 msgstr "Open the model picker"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open the new version"
+msgstr "Open the new version"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Open the node"
 msgstr "Open the node"
@@ -35957,6 +35994,11 @@ msgstr "Open with"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open with…"
 msgstr "Open with…"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open without it"
+msgstr "Open without it"
 
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
@@ -51504,6 +51546,10 @@ msgstr "The connected service validates changes before they are saved."
 msgid "The connection dropped"
 msgstr "The connection dropped"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "The connection of this view ended, and it cannot save your changes to {file} any more. Copy what you need, then open it again."
+msgstr "The connection of this view ended, and it cannot save your changes to {file} any more. Copy what you need, then open it again."
+
 #: src/hooks/use-connectors.ts
 msgid "The connector was not enabled"
 msgstr "The connector was not enabled"
@@ -60541,9 +60587,17 @@ msgstr "Your camera is off for this view"
 msgid "Your change could not be saved."
 msgstr "Your change could not be saved."
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Your changes to {file} are not saved. They are here again if you turn the plugin on before you leave this view."
+msgstr "Your changes to {file} are not saved. They are here again if you turn the plugin on before you leave this view."
+
 #: src/components/clio/plugin-view/unsaved-question.tsx
 msgid "Your changes to {files} are not saved. Closing drops them."
 msgstr "Your changes to {files} are not saved. Closing drops them."
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Your changes to {files} are not saved. Going on drops them."
+msgstr "Your changes to {files} are not saved. Going on drops them."
 
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts

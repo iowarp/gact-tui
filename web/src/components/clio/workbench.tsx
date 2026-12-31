@@ -63,7 +63,7 @@ import {
   type OpenFileInBrowserDetail,
 } from '@/lib/html-in-browser';
 import { WorkbenchEnlarge } from './plugin-view/requests/enlarge';
-import { useUnsavedTabs } from './plugin-view/unsaved';
+import { unsavedIn, useUnsavedTabs } from './plugin-view/unsaved';
 import { useUnsavedQuestion } from './plugin-view/unsaved-question';
 import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
 import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
@@ -347,7 +347,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const closeTabOrCanvas = (tabId: string) => closeTabsOrCanvas([tabId]);
     // What the person closes is asked about when it holds edits they did not save.
     const { leave, question: unsavedQuestion } = useUnsavedQuestion();
-    const leaveTabs = (ids: readonly string[]) => leave(ids, () => closeTabsOrCanvas(ids));
+    const leaveTabs = (ids: readonly string[]) =>
+      leave(unsavedIn(ids), () => closeTabsOrCanvas(ids), 'closing');
     const leaveTab = (tabId: string) => leaveTabs([tabId]);
     const unsavedTabs = useUnsavedTabs();
     /** It stays mounted behind another tab. */
@@ -848,7 +849,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                           onReplaceTab={replaceTab}
                           onSelectFilesPath={selectFilesPath}
                           onSelectWorkspaceFilePath={(tabId, path) =>
-                            leave([tabId], () => selectWorkspaceFilePath(tabId, path))
+                            leave(unsavedIn([tabId]), () => selectWorkspaceFilePath(tabId, path))
                           }
                           renderList={renderList}
                           resources={resources}

@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  agentUrl,
   apiJson,
   conversationLog,
   decisionCard,
@@ -343,15 +344,25 @@ test('a viewer made for a type of file opens it, also where one is open already'
   request,
 }) => {
   const files = { 'plugin.py': SCAN, 'views/scan.html': SCAN_PAGE };
-  await scriptModel(
-    request,
-    toolTurn(
+  const logScale = {
+    path: 'views/scan.html',
+    old_string: '</p>',
+    new_string: '</p><button type="button">Log scale</button>',
+  };
+  await scriptModel(request, [
+    ...toolTurn(
       'like a plot',
       'make_plugin',
       { name: 'scan-plot', files, ask: true },
       'Done: {{tool_json:message}}',
     ),
-  );
+    ...toolTurn(
+      'a log scale',
+      'make_plugin',
+      { name: 'scan-plot', changes: [logScale], ask: true },
+      'It has a log scale.',
+    ),
+  ]);
   const conversation = await newConversation(request, 'Scans', { approval_mode: 'ask' });
   writeFileSync(join(conversation.root, 'run-7.scan'), '0 1\n1 4\n');
   writeFileSync(join(conversation.root, 'table.csv'), 'a,b\n1,2\n');
@@ -381,6 +392,23 @@ test('a viewer made for a type of file opens it, also where one is open already'
   await expect(conversationLog(page)).toContainText('.scan files open with its viewer now', TURN);
   await shot(page, 'viewer-opened-1440');
 
+  // A change they accept is in the open file too: nobody opens it again.
+  const pressed = page
+    .frameLocator('iframe[aria-label="Scan plot"]')
+    .frameLocator('iframe')
+    .getByRole('button', { name: 'Log scale' });
+  await send(page, 'Please let me switch to a log scale.');
+  await expect(card.getByRole('heading', { name: 'Use the new version of Scan plot?' })).toBeVisible(
+    TURN,
+  );
+  await expect(pressed).toHaveCount(0);
+  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+  const updated = canvas.getByText('Scan plot was updated', { exact: true });
+  await expect(updated).toBeVisible(TURN);
+  await expect(pressed).toBeVisible();
+  await shot(page, 'viewer-updated-1440');
+  await expect(updated).toHaveCount(0);
+
   // A table opens as it did, and the viewer is one of its choices.
   await showWorkbenchList(page, 'Files');
   await page.getByRole('treeitem', { name: 'table.csv', exact: true }).click();
@@ -391,4 +419,21 @@ test('a viewer made for a type of file opens it, also where one is open already'
   const chooser = page.getByRole('dialog', { name: 'Open with' });
   await expect(chooser.getByRole('radio', { name: /^Table/u })).toBeChecked();
   await expect(chooser.getByRole('radio', { name: /^Scan plot/u })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Deleted, the open view says so in its place, and the file can be read without it.
+  await canvas.getByRole('tab', { name: 'run-7.scan', exact: true }).click();
+  await expect(pressed).toBeVisible();
+  const { plugins } = await apiJson<{ plugins: { ref: string; plugin: string }[] }>(
+    request,
+    'GET',
+    `/v1/plugins/mine?workspace_id=${conversation.workspaceId}`,
+  );
+  const ref = plugins.find(({ plugin }) => plugin === 'scan-plot')!.ref;
+  const gone = await request.delete(`${agentUrl}/v1/plugins/mine`, { params: { ref } });
+  expect(gone.ok(), await gone.text()).toBe(true);
+  await expect(canvas.getByText('Scan plot is not available')).toBeVisible();
+  await shot(page, 'viewer-gone-1440');
+  await canvas.getByRole('button', { name: 'Open without it' }).click();
+  await expect(canvas.getByText('0 1')).toBeVisible();
 });

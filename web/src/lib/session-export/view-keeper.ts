@@ -205,7 +205,6 @@ export function viewKeeper(
       enlarge: undefined,
       navigate: () => undefined,
       artifacts: {},
-      onRecheck: () => undefined,
       onSaved: () => undefined,
       onLeave: () => undefined,
       onUnsupported: (message) => {

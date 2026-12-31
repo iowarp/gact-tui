@@ -271,7 +271,7 @@ export const viewOpeningSchema = z
     placement: viewPlacementSchema,
     title: z.string().min(1),
     plugin_title: z.string(),
-    /** The plugin version the page comes from; a newer one shows after Reload. */
+    /** The plugin version the page comes from; `ViewRenewal` says when another is in use. */
     plugin_version: z.string().min(1),
     scope: viewScopeSchema,
     workspace_id: z.string().min(1),
@@ -300,6 +300,13 @@ export const viewOpeningSchema = z
       });
   });
 export type ViewOpening = z.infer<typeof viewOpeningSchema>;
+
+/** What renewing an opening answers. */
+export const viewRenewalSchema = z.object({
+  /** The page is of the version of its plugin that is in use now. */
+  current: z.boolean(),
+});
+export type ViewRenewal = z.infer<typeof viewRenewalSchema>;
 
 /**
  * `view.host.requested` on `GET /v1/events`: a page tried to reach a host its plugin may

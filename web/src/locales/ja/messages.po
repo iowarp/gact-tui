@@ -4533,6 +4533,14 @@ msgstr "{name}は再追加されませんでした"
 msgid "{name} was not removed"
 msgstr "{name}は削除されませんでした"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{name} was updated"
+msgstr ""
+
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{name} was updated. Your changes to {file} are not saved: the new version opens once you save them."
+msgstr ""
+
 #: src/components/clio/workspace-folders.tsx
 msgid "{name}, {note}. Copy {path}"
 msgstr "{name}、{note}。{path}をコピー"
@@ -5870,6 +5878,11 @@ msgstr "{title}を削除しました"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title}の詳細"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "{title} is not available"
+msgstr ""
 
 #: src/lib/session-export/archive-plugin-view.tsx
 msgid "{title} is not in this export as a view"
@@ -23870,6 +23883,14 @@ msgstr ""
 msgid "Go forward"
 msgstr "進む"
 
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Go on without saving"
+msgstr ""
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Go on without saving?"
+msgstr ""
+
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
 msgstr "移動"
@@ -26926,6 +26947,14 @@ msgstr "そのプラグインは使用するコンポーネントカタログを
 
 #: src/lib/composer-reference-navigation.ts
 msgid "Its plugin gave no file to open."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin has no such view any more."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its plugin is turned off, removed or not trusted, or this conversation’s agent does not have it."
 msgstr ""
 
 #: src/components/clio/plugin-view/plugin-view.tsx
@@ -35315,6 +35344,10 @@ msgstr "ワークスペースのファイルを開く"
 msgid "Open Activity"
 msgstr "アクティビティを開く"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open again"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr "エージェントを開く"
@@ -35847,6 +35880,10 @@ msgstr "ライブビューを開く"
 msgid "Open the model picker"
 msgstr "モデル選択を開く"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open the new version"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Open the node"
 msgstr "ノードを開く"
@@ -35957,6 +35994,11 @@ msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open with…"
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Open without it"
 msgstr ""
 
 #: src/components/clio/goal-notice.tsx
@@ -51505,6 +51547,10 @@ msgstr "接続中のサービスは、保存前に変更を検証します。"
 msgid "The connection dropped"
 msgstr "接続が切れました"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "The connection of this view ended, and it cannot save your changes to {file} any more. Copy what you need, then open it again."
+msgstr ""
+
 #: src/hooks/use-connectors.ts
 msgid "The connector was not enabled"
 msgstr "コネクターは有効になりませんでした"
@@ -60542,8 +60588,16 @@ msgstr ""
 msgid "Your change could not be saved."
 msgstr "変更を保存できませんでした。"
 
+#: src/components/clio/plugin-view/view-version.tsx
+msgid "Your changes to {file} are not saved. They are here again if you turn the plugin on before you leave this view."
+msgstr ""
+
 #: src/components/clio/plugin-view/unsaved-question.tsx
 msgid "Your changes to {files} are not saved. Closing drops them."
+msgstr ""
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Your changes to {files} are not saved. Going on drops them."
 msgstr ""
 
 #: src/lib/credential-location.ts

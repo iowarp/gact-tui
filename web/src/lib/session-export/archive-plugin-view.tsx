@@ -17,7 +17,6 @@ import { savedPageDocument, savedPageStart } from './saved-page';
 import { SavedViewTransport } from './saved-view-transport';
 
 const { product } = vocab;
-const nothing = () => undefined;
 
 /** Why the export does not have a view, where the view would be. */
 export function UnsavedPluginView({ view }: { view: UnsavedView }) {
@@ -97,7 +96,7 @@ export function SavedPluginView({
           </p>
           <div className="min-h-0 flex-1">
             <SavedPage.Provider value={frame}>
-              <OpenView onRecheck={nothing} opening={opening} target={target} />
+              <OpenView opening={opening} target={target} />
             </SavedPage.Provider>
           </div>
         </div>

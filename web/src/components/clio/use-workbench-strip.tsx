@@ -101,20 +101,14 @@ export function useWorkbenchStrip({
     readAt.current = agentMoment;
     void queryClient.invalidateQueries({ queryKey: ['plugin-tabs', scope, sessionId] });
   }, [agentMoment, queryClient, scope, sessionId]);
-  // A page whose plugin was turned off or removed closes with it. One that was not offered in
-  // this window yet is a tab from before, which waits for its plugin.
+  // Before a conversation begins, the tabs are those of the agent chosen for it, and go with it.
+  // In a conversation a page whose plugin was turned off or removed stays and says so.
   const offeredPages = useRef<ReadonlySet<string>>(new Set());
   const closePages = useEffectEvent((ids: readonly string[]) => ids.forEach(closeTabOrCanvas));
   useEffect(() => {
-    if (!pluginTabs) return;
-    const pages = new Set(
-      pluginTabs.flatMap((offered) =>
-        offered.content === 'page' || !sessionId ? [`plugin:${sessionId}:${offered.id}`] : [],
-      ),
-    );
-    const gone = [...offeredPages.current].filter(
-      (id) => id.startsWith(`plugin:${sessionId}:`) && !pages.has(id),
-    );
+    if (!pluginTabs || sessionId) return;
+    const pages = new Set(pluginTabs.map((offered) => `plugin::${offered.id}`));
+    const gone = [...offeredPages.current].filter((id) => !pages.has(id));
     offeredPages.current = pages;
     if (gone.length) closePages(gone);
   }, [pluginTabs, sessionId]);
