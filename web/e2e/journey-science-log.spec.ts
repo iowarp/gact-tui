@@ -259,6 +259,17 @@ test('a study is followed from its question to its report', async ({
     'The arm length sets the period; the weight does not.',
   );
   await shot(review, 'export-1440');
+  // A link of the plugin in a message shows its entry in the saved log, the one open and one closed.
+  const cited = review.locator('[data-plugin-link="science-entry"]').first();
+  await cited.click();
+  await expect(kept.getByRole('region', { name: 'Result 1' })).toContainText(
+    '14.2 s with twice the weight',
+  );
+  await shot(review, 'export-link-1440');
+  await review.getByRole('tab', { name: 'Runs', exact: true }).click();
+  await expect(kept).toHaveCount(0);
+  await cited.click();
+  await expect(kept.getByRole('region', { name: 'Result 1' })).toBeVisible();
   // With what a cited call ran, which the page reads after a click.
   await mode('Explore').click();
   await kept.getByRole('searchbox', { name: 'Search entries' }).fill('0.35 m');

@@ -73,6 +73,7 @@ export function ArchiveConversation({
   onOpenFile,
   onOpenSubagent,
   onOpenRun,
+  onOpenPluginTab,
   onOpenFolder,
   folderAvailable,
   nodeFolder,
@@ -94,6 +95,8 @@ export function ArchiveConversation({
   onOpenSubagent?: ClioConversationProps['onOpenSubagent'];
   /** Open a task/relay job's run record in the Runs tab. */
   onOpenRun?: (handle: string, label?: string, sessionId?: string) => void;
+  /** Show a place in the saved view of a plugin's tab. */
+  onOpenPluginTab?: ClioConversationProps['onOpenPluginTab'];
   /** Show a folder's included files; only folders `folderAvailable` accepts open. */
   onOpenFolder?: (path: string) => void;
   folderAvailable?: (path: string) => boolean;
@@ -227,10 +230,12 @@ export function ArchiveConversation({
       <PresentationNavigation.Provider
         value={{
           ...entities,
+          sessionId,
           onOpenArtifact,
           onOpenFile,
           onOpenSubagent,
           onOpenRun,
+          onOpenPluginTab,
           onOpenFolder,
           folderAvailable,
           nodeFolder,
