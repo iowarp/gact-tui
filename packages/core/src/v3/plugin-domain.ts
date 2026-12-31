@@ -103,6 +103,14 @@ export const pluginEntrySchema = z.object({
   trusted: z.boolean().default(false),
   pending_trust: z.boolean().default(false),
   /**
+   * Of one of the person's plugin files that runs: its file holds another version. `set_aside`:
+   * they said no to it or went back from it, and are not asked again.
+   */
+  waiting: z
+    .object({ version: z.string().default(''), set_aside: z.boolean().default(false) })
+    .nullish()
+    .transform((value) => value ?? null),
+  /**
    * The connector this plugin follows (CN9): a conversation adds it while that
    * connector is on. Empty when it follows none.
    */

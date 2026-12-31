@@ -42,7 +42,7 @@ export function PluginSourceEditor({
           onChange={(event) => onName(event.target.value)}
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          {t`Saves to your Private local marketplace on this agent host. The source repository and current agent stay unchanged.`}
+          {t`Saves to My plugins on the computer the agent runs on. The source repository and current agent stay unchanged.`}
         </p>
       </div>
       <Label htmlFor={`${id}-text`} className="sr-only">

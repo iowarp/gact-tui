@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Session } from './domain.js';
 import { sessionSchema } from './schemas.js';
-import type { ClioTransport } from './transport.js';
+import { NO_TIME_LIMIT, type ClioTransport } from './transport.js';
 import {
   captureSessionReview,
   type SessionDocumentOmissionsSummary,
@@ -165,6 +165,7 @@ export class SessionHistoryRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/fork`,
       body: input,
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => sessionSchema.parse(value),
       signal,
     });
@@ -212,6 +213,7 @@ export class SessionHistoryRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/undo`,
       body: { count },
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => rollbackResultSchema.parse(value),
       signal,
     });
@@ -227,6 +229,7 @@ export class SessionHistoryRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/rewind`,
       body: { message_id: messageId, include_target: includeTarget },
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => rollbackResultSchema.parse(value),
       signal,
     });
@@ -243,6 +246,7 @@ export class SessionHistoryRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/rewind`,
       body: { message_id: messageId, include_target: false, mode },
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => {
         const restored = result.parse(value);
         const deleted_message_ids =
@@ -266,6 +270,7 @@ export class SessionHistoryRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/compact${query}`,
       body: {},
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => compactResultSchema.passthrough().parse(value),
       signal,
     });

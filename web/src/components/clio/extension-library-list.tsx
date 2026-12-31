@@ -44,12 +44,14 @@ import { vocab } from '@/lib/brand-vocabulary';
 export type ExtensionDetail =
   | { kind: 'connector'; id: string }
   | { kind: 'plugin'; ref: string; pending: boolean; skill?: string }
+  | { kind: 'mine'; ref: string }
   | { kind: 'marketplace'; name: string }
   | { kind: 'mcp'; name: string }
   | { kind: 'discover'; key: string };
 
 const EMPTY_TITLES: Record<ExtensionType, string> = {
   plugins: t`No plugins yet.`,
+  mine: t`No plugins of your own yet.`,
   marketplaces: t`No marketplaces yet.`,
   mcp: t`No MCP connections yet.`,
   skills: t`No skills yet.`,

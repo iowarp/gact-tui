@@ -207,7 +207,7 @@ export function PluginDetailPane({
       setSavedCopy(ref);
       setSelected({ reference: ref, pending: false, skill: selected.skill });
       setPath('');
-      toast.success(t`Saved to Private local marketplace`);
+      toast.success(t`Saved to My plugins`);
     } catch (reason) {
       if (canApplyLiveUi(origin)) {
         setSaveError(reason instanceof Error ? reason.message : t`Could not save variation`);
@@ -337,8 +337,8 @@ export function PluginDetailPane({
           <div className="mb-3 border-b border-border pb-2.5 text-ui" role="status">
             <p>
               <Trans>
-                Saved <span className="font-medium break-all">{savedCopy}</span> in your Private
-                local marketplace. Your repository and current conversation are unchanged.
+                Saved <span className="font-medium break-all">{savedCopy}</span> to My plugins. Your
+                repository and current conversation are unchanged.
               </Trans>
             </p>
             <details className="mt-1.5">

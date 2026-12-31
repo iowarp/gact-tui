@@ -39,7 +39,7 @@ import { ArtifactPreviewRepository } from './artifact-preview-repository.js';
 import { QueuedMessageReorderConflictError } from './composer-conflicts.js';
 import { decodeComposerRows } from './composer-decoding.js';
 import { prepareA2uiClientMetadata } from './a2ui/index.js';
-import { TransportError } from './transport.js';
+import { NO_TIME_LIMIT, TransportError } from './transport.js';
 
 export interface CreateQueuedMessageInput {
   parts: ComposerMessagePart[];
@@ -90,6 +90,7 @@ export class ComposerRepository extends ArtifactPreviewRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages`,
       body: prepared.metadata ? { ...input, metadata: prepared.metadata } : input,
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => messageAcceptanceSchema.parse(value),
       signal,
     });
@@ -249,6 +250,7 @@ export class ComposerRepository extends ArtifactPreviewRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/queued-messages/${encodeURIComponent(messageId)}/promote`,
       body: { revision, delivery },
+      timeoutMs: NO_TIME_LIMIT,
       decode: (value) => queuedMessagePromotionSchema.parse(value),
       signal,
     });

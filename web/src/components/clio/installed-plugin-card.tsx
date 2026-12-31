@@ -16,6 +16,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { InstalledPluginScope } from './installed-plugin-scope';
 import { PluginCard } from './plugin-card';
+import { PluginSettingsForm } from './plugin-settings-form';
 import { viewEngine } from './plugin-view/view-engine';
 import { StateView } from './primitives/state-view';
 import { TechnicalDetails } from './technical-details';
@@ -71,18 +72,21 @@ export function InstalledPluginCard({
   marketplace,
   plugin,
   className,
+  workspaceId: within,
 }: {
   marketplace: string;
   plugin: string;
   className?: string;
+  /** The project's workspace, where the address does not say it. */
+  workspaceId?: string;
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const builtin = marketplace === BUILTIN_MARKETPLACE;
   const own = marketplace === LOCAL_MARKETPLACE;
-  const { workspaceId = '' } = useParams();
+  const { workspaceId: open = '' } = useParams();
   const inProject = marketplace.startsWith(PROJECT_MARKETPLACE);
-  const workspace = inProject ? workspaceId : '';
+  const workspace = inProject ? (within ?? open) : '';
   // A plugin file goes by its own name; any other is among the cards of its marketplace.
   const cards = usePluginCards(own ? plugin : marketplace, plugin, !builtin);
   const files = useQuery({
@@ -97,7 +101,10 @@ export function InstalledPluginCard({
   });
   if (builtin) {
     return (
-      <p className={className}>{t`It is a part of ${agent}, and its code is ${agent}’s own.`}</p>
+      <div className="grid min-w-0 gap-2.5">
+        <p className={className}>{t`It is a part of ${agent}, and its code is ${agent}’s own.`}</p>
+        <PluginSettingsForm marketplace={marketplace} plugin={plugin} />
+      </div>
     );
   }
   if (cards.isPending) {
@@ -125,6 +132,7 @@ export function InstalledPluginCard({
         plugin={plugin}
         signIns={found.sign_ins}
       />
+      <PluginSettingsForm marketplace={marketplace} plugin={plugin} />
       {file ? <FileActions file={file} workspaceId={workspace} /> : null}
     </div>
   );
@@ -189,7 +197,7 @@ function FileActions({ file, workspaceId }: { file: PluginFile; workspaceId: str
   );
   return (
     <>
-      <InstalledPluginScope file={file} onChanged={after} />
+      <InstalledPluginScope file={file} onChanged={after} workspaceId={workspaceId} />
       {buttons}
     </>
   );

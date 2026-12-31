@@ -43,15 +43,19 @@ function usedSentence({ applies_to: at }: PluginFile): string {
 export function InstalledPluginScope({
   file,
   onChanged,
+  workspaceId,
 }: {
   file: PluginFile;
   onChanged: () => Promise<void>;
+  /** The workspace a project's plugin is reached through; without it, the one that is open. */
+  workspaceId?: string;
 }) {
   const id = useId();
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const { workspaceId: open = '' } = useParams();
+  const params = useParams();
+  const open = workspaceId || (params['workspaceId'] ?? '');
   const { ref, applies_to: current, place } = file;
   const users = useQuery({
     queryKey: queryKeys.key(
@@ -74,7 +78,7 @@ export function InstalledPluginScope({
   );
   const [picked, setPicked] = useState('');
   const project = picked || (projects.find((row) => row.id === open) ?? projects[0])?.id || '';
-  /** A project's plugin is reached through its workspace, which is the one open. */
+  /** A project's plugin is reached through its workspace. */
   const its = place === 'project' ? open : '';
   const change = useMutation({
     mutationFn: (asked: Omit<PluginScopeChange, 'ref' | 'workspace_id'>) => {

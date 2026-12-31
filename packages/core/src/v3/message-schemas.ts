@@ -3,6 +3,7 @@ import { messageBlockGeneratedSchema } from '../generated/clio-schemas/message-b
 import type { MessageBlock } from './domain.js';
 import { contextReferenceKindSchema } from './composer-schemas.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
+import { namedBehaviorSchema } from './behavior-domain.js';
 import { projectAutomaticMessage } from './automatic-message.js';
 
 function omitGeneratedNulls(value: unknown): unknown {
@@ -201,6 +202,8 @@ const injectionMessageBlockSchema = additivelyTolerant(
           derived_from: z.array(z.string()).optional(),
           kept_message_ids: z.array(z.string()).optional(),
           system_prompt: z.string().optional(),
+          // Of text that plugins' behaviors gave: who they are, in order.
+          behaviors: z.array(namedBehaviorSchema).optional().catch(undefined),
         })
         .passthrough()
         .optional(),
@@ -230,7 +233,13 @@ const noticeMessageBlockSchema = additivelyTolerant(
       trigger: z.enum(['auto', 'manual']).optional(),
       compaction_id: z.string().optional(),
       metadata: z
-        .object({ hook: z.string().optional(), revises: z.string().optional() })
+        .object({
+          hook: z.string().optional(),
+          revises: z.string().optional(),
+          // Of a `hook_*` notice: the behaviors it is about, by name, and their reason.
+          by: z.array(z.string()).optional().catch(undefined),
+          reason: z.string().optional().catch(undefined),
+        })
         .passthrough()
         .optional(),
       agent_id: z.string().optional(),

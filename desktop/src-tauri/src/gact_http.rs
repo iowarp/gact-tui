@@ -35,7 +35,11 @@ pub(crate) fn is_shutting_down() -> bool {
 /// Mirrored by `GACT_HTTP_TIMEOUT_MS` in `web/src/lib/runtime-limits.ts`.
 pub(crate) const DEFAULT_TIMEOUT_MS: u64 = 30_000;
 
-/// Bounds on a caller-supplied budget. The floor keeps a zero or one-millisecond
+/// What a caller names to wait as long as it takes (`NO_TIME_LIMIT` in
+/// `packages/core/src/v3/transport.ts`).
+const NO_TIME_LIMIT: u64 = 0;
+
+/// Bounds on any other caller-supplied budget. The floor keeps a one-millisecond
 /// value from turning every request into an instant timeout; the ceiling keeps a
 /// mistyped budget from parking a thread for a day.
 const MIN_TIMEOUT_MS: u64 = 1_000;
@@ -150,7 +154,9 @@ fn send(req: &GactHttpRequest, body: Option<Vec<u8>>) -> Result<Vec<u8>, String>
     for (k, v) in &req.headers {
         builder = builder.set(k, v);
     }
-    builder = builder.timeout(Duration::from_millis(resolve_timeout_ms(req.timeout_ms)));
+    if let Some(budget) = request_budget(req.timeout_ms) {
+        builder = builder.timeout(budget);
+    }
     let result = match body {
         Some(bytes) => builder.send_bytes(&bytes),
         None => builder.call(),
@@ -165,11 +171,14 @@ fn send(req: &GactHttpRequest, body: Option<Vec<u8>>) -> Result<Vec<u8>, String>
     framed(&head, resp.into_reader().take((MAX_RESPONSE_BYTES as u64) + 1))
 }
 
-/// Clamp a caller's budget into the range this bridge will honour.
-pub(crate) fn resolve_timeout_ms(requested: Option<u64>) -> u64 {
+/// The whole-request budget: the caller's, clamped into the range this bridge honours, or the
+/// default. `NO_TIME_LIMIT` has none: a plugin's behavior may ask the person before the service
+/// answers, and a person takes the time they take.
+pub(crate) fn request_budget(requested: Option<u64>) -> Option<Duration> {
     match requested {
-        Some(ms) => ms.clamp(MIN_TIMEOUT_MS, MAX_TIMEOUT_MS),
-        None => DEFAULT_TIMEOUT_MS,
+        Some(NO_TIME_LIMIT) => None,
+        Some(ms) => Some(Duration::from_millis(ms.clamp(MIN_TIMEOUT_MS, MAX_TIMEOUT_MS))),
+        None => Some(Duration::from_millis(DEFAULT_TIMEOUT_MS)),
     }
 }
 
