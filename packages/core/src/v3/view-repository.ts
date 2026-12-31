@@ -189,13 +189,17 @@ export class ViewRepository extends WorkspaceFileRepository {
     { name, args, follow }: ViewParams<'clio/data'>,
     known?: string,
     signal?: AbortSignal,
+    /** The id its progress is told under. */
+    progress?: string,
   ): Promise<ViewDataRead | undefined> {
     let meta: TransportResponseMeta | undefined;
     return this.transport.request({
       method: 'POST',
       path: `${openingPath(view)}/data/${encodeURIComponent(name)}`,
-      body: { args, follow },
+      body: { args, follow, ...(progress === undefined ? {} : { progress }) },
       headers: known === undefined ? undefined : { 'If-None-Match': known },
+      // The plugin's first use installs its packages, and the function itself has its own limit.
+      timeoutMs: PAGE_CALL_TIMEOUT_MS,
       acceptStatuses: [304],
       responseType: 'bytes',
       onResponse: (response) => {

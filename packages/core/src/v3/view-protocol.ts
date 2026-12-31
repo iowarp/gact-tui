@@ -348,6 +348,8 @@ const controlsSchema = fromPage({
   contents: z.boolean().default(false),
   /** What the shown thing is called, when that is not the file's name. */
   title: label.optional(),
+  /** The person's edits are not saved: CLIO says so, and asks before the view is closed. */
+  unsaved: z.boolean().default(false),
 }).superRefine((controls, ctx) => {
   const ids = [...controls.buttons, ...controls.modes, ...controls.menu].map((row) => row.id);
   if (new Set(ids).size !== ids.length)
@@ -449,6 +451,8 @@ export const VIEW_METHODS = {
       name: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/u),
       args: jsonObject.default({}),
       follow: z.boolean().default(false),
+      /** With a token, `notifications/progress` tells what CLIO gets ready before it runs. */
+      _meta: fromPage({ progressToken: requestId }).optional(),
     }),
     result: z.union([dataValue, dataBytes]),
   },

@@ -49,6 +49,7 @@ const NO_CONTROLS: ViewControls = {
   facts: [],
   exports: [],
   contents: false,
+  unsaved: false,
 };
 
 /** What one question about a host is about: the host, and the method or sign-in when that is asked. */
@@ -106,8 +107,8 @@ export interface PageSurroundings {
   onRecheck: () => void;
   /** The page cannot show the file; the next viewer that fits opens it. */
   onUnsupported?: (message: string) => void;
-  /** The person saved files from the page. */
-  onSaved: (names: string[], message: string) => void;
+  /** The person saved files from the page; `opened` is what the open file is now. */
+  onSaved: (names: string[], message: string, opened?: OpenedViewFile) => void;
   /** The keyboard comes back from the page. */
   onLeave: () => void;
   /** The page is a saved copy in an exported conversation, which had these settings. */
@@ -172,15 +173,18 @@ export class PageSession {
   ) {
     this.file = opening.file ? factsOf(opening.file) : undefined;
     this.companions = opening.companions.map(factsOf);
-    this.data = new ViewData(repository, opening, (changed) =>
-      this.bridge.notify('clio/data/changed', changed),
+    this.data = new ViewData(
+      repository,
+      opening,
+      (changed) => this.bridge.notify('clio/data/changed', changed),
+      (at) => this.bridge.notify('notifications/progress', at),
     );
     this.proposals = new ViewProposals(
       repository,
       opening,
       (save) => this.set({ save }),
       (outcome) => this.bridge.notify('clio/file/proposal', outcome),
-      (names, message) => this.around.onSaved(names, message),
+      (...saved) => this.around.onSaved(...saved),
     );
     this.use = new PageAccess(
       repository,

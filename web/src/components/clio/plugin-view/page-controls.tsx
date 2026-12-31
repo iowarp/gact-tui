@@ -199,7 +199,10 @@ export function PageControls({
 }) {
   const actions = useMemo(() => frameActions(controls, session), [controls, session]);
   useFileViewerActions(actions);
-  useFileViewerFacts(controls.facts.map(({ text, error }) => (error ? errorFact(text) : text)));
+  useFileViewerFacts([
+    ...(controls.unsaved ? [t`Not saved`] : []),
+    ...controls.facts.map(({ text, error }) => (error ? errorFact(text) : text)),
+  ]);
   useFileViewerTitle(controls.title, opening.plugin_title || opening.title);
 
   const registerContents = useFileViewerContentsRegistry();

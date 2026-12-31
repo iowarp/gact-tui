@@ -25,11 +25,14 @@ export function rememberView(key: string, value: JsonValue): void {
 export function memoryKey(
   /** The connection. */
   scope: string,
-  opening: Pick<ViewOpening, 'placement' | 'session_id' | 'view' | 'workspace_id'>,
+  opening: Pick<ViewOpening, 'file' | 'placement' | 'session_id' | 'view' | 'workspace_id'>,
   file: ViewFileSource | null,
 ): string {
   const { placement, session_id, view, workspace_id } = opening;
-  const fileKey = file ? JSON.stringify(file) : '';
+  // What is remembered of a view on a result is for every version of that name: the next
+  // version, saved from this one, is looked at as this was.
+  const of = file?.kind === 'artifact' ? [file.kind, opening.file?.name ?? ''] : file;
+  const fileKey = of ? JSON.stringify(of) : '';
   return JSON.stringify([scope, workspace_id, view, placement, fileKey, file ? null : session_id]);
 }
 

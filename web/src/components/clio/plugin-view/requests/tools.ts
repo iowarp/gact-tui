@@ -6,6 +6,7 @@ import {
   type TransportFrame,
   type ViewOpening,
   type ViewParamsInput,
+  type ViewRequestId,
 } from '@clio/core/v3';
 import type { PageRequests } from '../view-bridge';
 import { offerDraft } from './draft';
@@ -13,10 +14,31 @@ import { asViewFailure } from './failure';
 
 type Told = (at: Omit<ViewParamsInput<'notifications/progress'>, 'progressToken'>) => void;
 
-/** The calls that asked for their progress, by opening and the id they were given here. */
+/** The calls and reads that asked for their progress, by opening and the id they were given here. */
 const waiting = new Map<string, Told>();
 let next = 1;
 const keyOf = (opening: string, call: string): string => `${opening}/${call}`;
+
+/**
+ * Run `call` with an id its progress is told under, for a page that gave a token to hear it with.
+ */
+export async function withProgress<T>(
+  opening: string,
+  meta: { progressToken: ViewRequestId } | undefined,
+  tell: (at: ViewParamsInput<'notifications/progress'>) => void,
+  call: (progress: string | undefined) => Promise<T>,
+): Promise<T> {
+  if (!meta) return call(undefined);
+  const { progressToken } = meta;
+  const progress = String(next++);
+  const key = keyOf(opening, progress);
+  waiting.set(key, (at) => tell({ progressToken, ...at }));
+  try {
+    return await call(progress);
+  } finally {
+    waiting.delete(key);
+  }
+}
 
 /** Hand one frame of the app's global stream to the call whose progress it tells. */
 export function dispatchToolProgress({ eventName, data }: TransportFrame): void {
@@ -44,21 +66,16 @@ export function toolCall(
   tell: (at: ViewParamsInput<'notifications/progress'>) => void,
 ): PageRequests['tools/call'] {
   return async ({ name, arguments: args, _meta }, { signal }) => {
-    const token = _meta?.progressToken;
-    const progress = token === undefined ? undefined : String(next++);
-    const key = keyOf(view.id, progress ?? '');
-    if (progress && token !== undefined)
-      waiting.set(key, (at) => tell({ progressToken: token, ...at }));
     try {
-      return await repository.callViewTool(
-        view,
-        { name, arguments: args as Record<string, JsonValue>, progress },
-        signal,
+      return await withProgress(view.id, _meta, tell, (progress) =>
+        repository.callViewTool(
+          view,
+          { name, arguments: args as Record<string, JsonValue>, progress },
+          signal,
+        ),
       );
     } catch (error) {
       throw asViewFailure(error);
-    } finally {
-      waiting.delete(key);
     }
   };
 }

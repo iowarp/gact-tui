@@ -1,5 +1,6 @@
 import {
   type ClioRepository,
+  type OpenedViewFile,
   type ProposalReview,
   type ViewFileTarget,
   type ViewOpening,
@@ -52,8 +53,11 @@ export class ViewProposals {
     private readonly opening: ViewOpening,
     private readonly show: (save: WaitingSave | undefined) => void,
     private readonly tell: (outcome: ViewParamsInput<'clio/file/proposal'>) => void,
-    /** The person saved these. A message is what they should know all the same. */
-    private readonly saved: (names: string[], message: string) => void,
+    /**
+     * The person saved these; `opened` is what the open file is now. A message is what they
+     * should know all the same.
+     */
+    private readonly saved: (names: string[], message: string, opened?: OpenedViewFile) => void,
   ) {
     if (opening.file) this.wasRead({ kind: 'open' }, opening.file.version);
     for (const { name, version } of opening.companions)
@@ -168,6 +172,7 @@ export class ViewProposals {
       this.saved(
         files.map((file) => file.name),
         message,
+        files[waiting.targets.findIndex((target) => target.kind === 'open')],
       );
     } catch (error) {
       if (this.waiting !== waiting) return;

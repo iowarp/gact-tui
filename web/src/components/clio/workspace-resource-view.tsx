@@ -2,6 +2,7 @@ import type {
   ResourceDeliveryRecord,
   WorkspaceResource,
   WorkspaceResourceProcessing,
+  OpenedViewFile,
 } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -14,7 +15,7 @@ import {
   SendIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { Attachment, AttachmentPreview } from '@/components/ai-elements/attachments';
 import {
   Timeline,
@@ -54,6 +55,7 @@ import {
 import { ImageResourceView, TextResourceView } from './resource-viewers';
 import { WorkspaceResourceDerivativesView } from './workspace-resource-derivatives';
 import { PluginFileView } from './plugin-view/plugin-file-view';
+import { WorkbenchOpen } from './plugin-view/requests/open';
 import {
   clioViewerOf,
   detectedMediaType,
@@ -243,6 +245,12 @@ function UploadedResourceView({ resource, sessionId, workspaceId }: WorkspaceRes
     sessionId,
   });
   const { plugin, plainText } = viewers;
+  // What was attached stays as it was sent. Saved, it is a file in the workspace's folder.
+  const openTab = useContext(WorkbenchOpen);
+  const onSavedAs = useCallback(
+    (file: OpenedViewFile) => openTab?.({ kind: 'workspace-file', path: file.name }, workspaceId),
+    [openTab, workspaceId],
+  );
   const [previewAnyway, setPreviewAnyway] = useState(false);
   const tooLarge = plainText && !previewAnyway && resource.received_size > INLINE_PREVIEW_MAX_BYTES;
   const preview = useQuery({
@@ -320,6 +328,7 @@ function UploadedResourceView({ resource, sessionId, workspaceId }: WorkspaceRes
               <PluginFileView
                 file={pluginFile}
                 onDecline={viewers.decline}
+                onSavedAs={onSavedAs}
                 sessionId={viewers.sessionId}
                 viewer={plugin}
                 workspaceId={workspaceId}

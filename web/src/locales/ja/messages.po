@@ -11920,6 +11920,10 @@ msgstr "予算"
 msgid "Build"
 msgstr "ビルド"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Build 3D part"
+msgstr ""
+
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Markdownのノート、リンク、タグ、エイリアスからナレッジグラフを構築します。{agent}で新しい保管庫を作成するか、既存のノートフォルダーを接続してください。Obsidianのインストールやアカウントは不要です。Obsidianは人気のナレッジアプリで、同じ保管庫とグラフを開いて確認するのに使用できます。オプションの有料デバイス間同期サービスであるSyncも{agent}で管理できます。"
@@ -14495,6 +14499,14 @@ msgstr "ウィンドウを閉じる"
 #: src/tauri/native-copy.ts
 msgid "Close Window"
 msgstr "ウインドウを閉じる"
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Close without saving"
+msgstr ""
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Close without saving?"
+msgstr ""
 
 #: src/components/clio/document-open-menu.tsx
 msgid "Close working copy"
@@ -27219,6 +27231,10 @@ msgstr "現在のものを保持"
 msgid "Keep data"
 msgstr "データを保持"
 
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Keep editing"
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "keep files in a folder of its own"
 msgstr ""
@@ -34002,6 +34018,7 @@ msgid "Not said"
 msgstr "記載なし"
 
 #: src/components/clio/managed-service-target.tsx
+#: src/components/clio/plugin-view/page-controls.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-tools-editor.ts
 msgid "Not saved"
@@ -60538,6 +60555,10 @@ msgstr ""
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Your change could not be saved."
 msgstr "変更を保存できませんでした。"
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Your changes to {files} are not saved. Closing drops them."
+msgstr ""
 
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts

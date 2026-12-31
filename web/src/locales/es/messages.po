@@ -11920,6 +11920,10 @@ msgstr "Presupuesto"
 msgid "Build"
 msgstr "Compilar"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Build 3D part"
+msgstr ""
+
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Crea un grafo de conocimiento a partir de notas Markdown, enlaces, etiquetas y alias. Crea una bóveda nueva en {agentNameType, select, common {el agente} other {{agent}}} o conecta una carpeta de notas existente; no se necesita instalar Obsidian ni tener una cuenta. Obsidian es una aplicación de conocimiento popular que puedes usar para abrir y revisar la misma bóveda y el mismo grafo. {agentNameType, select, common {El agente} other {{agent}}} también puede gestionar su servicio opcional de pago Sync entre dispositivos."
@@ -14495,6 +14499,14 @@ msgstr "Cerrar ventana"
 #: src/tauri/native-copy.ts
 msgid "Close Window"
 msgstr "Cerrar ventana"
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Close without saving"
+msgstr ""
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Close without saving?"
+msgstr ""
 
 #: src/components/clio/document-open-menu.tsx
 msgid "Close working copy"
@@ -27219,6 +27231,10 @@ msgstr "Conservar la actual"
 msgid "Keep data"
 msgstr "Conservar datos"
 
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Keep editing"
+msgstr ""
+
 #: src/lib/plugin-card-text.ts
 msgid "keep files in a folder of its own"
 msgstr ""
@@ -34002,6 +34018,7 @@ msgid "Not said"
 msgstr "Sin indicar"
 
 #: src/components/clio/managed-service-target.tsx
+#: src/components/clio/plugin-view/page-controls.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-tools-editor.ts
 msgid "Not saved"
@@ -60538,6 +60555,10 @@ msgstr ""
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Your change could not be saved."
 msgstr "No se pudo guardar tu cambio."
+
+#: src/components/clio/plugin-view/unsaved-question.tsx
+msgid "Your changes to {files} are not saved. Closing drops them."
+msgstr ""
 
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts

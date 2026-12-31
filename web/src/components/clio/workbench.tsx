@@ -63,6 +63,8 @@ import {
   type OpenFileInBrowserDetail,
 } from '@/lib/html-in-browser';
 import { WorkbenchEnlarge } from './plugin-view/requests/enlarge';
+import { useUnsavedTabs } from './plugin-view/unsaved';
+import { useUnsavedQuestion } from './plugin-view/unsaved-question';
 import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
 import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
@@ -343,6 +345,13 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       canvasControl?.hide?.();
     };
     const closeTabOrCanvas = (tabId: string) => closeTabsOrCanvas([tabId]);
+    // What the person closes is asked about when it holds edits they did not save.
+    const { leave, question: unsavedQuestion } = useUnsavedQuestion();
+    const leaveTabs = (ids: readonly string[]) => leave(ids, () => closeTabsOrCanvas(ids));
+    const leaveTab = (tabId: string) => leaveTabs([tabId]);
+    const unsavedTabs = useUnsavedTabs();
+    /** It stays mounted behind another tab. */
+    const staysMounted = (tab: WorkbenchTab) => holdsItsView(tab) || unsavedTabs.has(tab.id);
     useWithdrawFailedPageTab({
       tabs: latestTabs,
       closeTab: closeTabOrCanvas,
@@ -539,7 +548,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       useWorkbenchStrip({
         activeTabId,
         agentOpen,
-        closeTabOrCanvas,
+        closeTabOrCanvas: leaveTab,
         codeChangesCount,
         codeChangesEnabled,
         inStudy,
@@ -708,6 +717,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         )}
         style={sectionBounds}
       >
+        {unsavedQuestion}
         <WorkbenchTabListProvider slot={tabList.slot}>
           <TooltipProvider>
             <Tabs
@@ -720,16 +730,16 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                 activeTabId={activeTabId}
                 activeTabRef={activeTabRef}
                 changedPaths={changedPaths}
-                onClose={closeTabOrCanvas}
+                onClose={leaveTab}
                 onCloseOthers={(tabId) =>
-                  closeTabsOrCanvas(
+                  leaveTabs(
                     orderedTabs
                       .filter((tab) => tab.id !== tabId && !pinned.has(tab.id))
                       .map((tab) => tab.id),
                   )
                 }
                 onCloseToRight={(tabId) =>
-                  closeTabsOrCanvas(
+                  leaveTabs(
                     orderedTabs
                       .slice(orderedTabs.findIndex((tab) => tab.id === tabId) + 1)
                       .filter((tab) => !pinned.has(tab.id))
@@ -801,9 +811,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                 // Every tab holds its own controls, so the panel itself is not a stop.
                 <TabsContent
                   className="isolate m-0 min-h-0 overflow-hidden data-[state=inactive]:hidden"
-                  // An App's or a plugin page's tab stays mounted while hidden: its view must
-                  // not reload.
-                  forceMount={holdsItsView(tab) || undefined}
+                  // An App's or a plugin page's tab stays mounted while hidden, and so does one
+                  // with edits that are not saved: its view must not reload.
+                  forceMount={staysMounted(tab) || undefined}
                   key={tab.id}
                   tabIndex={-1}
                   value={tab.id}
@@ -811,7 +821,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                   {/* Only the active tab: Radix Presence renders an outgoing panel once more
                     before unmounting it, which would mount a tab that is being left. */}
                   {(canvasVisible && requestsSettled && tab.id === activeTab?.id) ||
-                  holdsItsView(tab) ? (
+                  staysMounted(tab) ? (
                     <WorkbenchTabFrame
                       artifacts={artifacts}
                       back={backFor(tab)}
@@ -847,7 +857,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                           onUndoDiff={onUndoDiff}
                           onReplaceTab={replaceTab}
                           onSelectFilesPath={selectFilesPath}
-                          onSelectWorkspaceFilePath={selectWorkspaceFilePath}
+                          onSelectWorkspaceFilePath={(tabId, path) =>
+                            leave([tabId], () => selectWorkspaceFilePath(tabId, path))
+                          }
                           renderList={renderList}
                           resources={resources}
                           resourcesError={resourcesError}
