@@ -21,14 +21,12 @@ import {
   type SnapshotCommentTarget,
 } from './comments/snapshot-comments';
 import { FileViewLooks, fileViewId } from './file-view-look';
-import { snapshotClientView } from './file-view-snapshot';
-import { answerWithin, type TakeSnapshot } from './mcp-app-look';
-import { BackgroundLookContext } from './background-file-look';
+import type { TakeSnapshot } from './mcp-app-look';
 import { fileName } from './resource-media-types';
 
 /**
- * Client-rendered file views (FV-D1): a renderer whose pixels only the browser can make
- * (the 3D view of a STEP or STL file) declares itself to the file viewer with
+ * Client-rendered file views (FV-D1): a renderer whose pixels only the browser can make (a
+ * plugin's page, such as the 3D view of a STEP file) declares itself to the file viewer with
  * {@link useClientFileView}. The viewer's {@link ClientFileViewHost} then, inside a
  * conversation, turns on the frame's Comments control with region comments that carry the
  * browser's overview and crops and the view state (`file-view` attachments), and offers the
@@ -37,14 +35,12 @@ import { fileName } from './resource-media-types';
  */
 
 export interface ClientFileViewDeclaration {
-  /** The kind of view, in words the agent reads ("3D model"). */
+  /** The kind of view, in words the agent reads ("3D model (from the plugin Parametric CAD)"). */
   kind: string;
   /** The element the person sees, positioned: it is pictured, and marks are drawn over it. */
   root: HTMLElement;
-  /** Draw the renderer's canvas now (a WebGL scene keeps no drawing buffer). */
-  draw?: () => HTMLCanvasElement | undefined;
-  /** Takes the picture itself, for what this document cannot draw: a page in a frame. */
-  snapshot?: TakeSnapshot;
+  /** Takes the picture, which this document cannot draw: a page is in a frame of its own. */
+  snapshot: TakeSnapshot;
   /** The view state as readable English lines (camera, section, selection, measurements). */
   state: () => string[];
   /** Changes whenever the state lines would; the host reports the new state. */
@@ -84,40 +80,14 @@ export function ClientFileViewHost({
   children: ReactNode;
 }) {
   const [declared, setDeclared] = useState<ClientFileViewDeclaration>();
-  const drawnForLook = useContext(BackgroundLookContext) !== undefined;
   return (
     <ClientFileViewRegistry.Provider value={setDeclared}>
       {children}
-      {declared && drawnForLook ? (
-        <ViewForLook declaration={declared} />
-      ) : declared ? (
+      {declared ? (
         <DeclaredFileView declaration={declared} path={path} workspaceId={workspaceId} />
       ) : null}
     </ClientFileViewRegistry.Provider>
   );
-}
-
-/** A file drawn off screen for one look: once it has settled, its picture and state are the answer. */
-function ViewForLook({ declaration }: { declaration: ClientFileViewDeclaration }) {
-  const look = useContext(BackgroundLookContext);
-  useEffect(() => {
-    if (!look) return;
-    let left = false;
-    // A new declaration (the camera fitted the model) starts the wait again.
-    const timer = setTimeout(() => {
-      const { draw, root, snapshot } = declaration;
-      const take: TakeSnapshot = snapshot ?? ((options) => snapshotClientView(root, draw, options));
-      void answerWithin(take, { maxSide: look.maxSide }).then((answer) => {
-        if (left) return;
-        look.answer('image' in answer ? { ...answer, state: declaration.state() } : answer);
-      });
-    }, STATE_SETTLE_MS);
-    return () => {
-      left = true;
-      clearTimeout(timer);
-    };
-  }, [declaration, look]);
-  return null;
 }
 
 function DeclaredFileView({
@@ -134,11 +104,7 @@ function DeclaredFileView({
   const name = fileName(path);
   const latest = useLatest(declaration);
   const snapshot = useMemo<TakeSnapshot>(
-    () => (options) => {
-      const current = latest();
-      if (current.snapshot) return current.snapshot(options);
-      return snapshotClientView(current.root, current.draw, options);
-    },
+    () => (options) => latest().snapshot(options),
     [latest],
   );
   const kind = declaration.kind;

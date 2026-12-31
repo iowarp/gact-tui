@@ -72,7 +72,6 @@ import { listTab, newBrowserPageTab, WORKBENCH_LIST_TITLES } from './workbench-t
 import { browserPageLabel } from './use-browser-pages';
 import { useBrowserPageTabs } from './use-browser-page-tabs';
 import { useOpenForPerson } from './use-open-for-person';
-import { BackgroundFileLooks } from './background-file-looks';
 import { useWorkbenchTabState } from './use-workbench-tab-state';
 import { focusListRow, focusOpenedFrame, refocusActiveCanvasTab } from './workbench-focus';
 import { WorkbenchTabRow } from './workbench-tab-row';
@@ -883,7 +882,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           </DismissableLayer>
         ) : null}
         {canvas}
-        <BackgroundFileLooks sessionId={sessionId} />
         {agentMounted ? (
           <Suspense fallback={null}>
             <AgentWindow

@@ -75,7 +75,6 @@
     "micromark-util-types": "2.0.3",
     "motion": "^14.14.0",
     "nanoid": "^6.0.2",
-    "occt-import-js": "0.0.23",
     "papaparse": "5.7.1",
     "pdfjs-dist": "6.5.438",
     "pele": "1.13.0",
