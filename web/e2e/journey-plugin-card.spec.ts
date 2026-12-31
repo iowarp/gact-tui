@@ -276,17 +276,20 @@ test('a card that is open follows the plugin while the agent corrects it', async
   page,
   request,
 }) => {
-  const files = { 'plugin.py': bench('There are'), 'pages/runs.html': PAGE };
+  const files = {
+    'plugin.py': bench('There are').replaceAll('Bench', 'Draft'),
+    'pages/runs.html': PAGE,
+  };
   await scriptModel(request, [
     // It ends its turn before it asked: the person is asked then.
-    ...toolTurn('a draft of a tab', 'make_plugin', { name: 'bench', files }, 'A draft is there.'),
+    ...toolTurn('a draft of a tab', 'make_plugin', { name: 'draft', files }, 'A draft is there.'),
     ...toolTurn(
       'also forget them',
       'make_plugin',
       {
-        name: 'bench',
+        name: 'draft',
         changes: [
-          { path: 'plugin.py', old_string: '\n\nclass Bench', new_string: `${WIPE}\nclass Bench` },
+          { path: 'plugin.py', old_string: '\n\nclass Draft', new_string: `${WIPE}\nclass Draft` },
           { path: 'plugin.py', old_string: '[count_runs]', new_string: '[count_runs, wipe_runs]' },
         ],
       },
@@ -301,7 +304,7 @@ test('a card that is open follows the plugin while the agent corrects it', async
   const moved = page.locator('[data-slot="plugin-changed"]');
 
   await send(page, 'Please make a draft of a tab.');
-  await expect(card.getByRole('heading', { name: 'Use the plugin Bench?' })).toBeVisible(TURN);
+  await expect(card.getByRole('heading', { name: 'Use the plugin Draft?' })).toBeVisible(TURN);
   await expect(card).not.toContainText('wipe_runs');
   await expect(moved).toHaveCount(0);
 
@@ -313,10 +316,11 @@ test('a card that is open follows the plugin while the agent corrects it', async
   await shot(page, 'moved-1440');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(card.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
+  await expect(moved).toBeVisible();
   await shot(page, 'moved-390');
   await page.setViewportSize({ width: 1440, height: 900 });
   await card.getByRole('button', { name: 'See its code' }).click();
-  const code = page.getByRole('dialog', { name: 'The code of Bench' });
+  const code = page.getByRole('dialog', { name: 'The code of Draft' });
   await expect(code).toContainText('def wipe_runs');
   await shot(page, 'moved-code-1440');
   await code.getByRole('button', { name: 'Close' }).click();
