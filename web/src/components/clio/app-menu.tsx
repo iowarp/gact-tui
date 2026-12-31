@@ -49,7 +49,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useDesktopZoom } from '@/hooks/use-desktop-zoom';
 import {
   CloseIcon,

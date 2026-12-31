@@ -32,7 +32,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { ClioArchivedSessionsDialog } from '@/components/clio/archived-sessions-dialog';

@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useAuthSubjects } from '@/hooks/use-auth-subject';

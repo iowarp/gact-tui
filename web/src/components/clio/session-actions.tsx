@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { KeyMenuItem } from './menu-key-items';
 import { selectMenuKey } from './select-menu-key';
 import { ClioShareSessionDialog } from './share-session-dialog';

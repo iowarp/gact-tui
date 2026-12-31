@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AddIcon, ConfigureIcon, ManageIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { managedServiceStatus } from '@/lib/managed-service-status';

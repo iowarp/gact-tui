@@ -20,7 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useIsMobile } from '@/hooks/use-mobile';

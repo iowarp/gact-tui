@@ -27,7 +27,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ModelSelectField } from '@/components/clio/model-select-field';
 import { useProviderGroups } from '@/hooks/use-provider-groups';

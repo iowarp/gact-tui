@@ -1,4 +1,4 @@
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import type { DocumentApplication } from '@/tauri/documents';
 import { AssociatedApplicationIcon } from './associated-application-icon';
 import { t, ph } from '@lingui/core/macro';

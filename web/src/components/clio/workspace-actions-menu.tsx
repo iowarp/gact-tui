@@ -21,7 +21,7 @@ import {
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { copyText } from '@/lib/clipboard';
 import {
   DEFAULT_WORKSPACE_ID,

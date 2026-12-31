@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem } from '@clio/view-kit/react/select';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';

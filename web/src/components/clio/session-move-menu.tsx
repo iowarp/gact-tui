@@ -1,7 +1,7 @@
 import type { Session } from '@clio/core/v3';
 import { CheckIcon, FolderIcon, MessageSquareIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import {
   useSessionHasSplitManagedChild,
   useSessionMoveRepairTarget,

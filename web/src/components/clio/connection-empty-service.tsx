@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { ClioPathPicker } from './path-picker';
 import { t } from '@lingui/core/macro';
 

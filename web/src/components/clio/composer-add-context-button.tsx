@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { AddIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';

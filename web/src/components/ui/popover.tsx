@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ModalShield, useShieldFocusOutside, useShieldFocusReturn, useTriggerRef } from "./modal-shield"
+import { ModalShield, useShieldFocusOutside, useShieldFocusReturn, useTriggerRef } from "@clio/view-kit/react/modal-shield"
 import { useOverlayContainer } from "@clio/view-kit/react/overlay-container"
 import { Popover as PopoverPrimitive } from "radix-ui"
 

@@ -10,7 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';

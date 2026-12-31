@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
 import { AskButton, AskSection } from './ask-card';
 import { AskComment } from './ask-comment';

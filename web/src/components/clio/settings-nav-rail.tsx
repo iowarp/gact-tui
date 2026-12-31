@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { groupedSettingsSections, hostSection } from '@/lib/settings-window-route';
 import { cn } from '@clio/view-kit/react/cn';
 import { NavBadge, ResultCount, type SettingsNavigationProps } from './settings-navigation';

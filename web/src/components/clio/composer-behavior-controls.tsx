@@ -27,7 +27,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { approvalOptionViews } from './approval-option-availability';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';

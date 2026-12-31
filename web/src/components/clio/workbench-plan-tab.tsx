@@ -7,7 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { planOriginLabel, planStatusLabel } from '@/lib/plan-status';

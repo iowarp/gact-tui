@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Textarea } from '@/components/ui/textarea';
 import { vocab } from '@/lib/brand-vocabulary';
 import { createSavedSshHost, profileSshHosts, type SshHost } from '@/lib/ssh-hosts';

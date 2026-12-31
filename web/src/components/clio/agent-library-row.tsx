@@ -9,7 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import type { DraftAgent } from '@/hooks/use-draft-agent-change';
 import { copyText } from '@/lib/clipboard';
 import { agentSearchTarget } from '@/lib/global-search-commands';

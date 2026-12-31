@@ -4,7 +4,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useUnattendedTrust, type UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import { settingSourceText } from '@/lib/session-settings';
 import type { SessionBehaviorOption } from './session-behavior-options';

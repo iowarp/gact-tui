@@ -19,7 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
 import { useComposerReferenceAvailable } from '@/lib/composer-reference-requests';
 import { connectionScope } from '@/lib/connection-scope';

@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link2Icon, MousePointerSquareDashedIcon, ZoomInIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';

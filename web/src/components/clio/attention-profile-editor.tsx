@@ -19,7 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { InfoTip } from './info-tip';
 import { IconButton } from './primitives/icon-button';
 import { SPOTTER_PROFILE } from '@/lib/attention-profiles';

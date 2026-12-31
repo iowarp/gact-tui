@@ -22,13 +22,13 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+} from '@clio/view-kit/react/context-menu';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';

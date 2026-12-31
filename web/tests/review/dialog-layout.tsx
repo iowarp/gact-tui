@@ -29,7 +29,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../src/components/ui/select';
+} from '@clio/view-kit/react/select';
 
 const filename = `sensor-field-review-${'calibration-records-'.repeat(7)}final.docx`;
 const workspace =

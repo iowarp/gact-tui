@@ -8,7 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { CheckConnectionIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { providerLogoId } from '@/lib/provider-presentation';
 import { cn } from '@clio/view-kit/react/cn';

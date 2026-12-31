@@ -20,7 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { readThemeColor, resolveThemeColor, useThemeKey } from '@/theme/runtime';
 import { plural, t, ph } from '@lingui/core/macro';
 import { edgeColorForTheme } from './a2ui-mesh-view-state';

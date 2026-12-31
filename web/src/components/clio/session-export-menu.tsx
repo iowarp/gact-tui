@@ -9,7 +9,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { formatList } from '@/lib/locale-format';
 import { cn } from '@clio/view-kit/react/cn';
 import { KeyMenuItem } from './menu-key-items';

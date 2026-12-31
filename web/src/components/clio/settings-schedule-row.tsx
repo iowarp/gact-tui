@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 import { DeleteIcon, EditIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { IconButton, NamedTooltip } from './primitives/icon-button';

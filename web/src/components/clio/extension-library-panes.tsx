@@ -4,7 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
 import { shortSource, type ExtensionEntry } from '@/lib/extension-library-entries';
 import { DeleteIcon, MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';

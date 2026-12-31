@@ -30,7 +30,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../../src/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Command, CommandGroup, CommandItem, CommandList } from '../../src/components/ui/command';
 import { KeyPlatformContext } from '../../src/lib/shortcuts/hooks';
 import type { KeyPlatform } from '../../src/lib/shortcuts/keys';

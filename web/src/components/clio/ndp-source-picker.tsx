@@ -14,7 +14,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { SegmentedControl } from './primitives/segmented-control';
 import { cn } from '@clio/view-kit/react/cn';

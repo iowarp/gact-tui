@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
 import { FrameContentsCopyButton, FrameTalkTake, TakeMenuRows } from '../file-viewer-take';
 import { attempt } from '../file-viewer-take-hooks';

@@ -37,7 +37,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
 import { cn } from '@clio/view-kit/react/cn';

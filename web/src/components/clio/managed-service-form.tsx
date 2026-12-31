@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { InfoTip } from './info-tip';
 import { HostPathPicker } from './host-path-picker';
 import { ServiceAccessChoice } from './managed-service-access';

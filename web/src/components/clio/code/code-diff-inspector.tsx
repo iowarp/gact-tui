@@ -35,7 +35,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Textarea } from '@/components/ui/textarea';
 import { DiffLines } from '@/components/clio/diff-lines';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';

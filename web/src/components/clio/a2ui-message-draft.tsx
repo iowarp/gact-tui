@@ -11,7 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Tabs, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { copyText } from '@/lib/clipboard';
 import gmailMark from '../../../../branding/provider-logos/gmail.svg';

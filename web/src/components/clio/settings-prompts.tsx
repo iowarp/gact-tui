@@ -12,7 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { Spinner } from '@clio/view-kit/react/spinner';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
 import { useRepository } from '@/hooks/use-repository';

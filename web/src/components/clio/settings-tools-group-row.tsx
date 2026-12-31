@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { AdjustIcon, MoreIcon, RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';

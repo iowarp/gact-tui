@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { ClioRepository } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ConnectionSettings, SavedConnection } from '@/lib/connection';
+import { MenusBlockPage } from '@clio/view-kit/react/modal-shield';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import { PracticeLayerContext } from '@/lib/school/practice/practice-layer-context';
 import { PRACTICE_ENDPOINT } from '@/lib/school/practice/practice-repository';
@@ -76,21 +77,23 @@ export function PracticeLayer({
 
   return (
     <PracticeLayerContext.Provider value={true}>
-      <PracticeRouter initialEntries={initialEntries}>
-        <DesktopHostProvider host={resolvedHost}>
-          <QueryClientProvider client={queryClient}>
-            <PracticeConnectionProvider
-              endpoint={PRACTICE_ENDPOINT}
-              initialRecents={initialRecents}
-              onConnect={onConnect}
-            >
-              <RepositoryOverride.Provider value={repository}>
-                <PracticeLinkBrowserSink>{children}</PracticeLinkBrowserSink>
-              </RepositoryOverride.Provider>
-            </PracticeConnectionProvider>
-          </QueryClientProvider>
-        </DesktopHostProvider>
-      </PracticeRouter>
+      <MenusBlockPage.Provider value={false}>
+        <PracticeRouter initialEntries={initialEntries}>
+          <DesktopHostProvider host={resolvedHost}>
+            <QueryClientProvider client={queryClient}>
+              <PracticeConnectionProvider
+                endpoint={PRACTICE_ENDPOINT}
+                initialRecents={initialRecents}
+                onConnect={onConnect}
+              >
+                <RepositoryOverride.Provider value={repository}>
+                  <PracticeLinkBrowserSink>{children}</PracticeLinkBrowserSink>
+                </RepositoryOverride.Provider>
+              </PracticeConnectionProvider>
+            </QueryClientProvider>
+          </DesktopHostProvider>
+        </PracticeRouter>
+      </MenusBlockPage.Provider>
     </PracticeLayerContext.Provider>
   );
 }

@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { MODE_LABELS } from './comment-model';
 import { t } from '@lingui/core/macro';

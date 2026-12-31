@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
-import { ModalShield } from './modal-shield';
+import { ModalShield } from './modal-shield.js';
 import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { Select as SelectPrimitive } from 'radix-ui';
 

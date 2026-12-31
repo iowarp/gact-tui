@@ -1,4 +1,10 @@
-import { type Ref, type RefObject, useCallback, useLayoutEffect } from 'react';
+import { createContext, type Ref, type RefObject, useCallback, useLayoutEffect } from 'react';
+
+/**
+ * Whether a modal menu blocks the page behind it. A surface that shows menus inside a larger
+ * page (a CLIO School practice) sets it to false.
+ */
+export const MenusBlockPage = createContext(true);
 
 /**
  * Transparent cover in the overlay host just below a modal menu, select or

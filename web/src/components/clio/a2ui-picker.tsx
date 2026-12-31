@@ -14,7 +14,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { RetainViewState } from '@/lib/a2ui/retain-view-state';
 import { useRetainedState } from '@/lib/a2ui/retained-state';

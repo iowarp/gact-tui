@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@clio/view-kit/react/cn';

@@ -10,7 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useConnectorLogo } from '@/hooks/use-connectors';
 import { perConversation, shownValue, type ConnectorDraft } from '@/lib/connector-draft';
 import { cn } from '@clio/view-kit/react/cn';

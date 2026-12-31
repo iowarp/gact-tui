@@ -20,7 +20,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { cn } from '@clio/view-kit/react/cn';
 import { activateActivityItem } from './activity-navigation';

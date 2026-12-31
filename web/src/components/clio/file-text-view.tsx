@@ -27,7 +27,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { FileSourceOptions, FileViewerInformationHost } from './file-viewer-context';
 import { useFileViewerFacts } from './file-viewer-facts';
 import { FileModeControls, type FileMode } from './file-mode-controls';

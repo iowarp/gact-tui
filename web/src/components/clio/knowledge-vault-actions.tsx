@@ -9,7 +9,7 @@ import {
   SquareIcon,
 } from 'lucide-react';
 import { useContext, useMemo, type ReactNode, type RefObject } from 'react';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import type { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';

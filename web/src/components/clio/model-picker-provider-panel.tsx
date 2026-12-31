@@ -23,7 +23,7 @@ import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { RefreshButton } from './refresh-button';
 import { ProviderEndpointEditor } from './provider-endpoint-editor';
 import { Button } from '@clio/view-kit/react/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { NamedTooltip } from './primitives/icon-button';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { t } from '@lingui/core/macro';

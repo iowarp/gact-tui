@@ -21,7 +21,7 @@ import { useInfrastructureState } from '@/hooks/use-infrastructure-state';
 import { useInfrastructureTargetSelection } from '@/hooks/use-infrastructure-target-selection';
 import { useRegisterInfrastructureTarget } from '@/hooks/use-register-infrastructure-target';
 import { useManagedOperations } from '@/hooks/use-managed-operations';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { AddIcon, InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedServers } from '@/hooks/use-saved-servers';

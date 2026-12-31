@@ -9,7 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { GpuDevicePicker } from './managed-service-gpu-picker';
 import { gpusForParameter, isDeviceParameter, parseDevices } from './managed-service-gpus';
 import { PARAMETER_PREFIX, parametersForVariant } from './managed-service-target-utils';

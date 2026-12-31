@@ -15,7 +15,7 @@ import {
   PlugIcon,
   SparklesIcon,
 } from 'lucide-react';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { isOperationalPlugin, useOperationalPluginIds } from '@/hooks/use-session-agent';
 import {

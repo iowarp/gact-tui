@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
 import { NamedTooltip } from './primitives/icon-button';
 import { RouteMarker } from './ssh-route-marker';

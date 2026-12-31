@@ -3,7 +3,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { MoreIcon, RefreshIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { PaintVerdict, ReportedPaint } from './mcp-app-first-paint';

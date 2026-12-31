@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@clio/view-kit/react/select';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { firstPluginFile, type PluginCodeFile, type PluginFileMark } from '@/lib/plugin-code-files';
 import { DiffLines } from './diff-lines';

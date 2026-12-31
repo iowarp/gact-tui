@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t } from '@lingui/core/macro';
 

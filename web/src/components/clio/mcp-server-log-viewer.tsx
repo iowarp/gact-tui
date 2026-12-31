@@ -18,7 +18,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useMcpServerLog } from '@/hooks/use-mcp-server-log';
 import { useRepository } from '@/hooks/use-repository';
 import { formatBytes } from '@/lib/format';

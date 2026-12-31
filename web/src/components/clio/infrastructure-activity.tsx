@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLinkIcon, SearchIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';
 import { InfrastructureActivityRow } from './infrastructure-activity-row';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';

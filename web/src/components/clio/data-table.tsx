@@ -29,7 +29,7 @@ import { ClioDataGridTable } from './data-grid-table';
 import { DataFilterPopover, type DataFilterField } from './data-filter-popover';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { formatNumber } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 

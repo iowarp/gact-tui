@@ -31,7 +31,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { copyText } from '@/lib/clipboard';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';

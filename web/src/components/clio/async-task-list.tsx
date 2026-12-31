@@ -23,7 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import { showCompletedWork, type TaskPageControls } from './task-history';
 import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';

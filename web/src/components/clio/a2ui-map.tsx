@@ -13,7 +13,7 @@ import {
 import type { MapLibreMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuCheckboxItem } from '@clio/view-kit/react/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { Skeleton } from '@clio/view-kit/react/skeleton';

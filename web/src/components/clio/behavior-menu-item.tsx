@@ -1,4 +1,4 @@
-import { DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuRadioItem } from '@clio/view-kit/react/dropdown-menu';
 import { cn } from '@clio/view-kit/react/cn';
 import type { SessionBehaviorOption } from './session-behavior-options';
 

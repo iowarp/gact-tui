@@ -5,7 +5,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { useElementWidth } from '@/hooks/use-element-width';
 import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {

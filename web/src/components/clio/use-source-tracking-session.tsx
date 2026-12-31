@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { useId, useRef, useState } from 'react';
-import { Select, SelectContent, SelectItem, SelectSeparator } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectSeparator } from '@clio/view-kit/react/select';
 import { useRepository } from '@/hooks/use-repository';
 import { NewConversationIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';

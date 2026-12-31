@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { InfoTip } from './info-tip';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { MenuRow } from './primitives/menu-row';
 import { HostPathPicker } from './host-path-picker';
 import { ShortcutKeys } from './primitives/key-chip';

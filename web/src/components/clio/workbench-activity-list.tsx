@@ -20,7 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@clio/view-kit/react/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { TaskPageContinuation } from './async-task-list';
 import { IconButton } from './primitives/icon-button';

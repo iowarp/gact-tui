@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLinkIcon, FileTextIcon, FolderOpenIcon } from 'lucide-react';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useMemo } from 'react';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@clio/view-kit/react/dropdown-menu';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { documentApplications, type DocumentApplication } from '@/tauri/documents';
 import { AssociatedApplicationItems } from './associated-application-items';

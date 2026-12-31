@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenuItem } from '@clio/view-kit/react/dropdown-menu';
 import { SplitButton } from './primitives/split-button';
 import { reportMarketplaceInstallSummary } from './marketplace-manager';
 import { McpConnectionDialog } from './mcp-connection-dialog';
