@@ -27,7 +27,7 @@ import {
   parseMathMarkdownBlocks,
   remarkStandardMath,
 } from '@/lib/remark-standard-math';
-import { hintProps } from '@/lib/hover-hint';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
 import { markdownCode } from './markdown-code';
 

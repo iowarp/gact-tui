@@ -2,7 +2,7 @@ import type { A2UISurface, PendingInteraction, PendingInteractionResponse } from
 import { useState } from 'react';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { AskButton, AskError, AskOptions, AskSubject } from './ask-card';
 import { IconButton } from './primitives/icon-button';
 import { QuestionCard, QuestionFooter } from './interaction-frame-header';

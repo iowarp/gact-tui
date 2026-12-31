@@ -4,7 +4,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import type { QueuedMessage } from '@clio/core/v3';
 import '../../src/index.css';
 import { ClioComposerQueue } from '../../src/components/clio/composer-queue';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
 

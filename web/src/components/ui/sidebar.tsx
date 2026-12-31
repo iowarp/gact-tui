@@ -16,7 +16,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { PanelLeftIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 

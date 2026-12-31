@@ -16,7 +16,7 @@ import {
   formatExternalAgentSettingError,
   formatExternalAgentSettingsReadError,
 } from '@/lib/friendly-error';
-import { hintProps } from '@/lib/hover-hint';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { AdjustIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';

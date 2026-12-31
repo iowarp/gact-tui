@@ -15,7 +15,7 @@ import type { FeatureCollection } from 'geojson';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
 import { useContainerQuery } from '@/hooks/use-container-query';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';

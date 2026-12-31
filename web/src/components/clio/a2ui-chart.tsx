@@ -11,7 +11,7 @@ import { LoadingFeedback, LoadingFailure } from './loading-feedback';
 import { ChartDataNotice } from './chart-data-notice';
 import { ChartHeader } from './a2ui-chart-header';
 import { ChartZoomActions } from './chart-zoom-actions';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,

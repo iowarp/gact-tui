@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { AddIcon, RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { hintProps } from '@/lib/hover-hint';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { ENTRY_TYPE_LABELS } from './science-log-model';

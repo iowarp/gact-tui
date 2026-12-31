@@ -2,7 +2,7 @@ import type { RunState } from '@clio/core/v3';
 import { ArrowUpIcon, ListPlusIcon, SquareIcon } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { usePromptInputAttachments } from '@/components/ai-elements/prompt-input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useComposerDelivery } from '@/hooks/use-composer-delivery';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { IconButton } from './primitives/icon-button';

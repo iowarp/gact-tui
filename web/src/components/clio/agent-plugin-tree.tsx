@@ -10,7 +10,7 @@ import { useState, type ReactNode } from 'react';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Button } from '@clio/view-kit/react/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { usePluginNames } from '@/hooks/use-plugin-names';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import {

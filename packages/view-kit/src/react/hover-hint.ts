@@ -8,7 +8,7 @@
  * `data-hint` the moment the pointer reaches it, before the OS shows it.
  */
 
-import { truncatedTextWithin } from '@/lib/truncation';
+import { truncatedTextWithin } from './truncation.js';
 
 export const HINT_ATTRIBUTE = 'data-hint';
 

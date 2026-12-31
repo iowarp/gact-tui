@@ -7,11 +7,11 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useKeysPresentation, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge, type HeldKeySide } from './key-chip';
-import { focusIsQuiet, focusMayRaiseName } from './quiet-focus';
+import { focusIsQuiet, focusMayRaiseName } from '@clio/view-kit/react/quiet-focus';
 import { TOOLTIP_KEY } from './tooltip-key';
 import { t } from '@lingui/core/macro';
 

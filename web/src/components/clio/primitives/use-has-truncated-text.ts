@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from 'react';
-import { truncatedTextWithin } from '@/lib/truncation';
+import { truncatedTextWithin } from '@clio/view-kit/react/truncation';
 
 /** Whether any text inside `ref` is cut now, rechecked when its size changes. */
 export function useHasTruncatedText(ref: RefObject<HTMLElement | null>, watch: unknown = null) {

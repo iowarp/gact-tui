@@ -10,7 +10,7 @@ import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
 import { DashboardResourceView } from '../../src/components/clio/dashboard-view';
 import { FileViewerShell } from '../../src/components/clio/file-viewer-shell';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 function Review() {
   const { settings } = useConnectionSettings();

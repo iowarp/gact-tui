@@ -2,7 +2,7 @@ import type { Message as DomainMessage, MessageBlock } from '@clio/core/v3';
 import { CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';

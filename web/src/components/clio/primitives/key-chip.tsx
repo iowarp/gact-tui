@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { useOverlayContainer } from '@/components/ui/overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { useCommandKeyHeld, useKeyPlatform, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import type { ShortcutDefinition } from '@/lib/shortcuts/catalog';
 import {

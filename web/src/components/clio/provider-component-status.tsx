@@ -8,7 +8,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { restartClio } from '@/tauri/managed-backend';
 import { InfoTip } from './info-tip';
 import { NamedTooltip } from './primitives/icon-button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import type { ProviderGroup } from './model-picker-model';
 import type { ProviderComponentUpdateState } from './provider-component-update';
 import { t, ph } from '@lingui/core/macro';

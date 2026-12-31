@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { FileTextIcon } from 'lucide-react';
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { PresentationNavigation } from './presentation-navigation';
 import { t } from '@lingui/core/macro';
 

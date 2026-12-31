@@ -1,5 +1,5 @@
 import { Badge } from '@/components/reui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   modelCapabilityTagLabel,
   modelCapabilityTagMeaning,

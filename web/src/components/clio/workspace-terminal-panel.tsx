@@ -11,7 +11,7 @@ import {
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
 import {
   attachEmbeddedTerminalContainer,

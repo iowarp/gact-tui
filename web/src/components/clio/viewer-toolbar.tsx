@@ -1,7 +1,7 @@
 import { useContext, useRef, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import { useFrameTool } from './primitives/frame-modes';
 import { IconButton, type IconButtonProps } from './primitives/icon-button';

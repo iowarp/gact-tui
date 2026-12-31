@@ -13,7 +13,7 @@ import { createElement, useCallback, useEffect, useRef, useState, type ReactNode
 import { z } from 'zod';
 import { Button } from '@clio/view-kit/react/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { useA2uiPageAsks } from '@/lib/a2ui/page-asks';

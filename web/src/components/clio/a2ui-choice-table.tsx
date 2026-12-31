@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, resolveRawValue } from '@/lib/a2ui/raw-action';
 import { AddIcon, AdjustIcon, HelpIcon, MoreIcon } from '@clio/view-kit/react/icon-vocabulary';

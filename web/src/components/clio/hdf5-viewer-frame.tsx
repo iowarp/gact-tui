@@ -17,7 +17,7 @@ import {
   TagsIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { readThemeColor, useThemeKey } from '@/theme/runtime';
 import type { ColorToken } from '@/theme/contract';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';

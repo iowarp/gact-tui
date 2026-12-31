@@ -6,7 +6,7 @@ import { copyText } from '@/lib/clipboard';
 import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { canDeferHoverControls, WIDE_HOVER_DEFERRAL } from '@/lib/hover-deferral';
 import { cn } from '@clio/view-kit/react/cn';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { answerRevisions } from './answer-revisions';
 import type { ConversationMessageRowProps } from './conversation-types';
 import { MemoryUsedAction } from './memory-used-action';

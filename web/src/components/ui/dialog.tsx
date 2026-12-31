@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useOverlayContainer } from './overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
 import { cn } from '@clio/view-kit/react/cn';

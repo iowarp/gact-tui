@@ -12,7 +12,7 @@ import { MyPluginStartDialog } from '../../src/components/clio/my-plugin-start-d
 import { MyPluginList } from '../../src/components/clio/my-plugins';
 import { PluginActivityWindow } from '../../src/components/clio/plugin-activity';
 import { TurnTimelineWindow } from '../../src/components/clio/turn-timeline';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { ForcedTheme } from '../../src/theme/forced-theme';

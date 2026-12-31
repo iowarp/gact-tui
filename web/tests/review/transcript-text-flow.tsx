@@ -8,7 +8,7 @@ import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { ConversationDisplayProvider } from '../../src/providers/conversation-display-provider';
 import { ClioConversation } from '../../src/components/clio/conversation';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 interface RecordedExcerpt {
   messages: Message[];

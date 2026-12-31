@@ -23,7 +23,7 @@ import type { GroundedMessageSource } from '../../src/lib/grounded-message-sourc
 import type { ReplyBrowserTab } from '../../src/lib/reply-browser-tabs';
 import { activateLocale } from '../../src/i18n/runtime';
 import { applyDocumentLocale } from '../../src/i18n/locales';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 const WORKSPACE_ID = 'ws_reply_footer_review';
 const SESSION_ID = 'sess_reply_footer_review';

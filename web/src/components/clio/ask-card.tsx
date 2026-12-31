@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, type LucideIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from './primitives/key-chip';

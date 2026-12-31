@@ -11,7 +11,7 @@ import { ClioConversation } from '../../src/components/clio/conversation';
 import { TranscriptDisclosures } from '../../src/components/clio/transcript-disclosures';
 import { ClioMotionProvider } from '../../src/components/clio/motion';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 /*
  * A call whose arguments are being written, from synthetic frames of the event stream that go

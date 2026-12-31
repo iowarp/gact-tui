@@ -7,7 +7,7 @@ import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { RuntimeSettingsPanel } from '../../src/components/clio/settings-runtime';
 import { createRepository } from '../../src/lib/connection';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 
 const repository = createRepository({ endpoint: location.origin });
 

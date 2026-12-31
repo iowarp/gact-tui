@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
 import { IconButton } from '@/components/clio/primitives/icon-button';

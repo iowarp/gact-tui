@@ -7,7 +7,7 @@ import { useShortcut } from '@/lib/shortcuts/hooks';
 import { brand } from '@brand';
 import { welcomePlaceholder } from '@/lib/brand-vocabulary';
 import { PromptInput, PromptInputFooter } from '@/components/ai-elements/prompt-input';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ComposerSubmitControls } from './composer-submit-controls';
 import { useSlowSend } from './use-slow-send';
 import { composerDelivery } from '@/hooks/use-composer-delivery';

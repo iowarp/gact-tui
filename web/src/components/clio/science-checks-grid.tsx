@@ -9,7 +9,7 @@ import {
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { formatLocale } from '@/lib/locale-format';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
-import { hintProps } from '@/lib/hover-hint';
+import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { linkEntryText } from './science-entry-text';

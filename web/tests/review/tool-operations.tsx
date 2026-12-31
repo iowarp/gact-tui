@@ -9,7 +9,7 @@ import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';
 import { ClioToolInvocation } from '../../src/components/clio/tool-invocation';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { fixture } from './tool-operations-fixture';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

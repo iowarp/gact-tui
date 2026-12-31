@@ -11,7 +11,7 @@ import { createElement, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { Button } from '@clio/view-kit/react/button';
 import { Input } from '@/components/ui/input';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';

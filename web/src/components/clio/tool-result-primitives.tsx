@@ -10,7 +10,7 @@ import { BoundedResult } from './bounded-result';
 import { useRepository } from '@/hooks/use-repository';
 import { PresentationLink } from './presentation-link';
 import { Image } from '@/components/ai-elements/image';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { Button } from '@clio/view-kit/react/button';
 import { Badge } from '@clio/view-kit/react/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';

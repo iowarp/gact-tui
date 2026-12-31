@@ -10,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useObjectUrl } from '@/hooks/use-object-url';
-import { OverlayContainer } from '@/components/ui/overlay-container';
+import { OverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { cn } from '@clio/view-kit/react/cn';
 import { FileViewerInformationHost } from './file-viewer-context';
 import { useFileViewerFacts } from './file-viewer-facts';

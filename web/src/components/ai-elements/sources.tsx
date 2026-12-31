@@ -15,7 +15,7 @@ import type { ComponentProps } from 'react';
 import { Slot } from 'radix-ui';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ExternalLink } from '@/components/ui/external-link';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { sourceKindFromHref, type GroundedSourceKind } from '@/lib/grounded-message-sources';
 import { parseMarkdownContentReference } from '@/lib/markdown-content-reference';
 import { cn } from '@clio/view-kit/react/cn';

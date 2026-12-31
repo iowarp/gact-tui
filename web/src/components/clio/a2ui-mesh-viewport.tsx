@@ -14,7 +14,7 @@ import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from '
 import { Button } from '@clio/view-kit/react/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

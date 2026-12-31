@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,

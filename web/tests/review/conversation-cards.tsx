@@ -14,7 +14,7 @@ import { PlanExitResponse } from '../../src/components/clio/plan-exit-interactio
 import { ActivityInfoButton } from '../../src/components/clio/activity-row';
 import { CopyAction } from '../../src/components/clio/tool-compact-row';
 import { QuestionAnswerContext } from '../../src/components/clio/question-answer-context';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { A2uiSessionRegistryOwner } from '../../src/test-fixtures/a2ui/v0_9_1/test-harness';
 import { CLIO_WORKSPACE_CATALOG_ROW } from '../../src/test-fixtures/a2ui/v0_9_1/fixtures';
 import {

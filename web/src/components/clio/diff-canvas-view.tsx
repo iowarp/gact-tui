@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { DiffLines } from './diff-lines';
 import { fileViewerReference } from './file-viewer-location';

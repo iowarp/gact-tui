@@ -1,17 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { useOverlayContainer } from "./overlay-container"
+import { useOverlayContainer } from "./overlay-container.js"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
 
 import { cn } from "@clio/view-kit/react/cn"
-import { HoverHints } from "./hover-hints"
+import { HoverHints } from "./hover-hints.js"
 import {
   TOOLTIP_DELAY_MS,
   TOOLTIP_SIDE_OFFSET,
   TOOLTIP_SKIP_DELAY_MS,
   TOOLTIP_SURFACE_CLASS,
-} from "./tooltip-surface"
+} from "./tooltip-surface.js"
 
 /**
  * Hover hints share one delay and one look. Every provider also mounts the

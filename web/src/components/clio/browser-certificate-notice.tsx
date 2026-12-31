@@ -2,7 +2,7 @@ import type { BrowserCertificate } from '@clio/core/v3';
 import { ShieldAlertIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { t, ph } from '@lingui/core/macro';

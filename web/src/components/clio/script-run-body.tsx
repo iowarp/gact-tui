@@ -4,7 +4,7 @@ import { FileIcon, ImageIcon } from 'lucide-react';
 import { plural, ph, t } from '@lingui/core/macro';
 import { CodeBlock, HANGING_SOURCE_WRAP } from '@/components/ai-elements/code-block';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { formatBytes } from '@/lib/format';
 import { formatList, formatNumber } from '@/lib/locale-format';
 import { cn } from '@clio/view-kit/react/cn';

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { useReducedMotionConfig } from 'motion/react';
 import { toast } from 'sonner';
-import { useOverlayContainer } from '@/components/ui/overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { isAppModalOpen, useAppModalOpen } from '@/components/ui/modal-focus';
 import { findTourAnchor } from '@/lib/school/anchors';
 import { LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';

@@ -1,6 +1,6 @@
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useState, type ReactNode } from 'react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 
 interface InfoTipProps {

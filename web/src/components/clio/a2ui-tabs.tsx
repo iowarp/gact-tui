@@ -8,7 +8,7 @@ import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { z } from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { NamedTooltip } from './primitives/icon-button';
 import { isBoundToPath } from './selection-state';
 import { t } from '@lingui/core/macro';

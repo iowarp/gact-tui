@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import { CALLERS_TEXT, modeLabel } from './plugin-tool-settings-text';
 import { CALLERS, CALLERS_ICON, COLUMNS } from './settings-tools-columns';

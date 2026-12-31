@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { GitBranchIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList } from '@clio/view-kit/react/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { OverlayContainer } from '@/components/ui/overlay-container';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { OverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { formatBytes } from '@/lib/format';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@clio/view-kit/react/cn';

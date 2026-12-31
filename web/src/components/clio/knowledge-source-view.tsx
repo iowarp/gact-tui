@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CodeIcon, EyeIcon, GitBranchIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';

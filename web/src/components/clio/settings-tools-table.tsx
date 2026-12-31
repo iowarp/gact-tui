@@ -1,7 +1,7 @@
 import type { ToolSetting } from '@clio/core/v3';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { scrollParent } from '@/hooks/use-seen-in-view';
 import type { ToolEditor } from './settings-tools-editor';
 import { toolsFold, type ToolsFold } from './settings-tools-columns';

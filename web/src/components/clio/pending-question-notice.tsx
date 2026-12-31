@@ -1,6 +1,6 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ArrowUpToLineIcon, MessageCircleQuestionIcon } from 'lucide-react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { vocab } from '@/lib/brand-vocabulary';
 import { CloseIcon, EditIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { plainQuestionText, questionPrompt } from './question-card-model';

@@ -1,15 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { focusMayRaiseName } from '@/components/clio/primitives/quiet-focus';
-import { TOOLTIP_TRIGGER, hintToShow, hintedElementAt } from '@/lib/hover-hint';
-import { fullTextOf, truncatedTextAt, truncatedTextForFocus } from '@/lib/truncation';
+import { focusMayRaiseName } from './quiet-focus.js';
+import { TOOLTIP_TRIGGER, hintToShow, hintedElementAt } from './hover-hint.js';
+import { fullTextOf, truncatedTextAt, truncatedTextForFocus } from './truncation.js';
 import { cn } from '@clio/view-kit/react/cn';
 import {
   TOOLTIP_DELAY_MS,
   TOOLTIP_SIDE_OFFSET,
   TOOLTIP_SKIP_DELAY_MS,
   TOOLTIP_SURFACE_CLASS,
-} from './tooltip-surface';
+} from './tooltip-surface.js';
 
 const VIEWPORT_MARGIN = 8;
 /** Radix announces an opening tooltip with this document event and closes every other. */

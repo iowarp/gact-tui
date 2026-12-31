@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckIcon, CopyIcon, PanelRightIcon, WrapTextIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';

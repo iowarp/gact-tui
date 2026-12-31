@@ -41,7 +41,7 @@ import { ClioA2UISurface } from './components/clio/a2ui-surface';
 import './index.css';
 import { configureArchiveMapWorker } from './lib/session-export/map-worker';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from './components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { IconButton } from './components/clio/primitives/icon-button';
 import type { RunsSelection } from './components/clio/runs-explorer';
 import { messageForCall } from './components/clio/science-log-model';

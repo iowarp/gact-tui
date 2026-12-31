@@ -31,7 +31,7 @@ import { ClioConversationWelcome } from '../../src/components/clio/conversation-
 import { ClioWorkbench, type ClioWorkbenchOpenRequest } from '../../src/components/clio/workbench';
 import { Sidebar, SidebarContent } from '../../src/components/ui/sidebar';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { createRepository } from '../../src/lib/connection';
 import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';

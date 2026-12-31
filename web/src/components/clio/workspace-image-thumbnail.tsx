@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { plural, ph, t } from '@lingui/core/macro';
 import { cn } from '@clio/view-kit/react/cn';
 import { formatBytes } from '@/lib/format';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { NamedTooltip } from './primitives/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { useObjectUrl } from '@/hooks/use-object-url';

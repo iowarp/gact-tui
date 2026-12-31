@@ -2,7 +2,7 @@ import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { memo, type PointerEvent, useCallback, useRef } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import type { TranscriptRecoveryState } from '@/hooks/use-live-session-transcript';
 import { cn } from '@clio/view-kit/react/cn';
 import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';

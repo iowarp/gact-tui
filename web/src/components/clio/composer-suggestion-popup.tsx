@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { useOverlayContainer } from '@/components/ui/overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { cn } from '@clio/view-kit/react/cn';
 
 /** Tallest a composer suggestion menu grows before its list scrolls (pickers spec, 380px). */

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { deviceVerificationUrl } from '@/lib/device-sign-in';
 import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';

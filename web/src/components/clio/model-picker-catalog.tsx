@@ -20,7 +20,7 @@ import {
 import type { CascaderNode } from '@/components/reui/cascader/cascader-types';
 import { Button } from '@clio/view-kit/react/button';
 import { Skeleton } from '@clio/view-kit/react/skeleton';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { useProgressiveModelCatalog } from './use-progressive-model-catalog';
 import { useHiddenProviders } from '@/hooks/use-hidden-providers';
 import type { ClioModelOption } from '@/lib/model-options';

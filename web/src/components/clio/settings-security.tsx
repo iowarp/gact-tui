@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LockIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import {
   useAuthPosture,
   useLockAuthVault,

@@ -7,7 +7,7 @@ import {
   useShieldFocusReturn,
   useTriggerRef,
 } from './modal-shield';
-import { useOverlayContainer } from './overlay-container';
+import { useOverlayContainer } from '@clio/view-kit/react/overlay-container';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { useOpenedByRef } from '@/lib/input-modality';

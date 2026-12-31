@@ -1,7 +1,7 @@
 import type { MemoryFact } from '@clio/core/v3';
 import { DownloadIcon, SparklesIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { t, ph } from '@lingui/core/macro';
 
 const SOURCES = {

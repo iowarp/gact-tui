@@ -5,7 +5,7 @@ import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
 import { ConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ClioMermaidDiagram } from '../../src/components/clio/mermaid-diagram';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';
 import { ClioWorkbench, type ClioWorkbenchHandle } from '../../src/components/clio/workbench';

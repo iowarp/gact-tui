@@ -3,7 +3,7 @@ import { ChevronRightIcon, PanelRightIcon } from 'lucide-react';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Button } from '@clio/view-kit/react/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';

@@ -13,7 +13,7 @@ import {
   type PendingInteraction,
 } from '@clio/core/v3';
 import '../../src/index.css';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ClioPendingInteractions } from '../../src/components/clio/pending-interactions';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { AppearanceProvider } from '../../src/providers/appearance-provider';

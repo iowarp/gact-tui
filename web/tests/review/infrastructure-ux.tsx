@@ -6,7 +6,7 @@ import type { ClioRepository } from '@clio/core/v3';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { InfrastructurePage } from '../../src/routes/infrastructure-page';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import '../../src/index.css';
 
 // Test-only topology and receipts; never connect to real hosts or credentials.

@@ -2,7 +2,7 @@ import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { BoundedResult } from './bounded-result';
 import { BlockBody, PagedBlock } from './tool-result-primitives';
 import { PresentationLink } from './presentation-link';

@@ -22,7 +22,7 @@ import '../../src/index.css';
 import { Button } from '@clio/view-kit/react/button';
 import { Input } from '../../src/components/ui/input';
 import { SettingsRow } from '../../src/components/clio/settings-row';
-import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,

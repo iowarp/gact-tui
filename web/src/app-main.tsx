@@ -9,7 +9,7 @@ import { RouteErrorBoundary } from '@/components/clio/route-error-boundary';
 import { RevealDesktopWindow } from '@/components/clio/reveal-desktop-window';
 import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
-import { holdModalBodyPointerEvents } from '@/components/ui/overlay-container';
+import { holdModalBodyPointerEvents } from '@clio/view-kit/react/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { wrapOptionTabInModals } from '@/components/ui/modal-focus';

@@ -2,7 +2,7 @@ import { LoaderCircleIcon, LogOutIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { IconButton } from './primitives/icon-button';
 import { RefreshButton } from './refresh-button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,

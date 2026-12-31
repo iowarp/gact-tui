@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@clio/view-kit/react/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import type { UIMessage } from 'ai';
 import { MarkdownText } from './markdown';

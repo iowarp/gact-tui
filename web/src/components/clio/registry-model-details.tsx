@@ -26,7 +26,7 @@ import { modelFactSummary, parameterSizeLabel } from '@/lib/model-facts';
 import { formatBytes } from '@/lib/format';
 import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import {
   Dialog,

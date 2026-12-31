@@ -11,7 +11,7 @@ import { AGENT_USE_FILTERS, AGENT_USE_LABELS, type AgentUseKind } from './agent-
 import { ComposedPromptView } from './composed-prompt-view';
 import { IconButton } from './primitives/icon-button';
 import { ItemList } from './primitives/item-row';
-import { focusQuietly } from './primitives/quiet-focus';
+import { focusQuietly } from '@clio/view-kit/react/quiet-focus';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel } from './settings-row';
 import { ph, t } from '@lingui/core/macro';

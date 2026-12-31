@@ -5,7 +5,7 @@ import { FileTreeIcon } from '@/components/ai-elements/file-tree';
 import { Button } from '@clio/view-kit/react/button';
 import { formatBytes, formatCompactBytes } from '@/lib/format';
 import { splitForMiddleTruncation } from '@/lib/middle-truncate';
-import { isTextTruncated } from '@/lib/truncation';
+import { isTextTruncated } from '@clio/view-kit/react/truncation';
 import { cn } from '@clio/view-kit/react/cn';
 import { MetaValue } from './primitives/tag';
 import { ResourceLoading } from './resource-states';

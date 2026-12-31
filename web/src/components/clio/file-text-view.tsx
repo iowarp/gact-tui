@@ -34,7 +34,7 @@ import { FileModeControls, type FileMode } from './file-mode-controls';
 import { FrameContentsCopyButton } from './file-viewer-take';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { useRememberedView } from './remembered-view';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
 import { TextFileCopyAction } from './text-file-copy-action';
 import { FileSourceView } from './file-source-view';

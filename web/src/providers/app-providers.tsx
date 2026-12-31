@@ -9,7 +9,7 @@ import { ClioMotionProvider } from '@/components/clio/motion';
 import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel';
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@clio/view-kit/react/tooltip';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
