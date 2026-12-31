@@ -47,7 +47,7 @@ env:
   NODE_VERSION: '22.x'
   PNPM_VERSION: '9.15.9'
   # The clio-agent the journeys and the WebView smoke drive (develop, pinned).
-  CLIO_AGENT_REF: a8bf77f8ced94e1ea16345cec7262280d93d95f5
+  CLIO_AGENT_REF: 565aea3708a81fe4ff13562450dd432fc97e198f
   # The clio-schemas revision the committed TypeScript and Zod contracts come from.
   CLIO_SCHEMAS_REF: 6995660a4249c73ca715d92be6de1e4fdab4b156
 
