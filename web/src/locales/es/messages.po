@@ -13865,10 +13865,6 @@ msgstr "Cliente y catálogo actualizados."
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Cliente actualizado; no se encontraron modelos nuevos. Puede que los modelos nuevos necesiten una actualización oficial del cliente de {company}."
 
-#: src/lib/health-messages.ts
-msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
-msgstr "clio-core no está disponible en el equipo donde se ejecuta {agentNameType, select, common {el agente} other {{agent}}}, así que no puede iniciarse."
-
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "close"
@@ -25005,10 +25001,6 @@ msgstr "Instala {program} para que {agentNameType, select, common {el agente} ot
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
 msgstr "Instalar {target}"
-
-#: src/lib/health-messages.ts
-msgid "Install a build of iowarp-core for this platform, then start {agent} again."
-msgstr "Instala una compilación de iowarp-core para esta plataforma y vuelve a iniciar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"

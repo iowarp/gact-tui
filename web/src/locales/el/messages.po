@@ -13865,10 +13865,6 @@ msgstr "Ο πελάτης ενημερώθηκε και ο κατάλογος α
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Ο πελάτης ενημερώθηκε· δεν βρέθηκαν νέα μοντέλα. Τα νέα μοντέλα ίσως χρειάζονται επίσημη ενημέρωση του πελάτη {company}."
 
-#: src/lib/health-messages.ts
-msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
-msgstr "{agentNameType, select, common {Το clio-core δεν είναι διαθέσιμο στον υπολογιστή όπου εκτελείται ο πράκτορας, επομένως ο πράκτορας δεν μπορεί να ξεκινήσει.} other {Το clio-core δεν είναι διαθέσιμο στον υπολογιστή όπου εκτελείται ο πράκτορας {agent}, επομένως δεν μπορεί να ξεκινήσει.}}"
-
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "close"
@@ -25005,10 +25001,6 @@ msgstr "{agentNameType, select, common {Εγκαταστήστε το πρόγρ
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
 msgstr "Εγκατάσταση του {target}"
-
-#: src/lib/health-messages.ts
-msgid "Install a build of iowarp-core for this platform, then start {agent} again."
-msgstr "{agentNameType, select, common {Εγκαταστήστε μια έκδοση του iowarp-core για αυτήν την πλατφόρμα και ξεκινήστε ξανά τον πράκτορα.} other {Εγκαταστήστε μια έκδοση του iowarp-core για αυτήν την πλατφόρμα και ξεκινήστε ξανά τον πράκτορα {agent}.}}"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"

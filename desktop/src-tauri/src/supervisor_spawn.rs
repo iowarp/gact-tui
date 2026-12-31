@@ -8,6 +8,7 @@ use std::{
     io::{BufRead, BufReader},
     path::Path,
     thread,
+    time::{Duration, Instant},
 };
 
 #[cfg(unix)]
@@ -15,6 +16,7 @@ use std::io;
 
 use crate::net_util::pick_free_port;
 use crate::supervisor_boot_log::boot_log_line;
+use crate::supervisor_install_events::{record_recent_line, tail_of, InstallRecentLines};
 use crate::supervisor_probe::{probe_capabilities, ProbeError};
 use crate::supervisor_spawn_command::{launcher_spawn_command, LAUNCHER_HOST};
 use crate::supervisor_state::SupervisorState;
@@ -23,6 +25,9 @@ use crate::supervisor_state::SupervisorState;
 /// Must stay in lockstep with `exitNotFound` in
 /// `desktop/sidecar-launcher/main.go`.
 pub(crate) const LAUNCHER_EXIT_NOT_FOUND: i32 = 2;
+
+/// How long to wait for the rest of a stopped backend's error output.
+const LAST_WORDS_WAIT: Duration = Duration::from_secs(2);
 
 /// Reasons `spawn_and_probe` can fail. `NeedsInstall` is carved out from the
 /// generic error so the supervisor can route the launcher's exit-2
@@ -100,9 +105,18 @@ pub(crate) fn spawn_and_probe(
     if let Some(out) = stdout {
         thread::spawn(move || tee_to_boot_log(BufReader::new(out)));
     }
-    if let Some(err) = stderr {
-        thread::spawn(move || tee_to_boot_log(BufReader::new(err)));
-    }
+    let said = InstallRecentLines::default();
+    let errors = stderr.map(|err| {
+        let said = said.clone();
+        thread::spawn(move || {
+            for line in BufReader::new(err).lines().map_while(Result::ok) {
+                boot_log_line(&line);
+                if !line.starts_with("sidecar-") && !line.trim().is_empty() {
+                    record_recent_line(&said, line);
+                }
+            }
+        })
+    });
 
     match probe_capabilities(&url, &token, state, generation) {
         Ok(()) => {
@@ -124,7 +138,20 @@ pub(crate) fn spawn_and_probe(
                 status.code()
             );
             boot_log_line(&message);
-            Err(SpawnError::Other(message))
+            // What the backend said last is the reason. The pipe is read to its end first,
+            // briefly: a process the backend left behind may still hold it open.
+            let deadline = Instant::now() + LAST_WORDS_WAIT;
+            while errors.as_ref().is_some_and(|reader| !reader.is_finished())
+                && Instant::now() < deadline
+            {
+                thread::sleep(Duration::from_millis(20));
+            }
+            let last_words = tail_of(&said);
+            Err(SpawnError::Other(if last_words.is_empty() {
+                message
+            } else {
+                last_words
+            }))
         }
         Err(ProbeError::Failed(probe_err)) => {
             boot_log_line(&format!("probe gave up: {probe_err}"));
@@ -144,7 +171,7 @@ fn generate_token() -> String {
 }
 
 /// Read a child stream line-by-line and append each to the persisted boot
-/// log. Used for the launcher's stdout/stderr during the spawn path (no
+/// log. Used for the launcher's stdout during the spawn path (no
 /// frontend events — that stream is the install flow's job).
 fn tee_to_boot_log<B: BufRead>(reader: B) {
     for line in reader.lines() {

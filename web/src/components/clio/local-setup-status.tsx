@@ -87,7 +87,7 @@ function StartupItem({ startup }: { startup: LocalStartup }) {
       />
       {failure ? (
         <div className="flex flex-col gap-2.5">
-          <p className="m-0 text-menu break-words text-destructive">{failure.message}</p>
+          <p className="m-0 text-menu break-words whitespace-pre-line text-destructive">{failure.message}</p>
           <div className="flex flex-wrap gap-2">
             {failure.onRetry ? (
               <Button onClick={failure.onRetry} size="sm" type="button">

@@ -13865,10 +13865,6 @@ msgstr "クライアントをアップデートし、カタログを更新しま
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "クライアントをアップデートしました。新しいモデルは見つかりませんでした。新しいモデルには公式の{company}クライアントのアップデートが必要な場合があります。"
 
-#: src/lib/health-messages.ts
-msgid "clio-core isn't available on the computer that runs {agent}, so {agent} can't start."
-msgstr "{agent}を実行しているコンピューターでclio-coreを利用できないため、{agent}を起動できません。"
-
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
 msgid "close"
@@ -25005,10 +25001,6 @@ msgstr "{agent}が見つけられるように {program} をインストールし
 #: src/lib/infrastructure-operation-text.ts
 msgid "Install {target}"
 msgstr "{target} をインストール"
-
-#: src/lib/health-messages.ts
-msgid "Install a build of iowarp-core for this platform, then start {agent} again."
-msgstr "このプラットフォーム向けのiowarp-coreのビルドをインストールしてから、{agent}をもう一度起動してください。"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
