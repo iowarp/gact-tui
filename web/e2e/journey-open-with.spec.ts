@@ -230,6 +230,7 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   await launcher.click();
   const book = pageOf(page, 'Track book');
   await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
+  await expect(book.locator('#loaded')).not.toBeEmpty();
   const loaded = await book.locator('#loaded').textContent();
   await shot(page, 'accepted-tab-1440');
 
