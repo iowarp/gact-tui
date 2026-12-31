@@ -16,7 +16,7 @@ import {
   readThemeFont,
   useInterfaceScale,
   useThemeKey,
-} from '@/theme/runtime';
+} from '@clio/view-kit/react/theme-values';
 import { Button } from '@clio/view-kit/react/button';
 import { toast } from 'sonner';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';

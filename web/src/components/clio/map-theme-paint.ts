@@ -1,6 +1,6 @@
 import type { ExpressionSpecification, MapLibreMap } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import {
   MAP_BASE_LAYER_ID,
   OFFLINE_COASTLINE_LAYER_ID,

@@ -18,7 +18,7 @@ import { InfrastructureInventory } from '@/components/clio/infrastructure-invent
 import { NamedTooltip } from '@clio/view-kit/react/icon-button';
 import { NavTabs } from '@/components/clio/primitives/nav-tabs';
 import { navTabsFloorWidth, navTabsMinWidth } from '@/components/clio/primitives/nav-tabs-measure';
-import { useInterfaceScale } from '@/theme/runtime';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { Button } from '@clio/view-kit/react/button';

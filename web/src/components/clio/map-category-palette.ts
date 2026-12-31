@@ -1,4 +1,4 @@
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { categoryColor, categoryPalette } from './category-colors';
 
 /** Map colours come from the active theme; maps redraw when the theme changes. */

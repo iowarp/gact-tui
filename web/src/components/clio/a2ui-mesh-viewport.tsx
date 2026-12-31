@@ -21,7 +21,7 @@ import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useThemeKey } from '@/theme/runtime';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { A2UI_VIEWERS_RECONNECTED_EVENT } from './a2ui-viewer-reporter';
 import {
   a2uiAccessibilityLabel,

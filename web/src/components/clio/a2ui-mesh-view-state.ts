@@ -1,5 +1,5 @@
 import { formatFieldValue } from './mesh-viewport-colormap';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import type { MeshField, ParsedFeaMesh } from './mesh-viewport-mesh';
 import type { MeshCameraState } from './mesh-viewport-sync';
 import { ph, plural, t } from '@lingui/core/macro';

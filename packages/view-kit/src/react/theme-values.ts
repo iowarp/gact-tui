@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { ColorToken, FontToken } from './contract';
+import type { ColorToken, FontToken } from './theme-tokens.js';
 
 /**
  * Theme tokens for renderers that cannot read CSS variables: canvas, WebGL,
@@ -7,20 +7,24 @@ import type { ColorToken, FontToken } from './contract';
  * redraw when `useThemeKey()` changes.
  */
 
-/** Identifies the applied theme and variant, e.g. `notebook:dark`. */
+/**
+ * Identifies the applied theme and variant, e.g. `notebook:dark`. A plugin's page knows only
+ * light and dark; `applyTheme` of the kit's core numbers the looks it was sent.
+ */
 export function themeKey(root: HTMLElement = document.documentElement): string {
-  return `${root.dataset.theme ?? 'light'}:${root.classList.contains('dark') ? 'dark' : 'light'}`;
+  const { theme = 'light', look } = root.dataset;
+  return `${theme}:${isDarkTheme(root) ? 'dark' : 'light'}${look ? `:${look}` : ''}`;
 }
 
 export function isDarkTheme(root: HTMLElement = document.documentElement): boolean {
-  return root.classList.contains('dark');
+  return root.classList.contains('dark') || root.dataset.theme === 'dark';
 }
 
 function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style', 'data-clio-interface-size'],
+    attributeFilter: ['class', 'data-theme', 'data-look', 'style', 'data-clio-interface-size'],
   });
   return () => observer.disconnect();
 }

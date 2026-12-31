@@ -1,4 +1,4 @@
-import { THEME_TOKENS } from '@/theme/contract';
+import { THEME_TOKENS } from '@clio/view-kit/react/theme-tokens';
 import { mcpAppStyleVariables } from '../mcp-app-host-styles';
 
 /**

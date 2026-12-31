@@ -1,7 +1,7 @@
 import type { ArtifactGridInfo } from '@clio/core/v3';
 import type { GeoJSONSource, MapLibreMap, RasterTileSource } from 'maplibre-gl';
 import { useEffect, useMemo } from 'react';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { categoryColor } from './category-colors';
 import { tileTemplate } from './clio-tile-protocol';
 import { OFFLINE_COASTLINE_LAYER_ID } from './map-initial-view';

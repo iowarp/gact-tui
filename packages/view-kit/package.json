@@ -35,6 +35,8 @@
     "./react/spinner": "./src/react/spinner.tsx",
     "./react/state-view": "./src/react/state-view.tsx",
     "./react/tabs": "./src/react/tabs.tsx",
+    "./react/theme-tokens": "./src/react/theme-tokens.ts",
+    "./react/theme-values": "./src/react/theme-values.ts",
     "./react/toggle": "./src/react/toggle.tsx",
     "./react/toggle-group": "./src/react/toggle-group.tsx",
     "./react/tokens.css": "./src/react/tokens.css",

@@ -12,7 +12,7 @@ import {
   colormapRgb,
   type Colormap,
 } from '@/theme/data-scales';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { useCanvasSize } from './use-canvas-size';
 import { axisTicks, contourLevels, contourSegments } from './field-contours';
 import { LoadingFailure, LoadingFeedback } from './loading-feedback';

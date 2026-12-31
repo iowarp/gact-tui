@@ -6,7 +6,7 @@ import { isMacOS } from '@/lib/platform';
 import { useReducedMotionConfig } from 'motion/react';
 import { updateTextLayerGeometry, type TextLayerGeometry } from './text-layer-geometry';
 import { ZoomPanStatusLayer } from './zoom-pan-status';
-import { readThemeColor, resolveThemeColor } from '@/theme/runtime';
+import { readThemeColor, resolveThemeColor } from '@clio/view-kit/react/theme-values';
 import { t } from '@lingui/core/macro';
 
 /**

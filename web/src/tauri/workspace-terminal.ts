@@ -1,7 +1,7 @@
 import type { FitAddon } from '@xterm/addon-fit';
 import type { Terminal } from '@xterm/xterm';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { interfaceScale } from '@/theme/runtime';
+import { interfaceScale } from '@clio/view-kit/react/theme-values';
 import { t } from '@lingui/core/macro';
 
 /** Open a native terminal rooted at an existing CLIO workspace. */

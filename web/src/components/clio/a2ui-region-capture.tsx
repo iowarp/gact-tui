@@ -34,7 +34,7 @@ import { imageAttentionRegion } from '@/lib/a2ui/attention-selection-coordinates
 import { InfoTip } from './info-tip';
 import { mapPngBlob } from './map-export';
 import type { MapDebugSurface } from './scientific-map-view';
-import { readThemeColor, readThemeFont } from '@/theme/runtime';
+import { readThemeColor, readThemeFont } from '@clio/view-kit/react/theme-values';
 import { isTransparentColor } from './surface-export';
 import { ph, plural, t } from '@lingui/core/macro';
 

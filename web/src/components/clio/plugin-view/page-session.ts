@@ -16,7 +16,7 @@ import {
   type ViewResult,
 } from '@clio/core/v3';
 import { formatLocale } from '@/lib/locale-format';
-import { isDarkTheme } from '@/theme/runtime';
+import { isDarkTheme } from '@clio/view-kit/react/theme-values';
 import { pageThemeVariables } from './page-theme';
 import type { ClioWorkbenchOpenRequest } from '../workbench-open-request';
 import { ViewData } from './requests/data';

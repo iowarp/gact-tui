@@ -1,6 +1,6 @@
 import { formatFieldValue, legendTicks, turbo } from './mesh-viewport-colormap';
 import type { MeshLegendState } from './mesh-viewport-legend';
-import { readThemeColor, readThemeFont } from '@/theme/runtime';
+import { readThemeColor, readThemeFont } from '@clio/view-kit/react/theme-values';
 
 /**
  * Compose a report-ready PNG: the rendered view on a white ground, the

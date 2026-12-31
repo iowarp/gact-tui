@@ -11,7 +11,7 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { FlowDiagramSpec } from '@/hooks/use-flow-presentation';
 import { cn } from '@clio/view-kit/react/cn';
-import { useInterfaceScale } from '@/theme/runtime';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { renderPeleDiagram } from './diagram-renderer';
 import { fitSvg, markRailroad, scaleSvg } from './flow-railroad-marks';
 import { t } from '@lingui/core/macro';

@@ -17,7 +17,7 @@ import { refinedStrictObject } from './a2ui-refined-schema';
 import { useArtifactText } from './artifact-text-query';
 import { ClioMermaidDiagram } from './mermaid-diagram';
 import { buildZoneReference } from './data-zone-reference';
-import { readThemeColor, useThemeKey } from '@/theme/runtime';
+import { readThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const workflowNode = z

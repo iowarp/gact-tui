@@ -1,6 +1,6 @@
 import type { CommentAttachment, McpAppSnapshot } from '@clio/core/v3';
 import type { DraftMark } from './comment-model';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 
 /** The snapshot a mark kept of the view when it was made (CM3). */
 export interface Capture {

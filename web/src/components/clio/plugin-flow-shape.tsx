@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { useInterfaceScale } from '@/theme/runtime';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { renderPeleDiagram } from './diagram-renderer';
 import { parseDiagramSource } from './mermaid-security';
 import { t } from '@lingui/core/macro';

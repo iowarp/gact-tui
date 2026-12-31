@@ -1,7 +1,7 @@
 // Fails when a color value bypasses the theme in the styling of web/src or of the
 // parts it shares with plugins' pages (packages/view-kit/src/react).
 //
-// Every color is a theme token (web/src/theme/contract.ts), defined once per
+// Every color is a theme token (packages/view-kit/src/react/theme-tokens.ts), defined once per
 // theme in web/src/theme/themes.css. Styling reads tokens: Tailwind utilities
 // such as `bg-card`, or `var(--token)`. A hex literal, a literal rgb()/hsl()/
 // oklch() value or a Tailwind palette utility (`text-amber-600`, `bg-white`)
@@ -104,7 +104,7 @@ function main() {
     const source = readFileSync(path, 'utf8');
     const found = path.endsWith('.css') ? cssColors(source) : scriptColors(source, path);
     for (const { line, kind, text } of found) {
-      failures.push(`${file}:${line}: ${kind} ${text}; use a theme token (web/src/theme/contract.ts)`);
+      failures.push(`${file}:${line}: ${kind} ${text}; use a theme token (packages/view-kit/src/react/theme-tokens.ts)`);
     }
   }
   if (failures.length) {

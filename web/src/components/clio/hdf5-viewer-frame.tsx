@@ -18,8 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { readThemeColor, useThemeKey } from '@/theme/runtime';
-import type { ColorToken } from '@/theme/contract';
+import { readThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
+import type { ColorToken } from '@clio/view-kit/react/theme-tokens';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { HDF5_LOCATOR_SEPARATOR } from './composer-hdf5-references';

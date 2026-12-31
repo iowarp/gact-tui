@@ -23,7 +23,7 @@ import {
   colormapGradient,
   type Colormap,
 } from '@/theme/data-scales';
-import { readThemeColor } from '@/theme/runtime';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { installClioTileReader } from './clio-tile-protocol';
 import {
   drawnGeometry,

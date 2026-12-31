@@ -15,7 +15,7 @@ import { downloadBlob, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
 import { COLORMAP_STOPS, DATA_SCALE_EXEMPTION, type Colormap } from '@/theme/data-scales';
-import { useThemeKey } from '@/theme/runtime';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { t, ph } from '@lingui/core/macro';
 import {
   DEFAULT_OVERLAY_OPACITY,

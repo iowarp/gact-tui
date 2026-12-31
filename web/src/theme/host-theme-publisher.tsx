@@ -4,9 +4,10 @@ import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { useRepository } from '@/hooks/use-repository';
 import { useTheme } from '@/providers/appearance-provider';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { COLOR_TOKENS, FONT_TOKENS, LENGTH_TOKENS, type ThemeId } from './contract';
+import { COLOR_TOKENS, FONT_TOKENS, LENGTH_TOKENS } from '@clio/view-kit/react/theme-tokens';
+import type { ThemeId } from './contract';
 import { applyTheme, type ResolvedTheme } from './preference';
-import { readThemeColors, readThemeFont } from './runtime';
+import { readThemeColors, readThemeFont } from '@clio/view-kit/react/theme-values';
 
 const variantCache = new Map<string, HostThemeVariant>();
 

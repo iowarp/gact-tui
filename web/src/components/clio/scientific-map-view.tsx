@@ -1,5 +1,5 @@
 import { initialView, MAP_BASE_LAYER_ID, offlineStyle, rasterStyle } from './map-initial-view';
-import { useThemeKey } from '@/theme/runtime';
+import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import {
   GEOMETRY_LAYER_IDS,
   highlightedPointColor,

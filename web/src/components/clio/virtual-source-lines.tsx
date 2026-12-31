@@ -6,7 +6,7 @@ import { TokenSpan } from '@/components/ai-elements/code-block';
 import { cn } from '@clio/view-kit/react/cn';
 import { indentColumns, leadingWhitespace, splitIndent } from '@/lib/source-indent';
 import { SourceWindowContext } from '@/lib/source-window';
-import { useInterfaceScale } from '@/theme/runtime';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { useChunkedHighlight } from './source-highlight';
 
 /** Matches the highlighted source's 11.5px/1.65 lines at the default interface size. Unit: CSS px. */

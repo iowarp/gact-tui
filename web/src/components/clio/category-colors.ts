@@ -1,5 +1,5 @@
-import { CATEGORY_TOKENS } from '@/theme/contract';
-import { readThemeColor } from '@/theme/runtime';
+import { CATEGORY_TOKENS } from '@clio/view-kit/react/theme-tokens';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 
 /** Automatic category identity is shared by charts and maps, independent of row order or filters. */
 export function categoryPalette(): string[] {

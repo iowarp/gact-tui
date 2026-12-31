@@ -9,7 +9,7 @@ import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { VTKLoader } from 'three/examples/jsm/loaders/VTKLoader.js';
 import { parseFeaMesh, type MeshPart, type ParsedFeaMesh } from './mesh-viewport-mesh';
-import { resolveThemeColor } from '@/theme/runtime';
+import { resolveThemeColor } from '@clio/view-kit/react/theme-values';
 import { ph, t } from '@lingui/core/macro';
 
 export type MeshFormat =

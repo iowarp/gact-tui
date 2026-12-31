@@ -21,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@clio/view-kit/react/dropdown-menu';
-import { readThemeColor, resolveThemeColor, useThemeKey } from '@/theme/runtime';
+import { readThemeColor, resolveThemeColor, useThemeKey } from '@clio/view-kit/react/theme-values';
 import { plural, t, ph } from '@lingui/core/macro';
 import { edgeColorForTheme } from './a2ui-mesh-view-state';
 import { binaryStl, glbOf } from './cad-export';

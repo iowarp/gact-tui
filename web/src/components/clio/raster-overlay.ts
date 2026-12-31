@@ -1,6 +1,6 @@
 import type { ArtifactRasterQueryResult } from '@clio/core/v3';
-import { CATEGORY_TOKENS } from '@/theme/contract';
-import { readThemeColor } from '@/theme/runtime';
+import { CATEGORY_TOKENS } from '@clio/view-kit/react/theme-tokens';
+import { readThemeColor } from '@clio/view-kit/react/theme-values';
 import { colormapRgb, type Colormap } from '@/theme/data-scales';
 
 export type Rgb = readonly [number, number, number];

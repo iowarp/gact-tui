@@ -25,7 +25,7 @@ import { formatBytes } from '@/lib/format';
 import { formatDateTime } from '@/lib/locale-format';
 import { visibleLogLines } from '@/lib/log-line-window';
 import { cn } from '@clio/view-kit/react/cn';
-import { useInterfaceScale } from '@/theme/runtime';
+import { useInterfaceScale } from '@clio/view-kit/react/theme-values';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { RingSpinner } from '@clio/view-kit/react/ring-spinner';
 import { StateView } from '@clio/view-kit/react/state-view';
