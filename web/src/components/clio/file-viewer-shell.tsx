@@ -1,4 +1,12 @@
-import { useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { GitBranchIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList } from '@clio/view-kit/react/tabs';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
@@ -33,7 +41,9 @@ import {
   type FileViewerTitle,
 } from './file-viewer-facts';
 import { fileViewerReference } from './file-viewer-location';
-import { hdf5ObjectReference, isHdf5File } from './composer-hdf5-references';
+import { PresentationNavigation } from './presentation-navigation';
+import { usePluginMentions } from '@/hooks/use-plugin-mentions';
+import { hasPlaces as findsPlaces, placeReference } from './composer-place-references';
 import { fileViewerIdentity, type FileViewerSource } from './file-viewer-source';
 import { useAddToMessage, useFileViewerCrumbs } from './file-viewer-take-hooks';
 import {
@@ -244,12 +254,17 @@ export function FileViewerShell({
     [pathCrumbs, titled],
   );
   const { fullscreenHost, fullscreen, toggle: toggleFullscreen } = useElementFullscreen(hostRef);
-  // An object of an HDF5 file has a reference of its own, whichever viewer it was selected in.
+  // A place inside a file has a reference of its own, whichever viewer it was selected in, where
+  // a plugin can say what it is.
   const [place, setPlace] = useState<string>();
-  const hasPlaces = source.kind === 'workspace' && isHdf5File(source.path);
+  const mentions = usePluginMentions(
+    source.workspaceId,
+    useContext(PresentationNavigation)?.sessionId,
+  );
+  const hasPlaces = source.kind === 'workspace' && findsPlaces(source.path, mentions);
   const addToMessage = useAddToMessage(
     place && hasPlaces
-      ? hdf5ObjectReference(source.path, place, t`Selected in the viewer`)
+      ? placeReference(source.path, place, t`Selected in the viewer`)
       : fileViewerReference(source),
     source.workspaceId,
     hostRef,

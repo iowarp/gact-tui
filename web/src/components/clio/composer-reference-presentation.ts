@@ -16,6 +16,7 @@ import {
   WrenchIcon,
 } from 'lucide-react';
 import { fileCategory } from '@/lib/artifact-categories';
+import { pluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { HelpIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { ComponentType, SVGProps } from 'react';
 
@@ -61,7 +62,15 @@ function fileIcon(name: string, mediaType: string): ReferenceIcon {
  * its name is known. A kind this build does not know — a newer service's — gets
  * the question mark rather than crashing the surface that indexed the table.
  */
-export function referenceKindIcon(kind: string, name?: string, mediaType = ''): ReferenceIcon {
+export function referenceKindIcon(
+  kind: string,
+  name?: string,
+  mediaType = '',
+  /** Of a plugin's item, the icon its plugin gave the kind (`navigation.icon`). */
+  pluginIcon?: unknown,
+): ReferenceIcon {
+  if (kind === 'plugin_item')
+    return pluginTabIcon(typeof pluginIcon === 'string' ? pluginIcon : undefined);
   if (kind === 'workspace_file' && name) return fileIcon(name, mediaType);
   return REFERENCE_KIND_ICONS[kind] ?? HelpIcon;
 }

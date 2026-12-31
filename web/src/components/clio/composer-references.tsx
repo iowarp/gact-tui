@@ -1,6 +1,6 @@
-import type { SummonTargets, WorkspaceReference } from '@clio/core/v3';
+import type { PluginMention, SummonTargets, WorkspaceReference } from '@clio/core/v3';
 import { onComposerRowDegraded } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRightIcon, CircleAlertIcon, SearchIcon } from 'lucide-react';
 import {
   createElement,
@@ -31,7 +31,8 @@ import {
   unavailableSummons,
   workspaceReferenceIdentity,
 } from '@/lib/composer-reference-domain';
-import { hdf5DrillQuery, hdf5UpQuery, useHdf5ReferenceRows } from './composer-hdf5-references';
+import { placeDrillQuery, placeUpQuery, usePlaceRows } from './composer-place-references';
+import { listedBefore, mentionRowsKey } from '@/hooks/use-plugin-mentions';
 import { publishActiveOption } from './composer-reference-controller-active-option';
 import { referenceKindIcon } from './composer-reference-presentation';
 import {
@@ -95,6 +96,9 @@ const nonFileKinds = groups
 const FIRST_FRAME_ROWS = 12;
 
 const NO_SUMMONS: readonly WorkspaceReference[] = [];
+const NO_MENTIONS: readonly PluginMention[] = [];
+/** What plugins add stands after this group, with the rest of what the agent has. */
+const BEFORE_PLUGIN_GROUPS = t`Flows`;
 
 const KEY_HINTS = [
   { id: 'menu-move', label: t`Move` },
@@ -102,7 +106,7 @@ const KEY_HINTS = [
   { id: 'menu-close', label: t`Close` },
 ] as const;
 
-/** Inside an HDF5 file the footer offers the way back up instead of moving. */
+/** Inside a file the footer offers the way back up instead of moving. */
 const INSIDE_FILE_KEY_HINTS = [
   { id: 'menu-pick', label: t`Add` },
   { id: 'menu-up', label: t`Up` },
@@ -155,6 +159,17 @@ function conciseDetail(reference: WorkspaceReference): string {
     .replace(/\s+\u00b7\s+/gu, ' — ');
 }
 
+/** Rows with the typed text in what the menu shows of them, those with it in their name first. */
+function narrowedTo(
+  rows: readonly WorkspaceReference[] | undefined,
+  typed: string,
+): readonly WorkspaceReference[] {
+  const needle = typed.toLocaleLowerCase();
+  const has = (text: string) => text.toLocaleLowerCase().includes(needle);
+  const found = (rows ?? []).filter(({ label, detail }) => has(label) || has(detail));
+  return [...found.filter(({ label }) => has(label)), ...found.filter(({ label }) => !has(label))];
+}
+
 /** The faint words after a row's name: a file's folder, otherwise its detail. */
 function rowDetail(reference: WorkspaceReference): string {
   if (reference.kind === 'workspace_file' && !reference.navigation['locator']) {
@@ -174,6 +189,7 @@ function rowSummary(name: string, detail: string): string {
 /** One 30px suggestion: kind icon, name, faint folder or detail, and its keys. */
 const ReferenceOption = memo(function ReferenceOption({
   active,
+  drillable,
   id,
   name,
   onHover,
@@ -182,6 +198,8 @@ const ReferenceOption = memo(function ReferenceOption({
   reference,
 }: {
   active: boolean;
+  /** Tab lists what is inside it. */
+  drillable: boolean;
   id: string;
   name: string;
   /** The pointer reached this row, so the detail strip shows it. */
@@ -191,7 +209,6 @@ const ReferenceOption = memo(function ReferenceOption({
   reference: WorkspaceReference;
 }) {
   const detail = rowDetail(reference);
-  const drillable = Boolean(hdf5DrillQuery(reference));
   return (
     // The editor or search box keeps focus and owns the keys (aria-activedescendant);
     // a press only picks, and must not take focus from them.
@@ -210,10 +227,15 @@ const ReferenceOption = memo(function ReferenceOption({
       role="option"
       data-hint={rowSummary(name, detail)}
     >
-      {createElement(referenceKindIcon(reference.kind, reference.label, reference.media_type), {
-        'aria-hidden': true,
-        className: 'size-[15px] shrink-0 text-muted-foreground',
-      })}
+      {createElement(
+        referenceKindIcon(
+          reference.kind,
+          reference.label,
+          reference.media_type,
+          reference.navigation['icon'],
+        ),
+        { 'aria-hidden': true, className: 'size-[15px] shrink-0 text-muted-foreground' },
+      )}
       {/* The name takes the room it needs; only a name wider than the row is cut. */}
       <span className="min-w-0 shrink truncate text-foreground" data-slot={ROW_CUT_SLOT}>
         <Highlighted query={query} text={name} />
@@ -238,6 +260,8 @@ const ReferenceOption = memo(function ReferenceOption({
 });
 
 interface Section {
+  /** The group's own name, or the plugin's id for what it adds. */
+  key: string;
   label: string;
   /** Every match, so a collapsed group still says how many it holds. */
   rows: readonly WorkspaceReference[];
@@ -249,18 +273,22 @@ interface Section {
 
 export function ClioComposerReferenceMenu({
   handleRef,
+  mentions = NO_MENTIONS,
   onDismiss,
   onRestoreFocus,
   onSelect,
   popoverId,
   query: mentionQuery,
   searchInput,
+  sessionId = '',
   summons = NO_SUMMONS,
   summonTargets,
   workspaceId,
 }: {
   /** Lets the composer's editor move the highlight and read it while it keeps focus. */
   handleRef?: Ref<ReferenceMenuHandle>;
+  /** What plugins add to `@` in this conversation. */
+  mentions?: readonly PluginMention[];
   /** Escape, or a press outside this surface. */
   onDismiss: () => void;
   /** Hand focus back to the composer when this surface has no input of its own. */
@@ -272,6 +300,7 @@ export function ClioComposerReferenceMenu({
   query: string;
   /** Browsing from the + menu: the menu has its own search box. */
   searchInput: boolean;
+  sessionId?: string;
   /** The conversation's subagents and MCP servers, as summonable rows. */
   summons?: readonly WorkspaceReference[];
   /** The service's answer those rows came from: it also says what cannot be named here. */
@@ -279,6 +308,7 @@ export function ClioComposerReferenceMenu({
   workspaceId: string;
 }) {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const searchRef = useRef<HTMLInputElement>(null);
   // The picker's search is the menu's own state, so typing in it re-renders the
@@ -304,12 +334,13 @@ export function ClioComposerReferenceMenu({
   }, [onRestoreFocus, searchInput]);
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
   const isSearching = Boolean(trimmedQuery);
-  // `file.h5::/group/` lists that group's objects instead of searching the workspace.
-  const hdf5 = useHdf5ReferenceRows(workspaceId, trimmedQuery);
+  // `file.h5::/group/` lists what is there instead of searching the workspace.
+  const place = usePlaceRows(workspaceId, sessionId, trimmedQuery, mentions);
+  const kinds = useMemo(() => mentions.filter(({ files }) => !files.length), [mentions]);
   const requestedKinds = debouncedQuery ? [] : nonFileKinds;
   const requestedKindsKey = requestedKinds.join(',');
   const references = useQuery({
-    enabled: Boolean(workspaceId) && !hdf5.mention,
+    enabled: Boolean(workspaceId) && !place.mention,
     queryKey: queryKeys.workspaceReferences(
       settings.endpoint,
       workspaceId,
@@ -335,6 +366,47 @@ export function ClioComposerReferenceMenu({
       repository.workspaceReferences(workspaceId, { kinds: ['workspace_file'] }, signal),
     staleTime: QUERY_STALE_TIME_MS,
   });
+  // Each plugin lists for itself, so a slow one holds up nothing but its own group.
+  const pluginRows = useQueries({
+    queries: kinds.map((kind) => ({
+      enabled: Boolean(workspaceId) && !place.mention,
+      queryKey: mentionRowsKey(settings.endpoint, sessionId, workspaceId, kind.id, debouncedQuery),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        repository.mentionRows(
+          workspaceId,
+          { q: debouncedQuery, sessionId, mention: kind.id },
+          signal,
+        ),
+      placeholderData: () =>
+        listedBefore(
+          queryClient,
+          settings.endpoint,
+          sessionId,
+          workspaceId,
+          kind.id,
+          debouncedQuery,
+        ),
+      staleTime: QUERY_STALE_TIME_MS,
+    })),
+  });
+  // While a plugin lists for the next letter, what it listed for the text before it stays.
+  const pluginListing = pluginRows.map((listed) =>
+    listed.isPlaceholderData || debouncedQuery !== trimmedQuery
+      ? narrowedTo(listed.data?.rows, trimmedQuery)
+      : listed.data?.rows,
+  );
+  const pluginSettled = pluginRows.every((listed) => !listed.isFetching);
+  const problems = [
+    ...(place.problem ? [{ ...place.problem, title: place.mention?.file ?? '' }] : []),
+    ...pluginRows.flatMap((listed, index) => {
+      const title = kinds[index]?.title ?? '';
+      if (listed.data?.problem && !listed.isPlaceholderData)
+        return [{ ...listed.data.problem, title }];
+      if (!listed.isError || listed.isFetching) return [];
+      const plugin_title = kinds[index]?.plugin_title ?? '';
+      return [{ plugin_title, title, detail: t`the service did not answer` }];
+    }),
+  ];
   // Older servers may return an unbounded workspace inventory. Keep the
   // menu responsive even when connected to one of them.
   const listing = useMemo(() => {
@@ -397,22 +469,38 @@ export function ClioComposerReferenceMenu({
   const localFilesKnown = localFiles.isFetched;
   const localFilesLoading = localFiles.isLoading;
   const sections = useMemo((): Section[] => {
-    if (hdf5.mention)
+    if (place.mention)
       return [
         {
           collapsible: false,
-          count: String(hdf5.rows.length),
-          label: t`Inside ${ph({ file: hdf5.mention.file.split('/').at(-1) ?? hdf5.mention.file })} — ${ph({ group: hdf5.mention.group })}`,
+          count: String(place.rows.length),
+          label: t`Inside ${ph({ file: place.mention.file.split('/').at(-1) ?? place.mention.file })} — ${ph({ group: place.mention.level })}`,
+          key: 'place',
           open: true,
-          rows: hdf5.rows,
+          rows: place.rows,
         },
       ];
+    const added = kinds.flatMap((kind, index): Section[] => {
+      const rows = pluginListing[index] ?? [];
+      if (!rows.length) return [];
+      return [
+        {
+          collapsible: !isSearching,
+          count: String(rows.length),
+          key: kind.id,
+          label: kind.title,
+          open: isSearching || (openGroups[kind.id] ?? searchInput),
+          rows,
+        },
+      ];
+    });
     return groups.flatMap((group) => {
+      const own = group.label === BEFORE_PLUGIN_GROUPS ? added : [];
       const matches = listing.rows.filter((row) => group.kinds.includes(row.kind));
       // While the file list's first fetch runs, the single loading row stands
       // in for it rather than an empty heading.
       const alwaysVisible = !isSearching && group.label === WORKSPACE_FILES && !localFilesLoading;
-      if (!matches.length && !alwaysVisible) return [];
+      if (!matches.length && !alwaysVisible) return own;
       return [
         {
           // A search opens every group, so its headings are plain labels.
@@ -421,20 +509,25 @@ export function ClioComposerReferenceMenu({
             group.label === WORKSPACE_FILES && !isSearching && !localFilesKnown
               ? '…'
               : String(matches.length),
+          key: group.label,
           label: group.label,
           open: isSearching || Boolean(openGroups[group.label]),
           rows: matches,
         },
+        ...own,
       ];
     });
   }, [
-    hdf5.mention,
-    hdf5.rows,
+    place.mention,
+    place.rows,
     isSearching,
+    kinds,
     listing.rows,
     localFilesKnown,
     localFilesLoading,
     openGroups,
+    pluginListing,
+    searchInput,
   ]);
 
   const visibleRows = useMemo(
@@ -444,7 +537,7 @@ export function ClioComposerReferenceMenu({
   // Every listed reference in order, including collapsed groups': the arrow
   // keys walk all of them and open a group as the highlight enters it.
   const allRows = useMemo(
-    () => sections.flatMap((section) => section.rows.map((row) => ({ label: section.label, row }))),
+    () => sections.flatMap((section) => section.rows.map((row) => ({ group: section.key, row }))),
     [sections],
   );
   const identities = useMemo(() => visibleRows.map(workspaceReferenceIdentity), [visibleRows]);
@@ -471,22 +564,24 @@ export function ClioComposerReferenceMenu({
 
   const settledError = (query: { isError: boolean; isFetching: boolean }) =>
     query.isError && !query.isFetching;
-  const failed = hdf5.mention
-    ? settledError(hdf5.listing)
+  const failed = place.mention
+    ? settledError(place.listing)
     : settledError(references) || settledError(localFiles);
   const loading =
     !failed &&
-    (hdf5.mention ? hdf5.listing.isFetching : references.isFetching || localFiles.isFetching);
+    (place.mention
+      ? place.listing.isFetching
+      : references.isFetching || localFiles.isFetching || !pluginSettled);
 
   const latest = useRef({ activeIndex, allRows, loading, visibleRows });
   useLayoutEffect(() => {
     latest.current = { activeIndex, allRows, loading, visibleRows };
   }, [activeIndex, allRows, loading, visibleRows]);
   const handle = useMemo<ReferenceMenuHandle>(() => {
-    const highlightRow = (next: { label: string; row: WorkspaceReference }) => {
+    const highlightRow = (next: { group: string; row: WorkspaceReference }) => {
       const { visibleRows: rows } = latest.current;
       scrollToActive.current = true;
-      setOpenGroups((open) => (open[next.label] ? open : { ...open, [next.label]: true }));
+      setOpenGroups((open) => (open[next.group] ? open : { ...open, [next.group]: true }));
       // Two keys in one frame each move one row, before React commits the first.
       const nextVisible = rows.includes(next.row) ? rows : [...rows, next.row];
       latest.current = {
@@ -516,12 +611,12 @@ export function ClioComposerReferenceMenu({
       },
       moveGroup: (direction) => {
         const all = latest.current.allRows;
-        const labels = [...new Set(all.map(({ label }) => label))];
-        if (!labels.length) return false;
+        const keys = [...new Set(all.map(({ group }) => group))];
+        if (!keys.length) return false;
         const found = currentRow();
-        const at = found >= 0 ? labels.indexOf(all[found]!.label) : direction === 1 ? -1 : 0;
-        const label = labels[(at + direction + labels.length) % labels.length];
-        return highlightRow(all.find((entry) => entry.label === label)!);
+        const at = found >= 0 ? keys.indexOf(all[found]!.group) : direction === 1 ? -1 : 0;
+        const group = keys[(at + direction + keys.length) % keys.length];
+        return highlightRow(all.find((entry) => entry.group === group)!);
       },
       offering: () => latest.current.allRows.length > 0 || latest.current.loading,
     };
@@ -547,13 +642,13 @@ export function ClioComposerReferenceMenu({
     }
     // Back one step, then close: inside a file Shift Tab and Escape go up a level.
     if (
-      hdf5.mention &&
+      place.mention &&
       (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey)) &&
       !event.nativeEvent.isComposing
     ) {
       event.preventDefault();
       event.stopPropagation();
-      setSearchQuery(hdf5UpQuery(hdf5.mention));
+      setSearchQuery(placeUpQuery(place.mention));
       return;
     }
     if (event.shiftKey || event.nativeEvent.isComposing) return;
@@ -563,7 +658,7 @@ export function ClioComposerReferenceMenu({
       event.preventDefault();
       onSelect(active);
     } else if (event.key === 'Tab') {
-      const inside = hdf5DrillQuery(active);
+      const inside = placeDrillQuery(active, mentions);
       if (!inside) return;
       event.preventDefault();
       setSearchQuery(inside);
@@ -571,12 +666,14 @@ export function ClioComposerReferenceMenu({
   };
 
   const rowName = (reference: WorkspaceReference) =>
-    hdf5.mention ? String(reference.navigation['locator'] ?? reference.label) : reference.label;
+    place.mention
+      ? String(reference.navigation['title'] ?? reference.navigation['locator'] ?? reference.label)
+      : reference.label;
   const hover = useHoveredRow();
   const described =
     visibleRows[hover.hovered ? identities.indexOf(hover.hovered) : -1] ??
     (activeIndex >= 0 ? visibleRows[activeIndex] : undefined);
-  const highlight = hdf5.mention ? hdf5.mention.filter : trimmedQuery;
+  const highlight = place.mention ? place.mention.filter : trimmedQuery;
   // How many of each open group's rows fit in this frame's budget, in order.
   const mountedRows = sections.reduce<number[]>((counts, section) => {
     const used = counts.reduce((sum, count) => sum + count, 0);
@@ -584,37 +681,40 @@ export function ClioComposerReferenceMenu({
     return counts;
   }, []);
 
-  const emptyText = hdf5.mention
+  const emptyText = place.mention
     ? failed
-      ? t`${ph({ file: hdf5.mention.file })} cannot be read as HDF5 here.`
+      ? t`${ph({ file: place.mention.file })} could not be looked into.`
       : loading
-        ? t`Reading ${ph({ group: hdf5.mention.group })} in ${ph({ file: hdf5.mention.file })}…`
-        : t`No objects match.`
+        ? t`Reading ${ph({ group: place.mention.level })} in ${ph({ file: place.mention.file })}…`
+        : t`Nothing matches.`
     : failed
       ? t`Workspace context could not be searched.`
       : loading
         ? t`Searching workspace context…`
         : t`No workspace context matches.`;
-  const total = hdf5.mention ? hdf5.rows.length : listing.rows.length;
-  const settled = hdf5.mention ? !hdf5.listing.isFetching : !references.isFetching;
+  const total = sections.reduce((sum, section) => sum + section.rows.length, 0);
+  const settled = place.mention
+    ? !place.listing.isFetching
+    : !references.isFetching && pluginSettled;
   // A typed name that exists but cannot be summoned here is explained as soon as it
   // matches. A menu that found nothing at all explains every such name.
   const unavailable =
-    hdf5.mention || !trimmedQuery ? [] : unavailableSummons(summonTargets, trimmedQuery);
+    place.mention || !trimmedQuery ? [] : unavailableSummons(summonTargets, trimmedQuery);
   const foundNothing =
-    !hdf5.mention && !total && !loading && !failed && debouncedQuery === trimmedQuery;
+    !place.mention && !total && !loading && !failed && debouncedQuery === trimmedQuery;
   const explained =
     !unavailable.length && foundNothing ? unavailableSummons(summonTargets, '') : unavailable;
   // "Nothing matches" would contradict a line that says the typed name exists.
-  const showEmpty = visibleRows.length === 0 && !(foundNothing && unavailable.length);
+  const showEmpty =
+    visibleRows.length === 0 &&
+    !(foundNothing && unavailable.length) &&
+    !(place.problem && !place.listing.isFetching);
 
   return (
     <ComposerSuggestionPopup onDismiss={onDismiss} popupId={popoverId}>
       <div className="flex h-10 min-w-0 shrink-0 items-center gap-1.5 pr-2 pl-3">
         {createElement(
-          hdf5.mention
-            ? referenceKindIcon('workspace_file', hdf5.mention.file, 'application/x-hdf5')
-            : SearchIcon,
+          place.mention ? referenceKindIcon('workspace_file', place.mention.file) : SearchIcon,
           { 'aria-hidden': true, className: 'size-[15px] shrink-0 text-muted-foreground' },
         )}
         {searchInput ? (
@@ -666,7 +766,7 @@ export function ClioComposerReferenceMenu({
               <button
                 className="ml-auto h-6 shrink-0 rounded-[5px] px-1.5 text-meta font-medium text-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring"
                 onClick={() => {
-                  if (hdf5.mention) void hdf5.listing.refetch();
+                  if (place.mention) void place.listing.refetch();
                   else {
                     void references.refetch();
                     if (localFiles.isError) void localFiles.refetch();
@@ -703,7 +803,7 @@ export function ClioComposerReferenceMenu({
           );
           const headingClass = cn(COMPOSER_GROUP_HEADING, 'w-full text-left');
           return (
-            <div aria-label={section.label} key={section.label} role="group">
+            <div aria-label={section.label} key={section.key} role="group">
               {section.collapsible ? (
                 <button
                   aria-expanded={section.open}
@@ -712,7 +812,7 @@ export function ClioComposerReferenceMenu({
                   onClick={() => {
                     setOpenGroups((current) => ({
                       ...current,
-                      [section.label]: !section.open,
+                      [section.key]: !section.open,
                     }));
                     window.requestAnimationFrame(restoreFocus);
                   }}
@@ -730,6 +830,7 @@ export function ClioComposerReferenceMenu({
                 return (
                   <ReferenceOption
                     active={identities[activeIndex] === identity}
+                    drillable={Boolean(placeDrillQuery(reference, mentions))}
                     id={optionId(identity)}
                     key={identity}
                     name={rowName(reference)}
@@ -745,6 +846,18 @@ export function ClioComposerReferenceMenu({
         })}
       </div>
       <ComposerUnavailableSummons groups={explained} query={trimmedQuery} />
+      {problems.length ? (
+        <div
+          className="flex shrink-0 flex-col gap-0.5 border-t px-2.5 py-1.5 text-caption text-muted-foreground"
+          role="status"
+        >
+          {problems.map(({ plugin_title, title, detail }) => (
+            <span key={`${plugin_title}:${title}`}>
+              {t`${ph({ plugin: plugin_title })} could not list ${ph({ what: title })}: ${ph({ reason: detail })}`}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {unreadable + listing.unsupported > 0 ? (
         <div
           className="flex shrink-0 flex-col gap-0.5 border-t px-2.5 py-1.5 text-caption text-muted-foreground"
@@ -777,7 +890,7 @@ export function ClioComposerReferenceMenu({
       ) : null}
       <MenuKeyHints
         className="h-[34px] shrink-0 px-2.5 text-faint"
-        hints={hdf5.mention ? INSIDE_FILE_KEY_HINTS : KEY_HINTS}
+        hints={place.mention ? INSIDE_FILE_KEY_HINTS : KEY_HINTS}
       />
     </ComposerSuggestionPopup>
   );

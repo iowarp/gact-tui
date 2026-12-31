@@ -156,9 +156,24 @@ export function composerDraftStorageKey(connectionScope: string, sessionId: stri
   return `clio:composer-draft:${JSON.stringify([connectionScope, sessionId])}`;
 }
 
-export function readComposerDraftForStorageKey(
-  storageKey: string,
-): { text: string; references: readonly InlineReferenceSelection[] } {
+/** `text` after what the person has in the message box, replacing none of it. */
+export function withDraftAfter(current: string, text: string): string {
+  return current.trim() ? `${current.trimEnd()}\n\n${text}` : text;
+}
+
+/** Puts `text` after what a draft holds, whether or not its conversation is open. */
+export function appendToDraft(
+  draft: Pick<ComposerDraftTargetBridge, 'read' | 'write'>,
+  text: string,
+): void {
+  const held = draft.read();
+  if (held) draft.write(withDraftAfter(held.text, text), held.references);
+}
+
+export function readComposerDraftForStorageKey(storageKey: string): {
+  text: string;
+  references: readonly InlineReferenceSelection[];
+} {
   const live = liveScopeRegistry.get(storageKey);
   if (live) {
     const liveState = live.read();
@@ -590,7 +605,9 @@ export function useComposerDraft(
     [liveState, patch, saver, scope, storageKey, text],
   );
   const readValue = useCallback(
-    () => (storageKey ? lateDraftUpdates.get(storageKey)?.text : undefined) ?? text.read(scope, storageKey),
+    () =>
+      (storageKey ? lateDraftUpdates.get(storageKey)?.text : undefined) ??
+      text.read(scope, storageKey),
     [scope, storageKey, text],
   );
   const onReferencesChange = useCallback(

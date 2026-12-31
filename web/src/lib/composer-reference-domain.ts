@@ -93,6 +93,7 @@ const REFERENCE_KIND_LABELS: Record<string, { noun: string; title: string }> = {
   flow: { noun: t`flow`, title: t`Flow` },
   plan: { noun: t`plan`, title: t`Plan` },
   plugin: { noun: t`plugin`, title: t`Plugin` },
+  plugin_item: { noun: t`item of a plugin`, title: t`Item of a plugin` },
   resource: { noun: t`source`, title: t`Source` },
   server: { noun: t`tools`, title: t`Tools` },
   session: { noun: t`conversation`, title: t`Conversation` },
@@ -302,4 +303,26 @@ export function typedSummons(
     found.push({ type: 'summon', target_kind: kind, target: name });
   }
   return found;
+}
+
+/**
+ * The same for what plugins add to `@`: a part for each `@name` that is exactly the title of an
+ * item a plugin listed (`listed`) and names no summon target.
+ */
+export function typedPluginItems(
+  text: string,
+  listed: readonly WorkspaceReference[],
+  picked: readonly ReferencePart[],
+): ReferencePart[] {
+  const named = new Map(listed.map((row) => [row.label, row]));
+  const seen = new Set(picked.map(referenceIdentity));
+  const summoned = new Set(picked.flatMap((part) => (part.type === 'summon' ? [part.target] : [])));
+  return [...text.matchAll(TYPED_MENTION)].flatMap(([, name = '']) => {
+    const row = named.get(name);
+    if (!row || summoned.has(name)) return [];
+    const part = toMessagePart(row);
+    if (seen.has(referenceIdentity(part))) return [];
+    seen.add(referenceIdentity(part));
+    return [part];
+  });
 }

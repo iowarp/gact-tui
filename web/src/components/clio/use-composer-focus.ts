@@ -7,6 +7,14 @@ import {
 /** The session each mounted composer editor writes to. */
 const editorSessions = new WeakMap<Element, string>();
 
+/** Conversations whose composer takes the caret as it appears. */
+const startWithCaret = new Set<string>();
+
+/** Have the composer of a conversation that is about to open take the caret. */
+export function openWithCaret(sessionId: string): void {
+  startWithCaret.add(sessionId);
+}
+
 /**
  * Put the caret back after a submit, unless the person went on to something else while the
  * message was on its way: a filter in the workbench, a menu, a page in a frame. The Send button
@@ -77,15 +85,17 @@ export function useComposerFocus({
   }, [inputRef]);
 
   useEffect(() => {
-    if (disabled || !restoreFocusAfterSubmitRef.current) return;
+    const opening = sessionId !== undefined && startWithCaret.has(sessionId);
+    if (disabled || !(restoreFocusAfterSubmitRef.current || opening)) return;
     const frame = window.requestAnimationFrame(() => {
       const element = inputRef.current;
       if (!element || element.getAttribute('aria-disabled') === 'true') return;
       restoreFocusAfterSubmitRef.current = false;
+      if (sessionId) startWithCaret.delete(sessionId);
       returnCaret(element);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [disabled, inputRef]);
+  }, [disabled, inputRef, sessionId]);
 
   const restoreInputFocusWhenReady = () => {
     window.requestAnimationFrame(() => {

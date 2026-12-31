@@ -334,7 +334,11 @@ const CAPABILITIES: Record<CardCapability, string> = {
 };
 
 /** A view's title for the person. */
-export const viewTitle = ({ name, title, titles }: PluginViewLine): string =>
+export const viewTitle = ({
+  name,
+  title,
+  titles,
+}: Pick<PluginViewLine, 'name' | 'title' | 'titles'>): string =>
   titles[formatLocale()] || title || name;
 
 /** Where a view a plugin just brought is found. */
@@ -356,6 +360,14 @@ function view(line: Line<'view'>): string {
   if (line.view === 'viewer') return t`${title}, a viewer for ${files} files`;
   if (line.view === 'page') return t`${title}, a page in the left bar`;
   return t`${title}, a tab beside the conversation`;
+}
+
+/** What it adds to what `@` can name. */
+function nameable(line: Line<'names'>): string {
+  const title = viewTitle(line);
+  return line.files.length
+    ? t`to what @ can name: ${title}, inside ${ph({ files: formatList(line.files) })} files`
+    : t`to what @ can name: ${title}`;
 }
 
 /** The parts of one kind, by name. */
@@ -578,6 +590,8 @@ function phraseOf(line: PluginCardLine): Phrase | undefined {
       return ['behaviors', behavior(line)];
     case 'view':
       return ['views', view(line)];
+    case 'names':
+      return ['adds', nameable(line)];
     case 'own_access':
       return ['access', ownAccess(line)];
     case 'project':

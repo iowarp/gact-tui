@@ -3181,8 +3181,8 @@ msgid "{failures, plural, one {# session could not be indexed} other {# sessions
 msgstr "{failures, plural, one {No se pudo indexar # sesión} other {No se pudieron indexar # sesiones}}"
 
 #: src/components/clio/composer-references.tsx
-msgid "{file} cannot be read as HDF5 here."
-msgstr "{file} no se puede leer como HDF5 aquí."
+msgid "{file} could not be looked into."
+msgstr ""
 
 #: src/lib/my-plugins.ts
 msgid "{file}, line {line}"
@@ -4845,6 +4845,10 @@ msgstr "{plugin} aporta"
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} commands"
 msgstr "Comandos de {plugin}"
+
+#: src/components/clio/composer-references.tsx
+msgid "{plugin} could not list {what}: {reason}"
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} flows"
@@ -22890,7 +22894,7 @@ msgstr "Invertir"
 
 #: src/lib/composer-reference-domain.ts
 msgid "flow"
-msgstr "flujo"
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-subagent-facts.tsx
@@ -26798,6 +26802,14 @@ msgstr "Es un notebook de versión 3. Solo los notebooks de versión 4 se muestr
 msgid "It's too large to show here"
 msgstr "Es demasiado grande para mostrarse aquí"
 
+#: src/lib/composer-reference-domain.ts
+msgid "item of a plugin"
+msgstr ""
+
+#: src/lib/composer-reference-domain.ts
+msgid "Item of a plugin"
+msgstr ""
+
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Items {first}–{last} of {total}"
 msgstr "Elementos {first}–{last} de {total}"
@@ -26983,6 +26995,10 @@ msgstr "Lo decide su complemento"
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
 msgstr "Su complemento no declara el catálogo de componentes que usa."
+
+#: src/lib/composer-reference-navigation.ts
+msgid "Its plugin gave no file to open."
+msgstr ""
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 msgid "Its plugin is turned off, removed or not trusted."
@@ -32828,10 +32844,6 @@ msgstr "Aún no hay notas"
 msgid "No OAuth (open access or request headers)"
 msgstr "Sin OAuth (acceso abierto o encabezados de solicitud)"
 
-#: src/components/clio/composer-references.tsx
-msgid "No objects match."
-msgstr "Ningún objeto coincide."
-
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "Ninguna observación coincide con esta vista."
@@ -34434,6 +34446,10 @@ msgstr "Nada coincide con {shown}"
 #: src/components/clio/a2ui-picker.tsx
 msgid "Nothing matches these filters."
 msgstr "Nada coincide con estos filtros."
+
+#: src/components/clio/composer-references.tsx
+msgid "Nothing matches."
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
@@ -40597,6 +40613,10 @@ msgstr "Referenciar esto"
 #: src/components/clio/data-reference-this-button.tsx
 msgid "Reference this data in your message"
 msgstr "Referenciar estos datos en tu mensaje"
+
+#: src/components/clio/context-reference-link.tsx
+msgid "Referenced {kind} {label}"
+msgstr ""
 
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
@@ -53165,6 +53185,10 @@ msgstr "El servicio no aceptó estas reglas. No se cambió nada."
 msgid "The service did not advertise the {provider} provenance provider."
 msgstr "El servicio no anunció el proveedor de procedencia {provider}."
 
+#: src/components/clio/composer-references.tsx
+msgid "the service did not answer"
+msgstr ""
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "The service did not provide a child-session destination."
 msgstr "El servicio no proporcionó un destino para la sesión secundaria."
@@ -55532,6 +55556,14 @@ msgstr "Para usarlos en otro equipo, añade {url} desde Marketplaces en ese equi
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To use your {about} sign-in at {host}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "to what @ can name: {title}, inside {files} files"
 msgstr ""
 
 #: src/components/clio/data-filter-popover.tsx

@@ -1,4 +1,4 @@
-import type { WorkspaceReference } from '@clio/core/v3';
+import type { PluginMention, WorkspaceReference } from '@clio/core/v3';
 import { useCallback, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import type { ReferenceMenuHandle } from './composer-references';
 import {
@@ -6,7 +6,7 @@ import {
   type InlineReferenceSelection,
 } from '@/lib/composer-reference-domain';
 import { editorCaretOffset } from './composer-editor-model';
-import { hdf5DrillQuery, hdf5UpQuery, parseHdf5Mention } from './composer-hdf5-references';
+import { parsePlaceMention, placeDrillQuery, placeUpQuery } from './composer-place-references';
 
 /**
  * The `@` mention the person is in the middle of typing. It is applied only to
@@ -20,6 +20,8 @@ interface ComposerReferenceControllerInput {
   editorRef: RefObject<HTMLDivElement | null>;
   focusEditor: (offset?: number) => void;
   input: string;
+  /** What plugins add to `@` here: the files they find places in. */
+  mentions: readonly PluginMention[];
   selectedReferences: readonly InlineReferenceSelection[];
   setInput: (value: string) => void;
   setSelectedReferences: (references: readonly InlineReferenceSelection[]) => void;
@@ -96,6 +98,7 @@ export function useComposerReferenceController({
   editorRef,
   focusEditor,
   input,
+  mentions,
   selectedReferences,
   setInput,
   setSelectedReferences,
@@ -207,8 +210,8 @@ export function useComposerReferenceController({
   );
 
   /**
-   * Tab on an HDF5 file or group lists its contents instead of adding it: the
-   * mention becomes `file.h5::/group/`, so the typed text and the listing agree.
+   * Tab on a file a plugin finds places in, or on a level inside it, lists its
+   * contents instead of adding it: the mention becomes `file.h5::/group/`, so the typed text and the listing agree.
    * Shift Tab (or Escape) goes back up one level. The picker's own search box
    * does both inside the menu.
    */
@@ -235,15 +238,15 @@ export function useComposerReferenceController({
   );
   const drill = useCallback(
     (reference: WorkspaceReference): boolean => {
-      const next = hdf5DrillQuery(reference);
+      const next = placeDrillQuery(reference, mentions);
       return next ? rewriteMention(next) : false;
     },
-    [rewriteMention],
+    [mentions, rewriteMention],
   );
   const up = useCallback((): boolean => {
-    const inside = mention ? parseHdf5Mention(mention.query) : undefined;
-    return inside ? rewriteMention(hdf5UpQuery(inside)) : false;
-  }, [mention, rewriteMention]);
+    const inside = mention ? parsePlaceMention(mention.query, mentions) : undefined;
+    return inside ? rewriteMention(placeUpQuery(inside)) : false;
+  }, [mention, mentions, rewriteMention]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>): boolean => {

@@ -16,6 +16,7 @@ export const contextReferenceKindSchema = z.enum([
   'context_frame',
   'diff',
   'plan',
+  'plugin_item',
 ]);
 
 export const composerModelRefSchema = z.object({
@@ -90,6 +91,7 @@ export const workspaceReferenceSchema = z.object({
     'context_frame',
     'diff',
     'plan',
+    'plugin_item',
   ]),
   id: z.string(),
   label: z.string(),
@@ -97,6 +99,23 @@ export const workspaceReferenceSchema = z.object({
   media_type: z.string(),
   revision: z.string(),
   navigation: z.record(z.string(), z.unknown()),
+});
+
+/** What a plugin adds to what `@` can name (clio-agent `gact/mentions.py`). */
+export const pluginMentionSchema = z.object({
+  id: z.string(),
+  plugin: z.string(),
+  plugin_title: z.string(),
+  title: z.string(),
+  icon: z.string().default(''),
+  files: z.array(z.string()).default([]),
+});
+
+/** Why a plugin gave no list. */
+export const mentionProblemSchema = z.object({
+  reason: z.string(),
+  plugin_title: z.string(),
+  detail: z.string(),
 });
 
 export const messageAcceptanceSchema = z.object({
@@ -139,7 +158,10 @@ export const pendingSteerSchema = z.object({
  * wire, which is why one is positive and the other merely non-negative.
  */
 export const queuedMessageSchema = z.object({
-  promotion_error: z.object({status_code: z.number().int(), detail: z.unknown()}).nullable().optional(),
+  promotion_error: z
+    .object({ status_code: z.number().int(), detail: z.unknown() })
+    .nullable()
+    .optional(),
   delivery: z.enum(['eligible', 'queued', 'held']).optional(),
   id: z.string(),
   session_id: z.string(),

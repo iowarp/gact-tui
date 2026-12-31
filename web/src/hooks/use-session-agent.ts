@@ -100,6 +100,9 @@ export function useSessionAgent(sessionId: string | undefined) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('summon-targets', settings.endpoint, sessionId ?? ''),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('mentions', settings.endpoint, sessionId ?? ''),
+        }),
       ]);
     },
   });

@@ -1165,6 +1165,22 @@ export type Channel13 = string | null;
 export type CompactionId = string | null;
 export type Id19 = string;
 /**
+ * The behaviors that gave the text, in order: several can be joined in one.
+ */
+export type Behaviors = InjectionBehavior[] | null;
+/**
+ * ``<plugin>.<name>``, or the id of an entry of the person's ``hooks.json``.
+ */
+export type Id20 = string;
+/**
+ * The plugin's id; empty for an entry of ``hooks.json``.
+ */
+export type Plugin = string;
+/**
+ * Its author's title; empty: it has none.
+ */
+export type Title4 = string;
+/**
  * The messages the summary stands for; their count is the number summarized.
  */
 export type CompactedMessageIds = string[] | null;
@@ -1192,15 +1208,95 @@ export type AgentId14 = string | null;
 export type Channel14 = string | null;
 export type Code3 = string | null;
 export type CompactionId1 = string | null;
-export type Id20 = string;
+export type Id21 = string;
+/**
+ * What was done: the call was ended (fail) or sent again.
+ */
+export type Action = ('fail' | 'resend') | null;
+/**
+ * The try that answered, when settled is answered.
+ */
+export type AnsweredTry = number | null;
+/**
+ * The plugins' behaviors a ``hook_*`` notice is about, by the names a person knows.
+ */
+export type By = string[] | null;
 /**
  * The answer hook that added the notice.
  */
 export type Hook = string | null;
 /**
+ * The silence limit, in seconds, that ended the call.
+ */
+export type LimitS = number | null;
+/**
+ * Tries the call gets before the reply stops.
+ */
+export type MaxTries = number | null;
+/**
+ * The model id of the call.
+ */
+export type Model = string | null;
+/**
+ * The model's display name.
+ */
+export type ModelLabel = string | null;
+/**
+ * Seconds the resent call waits before its next check.
+ */
+export type NextWaitS = number | null;
+/**
+ * The provider phase that made no progress (stall phase).
+ */
+export type Phase = string | null;
+/**
+ * Why the liveness ping failed, when it did.
+ */
+export type PingError = string | null;
+/**
+ * Whether the provider runtime failed a liveness ping.
+ */
+export type PingFailed = boolean | null;
+/**
+ * The provider id of the stalled model call.
+ */
+export type Provider7 = string | null;
+/**
+ * The provider's display name.
+ */
+export type ProviderLabel = string | null;
+/**
+ * What that behavior said of it, in its author's words.
+ */
+export type Reason3 = string | null;
+/**
+ * The reasoning effort the call asked for, if any.
+ */
+export type ReasoningEffort = string | null;
+/**
+ * The try a resend started.
+ */
+export type RetryAttempt = number | null;
+/**
  * The answer part a hook's revision replaces.
  */
 export type Revises = string | null;
+/**
+ * How the episode ended: a later try answered, or the turn closed.
+ */
+export type Settled = ('answered' | 'closed') | null;
+/**
+ * Seconds the call went without output.
+ */
+export type SilentS = number | null;
+/**
+ * What stalled: the model sent no output (silent), its runtime stopped answering (runtime_lost), a setup or send phase made no progress (phase), or the provider's idle limit made the call be sent again (resend).
+ */
+export type Stall = ('silent' | 'runtime_lost' | 'phase' | 'resend') | null;
+/**
+ * Tries in a row that stalled the same way.
+ */
+export type Tries = number | null;
 export type Sequence14 = number | null;
 export type Source6 = string;
 export type StreamSource14 = string | null;
@@ -1216,7 +1312,7 @@ export type EvidenceSource = string | null;
 /**
  * Why this representation was chosen, for display.
  */
-export type Reason3 = string | null;
+export type Reason4 = string | null;
 export type Representation =
   | 'native'
   | 'bounded_tools'
@@ -1224,7 +1320,7 @@ export type Representation =
   | 'sandbox'
   | 'retrieval'
   | 'metadata_only';
-export type Id21 = string;
+export type Id22 = string;
 export type MediaType = string;
 /**
  * Display name of the resource.
@@ -1241,7 +1337,7 @@ export type Type15 = 'resource';
 export type WorkspaceId2 = string;
 export type AgentId16 = string | null;
 export type Channel16 = string | null;
-export type Id22 = string;
+export type Id23 = string;
 /**
  * Display name of the referenced item.
  */
@@ -1256,7 +1352,8 @@ export type RefKind =
   | 'evidence_source'
   | 'context_frame'
   | 'diff'
-  | 'plan';
+  | 'plan'
+  | 'plugin_item';
 /**
  * Revision the message refers to; a string, not a count.
  */
@@ -1599,7 +1696,7 @@ export type ProfileId = string;
 /**
  * Human-readable reason shown in the UI when a setting is locked by this policy.
  */
-export type Reason4 = string;
+export type Reason5 = string;
 /**
  * Deterministic percentage of seats assigned to the canary ring.
  */
@@ -1806,7 +1903,7 @@ export type ManageUrl = string | null;
 /**
  * Provider identifier that was signed out (for example github, globus, ndp).
  */
-export type Provider7 = string;
+export type Provider8 = string;
 /**
  * Upstream revocation outcome: revoked, local_purged_public_client, or network_failed_local_purged.
  */
@@ -1861,7 +1958,7 @@ export type PendingRecallSites = string[];
 /**
  * Catalog provider identifier.
  */
-export type Provider8 = string;
+export type Provider9 = string;
 /**
  * Site IDs reached and cleaned up during sign-out.
  */
@@ -2158,11 +2255,39 @@ export type Message3 = string;
 /**
  * Catalog provider identifier associated with the error.
  */
-export type Provider9 = string;
+export type Provider10 = string;
 /**
  * Optional resource scope associated with the error.
  */
 export type Resource1 = string | null;
+/**
+ * Whether an ElevenLabs voice API key is currently stored.
+ */
+export type HasKey = boolean;
+/**
+ * Whether an existing ElevenLabs API key was removed.
+ */
+export type Removed = boolean;
+/**
+ * ElevenLabs API key to verify and store.
+ */
+export type Key = string;
+/**
+ * Whether an ElevenLabs voice API key is currently stored.
+ */
+export type HasKey1 = boolean;
+/**
+ * Whether the ElevenLabs API key was saved.
+ */
+export type Saved = boolean;
+/**
+ * Whether an ElevenLabs voice API key is currently stored.
+ */
+export type HasKey2 = boolean;
+/**
+ * Single-use ElevenLabs realtime_scribe token.
+ */
+export type Token = string;
 /**
  * Field names omitted by construction from metadata_payload.
  */
@@ -2241,6 +2366,11 @@ export interface ClioSchemaRegistry {
   TelemetryTimeseriesPoint?: TelemetryTimeseriesPoint;
   TransformRecord?: TransformRecord;
   VaultErrorPayload?: VaultErrorPayload;
+  VoiceKeyDeletedResponse?: VoiceKeyDeletedResponse;
+  VoiceKeyRequest?: VoiceKeyRequest;
+  VoiceKeySavedResponse?: VoiceKeySavedResponse;
+  VoiceStatusResponse?: VoiceStatusResponse;
+  VoiceTokenResponse?: VoiceTokenResponse;
   WirePreviewComparison?: WirePreviewComparison;
 }
 /**
@@ -3313,16 +3443,27 @@ export interface InjectionMessageBlock {
 /**
  * What a compaction's record (``source: "summarization"``) stands for: the messages
  * it summarized, the messages kept verbatim beside it, and the system prompt in force.
+ * Of what a plugin's behaviors did (``source: "hook"``): who they are.
  */
 export interface InjectionMetadata {
+  behaviors?: Behaviors;
   compacted_message_ids?: CompactedMessageIds;
   derived_from?: DerivedFrom;
   kept_message_ids?: KeptMessageIds;
   system_prompt?: SystemPrompt;
 }
 /**
+ * A behavior of a plugin (a hook) that gave the agent text, as a person knows it.
+ */
+export interface InjectionBehavior {
+  id: Id20;
+  plugin?: Plugin;
+  title?: Title4;
+}
+/**
  * A service notice recorded in the transcript, e.g. a failed compaction
- * (``source: "compaction_failed"``). It is never shown to the model. ``code`` is the
+ * (``source: "compaction_failed"``) or a model call that stalled
+ * (``source: "model_stream_stall"``). It is never shown to the model. ``code`` is the
  * typed reason; ``trigger`` / ``compaction_id`` tie a compaction notice to its run.
  */
 export interface NoticeMessageBlock {
@@ -3330,7 +3471,7 @@ export interface NoticeMessageBlock {
   channel?: Channel14;
   code?: Code3;
   compaction_id?: CompactionId1;
-  id: Id20;
+  id: Id21;
   metadata?: NoticeMetadata | null;
   sequence?: Sequence14;
   source: Source6;
@@ -3340,11 +3481,39 @@ export interface NoticeMessageBlock {
   type: Type14;
 }
 /**
- * Who produced a notice: an answer hook, and the answer part its revision replaces.
+ * Who produced a notice and what it records.
+ *
+ * An answer hook's notice names the hook and the answer part its revision replaces.
+ * A model call that stalled (``source: "model_stream_stall"``) carries its typed stall
+ * record: what went quiet, how the call was ended or resent, how many tries it took,
+ * and how the episode settled. Clients write that row in the person's language from
+ * these fields and show them under technical details. What a plugin's behavior did to a
+ * turn (``hook_prompt_changed``, ``hook_prompt_answered``, ``hook_turn_finished``,
+ * ``hook_follow_up``, ``hook_model_again``) says who did it and their reason.
  */
 export interface NoticeMetadata {
+  action?: Action;
+  answered_try?: AnsweredTry;
+  by?: By;
   hook?: Hook;
+  limit_s?: LimitS;
+  max_tries?: MaxTries;
+  model?: Model;
+  model_label?: ModelLabel;
+  next_wait_s?: NextWaitS;
+  phase?: Phase;
+  ping_error?: PingError;
+  ping_failed?: PingFailed;
+  provider?: Provider7;
+  provider_label?: ProviderLabel;
+  reason?: Reason3;
+  reasoning_effort?: ReasoningEffort;
+  retry_attempt?: RetryAttempt;
   revises?: Revises;
+  settled?: Settled;
+  silent_s?: SilentS;
+  stall?: Stall;
+  tries?: Tries;
 }
 /**
  * Reference to one workspace resource attached to the message (a composer upload).
@@ -3353,7 +3522,7 @@ export interface ResourceMessageBlock {
   agent_id?: AgentId15;
   channel?: Channel15;
   delivery?: ResourceDelivery | null;
-  id: Id21;
+  id: Id22;
   media_type: MediaType;
   name: Name6;
   resource_id: ResourceId;
@@ -3368,17 +3537,18 @@ export interface ResourceMessageBlock {
  */
 export interface ResourceDelivery {
   evidence_source?: EvidenceSource;
-  reason?: Reason3;
+  reason?: Reason4;
   representation: Representation;
 }
 /**
  * Something the user pointed the message at: a workspace file, artifact, session,
- * agent run, evidence source, context frame, diff or plan, pinned at one revision.
+ * agent run, evidence source, context frame, diff or plan, pinned at one revision; or a
+ * thing a plugin named (``plugin_item``), whose ``ref_id`` is ``<plugin>/<mention>/<item>``.
  */
 export interface ContextReferenceMessageBlock {
   agent_id?: AgentId16;
   channel?: Channel16;
-  id: Id22;
+  id: Id23;
   label: Label6;
   media_type: MediaType1;
   navigation?: Navigation;
@@ -3667,7 +3837,7 @@ export interface PolicyProfile {
   organization?: Organization;
   profile_id: ProfileId;
   provenance?: ProvenancePolicy;
-  reason?: Reason4;
+  reason?: Reason5;
   rollout?: RolloutPolicy;
   schema_id?: SchemaId;
   security?: SecurityGovernancePolicy;
@@ -3827,7 +3997,7 @@ export interface RevocationOutcome {
   detail?: Detail7;
   local_purged?: LocalPurged;
   manage_url?: ManageUrl;
-  provider: Provider7;
+  provider: Provider8;
   status: Status2;
   tokens_revoked?: TokensRevoked;
 }
@@ -3849,7 +4019,7 @@ export interface SecretStorePosture {
 export interface SignOutResult {
   credential_id: CredentialId2;
   pending_recall_sites?: PendingRecallSites;
-  provider: Provider8;
+  provider: Provider9;
   recalled_sites?: RecalledSites;
   revocation: RevocationOutcome;
 }
@@ -3958,8 +4128,40 @@ export interface VaultErrorPayload {
   home_vaults?: HomeVaults;
   manage_url?: ManageUrl1;
   message: Message3;
-  provider: Provider9;
+  provider: Provider10;
   resource?: Resource1;
+}
+/**
+ * Response payload for ``DELETE /v1/voice/key``.
+ */
+export interface VoiceKeyDeletedResponse {
+  has_key: HasKey;
+  removed: Removed;
+}
+/**
+ * Request payload for ``PUT /v1/voice/key``.
+ */
+export interface VoiceKeyRequest {
+  key: Key;
+}
+/**
+ * Response payload for ``PUT /v1/voice/key``.
+ */
+export interface VoiceKeySavedResponse {
+  has_key: HasKey1;
+  saved: Saved;
+}
+/**
+ * Response payload for ``GET /v1/voice``.
+ */
+export interface VoiceStatusResponse {
+  has_key: HasKey2;
+}
+/**
+ * Response payload for ``POST /v1/voice/token``.
+ */
+export interface VoiceTokenResponse {
+  token: Token;
 }
 /**
  * Side-by-side comparison of Plane A provenance vs Plane B telemetry wire payloads.

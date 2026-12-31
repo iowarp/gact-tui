@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { prepareA2uiClientMetadata } from './a2ui/index.js';
 import type {
   CommandDefinition,
+  CommandResult,
   PromptDefinition,
   ResolvedPromptDefinition,
   SummonTargets,
@@ -11,6 +12,7 @@ import { commandListSchema, promptListSchema } from './repository-decoders.js';
 import {
   promptDefinitionSchema,
   resolvedPromptDefinitionSchema,
+  commandResultSchema,
   summonTargetsSchema,
 } from './schemas.js';
 
@@ -198,7 +200,7 @@ export class PromptRepository extends FleetRepository {
     input = '',
     signal?: AbortSignal,
     metadata?: Record<string, unknown>,
-  ): Promise<{ command: string; session_id: string; result?: unknown }> {
+  ): Promise<{ command: string; session_id: string; result?: CommandResult }> {
     signal?.throwIfAborted();
     const prepared = await prepareA2uiClientMetadata(sessionId, metadata, {
       includeDataModel: true,
@@ -217,7 +219,8 @@ export class PromptRepository extends FleetRepository {
           .object({
             command: z.string(),
             session_id: z.string(),
-            result: z.unknown(),
+            // A command of another kind (`/clear`) has a result of its own, which nothing here reads.
+            result: commandResultSchema.optional().catch(undefined),
           })
           .parse(value),
       signal,
