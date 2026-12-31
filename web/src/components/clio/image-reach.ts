@@ -8,6 +8,8 @@ export interface WorkspaceImage {
   mediaType: string;
   sha256?: string;
   sizeBytes?: number;
+  /** Where a picture that is no workspace file is read, as the block that showed it says. */
+  uri?: string;
 }
 
 function workspaceImage(value: unknown): WorkspaceImage | undefined {
@@ -101,8 +103,7 @@ export function imageReach(tool: ToolInvocation): ImageReach | undefined {
   const block = tool.presentation?.blocks.find((item) => item.status === SHOWN_TO_MODEL);
   if (block || result?.attached_to_model === true) {
     // The client's own words win: the agent's `detail` is English and says the same.
-    const delivery =
-      result?.delivery ?? (tool.parent_call_id ? 'script_result' : 'tool_result');
+    const delivery = result?.delivery ?? (tool.parent_call_id ? 'script_result' : 'tool_result');
     return {
       state: 'shown',
       label: t`Shown to the model`,

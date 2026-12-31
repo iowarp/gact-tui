@@ -1,18 +1,20 @@
 import { FileClockIcon, FileXIcon } from 'lucide-react';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { plural, ph, t } from '@lingui/core/macro';
 import { cn } from '@/lib/utils';
 import { formatBytes } from '@/lib/format';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { NamedTooltip } from './primitives/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { fileName } from './resource-media-types';
-import { useWorkspaceFileIntegrity } from './use-workspace-file-integrity';
+import { useShownFile, useWorkspaceFileIntegrity } from './use-workspace-file-integrity';
 import type { WorkspaceImage } from './image-reach';
 
 /**
- * An image a call viewed, as a 96px-tall thumbnail that opens the workspace viewer.
+ * An image a call viewed, as a 96px-tall thumbnail that opens the workspace viewer. One that is no
+ * workspace file (`uri`: a picture in the conversation's scratch folder) opens large, over the page.
  * The box keeps its height while the bytes load or when the file is gone, so the
  * transcript never moves under it.
  */
@@ -26,13 +28,16 @@ export function WorkspaceImageThumbnail({
   const navigation = useContext(PresentationNavigation);
   const workspaceId = providedWorkspaceId || navigation?.workspaceId || '';
   const name = fileName(image.path);
-  const { status, bytes } = useWorkspaceFileIntegrity({
-    workspaceId,
+  const [large, setLarge] = useState(false);
+  const inWorkspace = useWorkspaceFileIntegrity({
+    workspaceId: image.uri ? '' : workspaceId,
     path: image.path,
     expectedSha256: image.sha256,
   });
+  const kept = useShownFile(image.uri);
+  const { status, bytes } = image.uri ? kept : inWorkspace;
   const url = useObjectUrl(status === 'missing' ? undefined : bytes, image.mediaType);
-  const open = navigation?.onOpenFile;
+  const open = image.uri ? () => setLarge(true) : navigation?.onOpenFile;
   const missing = status === 'missing';
   const unavailable = missing || (!workspaceId && !url);
   return (
@@ -41,8 +46,12 @@ export function WorkspaceImageThumbnail({
         type="button"
         aria-label={t`Open ${name}`}
         disabled={!open || unavailable}
-        data-hint={t`${ph({ path: image.path })}
-Open in the workbench`}
+        data-hint={
+          image.uri
+            ? image.path
+            : t`${ph({ path: image.path })}
+Open in the workbench`
+        }
         onClick={(event) => {
           event.stopPropagation();
           open?.(image.path);
@@ -55,7 +64,7 @@ Open in the workbench`}
         {unavailable ? (
           <span className="flex flex-col items-center gap-1 px-2 text-center text-meta text-muted-foreground">
             <FileXIcon aria-hidden="true" className="size-4" />
-            {missing ? t`No longer in the workspace` : t`No preview`}
+            {missing && !image.uri ? t`No longer in the workspace` : t`No preview`}
           </span>
         ) : url ? (
           <img alt={name} src={url} className="h-full w-auto max-w-[200px] object-contain" />
@@ -85,6 +94,14 @@ Open in the workbench`}
           </TooltipProvider>
         ) : null}
       </figcaption>
+      {image.uri && url ? (
+        <Dialog open={large} onOpenChange={setLarge}>
+          <DialogContent className="grid max-h-[90vh] w-max max-w-[92vw] gap-3 overflow-auto sm:max-w-[92vw]">
+            <DialogTitle className="pr-8 text-sm font-medium break-all">{name}</DialogTitle>
+            <img alt={name} src={url} className="max-h-[78vh] w-auto max-w-full object-contain" />
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </figure>
   );
 }

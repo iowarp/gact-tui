@@ -17,7 +17,7 @@ import { useScriptCallsRecap } from './script-calls';
 import { imageReach } from './image-reach';
 import { WorkspaceImageThumbnail } from './workspace-image-thumbnail';
 import { ScriptRunBody } from './script-run-body';
-import { isScriptBody, scriptLabel } from './script-run';
+import { isScriptBody, scriptLabel, shownScratchImage } from './script-run';
 import { DelegateCalls } from './delegate-calls';
 import { delegateTone } from './delegate-tone';
 import { TranscriptDiffBody, TranscriptTerminalBody } from './transcript-tool-bodies';
@@ -436,7 +436,7 @@ export function ClioToolInvocation({
         : !failure &&
             !declaredFailure &&
             contentBlocks.length === 1 &&
-            contentBlocks[0]!.type === 'workspace_file'
+            (contentBlocks[0]!.type === 'workspace_file' || shownScratchImage(contentBlocks[0]!))
           ? ({ kind: 'file', block: contentBlocks[0]! } as const)
           : terminalBlocks.length === 1 &&
               contentBlocks.every((block) => block.type === 'terminal' || outcomeBlock(block))
@@ -547,15 +547,16 @@ export function ClioToolInvocation({
             {compactBody.kind === 'diff' ? (
               <TranscriptDiffBody block={compactBody.block} subject={subject} />
             ) : compactBody.kind === 'file' &&
-              compactBody.block.path &&
+              (compactBody.block.path || shownScratchImage(compactBody.block)) &&
               compactBody.block.media_type?.startsWith('image/') ? (
               <div className="grid min-w-0 gap-1.5 px-2.5 py-2" data-slot="viewed-image">
                 <WorkspaceImageThumbnail
                   workspaceId={compactBody.block.workspace_id}
                   image={{
-                    path: compactBody.block.path,
+                    path: compactBody.block.path || compactBody.block.text || '',
                     mediaType: compactBody.block.media_type,
                     sha256: compactBody.block.sha256,
+                    uri: shownScratchImage(compactBody.block) ? compactBody.block.uri : undefined,
                   }}
                 />
                 {reach ? <p className="text-meta text-muted-foreground">{reach.detail}</p> : null}

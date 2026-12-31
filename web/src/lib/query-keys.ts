@@ -264,6 +264,7 @@ export const queryKeys = {
     path: string,
     window: 'head' | 'tail',
   ) => ['workspace-file', scope, workspaceId, path, 'window', window] as const,
+  shownFile: (scope: string, uri: string) => ['shown-file', scope, uri] as const,
   workspaceFileBytes: (scope: string, workspaceId: string, path: string) =>
     ['workspace-file-bytes', scope, workspaceId, path] as const,
   workspaceFiles: (endpoint: string, workspaceId: string) =>

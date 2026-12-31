@@ -17,6 +17,27 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 
 export type IntegrityStatus = 'loading' | 'unchanged' | 'changed' | 'missing' | 'unknown';
 
+/** A picture or PDF the model was shown that is no workspace file: the copy kept for it. */
+export function useShownFile(uri: string | undefined): {
+  status: IntegrityStatus;
+  bytes?: Uint8Array;
+} {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const content = useQuery({
+    queryKey: queryKeys.shownFile(connectionScope(settings), uri ?? ''),
+    queryFn: ({ signal }) => repository.readShownFile(uri!, signal),
+    enabled: Boolean(uri),
+    gcTime: VIEWER_BYTES_GC_TIME_MS,
+    staleTime: Infinity,
+    retry: (failureCount, error) =>
+      !(error instanceof TransportError && error.status === 404) && failureCount < 2,
+  });
+  if (content.isPending) return { status: 'loading' };
+  if (content.error) return { status: 'missing' };
+  return { status: 'unchanged', bytes: content.data };
+}
+
 /**
  * Compares a `workspace_file` block's recorded hash against the live file. The bytes
  * are read under the viewer's own key, so the preview below reuses them instead of
