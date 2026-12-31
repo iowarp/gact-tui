@@ -4336,6 +4336,10 @@ msgstr "Ο πάροχος {name} εγκαταστάθηκε."
 msgid "{name} is no longer available"
 msgstr "Το αρχείο «{name}» δεν είναι πλέον διαθέσιμο"
 
+#: src/components/clio/script-run-body.tsx
+msgid "{name} is no longer kept."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
 msgstr "Ο πάροχος {name} δεν είναι εγκατεστημένος στον συνδεδεμένο πράκτορα."
@@ -12035,6 +12039,10 @@ msgstr "από κλάδο {branch}"
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "από {by}"
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "by {name}"
+msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
 msgid "By {provider}"
@@ -19909,6 +19917,7 @@ msgid "Download {filename}"
 msgstr "Λήψη {filename}"
 
 #: src/components/clio/artifact-rail-row.tsx
+#: src/components/clio/script-run-body.tsx
 msgid "Download {name}"
 msgstr "Λήψη {name}"
 
@@ -23127,6 +23136,11 @@ msgstr "Για παράδειγμα, εργαστήριο ares"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "Για παράδειγμα, αισθητήρες πεδίου"
+
+#: src/components/clio/tool-operation.ts
+msgctxt "the agent opened something for the person"
+msgid "for you"
+msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "Forecaster"
@@ -35921,6 +35935,10 @@ msgstr "Υπολογιστικό φύλλο OpenDocument"
 msgid "OpenDocument text"
 msgstr "Κείμενο OpenDocument"
 
+#: src/components/clio/tool-operation.ts
+msgid "Opened"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Opened {time}"
 msgstr "Άνοιξε {time}"
@@ -35928,6 +35946,10 @@ msgstr "Άνοιξε {time}"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Opened a desktop copy of the file."
 msgstr "Ανοίχτηκε ένα τοπικό αντίγραφο του αρχείου."
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "opened by {name}"
+msgstr ""
 
 #: src/lib/open-link.ts
 msgid "Opened in your browser"
@@ -46925,10 +46947,6 @@ msgstr "Εμφάνιση στα Αρχεία"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Εμφάνιση στο ημερολόγιο"
-
-#: src/components/clio/tool-presentation.ts
-msgid "Show in workbench"
-msgstr "Εμφάνιση στον χώρο εργασίας"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"

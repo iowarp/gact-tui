@@ -4336,6 +4336,10 @@ msgstr "{name} está instalado."
 msgid "{name} is no longer available"
 msgstr "{name} ya no está disponible"
 
+#: src/components/clio/script-run-body.tsx
+msgid "{name} is no longer kept."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
 msgstr "{name} no está instalado en el agente conectado."
@@ -12035,6 +12039,10 @@ msgstr "por {branch}"
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "por {by}"
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "by {name}"
+msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
 msgid "By {provider}"
@@ -19909,6 +19917,7 @@ msgid "Download {filename}"
 msgstr "Descargar {filename}"
 
 #: src/components/clio/artifact-rail-row.tsx
+#: src/components/clio/script-run-body.tsx
 msgid "Download {name}"
 msgstr "Descargar {name}"
 
@@ -23127,6 +23136,11 @@ msgstr "Por ejemplo, laboratorio ares"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "Por ejemplo, sensores de campo"
+
+#: src/components/clio/tool-operation.ts
+msgctxt "the agent opened something for the person"
+msgid "for you"
+msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "Forecaster"
@@ -35921,6 +35935,10 @@ msgstr "Hoja de cálculo OpenDocument"
 msgid "OpenDocument text"
 msgstr "Texto OpenDocument"
 
+#: src/components/clio/tool-operation.ts
+msgid "Opened"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Opened {time}"
 msgstr "Abierto {time}"
@@ -35928,6 +35946,10 @@ msgstr "Abierto {time}"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Opened a desktop copy of the file."
 msgstr "Se abrió una copia local del archivo."
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "opened by {name}"
+msgstr ""
 
 #: src/lib/open-link.ts
 msgid "Opened in your browser"
@@ -46925,10 +46947,6 @@ msgstr "Mostrar en Archivos"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Mostrar en el registro"
-
-#: src/components/clio/tool-presentation.ts
-msgid "Show in workbench"
-msgstr "Mostrar en el espacio de trabajo"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"

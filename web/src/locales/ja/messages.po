@@ -4336,6 +4336,10 @@ msgstr "{name}はインストールされました。"
 msgid "{name} is no longer available"
 msgstr "{name}は利用できなくなりました"
 
+#: src/components/clio/script-run-body.tsx
+msgid "{name} is no longer kept."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
 msgstr "{name}は接続中のエージェントにインストールされていません。"
@@ -12035,6 +12039,10 @@ msgstr "{branch}による"
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "{by}による"
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "by {name}"
+msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
 msgid "By {provider}"
@@ -19909,6 +19917,7 @@ msgid "Download {filename}"
 msgstr "{filename}をダウンロード"
 
 #: src/components/clio/artifact-rail-row.tsx
+#: src/components/clio/script-run-body.tsx
 msgid "Download {name}"
 msgstr "{name}をダウンロード"
 
@@ -23127,6 +23136,11 @@ msgstr "例: ares lab"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "例: フィールドセンサー"
+
+#: src/components/clio/tool-operation.ts
+msgctxt "the agent opened something for the person"
+msgid "for you"
+msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "Forecaster"
@@ -35921,6 +35935,10 @@ msgstr "OpenDocumentスプレッドシート"
 msgid "OpenDocument text"
 msgstr "OpenDocumentテキスト"
 
+#: src/components/clio/tool-operation.ts
+msgid "Opened"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Opened {time}"
 msgstr "{time}に開きました"
@@ -35928,6 +35946,10 @@ msgstr "{time}に開きました"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Opened a desktop copy of the file."
 msgstr "ファイルのデスクトップ用コピーを開きました。"
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "opened by {name}"
+msgstr ""
 
 #: src/lib/open-link.ts
 msgid "Opened in your browser"
@@ -46925,10 +46947,6 @@ msgstr "ファイルで表示"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "ログで表示"
-
-#: src/components/clio/tool-presentation.ts
-msgid "Show in workbench"
-msgstr "ワークベンチに表示"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"

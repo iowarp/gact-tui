@@ -4333,6 +4333,10 @@ msgstr ""
 msgid "{name} is no longer available"
 msgstr ""
 
+#: src/components/clio/script-run-body.tsx
+msgid "{name} is no longer kept."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
 msgstr ""
@@ -12026,6 +12030,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
+msgstr ""
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "by {name}"
 msgstr ""
 
 #: src/components/clio/settings-peer-card.tsx
@@ -19901,6 +19909,7 @@ msgid "Download {filename}"
 msgstr ""
 
 #: src/components/clio/artifact-rail-row.tsx
+#: src/components/clio/script-run-body.tsx
 msgid "Download {name}"
 msgstr ""
 
@@ -23118,6 +23127,11 @@ msgstr ""
 
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
+msgstr ""
+
+#: src/components/clio/tool-operation.ts
+msgctxt "the agent opened something for the person"
+msgid "for you"
 msgstr ""
 
 #: src/lib/model-capability-tags.ts
@@ -35904,12 +35918,20 @@ msgstr ""
 msgid "OpenDocument text"
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
+msgid "Opened"
+msgstr ""
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Opened {time}"
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Opened a desktop copy of the file."
+msgstr ""
+
+#: src/components/clio/workbench-tab-row.tsx
+msgid "opened by {name}"
 msgstr ""
 
 #: src/lib/open-link.ts
@@ -46907,10 +46929,6 @@ msgstr ""
 
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
-msgstr ""
-
-#: src/components/clio/tool-presentation.ts
-msgid "Show in workbench"
 msgstr ""
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
