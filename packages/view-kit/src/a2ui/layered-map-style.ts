@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import type { ArtifactGridInfo } from '@clio/core/v3';
 import type { MapLibreMap } from 'maplibre-gl';
 import type { MapLayer } from './layered-map-model.js';
-import { artifactIdFromDataUri } from './table-query-rows.js';
 
 /** MapLibre ids each map layer owns, and the grid facts a grid layer reads. */
 export const layerSourceId = (layer: MapLayer) => `clio-layer-${layer.id}`;
@@ -44,5 +43,3 @@ export function useGridInfo(layer: MapLayer): { info?: ArtifactGridInfo; error?:
   return { info: query.data, error: query.error ? String(query.error) : undefined };
 }
 
-/** The artifact id a table layer reads, for keys. */
-export const tableLayerArtifact = (layer: MapLayer) => artifactIdFromDataUri(layer.dataUri);

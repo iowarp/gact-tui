@@ -135,10 +135,3 @@ export function useSharedNow(ticking: boolean, options: SharedNowOptions = {}): 
   );
   return Math.max(now, mountedAt);
 }
-
-/** Test seam: drop every subscription and timer. */
-export function resetSharedClock(): void {
-  for (const periodMs of [...timers.keys()]) stop(periodMs);
-  listeners.clear();
-  snapshots.clear();
-}
