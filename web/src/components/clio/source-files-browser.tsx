@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { sourceBytes, sourceEntryName } from './connected-source-labels';
 import { InfoTip } from './info-tip';
 import { IconButton } from './primitives/icon-button';

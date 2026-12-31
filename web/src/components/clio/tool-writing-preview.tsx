@@ -5,7 +5,7 @@ import type { GrammarState, ThemedToken } from 'shiki';
 import { tokenizeLines, TokenSpan } from '@/components/ai-elements/code-block';
 import { Button } from '@/components/ui/button';
 import type { CodeLanguage } from '@/lib/code-language';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { argumentLabel } from './tool-call-details-model';
 import {
   argumentLanguage,

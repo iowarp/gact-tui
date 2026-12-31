@@ -12,7 +12,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { useOpenedByRef } from '@/lib/input-modality';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
 const DropdownMenuModal = React.createContext(true);

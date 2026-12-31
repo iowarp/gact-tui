@@ -41,7 +41,7 @@ import { DiffLines } from '@/components/clio/diff-lines';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ExternalAgentRequestError, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { useLiveStore } from '@/store/live-store';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   isCodeRewindRecoveryError,
   isCodeWorktreeMissingError,

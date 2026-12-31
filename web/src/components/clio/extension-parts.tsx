@@ -9,7 +9,7 @@ import {
 import type { ExtensionMetaPart, ExtensionStatus } from '@/lib/extension-library-entries';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { StatusIndicator } from './primitives/status-indicator';

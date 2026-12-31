@@ -3,7 +3,7 @@ import { ModalShield, useShieldFocusOutside, useShieldFocusReturn, useTriggerRef
 import { useOverlayContainer } from "./overlay-container"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 
 const PopoverModal = React.createContext(false)
 const PopoverTriggerRef = React.createContext<React.RefObject<HTMLElement | null>>({ current: null })

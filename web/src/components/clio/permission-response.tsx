@@ -12,7 +12,7 @@ import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskBody, AskCard, AskError, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';

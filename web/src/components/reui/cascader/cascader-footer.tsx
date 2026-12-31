@@ -5,7 +5,7 @@ import {
   getCascaderFooterStops,
 } from '@/components/reui/cascader/cascader-lib';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * The pinned footer: a strip of COMMANDS below the list, a SIBLING of

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { HoverCard as HoverCardPrimitive, Slot } from "radix-ui"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 import { isBehindModal, subscribeToModals } from "./modal-focus"
 import { useOverlayContainer } from "./overlay-container"
 

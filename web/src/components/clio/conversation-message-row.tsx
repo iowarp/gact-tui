@@ -4,7 +4,7 @@ import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react'
 import { m } from 'motion/react';
 import { memo, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';

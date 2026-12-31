@@ -11,7 +11,7 @@ import { PROTOCOL } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { TechnicalDetails } from './technical-details';
 import { WebUpdateCheckRow } from './settings-app-updates';

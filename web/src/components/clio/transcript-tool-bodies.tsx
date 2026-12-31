@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TokenSpan } from '@/components/ai-elements/code-block';
 import { languageForPath } from '@/lib/code-language';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './primitives/icon-button';
 import { PresentationLink } from './presentation-link';
 import { useHighlightedTokens } from './source-highlight';

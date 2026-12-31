@@ -6,7 +6,7 @@ import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-butt
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   SidebarHeader,
   SidebarMenu,

@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type WheelEvent,
 } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { BrowserInput } from './browser-live-socket';
 import { BUTTONS, keyInput, pagePoint, type Viewport } from './browser-live-input';
 import { WorkbenchEmbedHost } from './workbench-embed-host';

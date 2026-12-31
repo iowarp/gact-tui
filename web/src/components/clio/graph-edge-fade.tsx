@@ -1,6 +1,6 @@
 import { useStore } from '@xyflow/react';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { graphEdges, type GraphEdges } from './graph-fit';
 
 const EDGE = 'pointer-events-none absolute z-[4] from-background to-transparent';

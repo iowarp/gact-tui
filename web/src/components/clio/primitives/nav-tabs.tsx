@@ -15,7 +15,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { interfaceScale, useInterfaceScale } from '@/theme/runtime';
 import { NamedTooltip } from './icon-button';
 import { MenuRow } from './menu-row';

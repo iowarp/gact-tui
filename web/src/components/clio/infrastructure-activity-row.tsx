@@ -30,7 +30,7 @@ import { stepLabelText, stepMessageText } from '@/lib/infrastructure-operation-t
 import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ModelDownloadProgress } from './model-download-progress';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   isErrorLogLine,
   operationDetail,

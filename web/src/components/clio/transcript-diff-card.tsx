@@ -1,5 +1,5 @@
 import type { MessageBlock } from '@clio/core/v3';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { TranscriptDiffBody } from './transcript-tool-bodies';
 
 /** A file change the agent reported, shown where it happened in the transcript. */

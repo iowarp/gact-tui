@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ProviderActionFlow } from './provider-action-flows';
 import { ProviderActionSteps } from './provider-action-steps';
 import { ProviderAuthPanel } from './provider-auth-panel';

@@ -76,7 +76,7 @@ import {
 } from '@/routes/runs-rows';
 import { matchesRunState } from '@/lib/session-agent-tasks';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useSharedNow } from '@/lib/shared-clock';
 import { ph, plural, t } from '@lingui/core/macro';

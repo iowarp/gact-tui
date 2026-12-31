@@ -3,7 +3,7 @@ import { BoxesIcon, ClipboardPenLineIcon, MessageCircleQuestionIcon } from 'luci
 import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { EditIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { jobFromInteraction, withPlannedNode } from '@/lib/job-snapshot';
 import { trailingCommand } from '@/lib/literal-command-text';
 import { AskCode } from './ask-code';

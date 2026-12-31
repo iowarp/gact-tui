@@ -1,5 +1,5 @@
 import { LaptopIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { RingSpinner } from '../primitives/ring-spinner';
 import type { MachineIdentity, MachineStatus, MachineTone } from './machine-identity';
 

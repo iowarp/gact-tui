@@ -5,7 +5,7 @@ import { InfoIcon } from '@/lib/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { formatDuration } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { jsonLine } from './json-line';
 import { WRAP_MARKS } from './ask-code-lines';

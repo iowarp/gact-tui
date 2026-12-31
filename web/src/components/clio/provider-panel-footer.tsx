@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { CheckConnectionIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { providerLogoId } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   formatFreshness,
   providerGroupStatus,

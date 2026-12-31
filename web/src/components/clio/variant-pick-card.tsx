@@ -9,7 +9,7 @@ import {
   useShownVariantTry,
   variantTryState,
 } from '@/lib/variant-try-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   AskAnsweredRow,
   AskButton,

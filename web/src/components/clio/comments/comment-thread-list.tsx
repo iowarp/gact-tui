@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioStatus } from '../status';
 import { anchorPreview } from './comment-model';

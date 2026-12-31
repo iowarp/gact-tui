@@ -9,7 +9,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { AdjustIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 import {

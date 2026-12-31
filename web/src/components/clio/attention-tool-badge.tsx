@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatSharePercent } from '@/lib/attention-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 const HEAT_BUCKET_CLASS = [

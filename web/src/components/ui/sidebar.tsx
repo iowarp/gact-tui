@@ -4,7 +4,7 @@ import { Slot } from 'radix-ui';
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';

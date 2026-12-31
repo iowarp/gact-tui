@@ -24,7 +24,7 @@ import { AddIcon, ConfigureIcon } from '@/lib/icon-vocabulary';
 import { NEW_WORKSPACE_EVENT, openMachinesMenu } from '@/lib/clio-menu-request';
 import { NamedTooltip } from './primitives/icon-button';
 import { agentDisplayName } from '@/lib/plugin-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { ListGroupLabel } from './primitives/list-row';
 import { MenuRow } from './primitives/menu-row';

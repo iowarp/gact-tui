@@ -24,7 +24,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { useProgressiveModelCatalog } from './use-progressive-model-catalog';
 import { useHiddenProviders } from '@/hooks/use-hidden-providers';
 import type { ClioModelOption } from '@/lib/model-options';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { modelTypeOf } from '@/lib/model-capability-tags';
 import {
   DEFAULT_FILTER_TOKENS,

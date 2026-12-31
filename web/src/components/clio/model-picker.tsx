@@ -18,7 +18,7 @@ import { providerDisplayName } from '@/lib/provider-presentation';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

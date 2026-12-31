@@ -5,7 +5,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';
 import { WORKSPACE_COLOURS, WORKSPACE_ICONS, workspaceIcon } from './settings-folders-model';
 import { t } from '@lingui/core/macro';

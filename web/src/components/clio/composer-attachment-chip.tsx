@@ -3,7 +3,7 @@ import type { ResourceUploadProgress } from '@/lib/upload-workspace-resources';
 import { formatBytes } from '@/lib/format';
 import { Progress } from '@/components/ui/progress';
 import { RetryIcon, RemoveIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ResourcePipelineStages } from './resource-availability';
 import { referenceKindIcon } from './composer-reference-presentation';
 import { t, ph } from '@lingui/core/macro';

@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { HelpIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';
 import { modeLabel } from './plugin-tool-settings-text';
 import { KeyCap } from './primitives/key-chip';

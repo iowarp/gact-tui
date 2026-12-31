@@ -40,7 +40,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useHasConnection } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { approvalOptionViews } from './approval-option-availability';

@@ -11,7 +11,7 @@ import {
   type SettingsResultBlock,
   type SettingsSearchResults,
 } from '@/lib/settings-search-results';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 /**

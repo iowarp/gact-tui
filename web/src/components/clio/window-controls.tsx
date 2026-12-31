@@ -2,7 +2,7 @@ import { Maximize2Icon, Minimize2Icon, MinusIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   drawsWindowControls,
   requestClosePrompt,

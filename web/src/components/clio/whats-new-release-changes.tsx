@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { changelogSections, type ChangelogEntry } from '@/lib/changelog';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { WhatsNewTab } from './whats-new-dialog';
 import { t, ph } from '@lingui/core/macro';
 

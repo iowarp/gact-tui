@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { useOverlayContainer } from '@/components/ui/overlay-container';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { returnDialogs, useUnhostedDialogReturn } from './dialog-aside-store';
 import { t } from '@lingui/core/macro';
 

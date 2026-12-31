@@ -21,7 +21,7 @@ import {
 } from '@/lib/model-facets';
 import { DEFAULT_FILTER_TOKENS } from '@/lib/model-filter-tokens';
 import { providerLogoId } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { tagIcon } from './model-capability-tag-icons';
 import { steppedRange, type RangeSection, type RangeSliderRow } from './model-picker-filter-ranges';
 import { ShortcutKeys } from './primitives/key-chip';

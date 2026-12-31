@@ -6,7 +6,7 @@ import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-butt
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { NewConversationIcon } from '@/lib/icon-vocabulary';
 import { workspaceLabelText, type WorkspaceDisplayLabel } from '@/lib/workspace-labels';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { WorkspaceMark } from './workspace-mark';
 import type { ResourceActions, ResourceTarget } from './resource-dialogs';
 import { WorkspaceActionsMenu } from './workspace-actions-menu';

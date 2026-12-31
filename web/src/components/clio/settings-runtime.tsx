@@ -1,5 +1,5 @@
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   TransportError,
   type RuntimeSetting,

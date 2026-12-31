@@ -8,7 +8,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ComponentProps } from 'react';
 
 export type InlineCitationProps = ComponentProps<'span'>;

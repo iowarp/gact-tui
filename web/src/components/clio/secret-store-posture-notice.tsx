@@ -14,7 +14,7 @@ import {
   isNonOsSecretStore,
   recommendedOsSecretStoreName,
 } from '@/lib/credential-location';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog, type EncryptedVaultDialogMode } from './encrypted-vault-dialog';
 import { InfoTip } from './info-tip';

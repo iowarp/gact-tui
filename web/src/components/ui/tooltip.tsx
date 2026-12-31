@@ -4,7 +4,7 @@ import * as React from "react"
 import { useOverlayContainer } from "./overlay-container"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 import { HoverHints } from "./hover-hints"
 import {
   TOOLTIP_DELAY_MS,

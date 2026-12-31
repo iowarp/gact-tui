@@ -35,7 +35,7 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { LoadingFeedback } from './loading-feedback';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   mapCategoryColors,
   mapPointColor,

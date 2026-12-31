@@ -1,7 +1,7 @@
 import type { DragEvent, HTMLAttributes } from 'react';
 import { UploadIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 export interface FileUploadDropzoneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onDrop'> {

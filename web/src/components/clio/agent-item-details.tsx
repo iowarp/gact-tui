@@ -8,7 +8,7 @@ import { splitFrontmatter } from '@/lib/frontmatter';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { PackageItem } from './agent-package-items';
 import { ContentMarkdown } from './content-markdown';

@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { TranscriptRecoveryState } from '@/hooks/use-live-session-transcript';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
 import { IconButton } from './primitives/icon-button';

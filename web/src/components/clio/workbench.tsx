@@ -27,7 +27,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import type { FrameBack } from './primitives/frame-back';
 import type { SubagentOpenTarget } from './subagent-card';

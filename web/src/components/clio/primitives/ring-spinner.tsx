@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * The spec's `.spin`: a teal arc turning on its own faint track, 12px by

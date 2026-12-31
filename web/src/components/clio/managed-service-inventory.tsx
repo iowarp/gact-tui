@@ -4,7 +4,7 @@ import { ArrowLeftIcon, PackageIcon, ServerIcon } from 'lucide-react';
 import type { ServiceActionFeedback } from './service-management-panel';
 import { ServiceConfirmSlot, ServiceFooterSlot } from './service-footer-slot';
 import { AddIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@/components/ui/button';
 import { DialogFrame, type DialogFrameConfirm } from './primitives/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';

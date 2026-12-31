@@ -51,7 +51,7 @@ import {
   type ExternalAgentSessionSummary,
 } from '@/lib/external-agents';
 import { formatCompactRelativeTime } from '@/lib/relative-time';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { groupCodeSessions } from './code-api';
 
 export interface CodeSidebarProps {

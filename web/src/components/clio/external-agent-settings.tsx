@@ -18,7 +18,7 @@ import {
 } from '@/lib/friendly-error';
 import { hintProps } from '@/lib/hover-hint';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 import { StateView } from './primitives/state-view';
 

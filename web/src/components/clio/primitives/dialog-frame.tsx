@@ -17,7 +17,7 @@ import {
   DIALOG_SHEET_CLASS,
 } from '@/lib/dialog-sheet';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { InfoTip } from '../info-tip';
 import { ShortcutKeys } from './key-chip';
 import { t } from '@lingui/core/macro';

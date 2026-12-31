@@ -8,7 +8,7 @@ import {
   sourceWrapTypeKey,
   writeRememberedWrap,
 } from '@/lib/source-wrap';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FileSourceOptions } from './file-viewer-context';
 import { useFileViewerActions } from './file-viewer-action-context';
 import { isLargeSource } from '@/lib/source-window';

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { focusMayRaiseName } from '@/components/clio/primitives/quiet-focus';
 import { TOOLTIP_TRIGGER, hintToShow, hintedElementAt } from '@/lib/hover-hint';
 import { fullTextOf, truncatedTextAt, truncatedTextForFocus } from '@/lib/truncation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   TOOLTIP_DELAY_MS,
   TOOLTIP_SIDE_OFFSET,

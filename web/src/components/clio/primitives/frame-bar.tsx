@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FrameBackContext } from './frame-back';
 import { IconButton, NamedTooltip } from './icon-button';
 import { t, ph } from '@lingui/core/macro';

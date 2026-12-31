@@ -16,7 +16,7 @@ import {
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import type { ComponentType, SVGProps } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 export type ClioStatusValue =

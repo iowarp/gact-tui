@@ -3,7 +3,7 @@ import { ChevronDownIcon, SquareCheckIcon, SquareIcon, SquareMinusIcon } from 'l
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { todoProgressSummary } from './todo-list-summary';
 import { t, ph } from '@lingui/core/macro';
 

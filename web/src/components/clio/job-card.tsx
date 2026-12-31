@@ -42,7 +42,7 @@ import {
 } from '@/components/ui/dialog';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { RunRow } from '@/routes/runs-rows';
 import { ActivityDisclosure } from './activity-row';

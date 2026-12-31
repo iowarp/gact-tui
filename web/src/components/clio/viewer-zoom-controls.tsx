@@ -1,7 +1,7 @@
 import { ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import { useContext, useMemo, useRef, type ReactNode } from 'react';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FileViewerInformationHost } from './file-viewer-context';
 import { frameKeyRegion } from './file-viewer-modes';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';

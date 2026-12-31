@@ -5,7 +5,7 @@ import { CodeBlock, CodeBlockContent } from '@/components/ai-elements/code-block
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { languageForPath, resolveCodeLanguage, type CodeLanguage } from '@/lib/code-language';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { operationInput } from './tool-operation-data';
 import { ResultDialogContent } from './result-dialog-content';
 import { argumentLanguage, mainArguments } from './tool-writing-model';

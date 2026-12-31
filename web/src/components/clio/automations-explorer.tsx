@@ -24,7 +24,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { isPrimarySession } from '@/lib/recent-sessions';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { recentSessionsWith } from '@/lib/session-pages';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { workspaceName } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { IconButton, NamedTooltip } from './primitives/icon-button';

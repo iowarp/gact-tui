@@ -31,7 +31,7 @@ import { copyText } from '@/lib/clipboard';
 import { createRepository, safeConnectionRemovalError } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import { displayReleaseVersion } from '@/lib/release-version';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { NamedTooltip } from '../primitives/icon-button';
 import { MenuKeyHints } from '../primitives/menu-key-hints';

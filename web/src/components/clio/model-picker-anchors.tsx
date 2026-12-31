@@ -11,7 +11,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { FacetChip, FacetTab, FacetTabId } from '@/lib/model-facets';
 import { filterTokenName } from '@/lib/model-filter-token-name';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ChipIcon, FilterCheck } from './model-picker-facet-panel';
 import { t } from '@lingui/core/macro';
 

@@ -5,7 +5,7 @@ import { CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { copyText } from '@/lib/clipboard';
 import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { canDeferHoverControls, WIDE_HOVER_DEFERRAL } from '@/lib/hover-deferral';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { answerRevisions } from './answer-revisions';
 import type { ConversationMessageRowProps } from './conversation-types';

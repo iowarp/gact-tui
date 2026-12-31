@@ -2,7 +2,7 @@ import type { ActionCardAction, MessageBlock } from '@clio/core/v3';
 import { ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ActionCardButton } from './action-card-button';
 import { t, ph } from '@lingui/core/macro';
 

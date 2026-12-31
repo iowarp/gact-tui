@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useSessionWork } from './use-session-work';
 import { useSessionSchedules } from './session-inventory-queries';
 import { WorkRecordControls } from './work-record-controls';

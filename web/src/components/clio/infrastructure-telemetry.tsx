@@ -19,7 +19,7 @@ import {
 } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 import { INFRA_WRAPPED_TEXT, InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';

@@ -27,7 +27,7 @@ import { AutoDatasetSelectionProvider } from '@/lib/a2ui/auto-dataset-selection'
 import { A2uiUrlViolationProvider } from '@/lib/a2ui/url-guard';
 import { useOpenedViewSelection } from '@/lib/a2ui/open-view';
 import { useA2uiAwaitingApproval } from '@/lib/a2ui/awaiting-approval';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ClioA2UIActionLifecycle } from './a2ui-action-lifecycle';
 import { dataSourceIntent, serverDataSourceProvider } from '@/lib/a2ui/data-source-action';
 import { useSourceSignIn, useSourceSignInWorkspace } from '@/lib/a2ui/source-sign-in-context';

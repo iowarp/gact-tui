@@ -2,7 +2,7 @@ import type { MessageBlock } from '@clio/core/v3';
 import { CircleCheckIcon, CircleXIcon, MessageSquareTextIcon, PencilLineIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useBehaviorSource } from '@/hooks/use-behavior-source';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';

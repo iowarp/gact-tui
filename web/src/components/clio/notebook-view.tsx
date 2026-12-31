@@ -5,7 +5,7 @@ import { CodeBlock } from '@/components/ai-elements/code-block';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DOCUMENT_MARKDOWN_CLASS_NAME, READ_TYPE_SCALE } from '@/lib/document-markdown';
 import type { NotebookCell, NotebookOutput, NotebookRead } from '@/lib/notebook';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import { StateView, type StateAction } from './primitives/state-view';
 import { t, ph } from '@lingui/core/macro';

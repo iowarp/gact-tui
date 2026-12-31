@@ -15,7 +15,7 @@ import {
   type ToolMapping,
   type ToolValueSource,
 } from '@/lib/session-settings';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CALLERS_TEXT, PERMISSION_TEXT } from './plugin-tool-settings-text';
 import { StateView } from './primitives/state-view';

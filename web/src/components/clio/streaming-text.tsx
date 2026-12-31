@@ -1,6 +1,6 @@
 import { m, useAnimationControls, useReducedMotion } from 'motion/react';
 import { useEffect, type HTMLAttributes } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { splitStreamingText } from './streaming-text-model';
 
 export interface ClioStreamingTextProps extends HTMLAttributes<HTMLDivElement> {

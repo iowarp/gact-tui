@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { agentIdentity } from './connection-names';
 import { FoundationRow } from './infrastructure-foundation-row';

@@ -19,7 +19,7 @@ import { copyText } from '@/lib/clipboard';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { openLink } from '@/lib/open-link';
 import { NamedTooltip } from '../primitives/icon-button';

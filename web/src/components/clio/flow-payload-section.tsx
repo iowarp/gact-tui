@@ -2,7 +2,7 @@ import { BracesIcon, CheckIcon, CopyIcon, FileTextIcon, Maximize2Icon } from 'lu
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import { extractReadablePayload } from './flow-run-presentation';
 import { ResultDialogContent } from './result-dialog-content';

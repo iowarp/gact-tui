@@ -2,7 +2,7 @@ import { brand } from '@brand';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useConversationWidth } from '@/providers/appearance-provider';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { NamedTooltip } from './primitives/icon-button';
 import { conversationColumnClassName } from './use-conversation-column';

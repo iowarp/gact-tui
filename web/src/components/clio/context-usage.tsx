@@ -2,7 +2,7 @@ import type { ContextSnapshot, Message } from '@clio/core/v3';
 import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { contextComposition, contextPercent, contextTokens } from './context-composition-model';
 import { formatClockTime } from '@/lib/locale-format';
 import { t, ph } from '@lingui/core/macro';

@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ProviderLogoMark } from './provider-logo-mark';
 import { providerGroupStatus, type ProviderFamilyNodeData } from './model-picker-model';
 import { ProviderEyeToggle } from './provider-eye-toggle';

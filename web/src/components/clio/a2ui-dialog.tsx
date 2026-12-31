@@ -18,7 +18,7 @@ import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { useA2uiPageAsks } from '@/lib/a2ui/page-asks';
 import { InfoIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   useDialogOpenFailure,
   useDialogStepsAsideForPages,

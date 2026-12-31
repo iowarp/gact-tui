@@ -28,7 +28,7 @@ import type { SshHost } from '@/lib/ssh-hosts';
 import { AddIcon, EditIcon, SettingsIcon } from '@/lib/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AGENT_COMPUTER } from './managed-service-target-utils';
 import { SshHostPicker } from './ssh-host-picker';
 import { t, ph } from '@lingui/core/macro';

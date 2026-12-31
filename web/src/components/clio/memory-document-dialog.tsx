@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { formatNumber } from '@/lib/locale-format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { InfoTip } from './info-tip';
 import {
   liveFactCount,

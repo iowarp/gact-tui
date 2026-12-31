@@ -11,7 +11,7 @@ import {
   transcriptMessagePreviews,
   type TranscriptMessagePreview as Preview,
 } from '@/lib/transcript-message-preview';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ListRow } from './primitives/list-row';
 import { TranscriptMessagePreview } from './transcript-message-preview';
 import { t } from '@lingui/core/macro';

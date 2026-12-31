@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { CheckIcon, CircleAlertIcon, CircleIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { RingSpinner } from './ring-spinner';
 
 export type StepState = 'done' | 'current' | 'todo' | 'failed';

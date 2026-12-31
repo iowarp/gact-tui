@@ -1,6 +1,6 @@
 import { brand } from '@brand';
 import { CircleAlertIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { RingSpinner } from './primitives/ring-spinner';
 

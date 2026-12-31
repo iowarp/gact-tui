@@ -9,7 +9,7 @@ import {
 import { memo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { useNow } from '@/hooks/use-now';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatDuration } from '@/lib/format';
 import { useCompactRelativeTime } from '@/lib/relative-time';
 import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';

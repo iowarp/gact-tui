@@ -5,7 +5,7 @@ import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { isOfflineError } from '@/lib/list-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { RailSessions } from '@/hooks/use-rail-sessions';
 import { holdPreviews } from './row-preview-hold';
 import { t } from '@lingui/core/macro';

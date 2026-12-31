@@ -3,7 +3,7 @@ import { CheckIcon, LockIcon, TriangleAlertIcon } from 'lucide-react';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { Input } from '@/components/ui/input';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t } from '@lingui/core/macro';
 
 /**

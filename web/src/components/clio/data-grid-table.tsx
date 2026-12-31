@@ -7,7 +7,7 @@ import {
   useDataGrid,
 } from '@/components/reui/data-grid/data-grid';
 import { Spinner } from '@/components/ui/spinner';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, plural, t } from '@lingui/core/macro';
 
 /**

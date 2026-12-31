@@ -4,7 +4,7 @@ import { gestureModifiers } from '@/lib/shortcuts/keys';
 import { useRepository } from '@/hooks/use-repository';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import { inlineSelectionKey } from '@/lib/a2ui/inline-selection-key';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { MousePointerSquareDashedIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LoadingFeedback, LoadingFailure } from './loading-feedback';

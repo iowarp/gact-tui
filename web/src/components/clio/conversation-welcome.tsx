@@ -2,7 +2,7 @@ import { BrandIcon } from './brand-icon';
 import { brand } from '@brand';
 import type { ReactNode } from 'react';
 import { useConversationWidth } from '@/providers/appearance-provider';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { conversationColumnClassName } from './use-conversation-column';
 import { useLingui } from '@/i18n/react';
 import { t, ph } from '@lingui/core/macro';

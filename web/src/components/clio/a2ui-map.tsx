@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useContainerQuery } from '@/hooks/use-container-query';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import { inlineSelectionKey } from '@/lib/a2ui/inline-selection-key';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,

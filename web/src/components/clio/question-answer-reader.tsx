@@ -1,5 +1,5 @@
 import { CheckIcon, TextQuoteIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { QuestionReading } from './question-tool-presentation';
 import { t, ph } from '@lingui/core/macro';
 

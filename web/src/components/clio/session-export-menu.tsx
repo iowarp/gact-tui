@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { formatList } from '@/lib/locale-format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { KeyMenuItem } from './menu-key-items';
 import { ResponsiveMenuSub } from './responsive-menu-sub';
 import { plural, t } from '@lingui/core/macro';

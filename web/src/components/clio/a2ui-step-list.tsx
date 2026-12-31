@@ -15,7 +15,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { RingSpinner } from './primitives/ring-spinner';

@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { entryState } from './science-log-model';
 import {

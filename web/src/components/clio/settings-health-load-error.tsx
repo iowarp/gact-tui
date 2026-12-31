@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { StateView } from './primitives/state-view';
 import { notOffered, plainReason } from './settings-health-reason';
 import { ph, t } from '@lingui/core/macro';

@@ -18,7 +18,7 @@ import {
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { ENTRY_TYPE_LABELS } from './science-log-model';
 import {

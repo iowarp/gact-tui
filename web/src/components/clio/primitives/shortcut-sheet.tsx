@@ -19,7 +19,7 @@ import type { KeyPlatform } from '@/lib/shortcuts/keys';
 import { activeShortcutIds, shortcutChords, shortcutLabels } from '@/lib/shortcuts/registry';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { KeyCap, ShortcutKeys } from './key-chip';
 import { SegmentedControl } from './segmented-control';

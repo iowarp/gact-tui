@@ -1,6 +1,6 @@
 import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { CheckIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskKeyChip, AskSection } from './ask-card';
 import { useScrollClipped } from './use-scroll-clipped';
 import { askKeyAttributes } from './ask-card-keys';

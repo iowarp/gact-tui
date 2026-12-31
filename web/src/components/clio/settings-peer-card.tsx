@@ -19,7 +19,7 @@ import {
   type PeerCardSkill,
   type PeerCardStanding,
 } from '@/lib/peer-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { Monogram } from './primitives/monogram';
 import { TruncatedText } from './primitives/truncated-text';

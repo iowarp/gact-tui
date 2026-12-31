@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { pluginPageRoute } from '@/lib/a2ui/plugin-pages';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { formatList } from '@/lib/locale-format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from '../primitives/icon-button';
 import {
   checkComputeEndpoint,

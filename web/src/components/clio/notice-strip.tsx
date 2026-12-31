@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { TruncatedText } from './primitives/truncate';
 import { t } from '@lingui/core/macro';

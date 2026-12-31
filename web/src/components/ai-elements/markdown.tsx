@@ -28,7 +28,7 @@ import {
   remarkStandardMath,
 } from '@/lib/remark-standard-math';
 import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { markdownCode } from './markdown-code';
 
 type MathPlugin = typeof import('@streamdown/math').math;

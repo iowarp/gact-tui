@@ -5,7 +5,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useState, useSyncExternalStore } from 'react';
 import { DownloadIcon, LoaderCircleIcon } from 'lucide-react';
 import { toast } from 'sonner';

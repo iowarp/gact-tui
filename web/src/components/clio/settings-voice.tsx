@@ -24,7 +24,7 @@ import {
   setCustomShortcut,
   setShortcutCaptureActive,
 } from '@/lib/shortcuts/registry';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatLocale } from '@/lib/locale-format';
 import { MULTILINGUAL_VOICE_LANGUAGES, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { MicTestController } from '@/lib/voice/mic-test-controller';

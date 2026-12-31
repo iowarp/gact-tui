@@ -6,7 +6,7 @@ import {
   modelCapabilityTagSource,
   type ModelCapabilityTag,
 } from '@/lib/model-capability-tags';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { tagIcon } from './model-capability-tag-icons';
 
 interface ModelCapabilityTagsProps {

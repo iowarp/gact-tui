@@ -2,7 +2,7 @@ import { BotIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { RetryIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AgentTabSectionLabel } from './agent-tab-run-settings';
 import {
   AGENT_USE_LABELS,

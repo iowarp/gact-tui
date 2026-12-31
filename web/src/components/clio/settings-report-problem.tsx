@@ -19,7 +19,7 @@ import { copyText } from '@/lib/clipboard';
 import { connectionScope } from '@/lib/connection-scope';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from './primitives/state-view';
 import { SanitizedCaseBundleDialog } from './sanitized-case-bundle-dialog';

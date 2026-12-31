@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 export interface TruncatedTextProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;

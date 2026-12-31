@@ -13,7 +13,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { sessionInteractionAt } from '@/lib/recent-sessions';
 import { isManagedChildSession } from '@/lib/session-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ConversationRoleIcon } from './conversation-family-label';
 import { t } from '@lingui/core/macro';
 

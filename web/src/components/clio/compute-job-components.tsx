@@ -46,7 +46,7 @@ import {
 import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 function conversationHref(job: ComputeJob): string | null {
   if (!job.workspace_id || !job.session_id) return null;

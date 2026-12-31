@@ -7,7 +7,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SettingsSelectField } from './model-select-field';
 import { everyWeekday, formatDateTime, parseCron } from './settings-schedule-time';
 import { t, ph } from '@lingui/core/macro';

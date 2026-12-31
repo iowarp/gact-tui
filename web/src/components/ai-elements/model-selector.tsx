@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ComponentProps } from 'react';
 import { GENERIC_PROVIDER_LOGO_ID, providerLogoUrls } from './provider-logo-svgs';
 import { t } from '@lingui/core/macro';

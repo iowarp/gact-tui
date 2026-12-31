@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Slider as SliderPrimitive } from 'radix-ui';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> & {
   /** Per-thumb props: each thumb is the slider a screen reader names and reads. */

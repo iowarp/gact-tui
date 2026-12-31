@@ -19,7 +19,7 @@ import {
 } from '@/components/reui/data-grid/data-grid';
 import { DATA_GRID_PAGE_SIZES } from '@/lib/runtime-limits';
 import { useRetainedState, useRetainsViewState } from '@/lib/a2ui/retained-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   ClioRangeColumnFilter,
   ClioTextColumnFilter,

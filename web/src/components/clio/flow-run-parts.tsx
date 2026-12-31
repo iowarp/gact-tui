@@ -5,7 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/clipboard';
 import { compactModelName, isVendorApi } from '@/lib/model-options';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ContentMarkdown } from './content-markdown';
 import {
   flowScriptJson,

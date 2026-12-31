@@ -13,7 +13,7 @@ import {
 } from '@/lib/discover-card';
 import type { ExtensionEntry } from '@/lib/extension-library-entries';
 import { AddIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { tourAnchor } from '@/lib/school/anchors';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, MetaLine } from './extension-parts';

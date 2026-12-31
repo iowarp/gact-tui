@@ -3,7 +3,7 @@ import { AGENT_PROSE_CLASS } from './agent-prose';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { TranscriptReasoning } from './transcript-reasoning';
 import { TranscriptReasoningPassage } from './transcript-reasoning-passage';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /** Keep the complete recorded reasoning distinct from public progress text. */
 export function IterationReasoningText({ iteration }: { iteration: ConversationIteration }) {

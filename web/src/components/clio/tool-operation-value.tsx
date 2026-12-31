@@ -4,7 +4,7 @@ import { FileTextIcon } from 'lucide-react';
 import { resolveAnsiComponent } from '@/components/ai-elements/terminal';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { asRecord } from './tool-result-shared';
 import { PresentationLink } from './presentation-link';
 import { ResultDialogContent } from './result-dialog-content';

@@ -25,7 +25,7 @@ import {
 } from '@/lib/extension-library-entries';
 import { AddIcon, CloseIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { tourAnchor } from '@/lib/school/anchors';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ExtensionAdd } from './extension-add-dialog';
 import { InfoTip } from './info-tip';
 import { IconButton } from './primitives/icon-button';

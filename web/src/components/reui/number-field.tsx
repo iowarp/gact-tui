@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority"
 
 import { MinusIcon, PlusIcon } from "lucide-react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@clio/view-kit/react/cn"
 import { Label } from "@/components/ui/label"
 
 const NumberFieldContext = createContext<{

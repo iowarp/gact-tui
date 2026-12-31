@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { useId } from 'react';
 import { useDataGrid } from '@/components/reui/data-grid/data-grid';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@/components/ui/button';
 import {
   Select,

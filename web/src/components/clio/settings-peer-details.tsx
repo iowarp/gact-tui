@@ -10,7 +10,7 @@ import {
   peerStatus,
   type Peer,
 } from '@/lib/peers';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DialogFrame } from './primitives/dialog-frame';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { PeerKeptCard } from './settings-peer-kept-card';

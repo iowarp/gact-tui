@@ -17,7 +17,7 @@ import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/s
 import { statusWordClass } from '@/components/clio/primitives/status-word-tone';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import { isRowMenuKey } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * Infrastructure facts across the row: a 40% label column, values right-aligned

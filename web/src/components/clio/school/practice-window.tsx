@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import { OverlayContainer } from '@/components/ui/overlay-container';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 export interface PracticeWindowProps {
   title: string;

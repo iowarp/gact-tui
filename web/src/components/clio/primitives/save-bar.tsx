@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ShortcutKeys } from './key-chip';
 import { t, plural } from '@lingui/core/macro';
 

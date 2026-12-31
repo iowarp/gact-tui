@@ -19,7 +19,7 @@ import {
 } from '@/lib/infrastructure-service-labels';
 import { managedServiceStatus } from '@/lib/managed-service-status';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { BrandIcon } from './brand-icon';
 import { AGENT_COMPUTER } from './managed-service-target-utils';
 import { t, ph, plural } from '@lingui/core/macro';

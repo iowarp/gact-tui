@@ -15,7 +15,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { FileTextIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   GRAPH_ARROW,
   GRAPH_EDGE_STYLE,

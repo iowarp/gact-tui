@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { AddIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { NARROW_HIDDEN, SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { SettingsResultsContext } from '@/lib/settings-search-results';

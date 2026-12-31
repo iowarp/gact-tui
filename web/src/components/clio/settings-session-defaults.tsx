@@ -1,5 +1,5 @@
 import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { queryKeys } from '@/lib/query-keys';
 import {
   beginQueryWrite,

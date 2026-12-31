@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { MessageSquareIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useWorkspaceAppearance, workspaceColour, workspaceIcon } from './settings-folders-model';

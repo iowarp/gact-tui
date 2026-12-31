@@ -6,7 +6,8 @@
   "description": "What a plugin's page uses to talk to CLIO and look like it; served to the page by clio-agent",
   "exports": {
     ".": "./src/index.ts",
-    "./view-kit.css": "./src/view-kit.css"
+    "./view-kit.css": "./src/view-kit.css",
+    "./react/cn": "./src/react/cn.ts"
   },
   "scripts": {
     "build": "vite build",

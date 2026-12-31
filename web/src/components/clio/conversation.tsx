@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { QueryKey } from '@tanstack/react-query';
 import { SessionJobRowsProvider } from '@/hooks/use-job-snapshots';
 import { useQueryFetching } from '@/lib/query-notify';

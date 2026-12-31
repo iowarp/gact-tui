@@ -14,7 +14,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { formatBytes } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { buildModelFacets, hubTaskLabel, type FacetEntry } from '@/lib/model-facets';
 import {
   matchesFilterTokens,

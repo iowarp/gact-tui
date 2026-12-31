@@ -1,5 +1,5 @@
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * A provider's logo on an 18px rounded square: the leading mark of a provider

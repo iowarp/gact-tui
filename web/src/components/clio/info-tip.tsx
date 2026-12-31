@@ -1,7 +1,7 @@
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { useState, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 interface InfoTipProps {
   /** Names what the tip explains, for the icon's accessible name ("About API keys"). */

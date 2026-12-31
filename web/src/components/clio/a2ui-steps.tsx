@@ -27,7 +27,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { referenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';

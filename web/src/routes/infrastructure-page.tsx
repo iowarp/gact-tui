@@ -31,7 +31,7 @@ import { noAnswer } from '@/lib/connection-attempt';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   returnRouteFromState,

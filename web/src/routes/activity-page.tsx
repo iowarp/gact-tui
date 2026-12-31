@@ -65,7 +65,7 @@ import { friendlyErrorMessage } from '@/lib/friendly-error';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {

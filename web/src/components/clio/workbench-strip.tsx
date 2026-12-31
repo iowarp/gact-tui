@@ -6,7 +6,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { drawsWindowControls } from '@/tauri/window-chrome';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';

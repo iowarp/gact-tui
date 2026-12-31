@@ -5,7 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { OverlayContainer } from '@/components/ui/overlay-container';
 import { formatBytes } from '@/lib/format';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameCommentsSlot } from './comments/frame-comments-slot';
 import { FileModeTrigger, FoldedFileModes, MODE_SEGMENT_CLASS } from './file-mode-controls';

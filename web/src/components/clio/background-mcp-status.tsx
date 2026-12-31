@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { preparationReasonSentence } from '@/lib/mcp-preparation';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { ph, t } from '@lingui/core/macro';

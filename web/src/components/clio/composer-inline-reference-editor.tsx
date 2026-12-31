@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { usePromptInputAttachments } from '@/components/ai-elements/prompt-input';
 import { REFERENCE_TOKEN_MAX_WIDTH } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { COMPOSER_ATTACHMENT_MAX_BYTES, pastedTextFile } from '@/lib/composer-paste';
 import { usePasteSourceThreshold } from '@/providers/appearance-provider';
 import {

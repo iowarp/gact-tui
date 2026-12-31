@@ -11,7 +11,7 @@ import type { ClioMenuRequest } from '@/lib/clio-menu-request';
 import { displayReleaseVersion } from '@/lib/release-version';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useSchool } from '@/lib/school/context';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';

@@ -15,7 +15,7 @@ import {
 import type { CascaderLoadState, CascaderNode } from '@/components/reui/cascader/cascader-types';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Spinner } from '@/components/ui/spinner';
 import {
   LoaderCircleIcon,

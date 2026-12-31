@@ -28,7 +28,7 @@ import {
   serverStatusWords,
   shortServerAddress,
 } from '@/lib/local-servers';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ProviderGroup } from './model-picker-model';
 import { IconButton } from './primitives/icon-button';
 import { ItemRow } from './primitives/item-row';

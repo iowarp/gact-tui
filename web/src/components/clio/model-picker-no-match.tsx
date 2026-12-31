@@ -2,7 +2,7 @@ import { SearchIcon } from 'lucide-react';
 import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ShortcutKeys } from './primitives/key-chip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   freeSearchText,
   matchesFreeSearch,

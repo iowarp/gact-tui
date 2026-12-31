@@ -43,7 +43,7 @@ import {
   TEXT_PREVIEW_MAX_BYTES,
   TEXT_PREVIEW_RENDER_CHARS,
 } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { describeReferenceError } from '@/lib/a2ui/reference-failure';
 import {
   isMissingArtifactPayload,

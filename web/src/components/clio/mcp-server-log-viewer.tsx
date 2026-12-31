@@ -24,7 +24,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { formatBytes } from '@/lib/format';
 import { formatDateTime } from '@/lib/locale-format';
 import { visibleLogLines } from '@/lib/log-line-window';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useInterfaceScale } from '@/theme/runtime';
 import { IconButton } from './primitives/icon-button';
 import { RingSpinner } from './primitives/ring-spinner';

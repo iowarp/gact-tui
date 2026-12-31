@@ -19,7 +19,7 @@ import { ResultDialogContent } from './result-dialog-content';
 import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
 import { formatDuration } from '@/lib/format';
 import { providerDisplayName } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { TodoStatusIcon } from './todo-list';
 import { plural, t, ph } from '@lingui/core/macro';
 

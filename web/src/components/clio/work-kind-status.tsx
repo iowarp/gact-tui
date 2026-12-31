@@ -9,7 +9,7 @@ import {
   WorkflowIcon,
   WrenchIcon,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 import type { WorkKind } from './work-kind';
 import { t } from '@lingui/core/macro';

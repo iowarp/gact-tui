@@ -60,7 +60,7 @@ import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sessionArtifactEntities } from '@/lib/session-artifacts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 import type { ArchiveTranscriptView } from './archive-conversation';
 import { ArchiveDashboard } from './archive-dashboards';

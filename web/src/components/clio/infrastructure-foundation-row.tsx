@@ -51,7 +51,7 @@ import {
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
 import { useHealthWhilePreparing } from '@/hooks/use-document-preparation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ManagedPackagesRepair, ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';

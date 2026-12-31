@@ -13,7 +13,7 @@ import {
   openUrlInSharedBrowser,
   revealBrowserPage,
 } from '@/lib/shared-browser-open';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { plural, t } from '@lingui/core/macro';
 import { ClioArtifactAttachments, type ClioArtifactAttachmentsProps } from './artifact-card';

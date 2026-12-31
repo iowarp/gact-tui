@@ -12,7 +12,7 @@ import {
   type PeerCardStanding,
 } from '@/lib/peer-card';
 import { peerProblem, type Peer } from '@/lib/peers';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { StateView } from './primitives/state-view';
 import {
   CardText,

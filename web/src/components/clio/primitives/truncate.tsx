@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { splitForMiddleTruncation } from '@/lib/middle-truncate';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * One line that ends in an ellipsis instead of wrapping; while it is cut, the

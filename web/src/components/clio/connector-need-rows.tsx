@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select';
 import { useConnectorLogo } from '@/hooks/use-connectors';
 import { perConversation, shownValue, type ConnectorDraft } from '@/lib/connector-draft';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Monogram } from './primitives/monogram';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ph, t } from '@lingui/core/macro';

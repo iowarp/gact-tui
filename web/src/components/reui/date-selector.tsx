@@ -16,7 +16,7 @@ import { addMonths, format, isBefore, isDate, isSameMonth, parse, subMonths } fr
 import type { DateRange, DayButton } from 'react-day-picker';
 
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@/components/ui/button';
 import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';

@@ -5,7 +5,7 @@ import { ChevronsLeftRightIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { z } from 'zod';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { referenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';

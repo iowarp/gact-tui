@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { linkBrowserTooltip, openLink, signInBrowserTooltip } from '@/lib/open-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 export interface ExternalLinkProps
   extends Omit<React.ComponentPropsWithoutRef<'a'>, 'target' | 'rel'> {

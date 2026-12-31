@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { formatBytes } from '@/lib/format';
 import { formatList, formatNumber } from '@/lib/locale-format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { resolveCodeLanguage } from '@/lib/code-language';
 import { parsePrintedValue } from './python-literal';
 import { workspaceImages } from './image-reach';

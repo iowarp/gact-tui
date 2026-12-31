@@ -1,6 +1,6 @@
 import { LockIcon } from 'lucide-react';
 import { t, ph } from '@lingui/core/macro';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { StatusIndicator } from './primitives/status-indicator';
 
 interface PolicyLockBadgeProps {

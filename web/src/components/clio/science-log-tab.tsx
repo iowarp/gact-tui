@@ -29,7 +29,7 @@ import {
 } from '@/lib/a2ui/open-view';
 import { connectionScope } from '@/lib/connection-scope';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { FrameCommentsUnavailable } from './comments/frame-comments';

@@ -1,5 +1,5 @@
 import { getFileType, getFileTypeColor } from '@/components/reui/file-type';
-import { cn } from './utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { languageForPath } from './code-language';
 
 /** Use the original filename, with MIME fallback for extensionless files. */

@@ -41,7 +41,7 @@ import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store'
 import { readRetryDelayMs, shouldRetryStartingRead } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 type ComputeTab = 'jobs' | 'sites';

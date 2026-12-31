@@ -7,7 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { formatResourceSize } from '@/lib/format';
 import { AddIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedSourceActions } from './connected-source-actions';
 import { connectedSourceErrorMessage } from './connected-source-error';

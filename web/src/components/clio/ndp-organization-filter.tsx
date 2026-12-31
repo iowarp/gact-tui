@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ndpOrganizationsSchema } from '@clio/core/v3';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { sourceInputClass } from './source-form-parts';
 import { useRepository } from '@/hooks/use-repository';
 import { useNdpCache } from '@/hooks/use-ndp-cache';

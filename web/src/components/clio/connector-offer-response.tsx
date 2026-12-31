@@ -12,7 +12,7 @@ import { bringsMoreThanItsServer } from '@/lib/connector-plugin';
 import { PEER_MARKETPLACE } from '@/lib/extension-library-entries';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { offerContentsLine } from '@/lib/plugin-offer-contents';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   Select,
   SelectContent,

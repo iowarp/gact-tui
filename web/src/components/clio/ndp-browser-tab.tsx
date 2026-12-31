@@ -30,7 +30,7 @@ import {
   ndpResourceMessageText,
   ndpResourceMeta,
 } from '@/lib/ndp-resource';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { FileTypeIcon } from './file-type-icon';
 import { NDPOrganizationFilter } from './ndp-organization-filter';

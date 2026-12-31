@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon, PanelRightIcon, WrapTextIcon, type LucideIcon } fr
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { copyText } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { IconButton } from './primitives/icon-button';
 import { AskButton, AskKeyChip, AskSection } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';

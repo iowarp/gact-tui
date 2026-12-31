@@ -4,7 +4,7 @@ import type { CascaderNode } from '@/components/reui/cascader/cascader-types';
 import { displayedTags } from '@/lib/model-capability-tags';
 import { compactModelName } from '@/lib/model-options';
 import { cachedModelFacts } from './model-picker-fact-cache';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { KeyCap } from './primitives/key-chip';
 import { ModelRowFacts } from './model-row-facts';
 import { ModelDescriptionHint } from './model-description-hint';

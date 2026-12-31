@@ -14,7 +14,7 @@ import { AskPagerContext } from './ask-card-keys';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { handleScrollableRegionKeys } from '@/lib/scrollable-region-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   ATTENTION_REVEAL_EVENT,
   focusLost,

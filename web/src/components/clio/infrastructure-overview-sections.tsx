@@ -25,7 +25,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { formatBytes } from '@/lib/format';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ComputeJobRow } from './compute-job-components';
 import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';

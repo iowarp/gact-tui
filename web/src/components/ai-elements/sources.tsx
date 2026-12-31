@@ -18,7 +18,7 @@ import { ExternalLink } from '@/components/ui/external-link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { sourceKindFromHref, type GroundedSourceKind } from '@/lib/grounded-message-sources';
 import { parseMarkdownContentReference } from '@/lib/markdown-content-reference';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type SourcesProps = ComponentProps<typeof Collapsible>;

@@ -16,7 +16,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useEffect, useMemo, useRef, type RefObject, type ReactNode } from 'react';
 import { isManagedChildSession } from '@/lib/session-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ConversationFamilyLegend, ConversationRoleIcon } from './conversation-family-label';
 import { ConversationInspector } from './conversation-inspector';
 import { conversationFamily } from './conversation-relationships-model';

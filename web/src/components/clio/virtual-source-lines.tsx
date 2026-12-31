@@ -3,7 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ThemedToken } from 'shiki';
 import type { CodeLanguage } from '@/lib/code-language';
 import { TokenSpan } from '@/components/ai-elements/code-block';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { indentColumns, leadingWhitespace, splitIndent } from '@/lib/source-indent';
 import { SourceWindowContext } from '@/lib/source-window';
 import { useInterfaceScale } from '@/theme/runtime';

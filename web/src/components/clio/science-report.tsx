@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { formatDuration } from '@/lib/format';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useSharedNow } from '@/lib/shared-clock';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 export interface ReportProgress {
   report?: StudyReportStatus | null;

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { UIMessage } from 'ai';
 import { MarkdownText } from './markdown';
 import type { ComponentProps, HTMLAttributes, ReactElement, ReactNode } from 'react';

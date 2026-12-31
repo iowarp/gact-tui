@@ -8,7 +8,7 @@ import { usePinnedSessions } from '@/hooks/use-rail-sessions';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { machineIdentity } from './machines/machine-identity';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { hasUnseenActivity, isPrimarySession, sessionInteractionAt } from '@/lib/recent-sessions';
 import { VISIBLE_WORKSPACE_LIMIT } from '@/lib/runtime-limits';
 import type { SessionAttention } from '@/lib/session-attention';

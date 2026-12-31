@@ -10,7 +10,7 @@ import {
   a2uiAccessibilityProps,
 } from '@/components/clio/a2ui-accessibility';
 import { A2uiTooltip } from '@/components/clio/a2ui-tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { kernelIconGlyph } from './kernel-icon-map';
 
 /**

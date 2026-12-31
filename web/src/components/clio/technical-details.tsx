@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge, ShortcutKeys } from './primitives/key-chip';
 
 const TRIGGER_CLASS =

@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 const STATIC_BAR_LEVELS = [0.28, 0.52, 0.78, 0.44, 0.9, 0.6, 0.36, 0.7, 0.32];
 

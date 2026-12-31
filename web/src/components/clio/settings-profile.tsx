@@ -10,7 +10,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { providerDisplayName } from '@/lib/provider-presentation';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ProviderConnectCard } from './a2ui-connect-card';
 import { SaveBar } from './primitives/save-bar';

@@ -28,7 +28,7 @@ import { useLeftBarDialog } from '@/hooks/use-left-bar-dialog';
 import { hasUnseenActivity, sessionInteractionAt } from '@/lib/recent-sessions';
 import { canForkSession, isSessionRunning, isUserBranch } from '@/lib/session-state';
 import { type SessionAttention, sessionAttentionLabel } from '@/lib/session-attention';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { conversationForkOrigin, forkAuthorLabel } from './conversation-fork-origin';
 import { KeyMenuItem } from './menu-key-items';
 import { selectMenuKey } from './select-menu-key';

@@ -8,7 +8,7 @@ import { formatDuration } from '@/lib/format';
 import { formatToolElapsed, type ToolTiming } from './use-tool-duration';
 import { listSeparator } from '@/lib/locale-format';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   getToolActionLabel,
   getToolFailureDetail,

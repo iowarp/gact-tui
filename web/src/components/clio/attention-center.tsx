@@ -40,7 +40,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { memoryQueryKeys } from '@/lib/memory-cache';
 import { useLiveStore } from '@/store/live-store';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useNotificationPreferences } from '@/providers/notification-preferences-provider';
 import { type AwayTone, awaySentence, awayRows } from './attention-away';
 import { NoticeFrame } from './attention-notice-frame';

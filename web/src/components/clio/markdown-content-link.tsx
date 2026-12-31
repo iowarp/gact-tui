@@ -9,7 +9,7 @@ import {
   parseMarkdownContentReference,
 } from '@/lib/markdown-content-reference';
 import { hintProps } from '@/lib/hover-hint';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings, useHasConnection } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';

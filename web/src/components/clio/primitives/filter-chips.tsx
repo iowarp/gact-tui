@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './icon-button';
 
 export interface FilterChipOption<Value extends string> {

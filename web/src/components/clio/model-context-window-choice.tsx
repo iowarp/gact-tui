@@ -20,7 +20,7 @@ import {
   finishQueryWriteSuccess,
   type QueryWriteTicket,
 } from '@/lib/query-write-ownership';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { tagIcon } from './model-capability-tag-icons';
 import { ph, t } from '@lingui/core/macro';

@@ -10,7 +10,7 @@ import {
 import { type AttentionMinimapMark, attentionMinimapMarks } from '@/lib/attention-minimap-marks';
 import { formatSharePercent } from '@/lib/attention-text';
 import { magnifyRows } from '@/lib/minimap-magnify';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { TranscriptMessagePreview } from './transcript-message-preview';
 import { ClioTranscriptOutline } from './transcript-outline';
 import { t } from '@lingui/core/macro';

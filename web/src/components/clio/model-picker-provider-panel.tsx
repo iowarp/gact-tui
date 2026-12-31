@@ -8,7 +8,7 @@ import { ProviderConnectState } from './provider-connect-state';
 import { providerCredentialKind, providerNeedsReauthentication } from '@/lib/provider-availability';
 import { providerManagedClientVendor } from '@/lib/provider-presentation';
 import { CheckConnectionIcon, SettingsIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useProviderActions } from './provider-actions';
 import { ProviderLoginButton } from './provider-login-button';
 import { ProviderPanelFooter, type ProviderLogOut } from './provider-panel-footer';

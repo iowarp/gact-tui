@@ -7,7 +7,7 @@ import {
 } from '@/components/clio/a2ui-accessibility';
 import { A2uiMarkdownBody } from '@/components/clio/a2ui-markdown-body';
 import { A2uiTooltip } from '@/components/clio/a2ui-tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /**
  * CLIO's override of the basic catalog's `Text`, split out of

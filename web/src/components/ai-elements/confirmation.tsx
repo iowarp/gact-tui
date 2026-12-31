@@ -2,7 +2,7 @@
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { ToolUIPart } from 'ai';
 import type { ComponentProps, ReactNode } from 'react';
 import { createContext, useContext, useMemo } from 'react';

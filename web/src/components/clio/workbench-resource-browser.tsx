@@ -37,7 +37,7 @@ import { Input } from '@/components/ui/input';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { cachedWorkspaceFile } from '@/lib/workspace-directory-cache';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioArtifactCard } from './artifact-card';

@@ -20,7 +20,7 @@ import {
   spendLabel,
 } from '@/lib/fleet-usage';
 import { queryKeys } from '@/lib/query-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { contextTokens } from './context-composition-model';
 import { replyModelIcon } from './message-reply-facts';

@@ -7,7 +7,7 @@ import { useDirection } from '@base-ui/react/direction-provider';
 import { Slot } from 'radix-ui';
 
 import { identifierInputProps } from '@/lib/identifier-input';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ChevronLeftIcon } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */

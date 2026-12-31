@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from './primitives/segmented-control';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { SourceField, SourceStatusLine, sourceInputClass } from './source-form-parts';
 import { useSourceFrameFooter } from './use-source-frame-footer';
 import { RefreshButton } from './refresh-button';

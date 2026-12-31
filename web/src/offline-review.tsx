@@ -79,7 +79,7 @@ import {
   type ArchiveDetailTab,
 } from './lib/session-export/archive-workbench';
 import { artifactDisplayName } from './lib/dashboard-presentation';
-import { cn } from './lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { plural, t } from '@lingui/core/macro';
 import { formatDateTime } from './lib/locale-format';
 

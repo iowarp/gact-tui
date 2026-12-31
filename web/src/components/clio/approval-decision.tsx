@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { AskButton, AskSection } from './ask-card';
 import { AskComment } from './ask-comment';
 import { respondFromControl } from './interaction-control';

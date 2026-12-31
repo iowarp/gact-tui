@@ -54,7 +54,7 @@ import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@/lib/icon-vocabular
 import { isLoopbackAddress } from '@/lib/local-servers';
 import { ServiceVersionError } from '@/lib/service-version-error';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { agentAvailabilityLabel } from './connection-names';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';

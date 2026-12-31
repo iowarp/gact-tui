@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { CloseIcon, ManageIcon } from '@/lib/icon-vocabulary';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
 import { signInBrowserTooltip } from '@/lib/open-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
 
 export interface ConnectClickOptions {

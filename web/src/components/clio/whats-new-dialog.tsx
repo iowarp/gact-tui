@@ -14,7 +14,7 @@ import {
 } from '@/lib/desktop-changelog';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { readPendingUpdateMarker } from '@/store/update-flow-store';
 import { BrandIcon } from './brand-icon';
 import { DialogFrame } from './primitives/dialog-frame';

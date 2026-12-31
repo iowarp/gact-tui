@@ -19,7 +19,7 @@ import { useState, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { hintProps } from '@/lib/hover-hint';
 import { formatList } from '@/lib/locale-format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { linkEntryText } from './science-entry-text';
 import type { TraceStart } from './science-how-we-know';
 import type { ScienceVerticalSpace } from './science-map-layout';

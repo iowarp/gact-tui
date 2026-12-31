@@ -40,7 +40,7 @@ import { Button } from '@/components/ui/button';
 import { truncate } from '@/lib/format';
 import { questionTaskHandles, waitedTaskHandles } from './question-tool-presentation';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { flowRunTitle } from './flow-tool-presentation';
 import { taskFlow } from './task-flow-state';
 import { ClioInteractiveRow } from './interactive-row';

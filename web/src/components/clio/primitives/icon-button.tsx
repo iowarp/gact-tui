@@ -9,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useKeysPresentation, useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge, type HeldKeySide } from './key-chip';
 import { focusIsQuiet, focusMayRaiseName } from './quiet-focus';
 import { TOOLTIP_KEY } from './tooltip-key';

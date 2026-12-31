@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 export interface ItemRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'slot'> {
   /** 16px glyph in the first column (a provider logo, a plug, a skill spark). */

@@ -16,7 +16,7 @@ import {
   chosenSentence,
   opensNowSentence,
 } from '@/lib/plugin-question';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { APPROVE_TONE } from './approval-decision';
 import { AskButton, AskOptions, AskSection } from './ask-card';
 import { respondFromControl } from './interaction-control';

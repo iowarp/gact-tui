@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { Loader2Icon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 

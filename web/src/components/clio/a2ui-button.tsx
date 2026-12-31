@@ -4,7 +4,7 @@ import { ButtonApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { a2uiAccessibilityDescription, a2uiAccessibilityLabel } from './a2ui-accessibility';
 import { A2uiTooltip } from './a2ui-tooltip';
 

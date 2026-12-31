@@ -1,5 +1,5 @@
 import { formatDuration } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { StepList, type StepListStep } from './primitives/step-list';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';

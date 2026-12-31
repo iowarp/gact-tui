@@ -7,7 +7,7 @@ import { HelpIcon } from '@/lib/icon-vocabulary';
 import type { UnattendedTrustDraft } from '@/hooks/use-unattended-trust';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   AlertDialog,
   AlertDialogAction,

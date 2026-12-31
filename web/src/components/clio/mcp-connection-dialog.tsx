@@ -26,7 +26,7 @@ import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import { connectorStatus } from '@/lib/connector-presentation';
 import { formatStructuredError } from './settings-tools-section';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { EnvironmentTable } from './environment-table';
 import { SettingsSelectField } from './model-select-field';
 import { DialogFrame } from './primitives/dialog-frame';

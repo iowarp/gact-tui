@@ -2,7 +2,7 @@
 
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { createContext, type HTMLAttributes, useContext, useEffect } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 const formatDate = (date: Date, timeZone: string, options?: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(

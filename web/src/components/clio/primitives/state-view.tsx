@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from './icon-button';
 import { HeldKeyBadge } from './key-chip';
 import { RingSpinner } from './ring-spinner';

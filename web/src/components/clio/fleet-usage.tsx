@@ -1,7 +1,7 @@
 import type { AccountUsage, AccountUsageWindow, FleetSpend } from '@clio/core/v3';
 import { Progress } from '@/components/ui/progress';
 import { observedAgo, resetsIn, spendDetails, type UsageMode } from '@/lib/fleet-usage';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 import { formatNumber } from '@/lib/locale-format';
 

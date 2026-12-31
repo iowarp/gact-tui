@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useSaveOfferList } from '@/hooks/use-offer-list';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
 import { StateView } from './primitives/state-view';

@@ -3,7 +3,7 @@ import { ChevronDownIcon, CpuIcon } from 'lucide-react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import { type ClioModelOption, compactModelName } from '@/lib/model-options';
 import { providerLogoId } from '@/lib/provider-presentation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ClioModelPicker } from './model-picker';
 
 export interface SettingsSelectFieldProps

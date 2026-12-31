@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { formatBytes, formatCompactBytes } from '@/lib/format';
 import { splitForMiddleTruncation } from '@/lib/middle-truncate';
 import { isTextTruncated } from '@/lib/truncation';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { MetaValue } from './primitives/tag';
 import { ResourceLoading } from './resource-states';
 import { StateView } from './primitives/state-view';

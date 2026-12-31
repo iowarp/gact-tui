@@ -2,7 +2,7 @@ import type { WorkspaceReference } from '@clio/core/v3';
 import { createElement } from 'react';
 import { referenceKindLabel } from '@/lib/composer-reference-domain';
 import type { ContextReferenceBlock } from '@/lib/sent-inline-references';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { referenceKindIcon } from './composer-reference-presentation';
 import { t, ph } from '@lingui/core/macro';
 

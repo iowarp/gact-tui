@@ -6,7 +6,7 @@ import { isQuickFilterToken, quickFilters, toggleQuickFilter } from '@/lib/model
 import { useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { CascaderInput } from '@/components/reui/cascader/cascader-nav';
 import type { FacetChip, FacetTab } from '@/lib/model-facets';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   addModelFilterToken,
   filterTokenSuggestions,

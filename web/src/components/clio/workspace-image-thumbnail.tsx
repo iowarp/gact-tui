@@ -1,7 +1,7 @@
 import { FileClockIcon, FileXIcon } from 'lucide-react';
 import { useContext } from 'react';
 import { plural, ph, t } from '@lingui/core/macro';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { formatBytes } from '@/lib/format';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { NamedTooltip } from './primitives/icon-button';

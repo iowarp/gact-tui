@@ -18,7 +18,7 @@ import {
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { RetainViewState } from '@/lib/a2ui/retain-view-state';
 import { useRetainedState } from '@/lib/a2ui/retained-state';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { t, ph } from '@lingui/core/macro';
 
 /*

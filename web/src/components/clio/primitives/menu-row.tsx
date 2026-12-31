@@ -1,6 +1,6 @@
 import { memo, type KeyboardEvent, type ReactNode } from 'react';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { ShortcutKeys } from './key-chip';
 import { StatusIndicator, type StatusTone } from './status-indicator';
 import { Tag, type TagTone } from './tag';

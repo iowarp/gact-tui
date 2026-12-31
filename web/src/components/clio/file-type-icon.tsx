@@ -2,7 +2,7 @@ import { BoxIcon } from 'lucide-react';
 import { FileType } from '@/components/reui/file-type';
 import { fileIdentityType } from '@/lib/file-presentation';
 import { fileCategory } from '@/lib/artifact-categories';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /** Shared format identity; readable badges in rows and family glyphs in small controls. */
 export function FileTypeIcon({

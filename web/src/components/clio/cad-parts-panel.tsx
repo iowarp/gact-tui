@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EyeOffIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import type { MeshPart } from './mesh-viewport-mesh';
 
 /**

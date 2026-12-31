@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { PopoverTrigger } from '@/components/ui/popover';
 import { useSidebar } from '@/components/ui/sidebar';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { NamedTooltip } from '../primitives/icon-button';
 import { HeldKeyBadge } from '../primitives/key-chip';
 import { MachineDot, MachineStatusWord } from './machine-status';

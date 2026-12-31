@@ -7,7 +7,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { Input } from '@/components/ui/input';
 import { CircleAlertIcon } from 'lucide-react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { HostPathPicker } from './host-path-picker';
 import { InfoTip } from './info-tip';
 import { ObsidianAccountSettings } from './obsidian-account-settings';

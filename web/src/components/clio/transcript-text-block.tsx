@@ -5,7 +5,7 @@ import { GroundedMessageResponse } from './grounded-message-response';
 import { SentReferenceMessage } from './sent-reference-message';
 import { AGENT_PROSE_CLASS } from './agent-prose';
 import { ClioStreamingText } from './streaming-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { bindTranscriptText } from '@/lib/transcript-content-selection';
 import type { InlineReferenceBlock } from '@/lib/sent-inline-references';
 import { contentRevision } from '@/lib/content-revision';

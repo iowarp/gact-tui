@@ -24,7 +24,7 @@ import { ModelFitNotice } from './model-fit-notice';
 import { useComposerModelSelection } from './use-composer-model-selection';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
 import { useSpotterModelSelection } from '@/hooks/use-spotter-model-selection';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { COMPOSER_ATTACHMENT_MAX_BYTES } from '@/lib/composer-paste';
 import { formatBytes } from '@/lib/format';
 import { compactModelName, type ClioModelOption } from '@/lib/model-options';

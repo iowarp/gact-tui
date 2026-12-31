@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 
 /** A chart's title row: its heading and its actions. A dashboard chart adds its units caption. */
 export function ChartHeader({

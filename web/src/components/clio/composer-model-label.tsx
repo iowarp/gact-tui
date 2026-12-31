@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { type ClioModelOption, compactModelName, isVendorApi } from '@/lib/model-options';
 import { modelRouteName, providerLogoId } from '@/lib/provider-presentation';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { HeldKeyBadge } from './primitives/key-chip';
 import { TOOLTIP_KEY } from './primitives/tooltip-key';
 import { t } from '@lingui/core/macro';

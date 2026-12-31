@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { useSessionAgent } from '@/hooks/use-session-agent';
 import { DIALOG_FULL_WINDOW_LAYOUT } from '@/lib/dialog-sheet';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { AgentCompositionView } from './agent-composition-view';
 import { SessionSettingsView } from './session-settings-view';

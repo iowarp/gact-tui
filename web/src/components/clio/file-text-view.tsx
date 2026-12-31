@@ -12,7 +12,7 @@ import { MoreIcon } from '@/lib/icon-vocabulary';
 import { renderedFileText, textFileFormat, type TextFileFormat } from '@/lib/file-presentation';
 import { fileFormatLabel } from '@/lib/media-types';
 import { readNotebook } from '@/lib/notebook';
-import { cn } from '@/lib/utils';
+import { cn } from '@clio/view-kit/react/cn';
 import {
   DOCUMENT_MARKDOWN_CLASS_NAME,
   READ_TYPE_SCALE,
