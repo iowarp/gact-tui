@@ -26,7 +26,7 @@ export const responseFeedbackSchema = z.object({
 export const responseFeedbackStateSchema = z.object({
   feedback: responseFeedbackSchema.nullable(),
 });
-export type ResponseFeedback = z.infer<typeof responseFeedbackSchema>;
+
 export type ResponseFeedbackState = z.infer<typeof responseFeedbackStateSchema>;
 export interface RateResponseInput {
   feedback_id: string;

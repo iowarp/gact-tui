@@ -84,8 +84,6 @@ export const computeJobProgressSchema = z.object({
   percent: z.number(),
 });
 
-export type ComputeJobProgress = z.infer<typeof computeJobProgressSchema>;
-
 export const computeJobClockSchema = z.object({
   clock: z.string(),
   label: z.string(),

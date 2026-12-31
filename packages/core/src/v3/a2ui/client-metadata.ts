@@ -446,37 +446,6 @@ function combineMetadata(
 }
 
 /**
- * Merges `a2uiClientCapabilities` (only when unacknowledged or changed) and
- * `a2uiClientDataModel` (independently, whenever requested and present) into
- * an existing metadata object without mutating it. Caller-supplied keys win.
- */
-export function mergeA2uiClientMetadata(
-  sessionId: string,
-  base: Record<string, unknown> | undefined,
-  options: MergeA2uiClientMetadataOptions = {},
-): Record<string, unknown> | undefined {
-  const scope = options.scope ?? DEFAULT_CLIENT_METADATA_SCOPE;
-  const snapshot = currentA2uiClientMetadata(sessionId, scope);
-  const explicit = readExplicitClientCapabilities(base);
-  let capsToSend: A2uiClientCapabilitiesMetadata | undefined;
-  if (!explicit && snapshot.a2uiClientCapabilities) {
-    const currentSig = a2uiClientCapabilitiesSignature(snapshot.a2uiClientCapabilities);
-    const entry = sessionState(scope, sessionId);
-    if (entry?.acknowledgedSignature !== currentSig) {
-      const serverSig = snapshot.serverA2uiClientCapabilities
-        ? a2uiClientCapabilitiesSignature(snapshot.serverA2uiClientCapabilities)
-        : undefined;
-      if (serverSig === currentSig) {
-        confirmA2uiClientCapabilities(sessionId, snapshot.a2uiClientCapabilities, scope);
-      } else {
-        capsToSend = snapshot.a2uiClientCapabilities;
-      }
-    }
-  }
-  return combineMetadata(base, capsToSend, snapshot.a2uiClientDataModel, options.includeDataModel);
-}
-
-/**
  * Single shared Web/Desktop outbound metadata path used by every repository
  * door (`submitMessage`, `dispatchCommand`, `retryTurn`, `a2uiAction`,
  * `pluginTabAction`):
@@ -564,20 +533,6 @@ export async function prepareA2uiClientMetadata(
     metadata,
     confirm: sentSig ? () => confirmAtEpoch(scope, sessionId, sentSig, startEpoch) : noop,
   };
-}
-
-/**
- * Convenience wrapper around `prepareA2uiClientMetadata` returning only the
- * metadata object. Repository doors should prefer `prepareA2uiClientMetadata`
- * so capabilities are confirmed only after a successful 2xx response.
- */
-export async function resolveA2uiClientMetadata(
-  sessionId: string,
-  base: Record<string, unknown> | undefined,
-  options: ResolveA2uiClientMetadataOptions = {},
-): Promise<Record<string, unknown> | undefined> {
-  const prepared = await prepareA2uiClientMetadata(sessionId, base, options);
-  return prepared.metadata;
 }
 
 /** URL schemes the renderer allows for a resolved (post-binding) A2UI URL value. */

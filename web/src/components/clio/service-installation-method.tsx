@@ -27,27 +27,6 @@ function methods(service: ManagedServiceDefinition): Method[] {
     : ['native', 'container'];
 }
 
-/** A host-specific method summary shown before opening the installation form. */
-export function ServiceMethodAvailability({ service }: { service: ManagedServiceDefinition }) {
-  return (
-    <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-      {methods(service).map((method) => {
-        const rows = service.variants.filter((row) => installationMethod(row) === method);
-        const available = rows.some((row) => row.compatible);
-        return (
-          <span key={method} className={available ? 'text-foreground' : 'text-muted-foreground'}>
-            {available
-              ? t`${ph({ method: labels[method] })}: available`
-              : rows.length
-                ? t`${ph({ method: labels[method] })}: unavailable here`
-                : t`${ph({ method: labels[method] })}: not offered`}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 /** Select Native or Containers before configuring a variant; never change an installed method. */
 export function ServiceInstallationMethod({
   service,

@@ -102,17 +102,3 @@ export function decodeMcpAppReopen(value: unknown): McpAppReopenResult {
     },
   };
 }
-
-/** Saved calls in a session's metadata (`mcp_app_calls`), keyed by app instance. */
-export function savedMcpAppCalls(
-  metadata: Record<string, unknown> | undefined,
-): Record<string, McpAppSavedCall> {
-  const raw = metadata?.mcp_app_calls;
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const calls: Record<string, McpAppSavedCall> = {};
-  for (const [key, value] of Object.entries(raw)) {
-    const parsed = savedCallSchema.safeParse(value);
-    if (parsed.success) calls[key] = parsed.data as McpAppSavedCall;
-  }
-  return calls;
-}

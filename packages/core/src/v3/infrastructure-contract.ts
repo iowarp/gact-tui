@@ -85,14 +85,12 @@ export const gpuFactSchema = z.object({
 
 export const DESKTOP_KINDS = ['none', 'x11', 'wayland', 'windows', 'macos'] as const;
 export const desktopKindSchema = forwardCompatibleEnum(DESKTOP_KINDS);
-export type DesktopKind = z.infer<typeof desktopKindSchema>;
 
 /** The graphical session on a target, and whether a process CLIO starts there can reach it. */
 export const desktopFactSchema = z.object({
   kind: desktopKindSchema,
   reachable: z.boolean().catch(false),
 });
-export type DesktopFact = z.infer<typeof desktopFactSchema>;
 
 export const targetFactsSchema = z.object({
   target_id: z.string(),
@@ -402,16 +400,6 @@ export const operationLogLineSchema = z.object({
   step: nullishNumber,
 });
 
-/** `GET /v1/infrastructure/operations/{id}/log?after=&limit=`. */
-export const operationLogPageSchema = z.object({
-  operation_id: z.string(),
-  state: z.string(),
-  lines: z.array(operationLogLineSchema.extend({ id: z.number(), at: z.string().default('') })),
-  next_cursor: z.number(),
-  truncated: z.boolean().default(false),
-  complete: z.boolean().default(false),
-});
-
 /** The progress part of an operation, as `operation.progress` publishes it. */
 export const operationProgressPatchSchema = infrastructureOperationSchema
   .pick({
@@ -494,7 +482,7 @@ export type GpuFact = z.infer<typeof gpuFactSchema>;
 export type ServerParameter = z.infer<typeof serverParameterSchema>;
 export type EffectiveParameter = z.infer<typeof effectiveParameterSchema>;
 export type OwnedResource = z.infer<typeof ownedResourceSchema>;
-export type ServiceAccess = z.infer<typeof serviceAccessSchema>;
+
 export type ManagedServiceDefinition = z.infer<typeof managedServiceDefinitionSchema>;
 export type ServiceObservation = z.infer<typeof serviceObservationSchema>;
 export type ManagedServiceCatalog = z.infer<typeof managedServiceCatalogSchema>;
@@ -504,9 +492,9 @@ export type OperationStepState = z.infer<typeof operationStepStateSchema>;
 export type OperationStepProgress = z.infer<typeof operationStepProgressSchema>;
 export type OperationReuse = z.infer<typeof operationReuseSchema>;
 export type OperationLogLine = z.infer<typeof operationLogLineSchema>;
-export type OperationLogPage = z.infer<typeof operationLogPageSchema>;
+
 export type OperationProgressPatch = z.infer<typeof operationProgressPatchSchema>;
-export type VersionConflictDetail = z.infer<typeof versionConflictDetailSchema>;
+
 export type ExternalServiceConnection = z.infer<typeof externalServiceConnectionSchema>;
 
 export type CreateInfrastructureTargetInput = {
@@ -537,11 +525,4 @@ export type ServiceActionInput = {
     | 'verify';
   variant_id: string;
   configuration: Record<string, string>;
-};
-
-export type ExternalServiceConnectionInput = {
-  service_id: string;
-  label: string;
-  url: string;
-  credential_ref?: string;
 };

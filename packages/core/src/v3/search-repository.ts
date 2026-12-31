@@ -8,13 +8,6 @@ import { PromptRepository } from './prompt-repository.js';
  */
 const MEMORY_SEARCH_LIMIT = 50;
 
-export interface MessageSearchHit {
-  message_id: string;
-  part_id?: string;
-  snippet: string;
-  score?: number;
-}
-
 export interface MemorySearchHit {
   session_id: string;
   session_title: string;
@@ -36,13 +29,6 @@ export interface MemorySearchResult {
   searched_sessions: string[];
   hits: MemorySearchHit[];
   metadata: Record<string, unknown>;
-}
-
-export interface ContextSearchResult {
-  session_id: string;
-  query: string;
-  semantic: boolean;
-  hits: Array<{ scope: string; score: number }>;
 }
 
 const memorySearchSchema = z.object({

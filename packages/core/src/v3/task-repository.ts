@@ -184,7 +184,7 @@ const taskObservationSchema = z
   .passthrough();
 
 export type ObservedTaskChunk = z.infer<typeof observedChunkSchema>;
-export type ObservedTask = z.infer<typeof observedTaskSchema>;
+
 export type TaskObservation = z.infer<typeof taskObservationSchema>;
 
 export type SessionCoordinationGrant = z.infer<typeof coordinationGrant>;

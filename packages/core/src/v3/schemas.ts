@@ -159,46 +159,7 @@ export const operationalRunStateSchema = z
     return runStateSchema.parse(value);
   });
 
-export const operationalRunSchema = z.object({
-  progress: z.record(z.string(), z.unknown()).optional(),
-  task_kind: z.string().optional(),
-  description: z.string().optional(),
-  cancel_requested: z.boolean().optional(),
-  supported_actions: z.array(z.string()).optional(),
-  handle_id: z.string(),
-  task_id: z.string(),
-  run_label: z.string(),
-  live_state: operationalRunStateSchema,
-  status: z.string(),
-  protocol_status: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  status_reason: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  host: z.string(),
-  placement: z.string(),
-  parent_session_id: z.string(),
-  child_session_id: z
-    .string()
-    .nullish()
-    .transform((value) => value || undefined),
-  created_at: z.string(),
-  updated_at: z.string(),
-  detached: z.boolean(),
-  source: forwardCompatibleEnum(['agent_task', 'mcp_task', 'relay_job']),
-  ticker: z.object({
-    state: operationalRunStateSchema,
-    updated_at: z.string(),
-    path: z.string().optional(),
-  }),
-});
-
 export const conversationModeSchema = forwardCompatibleEnum(['science', 'coding']);
-
-export type ConversationMode = z.infer<typeof conversationModeSchema>;
 
 export const sessionSchema = z.object({
   id: z.string(),
@@ -386,40 +347,6 @@ export const workspaceFileEntrySchema = z.object({
   // A typed reason (e.g. "sandbox_child_cache") the server never walked this
   // directory's contents — the folder itself is still listed, just empty.
   redacted: z.string().optional(),
-});
-
-export const relayStatusSchema = z.object({
-  configured: z.boolean(),
-  mcp_url: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  http_url: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  credential_configured: z.boolean().optional(),
-  configuration_scope: forwardCompatibleEnum(['none', 'server', 'agent_run']).optional(),
-  can_manage: z.boolean().optional(),
-  host: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  reachable: z
-    .boolean()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  checked_at: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  reason: z
-    .string()
-    .nullish()
-    .transform((value) => value ?? undefined),
-  detail: z.string().optional(),
-  credential_location: optionalCredentialLocationSchema,
-  details: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const toolCatalogItemSchema = z.object({

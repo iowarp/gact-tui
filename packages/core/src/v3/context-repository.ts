@@ -3,17 +3,6 @@ import type { ContextSnapshot } from './domain.js';
 import { contextStateSchema } from './schemas.js';
 import { SearchRepository } from './search-repository.js';
 
-export interface SessionContextPolicy {
-  session_id: string;
-  memory_scope: 'session';
-  writable_scope: 'session';
-  cross_session_read_available: boolean;
-  cross_session_read_endpoint?: string;
-  requires_user_consent: boolean;
-  notes: string[];
-  metadata: Record<string, unknown>;
-}
-
 export interface ContextPreferences {
   session_id: string;
   automatic_compaction: boolean;

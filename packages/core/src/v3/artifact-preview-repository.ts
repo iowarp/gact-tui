@@ -9,34 +9,6 @@ import {
 } from './artifact-grid-schemas.js';
 import { ProviderRepository } from './provider-repository.js';
 
-const previewValueSchema = z.union([z.string(), z.null()]);
-const artifactTablePreviewSchema = z
-  .object({
-    artifact_id: z.string(),
-    name: z.string(),
-    columns: z.array(z.string()),
-    rows: z.array(z.record(previewValueSchema)),
-    total_rows: z.number().int().nonnegative(),
-    sampled_rows: z.number().int().nonnegative(),
-    truncated: z.boolean(),
-  })
-  .superRefine((value, context) => {
-    if (value.sampled_rows !== value.rows.length) {
-      context.addIssue({
-        code: 'custom',
-        message: 'sampled_rows does not match the returned row count',
-      });
-    }
-    if (value.total_rows < value.sampled_rows) {
-      context.addIssue({
-        code: 'custom',
-        message: 'total_rows is smaller than sampled_rows',
-      });
-    }
-  });
-
-export type ArtifactTablePreview = z.infer<typeof artifactTablePreviewSchema>;
-
 /** A JSON scalar a table-query filter compares against. */
 export type TableQueryScalar = string | number | boolean;
 
@@ -264,7 +236,7 @@ const streamContentSchema = z.object({
 });
 
 export type StreamEntry = z.infer<typeof streamEntrySchema>;
-export type StreamDescription = z.infer<typeof streamDescriptionSchema>;
+
 export type StreamContent = z.infer<typeof streamContentSchema>;
 
 export class ArtifactPreviewRepository extends ProviderRepository {

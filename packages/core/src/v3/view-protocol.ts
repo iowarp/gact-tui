@@ -255,7 +255,6 @@ export const viewOffReasonValues = [
   'saved_copy',
 ] as const;
 export const viewOffReasonSchema = z.enum(viewOffReasonValues);
-export type ViewOffReason = z.infer<typeof viewOffReasonSchema>;
 
 /** A request this opening refuses with `off`, so a page can leave its control out. */
 export const viewOffSchema = fromClio({ request: z.string(), reason: viewOffReasonSchema });
@@ -924,4 +923,3 @@ export function viewMessageTransfers(message: unknown): ArrayBuffer[] {
 export const viewFrameEnvelopeSchema = z
   .object({ opening: z.string().min(1), message: z.object({}).passthrough() })
   .strict();
-export type ViewFrameEnvelope = z.infer<typeof viewFrameEnvelopeSchema>;

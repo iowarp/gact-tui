@@ -50,7 +50,6 @@ export const pluginViewTabSchema = z.object({
   /** The schemes of links that open it, at the place the rest of the address names. */
   links: z.array(z.string()).default([]),
 });
-export type PluginViewTab = z.infer<typeof pluginViewTabSchema>;
 
 export const viewerOriginValues = [
   /** Ships with CLIO. */
@@ -65,7 +64,6 @@ export const viewerOriginValues = [
   'project',
 ] as const;
 export const viewerOriginSchema = z.enum(viewerOriginValues);
-export type ViewerOrigin = z.infer<typeof viewerOriginSchema>;
 
 /** A file name with `*` and `?`, matched against the name alone, ignoring case. */
 export const viewerFilePatternSchema = z
@@ -135,7 +133,6 @@ export const viewEngineNameSchema = z.enum([
   'safari',
   'other',
 ]);
-export type ViewEngineName = z.infer<typeof viewEngineNameSchema>;
 
 /** The engine an opening is for, which decides how well it is contained. */
 export const viewEngineSchema = z
@@ -214,7 +211,6 @@ export const viewScopeValues = [
   'workspace',
 ] as const;
 export const viewScopeSchema = z.enum(viewScopeValues);
-export type ViewScope = z.infer<typeof viewScopeSchema>;
 
 const openingId = z.string().regex(/^[A-Za-z0-9_-]{22,128}$/u);
 /**
@@ -382,7 +378,6 @@ export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
 
 /** `view.access.settled`: that question is over. */
 export const viewAccessSettledSchema = z.object({ opening: openingId });
-export type ViewAccessSettled = z.infer<typeof viewAccessSettledSchema>;
 
 /**
  * What the person answered. A yes to a plugin's own access is kept with their trust of it; one to
@@ -521,25 +516,6 @@ export const viewToolProgressSchema = z.object({
   total: z.number().nullable(),
   message: z.string().nullable(),
 });
-export type ViewToolProgress = z.infer<typeof viewToolProgressSchema>;
-
-export const viewOpeningRefusalValues = [
-  /** The plugin is off, removed or not trusted. */
-  'view_plugin_off',
-  /** The plugin has no such view for this placement. */
-  'view_not_found',
-  /** The tab works in a conversation alone, and it was opened without one. */
-  'view_needs_conversation',
-  'view_file_not_found',
-  /** The viewer's patterns do not match the file's name. */
-  'view_file_not_matched',
-  /** The page file is missing from the installed version. */
-  'view_page_missing',
-  /** CLIO is open at an address no content policy can name, such as `[::1]`. */
-  'view_address_unsupported',
-] as const;
-/** The error codes of the opening route. */
-export type ViewOpeningRefusal = (typeof viewOpeningRefusalValues)[number];
 
 // -- which viewer opens a file ---------------------------------------------------------
 

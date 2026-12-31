@@ -56,16 +56,6 @@ export function onComposerRowDegraded(listener: ComposerRowListener): () => void
   };
 }
 
-/** The refusals recorded so far, oldest first. */
-export function composerRowDegradations(): readonly ComposerRowDegradation[] {
-  return retained;
-}
-
-/** Clears the retained refusals. For a test or a deliberate session reset. */
-export function clearComposerRowDegradations(): void {
-  retained = [];
-}
-
 function report(degradation: ComposerRowDegradation): void {
   retained = [...retained, degradation].slice(-MAX_RETAINED_DEGRADATIONS);
   for (const listener of listeners) listener(degradation);

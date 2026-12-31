@@ -78,7 +78,7 @@ export const EFFECTIVE_CONTEXT_CHOICE_KEY = 'effective.context_choice';
 
 export type ContextChoice = z.infer<typeof contextChoiceSchema>;
 export type ContextStrategyInfo = z.infer<typeof contextStrategyInfoSchema>;
-export type FitToGpu = z.infer<typeof fitToGpuSchema>;
+
 export type ContextControls = z.infer<typeof contextControlsSchema>;
 export type ContextSizingSpec = z.infer<typeof contextSizingSpecSchema>;
 

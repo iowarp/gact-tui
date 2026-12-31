@@ -10,10 +10,6 @@ import type { ArtifactReview, DocumentAnchor } from './document-domain.js';
 /** How one mark points at its target. */
 export type CommentMode = 'text' | 'region' | 'element';
 
-export type CommentThreadStatus = ArtifactReview['status'];
-
-export type ThreadAnchorState = 'current' | 'moved' | 'outdated';
-
 /** One mark the person made, before it is sent. */
 export interface CommentMarkInput {
   /** `S1`, `S2`, ...; the server keeps it when it is free on the version. */

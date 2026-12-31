@@ -22,16 +22,12 @@ export const configSourceSchema = z.enum([
   'default',
 ]);
 
-export type ConfigSource = z.infer<typeof configSourceSchema>;
-
 export const effectivePolicyKeyEntrySchema = z.object({
   value: z.unknown(),
   source: configSourceSchema,
   locked: z.boolean(),
   reason: z.string().nullable(),
 });
-
-export type EffectivePolicyKeyEntry = z.infer<typeof effectivePolicyKeyEntrySchema>;
 
 export const effectivePolicyResponseSchema = z.object({
   managed: z.boolean(),
@@ -76,18 +72,6 @@ export interface WirePreviewRequest {
 export const wirePreviewComparisonSchema = z.custom<WirePreviewComparison>(
   (value) => typeof value === 'object' && value !== null && 'event_type' in value,
 );
-
-export const provenancePruneResultSchema = z
-  .object({
-    store: z.string(),
-    skipped: z.boolean(),
-    reason: z.string().optional(),
-    deleted_files: z.number().int().nonnegative().default(0),
-    reclaimed_bytes: z.number().nonnegative().default(0),
-  })
-  .passthrough();
-
-export type ProvenancePruneResult = z.infer<typeof provenancePruneResultSchema>;
 
 export const telemetryRuntimeStatusSchema = z
   .object({
@@ -148,14 +132,6 @@ export const otelHealthResponseSchema = z.object({
 });
 
 export type OtelHealthResponse = z.infer<typeof otelHealthResponseSchema>;
-
-export const orgPolicyResponseSchema = z.object({
-  managed: z.boolean(),
-  assigned_ring: z.string().default('general'),
-  envelope: z.custom<PolicyEnvelope>().nullable().default(null),
-});
-
-export type OrgPolicyResponse = z.infer<typeof orgPolicyResponseSchema>;
 
 export const orgCaseReportReceiptSchema = z.object({
   report_id: z.string(),

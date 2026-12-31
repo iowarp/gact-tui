@@ -145,7 +145,6 @@ export const pluginOnlineLineSchema = z.object({
   /** The tool server that is there; empty for the plugin's own code and pages. */
   server: z.string().default(''),
 });
-export type PluginOnlineLine = z.infer<typeof pluginOnlineLineSchema>;
 
 /** One behavior: the author's words, and every fact about it. */
 export const pluginBehaviorLineSchema = z.object({
@@ -187,7 +186,6 @@ export const pluginNamesLineSchema = z.object({
   titles: z.record(z.string(), z.string()).default({}),
   files: names.default([]),
 });
-export type PluginNamesLine = z.infer<typeof pluginNamesLineSchema>;
 
 const knownLineSchemas = [
   z.object({ kind: z.literal('sees'), ...callFilter }),
@@ -349,4 +347,3 @@ export const pluginReviewCardSchema = z.object({
   /** How well the asking app's engine keeps its page in; null: it has none. */
   containment: viewContainmentSchema.nullable().default(null),
 });
-export type PluginReviewCard = z.infer<typeof pluginReviewCardSchema>;

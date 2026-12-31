@@ -71,5 +71,3 @@ export const GACT_V3_EVENT_TYPES = [
   'view.reload',
   'workspace.upserted',
 ] as const;
-
-export type GactV3EventType = (typeof GACT_V3_EVENT_TYPES)[number];

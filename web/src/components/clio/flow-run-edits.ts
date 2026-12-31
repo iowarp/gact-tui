@@ -272,28 +272,6 @@ export function editSentence(edit: WorkflowEdit): string {
   }
 }
 
-/** What became of a change, in words; a rejection's typed reason is shown beside it. */
-export function editOutcomeText(edit: WorkflowEdit): string {
-  switch (edit.outcome) {
-    case 'proposed':
-      return t({ message: 'proposed', context: 'workflow change' });
-    case 'awaiting':
-      return t`awaiting your approval`;
-    case 'added':
-      return t({ message: 'added', context: 'workflow change' });
-    case 'approved':
-      return t`added after you approved it`;
-    case 'declined':
-      return t`not added: you declined it`;
-    case 'rejected':
-      return t`not added: ${ph({ reason: rejectionText(edit.reason ?? '') })}`;
-    case 'cancelled':
-      return t`cancelled before it ran`;
-    case 'cancel_refused':
-      return t`cancel refused: ${ph({ reason: rejectionText(edit.reason ?? '') })}`;
-  }
-}
-
 function rejectionText(reason: string): string {
   if (reason === 'max_added_reached') return t`the workflow reached its limit of added steps`;
   if (reason === 'target_not_allowed') return t`the workflow does not allow that agent`;
