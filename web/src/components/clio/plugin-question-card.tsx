@@ -88,7 +88,7 @@ function ReadQuestion({
   const [changed, markRead] = useChangedSinceOpened(question);
   const [codeOpen, setCodeOpen] = useState(false);
   const [comment, setComment] = useState('');
-  const [appliesTo, setAppliesTo] = useState(asked.applies_to);
+  const [appliesTo, setAppliesTo] = useState(asked.proposed ?? asked.applies_to);
   const choices = question.applies_to_choices;
   const [opens, setOpens] = useState<readonly string[]>([]);
   const taken = question.opens.filter(({ now }) => now !== 'text');
@@ -97,7 +97,12 @@ function ReadQuestion({
   const answers = {
     answers: question.answers,
     disabled,
-    scope: { choices, value: appliesTo, onChange: setAppliesTo },
+    scope: {
+      choices,
+      proposed: question.proposed ?? undefined,
+      value: appliesTo,
+      onChange: setAppliesTo,
+    },
     opens: { choices: taken, value: opens, onChange: setOpens },
     onAnswer: ({ action, input }: PluginQuestionAnswer) => {
       const chosen =

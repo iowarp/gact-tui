@@ -15,6 +15,7 @@ import {
   APPLIES_TO_ORDER,
   chosenSentence,
   opensNowSentence,
+  proposedSentence,
 } from '@/lib/plugin-question';
 import { cn } from '@clio/view-kit/react/cn';
 import { APPROVE_TONE } from './approval-decision';
@@ -36,6 +37,8 @@ const ANSWERS: Record<string, string> = {
 /** Where the plugin is to be used, chosen as it is accepted. */
 export interface PluginScopeChoice {
   choices: readonly PluginAppliesTo[];
+  /** The choice the agent proposes, selected until the person takes another. */
+  proposed?: PluginAppliesTo;
   value: PluginAppliesTo;
   onChange: (value: PluginAppliesTo) => void;
 }
@@ -131,6 +134,7 @@ function OpensChoice({
 
 function ScopeChoice({
   choices,
+  proposed,
   value,
   onChange,
   disabled,
@@ -172,6 +176,7 @@ function ScopeChoice({
         </Select>
       </div>
       <p aria-live="polite" className="text-muted-foreground" id={`${id}-means`}>
+        {proposed === value ? `${proposedSentence(value)} ` : null}
         {chosenSentence(value)}
       </p>
     </AskSection>
