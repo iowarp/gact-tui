@@ -60,14 +60,16 @@ interface GroupChild {
   name: string;
   kind: string;
   shape?: number[] | null;
-  type?: { dtype?: string };
+  /** A compound type's is an object, one entry for each field. */
+  type?: { dtype?: unknown };
 }
 
 const DTYPE_KINDS: Record<string, string> = { i: 'int', u: 'uint', f: 'float', c: 'complex' };
 
 /** `<i4` → `int32`: h5grove reports numpy's byte-order notation, readers expect the type. */
-export function readableDtype(dtype: string | undefined): string | undefined {
-  const match = dtype?.match(/^[<>|=]?([iufcb])(\d+)$/u);
+export function readableDtype(dtype: unknown): string | undefined {
+  if (typeof dtype !== 'string') return dtype ? 'compound' : undefined;
+  const match = dtype.match(/^[<>|=]?([iufcb])(\d+)$/u);
   if (!match) return dtype;
   const [, kind, bytes] = match;
   if (kind === 'b') return 'bool';
