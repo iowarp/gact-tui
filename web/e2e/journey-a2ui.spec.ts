@@ -14,6 +14,7 @@ import {
   scriptModel,
   send,
   registerRealStack,
+  removeBasicCatalog,
 } from './real-stack';
 
 /*
@@ -179,4 +180,11 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
   const restarted = await log.locator('[data-mcp-app]').last().getAttribute('data-mcp-app');
   expect(restarted).toBeTruthy();
   expect(restarted).not.toBe(firstApp);
+});
+
+// The person's plugins and servers are the stack's, which the other specs share.
+test.afterAll(async ({ request }) => {
+  await removeBasicCatalog(request);
+  const removed = await request.delete(`${agentUrl}/v1/mcp/configuration/timeline`);
+  expect(removed.ok(), await removed.text()).toBe(true);
 });

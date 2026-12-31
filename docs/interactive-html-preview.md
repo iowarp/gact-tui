@@ -81,6 +81,5 @@ the real backend renderer on port 8198, set `CLIO_REVIEW_EVIDENCE` to an owned
 output directory, then run:
 
 ```powershell
-pnpm --filter @clio/workspace exec playwright test -c tests/review/webgl-playwright.config.ts
 pnpm --filter @clio/workspace exec playwright test -c tests/review/html-responsive-playwright.config.ts
 ```
