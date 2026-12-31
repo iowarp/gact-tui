@@ -10,6 +10,7 @@ import { A2uiMarkdownBody } from '../a2ui/a2ui-markdown-body.js';
 import type { A2uiDataSource, A2uiHost } from '../a2ui/host.js';
 import { ViewRequestError, type View } from '../client.js';
 import { Button } from '../react/button.js';
+import { cn } from '../react/cn.js';
 import { formatBytes } from '../react/format.js';
 import { queryDelimited } from './a2ui-tables.js';
 
@@ -117,7 +118,10 @@ export function pageA2uiHost(view: View): A2uiHost {
     agentName: t`Agent`,
     parts: {
       Markdown: ({ children, className }) => (
-        <A2uiMarkdownBody className={className} text={children} />
+        <A2uiMarkdownBody
+          className={cn('[&_ol]:list-decimal [&_ul]:list-disc', className)}
+          text={children}
+        />
       ),
       ArtifactCard: ({ artifact, onOpen }) => (
         <Button

@@ -10,7 +10,10 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"],
     // The macros of a translated message import the instance of where they run.
-    "paths": { "@/i18n/instance": ["./src/page/i18n.ts"] }
+    "paths": {
+      "@/i18n/instance": ["./src/page/i18n.ts"],
+      "@maplibre": ["./node_modules/maplibre-gl/dist/maplibre-gl.d.ts"]
+    }
   },
   "include": ["src/**/*", "vite.config.ts", "vite.react.config.ts"]
 }

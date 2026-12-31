@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { dracoDecoder } from './scripts/draco.ts';
 import { pageLanguages } from './scripts/languages.ts';
+import { mapWorker } from './scripts/map-worker.ts';
 import { pageTranslations } from './scripts/translations.ts';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -23,13 +24,18 @@ export default defineConfig({
     pageTranslations(getConfig({ configPath })),
     dracoDecoder(),
     pageLanguages(),
+    mapWorker(),
   ],
-  resolve: { alias: {
-      '@/i18n/instance': here('./src/page/i18n.ts'),
-      '@/i18n/react': here('./src/page/i18n-react.tsx'),
+  resolve: {
+    alias: [
+      { find: '@/i18n/instance', replacement: here('./src/page/i18n.ts') },
+      { find: '@/i18n/react', replacement: here('./src/page/i18n-react.tsx') },
       // A script of a page loads no stylesheet: the map's is in `view-kit-a2ui.css`.
-      'maplibre-gl/dist/maplibre-gl.css': here('./src/page/no-style.ts'),
-    } },
+      { find: 'maplibre-gl/dist/maplibre-gl.css', replacement: here('./src/page/no-style.ts') },
+      { find: /^maplibre-gl$/u, replacement: here('./src/page/maplibre.ts') },
+      { find: '@maplibre', replacement: here('./node_modules/maplibre-gl/dist/maplibre-gl.mjs') },
+    ],
+  },
   build: {
     target: 'es2022',
     // CLIO shows a page in a current engine: `light-dark()` stays as written.
