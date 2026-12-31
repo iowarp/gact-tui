@@ -29,8 +29,8 @@ function currentDeviceScale(): number {
 }
 
 /**
- * Shared workbench embed host used by every embedded viewer (MCP Apps such as Burette,
- * HDF5/h5web, and the live shared browser hosting marimo and HTML).
+ * Shared workbench embed host used by every embedded viewer (MCP Apps such as Burette, the pages
+ * of plugins, and the live shared browser hosting marimo and HTML).
  *
  * Guarantees one layout, resize, and theming contract:
  * - fills the available workbench space when `fill` is true (never a fixed box);
