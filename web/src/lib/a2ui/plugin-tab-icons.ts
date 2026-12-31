@@ -1,5 +1,6 @@
 import {
   ActivityIcon,
+  AudioLinesIcon,
   BarChart3Icon,
   BoxIcon,
   CalendarIcon,
@@ -39,6 +40,7 @@ import { SettingsIcon } from '@clio/view-kit/react/icon-vocabulary';
  */
 const PLUGIN_TAB_ICONS = new Map<string, LucideIcon>([
   ['activity', ActivityIcon],
+  ['audio-lines', AudioLinesIcon],
   ['bar-chart', BarChart3Icon],
   ['bar-chart-3', BarChart3Icon],
   ['box', BoxIcon],
