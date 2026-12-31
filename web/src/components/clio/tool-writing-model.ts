@@ -27,7 +27,7 @@ export function writtenField(tool: ToolInvocation): ToolWritingField | undefined
   const main = mainArguments(tool.name);
   return main.length
     ? fields.findLast((field) => main.includes(field.path[0]!))
-    : fields.findLast((field) => field.length > 0);
+    : fields.findLast((field) => field.length > 0 && !field.path[0]!.startsWith('_'));
 }
 
 /** Whether what is written is worth a window of its own under the row. */
