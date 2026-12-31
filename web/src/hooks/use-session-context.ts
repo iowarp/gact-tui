@@ -1,3 +1,4 @@
+import { reportFailure } from '@/lib/behavior-refusal';
 import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-resource-loading';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -94,7 +95,7 @@ export function useSessionContext(
           })
         : true;
       if (isLatest && canInvalidateEndpointCache(context?.origin)) {
-        toast.error(t`Context could not be compacted`, { description: error.message });
+        reportFailure(t`Context could not be compacted`, error);
       }
     },
   });

@@ -17,6 +17,7 @@ import { useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { useDraftAgentChange, type DraftAgent } from '@/hooks/use-draft-agent-change';
 import { usePluginChange, type PluginChange } from '@/hooks/use-plugin-change';
 import { useInstalledAgents, usePluginCatalog } from '@/hooks/use-session-agent';
+import { reportFailure } from '@/lib/behavior-refusal';
 import { cardNeedsWords } from '@/lib/discover-card';
 import { agentDisplayName, resolvedPluginName } from '@/lib/plugin-presentation';
 import { queryKeys } from '@/lib/query-keys';
@@ -108,7 +109,7 @@ export function AgentCompositionView({
           });
       },
       onError: (error) =>
-        toast.error(t`Unable to compact this conversation`, { description: error.message }),
+        reportFailure(t`Unable to compact this conversation`, error),
     });
   return (
     <AgentComposition

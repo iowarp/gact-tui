@@ -1,4 +1,5 @@
 import type { CheckpointRewind } from '@clio/core/v3';
+import { reportFailure } from '@/lib/behavior-refusal';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { codeWorktreeWorkspaceId } from '@/components/clio/code/code-api';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
@@ -157,7 +158,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     error: Error,
   ) => {
     if (!canApplySessionUi(origin)) return;
-    toast.error(title, { description: error.message });
+    reportFailure(title, error);
   };
 
   const invalidateOriginSession = async (

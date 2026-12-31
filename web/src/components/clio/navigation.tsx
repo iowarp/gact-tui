@@ -1,4 +1,5 @@
 import type { AgentEntry, Session, Workspace } from '@clio/core/v3';
+import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import {
   memo,
@@ -214,6 +215,10 @@ const ClioNavigationView = memo(function ClioNavigationView({
       })
       .catch((reason: unknown) => {
         if (!canApplyLiveUi(origin)) return;
+        if (behaviorRefusal(reason)) {
+          reportFailure('', reason);
+          return;
+        }
         console.error('Navigation action failed', reason);
         toast.error(reason instanceof Error ? reason.message : String(reason), {
           duration: Infinity,

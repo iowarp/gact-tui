@@ -12,6 +12,7 @@ import { StateView } from './primitives/state-view';
 import { SessionSettingsModels } from './session-settings-models';
 import { SamplingSettings, TurnTimeoutSetting } from './session-settings-numbers';
 import { SessionSettingsTools } from './session-settings-tools';
+import { BehaviorsSetting } from './session-settings-behaviors';
 import { UnattendedTrustSetting } from './session-settings-trust';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
@@ -94,6 +95,7 @@ export function SessionSettingsView({
         </Alert>
       ) : null}
       <SessionSettingsTools {...rows} resolution={resolution} sessionId={sessionId} />
+      <BehaviorsSetting sessionId={sessionId} />
       <UnattendedTrustSetting {...rows} />
       <SessionSettingsModels {...rows} resolution={resolution} />
       <SettingsGroupLabel>{t`Sampling and time`}</SettingsGroupLabel>

@@ -6,6 +6,7 @@ import { ActivityBody, ActivityDisclosure, ActivityNest, ActivityRow } from './a
 import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { humanizeProtocolValue } from './presentation-labels';
+import { BehaviorNotice, isBehaviorNotice } from './behavior-notice';
 import { GoalNotice } from './goal-notice';
 import { MODEL_STALL_SOURCE } from './model-stall';
 import { ModelStallNotice } from './model-stall-notice';
@@ -299,6 +300,7 @@ function CompactionFailure({
 export function TranscriptNotice({ block }: { block: NoticeBlock }) {
   if (block.source === 'goal') return <GoalNotice block={block} />;
   if (block.source === MODEL_STALL_SOURCE) return <ModelStallNotice block={block} />;
+  if (isBehaviorNotice(block)) return <BehaviorNotice block={block} />;
   if (block.source === 'compaction_failed') {
     return <CompactionFailure code={block.code} message={block.text} trigger={block.trigger} />;
   }

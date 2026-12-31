@@ -1,5 +1,6 @@
 import type { Session } from '@clio/core/v3';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
 import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { canForkSession } from '@/lib/session-state';
@@ -7,7 +8,12 @@ import { ClioSessionActions } from './session-actions';
 import { ClioDownloadsButton } from './downloads-button';
 import type { ClioSessionActionsProps } from './session-actions';
 import { WorkspaceCrumbMark } from './workspace-mark';
+import { BehaviorModeChip } from './behavior-mode-chip';
 import { t, ph } from '@lingui/core/macro';
+
+const PluginActivityWindow = lazy(() =>
+  import('./plugin-activity').then((module) => ({ default: module.PluginActivityWindow })),
+);
 
 export interface ClioSessionContextBarProps {
   session?: Session;
@@ -42,6 +48,7 @@ export function ClioSessionContextBar({
   onUndo,
 }: ClioSessionContextBarProps) {
   const title = session?.title ?? t`Session unavailable`;
+  const [activity, setActivity] = useState(false);
   return (
     <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
       {parentSession ? (
@@ -80,6 +87,7 @@ export function ClioSessionContextBar({
             onCompact={onCompact}
             onFork={canForkSession(session) ? onFork : undefined}
             onOpenSystemTerminal={onOpenSystemTerminal}
+            onPluginActivity={session ? () => setActivity(true) : undefined}
             onShare={onShare}
             onUndo={onUndo}
             title={session?.title ?? t`session`}
@@ -118,7 +126,15 @@ export function ClioSessionContextBar({
           />
         </h1>
       </nav>
+      {session ? (
+        <BehaviorModeChip onOpen={() => setActivity(true)} sessionId={session.id} />
+      ) : null}
       <ClioDownloadsButton />
+      {session && activity ? (
+        <Suspense fallback={null}>
+          <PluginActivityWindow onOpenChange={setActivity} open sessionId={session.id} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

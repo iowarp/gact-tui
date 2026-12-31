@@ -1,7 +1,8 @@
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
+import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
-import { ExternalLinkIcon } from 'lucide-react';
+import { ExternalLinkIcon, WandSparklesIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -48,6 +50,8 @@ export interface ClioSessionActionsProps {
   /** Secondary escape hatch to the OS's own terminal app. Undefined hides
    * the menu item (browser hosts, or a workspace with no known path). */
   onOpenSystemTerminal?: () => Promise<void>;
+  /** Shows what plugins do by themselves in the conversation, and what they did. */
+  onPluginActivity?: () => void;
   onShare: (ttlSeconds: number) => Promise<string>;
   onUndo: () => Promise<void>;
   /**
@@ -91,6 +95,7 @@ export function ClioSessionActions({
   onFork,
   onCompact,
   onOpenSystemTerminal,
+  onPluginActivity,
   onShare,
   onUndo,
 }: ClioSessionActionsProps) {
@@ -142,7 +147,9 @@ export function ClioSessionActions({
         await action();
         if (canApplyLiveUi(origin)) toast.success(success);
       } catch (reason) {
-        if (canApplyLiveUi(origin)) {
+        if (canApplyLiveUi(origin) && behaviorRefusal(reason)) {
+          reportFailure('', reason);
+        } else if (canApplyLiveUi(origin)) {
           toast.error(reason instanceof Error ? reason.message : String(reason), {
             duration: Infinity,
             closeButton: true,
@@ -209,6 +216,12 @@ export function ClioSessionActions({
           menuKey="T"
           onSelect={() => void run(onOpenSystemTerminal)}
         />
+      ) : null}
+      {onPluginActivity ? (
+        <DropdownMenuItem onSelect={onPluginActivity}>
+          <WandSparklesIcon aria-hidden="true" />
+          {t`Plugin activity`}
+        </DropdownMenuItem>
       ) : null}
       <SessionHistoryMenuItems onConfirm={setConfirmation} />
       {management ? (

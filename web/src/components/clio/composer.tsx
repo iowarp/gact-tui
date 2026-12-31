@@ -2,6 +2,7 @@ import type { MessageDelivery, UnattendedTrust, WorkspaceReference } from '@clio
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useComposerBehavior } from '@/hooks/use-composer-behavior';
+import { behaviorRefusal, refusalTitle } from '@/lib/behavior-refusal';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { brand } from '@brand';
 import { welcomePlaceholder } from '@/lib/brand-vocabulary';
@@ -710,6 +711,14 @@ export function ClioComposer({
                   ...(!sessionId && trustChoice ? { unattendedTrust: trustChoice } : {}),
                 });
               } catch (error) {
+                const stopped = behaviorRefusal(error);
+                if (stopped) {
+                  // Not a failure: the message stays, to be written another way.
+                  toast.info(refusalTitle(stopped), {
+                    description: t`${ph({ reason: stopped.reason })} Your message is still here.`,
+                  });
+                  throw error;
+                }
                 setRefused(storeRefusal(error));
                 const reason = composerFailureReason(error, t`The service rejected it.`);
                 const failedFile = uploadingFilenameRef.current;

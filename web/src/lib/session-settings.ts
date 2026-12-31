@@ -15,6 +15,7 @@ export const SETTING_KEYS = {
   sampling: 'sampling',
   turnTimeout: 'limits.turn_timeout_s',
   unattendedTrust: 'trust.unattended',
+  behaviors: 'hooks.mode',
 } as const;
 
 const KNOWN_KEYS = new Set<string>(Object.values(SETTING_KEYS));

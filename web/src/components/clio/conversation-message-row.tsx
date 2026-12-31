@@ -11,6 +11,7 @@ import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { Message, MessageContent } from '@/components/ai-elements/message';
+import { ChangedMessageNote } from './behavior-notice';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { isPreservedA2uiMessage } from '@/lib/a2ui/rewind-guard';
@@ -742,6 +743,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   </div>
                 ) : null}
               </MessageContent>
+              {message.role === 'user' ? <ChangedMessageNote message={message} /> : null}
               {message.role === 'user' ? (
                 <div
                   // The spec's `.rft`: one 24px line under the bubble. With only the hover

@@ -23,6 +23,8 @@ import { useQuestionAnswer } from './question-answer-context';
 import { PresentationNavigation } from './presentation-navigation';
 import { PresentationLink } from './presentation-link';
 import { agentMessageName } from './agent-message-presentation';
+import { usePluginNames } from '@/hooks/use-plugin-names';
+import { behaviorSource } from '@/lib/plugin-card-text';
 import { useLiveStore } from '@/store/live-store';
 import { formatList } from '@/lib/locale-format';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
@@ -223,7 +225,18 @@ export function HarnessInjection({ block }: { block: InjectionBlock; compact?: b
   );
 }
 
+/** Who gave a text of a plugin's behavior: "Ask first (Lab Safety)", one or several. */
+function useBehaviorsOf(block: InjectionBlock): string {
+  const { nameOf } = usePluginNames();
+  const behaviors = block.source === 'hook' ? (block.metadata?.behaviors ?? []) : [];
+  return formatList(
+    behaviors.map(({ id, title, plugin }) => behaviorSource({ hook: id, title, plugin }, nameOf)),
+    { and: true },
+  );
+}
+
 function RecordedInjection({ block }: { block: InjectionBlock }) {
+  const behaviors = useBehaviorsOf(block);
   const questionContext = useQuestionAnswer();
   const navigation = useContext(PresentationNavigation);
   const previewLines = useTranscriptPreviewLines();
@@ -270,6 +283,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
   const runView = block.source === 'relay_run_view' ? runViewNotice(block.text) : undefined;
   const label =
     (views.length ? t`View context` : undefined) ??
+    (behaviors ? t`Added by ${behaviors}` : undefined) ??
     control?.label ??
     runView?.label ??
     (notice && startedBy
