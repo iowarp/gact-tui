@@ -6,6 +6,9 @@ import {
   type CapturedOrchestration,
 } from './session-export-orchestration.js';
 
+import type { ViewFileSource, ViewOpening } from './plugin-view-contract.js';
+import type { JsonValue, ViewFileTarget } from './view-protocol.js';
+
 export type SessionExportMode = 'transcript' | 'effects' | 'full';
 export interface SessionExportOptions {
   omitDocumentContent?: boolean;
@@ -22,7 +25,56 @@ export interface SessionDocumentOmissionsSummary {
   total_passages: number;
   total_images: number;
 }
+/**
+ * A plugin's view as it was drawn for the export. What the page read is in `responses`, under
+ * each `key`; the server adds the page's own files, those it loaded.
+ */
+export interface SavedView {
+  opening: ViewOpening;
+  /** The file it shows; `null` for a tab. */
+  source: ViewFileSource | null;
+  saved_at: string;
+  /** The page's own settings, as `clio/memory` kept them for this view and for all of its kind. */
+  memory?: JsonValue;
+  settings?: JsonValue;
+  /** The answers of the plugin's data functions, each as last asked. */
+  answers: {
+    name: string;
+    args: { [name: string]: JsonValue };
+    key: string;
+    mimeType?: string;
+    start?: number;
+    size?: number;
+  }[];
+  /** What it read of the open file and others. */
+  reads: {
+    target: ViewFileTarget;
+    start: number;
+    key: string;
+    size: number;
+    version: string;
+    mimeType: string;
+  }[];
+}
+
+/** A view the export does not have, and why, in the person's words. */
+export interface UnsavedView {
+  view: string;
+  title: string;
+  source: ViewFileSource | null;
+  reason: string;
+  message: string;
+}
+
+/** Draws plugin views for an export, and keeps them open until the server has their files. */
+export interface ViewKeeper {
+  keep: (snapshot: SessionReviewSnapshot, sessionIds: readonly string[]) => Promise<void>;
+  close: () => void;
+}
+
 export interface SessionReviewSnapshot {
+  views?: SavedView[];
+  unsaved_views?: UnsavedView[];
   responses: Record<
     string,
     {
@@ -45,14 +97,14 @@ export interface SessionReviewSnapshot {
   failures: { path: string; message: string }[];
 }
 
-function encodeBytes(bytes: Uint8Array): string {
+export function encodeBytes(bytes: Uint8Array): string {
   let text = '';
   for (let i = 0; i < bytes.length; i += 8192)
     text += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(text);
 }
 
-function canonicalReviewBody(value: unknown): string {
+export function canonicalReviewBody(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map((item) => canonicalReviewBody(item)).join(',')}]`;
   const entries = Object.entries(value as Record<string, unknown>)

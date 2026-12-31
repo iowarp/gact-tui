@@ -28,12 +28,10 @@ import {
   PanelRightOpenIcon,
   SunIcon,
 } from 'lucide-react';
-import {
-  AppearanceProvider,
-  useAppearancePreferences,
-} from './providers/appearance-provider';
+import { AppearanceProvider, useAppearancePreferences } from './providers/appearance-provider';
 import { ArchiveConnectionProvider } from './providers/connection-provider';
 import { RepositoryOverrideProvider } from './providers/repository-override';
+import { ArchiveSource } from './lib/session-export/archive-source-context';
 import { ArchiveTransport } from './lib/session-export/archive-transport';
 import { archiveFileHref, archiveFolderPath } from './lib/session-export/archive-file-reference';
 import { useA2uiSessionRegistry } from './lib/a2ui/processor-store';
@@ -75,10 +73,7 @@ import {
   hydrateArchiveBootStore,
   mergeArchiveSessionView,
 } from './lib/session-export/archive-store-hydration';
-import {
-  ArchiveWorkbench,
-  type ArchiveDetailTab,
-} from './lib/session-export/archive-workbench';
+import { ArchiveWorkbench, type ArchiveDetailTab } from './lib/session-export/archive-workbench';
 import { artifactDisplayName } from './lib/dashboard-presentation';
 import { cn } from '@clio/view-kit/react/cn';
 import { plural, t } from '@lingui/core/macro';
@@ -177,16 +172,8 @@ interface ReviewProps {
   rootWorkspaceId: string;
 }
 
-export function Review({
-  store,
-  orderedSessions,
-  initialRootView,
-  rootWorkspaceId,
-}: ReviewProps) {
-  const ids = useMemo(
-    () => orderedSessions.map((entry) => entry.session.id),
-    [orderedSessions],
-  );
+export function Review({ store, orderedSessions, initialRootView, rootWorkspaceId }: ReviewProps) {
+  const ids = useMemo(() => orderedSessions.map((entry) => entry.session.id), [orderedSessions]);
   useA2uiSessionRegistry(ids);
 
   const rootEntry = orderedSessions[0]!;
@@ -496,11 +483,7 @@ export function Review({
         >
           <div className="mx-auto max-w-3xl space-y-8 px-6 py-5">
             {/* Root session — loaded at boot and windowed */}
-            <section
-              key={rootSessionId}
-              className="space-y-4"
-              data-archive-session={rootSessionId}
-            >
+            <section key={rootSessionId} className="space-y-4" data-archive-session={rootSessionId}>
               <ArchiveConversation
                 sessionId={rootSessionId}
                 metadata={rootEntry.session.metadata}
@@ -839,9 +822,8 @@ async function mountReview(): Promise<void> {
     initialRootView,
   );
 
-  const repository = new ClioRepository(
-    new ArchiveTransport(store.snapshot, {}, undefined, store),
-  );
+  const archive = new ArchiveTransport(store.snapshot, {}, undefined, store);
+  const repository = new ClioRepository(archive);
   applyArchiveTheme('light');
   createRoot(document.getElementById('root')!).render(
     <ReviewBoundary>
@@ -858,14 +840,16 @@ async function mountReview(): Promise<void> {
           >
             <ArchiveConnectionProvider>
               <RepositoryOverrideProvider repository={repository}>
-                <TooltipProvider>
-                  <Review
-                    store={store}
-                    orderedSessions={orderedSessions}
-                    initialRootView={initialRootView}
-                    rootWorkspaceId={rootWorkspaceId}
-                  />
-                </TooltipProvider>
+                <ArchiveSource.Provider value={archive}>
+                  <TooltipProvider>
+                    <Review
+                      store={store}
+                      orderedSessions={orderedSessions}
+                      initialRootView={initialRootView}
+                      rootWorkspaceId={rootWorkspaceId}
+                    />
+                  </TooltipProvider>
+                </ArchiveSource.Provider>
               </RepositoryOverrideProvider>
             </ArchiveConnectionProvider>
           </QueryClientProvider>

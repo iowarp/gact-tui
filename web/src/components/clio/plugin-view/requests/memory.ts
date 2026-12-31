@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { JsonValue } from '@clio/core/v3';
+import type { JsonValue, ViewFileSource, ViewOpening } from '@clio/core/v3';
 
 /**
  * `clio/memory`: a page's view settings while the app runs. A frame that loads again, by a
@@ -20,6 +20,22 @@ export function rememberView(key: string, value: JsonValue): void {
   remembered.set(key, value);
   if (remembered.size > KEPT) remembered.delete(remembered.keys().next().value!);
 }
+
+/** The same view on the same file, wherever it is opened; a tab's is its conversation's. */
+export function memoryKey(
+  /** The connection. */
+  scope: string,
+  opening: Pick<ViewOpening, 'placement' | 'session_id' | 'view' | 'workspace_id'>,
+  file: ViewFileSource | null,
+): string {
+  const { placement, session_id, view, workspace_id } = opening;
+  const fileKey = file ? JSON.stringify(file) : '';
+  return JSON.stringify([scope, workspace_id, view, placement, fileKey, file ? null : session_id]);
+}
+
+/** Whose settings a view's are: the plugin's view on one connection. */
+export const settingsKey = (scope: string, { view }: Pick<ViewOpening, 'view'>) =>
+  JSON.stringify([scope, view]);
 
 const SETTINGS_STORAGE_KEY = 'clio.view-settings.v1';
 /** By view, the one changed last at the end. */

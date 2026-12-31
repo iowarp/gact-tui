@@ -6,6 +6,7 @@ import {
   type ViewOpening,
   type ViewPlacement,
 } from '@clio/core/v3';
+import { fileWasShown } from './shown-files';
 import { viewEngine } from './view-engine';
 
 /** Which view to open, and what on. */
@@ -65,7 +66,10 @@ export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
           opened = opening;
           // Asked for by a mount that is gone: it is closed here, not left to its lease.
           if (controller.signal.aborted) close();
-          else setState({ status: 'open', opening });
+          else {
+            fileWasShown(opening, JSON.parse(file) as ViewFileSource | null);
+            setState({ status: 'open', opening });
+          }
         },
         (error: unknown) => {
           if (controller.signal.aborted) return;

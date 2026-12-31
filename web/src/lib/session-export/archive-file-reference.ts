@@ -9,6 +9,16 @@ export function normalizeArchivePath(path: string): string {
   return normalize(path);
 }
 
+/** Which artifact a path is of, when the export has a version of it. */
+export function archiveArtifactAt(
+  path: string,
+  inventory: ArchiveFileInventory,
+): string | undefined {
+  const canonical = normalize(path);
+  return inventory.artifacts.find((item) => item.path && normalize(item.path) === canonical)
+    ?.artifact_id;
+}
+
 function normalize(path: string): string {
   const cleaned = path
     .replaceAll('\\', '/')

@@ -1,8 +1,10 @@
 import {
   toolInvocationSchema,
   type PendingInteraction,
+  type SavedView,
   type SessionReviewSnapshot,
   type ToolInvocation,
+  type UnsavedView,
 } from '@clio/core/v3';
 import type { ArchiveTranscriptView } from './archive-conversation';
 import type { ArchiveFileInventory } from './archive-file-reference';
@@ -108,6 +110,14 @@ export interface ArchiveSnapshot {
     reason?: string;
   }[];
   tool_output_text?: Record<string, string>;
+  views?: ArchiveSavedView[];
+  unsaved_views?: UnsavedView[];
+}
+
+/** A plugin's view with the page the server added: its files, each in a piece. */
+export interface ArchiveSavedView extends SavedView {
+  entry: string;
+  page: { path: string; type: string; piece: string }[];
 }
 
 export interface ArchivePiecesIndex {
@@ -162,7 +172,10 @@ export interface LegacyArchiveData {
   transcript_views: Record<string, ArchiveTranscriptView>;
   transcript: ArchiveSessionRecord & { children: ArchiveSessionRecord[]; exported_at: string };
   manifest: ArchiveManifest;
-  snapshot: SessionReviewSnapshot & { tool_output_text?: Record<string, string> };
+  /** Made before plugin views were in an export. */
+  snapshot: Omit<SessionReviewSnapshot, 'views' | 'unsaved_views'> & {
+    tool_output_text?: Record<string, string>;
+  };
 }
 
 export interface ArchivePieceStore {
@@ -601,7 +614,8 @@ export async function createPiecesArchiveStore(
     const cached = getLoadedView(sessionId);
     if (cached) return Promise.resolve(cached);
     const entry = sessionsById.get(sessionId);
-    if (!entry) return Promise.reject(new Error(`Session "${sessionId}" is not in the archive index.`));
+    if (!entry)
+      return Promise.reject(new Error(`Session "${sessionId}" is not in the archive index.`));
     return dedupe(`view:${sessionId}`, async () => {
       const raw = await decodeBase64GzipJson<ArchiveTranscriptView>(requirePiece(entry.view_piece));
       const view = await hydratePieceBlobs(raw, loadBlobText);
@@ -757,7 +771,10 @@ export async function createPiecesArchiveStore(
  * `ArchivePieceStore` interface so the viewer runs one clean codepath.
  */
 export function createLegacyArchiveStore(legacy: LegacyArchiveData): ArchivePieceStore {
-  const allRows: ArchiveSessionRecord[] = [legacy.transcript, ...(legacy.transcript.children ?? [])];
+  const allRows: ArchiveSessionRecord[] = [
+    legacy.transcript,
+    ...(legacy.transcript.children ?? []),
+  ];
   const rowsById = new Map<string, ArchiveSessionRecord>(
     allRows.map((row) => [row.session.id, row] as const),
   );

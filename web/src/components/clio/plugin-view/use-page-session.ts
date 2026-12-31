@@ -1,11 +1,13 @@
 import { useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ClioRepository, ViewOpening } from '@clio/core/v3';
+import type { ClioRepository, ViewFileSource, ViewOpening } from '@clio/core/v3';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useThemeKey } from '@clio/view-kit/react/theme-values';
 import { PresentationNavigation } from '../presentation-navigation';
+import { SavedPage } from './saved-page-context';
 import { PageSession, type PageState, type PageSurroundings } from './page-session';
+import { memoryKey } from './requests/memory';
 import { WorkbenchEnlarge } from './requests/enlarge';
 import { WorkbenchOpen } from './requests/open';
 
@@ -23,8 +25,7 @@ export function usePageSession(
     PageSurroundings,
     'locator' | 'onLeave' | 'onRecheck' | 'onSaved' | 'onUnsupported'
   > & {
-    /** Tells a file apart from others of its name; empty where there is none. */
-    fileKey: string;
+    file: ViewFileSource | null;
   },
 ): { session: PageSession; page: PageState } {
   const { settings } = useConnectionSettings();
@@ -34,15 +35,12 @@ export function usePageSession(
   const enlarge = useContext(WorkbenchEnlarge);
   const artifacts = useContext(PresentationNavigation)?.artifacts;
   const themeKey = useThemeKey();
-  const { fileKey, locator, onLeave, onRecheck, onSaved, onUnsupported } = options;
-  const { placement, session_id, view, workspace_id } = opening;
+  const { locator, onLeave, onRecheck, onSaved, onUnsupported } = options;
+  const kept = memoryKey(scope, opening, options.file);
+  const saved = useContext(SavedPage);
   const surroundings = useMemo<PageSurroundings>(
     () => ({
-      // The same view on the same file, wherever it is opened; a tab's is its conversation's.
-      memoryKey: JSON.stringify([
-        ...[scope, workspace_id, view, placement, fileKey],
-        fileKey ? null : session_id,
-      ]),
+      memoryKey: kept,
       locator,
       scope,
       openTab,
@@ -53,11 +51,12 @@ export function usePageSession(
       onRecheck,
       onSaved,
       onUnsupported,
+      saved: saved?.settings,
     }),
     [
       artifacts,
       enlarge,
-      fileKey,
+      kept,
       locator,
       navigate,
       onLeave,
@@ -65,11 +64,8 @@ export function usePageSession(
       onSaved,
       onUnsupported,
       openTab,
-      placement,
+      saved,
       scope,
-      session_id,
-      view,
-      workspace_id,
     ],
   );
   const [session] = useState(() => new PageSession(repository, opening, surroundings));

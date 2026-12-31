@@ -1,6 +1,7 @@
 import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import { queryKeys } from '@/lib/query-keys';
 import { loadSessionReviewRenderer } from '@/lib/session-export/renderer-assets';
+import { viewKeeper } from '@/lib/session-export/view-keeper';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +14,7 @@ import {
 import { useStableEvent } from '@/hooks/use-stable-event';
 import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { useRepository } from '@/hooks/use-repository';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { toast } from 'sonner';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import {
@@ -101,13 +103,9 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
   const navigateToAvailableSession = useAvailableSessionNavigation();
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const {
-    scope,
-    captureOrigin,
-    isOriginConnection,
-    canApplyLiveUi,
-    canInvalidateEndpointCache,
-  } = useConnectionActionOrigin();
+  const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, isOriginConnection, canApplyLiveUi, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
   const activeTargetRef = useRef({
     scope,
     sessionId,
@@ -442,8 +440,8 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
                 fromWorkspaceId: previous ?? origin.workspaceId,
               });
               const workspacesToRefresh = new Set(
-                [previous, origin.workspaceId, targetWorkspaceId].filter(
-                  (id): id is string => Boolean(id),
+                [previous, origin.workspaceId, targetWorkspaceId].filter((id): id is string =>
+                  Boolean(id),
                 ),
               );
               await Promise.allSettled(
@@ -537,7 +535,9 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           if (result.deleted_message_ids.length > 0) {
             resetA2uiSessionProcessors(targetSessionId, origin.scope);
           }
-          useLiveStore.getState().removeSessionMessages(targetSessionId, result.deleted_message_ids);
+          useLiveStore
+            .getState()
+            .removeSessionMessages(targetSessionId, result.deleted_message_ids);
         }
         await Promise.all([
           refreshTranscript(targetSessionId, origin),
@@ -672,6 +672,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           mode,
           await loadSessionReviewRenderer(),
           options,
+          viewKeeper(repository, { endpoint: settings.endpoint, scope }),
         ),
       previewSessionDocumentOmissions: (targetSessionId, mode, signal) =>
         repository.previewSessionDocumentOmissions(targetSessionId, mode, signal),

@@ -84,7 +84,8 @@ export function artifactDetailVersionEntity(
   return artifactVersionEntity(detail.artifact, version, sessionId, 'produced');
 }
 
-function artifactRecordHead(
+/** The newest version of an artifact, or none it can read. */
+export function artifactRecordHead(
   record: ArtifactRecord,
   sessionId: string,
   relation: 'produced' | 'used',

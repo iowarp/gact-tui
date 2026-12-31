@@ -62,6 +62,8 @@ export class ViewBridge {
     private readonly target: () => Window | null | undefined,
     private readonly requests: PageRequests,
     private readonly notifications: PageNotifications,
+    /** The page is directly in the app's frame: its messages have no envelope. */
+    private readonly bare = false,
   ) {}
 
   /** Listen until the returned function is called. */
@@ -109,7 +111,7 @@ export class ViewBridge {
 
   private post(message: object): void {
     this.target()?.postMessage(
-      { opening: this.opening, message },
+      this.bare ? message : { opening: this.opening, message },
       '*',
       viewMessageTransfers(message),
     );
@@ -117,7 +119,9 @@ export class ViewBridge {
 
   private receive({ source, data }: MessageEvent<unknown>): void {
     if (!source || source !== this.target()) return;
-    const envelope = viewFrameEnvelopeSchema.safeParse(data);
+    const envelope = viewFrameEnvelopeSchema.safeParse(
+      this.bare ? { opening: this.opening, message: data } : data,
+    );
     if (!envelope.success || envelope.data.opening !== this.opening) return;
     const { message } = envelope.data;
     const given = (message as { id?: unknown }).id;
