@@ -513,7 +513,7 @@ export function ClioToolInvocation({
         />
         {/* What a long call waits for, such as a first download, needs no opening to be read. */}
         {active && tool.progress_message ? (
-          <div className="ml-7 min-w-0 truncate" title={tool.progress_message}>
+          <div className="ml-7 min-w-0 truncate">
             <Shimmer as="span" className="text-xs">
               {tool.progress_message}
             </Shimmer>
