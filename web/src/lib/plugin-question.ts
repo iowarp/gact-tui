@@ -86,6 +86,13 @@ export function chosenSentence(appliesTo: PluginAppliesTo): string {
   }
 }
 
+/** Who selected the place shown, when it was the agent. */
+export function proposedSentence(appliesTo: PluginAppliesTo): string {
+  const { agent } = vocab;
+  const place = APPLIES_TO[appliesTo];
+  return t`${agent} proposes “${place}”; you choose.`;
+}
+
 /** The files a yes has its viewer open, in the place of plain text; `undefined`: none. */
 export function opensSentence({ opens }: PluginQuestion): string | undefined {
   const types = opens.filter(({ now }) => now === 'text').map(({ file_type: type }) => type);

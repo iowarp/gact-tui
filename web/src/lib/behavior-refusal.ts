@@ -18,7 +18,7 @@ export function behaviorRefusal(error: unknown): BehaviorRefusal | undefined {
 }
 
 /** Who stopped it, as a title; what the person asked for did not fail. */
-export function refusalTitle({ behavior }: BehaviorRefusal): string {
+export function refusalTitle({ behavior }: Pick<BehaviorRefusal, 'behavior'>): string {
   return behavior ? t`${behavior} stopped this` : t`A plugin’s behavior stopped this`;
 }
 

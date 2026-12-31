@@ -77,6 +77,8 @@ export const pluginQuestionSchema = z.object({
   applies_to: pluginAppliesToSchema,
   /** What the person can choose instead, `applies_to` being selected; empty: no choice. */
   applies_to_choices: z.array(pluginAppliesToSchema).default([]),
+  /** The choice the agent proposes, to be selected in place of `applies_to`; null: none. */
+  proposed: pluginAppliesToSchema.nullable().default(null),
   author: z.string().default(''),
   authored_by_clio: z.boolean().default(false),
   /** Null for a plugin of another host's format, which states nothing CLIO can show. */

@@ -1,5 +1,10 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
-import { emptyAgentDelta, type AgentDelta, type WorkspaceReference } from '@clio/core/v3';
+import {
+  CommandResultType,
+  emptyAgentDelta,
+  type AgentDelta,
+  type WorkspaceReference,
+} from '@clio/core/v3';
 import { toast } from 'sonner';
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -252,7 +257,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     [claimDraft],
   );
   const { navigationActions } = useWorkspaceNavigationActions(workspaceId, '');
-  const commands = useSessionCommands('', workspaceId);
+  const commands = useSessionCommands('', workspaceId, {
+    agentRef: agentChoice || undefined,
+    agentDelta: draftDelta,
+  });
   const sessions = useMemo(
     () => data.allSessions.data ?? data.sessions.data ?? [],
     [data.allSessions.data, data.sessions.data],
@@ -554,9 +562,9 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                 queuedStartupActiveRef.current = false;
                 takeStartupMessage(liveStartupOwnership());
               }
+              const { result } = await runDraftCommand.mutateAsync(value);
               // A draft it answers is in the box of the conversation it started.
-              await runDraftCommand.mutateAsync(value);
-              return undefined;
+              return result?.type === CommandResultType.draft ? undefined : result;
             }}
             provider={provider}
             model={model}

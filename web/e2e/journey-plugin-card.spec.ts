@@ -79,11 +79,11 @@ function toolTurn(user: string, name: string, args: Record<string, unknown>, the
   ] satisfies ScriptRule[];
 }
 
-const make = (user: string, name: string, plugin: string, then: string) =>
+const make = (user: string, name: string, plugin: string, then: string, more = {}) =>
   toolTurn(
     user,
     'make_plugin',
-    { name, files: { 'plugin.py': plugin, 'pages/runs.html': PAGE }, ask: true },
+    { name, files: { 'plugin.py': plugin, 'pages/runs.html': PAGE }, ask: true, ...more },
     then,
   );
 
@@ -115,7 +115,9 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
       when: { user: 'whether to use the plugin bench' },
       reply: { text: REVIEW, delay_s: 3 },
     },
-    ...make('a tab for my runs', 'bench', bench('There are'), 'The tab is yours.'),
+    ...make('a tab for my runs', 'bench', bench('There are'), 'The tab is yours.', {
+      use_in: 'workspace',
+    }),
     ...make('forget the runs', 'bench', bench('There are', WIPE, ', wipe_runs'), 'It can now.'),
   ]);
   const conversation = await newConversation(request, 'A tab by asking', { approval_mode: 'ask' });
@@ -131,10 +133,15 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await expect(row(card, 'Shows you')).toContainText('Bench runs, a tab beside the conversation');
   await expect(row(card, 'Its page')).toContainText(/this card lists and the sites you approve/u);
   await expect(card).toContainText('Shows the runs of the bench.');
-  // It is for this conversation, unless the person chooses more.
-  await expect(card.getByRole('combobox', { name: 'Use it in:' })).toHaveText('This conversation');
-  await expect(card).toContainText('It is used in this conversation only');
+  // Where the agent proposes it is used is selected, and said to be its proposal.
+  const place = card.getByRole('combobox', { name: 'Use it in:' });
+  await expect(place).toHaveText('This workspace');
+  await expect(card).toContainText('proposes “This workspace”; you choose.');
   await shot(page, 'new-1440');
+  await place.click();
+  await page.getByRole('option', { name: 'This conversation' }).click();
+  await expect(card).toContainText('It is used in this conversation only');
+  await expect(card).not.toContainText('you choose.');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(card.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
   await shot(page, 'new-390');

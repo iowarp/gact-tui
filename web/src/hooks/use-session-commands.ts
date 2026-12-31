@@ -1,4 +1,4 @@
-import type { CommandResult } from '@clio/core/v3';
+import type { AgentDelta, CommandResult } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
@@ -11,15 +11,20 @@ import { sessionObservabilityQueryKey } from './use-session-observability';
 
 /**
  * Service command discovery and authoritative execution. Without a session
- * (a new-conversation draft) the list is the workspace's; running one needs a session.
+ * (a new-conversation draft) the list is that of the agent chosen for it, `draft`, by default
+ * the agent new conversations have; running one needs a session.
  */
-export function useSessionCommands(sessionId: string, workspaceId: string) {
+export function useSessionCommands(
+  sessionId: string,
+  workspaceId: string,
+  draft?: { agentRef?: string; agentDelta?: AgentDelta },
+) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { endpoint, scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   const commands = useQuery({
-    queryKey: queryKeys.key('commands', endpoint, workspaceId, sessionId),
-    queryFn: ({ signal }) => repository.commands(signal, { sessionId, workspaceId }),
+    queryKey: queryKeys.key('commands', endpoint, workspaceId, sessionId, JSON.stringify(draft)),
+    queryFn: ({ signal }) => repository.commands(signal, { sessionId, workspaceId, ...draft }),
     enabled: Boolean(workspaceId),
   });
   const execute = useMutation({
