@@ -83,7 +83,7 @@ const make = (user: string, name: string, plugin: string, then: string) =>
   toolTurn(
     user,
     'make_plugin',
-    { name, files: { 'plugin.py': plugin, 'pages/runs.html': PAGE } },
+    { name, files: { 'plugin.py': plugin, 'pages/runs.html': PAGE }, ask: true },
     then,
   );
 
@@ -272,6 +272,60 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await shot(page, 'scope-390');
 });
 
+test('a card that is open follows the plugin while the agent corrects it', async ({
+  page,
+  request,
+}) => {
+  const files = { 'plugin.py': bench('There are'), 'pages/runs.html': PAGE };
+  await scriptModel(request, [
+    // It ends its turn before it asked: the person is asked then.
+    ...toolTurn('a draft of a tab', 'make_plugin', { name: 'bench', files }, 'A draft is there.'),
+    ...toolTurn(
+      'also forget them',
+      'make_plugin',
+      {
+        name: 'bench',
+        changes: [
+          { path: 'plugin.py', old_string: '\n\nclass Bench', new_string: `${WIPE}\nclass Bench` },
+          { path: 'plugin.py', old_string: '[count_runs]', new_string: '[count_runs, wipe_runs]' },
+        ],
+      },
+      'Changed.',
+    ),
+  ]);
+  const conversation = await newConversation(request, 'A draft', { approval_mode: 'ask' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+  const log = conversationLog(page);
+  const card = decisionCard(page, 'permission');
+  const moved = page.locator('[data-slot="plugin-changed"]');
+
+  await send(page, 'Please make a draft of a tab.');
+  await expect(card.getByRole('heading', { name: 'Use the plugin Bench?' })).toBeVisible(TURN);
+  await expect(card).not.toContainText('wipe_runs');
+  await expect(moved).toHaveCount(0);
+
+  await send(page, 'It should also forget them.');
+  await expect(log.getByText('Changed.')).toBeVisible(TURN);
+  await expect(moved).toContainText('Changed since you opened this.', TURN);
+  await expect(card).toContainText('wipe_runs');
+  await expect(card).toHaveCount(1);
+  await shot(page, 'moved-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card.getByRole('button', { name: 'Accept', exact: true })).toBeInViewport();
+  await shot(page, 'moved-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await card.getByRole('button', { name: 'See its code' }).click();
+  const code = page.getByRole('dialog', { name: 'The code of Bench' });
+  await expect(code).toContainText('def wipe_runs');
+  await shot(page, 'moved-code-1440');
+  await code.getByRole('button', { name: 'Close' }).click();
+  await moved.first().getByRole('button', { name: 'Got it' }).click();
+  await expect(moved).toHaveCount(0);
+  await card.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(card).toHaveCount(0);
+});
+
 const SCAN = `\
 from clio import Plugin, Viewer
 
@@ -295,7 +349,7 @@ test('a viewer made for a type of file opens it, also where one is open already'
     toolTurn(
       'like a plot',
       'make_plugin',
-      { name: 'scan-plot', files },
+      { name: 'scan-plot', files, ask: true },
       'Done: {{tool_json:message}}',
     ),
   );

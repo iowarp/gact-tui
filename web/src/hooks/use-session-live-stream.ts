@@ -1361,6 +1361,10 @@ export function queryInvalidationKeysForEvent({
   if (eventName === 'plugin.review.updated' && cursor !== '') {
     keys.push(queryKeys.key('plugin-question', endpoint));
   }
+  // The question about a plugin is about a newer version of it now.
+  if (eventName === 'permission.updated') {
+    keys.push(queryKeys.key('plugin-question', endpoint));
+  }
   // A connector's values, state or scope changed (an agent-set value included, CN6):
   // its card and everything it starts refresh.
   if (eventName.startsWith('connector.')) {

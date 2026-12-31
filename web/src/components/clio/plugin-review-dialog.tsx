@@ -104,11 +104,12 @@ function Unread({ error, onRetry }: { error: Error | null; onRetry: () => void }
   );
 }
 
-function useChanges(url: string, enabled = true) {
+/** `version`: the question can come to be about another one while its window is open. */
+function useChanges(url: string, enabled = true, version = '') {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   return useQuery({
-    queryKey: ['plugin-changes', connectionScope(settings), url],
+    queryKey: ['plugin-changes', connectionScope(settings), url, version],
     queryFn: ({ signal }) => repository.pluginFileChanges(url, signal),
     enabled,
   });
@@ -117,9 +118,15 @@ function useChanges(url: string, enabled = true) {
 function PluginQuestionCode({ question }: { question: PluginQuestion }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
-  const { review_url: reviewUrl, changes_url: changesUrl, plugin, difference } = question;
+  const {
+    review_url: reviewUrl,
+    changes_url: changesUrl,
+    version_id: version,
+    plugin,
+    difference,
+  } = question;
   const review = useQuery({
-    queryKey: ['plugin-review', connectionScope(settings), reviewUrl, plugin],
+    queryKey: ['plugin-review', connectionScope(settings), reviewUrl, plugin, version],
     queryFn: async ({ signal }) =>
       // Of a marketplace, this plugin's own files alone.
       repository.pluginReview(reviewUrl, signal, { engine: await viewEngine(), plugin }),
@@ -127,7 +134,7 @@ function PluginQuestionCode({ question }: { question: PluginQuestion }) {
   });
   // A project's file has no review of its own: its first version is all new text.
   const wantsChanges = Boolean(changesUrl && (difference || !reviewUrl));
-  const changes = useChanges(changesUrl, wantsChanges);
+  const changes = useChanges(changesUrl, wantsChanges, version);
   const files = pluginCodeFiles({
     review: review.data,
     changes: changes.data,
