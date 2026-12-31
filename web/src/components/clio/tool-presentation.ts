@@ -121,7 +121,6 @@ export function localizedBuiltinToolTitle(
     delete_a2ui_surface: t`Delete widget`,
     inspect_a2ui_surface: t`Inspect widget`,
     get_weather_forecast: t`Weather forecast`,
-    show_in_workbench: t`Show in workbench`,
   };
   return builtins[name];
 }

@@ -226,7 +226,7 @@ export function WorkspacePage() {
     localAgent: connectionIsLocal(settings),
   });
   useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
-  useWorkbenchRevealRuntime(repository, sessionId, workspaceId, openArtifact, revealWorkbench);
+  useWorkbenchRevealRuntime(repository, sessionId, workspaceId, revealWorkbench);
   useDashboardReviewOpening(
     entities.tools,
     entities.artifacts,

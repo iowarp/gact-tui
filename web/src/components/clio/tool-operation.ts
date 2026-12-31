@@ -781,6 +781,15 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   // A background launch was accepted, not finished: the row says where it runs.
   if (input.background === true && tool.state === 'succeeded')
     operation.metadata = tx`in the background`;
+  if (tool.name === 'look_at_view' && result?.in_background === true)
+    operation.qualifier = tx`in the background`;
+  if (tool.name === 'show_in_workbench' && tool.state === 'succeeded') {
+    operation.action = tx`Opened`;
+    operation.qualifier = tx({
+      message: 'for you',
+      context: 'the agent opened something for the person',
+    });
+  }
   if (typeof input.interval_s === 'number' && input.interval_s > 0)
     operation.metadata = tx`every ${ph({ interval: formatDuration(input.interval_s * 1000) })}`;
   if (typeof input.delay_seconds === 'number' && input.delay_seconds > 0)

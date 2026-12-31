@@ -171,9 +171,10 @@ export async function openFileInSharedBrowser(
   sessionId: string,
   target: BrowserFileTarget,
   label: string,
+  { byAgent }: { byAgent?: boolean } = {},
 ): Promise<void> {
   const file = { target, label };
-  announceOpening({ sessionId, url: label, file, status: 'opening' });
+  announceOpening({ sessionId, url: label, file, status: 'opening', byAgent });
   let page: Awaited<ReturnType<typeof repository.openBrowserFile>>;
   try {
     page = await untilBrowserReady(() => repository.openBrowserFile(sessionId, target));
@@ -184,10 +185,11 @@ export async function openFileInSharedBrowser(
       file,
       status: 'failed',
       error: browserFileFailure(error instanceof Error ? error.message : '', label),
+      byAgent,
     });
     throw error;
   }
-  revealBrowserPage({ pageId: page.id, sessionId, label: page.title || label });
+  revealBrowserPage({ pageId: page.id, sessionId, label: page.title || label, byAgent });
 }
 
 /** Tries a failed open again, as it was first asked for. */

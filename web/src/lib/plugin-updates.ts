@@ -19,6 +19,8 @@ import { useSyncExternalStore } from 'react';
 export interface PluginTabAsked {
   sessionId: string;
   tabId: string;
+  /** It opens because the agent made it, not because the person asked for it just now. */
+  byAgent?: boolean;
 }
 
 const NONE: readonly PluginFileUpdate[] = [];
@@ -39,9 +41,14 @@ function put(sessionId: string, rows: readonly PluginFileUpdate[]): void {
 const isTab = ({ view }: PluginFileUpdate['views'][number]) => view === 'tab';
 
 /** Open a plugin's tab in the workbench, as soon as the conversation lists it. */
-export function openPluginTabHere(sessionId: string, ref: string, tab: string): void {
+export function openPluginTabHere(
+  sessionId: string,
+  ref: string,
+  tab: string,
+  { byAgent }: { byAgent?: boolean } = {},
+): void {
   const tabId = `${ref.slice(ref.lastIndexOf('/') + 1)}/${tab}`;
-  for (const listener of tabListeners) listener({ sessionId, tabId });
+  for (const listener of tabListeners) listener({ sessionId, tabId, byAgent });
 }
 
 export function subscribePluginTabAsked(listener: (asked: PluginTabAsked) => void): () => void {
@@ -63,7 +70,7 @@ export function dispatchPluginUpdateFrame(
     rows = rows.filter(({ ref }) => ref !== file.ref);
     if (goneBack.delete(keyOf(sessionId, file.ref))) continue;
     const opens = file.made_here ? file.views.find(isTab) : undefined;
-    if (opens) openPluginTabHere(sessionId, file.ref, opens.name);
+    if (opens) openPluginTabHere(sessionId, file.ref, opens.name, { byAgent: true });
     const views = file.views.filter((view) => view !== opens);
     if (file.kind === 'changed' || (file.kind === 'joined' && views.length))
       rows = [...rows, { ...file, views }];

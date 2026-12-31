@@ -210,6 +210,13 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   ),
   capture_a2ui_surface: define(t`Inspect rendered widget`, 'declared', 'surface_id'),
   look_at_view: { ...define(t`Look at view`, 'declared', 'view'), presentedAction: true },
+  show_in_workbench: define(
+    t({ message: 'Open', context: 'verb: tool action' }),
+    'declared',
+    'path',
+    'artifact_id',
+    'page_id',
+  ),
   delete_a2ui_surface: define(t`Remove widget`, 'ack', 'surface_id'),
   publish_dashboard_report: define(t`Save dashboard`, 'declared', 'report_id'),
   create_artifact: {

@@ -68,13 +68,11 @@ import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbenc
 import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
 import { scienceLogTab } from './science-log-tab-state';
 import { workbenchTabPath } from './workbench-tab-icons';
-import {
-  listTab,
-  newBrowserPageTab,
-  WORKBENCH_LIST_TITLES,
-} from './workbench-tab-storage';
+import { listTab, newBrowserPageTab, WORKBENCH_LIST_TITLES } from './workbench-tab-storage';
 import { browserPageLabel } from './use-browser-pages';
 import { useBrowserPageTabs } from './use-browser-page-tabs';
+import { useOpenForPerson } from './use-open-for-person';
+import { BackgroundFileLooks } from './background-file-looks';
 import { useWorkbenchTabState } from './use-workbench-tab-state';
 import { focusListRow, focusOpenedFrame, refocusActiveCanvasTab } from './workbench-focus';
 import { WorkbenchTabRow } from './workbench-tab-row';
@@ -133,7 +131,7 @@ export interface ClioWorkbenchProps {
   subagents?: readonly SubagentRun[];
   /** Finished child agents are not loaded yet (they sit behind Show completed work). */
   finishedWorkHidden?: boolean;
-  requestedOpen?: { key: string; request: ClioWorkbenchOpenRequest };
+  requestedOpen?: { key: string; request: ClioWorkbenchOpenRequest; byAgent?: boolean };
   /** Open requests from the page, read here so the page need not re-render. */
   requests?: WorkbenchRequestSource;
   /** The session belongs to a study (its science log read says so); unknown hides the tab. */
@@ -252,8 +250,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const subscribedRequest = useWorkbenchRequest(requests);
     const pendingRequest = requestedOpen ?? subscribedRequest;
     const [deliveredKey, setDeliveredKey] = useState<string>();
-    const requestsSettled =
-      deliveredKey !== undefined && (!pendingRequest || pendingRequest.key === deliveredKey);
     const asideRef = useRef<HTMLElement>(null);
     const sectionBounds = useMaximizedSectionBounds(
       asideRef,
@@ -265,6 +261,21 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
 
     const canvasVisible = useWorkspaceCanvasVisibility();
     const canvasControl = useWorkspaceCanvasControl();
+    const { inUse, openForPerson, panelInput, wasOpen } = useOpenForPerson({
+      request: pendingRequest?.key,
+      aside: asideRef,
+      visible: canvasVisible,
+      latest: latestTabs,
+      setTabs,
+      setActiveTabId,
+    });
+    // What the agent opens while the panel is open leaves the tab in it mounted, with what the
+    // person typed in it.
+    const requestsSettled =
+      deliveredKey !== undefined &&
+      (!pendingRequest ||
+        pendingRequest.key === deliveredKey ||
+        Boolean(pendingRequest.byAgent && wasOpen));
     // Below the phone breakpoint the canvas is always the full-width sheet.
     const phoneSheet = useIsMobile();
     const [agentOpen, setAgentOpen] = useState(false);
@@ -382,7 +393,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
 
     /** HTML files open in the shared browser. */
     const openInBrowser = useCallback(
-      (request: ClioWorkbenchOpenRequest, targetWorkspaceId: string) => {
+      (request: ClioWorkbenchOpenRequest, targetWorkspaceId: string, byAgent?: boolean) => {
         const html = htmlBrowserTarget(request);
         if (!html || targetWorkspaceId !== workspaceId) return false;
         window.dispatchEvent(
@@ -391,6 +402,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               target: html,
               sessionId,
               label: 'path' in html ? fileName(html.path) : t`HTML file`,
+              byAgent,
             },
           }),
         );
@@ -400,7 +412,12 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     );
 
     const openRequest = useCallback(
-      (request: ClioWorkbenchOpenRequest, targetWorkspaceId: string = workspaceId) => {
+      (
+        request: ClioWorkbenchOpenRequest,
+        byAgent?: boolean,
+        targetWorkspaceId: string = workspaceId,
+      ) => {
+        const show = byAgent ? openForPerson : openTab;
         switch (request.kind) {
           case 'subagent':
             openSubagentTab(request.subagent);
@@ -408,9 +425,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           case 'resources':
             if (request.section === 'artifacts') {
               setReplyArtifactFilter(
-                request.artifactIds?.length
-                  ? { sessionId, ids: request.artifactIds }
-                  : null,
+                request.artifactIds?.length ? { sessionId, ids: request.artifactIds } : null,
               );
             }
             openCanvasResource(request.section ?? 'files');
@@ -441,11 +456,15 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             showList('automations');
             return;
           case 'workspace-folder':
-            if ((request.workspaceId ?? targetWorkspaceId) === workspaceId) {
+            // The one Files list shows it, unless the person is using the panel.
+            if (
+              (request.workspaceId ?? targetWorkspaceId) === workspaceId &&
+              !(byAgent && inUse())
+            ) {
               showFolder(request.path);
               return;
             }
-            openTab(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
+            show(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
             return;
           case 'variant-try':
             // Every try gets its tab, in try order; the asked-for one is then shown.
@@ -470,18 +489,21 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               : current.tabs.find(
                   (open) => open.id === browserOpeningTabId(request.sessionId ?? sessionId),
                 );
-            if (blank) replaceTab(blank.id, tab);
+            if (byAgent) openForPerson(tab, blank?.id);
+            else if (blank) replaceTab(blank.id, tab);
             else openTab(tab);
             return;
           }
           default: {
-            if (openInBrowser(request, targetWorkspaceId)) return;
-            openTab(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
+            if (openInBrowser(request, targetWorkspaceId, byAgent)) return;
+            show(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
           }
         }
       },
       [
+        inUse,
         openCanvasResource,
+        openForPerson,
         openInBrowser,
         openInstance,
         openSubagentTab,
@@ -494,7 +516,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       ],
     );
 
-    useImperativeHandle(ref, () => ({ open: openRequest }), [openRequest]);
+    const openByPerson = useCallback(
+      (request: ClioWorkbenchOpenRequest) => openRequest(request),
+      [openRequest],
+    );
+    useImperativeHandle(ref, () => ({ open: openByPerson }), [openByPerson]);
 
     const { stripItems, selectStripItem, takePendingStripPosition, pendingStripPosition } =
       useWorkbenchStrip({
@@ -659,6 +685,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         data-workbench-pocket=""
         data-maximized={maximized || undefined}
         ref={asideRef}
+        {...panelInput}
         className={cn(
           'relative z-10 flex h-full min-w-0 flex-row bg-background',
           maximized &&
@@ -776,7 +803,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                       artifacts={artifacts}
                       back={backFor(tab)}
                       onClose={() => closeTabOrCanvas(tab.id)}
-                      onOpen={openRequest}
+                      onOpen={openByPerson}
                       onOpenSubagent={onOpenSubagent}
                       resources={resources}
                       sessionId={sessionId}
@@ -856,6 +883,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           </DismissableLayer>
         ) : null}
         {canvas}
+        <BackgroundFileLooks sessionId={sessionId} />
         {agentMounted ? (
           <Suspense fallback={null}>
             <AgentWindow

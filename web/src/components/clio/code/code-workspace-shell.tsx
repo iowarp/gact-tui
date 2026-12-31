@@ -1,10 +1,5 @@
 import type { RunState, Session, Workspace, WorkspaceReference } from '@clio/core/v3';
-import {
-  AlertCircleIcon,
-  CodeXmlIcon,
-  FolderGit2Icon,
-  GitBranchIcon,
-} from 'lucide-react';
+import { AlertCircleIcon, CodeXmlIcon, FolderGit2Icon, GitBranchIcon } from 'lucide-react';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import {
   Fragment,
@@ -159,20 +154,19 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     repoPath?: string;
   }>({ open: false });
 
-  const openNewThread = useCallback(
-    (target?: { workspaceId?: string; repoPath?: string }) => {
-      setNewThreadDialog({
-        open: true,
-        workspaceId: target?.workspaceId,
-        repoPath: target?.repoPath,
-      });
-    },
-    [],
-  );
+  const openNewThread = useCallback((target?: { workspaceId?: string; repoPath?: string }) => {
+    setNewThreadDialog({
+      open: true,
+      workspaceId: target?.workspaceId,
+      repoPath: target?.repoPath,
+    });
+  }, []);
 
   // Resolve the session's owning workspace for backend session APIs; Files & Changes use `session:<sid>`.
   const tentativeWorkspaceId =
-    activeCodeSummary?.workspace_id || liveSessionWorkspaceId || (sessionId ? '' : DEFAULT_WORKSPACE_ID);
+    activeCodeSummary?.workspace_id ||
+    liveSessionWorkspaceId ||
+    (sessionId ? '' : DEFAULT_WORKSPACE_ID);
   const worktreeWorkspaceId = sessionId ? codeWorktreeWorkspaceId(sessionId) : '';
 
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
@@ -254,8 +248,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   // resume in place, including off-page direct threads; never remember delegated children or
   // non-Coder sessions.
   const activeCodeIsDelegated = Boolean(
-    activeCodeSummary?.parent_session_id?.trim() ||
-      effectiveSession?.parent_session_id?.trim(),
+    activeCodeSummary?.parent_session_id?.trim() || effectiveSession?.parent_session_id?.trim(),
   );
   const activeCodeKnownDirect = Boolean(
     isCoderSession &&
@@ -370,8 +363,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     !transcriptError &&
     !conversationStarted;
   const transcriptFetching = useQueryFetching(data.transcriptKey, welcomeCandidate);
-  const showConversationWelcome =
-    welcomeCandidate && !transcript.isFetching && !transcriptFetching;
+  const showConversationWelcome = welcomeCandidate && !transcript.isFetching && !transcriptFetching;
 
   const workbench = useWorkbenchNavigation({
     allSessions: allSessions.data ?? [],
@@ -490,7 +482,6 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     repository,
     sessionId,
     worktreeWorkspaceId || workspaceId,
-    openArtifact,
     revealWorkbench,
   );
   useDashboardReviewOpening(
@@ -674,10 +665,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
       workspaces={workspaceList}
       defaultWorkspaceId={newThreadDialog.workspaceId ?? activeWorkspace?.id}
       defaultRepoPath={
-        newThreadDialog.repoPath ??
-        externalMeta?.repo_root ??
-        activeWorkspace?.path ??
-        undefined
+        newThreadDialog.repoPath ?? externalMeta?.repo_root ?? activeWorkspace?.path ?? undefined
       }
       onCreated={handleCreatedThread}
     />
@@ -827,7 +815,9 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
         allSessions.isPending ||
         sessionLookupPending ||
         codeSessionsPending)) ||
-    (Boolean(effectiveSession) && !isCoderSession && (codeSessionsPending || Boolean(effectiveSession?.workspace_id)))
+    (Boolean(effectiveSession) &&
+      !isCoderSession &&
+      (codeSessionsPending || Boolean(effectiveSession?.workspace_id)))
   ) {
     return shellAround(
       activeCodeSummary?.title ?? t`Opening code thread`,
@@ -902,7 +892,9 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     : '';
   const repoRootNormalized = repoRootPath.replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase();
   const contextWorkspaceLabel =
-    repoRootLabel && (!activeWorkspace || (workspaceRootNormalized && repoRootNormalized !== workspaceRootNormalized))
+    repoRootLabel &&
+    (!activeWorkspace ||
+      (workspaceRootNormalized && repoRootNormalized !== workspaceRootNormalized))
       ? repoRootLabel
       : activeWorkspace
         ? workspaceName(activeWorkspace)

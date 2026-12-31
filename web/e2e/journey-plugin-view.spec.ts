@@ -113,6 +113,7 @@ test('a tab of a plugin follows its data, and its controls are CLIO’s', async 
   const canvas = canvasOf(page);
   const notes = pageOf(page, 'Field notes');
   await expect(notes.getByText('Nothing has been noted yet.')).toBeVisible();
+  await expect(notes.locator('#loaded')).not.toBeEmpty();
   const loaded = await notes.locator('#loaded').textContent();
   await expect(canvas.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(0);
 
@@ -396,4 +397,124 @@ test('with no conversation open, what a view asks is above it', async ({ page, r
   await card.getByRole('button', { name: 'Approve once', exact: true }).click();
   await expect(bench.locator('#said')).toHaveText('Signed by Ada');
   await expect(card).toHaveCount(0);
+});
+
+test('what the agent looks at and opens never takes the place of what the person reads', async ({
+  page,
+  request,
+}) => {
+  // The agent's own browser may be on its way when the first look asks for it.
+  test.setTimeout(300_000);
+  const conversation = await newConversation(request, 'Tracks beside a reader');
+  await carryFieldLab(request);
+  await pickTrackViewer(request, conversation);
+  for (const [name, heights] of [
+    ['walk.track', [1, 4, 2.5, 3]],
+    ['ridge.track', [7, 9, 8]],
+    ['shore.track', [0, 2]],
+  ] as const)
+    writeTrack(join(conversation.root, name), [...heights]);
+  // Four faces, which only the app draws.
+  const corners = ['0 0 0', '10 0 0', '0 10 0', '0 0 10'];
+  const faces = corners.map((left) =>
+    ['facet normal 0 0 0', 'outer loop']
+      .concat(corners.filter((at) => at !== left).map((at) => `vertex ${at}`))
+      .concat('endloop', 'endfacet')
+      .join('\n'),
+  );
+  writeFileSync(
+    join(conversation.root, 'cairn.stl'),
+    `solid cairn\n${faces.join('\n')}\nendsolid cairn\n`,
+  );
+  const looks = (view: string) => ({ name: 'look_at_view', arguments: { view } });
+  const opens = (path: string) => ({ name: 'show_in_workbench', arguments: { path } });
+  // A picture is a message of its own, so what follows the look is the reply to anything else.
+  const seen = 'The ridge is 9 m high.';
+  await scriptModel(
+    request,
+    [
+      {
+        when: { user: 'highest point', step: 0 },
+        reply: { calls: [{ name: 'search_tools', arguments: { query: 'select:look_at_view' } }] },
+      },
+      {
+        when: { user: 'highest point', after_tool: 'search_tools' },
+        reply: { calls: [looks('ridge.track'), looks('cairn.stl')] },
+      },
+      { when: { user: 'show me the ridge', step: 0 }, reply: { calls: [opens('ridge.track')] } },
+      { when: { user: 'show me the ridge' }, reply: { text: 'The ridge has a tab.' } },
+      {
+        when: { user: 'and the shore', step: 0 },
+        reply: { calls: [opens('shore.track')], delay_s: 4 },
+      },
+      { when: { user: 'and the shore' }, reply: { text: 'The shore has a tab.' } },
+    ],
+    seen,
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(conversation.url);
+
+  await showWorkbenchList(page, 'Files');
+  await page.getByRole('treeitem', { name: 'walk.track', exact: true }).click();
+  const canvas = canvasOf(page);
+  const readout = pageOf(page, 'Track').getByRole('status');
+  await expect(readout).toContainText('4 points, 1 to 4 m');
+  const row = canvas.locator('[data-slot="canvas-header"]');
+  const tabs = row.getByRole('tab');
+  const front = row.getByRole('tab', { selected: true });
+  await expect(front).toHaveAccessibleName('walk.track');
+  const before = await tabs.allTextContents();
+  const log = page.getByRole('log', { name: 'Conversation' });
+
+  // The agent looks at another file: CLIO shows it to itself, and nothing here changes.
+  await send(page, 'which track has the highest point');
+  await expect(log.getByText(seen)).toBeVisible({ timeout: 120_000 });
+  const journal = JSON.stringify(await modelJournal(request));
+  expect(journal).toContain('nothing they have open changed');
+  expect(journal).toContain('Track of 3 points, 7 to 9 m');
+  expect(journal).toContain('This image is cairn.stl');
+  expect(journal).toContain('It was drawn off screen');
+  await expect(page.locator('[data-slot="background-file-look"]')).toHaveCount(0);
+  expect(await tabs.allTextContents()).toEqual(before);
+  await expect(front).toHaveAccessibleName('walk.track');
+  await expect(readout).toContainText('4 points, 1 to 4 m');
+  await log.getByRole('button', { name: /Called 2 tools/u }).click();
+  await expect(log).toContainText(/ridge\.track in the background/u);
+  await expect(log).toContainText(/cairn\.stl in the background/u);
+  await shot(page, 'looked-behind-1440');
+
+  // What it opens for the person comes behind the file they are in, and says whose it is.
+  await send(page, 'show me the ridge');
+  await expect(log.getByText('The ridge has a tab.')).toBeVisible({ timeout: 60_000 });
+  const ridge = row.getByRole('tab', { name: /^ridge\.track\s*, opened by /u });
+  await expect(ridge).toHaveAttribute('aria-selected', 'false');
+  await expect(front).toHaveAccessibleName('walk.track');
+  await expect(log).toContainText(/Opened\s*ridge\.track for you/u);
+  await shot(page, 'opened-behind-1440');
+  await ridge.click();
+  await expect(readout).toContainText('3 points, 7 to 9 m');
+
+  // Typing in one of the panel's lists is using it too.
+  const files = await showWorkbenchList(page, 'Files');
+  const search = files.getByRole('textbox');
+  await send(page, 'and the shore');
+  await files.getByRole('button', { name: 'Search files', exact: true }).click();
+  await search.pressSequentially('shore', { delay: 40 });
+  await expect(log.getByText('The shore has a tab.')).toBeVisible({ timeout: 60_000 });
+  await expect(row.getByRole('tab', { name: /^shore\.track\s*, opened by /u })).toHaveAttribute(
+    'aria-selected',
+    'false',
+  );
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('shore');
+  await shot(page, 'opened-while-typing-1440');
+
+  // With the panel closed there is nothing to take the place of: it opens in front.
+  await row.getByRole('tab', { name: /^shore\.track/u }).press('Delete');
+  await page.getByRole('button', { name: 'Hide the workbench', exact: true }).click();
+  await expect(canvas).toBeHidden();
+  await send(page, 'and the shore, once more');
+  await expect(front).toHaveAccessibleName(/^shore\.track\s*, opened by /u);
+  await expect(readout).toContainText('2 points, 0 to 2 m');
+  await shot(page, 'opened-in-front-1440');
 });

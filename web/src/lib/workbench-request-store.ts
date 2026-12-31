@@ -13,6 +13,8 @@ export interface WorkbenchRequest {
    */
   quiet?: boolean;
   revealKey?: string;
+  /** The agent opens it for the person: it never takes the place of a tab they are using. */
+  byAgent?: boolean;
 }
 
 /** The reveal a request asks the shell for; a quiet one keeps the earlier reveal. */

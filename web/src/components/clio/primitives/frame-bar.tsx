@@ -397,6 +397,8 @@ export interface FrameTabProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
   label: string;
   /** A version tag after the name, muted (spec `.t`): tells open versions of one file apart. */
   version?: string;
+  /** Who opened it, when it was not the person: a few words after the name, and all of them. */
+  mark?: { short: string; label: string };
   icon?: ReactNode;
   active?: boolean;
   /** Unsaved changes: say so in words for assistive technology. */
@@ -440,6 +442,7 @@ export const FrameTab = memo(
     {
       label,
       version,
+      mark,
       icon,
       active = false,
       dirty = false,
@@ -479,6 +482,16 @@ export const FrameTab = memo(
             {version}
           </span>
         ) : null}
+        {mark ? (
+          // It gives way before the name does.
+          <span
+            className="min-w-0 shrink-[99] truncate text-caption text-muted-foreground"
+            data-slot="frame-tab-mark"
+          >
+            {iconOnly ? null : <span aria-hidden="true">{mark.short}</span>}
+            <span className="sr-only">, {mark.label}</span>
+          </span>
+        ) : null}
         {changed ? <span className="sr-only">{t`, changed in this conversation`}</span> : null}
         {dirty ? <span className="sr-only">{t`, unsaved changes`}</span> : null}
         {pinned ? <span className="sr-only">{t`, pinned`}</span> : null}
@@ -489,7 +502,8 @@ export const FrameTab = memo(
       'flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
       iconOnly ? 'justify-center px-2' : closable ? 'pr-7 pl-2.5' : 'px-2.5',
     );
-    const hoverName = title ?? label;
+    const name = title ?? label;
+    const hoverName = mark ? `${name}, ${mark.label}` : name;
     // The shared hover name, not a native title: a compacted or shortened tab
     // is told apart at once, and the tooltip composes with the host's drag
     // handlers (it wraps the tab, not its trigger). It replaces the global

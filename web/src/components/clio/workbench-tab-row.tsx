@@ -7,9 +7,11 @@ import {
   PinOffIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { vocab } from '@/lib/brand-vocabulary';
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -175,7 +177,10 @@ export function WorkbenchTabRow({
   const tabLabel = (tab: WorkbenchTab) => tryLabels?.get(tab.id) ?? workbenchTabLabel(tab);
   const tabVersions = workbenchTabVersions(tabs, tabLabel);
   const fitKey = `${width}|${activeTabId}|${pinnedKey}|${tabs
-    .map((tab) => `${tab.id}:${tabLabel(tab)}${tabVersions.get(tab.id) ?? ''}`)
+    .map(
+      (tab) =>
+        `${tab.id}:${tabLabel(tab)}${tabVersions.get(tab.id) ?? ''}${tab.openedByAgent ? '+' : ''}`,
+    )
     .join('|')}`;
   const [measured, setMeasured] = useState<{
     key: string;
@@ -293,6 +298,13 @@ export function WorkbenchTabRow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fit, fitKey, measured.compacted, measured.shown, recency]);
 
+  const openedByAgent = useMemo(
+    () => ({
+      short: t`by ${ph({ name: vocab.agent })}`,
+      label: t`opened by ${ph({ name: vocab.agent })}`,
+    }),
+    [],
+  );
   const closeTabKeys = useShortcutPresentation('close-tab')?.aria;
   useEffect(() => {
     activeTabRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -402,6 +414,7 @@ export function WorkbenchTabRow({
                         data-tab-id={tab.id}
                         icon={<WorkbenchTabIcon tab={tab} />}
                         label={label}
+                        mark={tab.openedByAgent ? openedByAgent : undefined}
                         onClose={() => onClose(tab.id)}
                         pinned={pinnedIds.has(tab.id)}
                         ref={active ? activeTabRef : undefined}
@@ -538,7 +551,13 @@ export function WorkbenchTabRow({
               <DropdownMenuItem key={tab.id} onSelect={() => onSelect(tab.id)}>
                 <MenuRow
                   icon={<WorkbenchTabIcon tab={tab} />}
-                  label={[tabLabel(tab), tabVersions.get(tab.id)].filter(Boolean).join(' ')}
+                  label={[
+                    tabLabel(tab),
+                    tabVersions.get(tab.id),
+                    tab.openedByAgent && `(${openedByAgent.label})`,
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                 />
               </DropdownMenuItem>
             ))}

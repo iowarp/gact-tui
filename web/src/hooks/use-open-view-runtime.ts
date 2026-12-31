@@ -89,21 +89,22 @@ export function useOpenViewRuntime(
 
 /**
  * Listens for agent-requested `workbench.reveal` events on the active session stream
- * and brings the named browser tab, workspace file/folder, or artifact on screen. A plugin's
- * new tab comes the same way.
+ * and opens the named browser tab, workspace file/folder, or artifact for the person, never in
+ * the place of a tab they are using (`use-open-for-person.ts`). A plugin's new tab comes the
+ * same way.
  */
 export function useWorkbenchRevealRuntime(
   repository: Pick<ClioRepository, 'artifactDetail'>,
   sessionId: string,
   workspaceId: string,
-  openArtifact: (artifact: Artifact) => void,
-  reveal: (request: ClioWorkbenchOpenRequest) => void,
+  reveal: (request: ClioWorkbenchOpenRequest, options?: { byAgent?: boolean }) => void,
 ): void {
   useAskedPluginTab(sessionId, reveal);
   useEffect(() => {
+    const show = (request: ClioWorkbenchOpenRequest) => reveal(request, { byAgent: true });
     return subscribeWorkbenchReveal((payload) => {
       if (payload.kind === 'browser') {
-        reveal({
+        show({
           kind: 'browser',
           pageId: payload.page_id,
           sessionId: payload.session_id || sessionId,
@@ -112,7 +113,7 @@ export function useWorkbenchRevealRuntime(
         return;
       }
       if (payload.kind === 'workspace-file') {
-        reveal({
+        show({
           kind: 'workspace-file',
           path: payload.path,
           workspaceId: payload.workspace_id || workspaceId,
@@ -122,7 +123,7 @@ export function useWorkbenchRevealRuntime(
         return;
       }
       if (payload.kind === 'workspace-folder') {
-        reveal({
+        show({
           kind: 'workspace-folder',
           path: payload.path,
           workspaceId: payload.workspace_id || workspaceId,
@@ -137,7 +138,8 @@ export function useWorkbenchRevealRuntime(
               typeof detail.resolved.producer.session_id === 'string'
                 ? detail.resolved.producer.session_id
                 : sessionId;
-            openArtifact(artifactDetailVersionEntity(detail, payload.artifact_id, owner));
+            const artifact = artifactDetailVersionEntity(detail, payload.artifact_id, owner);
+            show({ kind: 'artifact', artifact });
           })
           .catch((error: unknown) =>
             toast.error(
@@ -146,5 +148,5 @@ export function useWorkbenchRevealRuntime(
           );
       }
     });
-  }, [repository, sessionId, workspaceId, openArtifact, reveal]);
+  }, [repository, sessionId, workspaceId, reveal]);
 }
