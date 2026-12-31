@@ -51601,6 +51601,10 @@ msgstr ""
 msgid "The packages this agent is built from. Each brings tools, subagents, skills or prompt parts; add, remove or open one here."
 msgstr ""
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "The page {title} of the plugin {plugin}"
+msgstr ""
+
 #: src/components/clio/browser-surface.tsx
 msgid "The page could not open <0>{blockedHost}</0> and stayed here."
 msgstr ""
@@ -59293,6 +59297,11 @@ msgstr ""
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
+msgstr ""
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "You, on the page {title} of the plugin {plugin}"
 msgstr ""
 
 #: src/lib/plugin-card-text.ts

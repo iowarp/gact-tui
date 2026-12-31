@@ -51618,6 +51618,10 @@ msgstr "The packages that bring these. Remove one, add it back, or open its file
 msgid "The packages this agent is built from. Each brings tools, subagents, skills or prompt parts; add, remove or open one here."
 msgstr "The packages this agent is built from. Each brings tools, subagents, skills or prompt parts; add, remove or open one here."
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "The page {title} of the plugin {plugin}"
+msgstr "The page {title} of the plugin {plugin}"
+
 #: src/components/clio/browser-surface.tsx
 msgid "The page could not open <0>{blockedHost}</0> and stayed here."
 msgstr "The page could not open <0>{blockedHost}</0> and stayed here."
@@ -59311,6 +59315,11 @@ msgstr "You will need this passphrase after each restart. {product} cannot recov
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
 msgstr "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "You, on the page {title} of the plugin {plugin}"
+msgstr "You, on the page {title} of the plugin {plugin}"
 
 #: src/lib/plugin-card-text.ts
 msgid "Your {name}, given to its program {holder}"

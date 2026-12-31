@@ -51619,6 +51619,10 @@ msgstr "Τα πακέτα που τα παρέχουν. Αφαιρέστε έν�
 msgid "The packages this agent is built from. Each brings tools, subagents, skills or prompt parts; add, remove or open one here."
 msgstr "Τα πακέτα από τα οποία αποτελείται αυτός ο πράκτορας. Το καθένα φέρνει εργαλεία, υποπράκτορες, δεξιότητες ή τμήματα προτροπής· προσθέστε, αφαιρέστε ή ανοίξτε ένα εδώ."
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "The page {title} of the plugin {plugin}"
+msgstr ""
+
 #: src/components/clio/browser-surface.tsx
 msgid "The page could not open <0>{blockedHost}</0> and stayed here."
 msgstr "Η σελίδα δεν μπόρεσε να ανοίξει το <0>{blockedHost}</0> και παρέμεινε εδώ."
@@ -59312,6 +59316,11 @@ msgstr "Θα χρειάζεστε αυτήν τη φράση πρόσβασης 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
 msgstr "Θα χρειαστεί να συνδεθείτε ξανά στους λογαριασμούς, τους παρόχους και τα εργαλεία σας. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "You, on the page {title} of the plugin {plugin}"
+msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "Your {name}, given to its program {holder}"

@@ -51619,6 +51619,10 @@ msgstr "これらを提供するパッケージです。削除、再追加、ま
 msgid "The packages this agent is built from. Each brings tools, subagents, skills or prompt parts; add, remove or open one here."
 msgstr "このエージェントを構成するパッケージです。それぞれがツール、サブエージェント、スキル、またはプロンプトパーツを提供します。ここで追加、削除、または開くことができます。"
 
+#: src/components/clio/behavior-question-card.tsx
+msgid "The page {title} of the plugin {plugin}"
+msgstr ""
+
 #: src/components/clio/browser-surface.tsx
 msgid "The page could not open <0>{blockedHost}</0> and stayed here."
 msgstr "ページは <0>{blockedHost}</0> を開けず、このページに留まりました。"
@@ -59312,6 +59316,11 @@ msgstr "再起動のたびにこのパスフレーズが必要になります。
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
 msgstr "アカウント、プロバイダー、ツールに再度サインインする必要があります。この操作は元に戻せません。"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "You, on the page {title} of the plugin {plugin}"
+msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "Your {name}, given to its program {holder}"
