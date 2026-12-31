@@ -29,25 +29,3 @@ Native filesystem tests cover imported-config and key preservation, persisted re
 managed-block deletion, shared keys, alias collisions, re-adding a removed alias and errors.
 UI tests cover the confirmation, cancellation, pending state, failure/retry, cache reconciliation
 and selected-route cleanup.
-
-For a browser review using real native storage without touching personal SSH files:
-
-```powershell
-$env:CARGO_TARGET_DIR = '<owned build directory>'
-cargo build --manifest-path desktop/src-tauri/Cargo.toml --example ssh-hosts-acceptance --locked
-& '<owned build directory>/debug/examples/ssh-hosts-acceptance.exe' '<new owned fixture directory>' 8200
-```
-
-The acceptance adapter calls the same Rust storage functions as the Tauri commands. It
-replaces only the IPC transport with a localhost HTTP adapter; profile operations use real
-files confined to the fixture. The external OpenSSH config fixture is compared byte for byte.
-Use `--resume` to reopen that fixture and verify persistence in a fresh native process.
-This review does not connect to SSH hosts or exercise the production Tauri IPC transport.
-
-With Vite on port 5198, run:
-
-```powershell
-$env:CLIO_REVIEW_EVIDENCE = '<owned evidence directory>'
-$env:CLIO_SSH_REVIEW_FIXTURE = '<owned fixture directory>'
-pnpm --filter @clio/workspace exec playwright test -c tests/review/ssh-hosts-playwright.config.ts
-```
