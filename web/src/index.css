@@ -17,6 +17,9 @@
 @import 'sonner/dist/styles.css';
 @import './theme/themes.css';
 
+/* The parts the app shares with plugins' pages. */
+@source '../../packages/view-kit/src';
+
 /* Streamdown's utility classes live in the installed package, outside app source. */
 @source '../node_modules/streamdown/dist/*.js';
 @source '../node_modules/@streamdown/cjk/dist/*.js';
