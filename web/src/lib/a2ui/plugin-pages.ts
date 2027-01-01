@@ -61,13 +61,14 @@ export function pluginPagesQueryKey(scope: string) {
   return ['plugin-pages', scope] as const;
 }
 
-export function usePluginPagesQuery() {
+export function usePluginPagesQuery(enabled = true) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const inPractice = usePracticeLayer();
   const scope = connectionScope(settings);
   return useQuery<readonly PluginPage[]>({
     queryKey: pluginPagesQueryKey(scope),
+    enabled,
     queryFn: async ({ signal }) => {
       const raw = await repository.pluginPages(signal);
       if (inPractice) return raw;

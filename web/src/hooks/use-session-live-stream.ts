@@ -79,7 +79,7 @@ import {
   handleExternalAgentSettingsUpdatedEvent,
 } from '@/lib/external-agents';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
-import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
+import { rereadPluginViewLists } from '@/lib/plugin-dependent-reads';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
 import {
   invalidateA2uiSessionCatalogs,
@@ -750,10 +750,7 @@ export function useSessionLiveStream({
               handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, replayed);
             }
             if (pluginsUpdatedByFrame(replayed)) {
-              void queryClient.invalidateQueries({
-                queryKey: ['plugin-tabs', scope, sessionId],
-              });
-              invalidatePluginPages(queryClient, scope);
+              rereadPluginViewLists(queryClient, scope, sessionId);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
             if (frameResetsA2uiSession(replayed)) {
@@ -1066,10 +1063,7 @@ export function useSessionLiveStream({
             }
             takePluginReviewFrame(queryClient, settings.endpoint, frame);
             if (pluginsUpdatedByFrame(frame)) {
-              void queryClient.invalidateQueries({
-                queryKey: ['plugin-tabs', scope, sessionId],
-              });
-              invalidatePluginPages(queryClient, scope);
+              rereadPluginViewLists(queryClient, scope, sessionId);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
             if (

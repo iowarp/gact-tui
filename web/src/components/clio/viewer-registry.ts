@@ -12,6 +12,7 @@ import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { textFileFormat } from '@/lib/file-presentation';
+import { pluginViewersQuery } from '@/lib/plugin-viewers-query';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { officeMediaType } from './comments/file-comments';
@@ -172,8 +173,6 @@ export interface FileViewers {
 
 const NO_VIEWERS: readonly PluginViewer[] = [];
 const NONE: readonly string[] = [];
-/** So that what the person picked on one device opens a file on another. Unit: ms. */
-const CHOICES_STALE_MS = 30_000;
 
 /**
  * The viewers of one file and the one that shows it. A list that cannot be read leaves the
@@ -199,17 +198,12 @@ export function useFileViewers({
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const fileKey = file ? JSON.stringify(file) : name;
-  const listKey = useMemo(
-    () => ['plugin-viewers', scope, workspaceId, sessionId ?? ''],
-    [scope, sessionId, workspaceId],
+  const read = useMemo(
+    () => pluginViewersQuery(repository, scope, workspaceId, sessionId ?? ''),
+    [repository, scope, sessionId, workspaceId],
   );
-  const list = useQuery({
-    queryKey: listKey,
-    queryFn: ({ signal }) => repository.pluginViewers(workspaceId, signal, sessionId),
-    enabled: Boolean(workspaceId),
-    retry: false,
-    staleTime: CHOICES_STALE_MS,
-  });
+  const listKey = read.queryKey;
+  const list = useQuery({ ...read, enabled: Boolean(workspaceId) });
   // Under the list's own key, so that a change of the plugins forgets it: an updated viewer is
   // asked again.
   const declinedKey = useMemo(() => [...listKey, 'declined', fileKey], [fileKey, listKey]);

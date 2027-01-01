@@ -42,6 +42,23 @@ const SCOPED_PLUGIN_READS = [
   'external-agents',
 ] as const;
 
+/**
+ * A conversation's own stream said that plugins changed for it: read again the lists that have the
+ * buttons of their views. The pages that are open follow the same lists.
+ */
+export function rereadPluginViewLists(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): void {
+  for (const queryKey of [
+    ['plugin-tabs', scope, sessionId],
+    ['plugin-pages', scope],
+    ['plugin-viewers', scope],
+  ])
+    void queryClient.invalidateQueries({ queryKey });
+}
+
 export interface InvalidatePluginDependentsOptions {
   /**
    * Whether endpoint-only query keys (those without a connectionScope segment)
