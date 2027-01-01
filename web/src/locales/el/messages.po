@@ -314,6 +314,11 @@ msgstr "{0, plural, one {# θυγατρική συνεδρία} other {# θυγ�
 msgid "{0, plural, one {# cited by} other {# cited by}}"
 msgstr "{0, plural, one {αναφέρθηκε # φορά} other {αναφέρθηκε # φορές}}"
 
+#. placeholder {0}: lines.length
+#: src/components/clio/csv-view.tsx
+msgid "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+msgstr "{0, plural, one {# γραμμή σχολίου πριν από τον πίνακα} other {# γραμμές σχολίων πριν από τον πίνακα}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1712,6 +1717,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας δεν απάντ�
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "{agent} did not start"
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν ξεκίνησε} other {Ο πράκτορας {agent} δεν ξεκίνησε}}"
+
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "Η εφαρμογή {agent} δεν ξεκινά, επειδή η διαχειριζόμενη πολιτική αυτού του υπολογιστή δεν μπορεί να χρησιμοποιηθεί."
 
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
@@ -6808,10 +6817,6 @@ msgstr "Μια συμπεριφορά πρόσθετου το σταμάτησε
 msgid "A plugin's view was not shown"
 msgstr "Μια προβολή πρόσθετου δεν εμφανίστηκε"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "Δεν ήταν δυνατή η ανάγνωση μιας πολιτικής, επομένως τίποτα από αυτήν δεν ισχύει."
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "Έχει προσυμπληρωθεί μια διεύθυνση κόμβου GPU για εξάσκηση. Η προσθήκη ελέγχει τη σύνδεση και εμφανίζει τα διαθέσιμα μοντέλα."
@@ -7381,10 +7386,6 @@ msgstr "Πάνω από κάθε κανόνα"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Absolute path"
 msgstr "Απόλυτη διαδρομή"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Academic disclosure footer"
-msgstr "Υποσέλιδο ακαδημαϊκής δήλωσης"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/my-plugin-pane.tsx
@@ -8955,16 +8956,8 @@ msgid "Allow changes to original files"
 msgstr "Να επιτρέπονται αλλαγές στα πρωτότυπα αρχεία"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Allow custom history backends"
-msgstr "Να επιτρέπονται προσαρμοσμένοι μηχανισμοί ιστορικού"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Allow external telemetry receivers"
 msgstr "Να επιτρέπονται εξωτερικοί δέκτες τηλεμετρίας"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow external web addresses"
-msgstr "Να επιτρέπονται εξωτερικές διευθύνσεις ιστού"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -9007,14 +9000,6 @@ msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτόν τ�
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow only organization-managed hooks"
 msgstr "Επιτρέπονται μόνο hooks που διαχειρίζεται ο οργανισμός"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow opt-in support bundle uploads"
-msgstr "Να επιτρέπεται η προαιρετική αποστολή πακέτων υποστήριξης"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow shell commands"
-msgstr "Να επιτρέπονται εντολές κελύφους"
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
@@ -10210,10 +10195,6 @@ msgstr "Ζητήστε δεδομένα"
 msgid "Ask me"
 msgstr "Να ερωτώμαι"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Ask people to label each workspace's sensitivity before using a model."
-msgstr "Ζητήστε από τα μέλη να ορίζουν το επίπεδο ευαισθησίας κάθε χώρου εργασίας πριν χρησιμοποιήσουν ένα μοντέλο."
-
 #: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσει ξανά για να το δείτε πάλι."
@@ -10221,6 +10202,10 @@ msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσε
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Ερώτηση στον βοηθό αναζήτησης, και επιστροφή"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "Ζητήστε από όποιον διαχειρίζεται αυτόν τον υπολογιστή να διορθώσει την πολιτική ή να την καταργήσει."
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -14881,10 +14866,6 @@ msgstr "Υπολογιστές"
 msgid "Concurrent subagents"
 msgstr "Ταυτόχρονοι υποπράκτορες"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confidential"
-msgstr "Εμπιστευτικό"
-
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
 msgstr "διαμόρφωση"
@@ -16594,6 +16575,10 @@ msgstr "Διόρθωση"
 msgid "Correct “{text}”"
 msgstr "Διόρθωση «{text}»"
 
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "Διορθώστε τη μεταβλητή CLIO_MANAGED_POLICY_PATH ή ξεκινήστε την εφαρμογή {agent} χωρίς αυτήν."
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
 msgstr "Διόρθωση μνήμης"
@@ -17763,10 +17748,6 @@ msgid "CSV data"
 msgstr "Δεδομένα CSV"
 
 #: src/components/clio/csv-view.tsx
-msgid "CSV parse log"
-msgstr "Αρχείο καταγραφής ανάλυσης CSV"
-
-#: src/components/clio/csv-view.tsx
 msgid "CSV parse log ({count})"
 msgstr "Αρχείο καταγραφής ανάλυσης CSV ({count})"
 
@@ -18168,10 +18149,6 @@ msgstr "Οι προεπιλεγμένοι πράκτορες δεν έχουν �
 msgid "Default branch"
 msgstr "Προεπιλεγμένος κλάδος"
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on managed computers."
-msgstr "Προεπιλεγμένη ταξινόμηση δεδομένων για νέους χώρους εργασίας σε διαχειριζόμενους υπολογιστές."
-
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "Προεπιλογή στη λειτουργία {mode}: {permission}. Επιλέξτε μια τιμή για παράκαμψη."
@@ -18197,10 +18174,6 @@ msgstr "Προεπιλεγμένη πολιτική αδειών"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "Προεπιλεγμένο χρονικό όριο εργαλείων"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Default workspace classification"
-msgstr "Προεπιλεγμένη ταξινόμηση χώρου εργασίας"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
@@ -28667,10 +28640,6 @@ msgstr "Τοπικό προφίλ"
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Το τοπικό περιβάλλον εκτέλεσης δεν είναι διαθέσιμο: {runtimeIssue}"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Local-only data classifications"
-msgstr "Ταξινομήσεις δεδομένων μόνο τοπικά"
-
 #: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr "Εντοπισμός αυτού του αρχείου στη συνδεδεμένη υπηρεσία…"
@@ -29285,17 +29254,9 @@ msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Μέγιστη διάρκεια που επιτρέπει η πολιτική: {duration}"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Maximum iterations per turn"
-msgstr "Μέγιστες επαναλήψεις ανά γύρο"
-
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
 msgstr "Μέγιστο βάθος ένθεσης"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Maximum parallel subagents"
-msgstr "Μέγιστοι παράλληλοι υποπράκτορες"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
@@ -38095,7 +38056,6 @@ msgstr "Οι Πάροχοι εμφανίζουν τους τοπικούς ή σ
 msgid "Pseudonymous cohort"
 msgstr "Ψευδώνυμη ομάδα"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr "Δημόσια"
@@ -40446,10 +40406,6 @@ msgstr "Αφαίρεση τελευταίου μηνύματος…"
 msgid "Remove later messages"
 msgstr "Αφαίρεση μεταγενέστερων μηνυμάτων"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Remove local folder paths"
-msgstr "Αφαίρεση διαδρομών τοπικών φακέλων"
-
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Remove machine"
 msgstr "Αφαίρεση μηχανήματος"
@@ -41183,20 +41139,12 @@ msgid "Require approved providers"
 msgstr "Απαίτηση εγκεκριμένων παρόχων"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Require data classification"
-msgstr "Απαίτηση ταξινόμησης δεδομένων"
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Require sandbox"
 msgstr "Απαίτηση απομονωμένου περιβάλλοντος"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Require sandbox execution"
 msgstr "Απαίτηση εκτέλεσης σε sandbox"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Require workspace data classification"
-msgstr "Απαίτηση ταξινόμησης δεδομένων χώρου"
 
 #: src/components/clio/tool-schema-section.tsx
 msgid "required"
@@ -41718,10 +41666,6 @@ msgstr "Επαναφέρεται το {target}"
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Επαναφορά του τοπικού χώρου εργασίας σας"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Restricted research"
-msgstr "Περιορισμένη έρευνα"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -43007,8 +42951,8 @@ msgid "Safely parsing XML inside Office documents will stop working."
 msgstr "Η ασφαλής ανάλυση XML μέσα σε έγγραφα Office θα σταματήσει να λειτουργεί."
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Safety and workspace rules"
-msgstr "Κανόνες ασφάλειας και χώρου εργασίας"
+msgid "Safety rules"
+msgstr "Κανόνες ασφάλειας"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Same as {names}"
@@ -49493,14 +49437,6 @@ msgstr "Οι παρτίδες τηλεμετρίας παραδίδονται σ
 msgid "Telemetry data types"
 msgstr "Τύποι δεδομένων τηλεμετρίας"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail level"
-msgstr "Επίπεδο λεπτομέρειας τηλεμετρίας"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail limit"
-msgstr "Όριο λεπτομέρειας τηλεμετρίας"
-
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry is off; no sends have been attempted."
 msgstr "Η τηλεμετρία είναι ανενεργή· δεν έγιναν προσπάθειες αποστολής."
@@ -51079,6 +51015,10 @@ msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρ
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is unavailable."
 msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν είναι διαθέσιμη.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν είναι διαθέσιμη.}}"
+
+#: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "Η διαχειριζόμενη πολιτική αυτού του υπολογιστή δεν μπορεί να χρησιμοποιηθεί και η εφαρμογή {agent} δεν ξεκινά χωρίς αυτήν."
 
 #: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
@@ -58599,10 +58539,6 @@ msgid "Workflow"
 msgstr "Ροή εργασιών"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Workflow history detail level"
-msgstr "Επίπεδο λεπτομέρειας ιστορικού ροής εργασίας"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Workflow history store"
 msgstr "Χώρος αποθήκευσης ιστορικού ροής εργασίας"
 
@@ -58743,10 +58679,6 @@ msgstr "Καμβάς χώρου εργασίας"
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
 msgstr "Φόρτωση του καμβά του χώρου εργασίας"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Workspace classification"
-msgstr "Ταξινόμηση χώρου εργασίας"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Workspace configuration"
@@ -59486,6 +59418,18 @@ msgstr "{agentNameType, select, common {Τα δεδομένα σας αναβα�
 msgid "Your decision"
 msgstr "Η απόφασή σας"
 
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and could not be moved. Sign in again."
+msgstr "Οι προηγούμενες συνδέσεις σας βρίσκονται σε αρχεία που οι κανόνες για τα μυστικά δεν επιτρέπουν στην εφαρμογή {agent} να χρησιμοποιήσει, και δεν ήταν δυνατή η μεταφορά τους. Συνδεθείτε ξανά."
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and this computer has no credential store to move them to."
+msgstr "Οι προηγούμενες συνδέσεις σας βρίσκονται σε αρχεία που οι κανόνες για τα μυστικά δεν επιτρέπουν στην εφαρμογή {agent} να χρησιμοποιήσει, και αυτός ο υπολογιστής δεν έχει χώρο αποθήκευσης διαπιστευτηρίων για να μεταφερθούν."
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use. Unlock the encrypted vault to move them into it."
+msgstr "Οι προηγούμενες συνδέσεις σας βρίσκονται σε αρχεία που οι κανόνες για τα μυστικά δεν επιτρέπουν στην εφαρμογή {agent} να χρησιμοποιήσει. Ξεκλειδώστε το κρυπτογραφημένο θησαυροφυλάκιο για να μεταφερθούν σε αυτό."
+
 #: src/components/clio/document-working-copy.tsx
 msgid "Your edits after version {head_version} were not saved"
 msgstr "Οι επεξεργασίες σας μετά την έκδοση {head_version} δεν αποθηκεύτηκαν"
@@ -59618,6 +59562,10 @@ msgstr "Η πολιτική ασφαλείας του οργανισμού σα�
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "Η δική σας πρόσβαση"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "Το δικό σας hooks.managed_config αγνοήθηκε: μόνο η διαχειριζόμενη πολιτική ορίζει το αρχείο hooks του διαχειριστή."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"

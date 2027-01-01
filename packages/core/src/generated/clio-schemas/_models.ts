@@ -115,18 +115,6 @@ export type Options = string[];
  */
 export type Step = number | null;
 /**
- * Whether the SDK/test-only Python trace callback hook is allowed; always false when a managed policy is active.
- */
-export type AllowDevFactory = boolean;
-/**
- * Configured privacy tier for Flowcept execution provenance exports.
- */
-export type PrivacyTier = 'off' | 'metadata' | 'redacted' | 'full';
-/**
- * Path to Flowcept settings YAML; empty uses the default Flowcept config.
- */
-export type SettingsPath = string;
-/**
  * Maximum size in MiB for the bounded non-queryable Flowcept write-ahead spool.
  */
 export type SpoolMaxMb = number;
@@ -143,10 +131,6 @@ export type MaxSegmentMb = number;
  */
 export type MaxTotalMb = number;
 /**
- * Directory for native semantic trace files; empty uses the default state traces folder.
- */
-export type Path2 = string;
-/**
  * Maximum age in days before rotated trace segments are pruned.
  */
 export type RetentionDays = number;
@@ -154,18 +138,6 @@ export type RetentionDays = number;
  * Exclusive execution provenance store: native or flowcept, never both.
  */
 export type Store = 'native' | 'flowcept';
-/**
- * Pipeline name registered with CMF.
- */
-export type PipelineName = string;
-/**
- * Privacy tier applied to string metadata exported to CMF; sha256 hashes stay intact.
- */
-export type PrivacyTier1 = 'off' | 'metadata' | 'redacted' | 'full';
-/**
- * CMF server URL when using remote CMF artifact lineage.
- */
-export type ServerUrl = string;
 /**
  * Upper privacy-tier cap enforced on remote artifact lineage exports.
  */
@@ -213,7 +185,7 @@ export type KindWarning = string;
  */
 export type Mechanism = 'harness' | 'tool-schema' | 'change-feed' | 'model' | 'none';
 export type NotIngestedSize = number | null;
-export type Path3 = string;
+export type Path2 = string;
 export type PriorSha256 = string | null;
 export type PriorVersion = number | null;
 export type Version3 = number;
@@ -979,7 +951,7 @@ export type Blocks = string[];
 export type Excerpt = string;
 export type Headings = string[];
 export type Kind12 = 'note' | 'attachment';
-export type Path4 = string;
+export type Path3 = string;
 export type Revision2 = string;
 export type Tags = string[];
 export type Title1 = string;
@@ -1137,7 +1109,7 @@ export type Uri = string;
 export type AgentId10 = string | null;
 export type Channel10 = string | null;
 export type Id16 = string;
-export type Path5 = string;
+export type Path4 = string;
 export type Sequence10 = number | null;
 export type StreamSource10 = string | null;
 export type Type10 = 'diff';
@@ -1658,10 +1630,6 @@ export type SessionId1 = string | null;
  */
 export type IssuedAt = string;
 /**
- * When true, session and artifact exports offer an AI and provenance disclosure block.
- */
-export type DisclosureFooter = boolean;
-/**
  * Institutional support or security contact displayed on locked settings.
  */
 export type ContactEmail = string;
@@ -1738,10 +1706,6 @@ export type AllowExternalCollectors = boolean;
  */
 export type CollectorUrl = string;
 /**
- * Whether to emit domain capability telemetry (tools, viewers, skills, compute adapters).
- */
-export type DomainMetrics = boolean;
-/**
  * Whether network OTLP telemetry export is enabled; public default is false.
  */
 export type Enabled2 = boolean;
@@ -1750,17 +1714,9 @@ export type Enabled2 = boolean;
  */
 export type IdentityMode = 'anonymous' | 'pseudonymous_cohort' | 'attributed';
 /**
- * Hard privacy ceiling for operational telemetry; content is never allowed.
- */
-export type MaxTier = 'off' | 'metadata';
-/**
  * Optional organizational unit or pilot cohort label attached to telemetry.
  */
 export type OrgUnit4 = string;
-/**
- * Whether to emit product telemetry (cost, tokens, latency, reliability, host health).
- */
-export type ProductMetrics = boolean;
 /**
  * OTLP signal types to export; sites running Flowcept may omit traces to avoid duplicate step spans.
  */
@@ -1777,18 +1733,6 @@ export type MaxMb = number;
  * Policy profile revision string.
  */
 export type Version5 = string;
-/**
- * Workspace data classifications permitted under this policy.
- */
-export type AllowedClassifications = ('public' | 'restricted_research' | 'confidential')[];
-/**
- * Default workspace data classification when none is set.
- */
-export type DefaultClassification = 'public' | 'restricted_research' | 'confidential';
-/**
- * When true, workspaces must declare a data classification before model use.
- */
-export type RequireDataClassification = boolean;
 /**
  * Canonical schema identifier for the wrapped policy envelope.
  */
@@ -1817,7 +1761,7 @@ export type NetDomain = string;
 export type NetMechanism = string;
 export type NetResolvedIp = string;
 export type Note = string;
-export type Path6 = string;
+export type Path5 = string;
 /**
  * Which side of a transform a provenance edge sits on.
  */
@@ -2556,18 +2500,15 @@ export interface TagEvidence {
  * Exclusive execution provenance store selection and remote privacy cap.
  */
 export interface AgenticProvenancePolicy {
-  allow_dev_factory?: AllowDevFactory;
   flowcept?: FlowceptStoreSettings;
   max_remote_tier?: MaxRemoteTier;
   native?: NativeStoreSettings;
   store?: Store;
 }
 /**
- * Privacy tier and write-ahead spool settings for the Flowcept execution provenance store.
+ * Write-ahead spool limit for the Flowcept execution provenance store.
  */
 export interface FlowceptStoreSettings {
-  privacy_tier?: PrivacyTier;
-  settings_path?: SettingsPath;
   spool_max_mb?: SpoolMaxMb;
 }
 /**
@@ -2576,24 +2517,14 @@ export interface FlowceptStoreSettings {
 export interface NativeStoreSettings {
   max_segment_mb?: MaxSegmentMb;
   max_total_mb?: MaxTotalMb;
-  path?: Path2;
   retention_days?: RetentionDays;
 }
 /**
  * Exclusive artifact custody and derivation-lineage provider selection.
  */
 export interface ArtifactProvenancePolicy {
-  cmf?: CmfProviderSettings;
   max_remote_tier?: MaxRemoteTier1;
   provider?: Provider;
-}
-/**
- * Connection and privacy tier settings for the CMF artifact lineage provider.
- */
-export interface CmfProviderSettings {
-  pipeline_name?: PipelineName;
-  privacy_tier?: PrivacyTier1;
-  server_url?: ServerUrl;
 }
 /**
  * A mutable logical artifact chain keyed by workspace and name.
@@ -2621,7 +2552,7 @@ export interface ArtifactVersion {
   kind_warning?: KindWarning;
   mechanism?: Mechanism;
   not_ingested_size?: NotIngestedSize;
-  path?: Path3;
+  path?: Path2;
   prior_sha256?: PriorSha256;
   prior_version?: PriorVersion;
   producer?: Producer;
@@ -3177,7 +3108,7 @@ export interface KnowledgeNote {
   excerpt?: Excerpt;
   headings?: Headings;
   kind?: Kind12;
-  path: Path4;
+  path: Path3;
   revision: Revision2;
   tags?: Tags;
   title: Title1;
@@ -3359,7 +3290,7 @@ export interface DiffMessageBlock {
   agent_id?: AgentId10;
   channel?: Channel10;
   id: Id16;
-  path: Path5;
+  path: Path4;
   sequence?: Sequence10;
   stream_source?: StreamSource10;
   type: Type10;
@@ -3807,7 +3738,6 @@ export interface Locked1 {
  * Declarative organizational policy profile (clio.policy_profile.v1).
  */
 export interface PolicyProfile {
-  academic?: AcademicDisclosurePolicy;
   contact_email?: ContactEmail;
   description?: Description3;
   models?: ModelGovernancePolicy;
@@ -3820,27 +3750,13 @@ export interface PolicyProfile {
   security?: SecurityGovernancePolicy;
   telemetry?: TelemetryPolicy;
   version: Version5;
-  workspace?: WorkspaceGovernancePolicy;
 }
 /**
- * Academic attribution and provenance disclosure settings.
- */
-export interface AcademicDisclosurePolicy {
-  disclosure_footer?: DisclosureFooter;
-}
-/**
- * Approved model provider and per-classification model rules.
+ * Approved model providers.
  */
 export interface ModelGovernancePolicy {
   allowed_providers?: AllowedProviders;
-  by_classification?: ByClassification;
   require_approved_providers?: RequireApprovedProviders;
-}
-/**
- * Optional per-data-classification subset of approved model provider IDs.
- */
-export interface ByClassification {
-  [k: string]: string[] | undefined;
 }
 /**
  * Plane A scientific and execution provenance policy.
@@ -3871,18 +3787,15 @@ export interface SecretStoragePolicy {
 /**
  * Plane B operational and capability telemetry policy (top-level telemetry.*).
  *
- * Content (prompts, results, paths, arguments, files) can never enter telemetry:
- * ``max_tier`` is restricted by schema construction to ``off`` or ``metadata``.
+ * Content (prompts, results, paths, arguments, files) never enters telemetry, whatever a
+ * policy says, so there is no setting for it.
  */
 export interface TelemetryPolicy {
   allow_external_collectors?: AllowExternalCollectors;
   collector_url?: CollectorUrl;
-  domain_metrics?: DomainMetrics;
   enabled?: Enabled2;
   identity_mode?: IdentityMode;
-  max_tier?: MaxTier;
   org_unit?: OrgUnit4;
-  product_metrics?: ProductMetrics;
   signals?: Signals;
   spool?: TelemetrySpoolPolicy;
 }
@@ -3892,14 +3805,6 @@ export interface TelemetryPolicy {
 export interface TelemetrySpoolPolicy {
   max_age_days?: MaxAgeDays;
   max_mb?: MaxMb;
-}
-/**
- * Workspace data classification requirements.
- */
-export interface WorkspaceGovernancePolicy {
-  allowed_classifications?: AllowedClassifications;
-  default_classification?: DefaultClassification;
-  require_data_classification?: RequireDataClassification;
 }
 /**
  * One used or generated provenance edge with its own evidence.
@@ -3918,7 +3823,7 @@ export interface ProvEdge {
   net_mechanism?: NetMechanism;
   net_resolved_ip?: NetResolvedIp;
   note?: Note;
-  path?: Path6;
+  path?: Path5;
   role: EdgeRole;
   sha256?: Sha2563;
   version?: Version6;

@@ -12,6 +12,7 @@ const brandConfig = resolveBrandConfig();
 // payloads, and the browser and desktop transports. Everything a person sees is
 // covered by the browser journeys (e2e/journeys) and live visual QA.
 const nodeContracts = [
+  'src/components/clio/csv-preview.test.ts',
   'src/lib/a2ui/kernel-catalog-contract.test.ts',
   'src/lib/a2ui/kernel-catalog-bounds-parity.test.ts',
   'src/lib/pending-interaction-contract.test.ts',
@@ -26,6 +27,7 @@ const domContracts = [
   'src/components/clio/viewer-registry.test.ts',
   'src/lib/legacy-credential-storage.test.ts',
   'src/tauri/ssh-transport-attachment.test.ts',
+  'src/tauri/terminal-prompt-marks.test.ts',
 ];
 
 export default defineConfig({

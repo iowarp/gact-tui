@@ -89,6 +89,7 @@
     "./a2ui/clio-tile-protocol": "./src/a2ui/clio-tile-protocol.ts",
     "./a2ui/dashboard-presentation": "./src/a2ui/dashboard-presentation.ts",
     "./a2ui/data-cell-format": "./src/a2ui/data-cell-format.ts",
+    "./a2ui/delimited-text": "./src/a2ui/delimited-text.ts",
     "./a2ui/data-filter-popover": "./src/a2ui/data-filter-popover.tsx",
     "./a2ui/data-grid-table": "./src/a2ui/data-grid-table.tsx",
     "./a2ui/data-query-filters": "./src/a2ui/data-query-filters.ts",

@@ -8,6 +8,7 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { readInstallLine, type RuntimeInstallProgress } from '@/lib/runtime-install-progress';
 import { t } from '@lingui/core/macro';
+import { startFailureText } from './start-refusal';
 
 const { agent, product } = vocab;
 
@@ -229,7 +230,9 @@ export async function waitForManagedBackend(
     }
     if (handle.status.kind === 'ready') return handle;
     if (handle.status.kind === 'error') {
-      throw new Error(handle.status.detail || t`The managed ${agent} service could not start.`);
+      throw new Error(
+        startFailureText(handle.status.detail) || t`The managed ${agent} service could not start.`,
+      );
     }
     if (handle.status.kind === 'auth_unavailable') {
       throw new Error(managedAuthUnavailableMessage(handle.url, handle.status.detail));

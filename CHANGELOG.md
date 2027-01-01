@@ -9,7 +9,8 @@ UI aren't tracked.
 ### Added
 
 - In CLIO Desktop a shell command in a reply has Run in terminal beside Copy: it opens the
-  conversation's terminal and puts the command at the prompt. Enter stays yours.
+  conversation's terminal and puts the command at the prompt. Enter stays yours. While that
+  terminal runs something, in PowerShell and cmd too, the command goes to a new one.
 - Edit, on a message you sent: the text is edited in its place, and after one question the
   conversation goes back to before it and the edited message is sent.
 - Your prompts (Ctrl Shift H): the prompts you saved with Ctrl S, in every conversation, then the
@@ -37,6 +38,10 @@ UI aren't tracked.
 
 ### Fixed
 
+- A CSV that begins with comment lines (`#`, `%`, `//`) opens as its table: the comments are counted
+  below it and can be read there. Semicolons, tabs and bars are found as separators, and `.tsv`
+  files open as tables too. Cells show their digits as the file has them, without thousands
+  separators, so a year is 1958 and a station stays 007.
 - On Windows, a command the agent runs can no longer read the memory of the desktop app, which
   holds the server's access key, or end the app.
 - A plugin's page that names a property with no value in a call (`{ face: picked.face }` with

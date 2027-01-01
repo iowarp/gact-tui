@@ -313,6 +313,11 @@ msgstr "{0, plural, one {# child session} other {# child sessions}}"
 msgid "{0, plural, one {# cited by} other {# cited by}}"
 msgstr "{0, plural, one {# cited by} other {# cited by}}"
 
+#. placeholder {0}: lines.length
+#: src/components/clio/csv-view.tsx
+msgid "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+msgstr "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1711,6 +1716,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} did not answ
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "{agent} did not start"
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} did not start"
+
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "{agent} does not start, because the managed policy of this computer can't be used."
 
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
@@ -6807,10 +6816,6 @@ msgstr "A plugin’s behavior stopped this"
 msgid "A plugin's view was not shown"
 msgstr "A plugin's view was not shown"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "A policy could not be read, so nothing in it applies."
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
@@ -7380,10 +7385,6 @@ msgstr "Above every rule"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Absolute path"
 msgstr "Absolute path"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Academic disclosure footer"
-msgstr "Academic disclosure footer"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/my-plugin-pane.tsx
@@ -8954,16 +8955,8 @@ msgid "Allow changes to original files"
 msgstr "Allow changes to original files"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Allow custom history backends"
-msgstr "Allow custom history backends"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Allow external telemetry receivers"
 msgstr "Allow external telemetry receivers"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow external web addresses"
-msgstr "Allow external web addresses"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -9006,14 +8999,6 @@ msgstr "Allow notifications for this site in your browser settings."
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow only organization-managed hooks"
 msgstr "Allow only organization-managed hooks"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow opt-in support bundle uploads"
-msgstr "Allow opt-in support bundle uploads"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow shell commands"
-msgstr "Allow shell commands"
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
@@ -10209,10 +10194,6 @@ msgstr "Ask for data"
 msgid "Ask me"
 msgstr "Ask me"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Ask people to label each workspace's sensitivity before using a model."
-msgstr "Ask people to label each workspace's sensitivity before using a model."
-
 #: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr "Ask the agent to redraw it to see it again."
@@ -10220,6 +10201,10 @@ msgstr "Ask the agent to redraw it to see it again."
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Ask the search assistant, and back"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "Ask whoever manages this computer to fix the policy or to remove it."
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -14880,10 +14865,6 @@ msgstr "Computers"
 msgid "Concurrent subagents"
 msgstr "Concurrent subagents"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confidential"
-msgstr "Confidential"
-
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
 msgstr "configuration"
@@ -16593,6 +16574,10 @@ msgstr "Correct"
 msgid "Correct “{text}”"
 msgstr "Correct “{text}”"
 
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
 msgstr "Correct memory"
@@ -17762,10 +17747,6 @@ msgid "CSV data"
 msgstr "CSV data"
 
 #: src/components/clio/csv-view.tsx
-msgid "CSV parse log"
-msgstr "CSV parse log"
-
-#: src/components/clio/csv-view.tsx
 msgid "CSV parse log ({count})"
 msgstr "CSV parse log ({count})"
 
@@ -18167,10 +18148,6 @@ msgstr "Default agents aren’t installed"
 msgid "Default branch"
 msgstr "Default branch"
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on managed computers."
-msgstr "Default data classification applied to new workspaces on managed computers."
-
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "Default in {mode}: {permission}. Choose a value to override it."
@@ -18196,10 +18173,6 @@ msgstr "Default permission policy"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "Default tool timeout"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Default workspace classification"
-msgstr "Default workspace classification"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
@@ -28666,10 +28639,6 @@ msgstr "Local profile"
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Local runtime unavailable: {runtimeIssue}"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Local-only data classifications"
-msgstr "Local-only data classifications"
-
 #: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr "Locating this file on the connected service…"
@@ -29284,17 +29253,9 @@ msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Maximum duration allowed by policy: {duration}"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Maximum iterations per turn"
-msgstr "Maximum iterations per turn"
-
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
 msgstr "Maximum nesting depth"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Maximum parallel subagents"
-msgstr "Maximum parallel subagents"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
@@ -38094,7 +38055,6 @@ msgstr "Providers lists the local or cluster model servers you run and opens the
 msgid "Pseudonymous cohort"
 msgstr "Pseudonymous cohort"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr "Public"
@@ -40445,10 +40405,6 @@ msgstr "Remove last message…"
 msgid "Remove later messages"
 msgstr "Remove later messages"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Remove local folder paths"
-msgstr "Remove local folder paths"
-
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Remove machine"
 msgstr "Remove machine"
@@ -41182,20 +41138,12 @@ msgid "Require approved providers"
 msgstr "Require approved providers"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Require data classification"
-msgstr "Require data classification"
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Require sandbox"
 msgstr "Require sandbox"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Require sandbox execution"
 msgstr "Require sandbox execution"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Require workspace data classification"
-msgstr "Require workspace data classification"
 
 #: src/components/clio/tool-schema-section.tsx
 msgid "required"
@@ -41717,10 +41665,6 @@ msgstr "Restoring {target}"
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Restoring your local workspace"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Restricted research"
-msgstr "Restricted research"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -43006,8 +42950,8 @@ msgid "Safely parsing XML inside Office documents will stop working."
 msgstr "Safely parsing XML inside Office documents will stop working."
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Safety and workspace rules"
-msgstr "Safety and workspace rules"
+msgid "Safety rules"
+msgstr "Safety rules"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Same as {names}"
@@ -49492,14 +49436,6 @@ msgstr "Telemetry batches are delivered to the address below."
 msgid "Telemetry data types"
 msgstr "Telemetry data types"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail level"
-msgstr "Telemetry detail level"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail limit"
-msgstr "Telemetry detail limit"
-
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry is off; no sends have been attempted."
 msgstr "Telemetry is off; no sends have been attempted."
@@ -51078,6 +51014,10 @@ msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} serv
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is unavailable."
 msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} service is unavailable."
+
+#: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "The managed policy of this computer can't be used, and {agent} does not start without it."
 
 #: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
@@ -58598,10 +58538,6 @@ msgid "Workflow"
 msgstr "Workflow"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Workflow history detail level"
-msgstr "Workflow history detail level"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Workflow history store"
 msgstr "Workflow history store"
 
@@ -58742,10 +58678,6 @@ msgstr "Workspace canvas"
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
 msgstr "Workspace canvas loading"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Workspace classification"
-msgstr "Workspace classification"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Workspace configuration"
@@ -59485,6 +59417,18 @@ msgstr "Your data was upgraded when {agentNameType, select, common {the agent} o
 msgid "Your decision"
 msgstr "Your decision"
 
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and could not be moved. Sign in again."
+msgstr "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and could not be moved. Sign in again."
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and this computer has no credential store to move them to."
+msgstr "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and this computer has no credential store to move them to."
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use. Unlock the encrypted vault to move them into it."
+msgstr "Your earlier sign-ins are in files the rules for secrets do not let {agent} use. Unlock the encrypted vault to move them into it."
+
 #: src/components/clio/document-working-copy.tsx
 msgid "Your edits after version {head_version} were not saved"
 msgstr "Your edits after version {head_version} were not saved"
@@ -59617,6 +59561,10 @@ msgstr "Your organization's security policy blocks storing credentials with the 
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "Your own access"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"

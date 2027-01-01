@@ -314,6 +314,11 @@ msgstr "{0, plural, other {子セッション # 件}}"
 msgid "{0, plural, one {# cited by} other {# cited by}}"
 msgstr "{0, plural, other {被引用 # 件}}"
 
+#. placeholder {0}: lines.length
+#: src/components/clio/csv-view.tsx
+msgid "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+msgstr "{0, plural, one {表の前にコメント#行} other {表の前にコメント#行}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1712,6 +1717,10 @@ msgstr "{agent}が応答しませんでした。"
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "{agent} did not start"
 msgstr "{agent}は開始されませんでした"
+
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "このコンピューターの管理ポリシーを使用できないため、{agent} は起動しません。"
 
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
@@ -6808,10 +6817,6 @@ msgstr "プラグインの自動動作がこれを停止しました"
 msgid "A plugin's view was not shown"
 msgstr "プラグインのビューは表示されませんでした"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "ポリシーを読み取れなかったため、その内容は一切適用されません。"
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "練習用のGPUノードアドレスが入力済みです。追加すると接続を確認し、提供されているモデルを一覧表示します。"
@@ -7381,10 +7386,6 @@ msgstr "すべてのルールより上"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Absolute path"
 msgstr "絶対パス"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Academic disclosure footer"
-msgstr "学術開示フッター"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/my-plugin-pane.tsx
@@ -8955,16 +8956,8 @@ msgid "Allow changes to original files"
 msgstr "元のファイルの変更を許可"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Allow custom history backends"
-msgstr "カスタム履歴バックエンドを許可"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Allow external telemetry receivers"
 msgstr "外部テレメトリ受信先を許可"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow external web addresses"
-msgstr "外部 Web アドレスを許可"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -9007,14 +9000,6 @@ msgstr "ブラウザーの設定で、このサイトの通知を許可してく
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow only organization-managed hooks"
 msgstr "組織が管理するフックのみを許可"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow opt-in support bundle uploads"
-msgstr "オプトインのサポートバンドル送信を許可"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow shell commands"
-msgstr "シェルコマンドを許可"
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
@@ -10210,10 +10195,6 @@ msgstr "データを依頼する"
 msgid "Ask me"
 msgstr "確認する"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Ask people to label each workspace's sensitivity before using a model."
-msgstr "モデルを使用する前に、各ワークスペースの機密区分を指定するよう求めます。"
-
 #: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr "もう一度表示するには、エージェントに再描画を依頼してください。"
@@ -10221,6 +10202,10 @@ msgstr "もう一度表示するには、エージェントに再描画を依頼
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "検索アシスタントに質問、戻る"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "このコンピューターの管理者に、ポリシーの修正または削除を依頼してください。"
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -14881,10 +14866,6 @@ msgstr "コンピューター"
 msgid "Concurrent subagents"
 msgstr "同時実行サブエージェント"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confidential"
-msgstr "機密"
-
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
 msgstr "設定"
@@ -16594,6 +16575,10 @@ msgstr "修正"
 msgid "Correct “{text}”"
 msgstr "「{text}」を修正"
 
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "CLIO_MANAGED_POLICY_PATH を修正するか、この変数を設定せずに {agent} を起動してください。"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
 msgstr "メモリーを修正"
@@ -17763,10 +17748,6 @@ msgid "CSV data"
 msgstr "CSVデータ"
 
 #: src/components/clio/csv-view.tsx
-msgid "CSV parse log"
-msgstr "CSV解析ログ"
-
-#: src/components/clio/csv-view.tsx
 msgid "CSV parse log ({count})"
 msgstr "CSV解析ログ（{count}）"
 
@@ -18168,10 +18149,6 @@ msgstr "既定のエージェントがインストールされていません"
 msgid "Default branch"
 msgstr "デフォルトのブランチ"
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on managed computers."
-msgstr "管理対象コンピューター上の新しいワークスペースに適用される既定のデータ分類です。"
-
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "{mode}でのデフォルト: {permission}。上書きするには値を選択してください。"
@@ -18197,10 +18174,6 @@ msgstr "既定の権限ポリシー"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "ツールの既定のタイムアウト"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Default workspace classification"
-msgstr "既定のワークスペース分類"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
@@ -28667,10 +28640,6 @@ msgstr "ローカルプロファイル"
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "ローカルランタイムは利用できません：{runtimeIssue}"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Local-only data classifications"
-msgstr "ローカル限定のデータ分類"
-
 #: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr "接続されたサービス上でこのファイルを探しています…"
@@ -29285,17 +29254,9 @@ msgid "Maximum duration allowed by policy: {duration}"
 msgstr "ポリシーで許可される最長期間: {duration}"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Maximum iterations per turn"
-msgstr "1 ターンあたり最大反復回数"
-
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
 msgstr "最大ネスト深度"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Maximum parallel subagents"
-msgstr "最大並列サブエージェント数"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
@@ -38095,7 +38056,6 @@ msgstr "プロバイダーにはローカルやクラスターのモデルサー
 msgid "Pseudonymous cohort"
 msgstr "仮名コホート"
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr "公開"
@@ -40446,10 +40406,6 @@ msgstr "最後のメッセージを削除…"
 msgid "Remove later messages"
 msgstr "以降のメッセージを削除"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Remove local folder paths"
-msgstr "ローカルフォルダパスを削除"
-
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Remove machine"
 msgstr "マシンを削除"
@@ -41183,20 +41139,12 @@ msgid "Require approved providers"
 msgstr "承認済みプロバイダーを必須にする"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Require data classification"
-msgstr "データ分類を必須にする"
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Require sandbox"
 msgstr "サンドボックスを必須にする"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Require sandbox execution"
 msgstr "サンドボックス実行を必須にする"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Require workspace data classification"
-msgstr "ワークスペースのデータ分類を必須にする"
 
 #: src/components/clio/tool-schema-section.tsx
 msgid "required"
@@ -41718,10 +41666,6 @@ msgstr "{target} を復元中"
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "ローカルワークスペースを復元中"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Restricted research"
-msgstr "制限付き研究"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -43007,8 +42951,8 @@ msgid "Safely parsing XML inside Office documents will stop working."
 msgstr "Office 文書内の XML を安全に解析できなくなります。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Safety and workspace rules"
-msgstr "安全性とワークスペースのルール"
+msgid "Safety rules"
+msgstr "安全に関するルール"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Same as {names}"
@@ -49493,14 +49437,6 @@ msgstr "テレメトリのバッチは以下のアドレスに送信されます
 msgid "Telemetry data types"
 msgstr "テレメトリのデータ種別"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail level"
-msgstr "テレメトリ詳細レベル"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail limit"
-msgstr "テレメトリ詳細上限"
-
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry is off; no sends have been attempted."
 msgstr "テレメトリはオフです。送信は試行されていません。"
@@ -51079,6 +51015,10 @@ msgstr "管理対象の{agent}サービスが{host}で実行されていませ�
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is unavailable."
 msgstr "管理対象の{agent}サービスは利用できません。"
+
+#: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "このコンピューターの管理ポリシーを使用できません。{agent} はこのポリシーなしでは起動しません。"
 
 #: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
@@ -58599,10 +58539,6 @@ msgid "Workflow"
 msgstr "ワークフロー"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Workflow history detail level"
-msgstr "ワークフロー履歴の詳細レベル"
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Workflow history store"
 msgstr "ワークフロー履歴ストア"
 
@@ -58743,10 +58679,6 @@ msgstr "ワークスペースキャンバス"
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
 msgstr "ワークスペースのキャンバスを読み込み中"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Workspace classification"
-msgstr "ワークスペース分類"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Workspace configuration"
@@ -59486,6 +59418,18 @@ msgstr "インストール時に実行されなかったため、{agent}の起�
 msgid "Your decision"
 msgstr "あなたの決定"
 
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and could not be moved. Sign in again."
+msgstr "以前のサインイン情報は、シークレットに関するルールにより {agent} が使用できないファイルにあり、移動できませんでした。もう一度サインインしてください。"
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and this computer has no credential store to move them to."
+msgstr "以前のサインイン情報は、シークレットに関するルールにより {agent} が使用できないファイルにあります。このコンピューターには移動先の資格情報ストアがありません。"
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use. Unlock the encrypted vault to move them into it."
+msgstr "以前のサインイン情報は、シークレットに関するルールにより {agent} が使用できないファイルにあります。暗号化されたボールトのロックを解除すると、そこへ移動されます。"
+
 #: src/components/clio/document-working-copy.tsx
 msgid "Your edits after version {head_version} were not saved"
 msgstr "バージョン{head_version}以降の編集は保存されませんでした"
@@ -59618,6 +59562,10 @@ msgstr "組織のセキュリティポリシーにより、このデバイスで
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "あなた自身のアクセス権"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "ご自身の hooks.managed_config は無視されました。管理者の hooks ファイルを指定できるのは管理ポリシーだけです。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"

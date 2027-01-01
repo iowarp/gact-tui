@@ -51,6 +51,7 @@ use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
 
 use crate::terminal_reader::run_terminal_reader;
+use crate::terminal_shell::shell_start;
 
 /// The pieces of a freshly spawned pty a caller needs: the whole master (for
 /// later resize), a writer for keystrokes, a reader for output, and the
@@ -92,20 +93,6 @@ fn platform_shell_candidates() -> Vec<String> {
         }
     }
     vec!["/bin/zsh".to_string(), "/bin/bash".to_string()]
-}
-
-/// Start Unix shells as login shells, as Terminal and iTerm do, so
-/// `path_helper` and profile files (Homebrew `shellenv`, pyenv, …) set up the
-/// same PATH the user sees in their own terminal (#739 C2).
-fn login_shell_args(shell: &str) -> &'static [&'static str] {
-    if cfg!(windows) {
-        return &[];
-    }
-    let name = shell.rsplit('/').next().unwrap_or(shell);
-    match name {
-        "sh" | "bash" | "zsh" | "fish" | "ksh" | "mksh" | "dash" | "tcsh" | "csh" => &["-l"],
-        _ => &[],
-    }
 }
 
 /// Open a pty running `cmd` rooted at `cwd`. The env the child sees is
@@ -161,19 +148,25 @@ pub(crate) fn spawn_command(
 }
 
 /// Try each shell candidate in order (mirrors `workspace_terminal.rs`'s
-/// terminal-candidate fallback), returning the first one that spawns.
+/// terminal-candidate fallback), returning the first one that spawns, and whether it was
+/// started so that it marks its prompt (see `terminal_shell.rs`).
 pub(crate) fn spawn_shell(
     cwd: &Path,
     cols: u16,
     rows: u16,
     shell: Option<&str>,
-) -> Result<SpawnedPty, String> {
+    scripts: Option<&Path>,
+) -> Result<(SpawnedPty, bool), String> {
     let mut failures = Vec::new();
     for candidate in shell_candidates(shell) {
         let mut command = CommandBuilder::new(&candidate);
-        command.args(login_shell_args(&candidate));
+        let start = shell_start(&candidate, scripts, |name| std::env::var(name).ok());
+        command.args(&start.args);
+        for (name, value) in &start.env {
+            command.env(name, value);
+        }
         match spawn_command(cwd, cols, rows, command) {
-            Ok(spawned) => return Ok(spawned),
+            Ok(spawned) => return Ok((spawned, start.marks)),
             Err(error) => failures.push(format!("{candidate}: {error}")),
         }
     }
@@ -502,7 +495,8 @@ fn run_waiter(id: String, handle: Arc<TerminalHandle>, app: tauri::AppHandle) {
 /// the desktop has today. Runs off the main thread (`async` command
 /// option) — spawning a pty and two threads is cheap, but a plain `fn`
 /// command would still tie up the same dispatcher the write/resize/close
-/// commands need to stay responsive on.
+/// commands need to stay responsive on. Answers whether the shell was started
+/// so that it marks its prompt, so the frontend waits for the first mark.
 #[tauri::command(async)]
 pub fn terminal_open(
     app: tauri::AppHandle,
@@ -511,14 +505,16 @@ pub fn terminal_open(
     cwd: String,
     cols: u16,
     rows: u16,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let workspace = crate::workspace_terminal::resolve_workspace_dir(&cwd)?;
+    let scripts = app.path().app_data_dir().ok().map(|dir| dir.join("shell"));
+    let (spawned, marks_prompt) = spawn_shell(&workspace, cols, rows, None, scripts.as_deref())?;
     let SpawnedPty {
         master,
         writer,
         reader,
         child,
-    } = spawn_shell(&workspace, cols, rows, None)?;
+    } = spawned;
     let handle = registry.register(id.clone(), writer, master, child)?;
     eprintln!("[terminal_pty] open id={id} cwd={}", workspace.display());
 
@@ -551,7 +547,7 @@ pub fn terminal_open(
         }
     }
 
-    Ok(())
+    Ok(marks_prompt)
 }
 
 /// Write keystrokes (or pasted text) into a terminal's pty.
@@ -579,4 +575,176 @@ pub fn terminal_resize(
 #[tauri::command(async)]
 pub fn terminal_close(registry: tauri::State<'_, TerminalRegistry>, id: String) {
     registry.close(&id);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    /// The shells this system always has; each must say when a prompt waits.
+    #[cfg(target_os = "windows")]
+    const SHELLS: &[&str] = &["pwsh.exe", "powershell.exe", "cmd.exe"];
+    #[cfg(target_os = "macos")]
+    const SHELLS: &[&str] = &["/bin/zsh", "/bin/bash"];
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    const SHELLS: &[&str] = &["bash"];
+
+    /// What the command prints, and the command line itself does not hold.
+    const RESULT: &str = "r37035";
+
+    /// A command that prints [`RESULT`] and the version of the shell that ran it.
+    fn command_for(shell: &str) -> &'static str {
+        if shell.contains("cmd") {
+            "set /a n=12345*3 >nul & call echo r%n% cmd on & ver\r"
+        } else if shell.contains("pwsh") || shell.contains("powershell") {
+            "echo \"r$(12345*3) PowerShell $($PSVersionTable.PSVersion)\"\r"
+        } else {
+            "echo r$((12345*3)) bash $BASH_VERSION zsh $ZSH_VERSION\r"
+        }
+    }
+
+    /// The prompt marks (`A`, `B`) and run marks (`C`) in the output, in order, and the
+    /// text a terminal shows: everything but the escape sequences.
+    fn read_output(output: &str) -> (Vec<char>, String) {
+        let (mut marks, mut shown) = (Vec::new(), String::new());
+        let mut rest = output;
+        while let Some(at) = rest.find('\x1b') {
+            shown.push_str(&rest[..at]);
+            rest = &rest[at + 1..];
+            if let Some(body) = rest.strip_prefix(']') {
+                let end = body.find(['\x07', '\x1b']).unwrap_or(body.len());
+                if let Some(mark) = body[..end].strip_prefix("133;") {
+                    marks.extend(mark.chars().next());
+                }
+                rest = body[end..]
+                    .strip_prefix('\x07')
+                    .or_else(|| body[end..].strip_prefix("\x1b\\"))
+                    .unwrap_or(&body[end..]);
+            } else if let Some(body) = rest.strip_prefix('[') {
+                let end = body.find(|c: char| ('@'..='~').contains(&c));
+                rest = end.map_or("", |end| &body[end + 1..]);
+            } else {
+                let mut after = rest.chars();
+                after.next();
+                rest = after.as_str();
+            }
+        }
+        shown.push_str(rest);
+        (marks, shown)
+    }
+
+    /// Reads until `done` holds for what came after the first `from` bytes, answering where
+    /// the cursor is: ConPTY waits for that before it shows anything.
+    fn read_until(
+        output: &mpsc::Receiver<Vec<u8>>,
+        writer: &mut dyn Write,
+        seen: &mut String,
+        from: usize,
+        limit: Duration,
+        done: impl Fn(&[char], &str) -> bool,
+    ) -> bool {
+        let deadline = Instant::now() + limit;
+        loop {
+            let (marks, shown) = read_output(&seen[from..]);
+            if done(&marks, &shown) {
+                return true;
+            }
+            let left = deadline.saturating_duration_since(Instant::now());
+            let Ok(chunk) = output.recv_timeout(left) else {
+                return false;
+            };
+            let chunk = String::from_utf8_lossy(&chunk).into_owned();
+            if chunk.contains("\x1b[6n") {
+                let _ = writer.write_all(b"\x1b[1;1R").and_then(|()| writer.flush());
+            }
+            seen.push_str(&chunk);
+        }
+    }
+
+    /// A line in the log of a passing run too, which `println!` would hide.
+    fn say(line: &str) {
+        let _ = writeln!(std::io::stdout(), "\n[prompt marks] {line}");
+    }
+
+    /// Each shell, started through the pty as the app starts it: it marks its prompt, runs
+    /// a command, marks the next prompt, and shows nothing of the marks. Without them the
+    /// app would type into whatever runs.
+    #[test]
+    fn every_shell_marks_its_prompt() {
+        let scripts = std::env::temp_dir().join(format!("clio-shell-{}", std::process::id()));
+        let cwd = std::env::temp_dir();
+        let mut failed = Vec::new();
+        for shell in SHELLS {
+            let (spawned, marks) =
+                spawn_shell(&cwd, 100, 30, Some(shell), Some(&scripts)).expect(shell);
+            assert!(marks, "{shell}");
+            let SpawnedPty {
+                master,
+                mut writer,
+                mut reader,
+                mut child,
+            } = spawned;
+            let (sender, output) = mpsc::channel();
+            thread::spawn(move || {
+                let mut buffer = [0u8; 4096];
+                while let Ok(read @ 1..) = reader.read(&mut buffer) {
+                    if sender.send(buffer[..read].to_vec()).is_err() {
+                        break;
+                    }
+                }
+            });
+            let writer = writer.as_mut();
+            let minute = Duration::from_secs(60);
+            let waits = |marks: &[char]| matches!(marks.last(), Some('A' | 'B'));
+            let mut seen = String::new();
+            let first = read_until(&output, writer, &mut seen, 0, minute, |marks, _| {
+                waits(marks)
+            });
+            // The rest of the prompt, so what follows is the command's.
+            let pause = Duration::from_millis(500);
+            read_until(&output, writer, &mut seen, 0, pause, |_, _| false);
+            let from = seen.len();
+            let _ = writer
+                .write_all(command_for(shell).as_bytes())
+                .and_then(|()| writer.flush());
+            let again = first
+                && read_until(&output, writer, &mut seen, from, minute, |marks, shown| {
+                    waits(marks) && shown.contains(RESULT)
+                });
+            read_until(&output, writer, &mut seen, from, pause, |_, _| false);
+            let _ = child.kill();
+            drop(master);
+            let _ = child.wait();
+
+            let (started, _) = read_output(&seen[..from]);
+            let (after, answered) = read_output(&seen[from..]);
+            let (_, shown) = read_output(&seen);
+            let hidden = !shown.contains("133;");
+            // cmd and the bash 3.2 of macOS cannot say that they run a line.
+            let must_say_run = !shell.contains("cmd") && !shell.contains("bash");
+            let says_run = after.contains(&'C');
+            let version = answered
+                .split(RESULT)
+                .nth(1)
+                .unwrap_or("")
+                .split_whitespace()
+                .take(7)
+                .collect::<Vec<_>>()
+                .join(" ");
+            let ok = first && again && hidden && (says_run || !must_say_run);
+            say(&format!(
+                "{shell}: {} | first prompt marked: {first} {started:?} | command ran and the \
+                 next prompt marked: {again} {after:?} | marks invisible: {hidden} | {version}",
+                if ok { "ok" } else { "FAILED" }
+            ));
+            say(&format!("{shell}: output {seen:?}"));
+            if !ok {
+                failed.push(*shell);
+            }
+        }
+        let _ = std::fs::remove_dir_all(scripts);
+        assert!(failed.is_empty(), "no usable prompt marks: {failed:?}");
+    }
 }

@@ -83,12 +83,6 @@ export function identityModeLabel(mode: string | undefined): string {
   return t`Anonymous`;
 }
 
-export function classificationLabel(level: string | undefined): string {
-  if (level === 'public') return t`Public`;
-  if (level === 'confidential') return t`Confidential`;
-  return t`Restricted research`;
-}
-
 export function collectorSourceLabel(source: string | undefined): string {
   if (source === 'policy') return t`Organization policy`;
   if (source === 'environment') return t`System environment`;
@@ -149,8 +143,6 @@ export function formatRemovedItemsSummary(ruleCounts: Array<[string, number]>): 
 export function policyKeyLabel(key: string): string {
   const map: Record<string, string> = {
     'telemetry.enabled': t`Operational telemetry`,
-    'telemetry.tier': t`Telemetry detail level`,
-    'telemetry.max_tier': t`Telemetry detail limit`,
     'telemetry.collector_url': t`Telemetry receiver address`,
     'telemetry.signals': t`Telemetry data types`,
     'telemetry.identity_mode': t`Seat identity mode`,
@@ -159,28 +151,15 @@ export function policyKeyLabel(key: string): string {
     'telemetry.spool.max_mb': t`Offline buffer limit`,
     'telemetry.spool.max_age_days': t`Offline buffer retention`,
     'provenance.agentic.store': t`Workflow history store`,
-    'provenance.agentic.tier': t`Workflow history detail level`,
     'provenance.agentic.max_remote_tier': t`Remote workflow history limit`,
-    'provenance.agentic.allow_dev_factory': t`Allow custom history backends`,
     'provenance.artifacts.provider': t`File lineage tracker`,
     'provenance.artifacts.max_remote_tier': t`Remote file lineage limit`,
     'models.allowed_providers': t`Approved model providers`,
     'models.require_approved_providers': t`Require approved providers`,
-    'models.local_only_classifications': t`Local-only data classifications`,
-    'workspace.default_classification': t`Default workspace classification`,
-    'workspace.allow_external_urls': t`Allow external web addresses`,
-    'security.sandbox_required': t`Require sandbox execution`,
     'sandbox.enabled': t`Require sandbox execution`,
-    'security.allow_shell_execution': t`Allow shell commands`,
     'hooks.allow_managed_only': t`Allow only organization-managed hooks`,
-    'workspace.require_data_classification': t`Require workspace data classification`,
-    'privacy.redact_home_paths': t`Remove local folder paths`,
-    'privacy.allow_case_bundle_upload': t`Allow opt-in support bundle uploads`,
-    'academic.disclosure_footer': t`Academic disclosure footer`,
     'agent_tasks.max_concurrent': t`Concurrent subagents`,
     'agent_tasks.max_depth': t`Maximum nesting depth`,
-    'execution.max_iterations': t`Maximum iterations per turn`,
-    'execution.max_subagents': t`Maximum parallel subagents`,
   };
   return map[key] ?? key.replace(/[._]/gu, ' ');
 }
@@ -195,22 +174,17 @@ export function formatPolicyValue(key: string, value: unknown): string {
     if (!value.length) return t`None`;
     if (key === 'models.allowed_providers') return value.map((v) => providerLabel(String(v))).join(', ');
     if (key === 'telemetry.signals') return value.map((v) => telemetrySignalLabel(String(v))).join(', ');
-    if (key === 'models.local_only_classifications')
-      return value.map((v) => classificationLabel(String(v))).join(', ');
     return value.map((v) => String(v)).join(', ');
   }
   if (typeof value === 'string') {
     if (key === 'provenance.agentic.store') return agenticStoreLabel(value);
     if (key === 'provenance.artifacts.provider') return artifactsProviderLabel(value);
     if (
-      key === 'provenance.agentic.tier' ||
       key === 'provenance.agentic.max_remote_tier' ||
-      key === 'provenance.artifacts.max_remote_tier' ||
-      key === 'telemetry.max_tier'
+      key === 'provenance.artifacts.max_remote_tier'
     )
       return provenanceTierLabel(value);
     if (key === 'telemetry.identity_mode') return identityModeLabel(value);
-    if (key === 'workspace.default_classification') return classificationLabel(value);
     return value || t`Not set`;
   }
   if (typeof value === 'number') return String(value);
