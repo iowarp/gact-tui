@@ -4,6 +4,7 @@ import { t, ph } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 import type { PendingUpdateMarker } from '@/store/update-flow-store';
 import { getManagedBackend } from './managed-backend';
+import { startFailureText } from './start-refusal';
 import { MANAGED_BACKEND_READY_TIMEOUT_MS, MANAGED_BACKEND_POLL_MS } from '@/lib/runtime-limits';
 
 const { agent } = vocab;
@@ -17,7 +18,7 @@ async function waitForUpdatedRuntime(signal?: AbortSignal): Promise<void> {
     if (handle.status.kind === 'ready') return;
     if (handle.status.kind !== 'starting') {
       throw new Error(
-        t`The updated local service could not start: ${ph({ detail: 'detail' in handle.status ? handle.status.detail : handle.status.kind })}`,
+        t`The updated local service could not start: ${ph({ detail: 'detail' in handle.status ? startFailureText(handle.status.detail) : handle.status.kind })}`,
       );
     }
     if (Date.now() >= deadline)

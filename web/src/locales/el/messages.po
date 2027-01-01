@@ -1708,6 +1708,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας δεν απάντ�
 msgid "{agent} did not start"
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν ξεκίνησε} other {Ο πράκτορας {agent} δεν ξεκίνησε}}"
 
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "Η εφαρμογή {agent} δεν ξεκινά, επειδή η διαχειριζόμενη πολιτική αυτού του υπολογιστή δεν μπορεί να χρησιμοποιηθεί."
+
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
 msgstr "{agentNameType, select, common {Ο πράκτορας κατεβάζει και προετοιμάζει {thing}. Αυτό μπορεί να διαρκέσει αρκετά λεπτά.} other {Ο πράκτορας {agent} κατεβάζει και προετοιμάζει {thing}. Αυτό μπορεί να διαρκέσει αρκετά λεπτά.}}"
@@ -6775,10 +6779,6 @@ msgstr "Μια συμπεριφορά πρόσθετου το σταμάτησε
 msgid "A plugin's view was not shown"
 msgstr "Μια προβολή πρόσθετου δεν εμφανίστηκε"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "Δεν ήταν δυνατή η ανάγνωση μιας πολιτικής, επομένως τίποτα από αυτήν δεν ισχύει."
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "Έχει προσυμπληρωθεί μια διεύθυνση κόμβου GPU για εξάσκηση. Η προσθήκη ελέγχει τη σύνδεση και εμφανίζει τα διαθέσιμα μοντέλα."
@@ -10163,6 +10163,10 @@ msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσε
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Ερώτηση στον βοηθό αναζήτησης, και επιστροφή"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "Ζητήστε από όποιον διαχειρίζεται αυτόν τον υπολογιστή να διορθώσει την πολιτική ή να την καταργήσει."
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -16535,6 +16539,10 @@ msgstr "Διόρθωση"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Correct “{text}”"
 msgstr "Διόρθωση «{text}»"
+
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "Διορθώστε τη μεταβλητή CLIO_MANAGED_POLICY_PATH ή ξεκινήστε την εφαρμογή {agent} χωρίς αυτήν."
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
@@ -50869,6 +50877,10 @@ msgid "The managed {agent} service is unavailable."
 msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν είναι διαθέσιμη.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν είναι διαθέσιμη.}}"
 
 #: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "Η διαχειριζόμενη πολιτική αυτού του υπολογιστή δεν μπορεί να χρησιμοποιηθεί και η εφαρμογή {agent} δεν ξεκινά χωρίς αυτήν."
+
+#: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
 msgstr "Η διαχειριζόμενη πολιτική αυτού του υπολογιστή χρειάζεται προσοχή."
 
@@ -59299,6 +59311,10 @@ msgstr "Η πολιτική ασφαλείας του οργανισμού σα�
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "Η δική σας πρόσβαση"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "Το δικό σας hooks.managed_config αγνοήθηκε: μόνο η διαχειριζόμενη πολιτική ορίζει το αρχείο hooks του διαχειριστή."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"
