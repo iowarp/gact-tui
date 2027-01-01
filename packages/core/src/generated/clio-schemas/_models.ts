@@ -1654,10 +1654,6 @@ export type RunLabel = string;
  */
 export type SessionId1 = string | null;
 /**
- * Optional Hub enrollment URL from which policy updates are polled.
- */
-export type EnrollmentUrl = string;
-/**
  * ISO-8601 UTC timestamp when this policy envelope was compiled or issued.
  */
 export type IssuedAt = string;
@@ -1820,7 +1816,7 @@ export type Signature = string;
 /**
  * Delivery path that supplied this policy envelope.
  */
-export type Source7 = 'os_mdm' | 'system_file' | 'hub_enrollment' | 'bundle';
+export type Source7 = 'os_mdm' | 'system_file' | 'bundle';
 export type Arg = string;
 export type ArtifactId2 = string;
 export type Authority1 = string;
@@ -3793,11 +3789,10 @@ export interface PendingDelegationPrompt {
   session_id?: SessionId1;
 }
 /**
- * Verified policy envelope normalized from OS MDM, system file, Hub enrollment, or export.
+ * Verified policy envelope normalized from OS MDM, system file, or export.
  */
 export interface PolicyEnvelope {
   defaults?: Defaults;
-  enrollment_url?: EnrollmentUrl;
   issued_at?: IssuedAt;
   lock_reasons?: LockReasons;
   locked?: Locked1;
