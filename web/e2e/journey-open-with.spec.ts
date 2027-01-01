@@ -201,7 +201,9 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   page,
   request,
 }) => {
-  const conversation = await newConversation(request, 'Track book', { approval_mode: 'bypass' });
+  // The person decides here: a conversation that accepts everything answers about a saved plugin
+  // by itself, as soon as it is open.
+  const conversation = await newConversation(request, 'Track book', { approval_mode: 'ask' });
   await installFieldLab(request);
   writeFileSync(join(conversation.root, 'walk.track'), track([1, 4, 2.5, 3]));
   writeFileSync(join(conversation.root, 'cut.track'), track([1, 2]).subarray(0, 7));
@@ -241,8 +243,14 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
 
   // Nor does its tab, nor one that follows the answer: there is none to follow yet. Both are
   // the conversation's own once the first message has made it.
+  // The address changes before the page does: until the new conversation asks for its own tabs,
+  // the strip is the one of the conversation before.
+  const ownTabs = page.waitForResponse(
+    (answer) => answer.url().includes('/v1/plugin-tabs?') && answer.request().method() === 'GET',
+  );
   await page.getByRole('button', { name: 'New conversation in Track book', exact: true }).click();
   await expect(page).toHaveURL(/\/new$/u);
+  await ownTabs;
   await launcher.click();
   await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
   await strip.getByRole('button', { name: 'Track guide', exact: true }).click();
