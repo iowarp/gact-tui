@@ -143,7 +143,7 @@ export type EmbeddedTerminalStatus =
   | { kind: 'exited'; code: number | null }
   | { kind: 'error'; message: string };
 
-interface EmbeddedTerminalEntry {
+export interface EmbeddedTerminalEntry {
   tabId: string;
   sessionId: string;
   cwd: string;
@@ -154,6 +154,17 @@ interface EmbeddedTerminalEntry {
   fitAddon: FitAddon | undefined;
   status: EmbeddedTerminalStatus;
   listeners: Set<(status: EmbeddedTerminalStatus) => void>;
+  /** When the person last saw or typed in it, on a counter: the greatest is the last used. */
+  lastUsed: number;
+  /** When the shell last printed something; absent until it first does. */
+  lastOutputAt?: number;
+  /**
+   * Its shell asks for bracketed paste while it shows a prompt (bash, zsh, fish). Such a
+   * terminal without bracketed paste on is running a program.
+   */
+  marksItsPrompt: boolean;
+  /** What is typed at the prompt and not yet entered, as far as the keys tell. */
+  line: string;
   unlistenData?: () => void;
   unlistenExit?: () => void;
   /** Resolves once the current open attempt (load xterm, listen, invoke)
@@ -169,6 +180,24 @@ interface EmbeddedTerminalEntry {
 // visibility gate), which must NOT kill the terminal. Only an explicit tab
 // close or the owning session's deletion does that.
 const entriesByTabId = new Map<string, EmbeddedTerminalEntry>();
+
+let uses = 0;
+function markUsed(entry: EmbeddedTerminalEntry): void {
+  uses += 1;
+  entry.lastUsed = uses;
+}
+
+/** Follows what the person has typed since their last Enter, Ctrl+C, Ctrl+D or Ctrl+U. */
+function followLine(entry: EmbeddedTerminalEntry, data: string): void {
+  const pasted = data.startsWith('\u001b[200~');
+  // Arrow keys, and the terminal's own answers to the shell.
+  if (data.startsWith('\u001b') && !pasted) return;
+  markUsed(entry);
+  // oxlint-disable-next-line no-control-regex
+  if (!pasted && /[\r\u0003\u0004\u0015]/u.test(data)) entry.line = '';
+  else if (data === '\u007f') entry.line = entry.line.slice(0, -1);
+  else entry.line += data;
+}
 
 function setStatus(entry: EmbeddedTerminalEntry, status: EmbeddedTerminalStatus): void {
   entry.status = status;
@@ -205,7 +234,11 @@ async function ensureTerm(entry: EmbeddedTerminalEntry): Promise<Terminal> {
   const fitAddon = new FitAddonCtor();
   term.loadAddon(fitAddon);
   term.onData((data) => {
+    followLine(entry, data);
     void invokeTerminalWrite(entry.id, data);
+  });
+  term.onWriteParsed(() => {
+    if (term.modes.bracketedPasteMode) entry.marksItsPrompt = true;
   });
   entry.term = term;
   entry.fitAddon = fitAddon;
@@ -238,7 +271,10 @@ async function openEntry(entry: EmbeddedTerminalEntry, cols: number, rows: numbe
     // race a not-yet-registered listener (mirrors `tauri-transport.ts`'s
     // `stream()`: `listen('gact:sse', …)` is awaited before
     // `invoke('gact_sse_open', …)`).
-    entry.unlistenData = await listenTerminalData(entry.id, (bytes) => term.write(bytes));
+    entry.unlistenData = await listenTerminalData(entry.id, (bytes) => {
+      entry.lastOutputAt = Date.now();
+      term.write(bytes);
+    });
     entry.unlistenExit = await listenTerminalExit(entry.id, (code) => {
       setStatus(entry, { kind: 'exited', code });
     });
@@ -281,8 +317,12 @@ export function ensureEmbeddedTerminal(
     fitAddon: undefined,
     status: { kind: 'connecting' },
     listeners: new Set(),
+    lastUsed: 0,
+    marksItsPrompt: false,
+    line: '',
     readyPromise: Promise.resolve(),
   };
+  markUsed(entry);
   // Inserted into the registry BEFORE any async work starts, so a second
   // `ensureEmbeddedTerminal` call for the same tab — even one that lands
   // before xterm has finished loading — sees this entry and returns it
@@ -295,6 +335,13 @@ export function ensureEmbeddedTerminal(
 
 export function getEmbeddedTerminal(tabId: string): EmbeddedTerminalEntry | undefined {
   return entriesByTabId.get(tabId);
+}
+
+/** The terminal of `sessionId` the person used last, whatever it is doing. */
+export function lastUsedTerminal(sessionId: string): EmbeddedTerminalEntry | undefined {
+  return Array.from(entriesByTabId.values())
+    .filter((entry) => entry.sessionId === sessionId)
+    .sort((left, right) => right.lastUsed - left.lastUsed)[0];
 }
 
 /**
@@ -316,6 +363,7 @@ export function attachEmbeddedTerminalContainer(tabId: string, container: HTMLEl
     } else {
       entry.term.open(container);
     }
+    markUsed(entry);
     syncTerminalFontSize(entry.term);
     entry.fitAddon.fit();
   });
@@ -355,6 +403,9 @@ export function restartEmbeddedTerminalTab(tabId: string): void {
   entry.unlistenData = undefined;
   entry.unlistenExit = undefined;
   entry.id = generateTerminalId();
+  entry.lastOutputAt = undefined;
+  entry.marksItsPrompt = false;
+  entry.line = '';
   setStatus(entry, { kind: 'connecting' });
   const { cols, rows } = entry.term ?? { cols: 80, rows: 24 };
   // `openEntry` reuses `entry.term` (via `ensureTerm`) when it already

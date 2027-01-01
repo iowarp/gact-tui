@@ -3,6 +3,7 @@ import type { Virtualizer } from '@tanstack/react-virtual';
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { focusAttentionEvidence } from '@/lib/attention-evidence-navigation';
 import { highlightSearchPassage } from '@/lib/search-passage';
+import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { subagentsForTool } from './subagent-tool-link';
 import type { TranscriptActivityReveal } from './transcript-disclosure-context';
@@ -63,6 +64,19 @@ export function buildActivityReveal(
   return { targetId: activityId, ids, sessionIds: childSessionIds };
 }
 
+/** Reads the page of the transcript nearer to a message written at `at`, when one is left. */
+function readToward(
+  at: string | null,
+  messages: readonly Message[],
+  { earlier, later }: { earlier?: EarlierMessagesControl; later?: LaterMessagesControl },
+): void {
+  const [first] = messages;
+  const last = messages.at(-1);
+  if (!at || !first || !last) return;
+  if (at < first.created_at && earlier?.hasEarlier && !earlier.error) earlier.load();
+  else if (at > last.created_at && later?.hasLater && !later.error) later.load();
+}
+
 /**
  * Follows a `#message-…` search or evidence link once per user action: opens
  * the matching turn in full, reveals and highlights the passage, opens only
@@ -86,6 +100,8 @@ export function useTranscriptSearchFocus({
   tools,
   subagents,
   activityPlacement,
+  earlier,
+  later,
   searchHash,
   searchKey,
   setTurnDisplayMode,
@@ -107,6 +123,9 @@ export function useTranscriptSearchFocus({
     string,
     { iterations: readonly { tools: readonly ToolInvocation[] }[] }
   >;
+  /** The parts of a long transcript not loaded now, read until a dated link's message is there. */
+  earlier?: EarlierMessagesControl;
+  later?: LaterMessagesControl;
   searchHash?: string;
   searchKey?: string;
   setTurnDisplayMode: (messageId: string, mode: ConversationDisplayMode) => void;
@@ -125,6 +144,8 @@ export function useTranscriptSearchFocus({
     tools,
     subagents,
     activityPlacement,
+    earlier,
+    later,
     setTurnDisplayMode,
   });
   useLayoutEffect(() => {
@@ -142,6 +163,8 @@ export function useTranscriptSearchFocus({
       tools,
       subagents,
       activityPlacement,
+      earlier,
+      later,
       setTurnDisplayMode,
     };
   });
@@ -201,7 +224,10 @@ export function useTranscriptSearchFocus({
     const index = currentMessages.findIndex((message) => message.id === hostMessageId);
     const fallbackIndex =
       index >= 0 ? index : currentMessages.findIndex((message) => message.id === messageId);
-    if (fallbackIndex < 0) return;
+    if (fallbackIndex < 0) {
+      readToward(parameters.get('at'), currentMessages, latestRef.current);
+      return;
+    }
 
     // Consume this jump once before scheduling frames so concurrent refetches
     // or SSE updates cannot re-fire it, and clear the hash so reloads never return here.
@@ -381,10 +407,14 @@ export function useTranscriptSearchFocus({
   }, [searchHash, searchKey]);
 
   // If a `#message-…` jump arrived before the session's messages finished loading,
-  // complete it once the target message appears. No-op once consumed.
+  // complete it once the target message appears. No-op once consumed. A window that
+  // trades one page for another keeps its length, so its ends are watched too.
+  const firstId = messages[0]?.id;
+  const lastId = messages.at(-1)?.id;
+  const reading = Boolean(earlier?.loading || later?.loading);
   useEffect(() => {
-    if (pendingHashRef.current) executePendingJump.current();
-  }, [messages.length]);
+    if (pendingHashRef.current && !reading) executePendingJump.current();
+  }, [firstId, lastId, messages.length, reading]);
 
   // Release jump-opened groups when the reader re-engages follow-bottom.
   useEffect(() => {

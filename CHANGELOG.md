@@ -8,6 +8,14 @@ UI aren't tracked.
 
 ### Added
 
+- In CLIO Desktop a shell command in a reply has Run in terminal beside Copy: it opens the
+  conversation's terminal and puts the command at the prompt. Enter stays yours.
+- Edit, on a message you sent: the text is edited in its place, and after one question the
+  conversation goes back to before it and the edited message is sent.
+- Your prompts (Ctrl Shift H): the prompts you saved with Ctrl S, in every conversation, then the
+  messages you sent in this one, searchable. Up in an empty composer brings back your last message.
+- A prompt saved with Ctrl S stays until you delete it, and the text you were writing in a
+  conversation is there again after a restart.
 - A plugin's tab that reads the answers aloud or listens is there in a new conversation before its
   first message, and what is said to it is sent as that message. A canvas enlarged over the new
   conversation stays over the conversation it becomes.

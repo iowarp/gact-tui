@@ -9,10 +9,8 @@ import { Sortable } from '@/components/reui/sortable';
 import { Button } from '@clio/view-kit/react/button';
 import { ScrollArea } from '@clio/view-kit/react/scroll-area';
 import { behaviorRefusal, reportFailure } from '@/lib/behavior-refusal';
-import type { SavedDraft } from '@/lib/composer-saved-drafts';
 import { COMPOSER_QUEUE_VIEWPORT_MAX_HEIGHT_PX } from '@/lib/runtime-limits';
 import { QueuedMessageRow } from './composer-queue-row';
-import { SavedDraftRow } from './composer-saved-draft-row';
 import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { plural, t, ph } from '@lingui/core/macro';
 
@@ -38,10 +36,6 @@ interface ClioComposerQueueProps {
   onOpenResource?: (resource: WorkspaceResource) => void;
   onReorder: (messages: QueuedMessage[]) => Promise<void>;
   onUpdate: (message: QueuedMessage, text: string) => Promise<void>;
-  /** Drafts put aside with Ctrl+S; they wait below the queue, nearest the editor. */
-  savedDrafts?: readonly SavedDraft[];
-  onRestoreSavedDraft?: (draft: SavedDraft) => void;
-  onDeleteSavedDraft?: (draft: SavedDraft) => void;
 }
 
 /** Longer queues get a header toggle so they can fold out of the way. */
@@ -49,14 +43,6 @@ const COLLAPSIBLE_AFTER = 3;
 
 function queuedMessagesLabel(count: number): string {
   return plural(count, { one: '# queued message', other: '# queued messages' });
-}
-
-function dashLabel(queued: number, saved: number): string {
-  const savedLabel = plural(saved, { one: '# saved draft', other: '# saved drafts' });
-  if (!saved) return queuedMessagesLabel(queued);
-  if (!queued) return savedLabel;
-  const queuedLabel = queuedMessagesLabel(queued);
-  return t`${queuedLabel}, ${savedLabel}`;
 }
 
 function smoothScroll(): ScrollBehavior {
@@ -114,12 +100,9 @@ export function ClioComposerQueue({
   onPromote,
   onReorder,
   onUpdate,
-  onDeleteSavedDraft,
-  onRestoreSavedDraft,
   paused = false,
   promoteDelivery,
   resources = [],
-  savedDrafts = [],
 }: ClioComposerQueueProps) {
   const viewportId = useId();
   const [orderOverride, setOrderOverride] = useState<QueuedMessage[]>();
@@ -132,18 +115,18 @@ export function ClioComposerQueue({
   const [editing, setEditing] = useState<{ id: string; text: string }>();
   const [collapsedPreference, setCollapsedPreference] = useState(false);
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const { below, overflowing } = useRowsBelow(viewport, ordered.length + savedDrafts.length);
+  const { below, overflowing } = useRowsBelow(viewport, ordered.length);
 
   const resourceById = useMemo(
     () => new Map(resources.map((resource) => [resource.id, resource])),
     [resources],
   );
 
-  if (ordered.length === 0 && savedDrafts.length === 0) return null;
+  if (ordered.length === 0) return null;
 
-  const collapsible = ordered.length + savedDrafts.length > COLLAPSIBLE_AFTER;
+  const collapsible = ordered.length > COLLAPSIBLE_AFTER;
   const collapsed = collapsible && collapsedPreference;
-  const countLabel = dashLabel(ordered.length, savedDrafts.length);
+  const countLabel = queuedMessagesLabel(ordered.length);
 
   const saveEdit = async (message: QueuedMessage, text: string) => {
     try {
@@ -192,7 +175,7 @@ export function ClioComposerQueue({
 
   return (
     <section
-      aria-label={ordered.length ? t`Queued messages` : t`Saved drafts`}
+      aria-label={t`Queued messages`}
       data-slot="composer-queue"
       // The strip runs 12px under the composer box so the box's rounded top
       // corners sit on the queue's surface instead of leaving notches.
@@ -249,62 +232,47 @@ export function ClioComposerQueue({
             tabIndex: 0,
           }}
         >
-          {ordered.length > 0 ? (
-            <Sortable
-              asChild
-              getItemValue={(message) => message.id}
-              modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-              onValueChange={setOrderOverride}
-              onValueCommit={(next) => void commitReorder(next)}
-              strategy="vertical"
-              value={ordered}
-            >
-              <ul className="flex flex-col gap-px">
-                {ordered.map((message) => (
-                  <QueuedMessageRow
-                    busy={busy}
-                    editingText={editing?.id === message.id ? editing.text : undefined}
-                    key={message.id}
-                    message={message}
-                    onCancelEdit={() => setEditing(undefined)}
-                    onDelete={() =>
-                      void runAction(
-                        () => onDelete(message),
-                        t`Queued message was not deleted`,
-                        t`Queued message may have been deleted`,
-                      )
-                    }
-                    onEditChange={(text) => setEditing({ id: message.id, text })}
-                    onOpenResource={onOpenResource}
-                    onPromote={() =>
-                      void runAction(
-                        () => onPromote(message, promoteDelivery),
-                        t`Queued message was not sent`,
-                        t`Queued message may have been sent`,
-                      )
-                    }
-                    onSaveEdit={(text) => void saveEdit(message, text)}
-                    onStartEdit={(text) => setEditing({ id: message.id, text })}
-                    promoteDelivery={promoteDelivery}
-                    resourceById={resourceById}
-                  />
-                ))}
-              </ul>
-            </Sortable>
-          ) : null}
-          {savedDrafts.length > 0 ? (
-            <ul aria-label={t`Saved drafts`} className="flex flex-col gap-px">
-              {savedDrafts.map((draft, index) => (
-                <SavedDraftRow
-                  draft={draft}
-                  key={draft.id}
-                  latest={index === savedDrafts.length - 1}
-                  onDelete={() => onDeleteSavedDraft?.(draft)}
-                  onRestore={() => onRestoreSavedDraft?.(draft)}
+          <Sortable
+            asChild
+            getItemValue={(message) => message.id}
+            modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+            onValueChange={setOrderOverride}
+            onValueCommit={(next) => void commitReorder(next)}
+            strategy="vertical"
+            value={ordered}
+          >
+            <ul className="flex flex-col gap-px">
+              {ordered.map((message) => (
+                <QueuedMessageRow
+                  busy={busy}
+                  editingText={editing?.id === message.id ? editing.text : undefined}
+                  key={message.id}
+                  message={message}
+                  onCancelEdit={() => setEditing(undefined)}
+                  onDelete={() =>
+                    void runAction(
+                      () => onDelete(message),
+                      t`Queued message was not deleted`,
+                      t`Queued message may have been deleted`,
+                    )
+                  }
+                  onEditChange={(text) => setEditing({ id: message.id, text })}
+                  onOpenResource={onOpenResource}
+                  onPromote={() =>
+                    void runAction(
+                      () => onPromote(message, promoteDelivery),
+                      t`Queued message was not sent`,
+                      t`Queued message may have been sent`,
+                    )
+                  }
+                  onSaveEdit={(text) => void saveEdit(message, text)}
+                  onStartEdit={(text) => setEditing({ id: message.id, text })}
+                  promoteDelivery={promoteDelivery}
+                  resourceById={resourceById}
                 />
               ))}
             </ul>
-          ) : null}
+          </Sortable>
         </ScrollArea>
       )}
       {!collapsed && below > 0 ? (

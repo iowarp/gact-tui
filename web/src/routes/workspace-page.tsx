@@ -42,6 +42,7 @@ import { WorkspaceSessionProviders } from '@/components/clio/workspace-session-p
 import { useRepository } from '@/hooks/use-repository';
 import { useAttentionMode } from '@/hooks/use-attention-mode';
 import { useComposerReferenceNavigation } from '@/hooks/use-composer-reference-navigation';
+import { useEditSentMessage } from '@/hooks/use-edit-sent-message';
 import { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
 import { useSessionCommands } from '@/hooks/use-session-commands';
@@ -59,6 +60,7 @@ import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
 import { useContextTargetSelection } from '@/hooks/use-context-target-selection';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
+import { RunInTerminalContext } from '@/lib/run-in-terminal';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
@@ -87,7 +89,7 @@ export function WorkspacePage() {
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
-  const composerDraft = useComposerDraft(sessionId, { persist: true, connectionScope: scope });
+  const composerDraft = useComposerDraft(sessionId, scope);
   useKnowledgeAttachment(workspaceId, composerDraft);
   const [composerFocusKey, setComposerFocusKey] = useState(0);
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
@@ -242,6 +244,15 @@ export function WorkspacePage() {
     workspaceId,
     interactionRootSessionId: data.interactionRootSessionId,
     supportsUnifiedInteractions: data.supportsUnifiedInteractions,
+  });
+  const editSentMessage = useEditSentMessage({
+    draft: composerDraft,
+    effort: data.activeEffort,
+    history: sessionHistory,
+    mutations,
+    session,
+    setStarted: setConversationStarted,
+    workspaceId,
   });
   const hold = useSpotterQuarantine(session, mutations.actionCard.mutateAsync);
   const { handleInteractionResponse, questionAnswering, pendingInteractionsPanel, drafts } =
@@ -544,30 +555,33 @@ export function WorkspacePage() {
               />
             }
           >
-            <WorkspaceTranscript
-              key={sessionKey}
-              surfaceRef={showcaseSurfaceRef}
-              session={session}
-              sessionId={sessionId}
-              workspaceId={workspaceId}
-              state={state}
-              data={data}
-              mutations={mutations}
-              history={sessionHistory}
-              navigation={workbench}
-              attention={attention}
-              resources={workspaceResourceEntities}
-              repository={repository}
-              messageCount={messageCount}
-              damaged={transcriptDamaged}
-              navigationActions={navigationActions}
-              showWelcome={showConversationWelcome}
-              dockedComposerHeight={dockedComposerHeight}
-              composer={renderComposer}
-              onOpenReference={openReference}
-              onOpenTasks={openTasks}
-              onInteractionResponse={handleInteractionResponse}
-            />
+            <RunInTerminalContext.Provider value={terminalActions.onRunInTerminal}>
+              <WorkspaceTranscript
+                key={sessionKey}
+                surfaceRef={showcaseSurfaceRef}
+                session={session}
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+                state={state}
+                data={data}
+                mutations={mutations}
+                history={sessionHistory}
+                navigation={workbench}
+                attention={attention}
+                resources={workspaceResourceEntities}
+                repository={repository}
+                messageCount={messageCount}
+                damaged={transcriptDamaged}
+                navigationActions={navigationActions}
+                showWelcome={showConversationWelcome}
+                dockedComposerHeight={dockedComposerHeight}
+                composer={renderComposer}
+                onEditMessage={editSentMessage}
+                onOpenReference={openReference}
+                onOpenTasks={openTasks}
+                onInteractionResponse={handleInteractionResponse}
+              />
+            </RunInTerminalContext.Provider>
           </ClioAppShell>
         </AttentionDraftContext.Provider>
       </QuestionAnswerContext.Provider>

@@ -6,8 +6,19 @@ import {
 } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { appendToDraft, withDraftAfter } from '@/hooks/use-composer-draft';
+import { connectionScope } from '@/lib/connection-scope';
+import { LocalStartupContext } from '@/lib/local-startup-context';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
 import { useComposerBehavior } from '@/hooks/use-composer-behavior';
 import { behaviorRefusal, refusalTitle } from '@/lib/behavior-refusal';
@@ -55,6 +66,7 @@ import { commandForName } from '@/lib/command-table';
 import { ClioComposerReferenceMenu } from './composer-references';
 import { useComposerReferenceController } from './composer-reference-controller';
 import {
+  isSourceAttachment,
   summonReferences,
   toMessagePart,
   typedPluginItems,
@@ -71,17 +83,14 @@ import { setModelImageInput } from '@/lib/model-image-input';
 import { useCommentSessionAttachment } from './comments/use-comment-session-attachment';
 import { useComposerSources } from './use-composer-sources';
 import { registerComposerReferenceTarget } from '@/lib/composer-reference-requests';
-import {
-  isSourceAttachment,
-  useComposerSourceAttachments,
-} from './use-composer-source-attachments';
+import { useComposerSourceAttachments } from './use-composer-source-attachments';
 import { useSummonTargets } from '@/hooks/use-summon-targets';
 import { listedPluginItems, usePluginMentions } from '@/hooks/use-plugin-mentions';
-import { deleteSavedDraft } from '@/lib/composer-saved-drafts';
 import type { ClioComposerProps } from './composer-types';
 import { useComposerDraftInsertion } from './use-composer-draft-insertion';
 import { useComposerFocus } from './use-composer-focus';
-import { useComposerSavedDrafts } from './use-composer-saved-drafts';
+import { useComposerPrompts } from './use-composer-prompts';
+import { ComposerPromptList } from './composer-prompt-list';
 import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
 import { AddToVocabularyPopover } from './add-to-vocabulary';
 import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
@@ -90,7 +99,6 @@ import { formatLocale } from '@clio/view-kit/react/locale-format';
 
 export type { ClioComposerProps } from './composer-types';
 
-const noQueueAction = async () => undefined;
 const NO_MODEL_OPTIONS: NonNullable<ClioComposerProps['modelOptions']> = [];
 
 export function ClioComposer({
@@ -292,6 +300,7 @@ export function ClioComposer({
   const summonRows = useMemo(() => summonReferences(summonTargets), [summonTargets]);
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const localStartup = useContext(LocalStartupContext);
   const mentions = usePluginMentions(contextReferences ? workspaceId : '', sessionId);
   const commandQuery = input.trimStart();
   const showCommands = commandQuery.startsWith('/') && !commandQuery.includes(' ');
@@ -330,21 +339,8 @@ export function ClioComposer({
     enabled: Boolean(onStop) && (state === 'running' || state === 'queued'),
     region: rootRef,
   });
-  // Ctrl+S (⌘S) puts the draft aside in the dash; Up in an empty editor brings
-  // the newest back. Restoring over a draft puts that one aside first.
-  const { savedDraftKey, savedDrafts, restoreSavedDraft } = useComposerSavedDrafts({
-    sessionId,
-    workspaceId,
-    input,
-    latestInputRef,
-    setInput,
-    selectedReferences,
-    setSelectedReferences,
-    focusEditorSoon,
-    disabled,
-    rootRef,
-    inputRef,
-  });
+  const connection = localStartup ? 'local-startup' : connectionScope(settings);
+  const draftKey = `${connection}:${sessionId ?? `new:${workspaceId}`}`;
   const { ownerKey: voiceOwnerKey, isListeningHere: voiceListening } = useComposerVoiceOwner(
     workspaceId,
     sessionId,
@@ -363,7 +359,7 @@ export function ClioComposer({
   const heldSend = useComposerHeldSend({
     ready: readyToSubmit,
     hasContent: hasSendableContent,
-    scopeKey: savedDraftKey,
+    scopeKey: draftKey,
     rootRef,
     nextDeliveryRef,
     initiallyHeld,
@@ -457,6 +453,37 @@ export function ClioComposer({
     rootRef,
     inputRef,
   });
+
+  const prompts = useComposerPrompts({
+    attached:
+      hasAttachedFiles ||
+      annotations.length > 0 ||
+      selectedReferences.some(({ reference }) => isSourceAttachment(reference)),
+    disabled,
+    inputRef,
+    latestInputRef,
+    menuOpen: popoverOpen || voiceListening,
+    origin: `${connection}:${workspaceId}`,
+    references: sourceAttachments.inlineReferences,
+    rootRef,
+    sessionId,
+    setInput,
+    setReferences: sourceAttachments.setInlineReferences,
+  });
+  const { canSave, saveAndClear, takeMessage, takeSaved } = prompts;
+  const promptList = useMemo(
+    () => (
+      <ComposerPromptList
+        canSave={canSave}
+        onReturnFocus={focusEditorSoon}
+        onSave={saveAndClear}
+        onTakeMessage={takeMessage}
+        onTakeSaved={takeSaved}
+        sessionId={sessionId}
+      />
+    ),
+    [canSave, focusEditorSoon, saveAndClear, sessionId, takeMessage, takeSaved],
+  );
 
   // Stable handlers for the memoized toolbar, so a keystroke doesn't re-render its menus.
   const openSources = useStableCallback(() => connectedSources.open?.());
@@ -582,33 +609,22 @@ export function ClioComposer({
       ) : null}
       {pendingInteractions}
       {connectedSources.picker}
-      {(queuedMessages.length > 0 &&
-        onDeleteQueuedMessage &&
-        onPromoteQueuedMessage &&
-        onReorderQueuedMessages &&
-        onUpdateQueuedMessage) ||
-      savedDrafts.length > 0 ? (
+      {queuedMessages.length > 0 &&
+      onDeleteQueuedMessage &&
+      onPromoteQueuedMessage &&
+      onReorderQueuedMessages &&
+      onUpdateQueuedMessage ? (
         <ClioComposerQueue
           busy={queueBusy}
           paused={queuePaused}
-          messages={
-            onDeleteQueuedMessage &&
-            onPromoteQueuedMessage &&
-            onReorderQueuedMessages &&
-            onUpdateQueuedMessage
-              ? queuedMessages
-              : []
-          }
-          onDelete={onDeleteQueuedMessage ?? noQueueAction}
-          onDeleteSavedDraft={(draft) => deleteSavedDraft(savedDraftKey, draft.id)}
+          messages={queuedMessages}
+          onDelete={onDeleteQueuedMessage}
           onOpenResource={onOpenResource}
-          onPromote={onPromoteQueuedMessage ?? noQueueAction}
-          onReorder={onReorderQueuedMessages ?? noQueueAction}
-          onRestoreSavedDraft={(draft) => restoreSavedDraft(draft.id)}
-          onUpdate={onUpdateQueuedMessage ?? noQueueAction}
+          onPromote={onPromoteQueuedMessage}
+          onReorder={onReorderQueuedMessages}
+          onUpdate={onUpdateQueuedMessage}
           promoteDelivery={state === 'running' ? 'steer' : 'start'}
           resources={resources}
-          savedDrafts={savedDrafts}
         />
       ) : null}
       {sessionId ? <BackgroundMcpStatus sessionId={sessionId} /> : null}
@@ -829,6 +845,10 @@ export function ClioComposer({
               : t`Uploading ${ph({ filename: uploadProgress.filename })}`}
           </div>
         ) : null}
+        {/* Always mounted, so a screen reader hears the line that appears in it. */}
+        <div className="w-full text-meta text-muted-foreground not-empty:pb-1.5" role="status">
+          {prompts.notice}
+        </div>
         <ComposerStoreRefusal message={refused} />
         {sessionId ? (
           <ModelFitNotice
@@ -989,6 +1009,7 @@ export function ClioComposer({
                 selectedOption?.reasoning,
               )}
               unrecognizedEffort={unrecognizedEffort}
+              promptList={promptList}
               voiceListeningControl={
                 voice.isListeningHere ? (
                   <VoiceListeningControls

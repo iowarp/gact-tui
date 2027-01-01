@@ -636,6 +636,11 @@ msgstr "{0, plural, one {#個のプロンプト部分} other {#個のプロン�
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr "{0, plural, one {プロンプトの警告#件} other {プロンプトの警告#件}}"
 
+#. placeholder {0}: savedRows.length + sentRows.length
+#: src/components/clio/composer-prompt-list.tsx
+msgid "{0, plural, one {# prompt} other {# prompts}}"
+msgstr "{0, plural, one {#件のプロンプト} other {#件のプロンプト}}"
+
 #. placeholder {0}: parseIntCount(providerResults[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# provider result} other {# provider results}}"
@@ -4858,10 +4863,6 @@ msgstr "{queued, plural, one {#件待機中} other {#件待機中}}"
 msgid "{queued, plural, one {Message queued. # queued message} other {Message queued. # queued messages}}"
 msgstr "{queued, plural, one {メッセージを待機列に追加しました。待機中のメッセージ#件} other {メッセージを待機列に追加しました。待機中のメッセージ#件}}"
 
-#: src/components/clio/composer-queue.tsx
-msgid "{queuedLabel}, {savedLabel}"
-msgstr "{queuedLabel}、{savedLabel}"
-
 #: src/components/clio/session-settings-behaviors.tsx
 msgid "{quiet, plural, one {# of them is on Watch or Off} other {# of them are on Watch or Off}}"
 msgstr "{quiet, plural, other {うち#件が監視またはオフ}}"
@@ -4905,6 +4906,14 @@ msgstr "{reason}ファイルは何も変更されていません。"
 #: src/components/clio/composer-queue-row.tsx
 msgid "{reason} Send it again, edit it or delete it."
 msgstr "{reason}もう一度送信するか、編集または削除してください。"
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box."
+msgstr "{reason}編集したメッセージは入力欄にあります。"
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box. What you were writing is in Your prompts."
+msgstr "{reason}編集したメッセージは入力欄にあります。書きかけの内容は「自分のプロンプト」にあります。"
 
 #: src/lib/mcp-preparation.ts
 msgid "{reason} Trying again."
@@ -5087,10 +5096,6 @@ msgstr "{runtime}を使用できます。"
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{same, plural, one {# other plugin stays as it is.} other {# other plugins stay as they are.}}"
 msgstr "{same, plural, other {他のプラグイン#個は変わりません。}}"
-
-#: src/components/clio/composer-queue.tsx
-msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
-msgstr "{saved, plural, one {保存済みの下書き#件} other {保存済みの下書き#件}}"
 
 #: src/components/clio/session-work.tsx
 msgid "{scheduledCount, plural, one {# automation — open Automations} other {# automations — open Automations}}"
@@ -10892,7 +10897,6 @@ msgstr "エージェントに戻る"
 msgid "Back to the agent list"
 msgstr "エージェント一覧に戻る"
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Back to the composer"
 msgstr "入力欄に戻る"
@@ -11372,10 +11376,6 @@ msgstr "ブリッジ"
 #: src/tauri/native-copy.ts
 msgid "Bring All to Front"
 msgstr "すべてを手前に移動"
-
-#: src/lib/shortcuts/catalog.ts
-msgid "Bring back the saved draft"
-msgstr "保存した下書きを復元"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Bring in {name}"
@@ -11924,6 +11924,7 @@ msgstr "起動できません"
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/message-history-actions.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
@@ -18341,9 +18342,9 @@ msgstr "保持されている{label}のデータを削除しますか？"
 msgid "Delete retained data"
 msgstr "保持データを削除"
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Delete saved draft"
-msgstr "保存済みの下書きを削除"
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Delete saved prompt"
+msgstr "保存したプロンプトを削除"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
@@ -19882,6 +19883,10 @@ msgstr "以前のメッセージは会話にあります。"
 msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
 msgstr "以前のメッセージはトランスクリプトのロールバック前のものです。現在の履歴を読み込むにはトランスクリプトを再読み込みしてください。"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Earlier messages could not be read."
+msgstr "以前のメッセージを読み込めませんでした。"
+
 #: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr "以前のメッセージがトランスクリプトの先頭に向かって進みませんでした。"
@@ -20047,6 +20052,10 @@ msgstr "場所を編集"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Edit MCP server"
 msgstr "MCP サーバーを編集"
+
+#: src/components/clio/message-edit.tsx
+msgid "Edit message"
+msgstr "メッセージを編集"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
@@ -23234,6 +23243,10 @@ msgstr "最新の出力へ移動"
 msgid "Go to the start"
 msgstr "先頭へ移動"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Go to this message"
+msgstr "このメッセージに移動"
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Go to your message"
 msgstr "自分のメッセージに移動"
@@ -24362,8 +24375,8 @@ msgid "In all"
 msgstr "合計"
 
 #: src/lib/shortcuts/catalog.ts
-msgid "In an empty composer"
-msgstr "入力欄が空のとき"
+msgid "In an empty composer, or on a message brought back"
+msgstr "入力欄が空のとき、または呼び出したメッセージの上で"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "In an empty search"
@@ -29678,6 +29691,7 @@ msgid "Message from {script}"
 msgstr "{script}からのメッセージ"
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message may have been sent"
 msgstr "メッセージが送信された可能性があります"
 
@@ -29698,6 +29712,7 @@ msgid "Message was not accepted"
 msgstr "メッセージは受け付けられませんでした"
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message was not sent"
 msgstr "メッセージは送信されませんでした"
 
@@ -29714,6 +29729,10 @@ msgstr "メッセージと結果"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
 msgstr "メッセージを含む"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Messages you send here, and prompts you save, are listed here."
+msgstr "ここで送信したメッセージと保存したプロンプトが一覧表示されます。"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Messaging"
@@ -32751,6 +32770,10 @@ msgstr "これらの下書きはいずれも使用されませんでした。"
 msgid "None of your plugins match."
 msgstr "一致するプラグインはありません。"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "None of your prompts has these words."
+msgstr "この語句を含むプロンプトはありません。"
+
 #: src/components/clio/session-evidence-items.tsx
 msgid "none running"
 msgstr "実行中なし"
@@ -33213,6 +33236,10 @@ msgstr "未送信"
 #: src/components/clio/subagent-card.tsx
 msgid "Not sent"
 msgstr "未送信"
+
+#: src/components/clio/message-edit.tsx
+msgid "Not sent again: {comments}."
+msgstr "再送信されないもの: {comments}。"
 
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -33961,6 +33988,10 @@ msgstr "{hostLabel}上。隠しファイルとObsidianの設定は除外され�
 #: src/lib/shortcuts/catalog.ts
 msgid "On a file too large to show"
 msgstr "表示できないほど大きいファイル上"
+
+#: src/lib/shortcuts/catalog.ts
+msgid "On a message brought back"
+msgstr "呼び出したメッセージの上で"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "On a PDF"
@@ -38821,6 +38852,10 @@ msgstr "クラスターを読み込み中…"
 msgid "Reading conversation"
 msgstr "会話を読み取り中"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Reading earlier messages…"
+msgstr "以前のメッセージを読み込み中…"
+
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Reading earlier output…"
 msgstr "以前の出力を読み込んでいます…"
@@ -39551,10 +39586,6 @@ msgstr "参照された会話メッセージ"
 msgid "Referenced in last request"
 msgstr "前回のリクエストで参照"
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "References only"
-msgstr "参照のみ"
-
 #: src/components/clio/variant-pick-card.tsx
 msgid "Refine {label}"
 msgstr "{label}を改良"
@@ -40196,6 +40227,10 @@ msgstr "エージェントを削除しますか？"
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
 msgstr "削除して再デプロイ"
+
+#: src/components/clio/message-edit.tsx
+msgid "Remove and send"
+msgstr "削除して送信"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Remove anyway"
@@ -42386,6 +42421,10 @@ msgstr "実行履歴を読み込めませんでした"
 msgid "Run in background"
 msgstr "バックグラウンドで実行"
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Run in terminal"
+msgstr "ターミナルで実行"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
@@ -43141,13 +43180,13 @@ msgstr "サンプルを保存"
 msgid "Save service override"
 msgstr "サービスの上書きを保存"
 
-#: src/lib/shortcuts/catalog.ts
-msgid "Save the draft for later"
-msgstr "下書きを後で使うために保存"
-
 #: src/lib/school/tutorials/relay.ts
 msgid "Save the practice relay"
 msgstr "練習用リレーを保存"
+
+#: src/lib/shortcuts/catalog.ts
+msgid "Save the prompt for later"
+msgstr "プロンプトを後で使うために保存"
 
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Save this card"
@@ -43173,11 +43212,14 @@ msgstr "入力した設定を保存"
 msgid "Save web source"
 msgstr "ウェブソースを保存"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Save what you are writing for later"
+msgstr "書いている内容を後で使うために保存"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "ワークスペースの上書きを保存"
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
@@ -43266,10 +43308,6 @@ msgstr "{savedAt}に保存したコピーです。当時ビューに表示され
 msgid "Saved directly by you. No model call was used."
 msgstr "あなたが直接保存しました。モデル呼び出しは使用されていません。"
 
-#: src/components/clio/composer-queue.tsx
-msgid "Saved drafts"
-msgstr "保存済みの下書き"
-
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Saved endpoint data"
 msgstr "保存したアドレスのデータ"
@@ -43281,10 +43319,6 @@ msgstr "エージェントが今後の会話で使用できる、保存された
 #: src/components/clio/referenced-artifact.tsx
 msgid "Saved file unavailable"
 msgstr "保存済みファイルを利用できません"
-
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Saved for later, not sent"
-msgstr "後で使うために保存 (未送信)"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
@@ -43350,6 +43384,14 @@ msgstr "保存済みのPDFプレビュー"
 msgid "Saved privately on this host. Nothing is published."
 msgstr "このホストに非公開で保存されています。何も公開されません。"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompt deleted"
+msgstr "保存したプロンプトを削除しました"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompts"
+msgstr "保存したプロンプト"
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
@@ -43397,6 +43439,10 @@ msgstr "{service} の保存済みビュー"
 msgid "Saved without a model call"
 msgstr "モデル呼び出しなしで保存"
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved without its attachments, which stay here. Find it in Your prompts ({listKeys})."
+msgstr "添付ファイルを除いて保存しました。添付ファイルはここに残ります。「自分のプロンプト」（{listKeys}）にあります。"
+
 #: src/lib/provider-availability.ts
 msgid "Saved, not verified"
 msgstr "保存済み、未検証"
@@ -43404,6 +43450,10 @@ msgstr "保存済み、未検証"
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Saved. {agent} uses this list from its next turn."
 msgstr "保存しました。{agent}は次のターンからこのリストを使います。"
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved. Find it in Your prompts ({listKeys})."
+msgstr "保存しました。「自分のプロンプト」（{listKeys}）にあります。"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
@@ -44070,6 +44120,14 @@ msgstr "ワークスペースのコンテキストを検索"
 msgid "Search workspaces…"
 msgstr "ワークスペースを検索…"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts"
+msgstr "自分のプロンプトを検索"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts…"
+msgstr "自分のプロンプトを検索…"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Search..."
 msgstr "検索..."
@@ -44551,6 +44609,7 @@ msgstr "組織ネットワーク内のセルフホスト OpenAI 互換または 
 
 #: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/question-choice-card.tsx
 #: src/hooks/use-composer-delivery.ts
@@ -44624,6 +44683,10 @@ msgstr "応答を送信"
 msgid "Send run history to a shared organization server, with local buffering until storage is confirmed."
 msgstr "実行履歴を組織の共有サーバーへ送信し、保存が確認されるまでローカルに一時保持します。"
 
+#: src/components/clio/message-edit.tsx
+msgid "Send the edited message?"
+msgstr "編集したメッセージを送信しますか？"
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Send this request too."
 msgstr "このリクエストも送信してください。"
@@ -44658,6 +44721,7 @@ msgstr "メッセージを送信中"
 #: src/components/clio/comments/comment-session.tsx
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Sending…"
@@ -44731,6 +44795,10 @@ msgstr "一部を送信"
 msgid "Sent in Plan mode"
 msgstr "計画モードで送信"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Sent in this conversation"
+msgstr "この会話で送信済み"
+
 #: src/components/clio/subagent-card.tsx
 msgid "Sent message to {recipient}"
 msgstr "{recipient}にメッセージを送信しました"
@@ -44762,6 +44830,10 @@ msgstr "指示としてエージェントに送信されました。システム
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Sent waiting telemetry batches: {exported} sent, {drained} cleared from disk."
 msgstr "待機中のテレメトリバッチを送信しました: {exported} 件送信、{drained} 件をディスクから削除。"
+
+#: src/components/clio/message-edit.tsx
+msgid "Sent with it: {names}"
+msgstr "一緒に送信したもの: {names}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Separate browser"
@@ -45655,6 +45727,7 @@ msgstr "拡散を表示"
 msgid "Show earlier ({count})"
 msgstr "以前を表示 ({count})"
 
+#: src/components/clio/composer-prompt-list.tsx
 #: src/lib/session-export/archive-conversation.tsx
 msgid "Show earlier messages"
 msgstr "以前のメッセージを表示"
@@ -50083,6 +50156,14 @@ msgstr "{title}のコード"
 msgid "The coding engine is currently unavailable."
 msgstr "コーディングエンジンは現在利用できません。"
 
+#: src/tauri/terminal-commands.ts
+msgid "The commands were copied, not typed"
+msgstr "コマンドは入力せず、コピーしました"
+
+#: src/tauri/terminal-commands.ts
+msgid "The commands were not typed"
+msgstr "コマンドは入力されませんでした"
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "The comments could not be sent."
 msgstr "コメントを送信できませんでした。"
@@ -51256,6 +51337,10 @@ msgstr "プロンプトをレンダリングできませんでした。もう一
 msgid "The prompt returned no text."
 msgstr "プロンプトはテキストを返しませんでした。"
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "The prompt was not saved"
+msgstr "プロンプトは保存されませんでした"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The proposed values did not satisfy the schema supplied by the MCP server."
 msgstr "提案された値がMCPサーバーから提供されたスキーマを満たしていませんでした。"
@@ -51603,6 +51688,10 @@ msgstr "保存したプランを読み込めませんでした。"
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "保存したプランを読み込めませんでした。変更をリクエストするか、実行せずにプランモードを終了してください。"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "The saved prompt was not deleted"
+msgstr "保存したプロンプトは削除されませんでした"
+
 #: src/providers/connection-provider.tsx
 msgid "The saved sign-in could not be removed."
 msgstr "保存されたサインインを削除できませんでした。"
@@ -51849,6 +51938,7 @@ msgstr "サービスが拒否しました。"
 #: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
+#: src/hooks/use-edit-sent-message.ts
 #: src/hooks/use-more-details.ts
 msgid "The service rejected it."
 msgstr "サービスに拒否されました。"
@@ -52911,6 +53001,10 @@ msgstr "このコンピューターは削除できません"
 msgid "This computer has no sandbox that can confine it now."
 msgstr "現在、このコンピューターには隔離できるサンドボックスがありません。"
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "This computer refused to store it. Your text is still in the message box."
+msgstr "このコンピューターに保存できませんでした。テキストは入力欄に残っています。"
+
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
 msgstr "このコンピューターの時計"
@@ -53266,6 +53360,10 @@ msgstr "このメッシュには{field}の結果がないため、ビューの�
 #: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {first} or {second} result, so that part of the view is off."
 msgstr "このメッシュには{first}または{second}の結果がないため、ビューのその部分はオフになっています。"
+
+#: src/components/clio/message-edit.tsx
+msgid "This message and everything after it are removed from this conversation, and the edited one is sent in their place. Files and artifacts already created or edited are kept, and commands that ran are not undone."
+msgstr "このメッセージと以降のすべてがこの会話から削除され、代わりに編集したメッセージが送信されます。既に作成または編集されたファイルと成果物は保持され、実行されたコマンドは元に戻りません。"
 
 #: src/lib/model-filter-tokens.ts
 msgid "This model can't hold a conversation."
@@ -53637,6 +53735,14 @@ msgstr "この設定は別の{agent}のものです。元のホストに再接�
 #: src/components/clio/connector-setup-response.tsx
 msgid "This setup request can’t be read by this version."
 msgstr "このバージョンではこの設定リクエストを読み取れません。"
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Copy them from the message."
+msgstr "このシェルは貼り付けた各行をすぐに実行します。メッセージからコピーしてください。"
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Paste them in the terminal to run them all."
+msgstr "このシェルは貼り付けた各行をすぐに実行します。すべて実行するにはターミナルに貼り付けてください。"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
@@ -54840,6 +54946,7 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/installed-plugin-scope.tsx
@@ -55076,6 +55183,10 @@ msgstr "下の入力欄に回答を入力してください"
 msgid "Type, paste, or browse for a folder"
 msgstr "フォルダーを入力、貼り付け、または参照"
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Types the command in the terminal. Press Enter there to run it."
+msgstr "ターミナルにコマンドを入力します。実行するにはターミナルでEnterキーを押してください。"
+
 #: src/lib/search-source-text.ts
 msgid "U.S. Department of Energy reports and papers."
 msgstr "米国エネルギー省の報告書と論文。"
@@ -55252,6 +55363,7 @@ msgid "Understands PDF files."
 msgstr "PDFファイルを理解します。"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-folders.tsx
@@ -57096,6 +57208,10 @@ msgstr "Git 操作を実行する前に、実行中の処理が完了するま�
 msgid "Wait for the installation to finish, then try again; other work is unaffected."
 msgstr "インストールが完了するまで待ってから、もう一度お試しください。他の作業には影響しません。"
 
+#: src/components/clio/workspace-transcript.tsx
+msgid "Wait for the reply, or stop it, to edit a message"
+msgstr "メッセージを編集するには、返信を待つか停止してください"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
 msgstr "ページで待機"
@@ -57843,6 +57959,10 @@ msgstr "呼び出したものには専用のページがありません。"
 #: src/components/clio/behavior-notice.tsx
 msgid "What you typed"
 msgstr "あなたが入力した内容"
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "What you were writing was saved. Find it in Your prompts ({listKeys})."
+msgstr "書きかけの内容を保存しました。「自分のプロンプト」（{listKeys}）にあります。"
 
 #: src/components/clio/settings-profile.tsx
 msgid "What you work on and how. Kept on this computer; not sent to {agent} yet."
@@ -59235,6 +59355,10 @@ msgstr "このビューではマイクがオフです"
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "新しくデプロイしたリモートエージェントが一覧に接続済みとして表示され、リモートホスト上でツールを直接実行できます。"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your next message"
+msgstr "自分の次のメッセージ"
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
 msgstr "OSの認証情報ストアは、ディスク上のローカルファイルよりもサインイン情報を安全に分離します。"
@@ -59325,9 +59449,18 @@ msgstr "プラグインからの確認：{operation}"
 msgid "Your plugins could not be read"
 msgstr "プラグインを読み込めませんでした"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your previous message"
+msgstr "自分の前のメッセージ"
+
 #: src/components/clio/navigation-footer.tsx
 msgid "Your profile"
 msgstr "あなたのプロファイル"
+
+#: src/components/clio/composer-prompt-list.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Your prompts"
+msgstr "自分のプロンプト"
 
 #: src/components/clio/question-choice-card.tsx
 msgid "Your response"

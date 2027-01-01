@@ -109,9 +109,15 @@ export const SHORTCUT_CATALOG: readonly ShortcutDefinition[] = [
   def('mode', t`Change mode`, 'composer', ['Ctrl+Shift+M']),
   def('dictate', t`Dictate`, 'composer', ['Ctrl+Shift+D']),
   def('queue-delete', t`Delete the queued message`, 'composer', ['Delete']),
-  def('save-draft', t`Save the draft for later`, 'composer', ['Ctrl+S']),
-  def('restore-draft', t`Bring back the saved draft`, 'composer', ['Up'], {
-    when: t`In an empty composer`,
+  def('save-draft', t`Save the prompt for later`, 'composer', ['Ctrl+S']),
+  // H for history: a letter stays in place on every keyboard layout, and no system or
+  // desktop webview takes it. A browser's own use (Library, Home) gives way to the page.
+  def('prompt-list', t`Your prompts`, 'composer', ['Ctrl+Shift+H']),
+  def('previous-message', t`Your previous message`, 'composer', ['Up'], {
+    when: t`In an empty composer, or on a message brought back`,
+  }),
+  def('next-message', t`Your next message`, 'composer', ['Down'], {
+    when: t`On a message brought back`,
   }),
 
   def('strip-position', t`Strip icon by position`, 'strip', ['Ctrl+Shift+1–7'], {

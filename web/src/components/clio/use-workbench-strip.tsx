@@ -74,7 +74,7 @@ export function useWorkbenchStrip({
   draftAgent?: DraftTabsAgent;
   onOpenAgent: () => void;
   onOpenTerminal?: () => void;
-  openInstance: (tab: WorkbenchTab) => void;
+  openInstance: (tab: WorkbenchTab) => string;
   openTab: (tab: WorkbenchTab) => void;
   previousTab?: WorkbenchTab;
   sessionId: string;

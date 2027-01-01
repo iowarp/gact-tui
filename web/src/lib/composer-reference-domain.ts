@@ -71,6 +71,11 @@ export function withReferenceMentions(
     }, input);
 }
 
+/** Source selections use the attachment tray while retaining ordinary resource message parts. */
+export function isSourceAttachment(reference: WorkspaceReference): boolean {
+  return reference.kind === 'resource' && typeof reference.navigation.source_id === 'string';
+}
+
 export function workspaceReferenceIdentity(reference: WorkspaceReference): string {
   return `${reference.kind}:${reference.id}:${reference.revision}`;
 }
@@ -268,7 +273,8 @@ export function unavailableSummons(
   }));
 }
 
-const TYPED_MENTION = /(?:^|(?<=[\s([{"'“]))@([\w-]+(?:@[\w-]+)?)(?=$|[\s,;:!?)\]}"'”]|\.(?:\s|$))/gu;
+const TYPED_MENTION =
+  /(?:^|(?<=[\s([{"'“]))@([\w-]+(?:@[\w-]+)?)(?=$|[\s,;:!?)\]}"'”]|\.(?:\s|$))/gu;
 
 /**
  * Summon parts for each `@name` the person typed in full, as its own word, that

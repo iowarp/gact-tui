@@ -43,10 +43,7 @@ function initialWorkbenchState(workspaceId: string, inPractice: boolean) {
  * The workbench's open tabs and pins: restored per workspace,
  * saved on every change, and the operations that open, close and order tabs.
  */
-export function useWorkbenchTabState(
-  workspaceId: string,
-  sessionId: string,
-) {
+export function useWorkbenchTabState(workspaceId: string, sessionId: string) {
   const inPractice = usePracticeLayer();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
@@ -121,9 +118,12 @@ export function useWorkbenchTabState(
   useLayoutEffect(() => {
     tabsRef.current = tabs;
   }, [tabs]);
-  /** Opens `tab` as a new instance: the first keeps its id and label, later ones are numbered. */
+  /**
+   * Opens `tab` as a new instance and returns its id: the first keeps its id and label,
+   * later ones are numbered.
+   */
   const openInstance = useCallback(
-    (tab: WorkbenchTab) => {
+    (tab: WorkbenchTab): string => {
       const taken = new Set(tabsRef.current.map((item) => item.id));
       let number = 1;
       let id = tab.id;
@@ -138,6 +138,7 @@ export function useWorkbenchTabState(
       } as WorkbenchTab;
       tabsRef.current = [...tabsRef.current, instance];
       openTab(instance);
+      return id;
     },
     [openTab],
   );
@@ -187,8 +188,7 @@ export function useWorkbenchTabState(
       if (closing.has(tab.id) && tab.kind === 'mcp-app')
         returnMcpAppToConversation(tab.appInstanceId, { byPerson: true });
       // Closing a plugin's tab drops its surfaces here and on the service.
-      if (closing.has(tab.id) && tab.kind === 'plugin')
-        releasePluginTab(tab.sessionId, tab.tabId);
+      if (closing.has(tab.id) && tab.kind === 'plugin') releasePluginTab(tab.sessionId, tab.tabId);
     }
     if (closing.has(shownActiveTabId)) {
       const before = orderedTabs.slice(0, Math.max(0, index)).reverse();

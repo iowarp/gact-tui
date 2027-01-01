@@ -636,6 +636,11 @@ msgstr "{0, plural, one {# τμήμα προτροπής} other {# τμήματ�
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr "{0, plural, one {# προειδοποίηση προτροπής} other {# προειδοποιήσεις προτροπής}}"
 
+#. placeholder {0}: savedRows.length + sentRows.length
+#: src/components/clio/composer-prompt-list.tsx
+msgid "{0, plural, one {# prompt} other {# prompts}}"
+msgstr "{0, plural, one {# προτροπή} other {# προτροπές}}"
+
 #. placeholder {0}: parseIntCount(providerResults[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# provider result} other {# provider results}}"
@@ -4858,10 +4863,6 @@ msgstr "{queued, plural, one {# σε ουρά} other {# σε ουρά}}"
 msgid "{queued, plural, one {Message queued. # queued message} other {Message queued. # queued messages}}"
 msgstr "{queued, plural, one {Το μήνυμα μπήκε σε αναμονή. # μήνυμα σε αναμονή} other {Το μήνυμα μπήκε σε αναμονή. # μηνύματα σε αναμονή}}"
 
-#: src/components/clio/composer-queue.tsx
-msgid "{queuedLabel}, {savedLabel}"
-msgstr "{queuedLabel}, {savedLabel}"
-
 #: src/components/clio/session-settings-behaviors.tsx
 msgid "{quiet, plural, one {# of them is on Watch or Off} other {# of them are on Watch or Off}}"
 msgstr "{quiet, plural, one {# από αυτές είναι σε Παρακολούθηση ή Ανενεργό} other {# από αυτές είναι σε Παρακολούθηση ή Ανενεργό}}"
@@ -4905,6 +4906,14 @@ msgstr "{reason} Τίποτα στο αρχείο δεν άλλαξε."
 #: src/components/clio/composer-queue-row.tsx
 msgid "{reason} Send it again, edit it or delete it."
 msgstr "{reason} Στείλτε το ξανά, επεξεργαστείτε το ή διαγράψτε το."
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box."
+msgstr "{reason} Το μήνυμα που επεξεργαστήκατε βρίσκεται στο πεδίο σύνταξης."
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box. What you were writing is in Your prompts."
+msgstr "{reason} Το μήνυμα που επεξεργαστήκατε βρίσκεται στο πεδίο σύνταξης. Ό,τι γράφατε βρίσκεται στην ενότητα «Οι προτροπές σας»."
 
 #: src/lib/mcp-preparation.ts
 msgid "{reason} Trying again."
@@ -5087,10 +5096,6 @@ msgstr "{runtime}: έτοιμο."
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{same, plural, one {# other plugin stays as it is.} other {# other plugins stay as they are.}}"
 msgstr "{same, plural, one {# άλλο πρόσθετο μένει όπως είναι.} other {# άλλα πρόσθετα μένουν όπως είναι.}}"
-
-#: src/components/clio/composer-queue.tsx
-msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
-msgstr "{saved, plural, one {# αποθηκευμένο πρόχειρο} other {# αποθηκευμένα πρόχειρα}}"
 
 #: src/components/clio/session-work.tsx
 msgid "{scheduledCount, plural, one {# automation — open Automations} other {# automations — open Automations}}"
@@ -10892,7 +10897,6 @@ msgstr "Επιστροφή στον πράκτορα"
 msgid "Back to the agent list"
 msgstr "Επιστροφή στη λίστα πρακτόρων"
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Back to the composer"
 msgstr "Επιστροφή στο πεδίο σύνταξης"
@@ -11372,10 +11376,6 @@ msgstr "Γέφυρα"
 #: src/tauri/native-copy.ts
 msgid "Bring All to Front"
 msgstr "Μεταφορά όλων μπροστά"
-
-#: src/lib/shortcuts/catalog.ts
-msgid "Bring back the saved draft"
-msgstr "Επαναφορά του αποθηκευμένου πρόχειρου"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Bring in {name}"
@@ -11924,6 +11924,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/message-history-actions.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
@@ -18341,9 +18342,9 @@ msgstr "Διαγραφή των διατηρημένων δεδομένων {lab
 msgid "Delete retained data"
 msgstr "Διαγραφή διατηρημένων δεδομένων"
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Delete saved draft"
-msgstr "Διαγραφή αποθηκευμένου πρόχειρου"
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Delete saved prompt"
+msgstr "Διαγραφή αποθηκευμένης προτροπής"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
@@ -19882,6 +19883,10 @@ msgstr "Τα προηγούμενα μηνύματα είναι στη συνο�
 msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
 msgstr "Τα προηγούμενα μηνύματα προέρχονται πριν από επαναφορά της απομαγνητοφώνησης. Επαναφορτώστε την απομαγνητοφώνηση για να φορτώσετε το τρέχον ιστορικό."
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Earlier messages could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των προηγούμενων μηνυμάτων."
+
 #: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr "Τα προηγούμενα μηνύματα δεν προχώρησαν προς την αρχή της μεταγραφής."
@@ -20047,6 +20052,10 @@ msgstr "Επεξεργασία θέσεων"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Edit MCP server"
 msgstr "Επεξεργασία διακομιστή MCP"
+
+#: src/components/clio/message-edit.tsx
+msgid "Edit message"
+msgstr "Επεξεργασία μηνύματος"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
@@ -23234,6 +23243,10 @@ msgstr "Μετάβαση στην πιο πρόσφατη έξοδο"
 msgid "Go to the start"
 msgstr "Μετάβαση στην αρχή"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Go to this message"
+msgstr "Μετάβαση σε αυτό το μήνυμα"
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Go to your message"
 msgstr "Μετάβαση στο μήνυμά σας"
@@ -24362,8 +24375,8 @@ msgid "In all"
 msgstr "Συνολικά"
 
 #: src/lib/shortcuts/catalog.ts
-msgid "In an empty composer"
-msgstr "Σε κενό πεδίο σύνταξης"
+msgid "In an empty composer, or on a message brought back"
+msgstr "Σε κενό πεδίο σύνταξης ή σε μήνυμα που ανακτήθηκε"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "In an empty search"
@@ -29678,6 +29691,7 @@ msgid "Message from {script}"
 msgstr "Μήνυμα από {script}"
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message may have been sent"
 msgstr "Το μήνυμα μπορεί να έχει σταλεί"
 
@@ -29698,6 +29712,7 @@ msgid "Message was not accepted"
 msgstr "Το μήνυμα δεν έγινε δεκτό"
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message was not sent"
 msgstr "Το μήνυμα δεν στάλθηκε"
 
@@ -29714,6 +29729,10 @@ msgstr "Μηνύματα και αποτελέσματα"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
 msgstr "Περιλαμβάνονται μηνύματα"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Messages you send here, and prompts you save, are listed here."
+msgstr "Εδώ εμφανίζονται τα μηνύματα που στέλνετε σε αυτή τη συνομιλία και οι προτροπές που αποθηκεύετε."
 
 #: src/lib/tool-domain-labels.ts
 msgid "Messaging"
@@ -32751,6 +32770,10 @@ msgstr "Δεν χρησιμοποιήθηκε κανένα από αυτά τα 
 msgid "None of your plugins match."
 msgstr "Κανένα από τα πρόσθετά σας δεν ταιριάζει."
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "None of your prompts has these words."
+msgstr "Καμία από τις προτροπές σας δεν περιέχει αυτές τις λέξεις."
+
 #: src/components/clio/session-evidence-items.tsx
 msgid "none running"
 msgstr "καμία σε εκτέλεση"
@@ -33213,6 +33236,10 @@ msgstr "δεν στάλθηκε"
 #: src/components/clio/subagent-card.tsx
 msgid "Not sent"
 msgstr "Δεν στάλθηκε"
+
+#: src/components/clio/message-edit.tsx
+msgid "Not sent again: {comments}."
+msgstr "Δεν αποστέλλονται ξανά: {comments}."
 
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -33961,6 +33988,10 @@ msgstr "Υπολογιστής: {hostLabel}. Τα κρυφά αρχεία και
 #: src/lib/shortcuts/catalog.ts
 msgid "On a file too large to show"
 msgstr "Σε αρχείο πολύ μεγάλο για εμφάνιση"
+
+#: src/lib/shortcuts/catalog.ts
+msgid "On a message brought back"
+msgstr "Σε μήνυμα που ανακτήθηκε"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "On a PDF"
@@ -38821,6 +38852,10 @@ msgstr "Ανάγνωση συστοιχιών…"
 msgid "Reading conversation"
 msgstr "Ανάγνωση συνομιλίας"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Reading earlier messages…"
+msgstr "Ανάγνωση προηγούμενων μηνυμάτων…"
+
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Reading earlier output…"
 msgstr "Ανάγνωση προηγούμενης εξόδου…"
@@ -39551,10 +39586,6 @@ msgstr "Μήνυμα συνομιλίας στο οποίο γίνεται αν�
 msgid "Referenced in last request"
 msgstr "Αναφέρθηκε στο τελευταίο αίτημα"
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "References only"
-msgstr "Μόνο αναφορές"
-
 #: src/components/clio/variant-pick-card.tsx
 msgid "Refine {label}"
 msgstr "Βελτίωση {label}"
@@ -40196,6 +40227,10 @@ msgstr "Αφαίρεση πράκτορα;"
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
 msgstr "Αφαίρεση και εκ νέου ανάπτυξη"
+
+#: src/components/clio/message-edit.tsx
+msgid "Remove and send"
+msgstr "Αφαίρεση και αποστολή"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Remove anyway"
@@ -42386,6 +42421,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού
 msgid "Run in background"
 msgstr "Εκτέλεση στο παρασκήνιο"
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Run in terminal"
+msgstr "Εκτέλεση στο τερματικό"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
@@ -43141,13 +43180,13 @@ msgstr "Αποθήκευση δείγματος"
 msgid "Save service override"
 msgstr "Αποθήκευση παράκαμψης υπηρεσίας"
 
-#: src/lib/shortcuts/catalog.ts
-msgid "Save the draft for later"
-msgstr "Αποθήκευση του πρόχειρου για αργότερα"
-
 #: src/lib/school/tutorials/relay.ts
 msgid "Save the practice relay"
 msgstr "Αποθήκευση δοκιμαστικού relay"
+
+#: src/lib/shortcuts/catalog.ts
+msgid "Save the prompt for later"
+msgstr "Αποθήκευση της προτροπής για αργότερα"
 
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Save this card"
@@ -43173,11 +43212,14 @@ msgstr "Αποθήκευση πληκτρολογημένων ρυθμίσεων
 msgid "Save web source"
 msgstr "Αποθήκευση πηγής ιστού"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Save what you are writing for later"
+msgstr "Αποθήκευση όσων γράφετε για αργότερα"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "Αποθήκευση παράκαμψης χώρου εργασίας"
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
@@ -43266,10 +43308,6 @@ msgstr "Αποθηκευμένο αντίγραφο, {savedAt}. Περιέχει
 msgid "Saved directly by you. No model call was used."
 msgstr "Αποθηκεύτηκε απευθείας από εσάς. Δεν χρησιμοποιήθηκε κλήση μοντέλου."
 
-#: src/components/clio/composer-queue.tsx
-msgid "Saved drafts"
-msgstr "Αποθηκευμένα πρόχειρα"
-
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Saved endpoint data"
 msgstr "Αποθηκευμένα δεδομένα διεύθυνσης"
@@ -43281,10 +43319,6 @@ msgstr "Αποθηκευμένα γεγονότα και προτιμήσεις 
 #: src/components/clio/referenced-artifact.tsx
 msgid "Saved file unavailable"
 msgstr "Μη διαθέσιμο αποθηκευμένο αρχείο"
-
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Saved for later, not sent"
-msgstr "Αποθηκεύτηκε για αργότερα, δεν στάλθηκε"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
@@ -43350,6 +43384,14 @@ msgstr "Αποθηκευμένη προεπισκόπηση PDF"
 msgid "Saved privately on this host. Nothing is published."
 msgstr "Αποθηκεύτηκε ιδιωτικά σε αυτόν τον κεντρικό υπολογιστή. Τίποτα δεν δημοσιεύεται."
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompt deleted"
+msgstr "Η αποθηκευμένη προτροπή διαγράφηκε"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompts"
+msgstr "Αποθηκευμένες προτροπές"
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
@@ -43397,6 +43439,10 @@ msgstr "Αποθηκευμένη προβολή της υπηρεσίας {servi
 msgid "Saved without a model call"
 msgstr "Αποθηκεύτηκε χωρίς κλήση μοντέλου"
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved without its attachments, which stay here. Find it in Your prompts ({listKeys})."
+msgstr "Αποθηκεύτηκε χωρίς τα συνημμένα της, που παραμένουν εδώ. Θα τη βρείτε στην ενότητα «Οι προτροπές σας» ({listKeys})."
+
 #: src/lib/provider-availability.ts
 msgid "Saved, not verified"
 msgstr "Αποθηκεύτηκε, δεν επαληθεύτηκε"
@@ -43404,6 +43450,10 @@ msgstr "Αποθηκεύτηκε, δεν επαληθεύτηκε"
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Saved. {agent} uses this list from its next turn."
 msgstr "Αποθηκεύτηκε. {agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} χρησιμοποιεί αυτή τη λίστα από την επόμενη σειρά του."
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved. Find it in Your prompts ({listKeys})."
+msgstr "Αποθηκεύτηκε. Θα τη βρείτε στην ενότητα «Οι προτροπές σας» ({listKeys})."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
@@ -44070,6 +44120,14 @@ msgstr "Αναζήτηση στο πλαίσιο του χώρου εργασί�
 msgid "Search workspaces…"
 msgstr "Αναζήτηση χώρων εργασίας…"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts"
+msgstr "Αναζήτηση στις προτροπές σας"
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts…"
+msgstr "Αναζήτηση στις προτροπές σας…"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Search..."
 msgstr "Αναζήτηση..."
@@ -44551,6 +44609,7 @@ msgstr "Αυτοφιλοξενούμενα τερματικά συμβατά μ�
 
 #: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/question-choice-card.tsx
 #: src/hooks/use-composer-delivery.ts
@@ -44624,6 +44683,10 @@ msgstr "Αποστολή απόκρισης"
 msgid "Send run history to a shared organization server, with local buffering until storage is confirmed."
 msgstr "Αποστολή ιστορικού εκτελέσεων σε κοινόχρηστο διακομιστή του οργανισμού, με τοπική προσωρινή αποθήκευση έως ότου επιβεβαιωθεί η καταχώριση."
 
+#: src/components/clio/message-edit.tsx
+msgid "Send the edited message?"
+msgstr "Αποστολή του μηνύματος που επεξεργαστήκατε;"
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Send this request too."
 msgstr "Στείλτε και αυτό το αίτημα."
@@ -44658,6 +44721,7 @@ msgstr "Αποστολή μηνύματος"
 #: src/components/clio/comments/comment-session.tsx
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Sending…"
@@ -44731,6 +44795,10 @@ msgstr "στάλθηκε εν μέρει"
 msgid "Sent in Plan mode"
 msgstr "Στάλθηκε σε λειτουργία σχεδίου"
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Sent in this conversation"
+msgstr "Απεσταλμένα σε αυτή τη συνομιλία"
+
 #: src/components/clio/subagent-card.tsx
 msgid "Sent message to {recipient}"
 msgstr "Στάλθηκε μήνυμα στον υποπράκτορα {recipient}"
@@ -44762,6 +44830,10 @@ msgstr "Στάλθηκε στον πράκτορα ως οδηγία. Η προ�
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Sent waiting telemetry batches: {exported} sent, {drained} cleared from disk."
 msgstr "Εστάλησαν παρτίδες τηλεμετρίας: {exported} απεσταλμένες, {drained} εκκαθαρίστηκαν από τον δίσκο."
+
+#: src/components/clio/message-edit.tsx
+msgid "Sent with it: {names}"
+msgstr "Στάλθηκαν μαζί του: {names}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Separate browser"
@@ -45655,6 +45727,7 @@ msgstr "Εμφάνιση διάχυσης"
 msgid "Show earlier ({count})"
 msgstr "Εμφάνιση προηγούμενων ({count})"
 
+#: src/components/clio/composer-prompt-list.tsx
 #: src/lib/session-export/archive-conversation.tsx
 msgid "Show earlier messages"
 msgstr "Εμφάνιση προηγούμενων μηνυμάτων"
@@ -50083,6 +50156,14 @@ msgstr "Ο κώδικας του πρόσθετου {title}"
 msgid "The coding engine is currently unavailable."
 msgstr "Η μηχανή προγραμματισμού δεν είναι διαθέσιμη αυτή τη στιγμή."
 
+#: src/tauri/terminal-commands.ts
+msgid "The commands were copied, not typed"
+msgstr "Οι εντολές αντιγράφηκαν, δεν πληκτρολογήθηκαν"
+
+#: src/tauri/terminal-commands.ts
+msgid "The commands were not typed"
+msgstr "Οι εντολές δεν πληκτρολογήθηκαν"
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "The comments could not be sent."
 msgstr "Δεν ήταν δυνατή η αποστολή των σχολίων."
@@ -51256,6 +51337,10 @@ msgstr "Δεν ήταν δυνατή η απόδοση της προτροπής
 msgid "The prompt returned no text."
 msgstr "Η προτροπή δεν επέστρεψε κείμενο."
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "The prompt was not saved"
+msgstr "Η προτροπή δεν αποθηκεύτηκε"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The proposed values did not satisfy the schema supplied by the MCP server."
 msgstr "Οι προτεινόμενες τιμές δεν ικανοποιούσαν το σχήμα που παρείχε ο διακομιστής MCP."
@@ -51603,6 +51688,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του αποθηκευμ
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "Δεν ήταν δυνατή η φόρτωση του αποθηκευμένου σχεδίου. Ζητήστε αλλαγές ή βγείτε από τη λειτουργία Σχεδίου χωρίς εκτέλεση."
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "The saved prompt was not deleted"
+msgstr "Η αποθηκευμένη προτροπή δεν διαγράφηκε"
+
 #: src/providers/connection-provider.tsx
 msgid "The saved sign-in could not be removed."
 msgstr "Δεν ήταν δυνατή η αφαίρεση των αποθηκευμένων στοιχείων σύνδεσης."
@@ -51849,6 +51938,7 @@ msgstr "Η υπηρεσία αρνήθηκε."
 #: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
+#: src/hooks/use-edit-sent-message.ts
 #: src/hooks/use-more-details.ts
 msgid "The service rejected it."
 msgstr "Η υπηρεσία το απέρριψε."
@@ -52911,6 +53001,10 @@ msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρ
 msgid "This computer has no sandbox that can confine it now."
 msgstr "Αυτός ο υπολογιστής δεν έχει τώρα απομονωμένο περιβάλλον που να μπορεί να το περιορίσει."
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "This computer refused to store it. Your text is still in the message box."
+msgstr "Αυτός ο υπολογιστής δεν επέτρεψε την αποθήκευσή της. Το κείμενό σας παραμένει στο πεδίο σύνταξης."
+
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
 msgstr "ρολόι αυτού του υπολογιστή"
@@ -53266,6 +53360,10 @@ msgstr "Αυτό το πλέγμα δεν έχει αποτέλεσμα {field},
 #: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {first} or {second} result, so that part of the view is off."
 msgstr "Αυτό το πλέγμα δεν έχει αποτέλεσμα {first} ή {second}, οπότε αυτό το τμήμα της προβολής είναι απενεργοποιημένο."
+
+#: src/components/clio/message-edit.tsx
+msgid "This message and everything after it are removed from this conversation, and the edited one is sent in their place. Files and artifacts already created or edited are kept, and commands that ran are not undone."
+msgstr "Αυτό το μήνυμα και όλα τα επόμενα αφαιρούνται από αυτή τη συνομιλία και στη θέση τους στέλνεται το μήνυμα που επεξεργαστήκατε. Τα αρχεία και τα τεχνουργήματα που έχουν ήδη δημιουργηθεί ή επεξεργαστεί διατηρούνται και οι εντολές που εκτελέστηκαν δεν αναιρούνται."
 
 #: src/lib/model-filter-tokens.ts
 msgid "This model can't hold a conversation."
@@ -53637,6 +53735,14 @@ msgstr "{agentNameType, select, common {Αυτή η ρύθμιση ανήκει 
 #: src/components/clio/connector-setup-response.tsx
 msgid "This setup request can’t be read by this version."
 msgstr "Αυτή η έκδοση δεν μπορεί να διαβάσει το αίτημα ρύθμισης."
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Copy them from the message."
+msgstr "Αυτό το κέλυφος εκτελεί κάθε γραμμή μόλις επικολληθεί. Αντιγράψτε τις από το μήνυμα."
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Paste them in the terminal to run them all."
+msgstr "Αυτό το κέλυφος εκτελεί κάθε γραμμή μόλις επικολληθεί. Επικολλήστε τις στο τερματικό για να εκτελεστούν όλες."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
@@ -54840,6 +54946,7 @@ msgstr "Επιλέχθηκε η προσπάθεια {number}"
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/installed-plugin-scope.tsx
@@ -55076,6 +55183,10 @@ msgstr "Πληκτρολογήστε την απάντησή σας στο πε�
 msgid "Type, paste, or browse for a folder"
 msgstr "Πληκτρολογήστε, επικολλήστε ή αναζητήστε έναν φάκελο"
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Types the command in the terminal. Press Enter there to run it."
+msgstr "Πληκτρολογεί την εντολή στο τερματικό. Πατήστε Enter εκεί για να εκτελεστεί."
+
 #: src/lib/search-source-text.ts
 msgid "U.S. Department of Energy reports and papers."
 msgstr "Αναφορές και άρθρα του Υπουργείου Ενέργειας των ΗΠΑ."
@@ -55252,6 +55363,7 @@ msgid "Understands PDF files."
 msgstr "Κατανοεί αρχεία PDF."
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-folders.tsx
@@ -57096,6 +57208,10 @@ msgstr "Περιμένετε να ολοκληρωθεί η ενεργή εκτ�
 msgid "Wait for the installation to finish, then try again; other work is unaffected."
 msgstr "Περιμένετε να ολοκληρωθεί η εγκατάσταση και δοκιμάστε ξανά· η υπόλοιπη εργασία δεν επηρεάζεται."
 
+#: src/components/clio/workspace-transcript.tsx
+msgid "Wait for the reply, or stop it, to edit a message"
+msgstr "Περιμένετε την απάντηση ή διακόψτε την για να επεξεργαστείτε ένα μήνυμα"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
 msgstr "Αναμονή στη σελίδα"
@@ -57843,6 +57959,10 @@ msgstr "Αυτό που καλέσατε δεν έχει δική του σελ�
 #: src/components/clio/behavior-notice.tsx
 msgid "What you typed"
 msgstr "Τι πληκτρολογήσατε"
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "What you were writing was saved. Find it in Your prompts ({listKeys})."
+msgstr "Ό,τι γράφατε αποθηκεύτηκε. Θα το βρείτε στην ενότητα «Οι προτροπές σας» ({listKeys})."
 
 #: src/components/clio/settings-profile.tsx
 msgid "What you work on and how. Kept on this computer; not sent to {agent} yet."
@@ -59235,6 +59355,10 @@ msgstr "Το μικρόφωνό σας είναι κλειστό για αυτή
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "Ο νέος απομακρυσμένος πράκτορας εμφανίζεται πλέον στη λίστα ως Συνδεδεμένος, έτοιμος να εκτελέσει εργαλεία απευθείας στον απομακρυσμένο υπολογιστή."
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your next message"
+msgstr "Το επόμενο μήνυμά σας"
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
 msgstr "Ο χώρος αποθήκευσης διαπιστευτηρίων του λειτουργικού σας συστήματος απομονώνει τις συνδέσεις καλύτερα από ένα τοπικό αρχείο στον δίσκο."
@@ -59325,9 +59449,18 @@ msgstr "Τα πρόσθετά σας ρωτούν για: {operation}"
 msgid "Your plugins could not be read"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των πρόσθετών σας"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your previous message"
+msgstr "Το προηγούμενο μήνυμά σας"
+
 #: src/components/clio/navigation-footer.tsx
 msgid "Your profile"
 msgstr "Το προφίλ σας"
+
+#: src/components/clio/composer-prompt-list.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Your prompts"
+msgstr "Οι προτροπές σας"
 
 #: src/components/clio/question-choice-card.tsx
 msgid "Your response"

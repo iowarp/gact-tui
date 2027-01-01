@@ -52,6 +52,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
 import { useSessionCommands } from '@/hooks/use-session-commands';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
+import { useEditSentMessage } from '@/hooks/use-edit-sent-message';
 import { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import { useSessionMessageCount } from '@/hooks/use-session-message-count';
 import { useSessionMutations } from '@/hooks/use-session-mutations';
@@ -60,6 +61,7 @@ import { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
+import { RunInTerminalContext } from '@/lib/run-in-terminal';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
@@ -170,7 +172,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   const worktreeWorkspaceId = sessionId ? codeWorktreeWorkspaceId(sessionId) : '';
 
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
-  const composerDraft = useComposerDraft(sessionId, { persist: true, connectionScope: scope });
+  const composerDraft = useComposerDraft(sessionId, scope);
   const [composerFocusKey, setComposerFocusKey] = useState(0);
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
   useAddToChatSelectionAction(composerDraft, focusComposerForAnswer);
@@ -500,6 +502,15 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     workspaceId,
     interactionRootSessionId: data.interactionRootSessionId,
     supportsUnifiedInteractions: data.supportsUnifiedInteractions,
+  });
+  const editSentMessage = useEditSentMessage({
+    draft: composerDraft,
+    effort: data.activeEffort,
+    history: sessionHistory,
+    mutations,
+    session,
+    setStarted: setConversationStarted,
+    workspaceId,
   });
   const hold = useSpotterQuarantine(session, mutations.actionCard.mutateAsync);
   const { handleInteractionResponse, questionAnswering, pendingInteractionsPanel, drafts } =
@@ -985,30 +996,33 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
               />
             }
           >
-            <WorkspaceTranscript
-              key={sessionKey}
-              surfaceRef={showcaseSurfaceRef}
-              session={session}
-              sessionId={sessionId}
-              workspaceId={workspaceId}
-              state={state}
-              data={data}
-              mutations={mutations}
-              history={sessionHistory}
-              navigation={workbench}
-              attention={attention}
-              resources={workspaceResourceEntities}
-              repository={repository}
-              messageCount={messageCount}
-              damaged={transcriptDamaged}
-              navigationActions={navigationActions}
-              showWelcome={showConversationWelcome}
-              dockedComposerHeight={dockedComposerHeight}
-              composer={renderComposer}
-              onOpenReference={openReference}
-              onOpenTasks={openTasks}
-              onInteractionResponse={handleInteractionResponse}
-            />
+            <RunInTerminalContext.Provider value={terminalActions.onRunInTerminal}>
+              <WorkspaceTranscript
+                key={sessionKey}
+                surfaceRef={showcaseSurfaceRef}
+                session={session}
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+                state={state}
+                data={data}
+                mutations={mutations}
+                history={sessionHistory}
+                navigation={workbench}
+                attention={attention}
+                resources={workspaceResourceEntities}
+                repository={repository}
+                messageCount={messageCount}
+                damaged={transcriptDamaged}
+                navigationActions={navigationActions}
+                showWelcome={showConversationWelcome}
+                dockedComposerHeight={dockedComposerHeight}
+                composer={renderComposer}
+                onEditMessage={editSentMessage}
+                onOpenReference={openReference}
+                onOpenTasks={openTasks}
+                onInteractionResponse={handleInteractionResponse}
+              />
+            </RunInTerminalContext.Provider>
           </ClioAppShell>
           {newThreadModal}
         </AttentionDraftContext.Provider>

@@ -1,4 +1,5 @@
 import type { FlowCallTurn, FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
+import { isPersonsMessage, messageText } from '@/lib/composer-prompt';
 import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@clio/view-kit/react/badge';
@@ -17,7 +18,6 @@ import { cn } from '@clio/view-kit/react/cn';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';
 import {
-  isHarnessContinuationMessage,
   isProjectionOnlyA2UIMessage,
 } from './conversation-message-projection';
 import { FlowName } from './flow-name';
@@ -231,31 +231,6 @@ function normalizeRunId(value: string | null | undefined): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-function extractUserMessageText(message: Message): string {
-  return message.blocks
-    .filter((block) => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
-    .trim();
-}
-
-function isNonTurnUserMessage(message: Message): boolean {
-  if (message.role !== 'user') return true;
-  if (isHarnessContinuationMessage(message)) return true;
-  const meta = message.metadata;
-  if (
-    meta?.steer_delivery ||
-    meta?.plan_exit_resume === true ||
-    meta?.ask_user_resume === true ||
-    meta?.question_response_mode === 'async' ||
-    meta?.mcp_app_response ||
-    meta?.a2ui_action
-  ) {
-    return true;
-  }
-  return extractUserMessageText(message).startsWith('A2UI event: ');
-}
-
 interface RunMessageEvidence {
   prompt:
     | { status: 'matched'; text: string }
@@ -299,8 +274,12 @@ function indexVisibleRunEvidence(
           delegationTexts.push(block.text.trim());
         }
       }
-      if (message.role === 'user' && !hasDelegationBlock && !isNonTurnUserMessage(message)) {
-        const text = extractUserMessageText(message);
+      if (
+        !hasDelegationBlock &&
+        isPersonsMessage(message) &&
+        !message.metadata?.steer_delivery
+      ) {
+        const text = messageText(message);
         if (text) userPromptTexts.push(text);
       } else if (message.role === 'assistant' && !isProjectionOnlyA2UIMessage(message)) {
         assistantMessages.push(message);

@@ -14,6 +14,7 @@ import {
 import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
 import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
 import { deferredModule } from '@/lib/deferred-chunk';
+import { TERMINAL_FENCES } from '@/lib/terminal-command';
 import {
   isCodeOnlyCell,
   isCompactValueCell,
@@ -29,6 +30,7 @@ import {
 } from '@/lib/remark-standard-math';
 import { hintProps } from '@clio/view-kit/react/hover-hint';
 import { cn } from '@clio/view-kit/react/cn';
+import { ShellCodeBlock } from '@/components/clio/run-in-terminal';
 import { markdownCode } from './markdown-code';
 
 type MathPlugin = typeof import('@streamdown/math').math;
@@ -38,8 +40,13 @@ type MathPlugin = typeof import('@streamdown/math').math;
 // Until then each formula is a faint box of about its size, never its TeX source.
 const mathChunk = deferredModule(() => import('@streamdown/math').then((module) => module.math));
 const MATH_SYNTAX = /\$|\\[([]|\\begin\{/u;
-const pendingPlugins = { cjk, code: markdownCode, math: pendingMathPlugin };
-let mathPlugins: { cjk: typeof cjk; code: typeof markdownCode; math: MathPlugin } | undefined;
+const basePlugins = {
+  cjk,
+  code: markdownCode,
+  renderers: [{ component: ShellCodeBlock, language: [...TERMINAL_FENCES] }],
+};
+const pendingPlugins = { ...basePlugins, math: pendingMathPlugin };
+let mathPlugins: (typeof basePlugins & { math: MathPlugin }) | undefined;
 
 function useMathPlugins(needed: boolean) {
   const [math, setMath] = useState(() => mathChunk.loaded());
@@ -57,7 +64,7 @@ function useMathPlugins(needed: boolean) {
     };
   }, [needed, math]);
   if (!math) return pendingPlugins;
-  mathPlugins ??= { cjk, code: markdownCode, math };
+  mathPlugins ??= { ...basePlugins, math };
   return mathPlugins;
 }
 

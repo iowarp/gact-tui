@@ -128,7 +128,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const applyMessageRemoval = (
     origin: HistoryActionOrigin | undefined,
     deletedMessageIds: readonly string[],
-    successMessage: string,
+    successMessage?: string,
   ) => {
     const targetScope = origin?.scope ?? scope;
     const targetSessionId = origin?.sessionId ?? sessionId;
@@ -142,7 +142,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       resetA2uiSessionProcessors(targetSessionId, targetScope);
       removeSessionMessages(targetSessionId, deletedMessageIds);
     }
-    if (canApplySessionUi(origin)) toast.success(successMessage);
+    if (successMessage && canApplySessionUi(origin)) toast.success(successMessage);
   };
 
   const reportActionError = (
@@ -311,15 +311,19 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const rewind = useMutation({
     mutationKey: scopedActionKey('rewind'),
     onMutate: captureOrigin,
-    mutationFn: (messageId: string) => repository.rewindSession(sessionId, messageId),
-    onSuccess: async (result, _variables, origin) => {
+    /** `includeTarget` takes the message itself out too, for another to be sent in its place. */
+    mutationFn: ({ includeTarget, messageId }: { messageId: string; includeTarget?: boolean }) =>
+      repository.rewindSession(sessionId, messageId, includeTarget),
+    onSuccess: async (result, { includeTarget }, origin) => {
       applyMessageRemoval(
         origin,
         result.deleted_message_ids,
-        plural(result.deleted_message_ids.length, {
-          1: 'One later message removed',
-          other: '# later messages removed',
-        }),
+        includeTarget
+          ? undefined
+          : plural(result.deleted_message_ids.length, {
+              1: 'One later message removed',
+              other: '# later messages removed',
+            }),
       );
       await invalidateOriginSession(origin, { includeFlowRuns: true });
     },

@@ -11,6 +11,7 @@ import { answerRevisions } from './answer-revisions';
 import type { ConversationMessageRowProps } from './conversation-types';
 import { MemoryUsedAction } from './memory-used-action';
 import { ClioMessageHistoryActions } from './message-history-actions';
+import { EditMessageAction } from './message-edit';
 import { MessageMarkButton } from './message-mark-button';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { ResponseRating } from './response-rating';
@@ -28,6 +29,8 @@ type MessageRowActionEntities = Pick<
   | 'onForkFromMessage'
   | 'onMarkMessage'
   | 'onRetryMessage'
+  | 'onEditMessage'
+  | 'editUnavailable'
   | 'onRewindToMessage'
   | 'onRestoreCheckpoint'
   | 'pendingMessageIds'
@@ -125,7 +128,7 @@ export function DeferredMessageActions({
 
 /**
  * A message's icon actions in reading order. An answer carries retry, what it
- * used, rating, mark, fork, rewind and copy; a prompt carries mark and copy.
+ * used, rating, mark, fork, rewind and copy; a prompt carries mark, edit and copy.
  */
 export function MessageRowActions({
   message,
@@ -206,10 +209,17 @@ export function MessageRowActions({
                 : undefined
             }
             rewinding={
-              restore ? Boolean(entities.rewindingMessageId) : entities.rewindingMessageId === message.id
+              restore
+                ? Boolean(entities.rewindingMessageId)
+                : entities.rewindingMessageId === message.id
             }
           />
         ) : null}
+        <EditMessageAction
+          message={message}
+          offered={Boolean(entities.onEditMessage) && !entities.pendingMessageIds?.has(message.id)}
+          unavailable={entities.editUnavailable}
+        />
         <IconButton
           icon={<CopyIcon aria-hidden="true" />}
           label={t`Copy message`}
