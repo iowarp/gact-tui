@@ -8,7 +8,7 @@ import {
   useExternalAgents,
   useSessionExternalAgentSettings,
   useSetExternalAgentSetting,
-  type ExternalAgentEntry,
+  findExternalAgent,
   type ExternalAgentSetting,
   type ExternalAgentSettingsState,
 } from '@/lib/external-agents';
@@ -224,9 +224,7 @@ export function ExternalAgentSettings({
   const currentTargetKey = effectiveSessionId ? `${scope}\0${effectiveSessionId}` : '';
   const isTargetPending = currentTargetKey ? (pendingTargets[currentTargetKey] ?? 0) > 0 : false;
 
-  const agent: ExternalAgentEntry | undefined = (agentsQuery.data ?? []).find(
-    (entry) => entry.id === (agentId ?? state?.agent_id),
-  );
+  const agent = findExternalAgent(agentsQuery.data, agentId ?? state?.agent_id);
   const settings = state?.settings ?? [];
   const protocol = (state?.protocol ?? agent?.protocol ?? '').toUpperCase();
   const canEdit = Boolean(effectiveSessionId) && Boolean(state?.active);

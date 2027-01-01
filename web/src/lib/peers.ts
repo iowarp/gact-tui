@@ -1,7 +1,11 @@
 import { ph, t } from '@lingui/core/macro';
 import type { StatusTone } from '@clio/view-kit/react/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
-import { ExternalAgentRequestError, type ExternalAgentEntry } from '@/lib/external-agents';
+import {
+  ExternalAgentRequestError,
+  externalAgentKey,
+  type ExternalAgentEntry,
+} from '@/lib/external-agents';
 import {
   decodePeerCard,
   peerCardProblemText,
@@ -50,6 +54,8 @@ export interface Peer {
   /** Unique in the list; two scripts, or two plugins, may define a peer of the same id. */
   key: string;
   id: string;
+  /** What a request calls it by. */
+  name: string;
   source: 'plugin' | 'person' | 'script';
   protocol: string;
   title: string;
@@ -87,8 +93,9 @@ export function decodePeer(row: ExternalAgentEntry): Peer {
   const keptCard = decodePeerCard(row.agent_card);
   const descriptionFromCard = row.description_source === 'card';
   return {
-    key: `${source}:${source === 'script' ? owner : source === 'plugin' ? row.plugin_id : ''}:${row.id}`,
+    key: `${source}:${source === 'script' ? owner : ''}:${externalAgentKey(row)}`,
     id: row.id,
+    name: externalAgentKey(row),
     source,
     protocol: row.protocol,
     title: row.title || row.id,
@@ -195,7 +202,7 @@ export function newPeerBody(protocol: PeerProtocol, draft: PeerDraft): Record<st
  */
 export function cardCheckBody(draft: PeerDraft, peer?: Peer): Record<string, unknown> {
   const card = draft.card.trim();
-  if (peer && draft.token.mode === 'keep' && card === peer.card) return { id: peer.id };
+  if (peer && draft.token.mode === 'keep' && card === peer.card) return { id: peer.name };
   const token = draft.token.mode === 'set' ? draft.token.value.trim() : '';
   return token ? { card, token } : { card };
 }

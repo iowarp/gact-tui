@@ -268,12 +268,13 @@ export function unavailableSummons(
   }));
 }
 
-const TYPED_MENTION = /(?:^|(?<=[\s([{"'“]))@([\w-]+)(?=$|[\s,;:!?)\]}"'”]|\.(?:\s|$))/gu;
+const TYPED_MENTION = /(?:^|(?<=[\s([{"'“]))@([\w-]+(?:@[\w-]+)?)(?=$|[\s,;:!?)\]}"'”]|\.(?:\s|$))/gu;
 
 /**
  * Summon parts for each `@name` the person typed in full, as its own word, that
  * exactly names one of the conversation's summon targets. Anything else
- * stays prose: `bob@example.org` is an address, `@explorer` names nobody.
+ * stays prose: `bob@example.org` is an address, `@explorer` names nobody. Of two peers with one
+ * name, each goes by its plugin's too: `@weather@lab`.
  */
 export function typedSummons(
   text: string,

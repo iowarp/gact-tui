@@ -44,7 +44,10 @@ export interface ExternalAgentSetting {
 }
 
 export interface ExternalAgentEntry {
+  /** What its plugin calls it; another plugin may have a peer with the same id. */
   id: string;
+  /** What the service keeps it by, which no other peer has. Absent on an older service. */
+  key?: string;
   plugin_id: string;
   plugin_ref: string;
   title: string;
@@ -84,6 +87,23 @@ export interface ExternalAgentEntry {
   /** ACP, for a person's or a script's peer. */
   command?: string;
   args?: string[];
+}
+
+/** What a request calls a listed peer by. */
+export function externalAgentKey(entry: Pick<ExternalAgentEntry, 'id' | 'key'>): string {
+  return entry.key || entry.id;
+}
+
+/** The listed peer that `name` is: its key, or its id with or without its plugin's. */
+export function findExternalAgent(
+  entries: readonly ExternalAgentEntry[] | undefined,
+  name: string | undefined,
+): ExternalAgentEntry | undefined {
+  if (!name) return undefined;
+  return (
+    entries?.find((entry) => externalAgentKey(entry) === name) ??
+    entries?.find((entry) => entry.id === name || `${entry.id}@${entry.plugin_id}` === name)
+  );
 }
 
 export interface ExternalAgentSettingsState {
@@ -134,7 +154,8 @@ export interface CreateExternalAgentSessionResponse {
   external_agent: {
     id: string;
     protocol: string;
-    plugin_ref?: string;
+    plugin_id?: string;
+    marketplace?: string;
     worktree_path?: string;
     branch?: string;
     base_branch?: string;
@@ -155,9 +176,10 @@ export function sessionExternalAgentMeta(
   metadata: Record<string, unknown> | null | undefined,
 ): {
   id: string;
+  /** What a request calls the peer by. */
+  key: string;
   plugin_id?: string;
   protocol?: string;
-  plugin_ref?: string;
   worktree_path?: string;
   branch?: string;
   base_branch?: string;
@@ -189,14 +211,15 @@ export function sessionExternalAgentMeta(
       typeof pending === 'object' &&
       !Array.isArray(pending) &&
       Object.keys(pending as Record<string, unknown>).length > 0);
+  const id = record.id.trim();
+  const pluginId = optionalNonEmptyString(record.plugin_id);
+  const marketplace = optionalNonEmptyString(record.marketplace);
   return {
-    id: record.id.trim(),
-    plugin_id:
-      typeof record.plugin_id === 'string' && record.plugin_id.trim()
-        ? record.plugin_id.trim()
-        : undefined,
+    id,
+    // One saved before it named the marketplace is called by its id and its plugin's.
+    key: [id, pluginId, pluginId && marketplace].filter(Boolean).join('@'),
+    plugin_id: pluginId,
     protocol: typeof record.protocol === 'string' ? record.protocol : undefined,
-    plugin_ref: typeof record.plugin_ref === 'string' ? record.plugin_ref : undefined,
     worktree_path: typeof record.worktree_path === 'string' ? record.worktree_path : undefined,
     branch: typeof record.branch === 'string' ? record.branch : undefined,
     base_branch: typeof record.base_branch === 'string' ? record.base_branch : undefined,
@@ -520,7 +543,7 @@ export function useExternalAgentSessions(
       const matched: ExternalAgentSessionSummary[] = [];
       for (const row of payload.sessions ?? []) {
         const meta = sessionExternalAgentMeta(row.metadata);
-        if (!meta || meta.id !== agentId || !row.id) continue;
+        if (!meta || !row.id) continue;
         matched.push({
           id: row.id,
           title: (row.title && row.title.trim()) || row.id,

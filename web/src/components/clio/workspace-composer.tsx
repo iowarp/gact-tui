@@ -174,7 +174,7 @@ export function WorkspaceComposer({
           externalAgentControl={
             sessionExternalAgentMeta(session.metadata) ? (
               <ExternalAgentSettings
-                agentId={sessionExternalAgentMeta(session.metadata)?.id}
+                agentId={sessionExternalAgentMeta(session.metadata)?.key}
                 sessionId={sessionId}
                 variant="strip"
               />
