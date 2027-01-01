@@ -316,6 +316,11 @@ export function peerProblem(peer: Peer): PeerProblem | undefined {
         text: peerCardProblemText({ code: reason, message }),
         remedy: { field: 'token', label: t`Change the token` },
       };
+    case 'a2a_token_refused':
+      return {
+        text: t`The agent didn’t show its card: it needs a token, or it refused this one.`,
+        remedy: { field: 'token', label: t`Change the token` },
+      };
     case 'a2a_auth_unsupported':
     case 'a2a_binding_unsupported':
     case 'a2a_version_unsupported':

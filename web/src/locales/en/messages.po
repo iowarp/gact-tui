@@ -49674,6 +49674,7 @@ msgid "The agent did not register the copied file."
 msgstr "The agent did not register the copied file."
 
 #: src/lib/peer-card.ts
+#: src/lib/peers.ts
 msgid "The agent didn’t show its card: it needs a token, or it refused this one."
 msgstr "The agent didn’t show its card: it needs a token, or it refused this one."
 

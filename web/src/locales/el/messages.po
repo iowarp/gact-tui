@@ -49675,6 +49675,7 @@ msgid "The agent did not register the copied file."
 msgstr "Ο πράκτορας δεν καταχώρισε το αντιγραμμένο αρχείο."
 
 #: src/lib/peer-card.ts
+#: src/lib/peers.ts
 msgid "The agent didn’t show its card: it needs a token, or it refused this one."
 msgstr "Ο πράκτορας δεν έδειξε την κάρτα του: χρειάζεται token ή απέρριψε αυτό που δόθηκε."
 
