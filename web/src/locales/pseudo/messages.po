@@ -4526,10 +4526,6 @@ msgstr ""
 msgid "{opened} Stable saves become immutable revisions."
 msgstr ""
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "{org} policy ({ring})"
-msgstr ""
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr ""
@@ -19919,10 +19915,6 @@ msgstr ""
 msgid "Earlier version"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Early test group"
-msgstr ""
-
 #: src/components/clio/settings-folders-model.ts
 msgid "Earth"
 msgstr ""
@@ -20867,10 +20859,6 @@ msgstr ""
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Everyone"
 msgstr ""
 
 #: src/components/clio/turn-timeline.tsx
@@ -36426,10 +36414,6 @@ msgstr ""
 msgid "Pilot"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pilot group"
-msgstr ""
-
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -39794,10 +39778,6 @@ msgstr ""
 msgid "Release"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Release group"
-msgstr ""
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Release history"
 msgstr ""
@@ -41047,10 +41027,6 @@ msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Required for this service."
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Required release group"
 msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx

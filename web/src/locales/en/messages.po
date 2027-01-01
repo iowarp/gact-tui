@@ -4532,10 +4532,6 @@ msgstr "{opened} Opened a desktop copy; edits are local to this copy."
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened} Stable saves become immutable revisions."
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "{org} policy ({ring})"
-msgstr "{org} policy ({ring})"
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
@@ -19926,10 +19922,6 @@ msgstr "Earlier transcript messages could not be loaded completely. Reload or op
 msgid "Earlier version"
 msgstr "Earlier version"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Early test group"
-msgstr "Early test group"
-
 #: src/components/clio/settings-folders-model.ts
 msgid "Earth"
 msgstr "Earth"
@@ -20875,10 +20867,6 @@ msgstr "Every weekday"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
 msgstr "Every workspace"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Everyone"
-msgstr "Everyone"
 
 #: src/components/clio/turn-timeline.tsx
 msgid "Everything else"
@@ -36442,10 +36430,6 @@ msgstr "pictures and sparklines in cells"
 msgid "Pilot"
 msgstr "Pilot"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pilot group"
-msgstr "Pilot group"
-
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -39810,10 +39794,6 @@ msgstr "Relay's ssh connections to the sites you added on its Compute page and t
 msgid "Release"
 msgstr "Release"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Release group"
-msgstr "Release group"
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Release history"
 msgstr "Release history"
@@ -41064,10 +41044,6 @@ msgstr "Required by another plugin"
 #: src/components/clio/managed-service-form.tsx
 msgid "Required for this service."
 msgstr "Required for this service."
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Required release group"
-msgstr "Required release group"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Requires {agent} {required} (installed: {current})."
