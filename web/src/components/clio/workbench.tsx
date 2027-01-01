@@ -245,7 +245,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       restore,
       maximizeButtonRef,
       scope: maximizeScope,
-    } = useWorkbenchMaximize();
+    } = useWorkbenchMaximize(sessionId);
     // Tab bodies wait until the latest open request is delivered: revealing
     // the canvas must not mount the previous tab only to replace it.
     const subscribedRequest = useWorkbenchRequest(requests);

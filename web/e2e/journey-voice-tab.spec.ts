@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   expect,
@@ -13,6 +13,7 @@ import {
   agentUrl,
   apiJson,
   composerInput,
+  conversationLog,
   decisionCard,
   newConversation,
   registerRealStack,
@@ -184,6 +185,73 @@ test('a tab reads the answer as it is written, listens, and covers the conversat
   await voice.getByRole('button', { name: 'Whole view', exact: true }).click();
   await expect(canvas).toHaveAttribute('data-maximized', 'true');
   await shot(page, 'voice-whole-390');
+});
+
+interface MyPlugins {
+  folders: { personal: string };
+  plugins: { ref: string; waiting: { version: string } | null }[];
+}
+
+test('in a new conversation the tab is there, and what is said to it is the first message', async ({
+  page,
+  request,
+}) => {
+  const { workspaceId } = await newConversation(request, 'A voice from the start', {
+    approval_mode: 'bypass',
+  });
+  // No other copy of it: a conversation of an earlier journey had one by its own agent.
+  const installed = await apiJson<{ plugins: { id: string; marketplace: string }[] }>(
+    request,
+    'GET',
+    '/v1/plugins',
+  );
+  for (const { id, marketplace } of installed.plugins)
+    if (id === 'talking-tab')
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
+  // The person keeps the plugin in My plugins and accepts it: a new conversation has it.
+  const { folders } = await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
+  const mine = join(folders.personal, 'talking-tab');
+  cpSync(TALKING_TAB, mine, { recursive: true });
+  let own = '';
+  try {
+    const { plugins } = await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
+    const { ref, waiting } = plugins.find((row) => row.ref.endsWith('/talking-tab'))!;
+    own = ref;
+    await apiJson(request, 'POST', '/v1/plugins/mine/accept', { ref, version: waiting!.version });
+    await scriptModel(request, [
+      { when: { user: 'how high' }, reply: { text: ANSWER, typing_s: 4 } },
+    ]);
+    await doubleDictation(page, 'how high is the dune');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/workspaces/${workspaceId}/new`);
+    const voice = await openVoice(page);
+    const canvas = canvasOf(page);
+
+    // Before any message the page is there: it has nothing to follow yet, and it can listen.
+    await expect(voice.locator('#says')).toHaveText('Ask something, by hand or aloud.');
+    await expect(voice.locator('#sound')).toHaveText('played');
+    await voice.getByRole('button', { name: 'Whole view', exact: true }).click();
+    await expect(canvas).toHaveAttribute('data-maximized', 'true');
+    await shot(page, 'voice-new-conversation-1440');
+
+    // What the person says is the first message. It makes the conversation, the tab is the
+    // conversation's from there, and it still covers it.
+    await voice.getByRole('button', { name: 'Talk', exact: true }).click();
+    await expect(page).toHaveURL(/\/sessions\//u, { timeout: 60_000 });
+    const began = voiceOf(page);
+    await expect(began.locator('#says')).toHaveText(ANSWER, { timeout: 60_000 });
+    await expect(canvasOf(page)).toHaveAttribute('data-maximized', 'true');
+    await shot(page, 'voice-first-message-1440');
+    await began.getByRole('button', { name: 'Beside the conversation' }).click();
+    await expect(conversationLog(page).getByText('how high is the dune')).toBeVisible();
+  } finally {
+    // One stack serves every journey: the next ones must not find this plugin in theirs.
+    const removed = own
+      ? await request.delete(`${agentUrl}/v1/plugins/mine?ref=${encodeURIComponent(own)}`)
+      : undefined;
+    rmSync(mine, { recursive: true, force: true });
+    if (removed) expect(removed.ok(), await removed.text()).toBe(true);
+  }
 });
 
 test('what a page needs and its plugin does not list is asked for', async ({ page, request }) => {

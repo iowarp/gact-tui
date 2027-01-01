@@ -30,7 +30,7 @@ import { useShortcut } from '@/lib/shortcuts/hooks';
 import { buildOrderedTerms } from '@/lib/voice/engine-terms';
 import { resolveElevenLabsLanguageCode, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { voiceDictationController } from '@/lib/voice/session';
-import { offerDictation } from '@/lib/voice/view-listening';
+import { messageBoxOf, offerDictation } from '@/lib/voice/view-listening';
 import {
   extractConversationTerms,
   extractMessagePlainTexts,
@@ -600,20 +600,22 @@ export function useComposerVoice({
     ],
   );
 
-  // A plugin's view of this conversation may ask for this same dictation (`clio/listen`).
+  // A plugin's view of this conversation may ask for this same dictation (`clio/listen`), and so
+  // may one open in a new conversation: what is said there is sent as its first message.
   const startRef = useRef(startDictation);
   useLayoutEffect(() => {
     startRef.current = startDictation;
   });
-  useEffect(() => {
-    if (!sessionId) return undefined;
-    return offerDictation({
-      sessionId,
-      ownerKey,
-      start: () => startRef.current(),
-      send: () => submitWhenReady(rootRef.current),
-    });
-  }, [ownerKey, rootRef, sessionId]);
+  useEffect(
+    () =>
+      offerDictation({
+        messageBox: messageBoxOf(workspaceId, sessionId),
+        ownerKey,
+        start: () => startRef.current(),
+        send: () => submitWhenReady(rootRef.current),
+      }),
+    [ownerKey, rootRef, sessionId, workspaceId],
+  );
 
   const finishDictation = useCallback(() => {
     if (voiceDictationController.cancelPendingStart(ownerKey)) return;

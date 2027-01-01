@@ -20,6 +20,18 @@ function scopeOf(anchor: Element | null): MaximizeScope {
 }
 
 /**
+ * The conversation a first message just made while the canvas covered the new conversation it
+ * was typed or said in. That conversation's own page has another canvas, which covers it too: a
+ * person who talks to a view that fills the window stays there. No other conversation's does.
+ */
+let coveredUntilItBegan: string | undefined;
+
+/** Say so before going from the new conversation to `sessionId`, which its first message made. */
+export function keepCanvasMaximized(sessionId: string): void {
+  coveredUntilItBegan = document.body.hasAttribute('data-canvas-maximized') ? sessionId : undefined;
+}
+
+/**
  * The canvas's maximized state: what it covers, the body flag that hides
  * floating surfaces under it, and where focus lands after the change.
  *
@@ -27,10 +39,17 @@ function scopeOf(anchor: Element | null): MaximizeScope {
  * another host: moving an iframe in the DOM reloads it, and an App's view
  * would lose its state (selection, camera) on every maximize or restore.
  */
-export function useWorkbenchMaximize() {
+export function useWorkbenchMaximize(sessionId?: string) {
   const [maximized, setMaximized] = useState(false);
   const [scope, setScope] = useState<MaximizeScope>('window');
   const maximizeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sessionId || coveredUntilItBegan !== sessionId) return;
+    coveredUntilItBegan = undefined;
+    setScope(scopeOf(maximizeButtonRef.current));
+    setMaximized(true);
+  }, [sessionId]);
 
   // Floating surfaces over the conversation (the rail) hide under a maximized
   // canvas. A body attribute, unlike `body:has(...)`, does not make every DOM
