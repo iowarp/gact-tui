@@ -7,14 +7,11 @@ export async function storeSshIdentity(
   return invoke<string>('ssh_identity_store', { credentialId, privateKey });
 }
 
-/** Delete a stored SSH private key from the operating-system credential store. */
-export async function deleteRemoteSshIdentity(credentialId: string): Promise<void> {
+/**
+ * Delete a stored key that no saved computer uses: one stored to test a connection whose
+ * computer was then not saved. A key in use stays.
+ */
+export async function forgetUnusedSshIdentity(identity: string): Promise<void> {
   const { invoke } = await import('@tauri-apps/api/core');
-  await invoke<void>('delete_remote_ssh_identity', { credentialId });
-}
-
-/** Purge all credentials saved by CLIO Desktop in the operating-system credential store. */
-export async function purgeAllDesktopCredentials(): Promise<number> {
-  const { invoke } = await import('@tauri-apps/api/core');
-  return invoke<number>('purge_all_desktop_credentials');
+  await invoke<void>('ssh_identity_forget_unused', { identity });
 }

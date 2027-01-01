@@ -383,6 +383,21 @@ pub(crate) fn remove_profile(paths: &ProfilePaths, name: &str) -> Result<(), Str
     Ok(())
 }
 
+/// Forget a pasted key the host dialog stored to test with and then did not save.
+/// A key that a saved computer uses stays.
+fn forget_unused_identity(paths: &ProfilePaths, identity: &str) -> Result<(), String> {
+    if !credentials::is_ssh_keyring_ref(identity) {
+        return Err("Not a key stored in the system credential store.".to_string());
+    }
+    let _guard = lock_profile_changes()?;
+    remove_unreferenced_identity(
+        identity,
+        &read_managed_blocks(&paths.managed_include)?,
+        &read_preferences(&paths.preferences)?,
+        &paths.identity_directory,
+    )
+}
+
 #[cfg(test)]
 #[path = "ssh_profile_removal_tests.rs"]
 mod removal_tests;
@@ -789,6 +804,14 @@ pub async fn ssh_profile_set_hidden(
 #[tauri::command]
 pub async fn ssh_profile_delete(app: tauri::AppHandle, name: String) -> Result<(), String> {
     off_main(move || ssh_profile_delete_blocking(app, name)).await
+}
+
+#[tauri::command]
+pub async fn ssh_identity_forget_unused(
+    app: tauri::AppHandle,
+    identity: String,
+) -> Result<(), String> {
+    off_main(move || forget_unused_identity(&profile_paths(&app)?, &identity)).await
 }
 
 #[cfg(test)]

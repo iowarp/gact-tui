@@ -18,7 +18,7 @@ import {
   storeConnectionCredential,
   storeProviderCredential,
 } from '@/tauri/secure-credentials';
-import { storeSshIdentity } from '@/tauri/ssh-credentials';
+import { forgetUnusedSshIdentity, storeSshIdentity } from '@/tauri/ssh-credentials';
 import {
   attachInfrastructureSshTransport,
   cancelSshTransport,
@@ -58,6 +58,7 @@ export interface DesktopHost {
   deleteSshProfile: typeof deleteSshProfile;
   setSshProfileRoute: typeof setSshProfileRoute;
   storeSshIdentity: typeof storeSshIdentity;
+  forgetUnusedSshIdentity: typeof forgetUnusedSshIdentity;
   openSshConnectionTest: typeof openSshConnectionTest;
   closeSshConnectionTest: typeof closeSshConnectionTest;
   attachInfrastructureSshTransport: typeof attachInfrastructureSshTransport;
@@ -106,6 +107,7 @@ export const defaultDesktopHost: DesktopHost = {
   deleteSshProfile,
   setSshProfileRoute,
   storeSshIdentity,
+  forgetUnusedSshIdentity,
   openSshConnectionTest,
   closeSshConnectionTest,
   attachInfrastructureSshTransport,
