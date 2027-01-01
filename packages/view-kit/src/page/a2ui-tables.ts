@@ -3,6 +3,12 @@ import {
   type ArtifactTableQueryRequest,
   type ArtifactTableQueryResult,
 } from '@clio/core/v3';
+import {
+  holdsIdentifiers,
+  isNumberCell,
+  parseDelimited,
+  readDelimitedText,
+} from '../a2ui/delimited-text.js';
 
 /**
  * A table a surface names, read in the page. In the app the server answers these queries; a page
@@ -16,40 +22,6 @@ type Row = Record<string, Cell>;
 
 const refuse = (code: string, message: string) => new TransportError(message, 422, code);
 
-/** The rows of a delimited text (RFC 4180: quotes, doubled quotes, line ends in quotes). */
-function parseDelimited(text: string, delimiter: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-  const endRow = () => {
-    row.push(cell);
-    if (row.length > 1 || row[0] !== '') rows.push(row);
-    row = [];
-    cell = '';
-  };
-  for (let at = 0; at < text.length; at += 1) {
-    const character = text[at]!;
-    if (quoted) {
-      if (character !== '"') cell += character;
-      else if (text[at + 1] === '"') {
-        cell += '"';
-        at += 1;
-      } else quoted = false;
-    } else if (character === '"' && cell === '') quoted = true;
-    else if (character === delimiter) {
-      row.push(cell);
-      cell = '';
-    } else if (character === '\n') endRow();
-    else if (character !== '\r') cell += character;
-  }
-  if (cell !== '' || row.length) endRow();
-  return rows;
-}
-
-const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu;
-const IDENTIFIER = /^[+-]?0\d/u;
-
 /** One column's cells: numbers when each cell is one, booleans when each is, else text. */
 function typed(cells: string[]): { type: string; values: Cell[] } {
   const given = cells.filter((cell) => cell !== '');
@@ -59,7 +31,7 @@ function typed(cells: string[]): { type: string; values: Cell[] } {
     values: cells.map((cell) => (cell === '' ? null : read(cell))),
   });
   // A station "007" is a name, not the number 7.
-  if (every((cell) => NUMBER.test(cell) && !IDENTIFIER.test(cell))) return as('double', Number);
+  if (every(isNumberCell) && !holdsIdentifiers(given)) return as('double', Number);
   if (every((cell) => /^(?:true|false)$/iu.test(cell)))
     return as('bool', (cell) => cell.toLowerCase() === 'true');
   return as('string', (cell) => cell);
@@ -98,8 +70,8 @@ export function queryDelimited(
       'validation_error',
       'A page does not group or sample a table. Give the rows from a data function.',
     );
-  const text = new TextDecoder().decode(bytes).replace(/^\uFEFF/u, '');
-  const [names = [], ...records] = parseDelimited(text, /tab/iu.test(mediaType) ? '\t' : ',');
+  const { delimiter, table } = readDelimitedText(new TextDecoder().decode(bytes));
+  const [names = [], ...records] = parseDelimited(table, delimiter);
   const columns = new Map(
     names.map((name, index) => [name, typed(records.map((record) => record[index] ?? ''))]),
   );

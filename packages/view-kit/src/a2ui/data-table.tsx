@@ -92,7 +92,7 @@ function ClioColumnValueCell<TData extends ClioDataRow>({
       className={cn('block truncate text-xs', typeof value === 'number' && 'tabular-nums')}
       data-hint={exactDataCell(value)}
     >
-      {formatDataCell(value, column.id)}
+      {formatDataCell(value)}
     </span>
   );
 }

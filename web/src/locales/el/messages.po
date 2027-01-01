@@ -314,6 +314,11 @@ msgstr "{0, plural, one {# θυγατρική συνεδρία} other {# θυγ�
 msgid "{0, plural, one {# cited by} other {# cited by}}"
 msgstr "{0, plural, one {αναφέρθηκε # φορά} other {αναφέρθηκε # φορές}}"
 
+#. placeholder {0}: lines.length
+#: src/components/clio/csv-view.tsx
+msgid "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+msgstr "{0, plural, one {# γραμμή σχολίου πριν από τον πίνακα} other {# γραμμές σχολίων πριν από τον πίνακα}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -17761,10 +17766,6 @@ msgstr "CSV (πλήρες σύνολο δεδομένων)"
 #: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "CSV data"
 msgstr "Δεδομένα CSV"
-
-#: src/components/clio/csv-view.tsx
-msgid "CSV parse log"
-msgstr "Αρχείο καταγραφής ανάλυσης CSV"
 
 #: src/components/clio/csv-view.tsx
 msgid "CSV parse log ({count})"
