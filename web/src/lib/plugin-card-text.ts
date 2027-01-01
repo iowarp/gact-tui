@@ -236,7 +236,7 @@ function secret({ name, holder, host }: Line<'secret'>): string {
 }
 
 const IDENTITIES: Record<string, string> = {
-  ssh_agent: t`Your SSH keys, through your SSH agent`,
+  ssh_agent: t`Your SSH keys, from your SSH agent or ~/.ssh`,
   kerberos: t`Your Kerberos ticket`,
 };
 

@@ -47282,6 +47282,10 @@ msgstr "SSH host could not be saved"
 msgid "SSH key"
 msgstr "SSH key"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
 msgstr "SSH password"
@@ -59219,6 +59223,10 @@ msgstr "Your organization's security policy blocks storing credentials with the 
 msgid "Your own access"
 msgstr "Your own access"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr "Your own keys and sign-ins"
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Your own monthly allowance, and deeper search modes."
@@ -59318,8 +59326,8 @@ msgid "Your SSH connection is authenticated separately."
 msgstr "Your SSH connection is authenticated separately."
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
-msgstr "Your SSH keys, through your SSH agent"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
+msgstr "Your SSH keys, from your SSH agent or ~/.ssh"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"

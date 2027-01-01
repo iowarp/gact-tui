@@ -47266,6 +47266,10 @@ msgstr ""
 msgid "SSH key"
 msgstr ""
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr ""
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
 msgstr ""
@@ -59202,6 +59206,10 @@ msgstr ""
 msgid "Your own access"
 msgstr ""
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr ""
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr ""
@@ -59301,7 +59309,7 @@ msgid "Your SSH connection is authenticated separately."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx

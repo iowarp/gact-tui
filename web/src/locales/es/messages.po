@@ -47283,6 +47283,10 @@ msgstr "No se pudo guardar el host SSH"
 msgid "SSH key"
 msgstr "Clave SSH"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr "Claves SSH y lo que usan para iniciar sesión Git, las herramientas de nube y de paquetes, los almacenes de contraseñas y los navegadores"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
 msgstr "Contraseña SSH"
@@ -59220,6 +59224,10 @@ msgstr "La política de seguridad de tu organización bloquea el almacenamiento 
 msgid "Your own access"
 msgstr "Tu propio acceso"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr "Tus propias claves e inicios de sesión"
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Tu propia cuota mensual y modos de búsqueda más profundos."
@@ -59319,8 +59327,8 @@ msgid "Your SSH connection is authenticated separately."
 msgstr "Tu conexión SSH se autentica por separado."
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
-msgstr "Tus claves SSH, a través de tu agente SSH"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
+msgstr "Tus claves SSH, de tu agente SSH o de ~/.ssh"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
