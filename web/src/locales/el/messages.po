@@ -47283,6 +47283,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του κεντρι
 msgid "SSH key"
 msgstr "Κλειδί SSH"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr "Κλειδιά SSH και ό,τι χρησιμοποιούν για σύνδεση το Git, τα εργαλεία cloud και πακέτων, οι αποθήκες κωδικών και τα προγράμματα περιήγησης"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
 msgstr "Κωδικός πρόσβασης SSH"
@@ -59220,6 +59224,10 @@ msgstr "Η πολιτική ασφαλείας του οργανισμού σα�
 msgid "Your own access"
 msgstr "Η δική σας πρόσβαση"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr "Τα δικά σας κλειδιά και στοιχεία σύνδεσης"
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Το δικό σας μηνιαίο όριο και πιο εις βάθος λειτουργίες αναζήτησης."
@@ -59319,8 +59327,8 @@ msgid "Your SSH connection is authenticated separately."
 msgstr "Η σύνδεση SSH σας ελέγχεται ξεχωριστά."
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
-msgstr "Τα κλειδιά SSH σας, μέσω του SSH agent σας"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
+msgstr "Τα κλειδιά SSH σας, από τον SSH agent σας ή το ~/.ssh"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"

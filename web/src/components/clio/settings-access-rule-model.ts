@@ -126,11 +126,15 @@ export const STORED_SECRETS = ':stored_secrets';
 /** The read-rule subject the service expands to CLIO's own folders. */
 export const CLIO_FOLDERS = ':clio_folders';
 
+/** The read-rule subject the service expands to the person's own keys and sign-ins. */
+export const SIGN_INS = ':sign_ins';
+
 /** Read-rule subjects the service names rather than matches as a path, in words. */
 export function getNamedReadSubjects(): Readonly<Record<string, string>> {
   return {
     [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
     [CLIO_FOLDERS]: t`${ph({ product: vocab.product })}'s own settings, conversations and logs`,
+    [SIGN_INS]: t`Your own keys and sign-ins`,
   };
 }
 
@@ -292,6 +296,8 @@ function shippedRuleReason(defaultId: string | undefined, fallback: string | und
       return t`sign-in tokens and API keys`;
     case 'read-clio-folders':
       return t`${ph({ product: vocab.product })}'s own settings, conversations and logs`;
+    case 'read-sign-ins':
+      return t`SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with`;
     default:
       return fallback;
   }
