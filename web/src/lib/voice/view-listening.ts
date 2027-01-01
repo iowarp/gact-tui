@@ -7,9 +7,17 @@ import { voiceDictationController, type DictationSnapshot } from './session';
  * said about it is the same. The view has neither the microphone nor the words.
  */
 
+/**
+ * Which message box a view talks to: its conversation's, or before the first message the one of
+ * the new conversation in its workspace, where what is said becomes that message.
+ */
+export const messageBoxOf = (workspaceId: string, sessionId?: string | null): string =>
+  sessionId || `new:${workspaceId}`;
+
 /** The dictation of one message box, offered to the views of its conversation. */
 export interface ComposerDictation {
-  sessionId: string;
+  /** The message box, as {@link messageBoxOf} names it. */
+  messageBox: string;
   /** Whose dictation it is, as {@link DictationSnapshot.ownerKey} has it. */
   ownerKey: string;
   /** `false`: it could not start, and the message box says why. */
@@ -21,9 +29,9 @@ export interface ComposerDictation {
 const offered = new Map<string, ComposerDictation>();
 
 export function offerDictation(dictation: ComposerDictation): () => void {
-  offered.set(dictation.sessionId, dictation);
+  offered.set(dictation.messageBox, dictation);
   return () => {
-    if (offered.get(dictation.sessionId) === dictation) offered.delete(dictation.sessionId);
+    if (offered.get(dictation.messageBox) === dictation) offered.delete(dictation.messageBox);
   };
 }
 
@@ -50,13 +58,13 @@ export class ViewListening {
   private constructor(private readonly dictation: ComposerDictation) {}
 
   /**
-   * Listen in the message box of `sessionId`.
+   * Listen in `messageBox`.
    *
    * @throws {@link ListenError} when there is no message box, it listens already, or dictation is
    *   not set up.
    */
-  static async start(sessionId: string): Promise<ViewListening> {
-    const dictation = offered.get(sessionId);
+  static async start(messageBox: string): Promise<ViewListening> {
+    const dictation = offered.get(messageBox);
     if (!dictation) throw new ListenError('unavailable');
     if (voiceDictationController.getSnapshot().phase !== 'idle') throw new ListenError('busy');
     if (!(await dictation.start())) throw new ListenError('not_ready');

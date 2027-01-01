@@ -13,6 +13,7 @@ import {
   ClioPendingInteractionsDock,
   type ClioPendingInteractionsProps,
 } from './pending-interactions';
+import { OnCoveringCanvas } from './covering-canvas';
 import { AgentQuestionDialog } from './agent-question-dialog';
 import { isInformationalInteraction, revealPendingInteraction } from './interaction-control';
 import { PluginUpdateNotices } from './plugin-update-notice';
@@ -248,7 +249,9 @@ export function useWorkspaceQuestions({
         onResponse={handleInteractionResponse}
       />
       <PluginUpdateNotices sessionId={sessionId} />
-      <ClioPendingInteractionsDock {...dockProps} />
+      <OnCoveringCanvas>
+        <ClioPendingInteractionsDock {...dockProps} />
+      </OnCoveringCanvas>
     </AttentionDraftContext.Provider>
   );
   return {

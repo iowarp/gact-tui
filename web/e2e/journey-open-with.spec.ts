@@ -239,20 +239,20 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   await expect(leftBar).toBeVisible();
   const book = pageOf(page, 'Track book');
 
-  // Nor does its tab. One that follows the answer starts with the first message, by itself.
+  // Nor does its tab, nor one that follows the answer: there is none to follow yet. Both are
+  // the conversation's own once the first message has made it.
   await page.getByRole('button', { name: 'New conversation in Track book', exact: true }).click();
   await expect(page).toHaveURL(/\/new$/u);
   await launcher.click();
   await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
   await strip.getByRole('button', { name: 'Track guide', exact: true }).click();
   const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
-  await expect(canvas.getByText('Track guide is waiting for the conversation')).toBeVisible();
+  const guidePage = pageOf(page, 'Track guide').getByRole('heading', { name: 'Track book' });
+  await expect(guidePage).toBeVisible();
   await shot(page, 'new-conversation-1440');
   await send(page, 'a new walk');
-  await expect(
-    pageOf(page, 'Track guide').getByRole('heading', { name: 'Track book' }),
-  ).toBeVisible({ timeout: 60_000 });
-  await expect(page).toHaveURL(/\/sessions\//u);
+  await expect(page).toHaveURL(/\/sessions\//u, { timeout: 60_000 });
+  await expect(guidePage).toBeVisible({ timeout: 60_000 });
   await page.getByRole('tab', { name: /Track book/u }).click();
   await expect(book.getByRole('heading', { name: 'Track book' })).toBeVisible();
   await shot(page, 'conversation-began-1440');

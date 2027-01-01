@@ -1,5 +1,10 @@
 import { ViewProtocolError, type ViewOpening } from '@clio/core/v3';
-import { ListenError, ViewListening, type ListenFailure } from '@/lib/voice/view-listening';
+import {
+  ListenError,
+  messageBoxOf,
+  ViewListening,
+  type ListenFailure,
+} from '@/lib/voice/view-listening';
 import type { PageRequests } from '../view-bridge';
 
 /** What the page's author reads when it did not listen. The message box tells the person. */
@@ -12,9 +17,12 @@ const FAILURES: Record<ListenFailure, string> = {
   not_ready: 'Dictation could not start. The message box says why, and has its set-up.',
 };
 
-/** `clio/listen`: CLIO's own dictation, in the message box of the view's conversation. */
+/**
+ * `clio/listen`: CLIO's own dictation, in the message box of the view's conversation. Before a
+ * new conversation's first message that is the box that makes it: what is said is sent as it.
+ */
 export function listenFor(
-  { session_id: sessionId }: ViewOpening,
+  { session_id: sessionId, workspace_id: workspaceId }: ViewOpening,
   around: {
     /** Show, above the page, that CLIO listens. */
     listening: (listening: boolean) => void;
@@ -32,7 +40,7 @@ export function listenFor(
     }
     let listening: ViewListening;
     try {
-      listening = await ViewListening.start(sessionId ?? '');
+      listening = await ViewListening.start(messageBoxOf(workspaceId, sessionId));
     } catch (error) {
       if (!(error instanceof ListenError)) throw error;
       if (error.reason === 'not_ready') around.reveal();

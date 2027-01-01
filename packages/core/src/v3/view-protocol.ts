@@ -141,8 +141,19 @@ function json(limit: number) {
   });
 }
 
-/** A JSON object of at most {@link MAX_JSON_BYTES}. */
-const jsonObject = json(MAX_JSON_BYTES).pipe(z.record(json(MAX_JSON_BYTES)));
+/**
+ * A JSON object of at most {@link MAX_JSON_BYTES}, read as it is sent: a property that is
+ * `undefined` is not in JSON, so a page that names one (`{ face: picked.face }` with nothing
+ * picked) has sent an object without it. Nothing else about the object is changed.
+ */
+const jsonObject = json(MAX_JSON_BYTES)
+  .pipe(z.record(json(MAX_JSON_BYTES).optional()))
+  .transform(
+    (object) =>
+      Object.fromEntries(
+        Object.entries(object).filter(([, value]) => value !== undefined),
+      ) as Record<string, JsonValue>,
+  );
 
 function bytes(limit: number) {
   return z.instanceof(ArrayBuffer).superRefine((value, ctx) => {

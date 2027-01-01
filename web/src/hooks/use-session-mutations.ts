@@ -6,6 +6,7 @@ import { livePollInterval, useLiveStreamHealthy } from './use-live-poll-interval
 import { SendIdentities, sendFingerprint } from '@/lib/send-identity';
 import { openWithCaret } from '@/components/clio/use-composer-focus';
 import { giveDraftTabs } from '@/components/clio/workbench-tab-storage';
+import { keepCanvasMaximized } from '@/components/clio/use-workbench-maximize';
 import { composerDraftStorageKey, writeComposerDraftForStorageKey } from './use-composer-draft';
 import {
   CommandResultType,
@@ -492,7 +493,10 @@ export function useSessionMutations({
     // but never pull the person back from Settings or another conversation.
     if (!controller || controller.signal.aborted) return;
     rememberWorkspaceRoute(settings.endpoint, workspaceId, created.id, connectionScope(settings));
-    if (createOnSend) giveDraftTabs(workspaceId, created.id);
+    if (createOnSend) {
+      giveDraftTabs(workspaceId, created.id);
+      keepCanvasMaximized(created.id);
+    }
     void navigate(
       `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(created.id)}`,
       { replace: true, ...(state ? { state } : {}) },

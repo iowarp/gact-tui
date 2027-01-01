@@ -1,6 +1,8 @@
 import type { PluginSignIn } from '@clio/core/v3';
-import { useId, type ReactNode } from 'react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { IconButton } from '@clio/view-kit/react/icon-button';
 import { Input } from '@clio/view-kit/react/input';
 import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import { cn } from '@clio/view-kit/react/cn';
@@ -42,7 +44,10 @@ export function ConnectionLink({ signIn }: { signIn: PluginSignIn }) {
   );
 }
 
-/** The masked field of one key: its name and where to get it, in the author's words. */
+/**
+ * The field of one key: its name and where to get it, in the author's words. It is masked until
+ * the person asks to see what they typed.
+ */
 export function KeyField({
   signIn,
   value,
@@ -69,6 +74,7 @@ export function KeyField({
   className?: string;
 }) {
   const id = useId();
+  const [shown, setShown] = useState(false);
   const label = signIn.title || signIn.name;
   return (
     <div className={cn('grid min-w-0 gap-1', className)} data-slot="plugin-key">
@@ -81,24 +87,35 @@ export function KeyField({
         </span>
       ) : null}
       <div className="flex min-w-0 items-center gap-2">
-        <Input
-          aria-describedby={signIn.description ? `${id}-hint` : undefined}
-          autoComplete="new-password"
-          className="h-8 min-w-0"
-          disabled={disabled}
-          id={id}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || !onEnter) return;
-            event.preventDefault();
-            event.stopPropagation();
-            onEnter();
-          }}
-          placeholder={placeholder}
-          spellCheck={false}
-          type="password"
-          value={value}
-        />
+        <div className="relative min-w-0 flex-1">
+          <Input
+            aria-describedby={signIn.description ? `${id}-hint` : undefined}
+            autoComplete="new-password"
+            className="h-8 min-w-0 pr-8"
+            disabled={disabled}
+            id={id}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || !onEnter) return;
+              event.preventDefault();
+              event.stopPropagation();
+              onEnter();
+            }}
+            placeholder={placeholder}
+            spellCheck={false}
+            type={shown ? 'text' : 'password'}
+            value={value}
+          />
+          <IconButton
+            aria-pressed={shown}
+            className="absolute top-1/2 right-0.5 -translate-y-1/2"
+            disabled={disabled}
+            icon={shown ? <EyeOffIcon /> : <EyeIcon />}
+            label={shown ? t`Hide ${label}` : t`Show ${label}`}
+            onClick={() => setShown((value) => !value)}
+            size="sm"
+          />
+        </div>
         {children}
       </div>
       {note ? <div className="text-xs text-muted-foreground">{note}</div> : null}

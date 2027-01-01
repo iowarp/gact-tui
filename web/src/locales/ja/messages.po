@@ -23605,6 +23605,7 @@ msgid "Hide"
 msgstr "非表示"
 
 #: src/components/clio/conversation-plugin-change.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hide {label}"
 msgstr "{label}を非表示"
@@ -45504,6 +45505,7 @@ msgstr "以前の{earlier}件を表示"
 #: src/components/clio/attachment-preview-carousel.tsx
 #: src/components/clio/conversation-plugin-change.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Show {label}"
 msgstr "{label}を表示"
