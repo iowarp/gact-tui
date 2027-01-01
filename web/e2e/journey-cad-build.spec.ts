@@ -2,6 +2,7 @@ import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  agentHeaders,
   agentUrl,
   apiJson,
   closeNotifications,
@@ -39,9 +40,13 @@ test('a part is built from its script, made thicker in the view, and saved with 
   // CLIO's own marketplace may still be on its way in a server that just started.
   const agent = `${agentUrl}/v1/sessions/${conversation.sessionId}/agent`;
   await expect
-    .poll(async () => (await request.patch(agent, { data: { add: ['clio/cad'] } })).status(), {
-      timeout: 120_000,
-    })
+    .poll(
+      async () =>
+        (
+          await request.patch(agent, { headers: agentHeaders, data: { add: ['clio/cad'] } })
+        ).status(),
+      { timeout: 120_000 },
+    )
     .toBe(200);
   const at = (name: string) => join(conversation.root, name);
   cpSync(join(import.meta.dirname, 'fixtures', 'cad', 'bracket.py'), at('bracket.py'));
@@ -165,7 +170,9 @@ test('a part is built from its script, made thicker in the view, and saved with 
   await round.fill('25');
   await round.press('Enter');
   await expect(failure).toContainText('The part could not be built.');
-  await expect(failure).toContainText('bracket.py, line 11 (plate = plate.edges("|Z").fillet(ROUND))');
+  await expect(failure).toContainText(
+    'bracket.py, line 11 (plate = plate.edges("|Z").fillet(ROUND))',
+  );
   await expect(panel.getByRole('button', { name: 'Save the part' })).toBeDisabled();
   await shot(page, 'failed-1440');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -190,7 +197,10 @@ test('a part is built from its script, made thicker in the view, and saved with 
   await page.setViewportSize({ width: 1440, height: 900 });
   await canvas.getByRole('tab', { name: 'bracket.step', exact: true }).click({ button: 'middle' });
   const results = await showWorkbenchList(page, 'Artifacts');
-  await results.getByRole('button', { name: /bracket\.step/u }).last().click();
+  await results
+    .getByRole('button', { name: /bracket\.step/u })
+    .last()
+    .click();
   await tools.getByRole('button', { name: 'Dimensions', exact: true }).click();
   await expect(wall).toHaveValue('3');
   await wall.fill('4');

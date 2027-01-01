@@ -540,7 +540,8 @@ export function judge({ records }, openings) {
       unavailable.add(path.slice(13));
     else if (listener === 'internet' && path.startsWith('/waiting/')) waiting.add(path.slice(9));
     else if (listener === 'agent' && !own.some((prefix) => `${path}\n`.startsWith(prefix)))
-      (status === 403 ? refused : requests).add(
+      // 401: the request had no access key, which a page never gets. 403: another site's.
+      ([401, 403].includes(status) ? refused : requests).add(
         `api-${new URL(path, 'http://agent').searchParams.get('by') ?? path}`,
       );
   }
