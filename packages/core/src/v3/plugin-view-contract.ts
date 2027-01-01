@@ -357,7 +357,8 @@ export type ViewHostAnswer = z.infer<typeof viewHostAnswerSchema>;
  * computer, and the app is to ask. With a `file`, the open one names that file, outside the
  * workspace, and the plugin is to read it. With a `capability`, its page wants to use that. With a
  * `sign_in`, what it reads needs that, and it is not there: giving the plugin the secret answers.
- * Without any, the plugin has to start where nothing can confine its code. The answer goes to
+ * Without any, the plugin has to start where nothing can confine its code, and `lacks` says what is
+ * open then. The answer goes to
  * `POST /v1/workspaces/{workspace}/views/openings/{opening}/access`.
  */
 export const viewAccessRequestedSchema = z.object({
@@ -373,6 +374,8 @@ export const viewAccessRequestedSchema = z.object({
   /** The plugin's source, to give it the sign-in and to open its page. */
   marketplace: z.string().default(''),
   sign_in: pluginSignInSchema.nullable().default(null),
+  /** What this computer cannot hold its code with: no `sandbox`, or only the `network` is open. */
+  lacks: z.enum(['', 'sandbox', 'network']).default(''),
 });
 export type ViewAccessRequested = z.infer<typeof viewAccessRequestedSchema>;
 

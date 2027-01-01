@@ -24080,6 +24080,10 @@ msgstr ""
 msgid "If this is wrong"
 msgstr ""
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr ""
@@ -51505,6 +51509,14 @@ msgstr ""
 msgid "The sandbox blocked a command from writing there."
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
+msgstr ""
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
+msgstr ""
+
 #: src/lib/behavior-activity.ts
 msgid "The sandbox stopped it from reading or writing a file."
 msgstr ""
@@ -52847,7 +52859,7 @@ msgid "This computer can't be removed"
 msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
-msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgid "This computer has no sandbox that can confine it now."
 msgstr ""
 
 #: src/components/clio/job-card.tsx

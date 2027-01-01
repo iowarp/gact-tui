@@ -24097,6 +24097,10 @@ msgstr "必要な場合"
 msgid "If this is wrong"
 msgstr "これが誤っている場合"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr "許可すると、そのコードはサンドボックスなしで実行されることもあります。その場合、あなたのキーや{agent}自身のファイルも含め、あなたができる範囲のすべてを読み取り、変更し、任意の場所にオンライン接続できます。"
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "説明用の荷重分布"
@@ -51523,6 +51527,14 @@ msgstr "サンドボックスにより、{program}はそこに書き込めませ
 msgid "The sandbox blocked a command from writing there."
 msgstr "サンドボックスにより、コマンドはそこに書き込めませんでした。"
 
+#: src/lib/plugin-question.ts
+msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
+msgstr "このコンピューターのサンドボックスは、{plugin}があなたのキーと{agent}の記録にアクセスするのを防ぎますが、ネットワークは防げません。そのコードは{agent}を通さずに任意の場所にオンライン接続できます。「はい」を選ぶと、サンドボックスがない場所でも実行されることがあり、その場合はあなたができる範囲のすべてを読み取り、変更し、送信できます。"
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
+msgstr "このコンピューターのサンドボックスは、あなたのキーと{agent}の記録へのアクセスを防ぎますが、ネットワークは防げません。そのコードは{agent}を通さずに任意の場所にオンライン接続できます。"
+
 #: src/lib/behavior-activity.ts
 msgid "The sandbox stopped it from reading or writing a file."
 msgstr "サンドボックスがファイルの読み書きを阻止しました。"
@@ -52865,8 +52877,8 @@ msgid "This computer can't be removed"
 msgstr "このコンピューターは削除できません"
 
 #: src/components/clio/plugin-view/view-asks.tsx
-msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
-msgstr "現在、このコンピューターには隔離できるサンドボックスがありません。許可すると、そのコードは、あなたのキーや{agent}自身のファイルも含め、あなたができる範囲のすべてを読み取り、変更し、任意の場所にオンライン接続できます。"
+msgid "This computer has no sandbox that can confine it now."
+msgstr "現在、このコンピューターには隔離できるサンドボックスがありません。"
 
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
