@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ResourceActions } from '@/components/clio/resource-dialogs';
+import { forgetComposerDraft } from '@/hooks/use-composer-draft';
 import { useAvailableSessionNavigation } from '@/hooks/use-available-session-navigation';
 import {
   useConnectionActionOrigin,
@@ -538,9 +539,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
             .getState()
             .removeSessionMessages(targetSessionId, result.deleted_message_ids);
         }
-        await Promise.all([
-          refreshTranscript(targetSessionId, origin),
-        ]);
+        await Promise.all([refreshTranscript(targetSessionId, origin)]);
         if (!canApplyLiveUi(origin)) return;
         toast.success(
           plural(result.deleted_message_ids.length, {
@@ -656,6 +655,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           }
           throw error;
         }
+        forgetComposerDraft(origin.scope, targetSessionId);
         if (canApplyLiveUi(origin) && targetSessionId === route().sessionId) {
           await route().navigateToAvailableSession();
           return;

@@ -680,6 +680,8 @@ function ConversationBody({
     tools: entities.tools,
     subagents: entities.subagents,
     activityPlacement,
+    earlier,
+    later,
     searchHash,
     searchKey,
     setTurnDisplayMode,

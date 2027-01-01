@@ -68,7 +68,7 @@ function ScopedChildComposer({
   scope: string;
 }) {
   const repository = useRepository();
-  const draft = useComposerDraft(sessionId, { persist: true, connectionScope: connection });
+  const draft = useComposerDraft(sessionId, connection);
   const value = useComposerDraftValue(draft);
   const [send] = useState(() => new FollowupSend(scope));
   const [sending, setSending] = useState(false);

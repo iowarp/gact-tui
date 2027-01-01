@@ -44,6 +44,8 @@ export interface ComposerToolbarControlsProps {
   reasoningPending: boolean;
   defaultEffortLabel: string;
   unrecognizedEffort?: string;
+  /** Your prompts: what the person saved and sent before. A stable element. */
+  promptList?: ReactNode;
   voiceListeningControl?: ReactNode;
 }
 
@@ -87,6 +89,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   reasoningPending,
   defaultEffortLabel,
   unrecognizedEffort,
+  promptList,
   voiceListeningControl,
 }: ComposerToolbarControlsProps) {
   const behavior = useMemo<MessageBehavior>(
@@ -118,6 +121,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
           onReturnFocus={onReturnFocus}
         />
       ) : null}
+      {promptList}
       <ClioComposerBehaviorControls
         behavior={behavior}
         listeningControl={voiceListeningControl}

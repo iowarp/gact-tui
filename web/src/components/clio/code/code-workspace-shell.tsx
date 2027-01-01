@@ -52,6 +52,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
 import { useSessionCommands } from '@/hooks/use-session-commands';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
+import { useEditSentMessage } from '@/hooks/use-edit-sent-message';
 import { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import { useSessionMessageCount } from '@/hooks/use-session-message-count';
 import { useSessionMutations } from '@/hooks/use-session-mutations';
@@ -171,7 +172,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   const worktreeWorkspaceId = sessionId ? codeWorktreeWorkspaceId(sessionId) : '';
 
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
-  const composerDraft = useComposerDraft(sessionId, { persist: true, connectionScope: scope });
+  const composerDraft = useComposerDraft(sessionId, scope);
   const [composerFocusKey, setComposerFocusKey] = useState(0);
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
   useAddToChatSelectionAction(composerDraft, focusComposerForAnswer);
@@ -501,6 +502,15 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     workspaceId,
     interactionRootSessionId: data.interactionRootSessionId,
     supportsUnifiedInteractions: data.supportsUnifiedInteractions,
+  });
+  const editSentMessage = useEditSentMessage({
+    draft: composerDraft,
+    effort: data.activeEffort,
+    history: sessionHistory,
+    mutations,
+    session,
+    setStarted: setConversationStarted,
+    workspaceId,
   });
   const hold = useSpotterQuarantine(session, mutations.actionCard.mutateAsync);
   const { handleInteractionResponse, questionAnswering, pendingInteractionsPanel, drafts } =
@@ -1007,6 +1017,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
                 showWelcome={showConversationWelcome}
                 dockedComposerHeight={dockedComposerHeight}
                 composer={renderComposer}
+                onEditMessage={editSentMessage}
                 onOpenReference={openReference}
                 onOpenTasks={openTasks}
                 onInteractionResponse={handleInteractionResponse}

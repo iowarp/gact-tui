@@ -46,6 +46,7 @@ import {
   PendingCancelButton,
 } from './message-row-actions';
 import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
+import { MessageEditor } from './message-edit';
 import { Tag } from './primitives/tag';
 import { messageToolCallCounts } from './message-tool-call-counts';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
@@ -446,10 +447,16 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 <div className="ml-auto">{actions}</div>
               </div>
             ) : null}
+            {/* While it is edited, its editor stands here and hides the message (`peer`). */}
+            <MessageEditor
+              message={message}
+              onEdit={entities.onEditMessage}
+              unavailable={entities.editUnavailable}
+            />
             <div
               className={
                 message.role === 'user'
-                  ? 'group/prompt relative mb-2 ml-auto flex w-fit min-w-0 max-w-[85%] flex-col items-end sm:max-w-[72%]'
+                  ? 'group/prompt relative mb-2 peer-data-[slot=message-editor]:hidden ml-auto flex w-fit min-w-0 max-w-[85%] flex-col items-end sm:max-w-[72%]'
                   : undefined
               }
             >
@@ -961,6 +968,8 @@ export function conversationMessageRowPropsEqual(
     left.onActionCardAction !== right.onActionCardAction ||
     left.onForkFromMessage !== right.onForkFromMessage ||
     left.onRewindToMessage !== right.onRewindToMessage ||
+    left.onEditMessage !== right.onEditMessage ||
+    (left.message.role === 'user' && left.editUnavailable !== right.editUnavailable) ||
     left.onRestoreCheckpoint !== right.onRestoreCheckpoint ||
     left.onRetryMessage !== right.onRetryMessage ||
     left.onCancelPendingSteer !== right.onCancelPendingSteer ||

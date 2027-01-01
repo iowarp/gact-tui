@@ -24,6 +24,7 @@ import type {
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import type { McpAppResponseActivityData } from './mcp-app-surface';
 import type { FileSearchLocation } from '@/lib/search-matches';
+import type { EditMessage } from './message-edit';
 import type { SubagentOpenTarget } from './subagent-card';
 import type { TurnPreparationProps } from './turn-preparation';
 import type { ConversationForkOrigin } from './conversation-fork-origin';
@@ -116,6 +117,10 @@ export interface ClioConversationProps {
   markingMessageId?: string;
   onMarkMessage?: (messageId: string, marked: boolean) => Promise<void>;
   onRewindToMessage?: (messageId: string) => void | Promise<unknown>;
+  /** Sends an edited text in place of a message the person sent. */
+  onEditMessage?: EditMessage;
+  /** Why no message can be edited now. */
+  editUnavailable?: string;
   onRestoreCheckpoint?: (target: CheckpointRewind) => Promise<unknown>;
   rewindingMessageId?: string;
   onRetryMessage?: (messageId: string) => void | Promise<unknown>;

@@ -21,6 +21,20 @@ export type SessionBehaviorPatch = Partial<
   model_id?: string;
 };
 
+/** How a message is sent when nobody picks otherwise: as the conversation is set. */
+export function sessionMessageBehavior(session: Session | undefined): MessageBehavior {
+  return {
+    execution_mode:
+      session?.mode === 'plan'
+        ? 'plan'
+        : session?.mode === 'architect'
+          ? 'deep_research'
+          : 'execute',
+    confirmation_policy:
+      session && session.approval_mode !== 'unknown' ? session.approval_mode : 'ask',
+  };
+}
+
 export interface SessionBehaviorOption<T extends string> {
   value: T;
   label: string;

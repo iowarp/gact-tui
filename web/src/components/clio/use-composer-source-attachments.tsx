@@ -1,6 +1,7 @@
 import type { WorkspaceReference } from '@clio/core/v3';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import {
+  isSourceAttachment,
   workspaceReferenceIdentity,
   type InlineReferenceSelection,
 } from '@/lib/composer-reference-domain';
@@ -8,11 +9,6 @@ import { SourceAttachmentCard } from './composer-source-attachments';
 import { useSourceDraftLifecycle } from './use-source-draft-lifecycle';
 import { toast } from 'sonner';
 import { t } from '@lingui/core/macro';
-
-/** Source selections use the attachment tray while retaining ordinary resource message parts. */
-export function isSourceAttachment(reference: WorkspaceReference) {
-  return reference.kind === 'resource' && typeof reference.navigation.source_id === 'string';
-}
 
 /** Keep attachment selections in the existing controlled draft across text edits and remounts. */
 export function useComposerSourceAttachments(

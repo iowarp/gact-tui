@@ -7,7 +7,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { CommentAttachment } from '@clio/core/v3';
-import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
+import { savePrompt } from '@/lib/composer-saved-prompts';
+import { isSourceAttachment, type InlineReferenceSelection } from '@/lib/composer-reference-domain';
 
 export interface ComposerDraftSubmission {
   /** Clears the originating draft (text, references, annotations, and storage) only if untouched since capture. */
@@ -21,8 +22,7 @@ export interface ComposerDraftSubmission {
 /**
  * Scoped read/write handle for one `useComposerDraft` scope, attached to
  * `picks.draft` so late dictation completions route back to the exact held
- * draft across layout remounts (even for non-persisted new-conversation drafts)
- * without persisting transient drafts or leaking across workspaces.
+ * draft across layout remounts without leaking across workspaces.
  */
 export interface ComposerDraftTargetBridge {
   read: () => { text: string; references: readonly InlineReferenceSelection[] } | null;
@@ -147,10 +147,10 @@ function createSubmissionTracker() {
   };
 }
 
-/** Active mounted persisted draft hooks, keyed by storageKey, so reopening a session exposes live edits. */
+/** Active mounted draft hooks, keyed by storageKey, so reopening a session exposes live edits. */
 const liveScopeRegistry = new Map<string, ComposerDraftTargetBridge>();
-/** Outstanding submissions per persisted storageKey; empty whenever no persisted submission is in flight. */
-const persistedPendingSubmissions = createSubmissionTracker();
+/** Outstanding submissions per storageKey; empty whenever none is in flight. */
+const pendingSubmissions = createSubmissionTracker();
 
 export function composerDraftStorageKey(connectionScope: string, sessionId: string): string {
   return `clio:composer-draft:${JSON.stringify([connectionScope, sessionId])}`;
@@ -181,7 +181,7 @@ export function readComposerDraftForStorageKey(storageKey: string): {
   }
   const late = lateDraftUpdates.get(storageKey);
   if (late) return { text: late.text, references: [...late.references] };
-  return { text: storedText(storageKey), references: [] };
+  return storedDraft(storageKey);
 }
 
 function clearLateDraftUpdate(storageKey: string): void {
@@ -202,8 +202,8 @@ export function writeComposerDraftForStorageKey(
     live.write(text, references);
     return;
   }
-  persistedPendingSubmissions.invalidate(storageKey);
-  storeText(storageKey, text);
+  pendingSubmissions.invalidate(storageKey);
+  storeDraft(storageKey, { text, references });
   lateDraftUpdates.set(storageKey, { text, references: [...references] });
   const listeners = lateDraftListeners.get(storageKey);
   if (listeners) {
@@ -217,32 +217,73 @@ interface HeldDraft {
   scope: string;
 }
 
-type DraftPersistence = { persist: true; connectionScope: string } | { persist: false };
+const EMPTY_STORED: LateDraftEntry = { text: '', references: EMPTY_REFERENCES };
 
-function emptyDraft(scope: string): HeldDraft {
-  return { annotations: EMPTY_ANNOTATIONS, references: EMPTY_REFERENCES, scope };
-}
-
-function storedText(storageKey: string | null): string {
-  if (!storageKey || typeof window === 'undefined') return '';
+/**
+ * A conversation's draft as this computer keeps it: the text and the references in it, until
+ * it is sent, cleared or its conversation is deleted. Attached files, folders and comments
+ * are not in it: they are bytes and selections of the running window.
+ */
+function storedDraft(storageKey: string): LateDraftEntry {
+  if (typeof window === 'undefined') return EMPTY_STORED;
   try {
-    return window.sessionStorage.getItem(storageKey) ?? '';
+    const stored: unknown = JSON.parse(window.localStorage.getItem(storageKey) ?? 'null');
+    if (!stored || typeof stored !== 'object') return EMPTY_STORED;
+    const { references, text } = stored as Partial<LateDraftEntry>;
+    return {
+      text: typeof text === 'string' ? text : '',
+      references: Array.isArray(references) ? references : EMPTY_REFERENCES,
+    };
   } catch {
     // Private browsing can deny storage; the in-memory draft still works.
-    return '';
+    return EMPTY_STORED;
   }
 }
 
+/** The draft of a scope not held in memory: what this computer kept of it. */
+function restoredDraft(scope: string, storageKey: string): HeldDraft {
+  return {
+    annotations: EMPTY_ANNOTATIONS,
+    references: storedDraft(storageKey).references,
+    scope,
+  };
+}
+
+/** The draft of a conversation that does not exist yet: one for each workspace. */
+export const newConversationDraftId = (workspaceId: string) => `new:${workspaceId}`;
+
+/**
+ * Puts text that arrives with a page (typed while the service started, carried over from
+ * another workspace, written by a button) into the workspace's next conversation. What the
+ * person had been writing there goes to their saved prompts first.
+ */
+export function startConversationDraft(
+  connectionScope: string,
+  workspaceId: string,
+  text: string,
+): void {
+  const storageKey = composerDraftStorageKey(connectionScope, newConversationDraftId(workspaceId));
+  const held = readComposerDraftForStorageKey(storageKey);
+  if (held.text === text) return;
+  savePrompt(held, `${connectionScope}:${workspaceId}`);
+  writeComposerDraftForStorageKey(storageKey, text, []);
+}
+
+/** Forgets the draft of a conversation that was deleted. */
+export function forgetComposerDraft(connectionScope: string, sessionId: string): void {
+  const storageKey = composerDraftStorageKey(connectionScope, sessionId);
+  pendingSubmissions.invalidate(storageKey);
+  clearLateDraftUpdate(storageKey);
+  storeDraft(storageKey, EMPTY_STORED);
+}
+
 /** The draft text for one scope at a time, with change listeners. */
-function createTextStore(initialValue = '') {
+function createTextStore() {
   const listeners = new Set<() => void>();
   let held: { scope: string; value: string } | null = null;
-  let seed = initialValue;
-  const read = (scope: string, storageKey: string | null) => {
+  const read = (scope: string, storageKey: string) => {
     if (held?.scope !== scope) {
-      const seeded = seed;
-      seed = '';
-      held = { scope, value: storedText(storageKey) || seeded };
+      held = { scope, value: storedDraft(storageKey).text };
     }
     return held.value;
   };
@@ -252,7 +293,7 @@ function createTextStore(initialValue = '') {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    write(scope: string, storageKey: string | null, value: string) {
+    write(scope: string, storageKey: string, value: string) {
       if (read(scope, storageKey) === value) return;
       held = { scope, value };
       for (const listener of listeners) listener();
@@ -260,61 +301,67 @@ function createTextStore(initialValue = '') {
   };
 }
 
-/** Typing settles for this long before the draft is written to tab storage. */
+/** Typing settles for this long before the draft is stored. */
 const DRAFT_SAVE_DELAY_MS = 400;
 
-function storeText(storageKey: string, value: string) {
+const isEmptyDraft = ({ references, text }: LateDraftEntry) => !text && references.length === 0;
+
+function storeDraft(storageKey: string, draft: LateDraftEntry) {
+  const kept = {
+    text: draft.text,
+    references: draft.references.filter(({ reference }) => !isSourceAttachment(reference)),
+  };
   try {
-    if (value) window.sessionStorage.setItem(storageKey, value);
-    else window.sessionStorage.removeItem(storageKey);
+    if (isEmptyDraft(kept)) window.localStorage.removeItem(storageKey);
+    else window.localStorage.setItem(storageKey, JSON.stringify(kept));
   } catch {
     // The current tab retains the draft even if browser storage is unavailable.
   }
 }
 
 /**
- * Writes the draft to tab storage once typing pauses rather than on every
+ * Stores the draft once typing pauses rather than on every
  * keystroke. A cleared draft is removed at once, and a pending write is flushed
  * before another session's draft is written and whenever `flush` is called.
  */
 function createDraftSaver() {
-  let pending: { storageKey: string; value: string } | null = null;
+  let pending: { storageKey: string; draft: LateDraftEntry } | null = null;
   let timer: number | undefined;
   const flush = () => {
     window.clearTimeout(timer);
     timer = undefined;
     if (!pending) return;
-    const { storageKey, value } = pending;
+    const { draft, storageKey } = pending;
     pending = null;
-    storeText(storageKey, value);
+    storeDraft(storageKey, draft);
   };
   return {
     flush,
-    save(storageKey: string, value: string) {
+    save(storageKey: string, draft: LateDraftEntry) {
       if (pending && pending.storageKey !== storageKey) flush();
-      if (!value) {
+      if (isEmptyDraft(draft)) {
         window.clearTimeout(timer);
         timer = undefined;
         pending = null;
-        storeText(storageKey, value);
+        storeDraft(storageKey, draft);
         return;
       }
-      pending = { storageKey, value };
+      pending = { storageKey, draft };
       window.clearTimeout(timer);
       timer = window.setTimeout(flush, DRAFT_SAVE_DELAY_MS);
     },
     /** Reads any unflushed pending text for a specific storageKey. */
     pendingText(storageKey: string) {
-      return pending?.storageKey === storageKey ? pending.value : undefined;
+      return pending?.storageKey === storageKey ? pending.draft.text : undefined;
     },
-    /** Persists or clears a non-active session's storage entry without touching the active pending save. */
-    saveInactive(storageKey: string, value: string) {
+    /** Clears a non-active session's stored draft without touching the active pending save. */
+    clearInactive(storageKey: string) {
       if (pending?.storageKey === storageKey) {
         window.clearTimeout(timer);
         timer = undefined;
         pending = null;
       }
-      storeText(storageKey, value);
+      storeDraft(storageKey, EMPTY_STORED);
     },
   };
 }
@@ -333,7 +380,6 @@ function createLiveScopeState(
   let mounted = true;
   let activeScope = initialScope;
   let activeReferences = initialReferences;
-  const submissions = createSubmissionTracker();
   return {
     isActive(targetScope: string) {
       return mounted && activeScope === targetScope;
@@ -341,10 +387,13 @@ function createLiveScopeState(
     references() {
       return activeReferences;
     },
+    /** What the person just picked or removed, before the render that shows it. */
+    setReferences(next: readonly InlineReferenceSelection[]) {
+      activeReferences = next;
+    },
     setMounted(next: boolean) {
       mounted = next;
     },
-    submissions,
     sync(nextScope: string, nextReferences: readonly InlineReferenceSelection[]) {
       activeScope = nextScope;
       activeReferences = nextReferences;
@@ -366,29 +415,24 @@ function createLiveScopeState(
  * session to store them on, and resizing the window across a layout breakpoint
  * remounts the composer.
  *
- * Temporary entry composers never persist. Real sessions may opt into restoring
- * unsent text within the tab, scoped to both the connection and session ID.
+ * The unsent text and its references are kept on this computer, scoped to both the
+ * connection and the session ID (a new conversation's is `newConversationDraftId`), so they
+ * are there after a switch and after a restart.
  */
-export function useComposerDraft(
-  sessionId: string,
-  persistence: DraftPersistence = { persist: false },
-  initialValue = '',
-): ComposerDraft {
-  const scope = JSON.stringify([
-    persistence.persist ? persistence.connectionScope : null,
-    sessionId,
-  ]);
-  const storageKey = persistence.persist
-    ? composerDraftStorageKey(persistence.connectionScope, sessionId)
-    : null;
-  const [draft, setDraft] = useState<HeldDraft>(() => emptyDraft(scope));
-  const [text] = useState(() => createTextStore(initialValue));
+export function useComposerDraft(sessionId: string, connectionScope: string): ComposerDraft {
+  const scope = JSON.stringify([connectionScope, sessionId]);
+  const storageKey = composerDraftStorageKey(connectionScope, sessionId);
+  const [draft, setDraft] = useState<HeldDraft>(() => restoredDraft(scope, storageKey));
+  const [text] = useState(createTextStore);
   const [saver] = useState(createDraftSaver);
-  const current = draft.scope === scope ? draft : emptyDraft(scope);
+  const restored = useMemo(
+    () => (draft.scope === scope ? undefined : restoredDraft(scope, storageKey)),
+    [draft.scope, scope, storageKey],
+  );
+  const current = restored ?? draft;
 
   const subscribeLate = useCallback(
     (listener: () => void) => {
-      if (!storageKey) return () => undefined;
       let listeners = lateDraftListeners.get(storageKey);
       if (!listeners) {
         listeners = new Set();
@@ -402,10 +446,7 @@ export function useComposerDraft(
     },
     [storageKey],
   );
-  const readLate = useCallback(
-    () => (storageKey ? lateDraftUpdates.get(storageKey) : undefined),
-    [storageKey],
-  );
+  const readLate = useCallback(() => lateDraftUpdates.get(storageKey), [storageKey]);
   const lateDraft = useSyncExternalStore(subscribeLate, readLate, readLate);
   const effectiveReferences = lateDraft ? lateDraft.references : current.references;
 
@@ -423,20 +464,16 @@ export function useComposerDraft(
   }, [effectiveReferences, liveState, scope]);
 
   const draftBridge = useMemo<ComposerDraftTargetBridge>(() => {
-    const invalidateDraft = () => {
-      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
-      else liveState.submissions.invalidate(scope);
-    };
+    const invalidateDraft = () => pendingSubmissions.invalidate(storageKey);
     const clearLive = () => {
       if (!liveState.isActive(scope)) return;
       invalidateDraft();
-      if (storageKey) {
-        clearLateDraftUpdate(storageKey);
-        saver.save(storageKey, '');
-      }
+      clearLateDraftUpdate(storageKey);
+      saver.save(storageKey, EMPTY_STORED);
+      liveState.setReferences(EMPTY_REFERENCES);
       text.write(scope, storageKey, '');
       setDraft((held) => ({
-        ...(held.scope === scope ? held : emptyDraft(scope)),
+        ...(held.scope === scope ? held : restoredDraft(scope, storageKey)),
         annotations: EMPTY_ANNOTATIONS,
         references: EMPTY_REFERENCES,
       }));
@@ -445,92 +482,65 @@ export function useComposerDraft(
       read: () => {
         if (liveState.isActive(scope)) {
           return {
-            text:
-              (storageKey ? lateDraftUpdates.get(storageKey)?.text : undefined) ??
-              text.read(scope, storageKey),
+            text: lateDraftUpdates.get(storageKey)?.text ?? text.read(scope, storageKey),
             references: [...liveState.references()],
           };
         }
-        if (storageKey) {
-          return readComposerDraftForStorageKey(storageKey);
-        }
-        return null;
+        return readComposerDraftForStorageKey(storageKey);
       },
       write: (nextText: string, nextReferences: readonly InlineReferenceSelection[]) => {
         if (liveState.isActive(scope)) {
           invalidateDraft();
-          if (storageKey) {
-            clearLateDraftUpdate(storageKey);
-            saver.save(storageKey, nextText);
-          }
+          clearLateDraftUpdate(storageKey);
+          saver.save(storageKey, { text: nextText, references: nextReferences });
           text.write(scope, storageKey, nextText);
           setDraft((held) => ({
-            ...(held.scope === scope ? held : emptyDraft(scope)),
+            ...(held.scope === scope ? held : restoredDraft(scope, storageKey)),
             references: [...nextReferences],
           }));
           return;
         }
-        // Only persisted sessions route into sessionStorage/lateDraftUpdates when switched away;
-        // transient new-conversation drafts never persist or leak into another workspace.
-        if (storageKey) {
-          writeComposerDraftForStorageKey(storageKey, nextText, nextReferences);
-        }
+        writeComposerDraftForStorageKey(storageKey, nextText, nextReferences);
       },
       clear: clearLive,
       captureSubmission: (trimmedText: string): ComposerDraftSubmission => {
-        const tracker = storageKey ? persistedPendingSubmissions : liveState.submissions;
-        const trackingKey = storageKey ?? scope;
-        const token = tracker.register(trackingKey);
+        const token = pendingSubmissions.register(storageKey);
         const capturedTrimmed = trimmedText.trim();
         const release = () => {
           token.invalidated = true;
-          tracker.release(trackingKey, token);
+          pendingSubmissions.release(storageKey, token);
         };
         return {
-          isOriginActive: () =>
-            storageKey ? liveScopeRegistry.has(storageKey) : liveState.isActive(scope),
+          isOriginActive: () => liveScopeRegistry.has(storageKey),
           release,
           clearIfUnchanged: () => {
             if (token.invalidated) {
-              tracker.release(trackingKey, token);
+              pendingSubmissions.release(storageKey, token);
               return false;
             }
-            if (storageKey) {
-              const live = liveScopeRegistry.get(storageKey);
-              if (live) {
-                const currentText = live.read()?.text ?? '';
-                if (currentText.trim() !== capturedTrimmed) {
-                  release();
-                  return false;
-                }
-                release();
-                live.clear?.();
-                return true;
-              }
-              const inactiveText =
-                saver.pendingText(storageKey) ??
-                lateDraftUpdates.get(storageKey)?.text ??
-                storedText(storageKey);
-              if (inactiveText.trim() !== capturedTrimmed) {
+            const live = liveScopeRegistry.get(storageKey);
+            if (live) {
+              const currentText = live.read()?.text ?? '';
+              if (currentText.trim() !== capturedTrimmed) {
                 release();
                 return false;
               }
-              persistedPendingSubmissions.invalidate(storageKey);
               release();
-              clearLateDraftUpdate(storageKey);
-              saver.saveInactive(storageKey, '');
+              live.clear?.();
               return true;
             }
-            if (!liveState.isActive(scope)) {
+            const inactiveText =
+              saver.pendingText(storageKey) ??
+              lateDraftUpdates.get(storageKey)?.text ??
+              storedDraft(storageKey).text;
+            if (inactiveText.trim() !== capturedTrimmed) {
               release();
               return false;
             }
-            if (text.read(scope, null).trim() !== capturedTrimmed) {
-              release();
-              return false;
-            }
+            pendingSubmissions.invalidate(storageKey);
             release();
-            clearLive();
+            clearLateDraftUpdate(storageKey);
+            saver.clearInactive(storageKey);
             return true;
           },
         };
@@ -539,7 +549,6 @@ export function useComposerDraft(
   }, [liveState, saver, scope, storageKey, text]);
 
   useLayoutEffect(() => {
-    if (!storageKey) return undefined;
     liveScopeRegistry.set(storageKey, draftBridge);
     return () => {
       if (liveScopeRegistry.get(storageKey) === draftBridge) {
@@ -553,7 +562,6 @@ export function useComposerDraft(
 
   // Sync any late text arrival into the text store so useComposerDraftValue notifies subscribers.
   useEffect(() => {
-    if (!storageKey) return undefined;
     const syncLateText = () => {
       const late = lateDraftUpdates.get(storageKey);
       if (late) text.write(scope, storageKey, late.text);
@@ -564,7 +572,6 @@ export function useComposerDraft(
 
   // A reload, a closed tab or leaving the session keeps the last keystrokes.
   useEffect(() => {
-    if (!storageKey) return undefined;
     const flushWhenHidden = () => {
       if (document.visibilityState === 'hidden') saver.flush();
     };
@@ -581,18 +588,17 @@ export function useComposerDraft(
     (change: Partial<Omit<HeldDraft, 'scope'>>) => {
       if (!liveState.isActive(scope)) return;
       setDraft((held) => ({
-        ...(held.scope === scope ? held : emptyDraft(scope)),
+        ...(held.scope === scope ? held : restoredDraft(scope, storageKey)),
         ...change,
       }));
     },
-    [liveState, scope],
+    [liveState, scope, storageKey],
   );
   const onValueChange = useCallback(
     (value: string) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
-      else liveState.submissions.invalidate(scope);
-      if (storageKey && lateDraftUpdates.has(storageKey)) {
+      pendingSubmissions.invalidate(storageKey);
+      if (lateDraftUpdates.has(storageKey)) {
         const pending = lateDraftUpdates.get(storageKey);
         clearLateDraftUpdate(storageKey);
         if (pending && pending.references.length > 0) {
@@ -600,31 +606,29 @@ export function useComposerDraft(
         }
       }
       text.write(scope, storageKey, value);
-      if (storageKey) saver.save(storageKey, value);
+      saver.save(storageKey, { text: value, references: liveState.references() });
     },
     [liveState, patch, saver, scope, storageKey, text],
   );
   const readValue = useCallback(
-    () =>
-      (storageKey ? lateDraftUpdates.get(storageKey)?.text : undefined) ??
-      text.read(scope, storageKey),
+    () => lateDraftUpdates.get(storageKey)?.text ?? text.read(scope, storageKey),
     [scope, storageKey, text],
   );
   const onReferencesChange = useCallback(
     (references: readonly InlineReferenceSelection[]) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
-      else liveState.submissions.invalidate(scope);
-      if (storageKey) clearLateDraftUpdate(storageKey);
+      pendingSubmissions.invalidate(storageKey);
+      clearLateDraftUpdate(storageKey);
+      liveState.setReferences(references);
+      saver.save(storageKey, { text: text.read(scope, storageKey), references });
       patch({ references });
     },
-    [liveState, patch, scope, storageKey],
+    [liveState, patch, saver, scope, storageKey, text],
   );
   const onAnnotationsChange = useCallback(
     (annotations: readonly CommentAttachment[]) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
-      else liveState.submissions.invalidate(scope);
+      pendingSubmissions.invalidate(storageKey);
       patch({ annotations });
     },
     [liveState, patch, scope, storageKey],

@@ -1,10 +1,17 @@
-import type { Artifact, RunState, Session, ToolInvocation, WorkspaceReference } from '@clio/core/v3';
+import type {
+  Artifact,
+  RunState,
+  Session,
+  ToolInvocation,
+  WorkspaceReference,
+} from '@clio/core/v3';
 import { AnimatePresence, LayoutGroup, useResetProjection } from 'motion/react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { useAttentionMode } from '@/hooks/use-attention-mode';
 import { useLiveStreamHealthy } from '@/hooks/use-live-poll-interval';
 import type { useRepository } from '@/hooks/use-repository';
+import { useStableCallback } from '@/hooks/use-stable-callback';
 import type { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import type { useSessionMutations } from '@/hooks/use-session-mutations';
 import type { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
@@ -14,6 +21,7 @@ import type { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map
 import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { canForkSession, isSessionActive } from '@/lib/session-state';
 import { ClioConversationWelcome } from './conversation-welcome';
+import type { EditMessage } from './message-edit';
 import { CheckpointRecovery } from './message-history-actions';
 import { SessionAttentionTools } from './session-attention-tools';
 import type { useWorkspaceQuestions } from './use-workspace-questions';
@@ -24,6 +32,7 @@ import {
   WorkspaceActionAlerts,
   WorkspaceTranscriptAlerts,
 } from './workspace-route-surfaces';
+import { t } from '@lingui/core/macro';
 
 type WorkspaceData = ReturnType<typeof useWorkspaceData>;
 type SessionMutations = ReturnType<typeof useSessionMutations>;
@@ -52,6 +61,7 @@ export function WorkspaceTranscript({
   showWelcome,
   dockedComposerHeight,
   composer,
+  onEditMessage,
   onOpenReference,
   onOpenTasks,
   onInteractionResponse,
@@ -92,6 +102,8 @@ export function WorkspaceTranscript({
   showWelcome: boolean;
   dockedComposerHeight: number;
   composer: (variant: 'docked' | 'welcome') => ReactNode;
+  /** Sends an edited text in place of a message the person sent. */
+  onEditMessage: EditMessage;
   onOpenReference: (reference: WorkspaceReference) => void;
   /** A background task's link opens the session's background tasks (Evidence). */
   onOpenTasks: () => void;
@@ -113,6 +125,9 @@ export function WorkspaceTranscript({
   const checkpointBusy = isSessionActive(state) || mutations.send.isPending;
   const { pendingMessageIds, cancellablePendingMessageIds } =
     workspaceRouteState.pendingSteerMessageIds(mutations.pendingSteers.data ?? []);
+  const rewindToMessage = useStableCallback((messageId: string) =>
+    history.rewind.mutateAsync({ messageId }),
+  );
   const resetSharedLayout = useResetProjection();
   // Runs in the commit that changes session, before the next session's composer registers,
   // so it never resumes from the previous session's composer and no stale stack is retained.
@@ -206,8 +221,12 @@ export function WorkspaceTranscript({
                 onOpenSubagent={navigation.openSubagent}
                 onOpenFlow={navigation.openFlow}
                 onOpenRun={navigation.openRun}
-                onRewindToMessage={
-                  coder || peer?.checkpoints ? undefined : history.rewind.mutateAsync
+                onRewindToMessage={coder || peer?.checkpoints ? undefined : rewindToMessage}
+                // Editing rewinds, so it is offered where the conversation can rewind to
+                // any message rather than to a peer's checkpoints.
+                onEditMessage={coder || peer?.checkpoints ? undefined : onEditMessage}
+                editUnavailable={
+                  checkpointBusy ? t`Wait for the reply, or stop it, to edit a message` : undefined
                 }
                 onRestoreCheckpoint={
                   coder && !checkpointBusy && !recoveryTarget
@@ -225,7 +244,7 @@ export function WorkspaceTranscript({
                   history.restore.isPending
                     ? history.restore.variables.messageId
                     : history.rewind.isPending
-                      ? history.rewind.variables
+                      ? history.rewind.variables.messageId
                       : undefined
                 }
                 retryingMessageId={retry.isPending ? retry.variables : undefined}

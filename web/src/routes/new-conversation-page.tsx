@@ -49,6 +49,8 @@ import {
   canUseContextReferences,
 } from '@/components/clio/workspace-route-state';
 import {
+  newConversationDraftId,
+  startConversationDraft,
   useComposerDraft,
   useComposerDraftValue,
   type ComposerDraft,
@@ -120,15 +122,15 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
 
 /**
  * What a draft takes with it when the "In" chip moves it to another workspace: the
- * route (and so the whole draft page) changes, so the person's model pick, agent and
- * text would otherwise be lost, and with no default model the next send is refused.
+ * route (and so the whole draft page) changes, so the person's model pick and agent
+ * would otherwise be lost, and with no default model the next send is refused. The text
+ * moves as the other workspace's draft (`startConversationDraft`).
  */
 interface MovedDraft {
   scope: string;
   provider?: string;
   model?: string;
   agentRef?: string;
-  text?: string;
 }
 
 function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
@@ -169,15 +171,12 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   // for a fresh managed landing.
   const hasMovedDraft = moved !== undefined;
   const startupOwnership = { settings, managedConnection, managedConnectionReady };
-  const [startup] = useState(() =>
-    hasMovedDraft ? undefined : readStartupMessage(startupOwnership),
-  );
-  const initialDraftText = hasMovedDraft
-    ? (moved.text ?? '')
-    : startup?.text.trim()
-      ? startup.text
-      : '';
-  const draft = useComposerDraft(workspaceId, { persist: false }, initialDraftText);
+  const [startup] = useState(() => {
+    const message = hasMovedDraft ? undefined : readStartupMessage(startupOwnership);
+    if (message?.text.trim()) startConversationDraft(scope, workspaceId, message.text);
+    return message;
+  });
+  const draft = useComposerDraft(newConversationDraftId(workspaceId), scope);
   const [filesViewActive, setFilesViewActive] = useState(false);
   const data = useWorkspaceData({
     contextTargetId: '',
@@ -500,8 +499,12 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                       scope,
                       ...pick,
                       agentRef: agentChoice,
-                      text: draft.readValue(),
                     };
+                    const text = draft.readValue();
+                    if (text.trim()) {
+                      draft.picks.draft?.clear?.();
+                      startConversationDraft(scope, id, text);
+                    }
                     void navigate(newConversationRoute(id), {
                       replace: true,
                       state: { movedDraft },

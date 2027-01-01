@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { startConversationDraft } from '@/hooks/use-composer-draft';
 import { useMyPlugins } from '@/hooks/use-my-plugins';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -67,10 +68,12 @@ export function useMyPluginLibrary({
     picked || (projects.find(({ id }) => id === workspaceId) ?? projects[0])?.id || '';
   const mine = useMyPlugins(project, active && !workspaces.isPending);
   // The message box of a new conversation, with a request the person reads and sends.
-  const askAgent = (text: string) =>
-    void navigate(newConversationRoute(project || DEFAULT_WORKSPACE_ID), {
-      state: { movedDraft: { scope: connectionScope(settings), text } },
-    });
+  const askAgent = (text: string) => {
+    const scope = connectionScope(settings);
+    const target = project || DEFAULT_WORKSPACE_ID;
+    startConversationDraft(scope, target, text);
+    void navigate(newConversationRoute(target), { state: { movedDraft: { scope } } });
+  };
   // i18n-ignore: text for the agent, which the person completes and sends
   const ask = () => askAgent('Make me a plugin that ');
   const start = () => setStarting(true);

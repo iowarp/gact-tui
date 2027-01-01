@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   apiJson,
   closeNotifications,
+  composerInput,
   conversationLog,
   modelJournal,
   newConversation,
@@ -112,6 +113,65 @@ test('stream, stop, rewind, branch, reload and switch conversations', async ({ p
   await expect(page).toHaveURL(new RegExp(`/sessions/${other}$`));
   await expect(log.getByText('Reply to echo epsilon.')).toBeVisible();
   await expect(log).not.toContainText('Reply to echo alpha.');
+});
+
+/*
+ * A person sees that a message they sent was wrong: they edit it in its place, are told once
+ * what goes, and the conversation continues from the edited message, here and after a reload.
+ * When the send fails after the rewind, their words are in the message box.
+ */
+test('edit a sent message and send it in its place', async ({ page, request }) => {
+  await scriptModel(request, rules);
+  const { url } = await newConversation(request, 'Journey editing');
+  await page.goto(url);
+  const log = conversationLog(page);
+  for (const word of ['alpha', 'beta', 'gamma']) {
+    await send(page, `echo ${word}`);
+    await expect(log.getByText(`Reply to echo ${word}.`)).toBeVisible({ timeout: 60_000 });
+  }
+
+  const edit = async (sent: string, text: string) => {
+    await log.getByText(sent, { exact: true }).hover();
+    const row = log
+      .locator('[data-message-id]:not([data-message-id] [data-message-id])')
+      .filter({ has: page.getByText(sent, { exact: true }) });
+    await row.getByRole('button', { name: 'Edit message', exact: true }).click();
+    const editor = log.getByRole('textbox', { name: 'Edit message' });
+    await expect(editor).toHaveValue(sent);
+    await editor.fill(text);
+    await editor.press('Enter');
+    return editor;
+  };
+  const question = page.getByRole('alertdialog', { name: 'Send the edited message?' });
+
+  // Declined, nothing changes: the question, then the editor, are left as they came.
+  const editor = await edit('echo beta', 'echo delta');
+  await question.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await editor.press('Escape');
+  await expect(log.getByText('echo beta', { exact: true })).toBeVisible();
+  await expect(log.getByText('Reply to echo gamma.')).toBeVisible();
+
+  await edit('echo beta', 'echo delta');
+  await question.getByRole('button', { name: 'Remove and send', exact: true }).click();
+  await expect(log.getByText('Reply to echo delta.')).toBeVisible({ timeout: 60_000 });
+  await page.reload();
+  await expect(log.getByText('Reply to echo delta.')).toBeVisible();
+  await expect(log.getByText('Reply to echo alpha.')).toBeVisible();
+  await expect(log).not.toContainText('echo beta');
+  await expect(log).not.toContainText('echo gamma');
+
+  // The conversation is rewound and the service then refuses the message.
+  await page.route('**/v1/sessions/*/messages', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.continue(),
+  );
+  await edit('echo delta', 'echo epsilon');
+  await question.getByRole('button', { name: 'Remove and send', exact: true }).click();
+  await expect(page.getByText('Message was not sent', { exact: true })).toBeVisible();
+  await expect(composerInput(page)).toHaveText('echo epsilon');
+  await page.unroute('**/v1/sessions/*/messages');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(log.getByText('Reply to echo epsilon.')).toBeVisible({ timeout: 60_000 });
+  await expect(log).not.toContainText('echo delta');
 });
 
 /*
