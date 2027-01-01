@@ -289,6 +289,8 @@ const knownLineSchemas = [
     kind: z.literal('shares_sandbox'),
     part: word,
     name: z.string().min(1),
+    /** It is given a sign-in or a secret, which the others there can read while it runs. */
+    signs_in: z.boolean().default(false),
   }),
   z.object({ kind: z.literal('project') }),
 ] as const;
