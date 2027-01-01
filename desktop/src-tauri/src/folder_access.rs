@@ -22,6 +22,9 @@ struct Entry {
     trustees: Vec<String>,
     #[serde(default)]
     shielded: bool,
+    /// Files below have entries of their own, as Python's packages do.
+    #[serde(default)]
+    below: bool,
 }
 
 /// Where the agent of this installation keeps its receipts.
@@ -44,12 +47,12 @@ fn calls(receipt: &str) -> Result<Vec<Vec<String>>, serde_json::Error> {
     let mut found = Vec::new();
     for entry in read.entries {
         for trustee in entry.trustees {
-            found.push(vec![
-                entry.path.clone(),
-                "/remove:g".into(),
-                trustee,
-                "/Q".into(),
-            ]);
+            let mut call = vec![entry.path.clone(), "/remove:g".into(), trustee];
+            if entry.below {
+                call.extend(["/T".into(), "/C".into()]);
+            }
+            call.push("/Q".into());
+            found.push(call);
         }
         if entry.shielded {
             found.push(vec![
@@ -104,6 +107,7 @@ mod tests {
       "accounts": ["codexsandboxoffline"], "enforcement_verified": true,
       "entries": [
         {"path": "D:\\work", "trustees": ["*S-1-15-3-1024-1"], "shielded": false},
+        {"path": "D:\\env", "trustees": ["*S-1-15-3-1024-2"], "shielded": false, "below": true},
         {"path": "D:\\work\\.clio-agent", "trustees": [], "shielded": true}
       ]}"#;
 
@@ -113,6 +117,7 @@ mod tests {
             calls(RECEIPT).unwrap(),
             [
                 vec!["D:\\work", "/remove:g", "*S-1-15-3-1024-1", "/Q"],
+                vec!["D:\\env", "/remove:g", "*S-1-15-3-1024-2", "/T", "/C", "/Q"],
                 vec!["D:\\work\\.clio-agent", "/inheritance:e", "/Q"],
             ]
         );
