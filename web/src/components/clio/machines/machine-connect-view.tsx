@@ -436,7 +436,7 @@ export function MachineConnectView({
                   value={token}
                 />
                 <p className="text-caption text-muted-foreground">
-                  {t`Only if the agent asks for one. It's kept in memory only.`}
+                  {t`The agent's access key. It's kept until this tab is closed.`}
                 </p>
               </div>
             ) : null}

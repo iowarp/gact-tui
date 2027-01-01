@@ -46,12 +46,9 @@ import {
   usePreviewPolicyWire,
   useProbeCollectorUrl,
 } from '@/hooks/use-policy-telemetry';
-import { vocab } from '@/lib/brand-vocabulary';
 import { copyText } from '@clio/view-kit/react/clipboard';
 import { cn } from '@clio/view-kit/react/cn';
 import { ph, t } from '@lingui/core/macro';
-
-const { agent } = vocab;
 import { InfoTip } from '@clio/view-kit/react/info-tip';
 import {
   formatRemovedItemsSummary,
@@ -350,16 +347,9 @@ export function PolicyWizardDialog({
   const artifactFiles = compiled
     ? [
         {
-          filename: 'policy-hub.json',
-          label: t`Organization Hub policy`,
-          description: t`Signed JSON envelope served by ${agent} Hub to enrolled seats.`,
-          content: compiled.artifacts.hub_json,
-          mime: 'application/json;charset=utf-8',
-        },
-        {
           filename: 'clio-policy.yaml',
           label: t`Linux system policy`,
-          description: t`Place at /etc/clio/policy.yaml on managed Linux workstations.`,
+          description: t`Place at /etc/clio-agent/policy.yaml on managed Linux workstations.`,
           content: compiled.artifacts.linux_yaml,
           mime: 'text/yaml;charset=utf-8',
         },
@@ -384,7 +374,7 @@ export function PolicyWizardDialog({
     for (const file of artifactFiles) {
       downloadText(file.content, file.mime, file.filename);
     }
-    toast.success(t`Downloaded all four deployment pack files.`);
+    toast.success(t`Downloaded all three deployment pack files.`);
   };
 
   const steps = [

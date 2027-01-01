@@ -41,7 +41,7 @@ while [ "$i" -lt 60 ]; do
         echo "[clio-tui] FATAL: clio-agent-gact exited during startup" >&2
         exit 1
     fi
-    if curl -fsS "http://${CLIO_HOST}:${CLIO_PORT}/v1/capabilities" >/dev/null 2>&1; then
+    if curl -fsS "http://${CLIO_HOST}:${CLIO_PORT}/v1/health" >/dev/null 2>&1; then
         ready="yes"
         break
     fi

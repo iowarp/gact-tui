@@ -49,7 +49,6 @@ export type PolicyTemplateResponse = z.infer<typeof policyTemplateResponseSchema
 export const compiledPolicyBundleSchema = z.object({
   envelope: z.custom<PolicyEnvelope>(),
   artifacts: z.object({
-    hub_json: z.string(),
     linux_yaml: z.string(),
     windows_reg: z.string(),
     macos_mobileconfig: z.string(),
@@ -94,7 +93,7 @@ export const telemetryRuntimeStatusSchema = z
     free_disk_mb: z.number().nonnegative().default(0),
     collector_url: z.string().default(''),
     collector_source: z
-      .enum(['policy', 'environment', 'hub_enrollment', 'none'])
+      .enum(['policy', 'environment', 'settings', 'none'])
       .default('none'),
     otlp_protocol: z.string().default(''),
     signal_endpoints: z.record(z.string(), z.string()).default({}),
@@ -148,13 +147,12 @@ export const orgCaseReportListSchema = z.object({
 
 export type OrgCaseReportList = z.infer<typeof orgCaseReportListSchema>;
 
-/** Derive a Hub base URL from an OTLP collector URL or enrollment URL. */
+/** Derive a Hub base URL from an OTLP collector URL. */
 export function hubBaseUrlFromCollector(url: string): string {
   const trimmed = url.trim().replace(/\/+$/u, '');
   if (!trimmed) return '';
   return trimmed
     .replace(/\/v1\/otel\/v1\/(?:traces|metrics|logs)$/u, '')
     .replace(/\/v1\/otel$/u, '')
-    .replace(/\/v1\/org\/policy$/u, '')
     .replace(/\/+$/u, '');
 }

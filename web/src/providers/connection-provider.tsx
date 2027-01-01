@@ -41,6 +41,8 @@ import {
   type ConflictAnswer,
   type FoundConflict,
 } from '@/components/clio/managed-service-target-utils';
+import { openedSignedIn } from '@/lib/access-key';
+import { readAccessKey } from '@/lib/transport/access-key-store';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
@@ -475,12 +477,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   useLayoutEffect(() => {
     recentsRef.current = recents;
   }, [recents]);
-  const [settings, setSettings] = useState<ConnectionSettings>(() => ({
-    endpoint: recents[0]?.endpoint ?? defaultEndpoint(),
-    label: recents[0]?.label,
-    location: recents[0]?.location,
-    infrastructure: recents[0]?.infrastructure,
-  }));
+  const [settings, setSettings] = useState<ConnectionSettings>(() => {
+    const served = openedSignedIn() ? normalizeEndpoint(defaultEndpoint()) : undefined;
+    const last = served
+      ? recents.find((item) => normalizedEndpointOrRaw(item.endpoint) === served)
+      : recents[0];
+    const endpoint = last?.endpoint ?? served ?? defaultEndpoint();
+    return {
+      endpoint,
+      token: inTauri() ? undefined : readAccessKey(endpoint),
+      label: last?.label,
+      location: last?.location,
+      infrastructure: last?.infrastructure,
+    };
+  });
   const currentSettingsRef = useRef(settings);
   const endpointIdentityRef = useRef<Map<string, string>>(
     new Map([[normalizeEndpoint(settings.endpoint), connectionIdentityKey(settings)]]),
@@ -830,9 +840,13 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             t`The managed ${agent} service is not running on ${ph({ host: confirmed.label })}.`,
           );
         }
+        // That service answers only with its own key, which this one reads over the
+        // connection to its computer.
+        const { bearer_token: agentKey } = await controller.agentSignIn(confirmed.id);
         next = {
           ...next,
           endpoint: service.connection_url,
+          token: agentKey ?? next.token,
           // A rebuild above may have minted a new target id (or the saved
           // one just happened to collide with something else); carry the
           // real one forward so it is what gets remembered next.
@@ -873,10 +887,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   );
 
   const connect = useCallback(
-    async (
-      next: ConnectionSettings,
-      options?: { switchGeneration?: number },
-    ): Promise<boolean> => {
+    async (next: ConnectionSettings, options?: { switchGeneration?: number }): Promise<boolean> => {
       const generation = options?.switchGeneration ?? beginSwitch();
       const isCurrent = () => isCurrentSwitch(generation);
       if (!isCurrent()) return false;
@@ -973,9 +984,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             await deleteConnectionCredential(endpoint);
           }
         };
-        const rollbackOnCancelOrError = async (
-          cause?: unknown,
-        ): Promise<false | never> => {
+        const rollbackOnCancelOrError = async (cause?: unknown): Promise<false | never> => {
           if (credentialMutated) {
             try {
               await restorePreviousCredential();
@@ -1031,9 +1040,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             location: normalized.location,
             infrastructure: normalized.infrastructure,
           },
-          ...latestRecents.filter(
-            (item) => normalizedEndpointOrRaw(item.endpoint) !== endpoint,
-          ),
+          ...latestRecents.filter((item) => normalizedEndpointOrRaw(item.endpoint) !== endpoint),
         ].slice(0, RECENT_CONNECTIONS_LIMIT);
         try {
           persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
@@ -1062,10 +1069,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   );
 
   const rename = useCallback(
-    (
-      connection: SavedConnection & { source?: string },
-      label: string,
-    ): RenameConnectionResult => {
+    (connection: SavedConnection & { source?: string }, label: string): RenameConnectionResult => {
       const name = label.trim();
       if (!name) return { ok: true };
       let endpoint: string;

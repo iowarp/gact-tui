@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  agentHeaders,
   agentUrl,
   apiJson,
   composerInput,
@@ -113,7 +114,9 @@ test('a behavior is started, accepted, asks, is watched, and its activity is tol
     address: `${REAL_STACK.modelUrl}/v1`,
     preset_id: 'lm_studio',
   });
-  await request.get(`${agentUrl}/v1/provider-catalog?provider=lm_studio&refresh=true`);
+  await request.get(`${agentUrl}/v1/provider-catalog?provider=lm_studio&refresh=true`, {
+    headers: agentHeaders,
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/plugins');
   await page.getByRole('radio', { name: 'My plugins', exact: true }).click(TURN);

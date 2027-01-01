@@ -36,7 +36,7 @@ export function SecuritySettings() {
   const migrate = useMigrateAuthSecrets();
   const [migrationNote, setMigrationNote] = useState<string | null>(null);
   const [migrationError, setMigrationError] = useState<string | null>(null);
-  const [vaultSetupOpen, setVaultSetupOpen] = useState(false);
+  const [vaultDialog, setVaultDialog] = useState<'setup' | 'turn-off' | null>(null);
 
   const posture = postureQuery.data;
   const effective = effectivePolicy.data?.effective ?? {};
@@ -153,13 +153,33 @@ export function SecuritySettings() {
             >
               <Button
                 data-slot="setup-encrypted-vault-button"
-                onClick={() => setVaultSetupOpen(true)}
+                onClick={() => setVaultDialog('setup')}
                 size="sm"
                 type="button"
                 variant="outline"
               >
                 <LockIcon aria-hidden="true" className="size-3.5" />
                 {t`Use an encrypted vault`}
+              </Button>
+            </SettingsRow>
+          ) : posture.can_turn_off_encrypted_vault ? (
+            <SettingsRow
+              description={
+                posture.locked
+                  ? t`Unlock the vault to turn it off.`
+                  : t`Saved sign-ins on this computer are protected with a passphrase.`
+              }
+              title={t`Encrypted vault`}
+            >
+              <Button
+                data-slot="turn-off-encrypted-vault-button"
+                disabled={posture.locked}
+                onClick={() => setVaultDialog('turn-off')}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {t`Turn off…`}
               </Button>
             </SettingsRow>
           ) : null}
@@ -279,11 +299,13 @@ export function SecuritySettings() {
         </div>
       ) : null}
 
-      {vaultSetupOpen ? (
+      {vaultDialog ? (
         <EncryptedVaultDialog
-          mode="setup"
-          onOpenChange={setVaultSetupOpen}
-          open={vaultSetupOpen}
+          mode={vaultDialog}
+          onOpenChange={(open) => {
+            if (!open) setVaultDialog(null);
+          }}
+          open
         />
       ) : null}
     </div>

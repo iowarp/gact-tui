@@ -3780,6 +3780,10 @@ msgstr "{live, plural, one {Ο πράκτορας ξεχνά το γεγονός
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded} φορτωμένα, {0, plural, one {# πρόσφατη κλήση} other {# πρόσφατες κλήσεις}}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{machine} does not ask"
+msgstr "Χωρίς ερώτηση: {machine}"
+
 #: src/lib/auth-delegations.ts
 msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
 msgstr "Το μηχάνημα «{machine}» διατηρεί τη δική του σύνδεση ενεργή μέχρι να αποσυνδεθείτε από τον πάροχο ή να την ανακαλέσετε όσο το μηχάνημα είναι προσβάσιμο."
@@ -8234,8 +8238,8 @@ msgid "Address copied"
 msgstr "Η διεύθυνση αντιγράφηκε"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Address where enrolled computers fetch policy updates and send summary-only operational telemetry."
-msgstr "Διεύθυνση από όπου οι εγγεγραμμένοι υπολογιστές λαμβάνουν ενημερώσεις πολιτικής και στέλνουν συνοπτική λειτουργική τηλεμετρία."
+msgid "Address where managed computers send summary-only operational telemetry."
+msgstr "Διεύθυνση όπου οι διαχειριζόμενοι υπολογιστές στέλνουν συνοπτική λειτουργική τηλεμετρία."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Address, account, route, and key for one SSH computer."
@@ -10095,6 +10099,10 @@ msgstr "Ρωτήστε για συνομιλίες, μηνύματα και αρ
 #: src/lib/school/tutorials/basics.ts
 msgid "Ask about your selection"
 msgstr "Ρωτήστε για την επιλογή σας"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Ask again"
+msgstr "Να ερωτώμαι ξανά"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
@@ -16563,6 +16571,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση: {0}"
 msgid "Could not change {key}: {message}"
 msgstr "Δεν ήταν δυνατή η αλλαγή ({key}): {message}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not change what {machine} may do without asking."
+msgstr "Δεν ήταν δυνατή η αλλαγή όσων επιτρέπονται χωρίς ερώτηση για το μηχάνημα «{machine}»."
+
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "Δεν ήταν δυνατός ο έλεγχος"
@@ -17070,6 +17082,10 @@ msgstr "Δεν ήταν δυνατή η ανάκληση των συνδέσεω
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not turn off the encrypted vault."
+msgstr "Δεν ήταν δυνατή η απενεργοποίηση της κρυπτογραφημένης θυρίδας."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
@@ -18071,8 +18087,8 @@ msgid "Default branch"
 msgstr "Προεπιλεγμένος κλάδος"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on enrolled computers."
-msgstr "Προεπιλεγμένη ταξινόμηση δεδομένων για νέους χώρους εργασίας σε εγγεγραμμένους υπολογιστές."
+msgid "Default data classification applied to new workspaces on managed computers."
+msgstr "Προεπιλεγμένη ταξινόμηση δεδομένων για νέους χώρους εργασίας σε διαχειριζόμενους υπολογιστές."
 
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
@@ -19490,8 +19506,8 @@ msgid "Downloaded"
 msgstr "Ελήφθη"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Downloaded all four deployment pack files."
-msgstr "Έγινε λήψη και των τεσσάρων αρχείων του πακέτου ανάπτυξης."
+msgid "Downloaded all three deployment pack files."
+msgstr "Έγινε λήψη και των τριών αρχείων του πακέτου ανάπτυξης."
 
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/model-download-progress.tsx
@@ -20408,10 +20424,6 @@ msgstr "Μεγεθύνετε το κείμενο και τα στοιχεία ε
 #: src/components/clio/resource-availability.ts
 msgid "Enriching metadata"
 msgstr "Εμπλουτισμός μεταδεδομένων"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Enrollment and organization telemetry"
-msgstr "Εγγραφή και τηλεμετρία οργανισμού"
 
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Enter {low} or more."
@@ -24001,10 +24013,6 @@ msgstr "https://clio-hub.example.org/v1/otel"
 msgid "Hub address"
 msgstr "Διεύθυνση Hub"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Hub enrollment"
-msgstr "Εγγραφή στο Hub"
-
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Hub policy active for {org}"
 msgstr "Ενεργή πολιτική Hub για {org}"
@@ -27297,6 +27305,10 @@ msgstr "Διασύνδεση φακέλου"
 #: src/components/clio/attention-center.tsx
 msgid "Link lost"
 msgstr "Η σύνδεση χάθηκε"
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "Link or access key"
+msgstr "Σύνδεσμος ή κλειδί πρόσβασης"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
@@ -34056,10 +34068,6 @@ msgstr "Μία φορά"
 msgid "Online"
 msgstr "Σε σύνδεση"
 
-#: src/components/clio/machines/machine-connect-view.tsx
-msgid "Only if the agent asks for one. It's kept in memory only."
-msgstr "Μόνο αν το ζητήσει ο πράκτορας. Κρατείται μόνο στη μνήμη."
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
 msgstr "Βρέθηκε μόνο ενδιάμεση δραστηριότητα για τον σύνδεσμο εκτέλεσης εξόδου του Γύρου {number}, χωρίς ολοκληρωμένη τελική έξοδο. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
@@ -34141,6 +34149,7 @@ msgstr "Μόνο παρακολουθείται: το επίπεδο από πά
 msgid "Only whoever runs the agent can change this. Check again when they have."
 msgstr "Μόνο όποιος διαχειρίζεται τον πράκτορα μπορεί να το αλλάξει. Κάντε νέο έλεγχο όταν το αλλάξει."
 
+#: src/components/clio/access-key-dialog.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
@@ -35293,8 +35302,8 @@ msgid "Opt-in privacy-cleaned support bundle"
 msgstr "Προαιρετικό πακέτο υποστήριξης με καθαρισμένα προσωπικά στοιχεία"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Opt-in, privacy-cleaned support bundles received from enrolled computers."
-msgstr "Προαιρετικά πακέτα υποστήριξης με καθαρισμένα προσωπικά στοιχεία από εγγεγραμμένους υπολογιστές."
+msgid "Opt-in, privacy-cleaned support bundles received from managed computers."
+msgstr "Προαιρετικά πακέτα υποστήριξης με καθαρισμένα προσωπικά στοιχεία από διαχειριζόμενους υπολογιστές."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
@@ -35446,10 +35455,6 @@ msgstr "Hub οργανισμού"
 msgid "Organization Hub address"
 msgstr "Διεύθυνση Hub οργανισμού"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Organization Hub policy"
-msgstr "Πολιτική Hub οργανισμού"
-
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Organization Hub ready"
 msgstr "Το Hub του οργανισμού είναι έτοιμο"
@@ -35477,6 +35482,10 @@ msgstr "Η διαμόρφωση πολιτικής οργανισμού είνα
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "Προεπιλογή πολιτικής οργανισμού"
+
+#: src/components/clio/settings-hub-admin.tsx
+msgid "Organization telemetry"
+msgstr "Τηλεμετρία οργανισμού"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36491,8 +36500,8 @@ msgid "Place a point"
 msgstr "Τοποθέτηση σημείου"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Place at /etc/clio/policy.yaml on managed Linux workstations."
-msgstr "Τοποθετήστε το στο /etc/clio/policy.yaml σε διαχειριζόμενους σταθμούς Linux."
+msgid "Place at /etc/clio-agent/policy.yaml on managed Linux workstations."
+msgstr "Τοποθετήστε το στο /etc/clio-agent/policy.yaml σε διαχειριζόμενους σταθμούς Linux."
 
 #: src/widget-gallery-demos.ts
 msgid "Place the base plate"
@@ -42721,6 +42730,10 @@ msgstr "Εκτελεί το Redactor v2 τοπικά ώστε να ελέγχε�
 msgid "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 msgstr "Εκτελεί τον βοηθό εξερεύνησης μόνο για ανάγνωση, που αναζητά σε αρχεία και δεδομένα. Ένα γρήγορο μοντέλο κρατά γρήγορες τις ευρείες έρευνες."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Runs there get {providers} without asking you. Asking again leaves what is shared now in place."
+msgstr "Οι εκτελέσεις εκεί λαμβάνουν συνδέσεις χωρίς να ερωτηθείτε: {providers}. Αν επιλέξετε να ερωτάστε ξανά, όσα είναι ήδη κοινόχρηστα παραμένουν."
+
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Runs with"
 msgstr "Εκτελείται με"
@@ -43304,6 +43317,14 @@ msgstr "Αποθηκεύτηκε ιδιωτικά σε αυτόν τον κεν�
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
 msgstr "Αποθηκεύεται με ασφάλεια και δεν εμφανίζεται ξανά."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
+msgstr "Οι αποθηκευμένες συνδέσεις και τα κλειδιά API βγαίνουν από τη θυρίδα και παραμένουν σε αυτόν τον υπολογιστή. Η φράση πρόσβασης δεν χρειάζεται πλέον."
+
+#: src/components/clio/settings-security.tsx
+msgid "Saved sign-ins on this computer are protected with a passphrase."
+msgstr "Οι αποθηκευμένες συνδέσεις σε αυτόν τον υπολογιστή προστατεύονται με φράση πρόσβασης."
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
@@ -45161,6 +45182,7 @@ msgstr "Ορισμός…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -45206,8 +45228,8 @@ msgid "Settings for this conversation"
 msgstr "Ρυθμίσεις αυτής της συνομιλίας"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Settings locked by {org} on enrolled computers."
-msgstr "Ρυθμίσεις κλειδωμένες από {org} στους εγγεγραμμένους υπολογιστές."
+msgid "Settings locked by {org} on managed computers."
+msgstr "Ρυθμίσεις κλειδωμένες από {org} στους διαχειριζόμενους υπολογιστές."
 
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
@@ -46604,10 +46626,6 @@ msgstr "Συνδεδεμένοι στο GitHub ως {account}."
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub."
 msgstr "Συνδεδεμένοι στο GitHub."
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
-msgstr "Υπογεγραμμένος φάκελος JSON που παρέχεται από το Hub ({agent}) σε εγγεγραμμένες θέσεις."
 
 #: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -49252,8 +49270,8 @@ msgid "Telemetry receiver address"
 msgstr "Διεύθυνση δέκτη τηλεμετρίας"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers."
-msgstr "Διεύθυνση δέκτη τηλεμετρίας, τύποι δεδομένων που δέχεται αυτό το Hub και πακέτα υποστήριξης με καθαρισμένα προσωπικά στοιχεία από εγγεγραμμένους υπολογιστές."
+msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by managed computers."
+msgstr "Διεύθυνση δέκτη τηλεμετρίας, τύποι δεδομένων που δέχεται αυτό το Hub και πακέτα υποστήριξης με καθαρισμένα προσωπικά στοιχεία από διαχειριζόμενους υπολογιστές."
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry status could not load"
@@ -49728,6 +49746,10 @@ msgstr "Ο πράκτορας πρότεινε αυτή την τιμή."
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr "Ο πράκτορας δεν άλλαξε"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "The agent's access key. It's kept until this tab is closed."
+msgstr "Το κλειδί πρόσβασης του πράκτορα. Διατηρείται μέχρι να κλείσετε αυτή την καρτέλα."
 
 #: src/components/clio/connector-setup-response.tsx
 msgid "The agent’s call waits for this, then continues."
@@ -50921,6 +50943,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του καταλόγου
 #: src/lib/peers.ts
 msgid "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
 msgstr "Η νέα διεύθυνση είναι σε άλλον διακομιστή και το αποθηκευμένο token δεν στέλνεται εκεί. Αντικαταστήστε το token ή αφαιρέστε το."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "The next run on {machine} asks you first."
+msgstr "Η επόμενη εκτέλεση στο μηχάνημα «{machine}» θα σας ρωτήσει πρώτα."
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The note could not be opened"
@@ -52435,6 +52461,10 @@ msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "Ισχύουν για αυτή τη συνομιλία και τους υποπράκτορές της και δεν αλλάζουν τίποτε άλλο."
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
+msgstr "Μεταφέρονται στον χώρο διαπιστευτηρίων του συστήματος. Όπου δεν υπάρχει, μεταφέρονται σε μη κρυπτογραφημένο αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα του λογαριασμού σας."
+
 #: src/lib/plugin-question.ts
 msgid "They open in {title} now."
 msgstr "Τώρα ανοίγουν με «{title}»."
@@ -53102,9 +53132,17 @@ msgstr "Αυτή η διαδραστική προβολή δεν εκτελεί�
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "Αυτή η κλήση ολοκληρώθηκε χωρίς να ξεκινήσει άλλη ροή. Η προηγούμενη απόπειρα είναι ξεχωριστή."
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This is not the access key of this {product}."
+msgstr "Αυτό δεν είναι το κλειδί πρόσβασης αυτής της εγκατάστασης: {product}."
+
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."
 msgstr "Αυτός είναι ο κύριος φάκελος."
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This link was used already or is too old. Get a new one."
+msgstr "Αυτός ο σύνδεσμος έχει ήδη χρησιμοποιηθεί ή είναι πολύ παλιός. Πάρτε έναν νέο."
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
@@ -53199,6 +53237,10 @@ msgstr "Αυτή η έκδοση δεν μπορεί να διαβάσει τη�
 msgid "This opens in a plugin that is not here"
 msgstr "Αυτό ανοίγει σε πρόσθετο που δεν υπάρχει εδώ"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page has no access to the service. In a terminal on its computer, run <0>clio-agent web-link</0>, then open the link it prints or paste it here. It works once."
+msgstr "Αυτή η σελίδα δεν έχει πρόσβαση στην υπηρεσία. Σε ένα τερματικό στον υπολογιστή της, εκτελέστε <0>clio-agent web-link</0> και ανοίξτε τον σύνδεσμο που εμφανίζει ή επικολλήστε τον εδώ. Λειτουργεί μία φορά."
+
 #: src/components/clio/browser-live-socket.ts
 msgid "This page is closed."
 msgstr "Αυτή η σελίδα είναι κλειστή."
@@ -53218,6 +53260,10 @@ msgstr "Αυτή η σελίδα βρίσκεται στον υπολογιστ�
 #: src/components/clio/plugin-view/host-question.ts
 msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
 msgstr "Αυτή η σελίδα είναι ανοιχτή μέσω HTTPS, οπότε το πρόγραμμα περιήγησής σας το αποκλείει μέχρι να αποκτήσει HTTPS και εκείνη η υπηρεσία."
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page needs its link"
+msgstr "Αυτή η σελίδα χρειάζεται τον σύνδεσμό της"
 
 #: src/components/clio/browser-frame.tsx
 msgid "This page runs on the agent service's computer"
@@ -54081,8 +54127,8 @@ msgid "Token"
 msgstr "Token"
 
 #: src/components/clio/connect-address.tsx
-msgid "Token kept in memory only."
-msgstr "Το διακριτικό διατηρείται μόνο στη μνήμη."
+msgid "Token kept until this tab is closed."
+msgstr "Το token διατηρείται μέχρι να κλείσετε αυτή την καρτέλα."
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Token limit"
@@ -54822,6 +54868,18 @@ msgstr "Όριο γύρων"
 msgid "Turn off"
 msgstr "Απενεργοποίηση"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off the encrypted vault?"
+msgstr "Απενεργοποίηση της κρυπτογραφημένης θυρίδας;"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off vault"
+msgstr "Απενεργοποίηση θυρίδας"
+
+#: src/components/clio/settings-security.tsx
+msgid "Turn off…"
+msgstr "Απενεργοποίηση…"
+
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Turn one on"
 msgstr "Ενεργοποιήστε ένα"
@@ -54851,6 +54909,7 @@ msgid "Turning it on…"
 msgstr "Ενεργοποίηση…"
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 msgid "Turning off…"
@@ -55338,6 +55397,10 @@ msgstr "Ξεκλειδώστε το θησαυροφυλάκιο διαπιστ�
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "Ξεκλειδώστε το κρυπτογραφημένο θησαυροφυλάκιο για ανάγνωση ή αποθήκευση διαπιστευτηρίων."
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the vault to turn it off."
+msgstr "Ξεκλειδώστε τη θυρίδα για να την απενεργοποιήσετε."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"

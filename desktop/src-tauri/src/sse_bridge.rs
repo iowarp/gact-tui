@@ -4,15 +4,12 @@
 //! A raw browser `EventSource` works only when clio emits permissive
 //! CORS (`Access-Control-Allow-Origin: *`) AND cannot attach an
 //! `Authorization` header (the EventSource API has no header surface),
-//! so it leans entirely on clio's `trust_socket` localhost trust. Both
-//! are exactly the cross-origin exposure tracked in
-//! `apps/SECURITY.md` / issue #111.
+//! so it cannot read a clio at all, which answers only with its access key.
 //!
 //! This bridge moves the SSE read into Rust (no browser CORS layer) and
 //! forwards each event's `data:` payload to the frontend over the keyed
-//! global Tauri event `gact:sse` (filtered by `client_id`). It can also
-//! set the bearer token on the request — closing the "SSE rides on clio
-//! CORS + no auth" gap so REST and SSE are protected symmetrically.
+//! global Tauri event `gact:sse` (filtered by `client_id`). It sets the
+//! bearer token on the request, as REST does.
 //!
 //! Delivery is single-channel: the keyed global event is THE transport
 //! (`tauri_sse.ts` listens for `gact:sse` and filters on `client_id`).

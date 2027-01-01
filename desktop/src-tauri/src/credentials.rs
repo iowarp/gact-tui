@@ -354,14 +354,6 @@ pub async fn ssh_identity_store(
     .map_err(|error| format!("SSH identity storage task failed: {error}"))?
 }
 
-/// Delete one pasted SSH private key from the operating-system credential store.
-#[tauri::command]
-pub async fn delete_remote_ssh_identity(credential_id: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || ssh_identity_delete_sync(&credential_id))
-        .await
-        .map_err(|error| format!("SSH identity removal task failed: {error}"))?
-}
-
 /// Load a voice-provider secret from the dedicated OS keyring service.
 pub(crate) fn voice_secret_load_sync(account: &str) -> Result<Option<String>, String> {
     credential_chunks::load(&cached_slots(VOICE_CREDENTIAL_SERVICE), account)
@@ -392,7 +384,7 @@ pub(crate) fn voice_secret_delete_sync(account: &str) -> Result<(), String> {
 }
 
 /// Purge all credentials owned by CLIO Desktop (connections, providers, SSH
-/// private keys) plus any extra OS keyring services passed in (such as an
+/// private keys, voice) plus any extra OS keyring services passed in (such as an
 /// uninstalled managed agent home's `ai.iowarp.clio.home-<hash>` namespace).
 pub fn purge_all_desktop_credentials_sync(extra_services: &[String]) -> Result<usize, String> {
     let mut removed = 0usize;
@@ -401,12 +393,19 @@ pub fn purge_all_desktop_credentials_sync(extra_services: &[String]) -> Result<u
         let _guard = INDEX_LOCK.lock().ok();
         for service in DESKTOP_SERVICES {
             let index_slots = cached_slots_for_write(service, ACCOUNT_INDEX_SLOT);
-            let accounts: BTreeSet<String> =
-                credential_chunks::load(&index_slots, ACCOUNT_INDEX_SLOT)
-                    .ok()
-                    .flatten()
-                    .and_then(|raw| serde_json::from_str(&raw).ok())
-                    .unwrap_or_default();
+            let index = match credential_chunks::load(&index_slots, ACCOUNT_INDEX_SLOT) {
+                Ok(index) => index,
+                Err(error) => {
+                    // Nothing was removed: an unreachable store is never an empty one.
+                    if !errors.contains(&error) {
+                        errors.push(error);
+                    }
+                    continue;
+                }
+            };
+            let accounts: BTreeSet<String> = index
+                .and_then(|raw| serde_json::from_str(&raw).ok())
+                .unwrap_or_default();
             for account in accounts {
                 match credential_chunks::delete(
                     &cached_slots_for_write(service, &account),
@@ -436,15 +435,6 @@ pub fn purge_all_desktop_credentials_sync(extra_services: &[String]) -> Result<u
     } else {
         Err(errors.join("; "))
     }
-}
-
-/// Remove every saved connection token, provider API key, and SSH private key
-/// stored by CLIO Desktop in the operating-system credential store.
-#[tauri::command]
-pub async fn purge_all_desktop_credentials() -> Result<usize, String> {
-    tauri::async_runtime::spawn_blocking(|| purge_all_desktop_credentials_sync(&[]))
-        .await
-        .map_err(|error| format!("Credential purge task failed: {error}"))?
 }
 
 #[cfg(windows)]

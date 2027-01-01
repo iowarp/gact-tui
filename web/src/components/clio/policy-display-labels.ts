@@ -98,7 +98,7 @@ export function rolloutRingLabel(ring: string | null | undefined): string {
 export function collectorSourceLabel(source: string | undefined): string {
   if (source === 'policy') return t`Organization policy`;
   if (source === 'environment') return t`System environment`;
-  if (source === 'hub_enrollment') return t`Hub enrollment`;
+  if (source === 'settings') return t`Settings`;
   return t`Not configured`;
 }
 

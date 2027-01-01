@@ -184,6 +184,16 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
     });
   }
 
+  /** Move what the encrypted vault holds to the default store and delete the vault. */
+  public turnOffAuthVault(signal?: AbortSignal): Promise<SecretStorePosture> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/vault/turn-off',
+      decode: (value) => secretStorePostureSchema.parse(value),
+      signal,
+    });
+  }
+
   public resetAuthVault(signal?: AbortSignal): Promise<SecretStorePosture | undefined> {
     return this.transport.request({
       method: 'POST',
@@ -315,6 +325,16 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
       method: 'POST',
       path: `/v1/auth/delegations/${encodeURIComponent(delegationId)}/recall`,
       decode: (value) => recallAuthDelegationResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Undo "Don't ask again" for one machine: its next run asks before it gets sign-ins. */
+  public revokeSiteApproval(siteId: string, signal?: AbortSignal): Promise<void> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: `/v1/auth/approved-sites/${encodeURIComponent(siteId)}`,
+      decode: () => undefined,
       signal,
     });
   }

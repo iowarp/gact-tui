@@ -24,10 +24,13 @@ if (!checkout || !existsSync(join(checkout, 'scripts', 'scripted_model_server.py
   console.error('real-stack: set CLIO_AGENT_CHECKOUT to a synced clio-agent checkout');
   process.exit(2);
 }
-const root = resolve(process.env.REAL_STACK_DIR ?? join(tmpdir(), `clio-real-stack-${process.pid}`));
+const root = resolve(
+  process.env.REAL_STACK_DIR ?? join(tmpdir(), `clio-real-stack-${process.pid}`),
+);
 rmSync(root, { recursive: true, force: true });
 mkdirSync(root, { recursive: true });
-const python = process.env.REAL_STACK_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+const python =
+  process.env.REAL_STACK_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
 const children = [];
 
 function start(name, command, args, options) {
@@ -94,6 +97,9 @@ const env = {
   CLIO_LM_PROVIDER: 'lm_studio',
   CLIO_LM_API_BASE: `${REAL_STACK.modelUrl}/v1`,
   CLIO_LM_MODEL: 'clio-scripted',
+  CLIO_AUTH_TOKEN: REAL_STACK.agentKey,
+  // The agent serves the built app as `clio web` has it do (journey-access-key).
+  CLIO_WEB_DIR: resolve(import.meta.dirname, '..', 'dist'),
   CLIO_GACT_CORS_ORIGINS: REAL_STACK.uiOrigins.join(','),
 };
 // Chromium's own sandbox does not start for root, as these journeys run in a container. Only this
@@ -106,7 +112,8 @@ mkdirSync(home, { recursive: true });
 
 async function json(url) {
   try {
-    const response = await fetch(url);
+    const headers = { Authorization: `Bearer ${REAL_STACK.agentKey}` };
+    const response = await fetch(url, { headers });
     return response.ok ? await response.json() : undefined;
   } catch {
     return undefined;

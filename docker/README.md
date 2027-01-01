@@ -36,11 +36,11 @@ dependencies, not the packaging here.
 docker build -f docker/Dockerfile.clio-api -t clio-api .
 
 # run
-docker run -d -p 17800:7777 --name clio-api clio-api
+docker run -d -p 17800:7777 -e CLIO_AUTH_TOKEN --name clio-api clio-api
 
 # probe
-curl http://127.0.0.1:17800/v1/capabilities      # -> 200 JSON, contract_version 0.2
-curl -X POST http://127.0.0.1:17800/v1/sessions   # -> creates a session
+curl -H "Authorization: Bearer $CLIO_AUTH_TOKEN" http://127.0.0.1:17800/v1/capabilities  # -> 200 JSON
+curl -H "Authorization: Bearer $CLIO_AUTH_TOKEN" -X POST http://127.0.0.1:17800/v1/sessions  # -> creates a session
 
 # stop
 docker stop clio-api && docker rm clio-api

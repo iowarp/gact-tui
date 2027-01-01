@@ -1,6 +1,6 @@
 //! Builds the launcher command used by the spawn stage.
 //!
-//! Constructs the `--host/--port/--token` invocation with piped
+//! Constructs the `--host/--port` invocation, its access key in the environment, with piped
 //! stdout/stderr so the spawn path can tee boot output into the log.
 
 use std::{
@@ -45,8 +45,9 @@ pub(crate) fn launcher_spawn_command(
         .arg(LAUNCHER_HOST)
         .arg("--port")
         .arg(port.to_string())
-        .arg("--token")
-        .arg(token)
+        // In the environment, not in the arguments: other programs of this account, the
+        // agent's own commands among them, may list a process's arguments.
+        .env("CLIO_AUTH_TOKEN", token)
         .stdin(Stdio::null())
         // Capture the launcher's (and its clio child's) output so a boot
         // failure leaves a re-openable transcript. Reader threads in the

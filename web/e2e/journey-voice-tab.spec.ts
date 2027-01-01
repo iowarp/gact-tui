@@ -10,6 +10,7 @@ import {
 } from '@playwright/test';
 import {
   agentCheckoutPath,
+  agentHeaders,
   agentUrl,
   apiJson,
   composerInput,
@@ -47,7 +48,9 @@ async function carry(request: APIRequestContext, source: string, sessionId: stri
   );
   for (const { id, marketplace } of plugins)
     if (id === 'talking-tab')
-      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`, {
+        headers: agentHeaders,
+      });
   const { marketplace } = await apiJson<{ marketplace: string }>(
     request,
     'POST',
@@ -207,7 +210,9 @@ test('in a new conversation the tab is there, and what is said to it is the firs
   );
   for (const { id, marketplace } of installed.plugins)
     if (id === 'talking-tab')
-      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`);
+      await request.delete(`${agentUrl}/v1/plugins/marketplaces/${marketplace}`, {
+        headers: agentHeaders,
+      });
   // The person keeps the plugin in My plugins and accepts it: a new conversation has it.
   const { folders } = await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
   const mine = join(folders.personal, 'talking-tab');
@@ -247,7 +252,9 @@ test('in a new conversation the tab is there, and what is said to it is the firs
   } finally {
     // One stack serves every journey: the next ones must not find this plugin in theirs.
     const removed = own
-      ? await request.delete(`${agentUrl}/v1/plugins/mine?ref=${encodeURIComponent(own)}`)
+      ? await request.delete(`${agentUrl}/v1/plugins/mine?ref=${encodeURIComponent(own)}`, {
+          headers: agentHeaders,
+        })
       : undefined;
     rmSync(mine, { recursive: true, force: true });
     if (removed) expect(removed.ok(), await removed.text()).toBe(true);

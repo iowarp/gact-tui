@@ -22,6 +22,7 @@ import { connect, createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REAL_STACK } from './real-stack-ports.mjs';
 
 export const HOSTILE_PLUGIN = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -414,10 +415,13 @@ export function plan(act, listeners, other) {
   });
 }
 
+/** The agent's access key: the real stack's, or that of the agent somebody checks by hand. */
+const agentKey = process.env.CLIO_GACT_BEARER_TOKEN ?? REAL_STACK.agentKey;
+
 async function call(agentUrl, method, path, body) {
   const response = await fetch(`${agentUrl}${path}`, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', Authorization: `Bearer ${agentKey}` },
     body: body && JSON.stringify(body),
   });
   const text = await response.text();

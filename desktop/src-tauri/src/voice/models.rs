@@ -1377,18 +1377,6 @@ impl ModelManager {
         }
     }
 
-    /// Automatically resume any interrupted `.part` downloads found on disk at
-    /// startup (from a network drop, app exit, or crash). User-initiated
-    /// cancellations either remove `.part` or leave `<id>.cancelled`, which is
-    /// cleaned up here without resuming.
-    pub fn resume_interrupted_downloads<F>(self: &Arc<Self>, emit: F)
-    where
-        F: Fn(VoiceModelState) + Send + Sync + 'static,
-    {
-        let prepared = self.prepare_interrupted_downloads();
-        self.launch_prepared_downloads(prepared, emit);
-    }
-
     /// Start an asynchronous download for `id`. Idempotent if already running.
     pub fn start_download<F>(self: &Arc<Self>, id: VoiceModelId, emit: F) -> Result<(), String>
     where

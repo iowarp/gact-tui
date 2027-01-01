@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { forgetAccessKey, readAccessKey, storeAccessKey } from '@/lib/transport/access-key-store';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 
 async function invokeCredential<T>(command: string, input: Record<string, string>): Promise<T> {
@@ -12,21 +13,24 @@ async function invokeCredential<T>(command: string, input: Record<string, string
   }
 }
 
-/** Read a connection token from the installed app's operating-system credential store. */
+/**
+ * Read a connection token from the installed app's operating-system credential store; in a
+ * browser, from this tab's storage.
+ */
 export async function readConnectionCredential(endpoint: string): Promise<string | undefined> {
-  if (!inTauri()) return undefined;
+  if (!inTauri()) return readAccessKey(endpoint);
   return (await invokeCredential<string | null>('credential_read', { endpoint })) ?? undefined;
 }
 
-/** Save a connection token in the installed app's operating-system credential store. */
+/** Save a connection token where {@link readConnectionCredential} finds it. */
 export async function storeConnectionCredential(endpoint: string, secret: string): Promise<void> {
-  if (!inTauri()) return;
+  if (!inTauri()) return storeAccessKey(endpoint, secret);
   await invokeCredential('credential_store', { endpoint, secret });
 }
 
-/** Delete a connection token from the installed app's operating-system credential store. */
+/** Delete a connection token from where {@link storeConnectionCredential} put it. */
 export async function deleteConnectionCredential(endpoint: string): Promise<void> {
-  if (!inTauri()) return;
+  if (!inTauri()) return forgetAccessKey(endpoint);
   await invokeCredential('credential_delete', { endpoint });
 }
 

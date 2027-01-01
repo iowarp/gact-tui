@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
+  agentHeaders,
   agentUrl,
   apiJson,
   composerInput,
@@ -78,7 +79,10 @@ async function accepted(request: APIRequestContext): Promise<string> {
 let mine = '';
 // The journeys share one CLIO, and the next one starts with no plugin of the person's own.
 test.afterEach(async ({ request }) => {
-  if (mine) await request.delete(`${agentUrl}/v1/plugins/mine?ref=${encodeURIComponent(mine)}`);
+  if (mine)
+    await request.delete(`${agentUrl}/v1/plugins/mine?ref=${encodeURIComponent(mine)}`, {
+      headers: agentHeaders,
+    });
 });
 
 test('a flow and a run are named with @, and a command writes a draft', async ({
@@ -146,7 +150,9 @@ test('a flow and a run are named with @, and a command writes a draft', async ({
   await expect(page.getByText(/denies run_flow in this conversation/u).first()).toBeVisible(TURN);
   await expect(input).toContainText('now the');
   await shot(page, 'denied-1440');
-  await request.delete(`${agentUrl}/v1/policies/${encodeURIComponent(rule.policy.id)}`);
+  await request.delete(`${agentUrl}/v1/policies/${encodeURIComponent(rule.policy.id)}`, {
+    headers: agentHeaders,
+  });
   await input.fill('');
 
   // A plugin that cannot list says why, and the rest of the menu is there.
