@@ -276,6 +276,11 @@ async function ensureTerm(entry: EmbeddedTerminalEntry): Promise<Terminal> {
     if (term.modes.bracketedPasteMode) entry.shell.pastes = true;
   });
   term.parser.registerOscHandler(133, (mark) => followMark(entry, term, mark));
+  // ConPTY draws its screen anew for a new size, so the line of the old prompt says nothing.
+  term.onResize(() => {
+    entry.shell.reads?.dispose();
+    entry.shell.reads = undefined;
+  });
   entry.term = term;
   entry.fitAddon = fitAddon;
   return term;

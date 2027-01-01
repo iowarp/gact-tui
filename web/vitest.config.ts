@@ -26,6 +26,7 @@ const domContracts = [
   'src/components/clio/viewer-registry.test.ts',
   'src/lib/legacy-credential-storage.test.ts',
   'src/tauri/ssh-transport-attachment.test.ts',
+  'src/tauri/terminal-prompt-marks.test.ts',
 ];
 
 export default defineConfig({
