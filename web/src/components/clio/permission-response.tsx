@@ -5,9 +5,11 @@ import {
   BotIcon,
   ClockIcon,
   FileCode2Icon,
+  FolderCheckIcon,
   FolderLockIcon,
   KeyRoundIcon,
   ShieldAlertIcon,
+  ShieldIcon,
   ShieldQuestionIcon,
   UserRoundIcon,
 } from 'lucide-react';
@@ -40,6 +42,8 @@ import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
 
 const LIMIT_ICONS = {
+  instead: <FolderCheckIcon />,
+  administrator: <ShieldIcon />,
   open: <FolderLockIcon />,
   tickets: <KeyRoundIcon />,
   later: <ClockIcon />,

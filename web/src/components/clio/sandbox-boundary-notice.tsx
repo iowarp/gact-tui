@@ -1,15 +1,20 @@
-import { useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { FolderCheckIcon, ShieldAlertIcon } from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { Tag } from './primitives/tag';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@clio/view-kit/react/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { PresentationNavigation } from './presentation-navigation';
 import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { setFolderGrant, useFolderGrants } from './sandbox-boundary-grants';
 import { useWorkspaceFolders } from './workspace-folders';
-import type { SandboxBoundary } from './sandbox-boundary';
+import { boundaryKey, type SandboxBoundary } from './sandbox-boundary';
 import { workspaceRefusal } from '@/lib/workspace-limits';
 import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
@@ -252,20 +257,39 @@ function BlockedCallNotice({
   );
 }
 
-/** The sandbox boundaries a turn's calls ran into, one per blocked folder set. */
-export function TurnSandboxNotices({ boundaries }: { boundaries: SandboxBoundary[] }) {
-  const seen = new Set<string>();
-  const unique = boundaries.filter((boundary) => {
-    const key = `${boundary.kind}:${boundary.request_roots.join('|') || boundary.message}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  if (!unique.length) return null;
+const SaidByTurn = createContext<ReadonlySet<string>>(new Set());
+
+/** Around a turn whose notices say `boundaries`, so that no call's row says them again. */
+export function TurnSaysBoundaries({
+  boundaries,
+  children,
+}: {
+  boundaries: readonly SandboxBoundary[];
+  children: ReactNode;
+}) {
+  const keys = JSON.stringify(boundaries.map(boundaryKey));
+  const said = useMemo(() => new Set(JSON.parse(keys) as string[]), [keys]);
+  return <SaidByTurn value={said}>{children}</SaidByTurn>;
+}
+
+/** Whether the turn around this call already says `boundary`. */
+// oxlint-disable-next-line react/only-export-components
+export function useSaidByTurn(boundary: SandboxBoundary | undefined): boolean {
+  const said = useContext(SaidByTurn);
+  return boundary !== undefined && said.has(boundaryKey(boundary));
+}
+
+/** The sandbox boundaries a part of a turn is the first to run into, each said there once. */
+export function TurnSandboxNotices({ boundaries }: { boundaries: readonly SandboxBoundary[] }) {
+  if (!boundaries.length) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2" data-slot="turn-sandbox-notices">
-      {unique.map((boundary, index) => (
-        <SandboxBoundaryNotice key={index} boundary={boundary} placement="message" />
+      {boundaries.map((boundary) => (
+        <SandboxBoundaryNotice
+          key={boundaryKey(boundary)}
+          boundary={boundary}
+          placement="message"
+        />
       ))}
     </div>
   );

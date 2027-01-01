@@ -77,6 +77,25 @@ export function blockedProgram(command: unknown): string | undefined {
   return (script ?? words[0])?.split(/[\\/]/u).pop() || undefined;
 }
 
+/** What is the same boundary for a person: one refusal of a workspace, one blocked folder set. */
+export function boundaryKey({ kind, facts, message, request_roots }: SandboxBoundary): string {
+  if (workspaceRefusal(kind, facts)) return kind;
+  return `${kind}:${request_roots.join('|') || message}`;
+}
+
+/** For each group of a turn's calls, the boundaries that no call before it ran into. */
+export function newBoundaries(groups: readonly (readonly ToolInvocation[])[]): SandboxBoundary[][] {
+  const said = new Set<string>();
+  return groups.map((tools) =>
+    tools.flatMap((tool) => {
+      const boundary = toolSandboxBoundary(tool);
+      if (!boundary || said.has(boundaryKey(boundary))) return [];
+      said.add(boundaryKey(boundary));
+      return [boundary];
+    }),
+  );
+}
+
 /** Why a call did not run when its workspace runs no programs, for the person. */
 export function toolWorkspaceRefusal(tool: ToolInvocation) {
   const boundary = sandboxBoundary(tool.output);

@@ -6661,8 +6661,8 @@ msgid "A key or sign-in you make or save again while a program runs can be read 
 msgstr "このLinuxカーネルは5.19より古いため、プログラムの実行中に作成または再保存した鍵やサインイン情報は、そのプログラムが終了するまで読み取られる可能性があります。新しいカーネルではこれを防げます。"
 
 #: src/lib/workspace-limits.ts
-msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
-msgstr "このワークスペースにはホームフォルダーが含まれるため、プログラムの実行中に作成または再保存した鍵やサインイン情報は、そのプログラムに読み取られる可能性があります。避けるには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder."
+msgstr "このワークスペースにはホームフォルダーが含まれるため、プログラムの実行中に作成または再保存した鍵やサインイン情報は、そのプログラムに読み取られる可能性があります。"
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
@@ -8344,6 +8344,10 @@ msgstr "領域を調整"
 msgid "Admin"
 msgstr "管理者"
 
+#: src/lib/workspace-limits.ts
+msgid "Administrator"
+msgstr "管理者"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Administrator contact email"
 msgstr "管理者連絡先メールアドレス"
@@ -9210,6 +9214,10 @@ msgstr "実行中の割り当ては、先にキャンセルされて確定され
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
 msgstr "追加されたステップ"
+
+#: src/lib/workspace-limits.ts
+msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
+msgstr "このコンピューターの管理者は、より強力なサンドボックスに必要なユーザー名前空間の作成をプログラムに許可できます（{command}、Ubuntu 23.10以降では{ubuntu}も）。その後、{agent}を再起動してください。"
 
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
@@ -54352,10 +54360,6 @@ msgstr "保護するには、kinitの前に{command}を実行するか、管理�
 msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
 msgstr "保護するには、kinitの前にKRB5CCNAMEをDIR:とどのワークスペースにも含まれない自分のフォルダーに設定するか、管理者にkrb5.confでKCMまたはKEYRINGキャッシュを設定してもらってください。"
 
-#: src/lib/workspace-limits.ts
-msgid "To keep these closed, use a folder inside your home folder as the workspace."
-msgstr "保護するには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
-
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "任意のコンピューターとのライブ音声・ビデオ接続の開始"
@@ -56465,6 +56469,10 @@ msgstr "* はワイルドカードとして使えます。1つのポートだけ
 msgid "Use a focused reading column or give tables and diagrams more room."
 msgstr "読みやすい列幅にするか、表や図により広いスペースを使います。"
 
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
+msgstr "ホームフォルダー内のフォルダーをワークスペースとして使ってください。鍵やサインイン情報は読み取られなくなります。"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on {agent}'s computer"
 msgstr "{agent}のコンピューターのフォルダーを使用"
@@ -58111,6 +58119,10 @@ msgstr "許可する内容"
 msgid "What you can ask it"
 msgstr "依頼できること"
 
+#: src/lib/workspace-limits.ts
+msgid "What you can do"
+msgstr "できること"
+
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"
 msgstr "行ったこと、期待した結果、実際の結果"
@@ -59222,10 +59234,6 @@ msgstr "設定で保管庫を暗号化することもできます。"
 #: src/lib/workspace-limits.ts
 msgid "You can also install the stronger sandbox with {command} and restart {agent}."
 msgstr "{command}でより強力なサンドボックスをインストールし、{agent}を再起動することもできます。"
-
-#: src/lib/workspace-limits.ts
-msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
-msgstr "より強力なサンドボックスに必要なユーザー名前空間の作成をこのコンピューターのプログラムに許可し（{command}、Ubuntu 23.10以降では{ubuntu}も）、{agent}を再起動することもできます。"
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."

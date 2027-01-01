@@ -6660,8 +6660,8 @@ msgid "A key or sign-in you make or save again while a program runs can be read 
 msgstr "A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that."
 
 #: src/lib/workspace-limits.ts
-msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
-msgstr "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder."
+msgstr "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
@@ -8343,6 +8343,10 @@ msgstr "Adjust region"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/lib/workspace-limits.ts
+msgid "Administrator"
+msgstr "Administrator"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Administrator contact email"
 msgstr "Administrator contact email"
@@ -9209,6 +9213,10 @@ msgstr "An active assignment is cancelled and settled first. The linked assignme
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
 msgstr "An added step"
+
+#: src/lib/workspace-limits.ts
+msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
+msgstr "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agentNameType, select, common {the agent} other {{agent}}}."
 
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
@@ -54351,10 +54359,6 @@ msgstr "To keep it closed, run {command} before kinit, or have your administrato
 msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
 msgstr "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
 
-#: src/lib/workspace-limits.ts
-msgid "To keep these closed, use a folder inside your home folder as the workspace."
-msgstr "To keep these closed, use a folder inside your home folder as the workspace."
-
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "To open live audio and video connections to any computer"
@@ -56464,6 +56468,10 @@ msgstr "Use * as a wildcard. Add :port to match one port, like github.com:22 or 
 msgid "Use a focused reading column or give tables and diagrams more room."
 msgstr "Use a focused reading column or give tables and diagrams more room."
 
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
+msgstr "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on {agent}'s computer"
 msgstr "Use a folder on {agentNameType, select, common {the agent} other {{agent}}}'s computer"
@@ -58110,6 +58118,10 @@ msgstr "What you allow"
 msgid "What you can ask it"
 msgstr "What you can ask it"
 
+#: src/lib/workspace-limits.ts
+msgid "What you can do"
+msgstr "What you can do"
+
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"
 msgstr "What you did, what you expected and what you saw"
@@ -59221,10 +59233,6 @@ msgstr "You can also encrypt the vault in Settings."
 #: src/lib/workspace-limits.ts
 msgid "You can also install the stronger sandbox with {command} and restart {agent}."
 msgstr "You can also install the stronger sandbox with {command} and restart {agentNameType, select, common {the agent} other {{agent}}}."
-
-#: src/lib/workspace-limits.ts
-msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
-msgstr "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agentNameType, select, common {the agent} other {{agent}}}."
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
