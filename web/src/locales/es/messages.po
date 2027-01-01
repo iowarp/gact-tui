@@ -314,6 +314,11 @@ msgstr "{0, plural, one {# sesión hija} other {# sesiones hijas}}"
 msgid "{0, plural, one {# cited by} other {# cited by}}"
 msgstr "{0, plural, one {citado # vez} other {citado # veces}}"
 
+#. placeholder {0}: lines.length
+#: src/components/clio/csv-view.tsx
+msgid "{0, plural, one {# comment line before the table} other {# comment lines before the table}}"
+msgstr "{0, plural, one {# línea de comentario antes de la tabla} other {# líneas de comentario antes de la tabla}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -17733,10 +17738,6 @@ msgstr "CSV (conjunto de datos completo)"
 #: ../packages/view-kit/src/a2ui/a2ui-map.tsx
 msgid "CSV data"
 msgstr "Datos CSV"
-
-#: src/components/clio/csv-view.tsx
-msgid "CSV parse log"
-msgstr "Registro de análisis CSV"
 
 #: src/components/clio/csv-view.tsx
 msgid "CSV parse log ({count})"

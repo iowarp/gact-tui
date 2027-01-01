@@ -38,6 +38,10 @@ UI aren't tracked.
 
 ### Fixed
 
+- A CSV that begins with comment lines (`#`, `%`, `//`) opens as its table: the comments are counted
+  below it and can be read there. Semicolons, tabs and bars are found as separators, and `.tsv`
+  files open as tables too. Cells show their digits as the file has them, without thousands
+  separators, so a year is 1958 and a station stays 007.
 - On Windows, a command the agent runs can no longer read the memory of the desktop app, which
   holds the server's access key, or end the app.
 - A plugin's page that names a property with no value in a call (`{ face: picked.face }` with

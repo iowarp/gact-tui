@@ -28,14 +28,14 @@ export function textFileFormat(name: string, mediaType = ''): TextFileFormat {
   if (extension === 'json') return 'json';
   if (extension === 'md' || extension === 'markdown') return 'markdown';
   if (extension === 'html' || extension === 'htm') return 'html';
-  if (extension === 'csv') return 'csv';
+  if (extension === 'csv' || extension === 'tsv') return 'csv';
   if (!['text', 'plain', 'plaintext'].includes(String(languageForPath(name)))) return 'source';
   const type = mediaType.split(';', 1)[0].trim().toLowerCase();
   if (type === NOTEBOOK_MEDIA_TYPE) return 'notebook';
   if (type === 'application/json' || type.endsWith('+json')) return 'json';
   if (type === 'text/markdown' || type === 'text/x-markdown') return 'markdown';
   if (type === 'text/html') return 'html';
-  if (type === 'text/csv') return 'csv';
+  if (type === 'text/csv' || type === 'text/tab-separated-values') return 'csv';
   return 'source';
 }
 
