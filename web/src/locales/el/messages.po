@@ -34069,6 +34069,10 @@ msgid "One of the first {cap}, brought in unless you untick it"
 msgstr "Ένα από τα πρώτα {cap}· συμπεριλαμβάνεται εκτός αν το αποεπιλέξετε"
 
 #: src/lib/plugin-card-text.ts
+msgid "One part, {name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out."
+msgstr "Ένα μέρος, {name}, εκτελείται στο ίδιο sandbox με τις εντολές του πράκτορα. Μπορεί να διαβάσει ό,τι διαβάζουν και εκείνες, και η αναζήτηση του ονόματος ενός υπολογιστή θα μπορούσε να διαρρεύσει κάτι."
+
+#: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."
 msgstr "Ένα μέρος του, {name}, εκτελείται με τη δική σας πρόσβαση σε αυτόν τον υπολογιστή. Μπορεί να διαβάζει, να αλλάζει και να στέλνει ό,τι μπορείτε κι εσείς, πέρα από όσα αναφέρονται εδώ."
 
