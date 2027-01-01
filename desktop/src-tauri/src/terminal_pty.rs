@@ -591,17 +591,66 @@ mod tests {
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     const SHELLS: &[&str] = &["bash"];
 
-    /// Reads until `text` came after the first `from` bytes, answering where the cursor is:
-    /// ConPTY waits for that before it shows anything.
+    /// What the command prints, and the command line itself does not hold.
+    const RESULT: &str = "r37035";
+
+    /// A command that prints [`RESULT`] and the version of the shell that ran it.
+    fn command_for(shell: &str) -> &'static str {
+        if shell.contains("cmd") {
+            "set /a n=12345*3 >nul & call echo r%n% cmd on & ver\r"
+        } else if shell.contains("pwsh") || shell.contains("powershell") {
+            "echo \"r$(12345*3) PowerShell $($PSVersionTable.PSVersion)\"\r"
+        } else {
+            "echo r$((12345*3)) bash $BASH_VERSION zsh $ZSH_VERSION\r"
+        }
+    }
+
+    /// The prompt marks (`A`, `B`) and run marks (`C`) in the output, in order, and the
+    /// text a terminal shows: everything but the escape sequences.
+    fn read_output(output: &str) -> (Vec<char>, String) {
+        let (mut marks, mut shown) = (Vec::new(), String::new());
+        let mut rest = output;
+        while let Some(at) = rest.find('\x1b') {
+            shown.push_str(&rest[..at]);
+            rest = &rest[at + 1..];
+            if let Some(body) = rest.strip_prefix(']') {
+                let end = body.find(['\x07', '\x1b']).unwrap_or(body.len());
+                if let Some(mark) = body[..end].strip_prefix("133;") {
+                    marks.extend(mark.chars().next());
+                }
+                rest = body[end..]
+                    .strip_prefix('\x07')
+                    .or_else(|| body[end..].strip_prefix("\x1b\\"))
+                    .unwrap_or(&body[end..]);
+            } else if let Some(body) = rest.strip_prefix('[') {
+                let end = body.find(|c: char| ('@'..='~').contains(&c));
+                rest = end.map_or("", |end| &body[end + 1..]);
+            } else {
+                let mut after = rest.chars();
+                after.next();
+                rest = after.as_str();
+            }
+        }
+        shown.push_str(rest);
+        (marks, shown)
+    }
+
+    /// Reads until `done` holds for what came after the first `from` bytes, answering where
+    /// the cursor is: ConPTY waits for that before it shows anything.
     fn read_until(
         output: &mpsc::Receiver<Vec<u8>>,
         writer: &mut dyn Write,
         seen: &mut String,
         from: usize,
-        text: &str,
+        limit: Duration,
+        done: impl Fn(&[char], &str) -> bool,
     ) -> bool {
-        let deadline = Instant::now() + Duration::from_secs(60);
-        while !seen[from..].contains(text) {
+        let deadline = Instant::now() + limit;
+        loop {
+            let (marks, shown) = read_output(&seen[from..]);
+            if done(&marks, &shown) {
+                return true;
+            }
             let left = deadline.saturating_duration_since(Instant::now());
             let Ok(chunk) = output.recv_timeout(left) else {
                 return false;
@@ -612,15 +661,21 @@ mod tests {
             }
             seen.push_str(&chunk);
         }
-        true
     }
 
-    /// The marks cross the real shell and the real pty, before the first prompt and after
-    /// a command. Without them the app would type into whatever runs.
+    /// A line in the log of a passing run too, which `println!` would hide.
+    fn say(line: &str) {
+        let _ = writeln!(std::io::stdout(), "\n[prompt marks] {line}");
+    }
+
+    /// Each shell, started through the pty as the app starts it: it marks its prompt, runs
+    /// a command, marks the next prompt, and shows nothing of the marks. Without them the
+    /// app would type into whatever runs.
     #[test]
     fn every_shell_marks_its_prompt() {
         let scripts = std::env::temp_dir().join(format!("clio-shell-{}", std::process::id()));
         let cwd = std::env::temp_dir();
+        let mut failed = Vec::new();
         for shell in SHELLS {
             let (spawned, marks) =
                 spawn_shell(&cwd, 100, 30, Some(shell), Some(&scripts)).expect(shell);
@@ -640,20 +695,56 @@ mod tests {
                     }
                 }
             });
-            // PowerShell marks where it reads a line, cmd both ends of its prompt.
-            let mark = if cfg!(windows) { "]133;B" } else { "]133;A" };
+            let writer = writer.as_mut();
+            let minute = Duration::from_secs(60);
+            let waits = |marks: &[char]| matches!(marks.last(), Some('A' | 'B'));
             let mut seen = String::new();
-            let first = read_until(&output, writer.as_mut(), &mut seen, 0, mark);
+            let first = read_until(&output, writer, &mut seen, 0, minute, |marks, _| {
+                waits(marks)
+            });
+            // The rest of the prompt, so what follows is the command's.
+            let pause = Duration::from_millis(500);
+            read_until(&output, writer, &mut seen, 0, pause, |_, _| false);
             let from = seen.len();
             let _ = writer
-                .write_all(b"echo done\r")
+                .write_all(command_for(shell).as_bytes())
                 .and_then(|()| writer.flush());
-            let second = first && read_until(&output, writer.as_mut(), &mut seen, from, mark);
+            let again = first
+                && read_until(&output, writer, &mut seen, from, minute, |marks, shown| {
+                    waits(marks) && shown.contains(RESULT)
+                });
+            read_until(&output, writer, &mut seen, from, pause, |_, _| false);
             let _ = child.kill();
             drop(master);
             let _ = child.wait();
-            assert!(first && second, "{shell} marked no prompt: {seen:?}");
+
+            let (started, _) = read_output(&seen[..from]);
+            let (after, answered) = read_output(&seen[from..]);
+            let (_, shown) = read_output(&seen);
+            let hidden = !shown.contains("133;");
+            // cmd and the bash 3.2 of macOS cannot say that they run a line.
+            let must_say_run = !shell.contains("cmd") && !shell.contains("bash");
+            let says_run = after.contains(&'C');
+            let version = answered
+                .split(RESULT)
+                .nth(1)
+                .unwrap_or("")
+                .split_whitespace()
+                .take(7)
+                .collect::<Vec<_>>()
+                .join(" ");
+            let ok = first && again && hidden && (says_run || !must_say_run);
+            say(&format!(
+                "{shell}: {} | first prompt marked: {first} {started:?} | command ran and the \
+                 next prompt marked: {again} {after:?} | marks invisible: {hidden} | {version}",
+                if ok { "ok" } else { "FAILED" }
+            ));
+            say(&format!("{shell}: output {seen:?}"));
+            if !ok {
+                failed.push(*shell);
+            }
         }
         let _ = std::fs::remove_dir_all(scripts);
+        assert!(failed.is_empty(), "no usable prompt marks: {failed:?}");
     }
 }
