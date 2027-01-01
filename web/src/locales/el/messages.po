@@ -25517,6 +25517,10 @@ msgstr "Εκδόθηκε από: {issuer}"
 msgid "Issued to: {subject}"
 msgstr "Εκδόθηκε για: {subject}"
 
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "Αυτή και μια άλλη συμπεριφορά άλλαζαν συνεχώς ό,τι είχε ελέγξει η άλλη."
+
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
 msgstr "Εμφανίζεται μόλις ξεκινήσει η ροή."

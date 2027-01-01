@@ -25517,6 +25517,10 @@ msgstr "Emitido por: {issuer}"
 msgid "Issued to: {subject}"
 msgstr "Emitido para: {subject}"
 
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "Este comportamiento y otro cambiaban una y otra vez lo que el otro ya había comprobado."
+
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
 msgstr "Aparece cuando el flujo comienza."

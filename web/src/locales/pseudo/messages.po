@@ -25500,6 +25500,10 @@ msgstr ""
 msgid "Issued to: {subject}"
 msgstr ""
 
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr ""
+
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
 msgstr ""

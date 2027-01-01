@@ -25516,6 +25516,10 @@ msgstr "Issued by: {issuer}"
 msgid "Issued to: {subject}"
 msgstr "Issued to: {subject}"
 
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "It and another behavior kept changing what the other had checked."
+
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
 msgstr "It appears once the flow starts."
