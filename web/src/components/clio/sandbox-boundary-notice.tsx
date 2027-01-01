@@ -18,13 +18,17 @@ const folderName = (path: string) => path.split(/[\\/]/u).filter(Boolean).at(-1)
 /** A call row's Blocked tag, in the row's fixed badge column; the explanation on hover. */
 export function SandboxBoundaryBadge({ boundary }: { boundary: SandboxBoundary }) {
   const folders = boundary.request_roots.map(folderName).join(', ');
-  const words = boundary.kind === 'elevation_required' ? t`Admin` : t`Blocked`;
+  const notStarted = boundary.kind === 'fence_start_failed';
+  const words =
+    boundary.kind === 'elevation_required' ? t`Admin` : notStarted ? t`Not run` : t`Blocked`;
   const name =
     boundary.kind === 'elevation_required'
       ? t`Needs administrator rights`
-      : folders
-        ? t`Sandbox: ${folders}`
-        : t`Sandbox`;
+      : notStarted
+        ? t`The sandbox did not start`
+        : folders
+          ? t`Sandbox: ${folders}`
+          : t`Sandbox`;
   return (
     <TooltipProvider>
       <Tooltip>
@@ -50,6 +54,7 @@ export function SandboxBoundaryBadge({ boundary }: { boundary: SandboxBoundary }
 /** Words for what the sandbox did, always shown with the icon (never the icon alone). */
 function headline(boundary: SandboxBoundary): string {
   if (boundary.kind === 'elevation_required') return t`Needs administrator rights`;
+  if (boundary.kind === 'fence_start_failed') return t`The sandbox did not start`;
   const folders = boundary.request_roots.map(folderName).join(', ');
   if (boundary.confidence !== 'confirmed') return t`May have been blocked by the sandbox`;
   return folders ? t`Blocked by the sandbox: ${folders}` : t`Blocked by the sandbox`;
