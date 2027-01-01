@@ -1694,18 +1694,6 @@ export type ProfileId = string;
  */
 export type Reason5 = string;
 /**
- * Deterministic percentage of seats assigned to the canary ring.
- */
-export type CanaryPercent = number;
-/**
- * Deterministic percentage of seats assigned to the pilot ring.
- */
-export type PilotPercent = number;
-/**
- * Optional rollout ring required for seats enrolled under this profile.
- */
-export type RingRequired = ('canary' | 'pilot' | 'general') | null;
-/**
  * Canonical schema identifier for CLIO policy profiles.
  */
 export type SchemaId = 'clio.policy_profile.v1';
@@ -3833,7 +3821,6 @@ export interface PolicyProfile {
   profile_id: ProfileId;
   provenance?: ProvenancePolicy;
   reason?: Reason5;
-  rollout?: RolloutPolicy;
   schema_id?: SchemaId;
   security?: SecurityGovernancePolicy;
   telemetry?: TelemetryPolicy;
@@ -3866,21 +3853,6 @@ export interface ByClassification {
 export interface ProvenancePolicy {
   agentic?: AgenticProvenancePolicy;
   artifacts?: ArtifactProvenancePolicy;
-}
-/**
- * Gradual rollout ring configuration for institutional deployments.
- */
-export interface RolloutPolicy {
-  canary_percent?: CanaryPercent;
-  cohort_overrides?: CohortOverrides;
-  pilot_percent?: PilotPercent;
-  ring_required?: RingRequired;
-}
-/**
- * Explicit cohort-to-ring assignments overriding hash bucketing.
- */
-export interface CohortOverrides {
-  [k: string]: 'canary' | 'pilot' | 'general' | undefined;
 }
 /**
  * OS sandbox, hook, and secret-storage enforcement rules.
