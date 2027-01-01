@@ -7,6 +7,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
 import {
+  expectPluginUpdate,
   openPluginTabHere,
   settlePluginUpdate,
   usePluginMistakes,
@@ -62,7 +63,10 @@ function PluginUpdateNotice({
   const file = { ref, ...(workspaceId ? { workspace_id: workspaceId } : {}) };
   const undo = useMutation({
     mutationFn: () => repository.undoPluginFile(file),
-    onSuccess: () => settlePluginUpdate(sessionId, ref, { wentBack: true }),
+    // The service tells of the way back as it does of any change, perhaps before it answers.
+    onMutate: () => expectPluginUpdate(sessionId, ref, true),
+    onError: () => expectPluginUpdate(sessionId, ref, false),
+    onSuccess: () => settlePluginUpdate(sessionId, ref),
   });
   const Icon = changed ? PencilLineIcon : AppWindowIcon;
   const said = undo.isError
