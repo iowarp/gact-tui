@@ -8,6 +8,12 @@ UI aren't tracked.
 
 ### Added
 
+- A plugin's tab that reads the answers aloud or listens is there in a new conversation before its
+  first message, and what is said to it is sent as that message. A canvas enlarged over the new
+  conversation stays over the conversation it becomes.
+- A canvas enlarged over the conversation shows what the conversation asks at its top: a question
+  whether the agent may run a command no longer waits out of sight.
+- The field of a plugin's key has an eye that shows what was typed.
 - HDF5 files open in the viewer of the `hdf5` plugin. It does what the built-in one did, and: it
   opens artifacts and attached files too, the agent can look at it, a person can comment on a
   region of it, PNG, NumPy, TIFF and CSV are under Download, and the settings of its plots
@@ -23,6 +29,9 @@ UI aren't tracked.
 
 ### Fixed
 
+- A plugin's page that names a property with no value in a call (`{ face: picked.face }` with
+  nothing picked) is no longer refused with "must be a JSON value".
+- A question about a plugin calls it what its card does, not its id read as words.
 - Typing `@run.h5::/` on a file that holds a table of records no longer closes the workspace.
 
 ### Changed
