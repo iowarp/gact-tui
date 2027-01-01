@@ -53107,7 +53107,7 @@ msgstr "Αυτή η κλήση ολοκληρώθηκε χωρίς να ξεκι
 
 #: src/components/clio/access-key-dialog.tsx
 msgid "This is not the access key of this {product}."
-msgstr "Αυτό δεν είναι το κλειδί πρόσβασης αυτού του {product}."
+msgstr "Αυτό δεν είναι το κλειδί πρόσβασης αυτής της εγκατάστασης: {product}."
 
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."
@@ -54101,7 +54101,7 @@ msgstr "Token"
 
 #: src/components/clio/connect-address.tsx
 msgid "Token kept until this tab is closed."
-msgstr "Το διακριτικό διατηρείται μέχρι να κλείσετε αυτή την καρτέλα."
+msgstr "Το token διατηρείται μέχρι να κλείσετε αυτή την καρτέλα."
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Token limit"
