@@ -35,7 +35,7 @@ import { SettingsSectionHeading } from './settings-section-heading';
  * Settings › App › Organization Hub:
  * Admin-only view shown when connected to a CLIO Hub server. Hosts the
  * 5-step organization policy wizard & deployment pack exporter alongside
- * Hub enrollment and organization telemetry status.
+ * organization telemetry status.
  */
 export function HubAdminSettings() {
   const repository = useRepository();
@@ -186,15 +186,15 @@ export function HubAdminSettings() {
         </div>
       </div>
 
-      {/* Enrollment & Org Telemetry */}
+      {/* Organization telemetry */}
       <SettingsGroupLabel
-        info={t`Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers.`}
+        info={t`Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by managed computers.`}
       >
-        {t`Enrollment and organization telemetry`}
+        {t`Organization telemetry`}
       </SettingsGroupLabel>
 
       <SettingsRow
-        description={t`Address where enrolled computers fetch policy updates and send summary-only operational telemetry.`}
+        description={t`Address where managed computers send summary-only operational telemetry.`}
         title={t`Hub address`}
       >
         <span className="max-w-full truncate font-mono text-xs text-muted-foreground">
@@ -214,7 +214,7 @@ export function HubAdminSettings() {
       </SettingsRow>
 
       <SettingsRow
-        description={t`Opt-in, privacy-cleaned support bundles received from enrolled computers.`}
+        description={t`Opt-in, privacy-cleaned support bundles received from managed computers.`}
         title={t`Received support bundles`}
       >
         <StatusIndicator
@@ -238,7 +238,7 @@ export function HubAdminSettings() {
           </SettingsGroupLabel>
 
           <SettingsRow
-            description={t`Default data classification applied to new workspaces on enrolled computers.`}
+            description={t`Default data classification applied to new workspaces on managed computers.`}
             title={t`Workspace classification`}
           >
             <span className="text-sm text-foreground">
@@ -260,7 +260,7 @@ export function HubAdminSettings() {
           {lockedEntries.length > 0 ? (
             <>
               <SettingsGroupLabel
-                info={t`Settings locked by ${ph({ org: orgName })} on enrolled computers.`}
+                info={t`Settings locked by ${ph({ org: orgName })} on managed computers.`}
               >
                 {t`Locked settings`}
               </SettingsGroupLabel>
