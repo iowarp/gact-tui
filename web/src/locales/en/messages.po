@@ -6774,6 +6774,10 @@ msgstr "A plugin’s behavior stopped this"
 msgid "A plugin's view was not shown"
 msgstr "A plugin's view was not shown"
 
+#: src/lib/health-messages.ts
+msgid "A policy could not be read, so nothing in it applies."
+msgstr "A policy could not be read, so nothing in it applies."
+
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
@@ -6862,6 +6866,10 @@ msgstr "A script, {caller}"
 #: src/components/clio/session-behavior-options.ts
 msgid "A second AI agent reviews tool calls."
 msgstr "A second AI agent reviews tool calls."
+
+#: src/lib/health-messages.ts
+msgid "A second policy was ignored, because another one on this computer applies."
+msgstr "A second policy was ignored, because another one on this computer applies."
 
 #: src/lib/plugin-card-text.ts
 msgid "A secret you give it, {secret}, given to its program {programs}"
@@ -7271,6 +7279,10 @@ msgstr "About telemetry receiver"
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "About the locked sign-in vault"
 msgstr "About the locked sign-in vault"
+
+#: src/components/clio/policy-notices.tsx
+msgid "About the managed policy"
+msgstr "About the managed policy"
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "About the receiving folder"
@@ -13879,6 +13891,10 @@ msgstr "Client updated and catalog refreshed."
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Client updated; no new models found. New models may need an official {company} client update."
+
+#: src/lib/health-messages.ts
+msgid "CLIO_MANAGED_POLICY_PATH was ignored, because this computer has a managed policy."
+msgstr "CLIO_MANAGED_POLICY_PATH was ignored, because this computer has a managed policy."
 
 #: ../packages/view-kit/src/react/option-picker.tsx
 msgctxt "menu key hint"
@@ -28954,6 +28970,10 @@ msgstr "Managed by your organization's policy."
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Managed by your organization's secret-storage policy."
 msgstr "Managed by your organization's secret-storage policy."
+
+#: src/lib/health-integration-title.ts
+msgid "Managed policy"
+msgstr "Managed policy"
 
 #: src/offline-review.tsx
 msgid "Manifest"
@@ -50847,6 +50867,10 @@ msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} serv
 msgid "The managed {agent} service is unavailable."
 msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} service is unavailable."
 
+#: src/lib/health-messages.ts
+msgid "The managed policy of this computer needs attention."
+msgstr "The managed policy of this computer needs attention."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
 msgstr "The map and the table share one selection."
@@ -51076,6 +51100,10 @@ msgstr "The peers are set outside this app, so they can’t be changed here."
 #: src/lib/peers.ts
 msgid "The peers were set when {agent} was started, so they can’t be changed here."
 msgstr "The peers were set when {agentNameType, select, common {the agent} other {{agent}}} was started, so they can’t be changed here."
+
+#: src/lib/health-messages.ts
+msgid "The person who runs {agent} can change the managed policy, so it does not hold them to anything."
+msgstr "The person who runs {agent} can change the managed policy, so it does not hold them to anything."
 
 #: src/lib/variant-runs.ts
 msgid "The pick closed. {unused}"
@@ -59233,6 +59261,10 @@ msgstr "Your organization sets the peers for this service, so they can’t be ch
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
 msgstr "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
+
+#: src/lib/health-messages.ts
+msgid "Your organization's policy applies on this computer."
+msgstr "Your organization's policy applies on this computer."
 
 #: src/lib/credential-location.ts
 msgid "Your organization's policy blocks reading credentials from environment variables."

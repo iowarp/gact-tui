@@ -39,6 +39,7 @@ function knownTitles(): Record<string, string> {
     lm_provider: t`Language model provider`,
     managed_packages: t`Document tools`,
     mcp_launchers: t`Tool server launchers`,
+    managed_policy: t`Managed policy`,
     ripgrep: t`File search`,
     sandbox: t`Protected execution`,
     sandbox_conformance: t`Execution protection coverage`,
