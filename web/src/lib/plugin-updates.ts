@@ -87,6 +87,12 @@ export function dispatchPluginUpdateFrame(
   sessionId: string,
   { live = false }: { live?: boolean } = {},
 ): void {
+  // The stream connected, perhaps to a service started since: it says what is wrong now, and
+  // nothing when nothing is.
+  if (frame.eventName === 'stream.live' && mistakes.has(sessionId)) {
+    putMistakes(sessionId, NO_MISTAKES);
+    return;
+  }
   if (!live || frame.eventName !== 'session.updated') return;
   const read = pluginFilesUpdatedSchema.safeParse(decodeEventEnvelope(frame.data).payload);
   if (!read.success) return; // another reason
