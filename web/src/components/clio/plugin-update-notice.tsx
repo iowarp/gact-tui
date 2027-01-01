@@ -6,7 +6,13 @@ import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { viewPlace, viewTitle } from '@/lib/plugin-card-text';
-import { openPluginTabHere, settlePluginUpdate, usePluginUpdates } from '@/lib/plugin-updates';
+import {
+  openPluginTabHere,
+  settlePluginUpdate,
+  usePluginMistakes,
+  usePluginUpdates,
+} from '@/lib/plugin-updates';
+import { PluginMistakeNotice } from './plugin-mistake-notice';
 import { PluginChanges } from './plugin-review-dialog';
 import { PluginWindow } from './plugin-window';
 import { IconButton } from '@clio/view-kit/react/icon-button';
@@ -16,18 +22,27 @@ import { t } from '@lingui/core/macro';
 /**
  * A plugin of the conversation changed and is used in its new version, or one joined with a view:
  * said once above the message box, with what changed and the way back, and where its views are.
+ * So is a plugin file with a mistake, for as long as it has one.
  */
 export function PluginUpdateNotices({ sessionId }: { sessionId: string }) {
   const updates = usePluginUpdates(sessionId);
   const workspace = useLiveStore((state) => state.entities.sessions[sessionId]?.workspace_id);
-  return updates.map((update) => (
-    <PluginUpdateNotice
-      key={update.ref}
-      sessionId={sessionId}
-      update={update}
-      workspaceId={workspace}
-    />
-  ));
+  const mistakes = usePluginMistakes(sessionId);
+  return (
+    <>
+      {updates.map((update) => (
+        <PluginUpdateNotice
+          key={update.ref}
+          sessionId={sessionId}
+          update={update}
+          workspaceId={workspace}
+        />
+      ))}
+      {mistakes.map((mistake) => (
+        <PluginMistakeNotice key={mistake.ref} mistake={mistake} sessionId={sessionId} />
+      ))}
+    </>
+  );
 }
 
 function PluginUpdateNotice({

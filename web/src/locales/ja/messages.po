@@ -3952,6 +3952,10 @@ msgstr "{modelCount, plural, one {#個のモデル} other {#個のモデル}}"
 msgid "{models, plural, one {# model} other {# models}}"
 msgstr "{models, plural, one {#個のモデル} other {#個のモデル}}"
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{more, plural, one {See it and # more problem in My plugins} other {See it and # more problems in My plugins}}"
+msgstr "{more, plural, other {マイプラグインでこの問題と他の # 件を見る}}"
+
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
 msgstr "{n, plural, one {#件の{protocol}サーフェス} other {#件の{protocol}サーフェス}}"
@@ -5659,6 +5663,10 @@ msgstr "{title}を削除しました"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title}の詳細"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{title} has a problem"
+msgstr "{title} に問題があります"
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 #: src/components/clio/plugin-view/view-version.tsx
@@ -19011,6 +19019,7 @@ msgstr "ディスク容量の確認"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
+#: src/components/clio/plugin-mistake-notice.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/plugin-view/page-silent.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -25516,6 +25525,10 @@ msgstr "発行者: {issuer}"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Issued to: {subject}"
 msgstr "発行先: {subject}"
+
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "この自動動作と別の自動動作が、互いに確認済みの内容を変更し続けました。"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
@@ -33531,6 +33544,10 @@ msgstr "新しい内容を記録できません"
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Nothing now"
 msgstr "現在はなし"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "Nothing of it is in use until the file is fixed."
+msgstr "ファイルが修正されるまで、このプラグインは使用されません。"
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -44174,6 +44191,10 @@ msgstr "各ステップを確認する"
 msgid "See how your agent, computers, and services fit together."
 msgstr "エージェント、コンピューター、サービスがどのように連携しているかを確認します。"
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "See it in My plugins"
+msgstr "マイプラグインで見る"
+
 #: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "See its code"
@@ -51107,6 +51128,10 @@ msgstr "プラグインの変更はエージェントのシステムプロンプ
 msgid "the plugin could not give these rows."
 msgstr "プラグインがこれらの行を提供できませんでした。"
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The plugin file {place} has a problem"
+msgstr "プラグインファイル {place} に問題があります"
+
 #: src/routes/plugin-page.tsx
 msgid "The plugin that added this page may have been removed."
 msgstr "このページを追加したプラグインは削除された可能性があります。"
@@ -52248,6 +52273,10 @@ msgstr "使用中のバージョン"
 #: src/components/clio/plugin-update-notice.tsx
 msgid "The version that is used now, against the one before."
 msgstr "現在使用中のバージョンと前のバージョンの比較です。"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The version you accepted before stays in use until the file is fixed."
+msgstr "ファイルが修正されるまで、以前に承認したバージョンが引き続き使用されます。"
 
 #: src/hooks/use-open-view-runtime.ts
 msgid "The view could not be opened: {reason}"
