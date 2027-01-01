@@ -98,6 +98,7 @@ mod supervisor_types;
 mod supervisor_update_verify;
 mod terminal_pty;
 mod terminal_reader;
+mod terminal_shell;
 #[cfg(target_os = "macos")]
 mod text_substitution;
 mod tray;

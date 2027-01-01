@@ -9,7 +9,8 @@ UI aren't tracked.
 ### Added
 
 - In CLIO Desktop a shell command in a reply has Run in terminal beside Copy: it opens the
-  conversation's terminal and puts the command at the prompt. Enter stays yours.
+  conversation's terminal and puts the command at the prompt. Enter stays yours. While that
+  terminal runs something, in PowerShell and cmd too, the command goes to a new one.
 - Edit, on a message you sent: the text is edited in its place, and after one question the
   conversation goes back to before it and the edited message is sent.
 - Your prompts (Ctrl Shift H): the prompts you saved with Ctrl S, in every conversation, then the

@@ -16,6 +16,11 @@ const QUIET_FOR_LINES_MS = 2_000;
 /** A shell that prints nothing at all (an empty prompt) is taken to be ready after this. */
 const SILENT_MS = 5_000;
 
+/** A marked prompt is drawn in full once nothing more has come for this long. */
+const DRAWN_MS = 150;
+/** How long a shell may take to mark its first prompt: a profile can be slow. */
+const FIRST_MARK_MS = 10_000;
+
 /** Commands on their way to a tab: one each, so a second press never types it twice. */
 const waiting = new Map<string, string>();
 
@@ -23,10 +28,18 @@ const waiting = new Map<string, string>();
 const needsBracketedPaste = (command: string) => /[\n\t]/u.test(command);
 
 /** A program has the terminal, as far as the terminal itself knows. */
-function runsProgram({ term, marksItsPrompt }: EmbeddedTerminalEntry): boolean {
+function runsProgram({ line, shell, term }: EmbeddedTerminalEntry): boolean {
   if (!term) return false;
+  const { active } = term.buffer;
+  if (active.type === 'alternate' || shell.at === 'running') return true;
+  // Without marks: a shell that asks for bracketed paste does so only while it reads a line.
+  if (!shell.at) return shell.pastes && !term.modes.bracketedPasteMode;
+  // cmd prints its prompt before each line of a batch file too, and goes on below it.
   return (
-    term.buffer.active.type === 'alternate' || (marksItsPrompt && !term.modes.bracketedPasteMode)
+    !shell.saysStart &&
+    !line &&
+    shell.reads !== undefined &&
+    shell.reads.line !== active.baseY + active.cursorY
   );
 }
 
@@ -53,10 +66,13 @@ export function terminalForCommand(
 /** Whether the shell is there to take `command`, so nothing typed is lost or shown twice. */
 function atPrompt(entry: EmbeddedTerminalEntry, command: string, waitedMs: number): boolean {
   if (entry.status.kind !== 'running' || !entry.term?.element) return false;
+  if (entry.shell.at && runsProgram(entry)) return false;
   if (entry.term.modes.bracketedPasteMode) return true;
+  const silentMs = Date.now() - (entry.lastOutputAt ?? 0);
+  if (entry.shell.at) return silentMs > DRAWN_MS;
+  if (entry.shell.expected && waitedMs < FIRST_MARK_MS) return false;
   if (entry.lastOutputAt === undefined) return waitedMs > SILENT_MS;
-  const quiet = needsBracketedPaste(command) ? QUIET_FOR_LINES_MS : QUIET_MS;
-  return Date.now() - entry.lastOutputAt > quiet;
+  return silentMs > (needsBracketedPaste(command) ? QUIET_FOR_LINES_MS : QUIET_MS);
 }
 
 /**
