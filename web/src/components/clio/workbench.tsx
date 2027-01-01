@@ -38,6 +38,7 @@ import { WorkbenchTabContent } from './workbench-tab-content';
 import { WorkbenchTabFrame } from './workbench-tab-frame';
 import { PendingStripDispatcher, WorkbenchRequestDispatcher } from './workbench-dispatchers';
 import { useMaximizedSectionBounds, useWorkbenchMaximize } from './use-workbench-maximize';
+import { setCoveringCanvasPlace } from './covering-canvas-place';
 import { useWorkbenchStrip } from './use-workbench-strip';
 import {
   browserOpeningTabId,
@@ -797,6 +798,14 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                   )
                 }
               />
+              {maximized && maximizeScope !== 'sheet' ? (
+                // What the conversation under the canvas asks is drawn here (covering-canvas.tsx).
+                <div
+                  className="max-h-1/2 shrink-0 overflow-auto px-3 empty:hidden [&:not(:empty)]:border-b [&:not(:empty)]:border-border [&:not(:empty)]:py-3"
+                  data-slot="canvas-questions"
+                  ref={setCoveringCanvasPlace}
+                />
+              ) : null}
               {orderedTabs.map((tab) => (
                 // `isolate`: a tab's own stacking (charts, sticky headers) stays under the list sheet.
                 // Every tab holds its own controls, so the panel itself is not a stop.
