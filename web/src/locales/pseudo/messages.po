@@ -23567,6 +23567,7 @@ msgid "Hide"
 msgstr ""
 
 #: src/components/clio/conversation-plugin-change.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hide {label}"
 msgstr ""
@@ -45440,6 +45441,7 @@ msgstr ""
 #: src/components/clio/attachment-preview-carousel.tsx
 #: src/components/clio/conversation-plugin-change.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
+#: src/components/clio/plugin-key-field.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Show {label}"
 msgstr ""
