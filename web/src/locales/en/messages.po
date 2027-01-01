@@ -1712,6 +1712,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} did not answ
 msgid "{agent} did not start"
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} did not start"
 
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "{agent} does not start, because the managed policy of this computer can't be used."
+
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} downloads and prepares {thing}. This can take several minutes."
@@ -6807,10 +6811,6 @@ msgstr "A plugin’s behavior stopped this"
 msgid "A plugin's view was not shown"
 msgstr "A plugin's view was not shown"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "A policy could not be read, so nothing in it applies."
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
@@ -10212,6 +10212,10 @@ msgstr "Ask the agent to redraw it to see it again."
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Ask the search assistant, and back"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "Ask whoever manages this computer to fix the policy or to remove it."
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -16584,6 +16588,10 @@ msgstr "Correct"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Correct “{text}”"
 msgstr "Correct “{text}”"
+
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
@@ -51072,6 +51080,10 @@ msgid "The managed {agent} service is unavailable."
 msgstr "The managed {agentNameType, select, common {agent} other {{agent}}} service is unavailable."
 
 #: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "The managed policy of this computer can't be used, and {agent} does not start without it."
+
+#: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
 msgstr "The managed policy of this computer needs attention."
 
@@ -59609,6 +59621,10 @@ msgstr "Your organization's security policy blocks storing credentials with the 
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "Your own access"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"

@@ -1712,6 +1712,10 @@ msgstr ""
 msgid "{agent} did not start"
 msgstr ""
 
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr ""
+
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
 msgstr ""
@@ -6800,10 +6804,6 @@ msgstr ""
 msgid "A plugin's view was not shown"
 msgstr ""
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr ""
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr ""
@@ -10204,6 +10204,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
+msgstr ""
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -16576,6 +16580,10 @@ msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Correct “{text}”"
+msgstr ""
+
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
@@ -51055,6 +51063,10 @@ msgid "The managed {agent} service is unavailable."
 msgstr ""
 
 #: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr ""
+
+#: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
 msgstr ""
 
@@ -59591,6 +59603,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts

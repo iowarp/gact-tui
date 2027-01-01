@@ -1713,6 +1713,10 @@ msgstr "{agent}が応答しませんでした。"
 msgid "{agent} did not start"
 msgstr "{agent}は開始されませんでした"
 
+#: src/tauri/start-refusal.ts
+msgid "{agent} does not start, because the managed policy of this computer can't be used."
+msgstr "このコンピューターの管理ポリシーを使用できないため、{agent} は起動しません。"
+
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
 msgstr "{agent}が{thing}をダウンロードして準備します。数分かかる場合があります。"
@@ -6808,10 +6812,6 @@ msgstr "プラグインの自動動作がこれを停止しました"
 msgid "A plugin's view was not shown"
 msgstr "プラグインのビューは表示されませんでした"
 
-#: src/lib/health-messages.ts
-msgid "A policy could not be read, so nothing in it applies."
-msgstr "ポリシーを読み取れなかったため、その内容は一切適用されません。"
-
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr "練習用のGPUノードアドレスが入力済みです。追加すると接続を確認し、提供されているモデルを一覧表示します。"
@@ -10213,6 +10213,10 @@ msgstr "もう一度表示するには、エージェントに再描画を依頼
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "検索アシスタントに質問、戻る"
+
+#: src/tauri/start-refusal.ts
+msgid "Ask whoever manages this computer to fix the policy or to remove it."
+msgstr "このコンピューターの管理者に、ポリシーの修正または削除を依頼してください。"
 
 #: src/lib/plugin-card-text.ts
 msgid "ask you"
@@ -16585,6 +16589,10 @@ msgstr "修正"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Correct “{text}”"
 msgstr "「{text}」を修正"
+
+#: src/tauri/start-refusal.ts
+msgid "Correct CLIO_MANAGED_POLICY_PATH, or start {agent} without it."
+msgstr "CLIO_MANAGED_POLICY_PATH を修正するか、この変数を設定せずに {agent} を起動してください。"
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Correct memory"
@@ -51073,6 +51081,10 @@ msgid "The managed {agent} service is unavailable."
 msgstr "管理対象の{agent}サービスは利用できません。"
 
 #: src/lib/health-messages.ts
+msgid "The managed policy of this computer can't be used, and {agent} does not start without it."
+msgstr "このコンピューターの管理ポリシーを使用できません。{agent} はこのポリシーなしでは起動しません。"
+
+#: src/lib/health-messages.ts
 msgid "The managed policy of this computer needs attention."
 msgstr "このコンピューターの管理ポリシーを確認する必要があります。"
 
@@ -59610,6 +59622,10 @@ msgstr "組織のセキュリティポリシーにより、このデバイスで
 #: src/lib/plugin-card-text.ts
 msgid "Your own access"
 msgstr "あなた自身のアクセス権"
+
+#: src/lib/health-messages.ts
+msgid "Your own hooks.managed_config was ignored: only the managed policy names the administrator's hooks file."
+msgstr "ご自身の hooks.managed_config は無視されました。管理者の hooks ファイルを指定できるのは管理ポリシーだけです。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Your own keys and sign-ins"
