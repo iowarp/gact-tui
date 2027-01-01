@@ -133,6 +133,24 @@ describe('messages between a page and CLIO', () => {
       ]);
   });
 
+  it('reads a call as it is sent: a property that is undefined is not in it', () => {
+    // A page's object reaches CLIO as it is, not as JSON, so it can still hold what JSON drops.
+    const call = {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'clio/data',
+      params: { name: 'session', args: { face: undefined, voice: 'v_1' } },
+    };
+    const { params } = decodeViewMessage('page', call) as { params: { args: object } };
+    expect(params.args).toEqual({ voice: 'v_1' });
+    expect(Object.keys(params.args)).toEqual(['voice']);
+    // What JSON cannot say at all is still refused.
+    const loop: Record<string, unknown> = {};
+    loop.self = loop;
+    const broken = { ...call, params: { name: 'session', args: loop } };
+    expect(refusalOf(() => decodeViewMessage('page', broken))).not.toBe('accepted');
+  });
+
   it('hands a proposal over without copying its files', () => {
     const [message] = golden<MethodFile>('clio-file-propose').messages;
     const buffers = viewMessageTransfers(message);
