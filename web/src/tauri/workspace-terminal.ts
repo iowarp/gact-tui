@@ -1,5 +1,5 @@
 import type { FitAddon } from '@xterm/addon-fit';
-import type { Terminal } from '@xterm/xterm';
+import type { IMarker, Terminal } from '@xterm/xterm';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { interfaceScale } from '@clio/view-kit/react/theme-values';
 import { t } from '@lingui/core/macro';
@@ -38,6 +38,20 @@ export const TERMINAL_FONT_FAMILY =
 interface TerminalDataPayload {
   id: string;
   data: string;
+}
+
+/** What a shell says about its prompt (OSC 133; `desktop/src-tauri/src/terminal_shell.rs`). */
+export interface ShellState {
+  /** It was started so that it marks its prompt. The person's own files can undo that. */
+  expected: boolean;
+  /** Whether a prompt waits or a line runs; absent until the shell marks its first prompt. */
+  at?: 'prompt' | 'running';
+  /** It says when it runs a line. cmd does not. */
+  saysStart: boolean;
+  /** The line it reads on, where it marks the end of its prompt. */
+  reads?: IMarker;
+  /** It has asked for bracketed paste, as bash, zsh and fish do while they read a line. */
+  pastes: boolean;
 }
 
 interface TerminalExitPayload {
@@ -90,14 +104,15 @@ export function loadXterm(): Promise<XtermModule> {
  * `id` in the payload — mirroring the `gact:sse` bridge's keyed channel)
  * are implemented in `desktop/src-tauri/src/terminal_pty.rs`.
  */
+/** Opens the shell, and answers whether it was started so that it marks its prompt. */
 async function invokeTerminalOpen(
   id: string,
   cwd: string,
   cols: number,
   rows: number,
-): Promise<void> {
+): Promise<boolean> {
   const { invoke } = await import('@tauri-apps/api/core');
-  await invoke('terminal_open', { id, cwd, cols, rows });
+  return invoke<boolean>('terminal_open', { id, cwd, cols, rows });
 }
 
 async function invokeTerminalWrite(id: string, data: string): Promise<void> {
@@ -158,11 +173,8 @@ export interface EmbeddedTerminalEntry {
   lastUsed: number;
   /** When the shell last printed something; absent until it first does. */
   lastOutputAt?: number;
-  /**
-   * Its shell asks for bracketed paste while it shows a prompt (bash, zsh, fish). Such a
-   * terminal without bracketed paste on is running a program.
-   */
-  marksItsPrompt: boolean;
+  /** What its shell says of itself; fresh for each shell. */
+  shell: ShellState;
   /** What is typed at the prompt and not yet entered, as far as the keys tell. */
   line: string;
   unlistenData?: () => void;
@@ -197,6 +209,29 @@ function followLine(entry: EmbeddedTerminalEntry, data: string): void {
   if (!pasted && /[\r\u0003\u0004\u0015]/u.test(data)) entry.line = '';
   else if (data === '\u007f') entry.line = entry.line.slice(0, -1);
   else entry.line += data;
+  // Until the next prompt is marked it is running what was entered. cmd says only that.
+  if (!pasted && /[\r\n]/u.test(data) && entry.shell.at) entry.shell.at = 'running';
+}
+
+const newShell = (): ShellState => ({ expected: false, pastes: false, saysStart: false });
+
+/** Follows the marks: `A` and `B` around a prompt, `C` as a line runs, `D` as it ended. */
+function followMark(entry: EmbeddedTerminalEntry, term: Terminal, mark: string): boolean {
+  const { shell } = entry;
+  const kind = mark[0];
+  if (kind === 'A' || kind === 'B') {
+    // What a program took is gone; what waits at a prompt that is drawn again is not.
+    if (shell.at !== 'prompt') entry.line = '';
+    shell.at = 'prompt';
+    if (kind === 'B') {
+      shell.reads?.dispose();
+      shell.reads = term.registerMarker(0);
+    }
+  } else if (kind === 'C' && shell.at) {
+    shell.at = 'running';
+    shell.saysStart = true;
+  }
+  return true;
 }
 
 function setStatus(entry: EmbeddedTerminalEntry, status: EmbeddedTerminalStatus): void {
@@ -238,8 +273,9 @@ async function ensureTerm(entry: EmbeddedTerminalEntry): Promise<Terminal> {
     void invokeTerminalWrite(entry.id, data);
   });
   term.onWriteParsed(() => {
-    if (term.modes.bracketedPasteMode) entry.marksItsPrompt = true;
+    if (term.modes.bracketedPasteMode) entry.shell.pastes = true;
   });
+  term.parser.registerOscHandler(133, (mark) => followMark(entry, term, mark));
   entry.term = term;
   entry.fitAddon = fitAddon;
   return term;
@@ -278,7 +314,7 @@ async function openEntry(entry: EmbeddedTerminalEntry, cols: number, rows: numbe
     entry.unlistenExit = await listenTerminalExit(entry.id, (code) => {
       setStatus(entry, { kind: 'exited', code });
     });
-    await invokeTerminalOpen(entry.id, entry.cwd, cols, rows);
+    entry.shell.expected = await invokeTerminalOpen(entry.id, entry.cwd, cols, rows);
     setStatus(entry, { kind: 'running' });
   } catch (error) {
     setStatus(entry, {
@@ -318,7 +354,7 @@ export function ensureEmbeddedTerminal(
     status: { kind: 'connecting' },
     listeners: new Set(),
     lastUsed: 0,
-    marksItsPrompt: false,
+    shell: newShell(),
     line: '',
     readyPromise: Promise.resolve(),
   };
@@ -404,7 +440,7 @@ export function restartEmbeddedTerminalTab(tabId: string): void {
   entry.unlistenExit = undefined;
   entry.id = generateTerminalId();
   entry.lastOutputAt = undefined;
-  entry.marksItsPrompt = false;
+  entry.shell = newShell();
   entry.line = '';
   setStatus(entry, { kind: 'connecting' });
   const { cols, rows } = entry.term ?? { cols: 80, rows: 24 };
