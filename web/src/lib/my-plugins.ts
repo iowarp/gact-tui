@@ -64,7 +64,7 @@ export function pluginFileUse({ applies_to: at }: PluginFile): string {
 }
 
 /** Where a problem is: the file, and the line in it. */
-export function findingPlace({ file, line }: PluginFileFinding): string {
+export function findingPlace({ file, line }: Pick<PluginFileFinding, 'file' | 'line'>): string {
   if (!file) return '';
   return line > 0 ? t`${file}, line ${line}` : file;
 }
