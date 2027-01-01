@@ -49,7 +49,7 @@ env:
   # The clio-agent the journeys and the WebView smoke drive (develop, pinned).
   CLIO_AGENT_REF: 1301630264d2f7895561af649fb2489e194da820
   # The clio-schemas revision the committed TypeScript and Zod contracts come from.
-  CLIO_SCHEMAS_REF: 52a08991f38d1d075c06d0cbee018ca183a3aa44
+  CLIO_SCHEMAS_REF: f4f80c1f0b0a04a8ffe19f605fac2a65722c7f75
 
 jobs:
   static:

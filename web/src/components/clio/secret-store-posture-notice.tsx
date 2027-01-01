@@ -14,6 +14,7 @@ import {
   isNonOsSecretStore,
   recommendedOsSecretStoreName,
 } from '@/lib/credential-location';
+import { healthSummary } from '@/lib/health-messages';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog, type EncryptedVaultDialogMode } from './encrypted-vault-dialog';
@@ -105,7 +106,19 @@ interface PostureNoticeCopy {
   canSetUpVault: boolean;
 }
 
+/** The notice of this storage, with why a person may be signed out after the rules changed. */
 function describePostureNotice(
+  ...given: Parameters<typeof describeStorage>
+): PostureNoticeCopy | null {
+  const copy = describeStorage(...given);
+  const why = given[0].earlier_sign_ins;
+  const earlier = why
+    ? healthSummary({ summary: '', summary_key: `health.managed_policy.${why}` })
+    : undefined;
+  return copy && earlier ? { ...copy, detail: `${copy.detail} ${earlier}` } : copy;
+}
+
+function describeStorage(
   posture: SecretStorePosture,
   options?: {
     contactEmail?: string | null;

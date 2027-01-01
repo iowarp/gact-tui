@@ -80,10 +80,6 @@ const DEFAULT_TEMPLATE: PolicyProfile = {
     allowed_providers: ['copilot', 'openai', 'anthropic'],
     require_approved_providers: true,
   },
-  workspace: {
-    default_classification: 'public',
-    require_data_classification: false,
-  },
   security: {
     sandbox_required: true,
     hooks_managed_only: false,
@@ -92,7 +88,6 @@ const DEFAULT_TEMPLATE: PolicyProfile = {
     agentic: {
       store: 'native',
       max_remote_tier: 'metadata',
-      allow_dev_factory: false,
     },
     artifacts: {
       provider: 'native',
@@ -101,14 +96,11 @@ const DEFAULT_TEMPLATE: PolicyProfile = {
   },
   telemetry: {
     enabled: true,
-    max_tier: 'metadata',
     collector_url: '',
     signals: ['metrics', 'traces', 'logs'],
     identity_mode: 'pseudonymous_cohort',
     org_unit: '',
     allow_external_collectors: false,
-    product_metrics: true,
-    domain_metrics: true,
   },
 };
 
@@ -322,10 +314,6 @@ export function PolicyWizardDialog({
       reason: orgName
         ? t`Managed by ${ph({ org: orgName })}`
         : clean.reason?.trim() || 'Managed by organization policy',
-      telemetry: {
-        ...clean.telemetry,
-        max_tier: clean.telemetry?.enabled ? 'metadata' : 'off',
-      },
     };
     try {
       const bundle = await compileMutation.mutateAsync(payload);
@@ -475,7 +463,6 @@ export function PolicyWizardDialog({
                         telemetry: {
                           ...prev.telemetry,
                           enabled: checked,
-                          max_tier: checked ? 'metadata' : 'off',
                         },
                       }))
                     }
@@ -709,7 +696,7 @@ export function PolicyWizardDialog({
 
               <div className="grid gap-3 border-t border-border/70 pt-4">
                 <h4 className="text-sm font-medium text-foreground">
-                  {t`Safety and workspace rules`}
+                  {t`Safety rules`}
                 </h4>
 
                 <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-3 transition-colors hover:bg-hover">
@@ -731,27 +718,6 @@ export function PolicyWizardDialog({
                       updateProfile((prev) => ({
                         ...prev,
                         security: { ...prev.security, sandbox_required: checked },
-                      }))
-                    }
-                  />
-                </label>
-
-                <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-3 transition-colors hover:bg-hover">
-                  <div className="grid gap-0.5">
-                    <span className="text-sm font-medium text-foreground">
-                      {t`Require data classification`}
-                    </span>
-                    <p className="text-xs text-muted-foreground">
-                      {t`Ask people to label each workspace's sensitivity before using a model.`}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={Boolean(profile.workspace?.require_data_classification)}
-                    className="mt-0.5 shrink-0"
-                    onCheckedChange={(checked) =>
-                      updateProfile((prev) => ({
-                        ...prev,
-                        workspace: { ...prev.workspace, require_data_classification: checked },
                       }))
                     }
                   />

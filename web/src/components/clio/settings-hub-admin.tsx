@@ -13,7 +13,6 @@ import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 import {
-  classificationLabel,
   formatPolicyValue,
   identityModeLabel,
   organizationDisplayName,
@@ -237,15 +236,6 @@ export function HubAdminSettings() {
           >
             {t`Published policy`}
           </SettingsGroupLabel>
-
-          <SettingsRow
-            description={t`Default data classification applied to new workspaces on managed computers.`}
-            title={t`Workspace classification`}
-          >
-            <span className="text-sm text-foreground">
-              {classificationLabel(profile?.workspace?.default_classification)}
-            </span>
-          </SettingsRow>
 
           <SettingsRow
             description={t`Model providers approved under this organization policy.`}

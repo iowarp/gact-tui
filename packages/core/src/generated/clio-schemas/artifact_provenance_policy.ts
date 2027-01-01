@@ -4,4 +4,4 @@
  *   node schemas-to-ts.mjs --in <schema-dir> --out <ts-dir>
  */
 
-export type { ArtifactProvenancePolicy, CmfProviderSettings } from './_models';
+export type { ArtifactProvenancePolicy } from './_models';

@@ -93,6 +93,8 @@ export const secretStorePostureSchema = z.object({
   os_store_label: z.string().optional(),
   can_set_up_encrypted_vault: z.boolean().default(false),
   can_turn_off_encrypted_vault: z.boolean().default(false),
+  /** Why sign-ins are still in plain files the rules for secrets forbid; empty when none are. */
+  earlier_sign_ins: z.string().default(''),
 });
 
 export type SecretStorePosture = z.infer<typeof secretStorePostureSchema>;
