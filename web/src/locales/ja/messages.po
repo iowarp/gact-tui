@@ -27297,6 +27297,10 @@ msgstr "フォルダーをリンク"
 msgid "Link lost"
 msgstr "接続が切れました"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "Link or access key"
+msgstr "リンクまたはアクセスキー"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "選択したファイルをリンク"
@@ -34055,10 +34059,6 @@ msgstr "1回限り"
 msgid "Online"
 msgstr "オンライン"
 
-#: src/components/clio/machines/machine-connect-view.tsx
-msgid "Only if the agent asks for one. It's kept in memory only."
-msgstr "エージェントが求めた場合のみ。メモリ内にのみ保持されます。"
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
 msgstr "ターン{number}の出力実行リンクでは途中の処理のみが見つかり、完了した最終出力はありません。トランスクリプトを開いて直接確認してください。"
@@ -34140,6 +34140,7 @@ msgstr "監視のみ：上位の設定が監視です"
 msgid "Only whoever runs the agent can change this. Check again when they have."
 msgstr "これを変更できるのはエージェントの運用者だけです。変更されたら、もう一度確認してください。"
 
+#: src/components/clio/access-key-dialog.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
@@ -49727,6 +49728,10 @@ msgstr "エージェントがこの値を提案しました。"
 msgid "The agent was not changed"
 msgstr "エージェントは変更されませんでした"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "The agent's access key. It's kept until this tab is closed."
+msgstr "エージェントのアクセスキーです。このタブを閉じるまで保持されます。"
+
 #: src/components/clio/connector-setup-response.tsx
 msgid "The agent’s call waits for this, then continues."
 msgstr "エージェントの呼び出しはこれを待ってから続行します。"
@@ -53100,9 +53105,17 @@ msgstr "このインタラクティブビューは実行されていません"
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "この呼び出しは別のフローを開始せずに完了しました。以前の試行は別のものです。"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This is not the access key of this {product}."
+msgstr "この{product}のアクセスキーではありません。"
+
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."
 msgstr "これはプライマリフォルダーです。"
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This link was used already or is too old. Get a new one."
+msgstr "このリンクは使用済みか、古すぎます。新しいリンクを取得してください。"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
@@ -53197,6 +53210,10 @@ msgstr "このバージョンではこの提案を読み取れません。"
 msgid "This opens in a plugin that is not here"
 msgstr "これを開くプラグインがここにありません"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page has no access to the service. In a terminal on its computer, run <0>clio-agent web-link</0>, then open the link it prints or paste it here. It works once."
+msgstr "このページはサービスにアクセスできません。サービスのあるコンピューターのターミナルで<0>clio-agent web-link</0>を実行し、表示されたリンクを開くか、ここに貼り付けてください。リンクは1回だけ使えます。"
+
 #: src/components/clio/browser-live-socket.ts
 msgid "This page is closed."
 msgstr "このページは閉じられています。"
@@ -53216,6 +53233,10 @@ msgstr "このページは {name} のコンピューター上にあります。�
 #: src/components/clio/plugin-view/host-question.ts
 msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
 msgstr "このページはHTTPSで開かれているため、相手のサービスもHTTPSに対応するまでブラウザーがブロックします。"
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page needs its link"
+msgstr "このページにはリンクが必要です"
 
 #: src/components/clio/browser-frame.tsx
 msgid "This page runs on the agent service's computer"
@@ -54079,8 +54100,8 @@ msgid "Token"
 msgstr "トークン"
 
 #: src/components/clio/connect-address.tsx
-msgid "Token kept in memory only."
-msgstr "トークンはメモリー内にのみ保持されます。"
+msgid "Token kept until this tab is closed."
+msgstr "トークンはこのタブを閉じるまで保持されます。"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Token limit"

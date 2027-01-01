@@ -27280,6 +27280,10 @@ msgstr ""
 msgid "Link lost"
 msgstr ""
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "Link or access key"
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr ""
@@ -34038,10 +34042,6 @@ msgstr ""
 msgid "Online"
 msgstr ""
 
-#: src/components/clio/machines/machine-connect-view.tsx
-msgid "Only if the agent asks for one. It's kept in memory only."
-msgstr ""
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
 msgstr ""
@@ -34123,6 +34123,7 @@ msgstr ""
 msgid "Only whoever runs the agent can change this. Check again when they have."
 msgstr ""
 
+#: src/components/clio/access-key-dialog.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
@@ -49709,6 +49710,10 @@ msgstr ""
 msgid "The agent was not changed"
 msgstr ""
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "The agent's access key. It's kept until this tab is closed."
+msgstr ""
+
 #: src/components/clio/connector-setup-response.tsx
 msgid "The agent’s call waits for this, then continues."
 msgstr ""
@@ -53082,8 +53087,16 @@ msgstr ""
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr ""
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This is not the access key of this {product}."
+msgstr ""
+
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."
+msgstr ""
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This link was used already or is too old. Get a new one."
 msgstr ""
 
 #: src/components/clio/workbench-resource-browser.tsx
@@ -53179,6 +53192,10 @@ msgstr ""
 msgid "This opens in a plugin that is not here"
 msgstr ""
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page has no access to the service. In a terminal on its computer, run <0>clio-agent web-link</0>, then open the link it prints or paste it here. It works once."
+msgstr ""
+
 #: src/components/clio/browser-live-socket.ts
 msgid "This page is closed."
 msgstr ""
@@ -53197,6 +53214,10 @@ msgstr ""
 
 #: src/components/clio/plugin-view/host-question.ts
 msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
+msgstr ""
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page needs its link"
 msgstr ""
 
 #: src/components/clio/browser-frame.tsx
@@ -54061,7 +54082,7 @@ msgid "Token"
 msgstr ""
 
 #: src/components/clio/connect-address.tsx
-msgid "Token kept in memory only."
+msgid "Token kept until this tab is closed."
 msgstr ""
 
 #: src/components/clio/work-record-controls.tsx

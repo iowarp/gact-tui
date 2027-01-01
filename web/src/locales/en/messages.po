@@ -27296,6 +27296,10 @@ msgstr "Link folder"
 msgid "Link lost"
 msgstr "Link lost"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "Link or access key"
+msgstr "Link or access key"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "Link selected files"
@@ -34054,10 +34058,6 @@ msgstr "One time"
 msgid "Online"
 msgstr "Online"
 
-#: src/components/clio/machines/machine-connect-view.tsx
-msgid "Only if the agent asks for one. It's kept in memory only."
-msgstr "Only if the agent asks for one. It's kept in memory only."
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
 msgstr "Only intermediate activity was found for Turn {number}'s output run link, with no completed final output. Open the transcript to inspect it directly."
@@ -34139,6 +34139,7 @@ msgstr "Only watched: what is above it is on Watch"
 msgid "Only whoever runs the agent can change this. Check again when they have."
 msgstr "Only whoever runs the agent can change this. Check again when they have."
 
+#: src/components/clio/access-key-dialog.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
@@ -49726,6 +49727,10 @@ msgstr "The agent suggested this value."
 msgid "The agent was not changed"
 msgstr "The agent was not changed"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "The agent's access key. It's kept until this tab is closed."
+msgstr "The agent's access key. It's kept until this tab is closed."
+
 #: src/components/clio/connector-setup-response.tsx
 msgid "The agent’s call waits for this, then continues."
 msgstr "The agent’s call waits for this, then continues."
@@ -53099,9 +53104,17 @@ msgstr "This interactive view is no longer running"
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "This invocation completed without starting another flow. The earlier attempt is separate."
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This is not the access key of this {product}."
+msgstr "This is not the access key of this {product}."
+
 #: src/components/clio/settings-folders-model.ts
 msgid "This is the primary folder."
 msgstr "This is the primary folder."
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This link was used already or is too old. Get a new one."
+msgstr "This link was used already or is too old. Get a new one."
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
@@ -53196,6 +53209,10 @@ msgstr "This offer can’t be read by this version."
 msgid "This opens in a plugin that is not here"
 msgstr "This opens in a plugin that is not here"
 
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page has no access to the service. In a terminal on its computer, run <0>clio-agent web-link</0>, then open the link it prints or paste it here. It works once."
+msgstr "This page has no access to the service. In a terminal on its computer, run <0>clio-agent web-link</0>, then open the link it prints or paste it here. It works once."
+
 #: src/components/clio/browser-live-socket.ts
 msgid "This page is closed."
 msgstr "This page is closed."
@@ -53215,6 +53232,10 @@ msgstr "This page is on {name}'s computer. Open it from a conversation."
 #: src/components/clio/plugin-view/host-question.ts
 msgid "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
 msgstr "This page is open over HTTPS, so your browser blocks it until that service has HTTPS too."
+
+#: src/components/clio/access-key-dialog.tsx
+msgid "This page needs its link"
+msgstr "This page needs its link"
 
 #: src/components/clio/browser-frame.tsx
 msgid "This page runs on the agent service's computer"
@@ -54078,8 +54099,8 @@ msgid "Token"
 msgstr "Token"
 
 #: src/components/clio/connect-address.tsx
-msgid "Token kept in memory only."
-msgstr "Token kept in memory only."
+msgid "Token kept until this tab is closed."
+msgstr "Token kept until this tab is closed."
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Token limit"
