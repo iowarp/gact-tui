@@ -96,6 +96,8 @@ export interface PendingInteractionPayload {
     place?: string;
     place_title?: string;
     server_title?: string;
+    /** For a plugin's own access: no `sandbox` holds its code, or only the `network` is open. */
+    lacks?: string;
     [key: string]: unknown;
   };
   /** Why it is asked, as a code, where that is not the call itself. */

@@ -168,7 +168,7 @@ function LinkedFileAsk({
   );
 }
 
-/** The view's plugin was trusted where a sandbox held its code, and there is none now. */
+/** The view's plugin was trusted where a sandbox held its code, and none holds all of it now. */
 function OwnAccessAsk({
   question,
   onAnswer,
@@ -183,7 +183,12 @@ function OwnAccessAsk({
       detail={
         <>
           <p>
-            {t`This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and ${agent}’s own files included, and go online anywhere.`}
+            {question.lacks === 'network'
+              ? t`The sandbox on this computer keeps it from your keys and ${agent}’s records, but not off the network: its code can go online anywhere, past ${agent}.`
+              : t`This computer has no sandbox that can confine it now.`}
+          </p>
+          <p>
+            {t`If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and ${agent}’s own files included, and go online anywhere.`}
           </p>
           <p>
             {t`Your answer holds for the whole plugin. Without it, ${ph({ view: question.title })} cannot show what the plugin’s code reads.`}

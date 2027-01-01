@@ -24097,6 +24097,10 @@ msgstr "Si se requiere"
 msgid "If this is wrong"
 msgstr "Si esto es incorrecto"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr "Si lo permites, su código también puede ejecutarse sin entorno aislado: entonces puede leer y cambiar todo lo que tú puedes, incluidas tus claves y los archivos propios {agentNameType, select, common {del agente} other {de {agent}}}, y conectarse a cualquier sitio de internet."
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "Campo de carga ilustrativo"
@@ -51523,6 +51527,14 @@ msgstr "El entorno aislado impidió que {program} escribiera ahí."
 msgid "The sandbox blocked a command from writing there."
 msgstr "El entorno aislado impidió que un comando escribiera ahí."
 
+#: src/lib/plugin-question.ts
+msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
+msgstr "El entorno aislado de este equipo mantiene {plugin} lejos de tus claves y de los registros {agentNameType, select, common {del agente} other {de {agent}}}, pero no de la red: su código puede conectarse a cualquier sitio de internet sin pasar por {agentNameType, select, common {el agente} other {{agent}}}. Si dices que sí, también puede ejecutarse donde no hay entorno aislado, y entonces leer, cambiar y enviar todo lo que tú puedes."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
+msgstr "El entorno aislado de este equipo lo mantiene lejos de tus claves y de los registros {agentNameType, select, common {del agente} other {de {agent}}}, pero no de la red: su código puede conectarse a cualquier sitio de internet sin pasar por {agentNameType, select, common {el agente} other {{agent}}}."
+
 #: src/lib/behavior-activity.ts
 msgid "The sandbox stopped it from reading or writing a file."
 msgstr "El entorno aislado le impidió leer o escribir un archivo."
@@ -52865,8 +52877,8 @@ msgid "This computer can't be removed"
 msgstr "Este equipo no se puede quitar"
 
 #: src/components/clio/plugin-view/view-asks.tsx
-msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
-msgstr "Este equipo no tiene ahora ningún entorno aislado que pueda confinarlo. Si lo permites, su código puede leer y cambiar todo lo que tú puedes, incluidas tus claves y los archivos propios {agentNameType, select, common {del agente} other {de {agent}}}, y conectarse a cualquier sitio de internet."
+msgid "This computer has no sandbox that can confine it now."
+msgstr "Este equipo no tiene ahora ningún entorno aislado que pueda confinarlo."
 
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
