@@ -3780,6 +3780,10 @@ msgstr "{live, plural, one {エージェントはこの事実を忘れ、過去�
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded}件読み込み済み、{0, plural, one {最近の呼び出し#件} other {最近の呼び出し#件}}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{machine} does not ask"
+msgstr "{machine} では確認しません"
+
 #: src/lib/auth-delegations.ts
 msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
 msgstr "プロバイダー側でサインアウトするか、マシンに接続できる状態で取り消すまで、{machine} は独自のサインインを維持します。"
@@ -8234,8 +8238,8 @@ msgid "Address copied"
 msgstr "アドレスをコピーしました"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Address where enrolled computers fetch policy updates and send summary-only operational telemetry."
-msgstr "登録済みコンピューターがポリシー更新を取得し、要約のみの運用テレメトリを送信するアドレスです。"
+msgid "Address where managed computers send summary-only operational telemetry."
+msgstr "管理対象コンピューターが要約のみの運用テレメトリを送信するアドレスです。"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Address, account, route, and key for one SSH computer."
@@ -10095,6 +10099,10 @@ msgstr "会話、メッセージ、ファイルについて質問…"
 #: src/lib/school/tutorials/basics.ts
 msgid "Ask about your selection"
 msgstr "選択内容について質問する"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Ask again"
+msgstr "再び確認する"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
@@ -16563,6 +16571,10 @@ msgstr "読み込めませんでした：{0}"
 msgid "Could not change {key}: {message}"
 msgstr "{key}を変更できませんでした: {message}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not change what {machine} may do without asking."
+msgstr "{machine} で確認なしに許可する内容を変更できませんでした。"
+
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "確認できませんでした"
@@ -17070,6 +17082,10 @@ msgstr "{machine} からサインインを取り消せませんでした。"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
 msgstr "ソースを信頼できませんでした"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not turn off the encrypted vault."
+msgstr "暗号化ボールトをオフにできませんでした。"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
@@ -18071,8 +18087,8 @@ msgid "Default branch"
 msgstr "デフォルトのブランチ"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on enrolled computers."
-msgstr "登録済みコンピューター上の新しいワークスペースに適用される既定のデータ分類です。"
+msgid "Default data classification applied to new workspaces on managed computers."
+msgstr "管理対象コンピューター上の新しいワークスペースに適用される既定のデータ分類です。"
 
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
@@ -19490,8 +19506,8 @@ msgid "Downloaded"
 msgstr "ダウンロード済み"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Downloaded all four deployment pack files."
-msgstr "4 つの展開パックファイルをすべてダウンロードしました。"
+msgid "Downloaded all three deployment pack files."
+msgstr "3 つの展開パックファイルをすべてダウンロードしました。"
 
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/model-download-progress.tsx
@@ -20408,10 +20424,6 @@ msgstr "このデバイスで読みやすいように、テキストとコント
 #: src/components/clio/resource-availability.ts
 msgid "Enriching metadata"
 msgstr "メタデータを補強中"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Enrollment and organization telemetry"
-msgstr "登録と組織テレメトリ"
 
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Enter {low} or more."
@@ -23999,10 +24011,6 @@ msgstr "https://clio-hub.example.org/v1/otel"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Hub address"
 msgstr "Hub アドレス"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Hub enrollment"
-msgstr "Hub 登録"
 
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Hub policy active for {org}"
@@ -35293,8 +35301,8 @@ msgid "Opt-in privacy-cleaned support bundle"
 msgstr "オプトインのプライバシー保護済みサポートバンドル"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Opt-in, privacy-cleaned support bundles received from enrolled computers."
-msgstr "登録済みコンピューターから受信したオプトインのプライバシー保護済みサポートバンドルです。"
+msgid "Opt-in, privacy-cleaned support bundles received from managed computers."
+msgstr "管理対象コンピューターから受信したオプトインのプライバシー保護済みサポートバンドルです。"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
@@ -35446,10 +35454,6 @@ msgstr "組織 Hub"
 msgid "Organization Hub address"
 msgstr "組織 Hub アドレス"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Organization Hub policy"
-msgstr "組織 Hub ポリシー"
-
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Organization Hub ready"
 msgstr "組織 Hub 準備完了"
@@ -35477,6 +35481,10 @@ msgstr "組織ポリシーの設定は Hub サーバーに接続している場�
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "組織ポリシー既定値"
+
+#: src/components/clio/settings-hub-admin.tsx
+msgid "Organization telemetry"
+msgstr "組織テレメトリ"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36491,8 +36499,8 @@ msgid "Place a point"
 msgstr "点を置く"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Place at /etc/clio/policy.yaml on managed Linux workstations."
-msgstr "管理対象 Linux ワークステーションの /etc/clio/policy.yaml に配置します。"
+msgid "Place at /etc/clio-agent/policy.yaml on managed Linux workstations."
+msgstr "管理対象 Linux ワークステーションの /etc/clio-agent/policy.yaml に配置します。"
 
 #: src/widget-gallery-demos.ts
 msgid "Place the base plate"
@@ -42721,6 +42729,10 @@ msgstr "ローカルで Redactor v2 を実行し、送信前に除去項目を�
 msgid "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 msgstr "ファイルやデータを検索する読み取り専用の探索ヘルパーを実行します。高速モデルを使うと広範な調査を素早く行えます。"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Runs there get {providers} without asking you. Asking again leaves what is shared now in place."
+msgstr "そこでの実行は確認なしに {providers} を受け取ります。再び確認するようにしても、現在共有中のものはそのまま残ります。"
+
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Runs with"
 msgstr "実行設定"
@@ -43304,6 +43316,14 @@ msgstr "このホストに非公開で保存されています。何も公開さ
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
 msgstr "安全に保存され、再表示されることはありません。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
+msgstr "保存済みのサインイン情報と API キーはボールトから移され、このコンピューターに残ります。パスフレーズは不要になります。"
+
+#: src/components/clio/settings-security.tsx
+msgid "Saved sign-ins on this computer are protected with a passphrase."
+msgstr "このコンピューターに保存されたサインイン情報はパスフレーズで保護されています。"
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
@@ -45161,6 +45181,7 @@ msgstr "設定中…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -45206,8 +45227,8 @@ msgid "Settings for this conversation"
 msgstr "この会話の設定"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Settings locked by {org} on enrolled computers."
-msgstr "登録済みコンピューターで {org} によってロックされている設定です。"
+msgid "Settings locked by {org} on managed computers."
+msgstr "管理対象コンピューターで {org} によってロックされている設定です。"
 
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
@@ -46603,10 +46624,6 @@ msgstr "{account} として GitHub にサインインしています。"
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub."
 msgstr "GitHub にサインインしています。"
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
-msgstr "{agent} Hub から登録シートへ配信される署名付き JSON エンベロープ。"
 
 #: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -49251,8 +49268,8 @@ msgid "Telemetry receiver address"
 msgstr "テレメトリ受信先アドレス"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers."
-msgstr "テレメトリ受信先アドレス、この Hub が受け入れるデータ種別、登録済みコンピューターから送信されたプライバシー保護済みサポートバンドルです。"
+msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by managed computers."
+msgstr "テレメトリ受信先アドレス、この Hub が受け入れるデータ種別、管理対象コンピューターから送信されたプライバシー保護済みサポートバンドルです。"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry status could not load"
@@ -50925,6 +50942,10 @@ msgstr "NDPカタログを読み込めませんでした"
 msgid "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
 msgstr "新しいアドレスは別のサーバーにあり、保存済みのトークンはそこには送られません。トークンを置き換えるか、削除してください。"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "The next run on {machine} asks you first."
+msgstr "{machine} での次回の実行では、先に確認します。"
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The note could not be opened"
 msgstr "ノートを開けませんでした"
@@ -52437,6 +52458,10 @@ msgstr "これらのポイントには選択に使う「{selectionField}」の�
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "この会話とそのサブエージェントにのみ適用され、ほかには影響しません。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
+msgstr "システムの資格情報ストアに移されます。ストアがない場合は、アカウント内の他のプログラムが読み取れる暗号化されていないファイルに移されます。"
 
 #: src/lib/plugin-question.ts
 msgid "They open in {title} now."
@@ -54841,6 +54866,18 @@ msgstr "ターン数の上限"
 msgid "Turn off"
 msgstr "オフにする"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off the encrypted vault?"
+msgstr "暗号化ボールトをオフにしますか?"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off vault"
+msgstr "ボールトをオフにする"
+
+#: src/components/clio/settings-security.tsx
+msgid "Turn off…"
+msgstr "オフにする…"
+
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Turn one on"
 msgstr "オンにする"
@@ -54870,6 +54907,7 @@ msgid "Turning it on…"
 msgstr "有効にしています…"
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 msgid "Turning off…"
@@ -55357,6 +55395,10 @@ msgstr "保存された認証情報を移行する前に、認証情報ボール
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "認証情報を読み書きするには、暗号化ボールトのロックを解除してください。"
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the vault to turn it off."
+msgstr "オフにするにはボールトのロックを解除してください。"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"

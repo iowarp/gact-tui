@@ -50,8 +50,7 @@ export function SanitizedCaseBundleDialog({
   const submitMutation = useSubmitSanitizedCaseBundle();
 
   const defaultHubUrl = hubBaseUrlFromCollector(
-    effectivePolicy.data?.envelope?.enrollment_url?.trim() ||
-      telemetryStatus.data?.collector_url?.trim() ||
+    telemetryStatus.data?.collector_url?.trim() ||
       effectivePolicy.data?.envelope?.profile?.telemetry?.collector_url?.trim() ||
       '',
   );

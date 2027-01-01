@@ -107,6 +107,10 @@ export function SshHostDialog({
   const [testSucceeded, setTestSucceeded] = useState(false);
   const [testLog, setTestLog] = useState<string>();
   const activeTest = useRef<SshConnectionTest | undefined>(undefined);
+  // A pasted key is stored under a name of its own for this dialog, so a key that is only
+  // tested never replaces the one a saved computer uses.
+  const keyName = useRef(crypto.randomUUID());
+  const storedKey = useRef<string | undefined>(undefined);
   const [typingJump, setTypingJump] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const isJump = !step.isDestination;
@@ -128,7 +132,11 @@ export function SshHostDialog({
   const prepareDraft = async (): Promise<SshHost> => {
     let candidate = buildDraft();
     if (privateKey.trim()) {
-      const storedPath = await desktopHost.storeSshIdentity(candidate.id, privateKey);
+      const storedPath = await desktopHost.storeSshIdentity(
+        `${candidate.id}:${keyName.current}`,
+        privateKey,
+      );
+      storedKey.current = storedPath;
       candidate = { ...candidate, identityFile: storedPath };
     }
     return candidate;
@@ -243,6 +251,20 @@ export function SshHostDialog({
     },
     [desktopHost],
   );
+
+  useEffect(() => {
+    if (!open) return;
+    return () => {
+      // Closed: the system credential store keeps the key only if a saved computer uses it.
+      const stored = storedKey.current;
+      storedKey.current = undefined;
+      keyName.current = crypto.randomUUID();
+      if (!stored) return;
+      void desktopHost.forgetUnusedSshIdentity(stored).catch((error: unknown) => {
+        console.warn('The unused SSH key could not be removed', error);
+      });
+    };
+  }, [desktopHost, open]);
 
   const canTest = !routeConnection && Boolean(host.trim()) && !saving && !testing;
   const testRef = useRef(testConnection);

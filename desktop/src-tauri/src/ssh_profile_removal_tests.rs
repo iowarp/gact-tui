@@ -193,3 +193,108 @@ fn unknown_or_invalid_alias_does_not_change_configuration() {
     assert_eq!(fs::read(&fixture.paths.managed_include).unwrap(), before);
     assert!(!fixture.paths.preferences.exists());
 }
+
+/// The system credential store kept in memory: a Linux test run has no Secret Service.
+#[cfg(target_os = "linux")]
+mod stored_keys {
+    use super::*;
+    use keyring::credential::{Credential, CredentialApi, CredentialBuilderApi};
+    use std::any::Any;
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    static KEPT: Mutex<Option<HashMap<String, Vec<u8>>>> = Mutex::new(None);
+
+    struct Slot(String);
+
+    impl CredentialApi for Slot {
+        fn set_secret(&self, secret: &[u8]) -> keyring::Result<()> {
+            let mut kept = KEPT.lock().unwrap();
+            kept.get_or_insert_default()
+                .insert(self.0.clone(), secret.to_vec());
+            Ok(())
+        }
+        fn get_secret(&self) -> keyring::Result<Vec<u8>> {
+            let mut kept = KEPT.lock().unwrap();
+            let found = kept.get_or_insert_default().get(&self.0).cloned();
+            found.ok_or(keyring::Error::NoEntry)
+        }
+        fn delete_credential(&self) -> keyring::Result<()> {
+            let mut kept = KEPT.lock().unwrap();
+            let found = kept.get_or_insert_default().remove(&self.0);
+            found.map(drop).ok_or(keyring::Error::NoEntry)
+        }
+        fn as_any(&self) -> &dyn Any {
+            self
+        }
+    }
+
+    struct InMemory;
+
+    impl CredentialBuilderApi for InMemory {
+        fn build(
+            &self,
+            _target: Option<&str>,
+            service: &str,
+            user: &str,
+        ) -> keyring::Result<Box<Credential>> {
+            Ok(Box::new(Slot(format!("{service}/{user}"))))
+        }
+        fn as_any(&self) -> &dyn Any {
+            self
+        }
+    }
+
+    const KEY: &str = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----";
+
+    fn saved_with(name: &str, identity: &str) -> SaveSshProfileRequest {
+        SaveSshProfileRequest {
+            name: name.into(),
+            label: name.into(),
+            hostname: "login.example.edu".into(),
+            user: "alice".into(),
+            port: 22,
+            identity_file: identity.into(),
+            jump_hosts: vec![],
+            platform: "auto".into(),
+            install_root: String::new(),
+            managed_identity: true,
+            replace_existing: false,
+        }
+    }
+
+    #[test]
+    fn a_pasted_key_goes_with_its_computer_or_with_the_dialog_and_all_go_with_a_purge() {
+        keyring::set_default_credential_builder(Box::new(InMemory));
+        let fixture = Fixture::new();
+        let paths = &fixture.paths;
+        let store = |id: &str| credentials::ssh_identity_store_sync(id, KEY).unwrap();
+        let kept = |reference: &str| {
+            credentials::ssh_identity_read_ref(reference)
+                .unwrap()
+                .is_some()
+        };
+        let (used, tested) = (store("alice@login:22:1"), store("alice@login:22:2"));
+        save_profile(paths, saved_with("login", &used)).unwrap();
+
+        // The dialog closes: the key it only tested goes, the one that was saved stays.
+        forget_unused_identity(paths, &used).unwrap();
+        forget_unused_identity(paths, &tested).unwrap();
+        assert!(kept(&used) && !kept(&tested));
+        assert!(forget_unused_identity(paths, "/home/alice/.ssh/id_ed25519").is_err());
+
+        remove_profile(paths, "login").unwrap();
+        assert!(!kept(&used));
+
+        // What `clio uninstall --desktop --purge` runs.
+        let left = store("alice@login:22:3");
+        credentials::purge_all_desktop_credentials_sync(&[]).unwrap();
+        assert!(!kept(&left));
+        let empty = KEPT
+            .lock()
+            .unwrap()
+            .as_ref()
+            .is_none_or(|kept| kept.is_empty());
+        assert!(empty, "the purge leaves no entry, its own index included");
+    }
+}

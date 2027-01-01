@@ -100,7 +100,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: ServerIcon,
     group: 'App',
     keywords:
-      'hub admin organization policy wizard enrollment telemetry deployment pack support bundles',
+      'hub admin organization policy wizard telemetry deployment pack support bundles',
   },
   {
     id: 'about',

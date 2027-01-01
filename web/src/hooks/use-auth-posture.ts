@@ -77,6 +77,21 @@ export function useSetupAuthVault() {
   });
 }
 
+export function useTurnOffAuthVault() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const invalidate = useInvalidateSecretQueries();
+  return useMutation({
+    mutationFn: () => repository.turnOffAuthVault(),
+    onSuccess: (posture) => {
+      queryClient.setQueryData<SecretStorePosture>(queryKeys.key('auth-posture', scope), posture);
+      invalidate();
+    },
+  });
+}
+
 export function useResetAuthVault() {
   const repository = useRepository();
   const queryClient = useQueryClient();

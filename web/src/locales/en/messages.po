@@ -3779,6 +3779,10 @@ msgstr "{live, plural, one {The agent forgets its fact and will not learn it aga
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{machine} does not ask"
+msgstr "{machine} does not ask"
+
 #: src/lib/auth-delegations.ts
 msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
 msgstr "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
@@ -8233,8 +8237,8 @@ msgid "Address copied"
 msgstr "Address copied"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Address where enrolled computers fetch policy updates and send summary-only operational telemetry."
-msgstr "Address where enrolled computers fetch policy updates and send summary-only operational telemetry."
+msgid "Address where managed computers send summary-only operational telemetry."
+msgstr "Address where managed computers send summary-only operational telemetry."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Address, account, route, and key for one SSH computer."
@@ -10094,6 +10098,10 @@ msgstr "Ask about conversations, messages, and files…"
 #: src/lib/school/tutorials/basics.ts
 msgid "Ask about your selection"
 msgstr "Ask about your selection"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Ask again"
+msgstr "Ask again"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
@@ -16562,6 +16570,10 @@ msgstr "Could not be read: {0}"
 msgid "Could not change {key}: {message}"
 msgstr "Could not change {key}: {message}"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not change what {machine} may do without asking."
+msgstr "Could not change what {machine} may do without asking."
+
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "Could not check"
@@ -17069,6 +17081,10 @@ msgstr "Could not take back sign-ins from {machine}."
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
 msgstr "Could not trust source"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not turn off the encrypted vault."
+msgstr "Could not turn off the encrypted vault."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
@@ -18070,8 +18086,8 @@ msgid "Default branch"
 msgstr "Default branch"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on enrolled computers."
-msgstr "Default data classification applied to new workspaces on enrolled computers."
+msgid "Default data classification applied to new workspaces on managed computers."
+msgstr "Default data classification applied to new workspaces on managed computers."
 
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
@@ -19489,8 +19505,8 @@ msgid "Downloaded"
 msgstr "Downloaded"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Downloaded all four deployment pack files."
-msgstr "Downloaded all four deployment pack files."
+msgid "Downloaded all three deployment pack files."
+msgstr "Downloaded all three deployment pack files."
 
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/model-download-progress.tsx
@@ -20407,10 +20423,6 @@ msgstr "Enlarge text and controls for comfortable reading on this device."
 #: src/components/clio/resource-availability.ts
 msgid "Enriching metadata"
 msgstr "Enriching metadata"
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Enrollment and organization telemetry"
-msgstr "Enrollment and organization telemetry"
 
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Enter {low} or more."
@@ -23998,10 +24010,6 @@ msgstr "https://clio-hub.example.org/v1/otel"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Hub address"
 msgstr "Hub address"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Hub enrollment"
-msgstr "Hub enrollment"
 
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Hub policy active for {org}"
@@ -35292,8 +35300,8 @@ msgid "Opt-in privacy-cleaned support bundle"
 msgstr "Opt-in privacy-cleaned support bundle"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Opt-in, privacy-cleaned support bundles received from enrolled computers."
-msgstr "Opt-in, privacy-cleaned support bundles received from enrolled computers."
+msgid "Opt-in, privacy-cleaned support bundles received from managed computers."
+msgstr "Opt-in, privacy-cleaned support bundles received from managed computers."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
@@ -35445,10 +35453,6 @@ msgstr "Organization Hub"
 msgid "Organization Hub address"
 msgstr "Organization Hub address"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Organization Hub policy"
-msgstr "Organization Hub policy"
-
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Organization Hub ready"
 msgstr "Organization Hub ready"
@@ -35476,6 +35480,10 @@ msgstr "Organization policy configuration is only available when connected to a 
 #: src/components/clio/settings-runtime.tsx
 msgid "Organization policy default"
 msgstr "Organization policy default"
+
+#: src/components/clio/settings-hub-admin.tsx
+msgid "Organization telemetry"
+msgstr "Organization telemetry"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization: {org}"
@@ -36490,8 +36498,8 @@ msgid "Place a point"
 msgstr "Place a point"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Place at /etc/clio/policy.yaml on managed Linux workstations."
-msgstr "Place at /etc/clio/policy.yaml on managed Linux workstations."
+msgid "Place at /etc/clio-agent/policy.yaml on managed Linux workstations."
+msgstr "Place at /etc/clio-agent/policy.yaml on managed Linux workstations."
 
 #: src/widget-gallery-demos.ts
 msgid "Place the base plate"
@@ -42720,6 +42728,10 @@ msgstr "Runs Redactor v2 locally so you can inspect every removed item before su
 msgid "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 msgstr "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Runs there get {providers} without asking you. Asking again leaves what is shared now in place."
+msgstr "Runs there get {providers} without asking you. Asking again leaves what is shared now in place."
+
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Runs with"
 msgstr "Runs with"
@@ -43303,6 +43315,14 @@ msgstr "Saved privately on this host. Nothing is published."
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
 msgstr "Saved securely and never shown again."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
+msgstr "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
+
+#: src/components/clio/settings-security.tsx
+msgid "Saved sign-ins on this computer are protected with a passphrase."
+msgstr "Saved sign-ins on this computer are protected with a passphrase."
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
@@ -45160,6 +45180,7 @@ msgstr "Setting…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -45205,8 +45226,8 @@ msgid "Settings for this conversation"
 msgstr "Settings for this conversation"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Settings locked by {org} on enrolled computers."
-msgstr "Settings locked by {org} on enrolled computers."
+msgid "Settings locked by {org} on managed computers."
+msgstr "Settings locked by {org} on managed computers."
 
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
@@ -46602,10 +46623,6 @@ msgstr "Signed in to GitHub as {account}."
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub."
 msgstr "Signed in to GitHub."
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
-msgstr "Signed JSON envelope served by {agent} Hub to enrolled seats."
 
 #: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -49250,8 +49267,8 @@ msgid "Telemetry receiver address"
 msgstr "Telemetry receiver address"
 
 #: src/components/clio/settings-hub-admin.tsx
-msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers."
-msgstr "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers."
+msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by managed computers."
+msgstr "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by managed computers."
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry status could not load"
@@ -50924,6 +50941,10 @@ msgstr "The NDP catalog could not be loaded"
 msgid "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
 msgstr "The new address is on another server, and the saved token isn’t sent there. Replace the token or remove it."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "The next run on {machine} asks you first."
+msgstr "The next run on {machine} asks you first."
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The note could not be opened"
 msgstr "The note could not be opened"
@@ -52436,6 +52457,10 @@ msgstr "These points have no “{selectionField}” value to select by. Selectin
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "They apply to this conversation and its subagents, and change nothing else."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
+msgstr "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
 
 #: src/lib/plugin-question.ts
 msgid "They open in {title} now."
@@ -54840,6 +54865,18 @@ msgstr "Turn limit"
 msgid "Turn off"
 msgstr "Turn off"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off the encrypted vault?"
+msgstr "Turn off the encrypted vault?"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Turn off vault"
+msgstr "Turn off vault"
+
+#: src/components/clio/settings-security.tsx
+msgid "Turn off…"
+msgstr "Turn off…"
+
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Turn one on"
 msgstr "Turn one on"
@@ -54869,6 +54906,7 @@ msgid "Turning it on…"
 msgstr "Turning it on…"
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 msgid "Turning off…"
@@ -55356,6 +55394,10 @@ msgstr "Unlock the credential vault before migrating saved credentials."
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "Unlock the encrypted vault to read or save credentials."
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the vault to turn it off."
+msgstr "Unlock the vault to turn it off."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"

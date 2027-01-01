@@ -79,6 +79,7 @@ export function createPracticeDesktopHost({
       return updated;
     },
     storeSshIdentity: async (credentialId) => `/practice/keys/${credentialId}`,
+    forgetUnusedSshIdentity: async () => {},
     openSshConnectionTest: async () => ({
       targetId: 'practice-test',
       status: {

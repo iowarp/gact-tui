@@ -268,6 +268,7 @@ pub fn run() {
             ssh_profiles::ssh_profile_set_route,
             ssh_profiles::ssh_profile_set_hidden,
             ssh_profiles::ssh_profile_delete,
+            ssh_profiles::ssh_identity_forget_unused,
             installer_options::read_installer_options,
             credentials::credential_store,
             credentials::credential_read,
@@ -276,8 +277,6 @@ pub fn run() {
             credentials::provider_credential_read,
             credentials::provider_credential_delete,
             credentials::ssh_identity_store,
-            credentials::delete_remote_ssh_identity,
-            credentials::purge_all_desktop_credentials,
             gact_http::gact_http,
             update_channel::check_release_update,
             downloads::open_downloads,
@@ -774,7 +773,8 @@ fn discover_managed_agent_keyring_services(resource_dir: &std::path::Path) -> Ve
     services
 }
 
-/// Remove every desktop credential saved in the OS keyring (`--purge-desktop-credentials`).
+/// Remove every desktop credential saved in the OS keyring (`--purge-desktop-credentials`,
+/// which `clio uninstall --desktop --purge` runs on Linux and macOS).
 pub fn purge_desktop_credentials_command() -> Result<(), String> {
     let extra_services = std::env::current_exe()
         .ok()

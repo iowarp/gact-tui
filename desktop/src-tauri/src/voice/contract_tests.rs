@@ -292,7 +292,7 @@ fn startup_auto_resumes_interrupted_part_but_not_user_cancelled_download() {
         vec![entry.clone()],
     ));
     let (done_tx, done_rx) = std::sync::mpsc::channel();
-    manager2.resume_interrupted_downloads(move |state| {
+    manager2.launch_prepared_downloads(manager2.prepare_interrupted_downloads(), move |state| {
         if matches!(
             state.phase,
             VoiceModelPhase::Ready | VoiceModelPhase::Failed
@@ -345,7 +345,7 @@ fn startup_auto_resumes_interrupted_part_but_not_user_cancelled_download() {
     ));
     let resumed_any = Arc::new(AtomicBool::new(false));
     let resumed_flag = Arc::clone(&resumed_any);
-    manager_after_cancel.resume_interrupted_downloads(move |_| {
+    manager_after_cancel.launch_prepared_downloads(manager_after_cancel.prepare_interrupted_downloads(), move |_| {
         resumed_flag.store(true, Ordering::SeqCst);
     });
     assert!(

@@ -102,7 +102,7 @@ export function useProbeCollectorUrl() {
 
 /**
  * Submit a sanitized case bundle to the organization Hub (`POST /v1/org/reports`).
- * Uses `hubBaseUrl` when the client is enrolled to a remote Hub; otherwise uses
+ * Uses `hubBaseUrl` when the client reports to a remote Hub; otherwise uses
  * the connected CLIO service directly.
  */
 export function useSubmitSanitizedCaseBundle() {
