@@ -889,10 +889,14 @@ function MessageBlockView({
     case 'routing':
       if (block.label === 'Unknown' && !block.detail) return null;
       return (
-        <div className="flex items-center gap-2 rounded-lg border bg-muted/35 px-3 py-2 text-xs text-muted-foreground">
-          <RouteIcon aria-hidden="true" className="size-3.5" />
-          <span>{block.label}</span>
-          {block.detail ? <span>{block.detail}</span> : null}
+        <div className="flex items-start gap-2 rounded-lg border bg-muted/35 px-3 py-2 text-xs text-muted-foreground">
+          <RouteIcon aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <p>{block.label}</p>
+            {block.detail ? (
+              <p className="mt-0.5 whitespace-pre-line text-foreground">{block.detail}</p>
+            ) : null}
+          </div>
         </div>
       );
     case 'resource':
