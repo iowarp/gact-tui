@@ -39,6 +39,7 @@ function runsProgram({ line, shell, term }: EmbeddedTerminalEntry): boolean {
     !shell.saysStart &&
     !line &&
     shell.reads !== undefined &&
+    !shell.reads.isDisposed &&
     shell.reads.line !== active.baseY + active.cursorY
   );
 }
