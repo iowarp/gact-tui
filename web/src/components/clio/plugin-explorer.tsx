@@ -378,11 +378,11 @@ export function PluginDetailPane({
                 {selected.skill
                   ? null
                   : plugin.peers.map((peer) => (
-                      <section aria-label={peer.title || peer.id} key={peer.id}>
+                      <section aria-label={peer.title || peer.id} key={peer.key ?? peer.id}>
                         {plugin.peers.length > 1 ? (
                           <h3 className="mt-3 text-sm font-medium">{peer.title || peer.id}</h3>
                         ) : null}
-                        <PluginExternalAgentSettingsPanel agentId={peer.id} />
+                        <PluginExternalAgentSettingsPanel agentId={peer.key ?? peer.id} />
                       </section>
                     ))}
                 <Capabilities

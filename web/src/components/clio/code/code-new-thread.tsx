@@ -33,7 +33,11 @@ import { ModelSelectField } from '@/components/clio/model-select-field';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { useCreateExternalAgentSession, type ExternalAgentEntry } from '@/lib/external-agents';
+import {
+  externalAgentKey,
+  useCreateExternalAgentSession,
+  type ExternalAgentEntry,
+} from '@/lib/external-agents';
 import {
   compactModelName,
   findSelectedModelOption,
@@ -168,7 +172,7 @@ export function CodeNewThreadDialog({
 
   const effectivePath = repoPath.trim();
   const repoQuery = useCodeRepoInfo(
-    agent?.id,
+    agent && externalAgentKey(agent),
     {
       path: effectivePath || undefined,
       workspaceId: !effectivePath && selectedWorkspace ? selectedWorkspace.id : undefined,
@@ -272,7 +276,7 @@ export function CodeNewThreadDialog({
         : undefined;
     try {
       const created = await createSession.mutateAsync({
-        agentId: agent.id,
+        agentId: externalAgentKey(agent),
         workspaceId: workspaceIdForRequest,
         repoPath: effectivePath || undefined,
         title: title.trim() || undefined,

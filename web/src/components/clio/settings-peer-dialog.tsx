@@ -227,7 +227,7 @@ export function PeerDialog({
         else setFailure(refused);
       },
     };
-    if (peer) actions.change.mutate({ id: peer.id, changes: changes ?? {} }, callbacks);
+    if (peer) actions.change.mutate({ name: peer.name, changes: changes ?? {} }, callbacks);
     else actions.add.mutate(newPeerBody(kind, draft), callbacks);
   };
 

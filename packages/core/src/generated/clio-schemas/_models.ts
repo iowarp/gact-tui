@@ -1654,10 +1654,6 @@ export type RunLabel = string;
  */
 export type SessionId1 = string | null;
 /**
- * Optional Hub enrollment URL from which policy updates are polled.
- */
-export type EnrollmentUrl = string;
-/**
  * ISO-8601 UTC timestamp when this policy envelope was compiled or issued.
  */
 export type IssuedAt = string;
@@ -1697,18 +1693,6 @@ export type ProfileId = string;
  * Human-readable reason shown in the UI when a setting is locked by this policy.
  */
 export type Reason5 = string;
-/**
- * Deterministic percentage of seats assigned to the canary ring.
- */
-export type CanaryPercent = number;
-/**
- * Deterministic percentage of seats assigned to the pilot ring.
- */
-export type PilotPercent = number;
-/**
- * Optional rollout ring required for seats enrolled under this profile.
- */
-export type RingRequired = ('canary' | 'pilot' | 'general') | null;
 /**
  * Canonical schema identifier for CLIO policy profiles.
  */
@@ -1820,7 +1804,7 @@ export type Signature = string;
 /**
  * Delivery path that supplied this policy envelope.
  */
-export type Source7 = 'os_mdm' | 'system_file' | 'hub_enrollment' | 'bundle';
+export type Source7 = 'os_mdm' | 'system_file' | 'bundle';
 export type Arg = string;
 export type ArtifactId2 = string;
 export type Authority1 = string;
@@ -3793,11 +3777,10 @@ export interface PendingDelegationPrompt {
   session_id?: SessionId1;
 }
 /**
- * Verified policy envelope normalized from OS MDM, system file, Hub enrollment, or export.
+ * Verified policy envelope normalized from OS MDM, system file, or export.
  */
 export interface PolicyEnvelope {
   defaults?: Defaults;
-  enrollment_url?: EnrollmentUrl;
   issued_at?: IssuedAt;
   lock_reasons?: LockReasons;
   locked?: Locked1;
@@ -3838,7 +3821,6 @@ export interface PolicyProfile {
   profile_id: ProfileId;
   provenance?: ProvenancePolicy;
   reason?: Reason5;
-  rollout?: RolloutPolicy;
   schema_id?: SchemaId;
   security?: SecurityGovernancePolicy;
   telemetry?: TelemetryPolicy;
@@ -3871,21 +3853,6 @@ export interface ByClassification {
 export interface ProvenancePolicy {
   agentic?: AgenticProvenancePolicy;
   artifacts?: ArtifactProvenancePolicy;
-}
-/**
- * Gradual rollout ring configuration for institutional deployments.
- */
-export interface RolloutPolicy {
-  canary_percent?: CanaryPercent;
-  cohort_overrides?: CohortOverrides;
-  pilot_percent?: PilotPercent;
-  ring_required?: RingRequired;
-}
-/**
- * Explicit cohort-to-ring assignments overriding hash bucketing.
- */
-export interface CohortOverrides {
-  [k: string]: 'canary' | 'pilot' | 'general' | undefined;
 }
 /**
  * OS sandbox, hook, and secret-storage enforcement rules.

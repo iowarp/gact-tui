@@ -68,6 +68,7 @@ import { connectionIsLocal } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   externalAgentQueryKeys,
+  externalAgentKey,
   findCodeExternalAgent,
   isCodeExternalAgentSession,
   sessionExternalAgentMeta,
@@ -121,7 +122,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
 
   const externalAgents = useExternalAgents();
   const codeAgent = findCodeExternalAgent(externalAgents.data);
-  const infiniteCodeSessions = useExternalAgentSessions(codeAgent?.id, {
+  const infiniteCodeSessions = useExternalAgentSessions(codeAgent && externalAgentKey(codeAgent), {
     enabled: Boolean(codeAgent?.id),
     limit: 50,
   });

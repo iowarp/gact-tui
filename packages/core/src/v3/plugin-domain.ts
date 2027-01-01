@@ -81,6 +81,8 @@ export const pluginUnavailableSchema = z.object({
 export const pluginPeerSchema = z
   .object({
     id: z.string(),
+    /** Its id with the plugin's: no other peer has it. Absent on an older service. */
+    key: z.string().optional(),
     protocol: z.string(),
     title: z.string().default(''),
     unavailable: pluginUnavailableSchema.nullish().transform((value) => value ?? null),

@@ -47,6 +47,7 @@ import { useArchivedSessions } from '@/hooks/use-rail-sessions';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   sessionExternalAgentMeta,
+  externalAgentKey,
   type ExternalAgentEntry,
   type ExternalAgentSessionSummary,
 } from '@/lib/external-agents';
@@ -534,7 +535,7 @@ export function CodeSidebar({
             {agent ? (
               <ExternalAgentSettings
                 sessionId={activeSessionId}
-                agentId={agent.id}
+                agentId={externalAgentKey(agent)}
                 variant="panel"
               />
             ) : (

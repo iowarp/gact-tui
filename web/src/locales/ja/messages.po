@@ -4533,10 +4533,6 @@ msgstr "{opened}デスクトップのコピーを開きました。編集はこ�
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened}安定した保存は変更不可のリビジョンになります。"
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "{org} policy ({ring})"
-msgstr "{org} のポリシー（{ring}）"
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {他のバージョンに#件のコメント} other {他のバージョンに#件のコメント}}"
@@ -19931,10 +19927,6 @@ msgstr "以前のトランスクリプトメッセージを完全に読み込め
 msgid "Earlier version"
 msgstr "以前のバージョン"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Early test group"
-msgstr "先行テストグループ"
-
 #: src/components/clio/settings-folders-model.ts
 msgid "Earth"
 msgstr "地球"
@@ -20880,10 +20872,6 @@ msgstr "平日毎日"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
 msgstr "すべてのワークスペース"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Everyone"
-msgstr "全員"
 
 #: src/components/clio/turn-timeline.tsx
 msgid "Everything else"
@@ -36455,10 +36443,6 @@ msgstr "セル内の画像とスパークライン"
 msgid "Pilot"
 msgstr "パイロット"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Pilot group"
-msgstr "パイロットグループ"
-
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -39823,10 +39807,6 @@ msgstr "Relay が計算資源ページで追加したサイトとそのジャン
 msgid "Release"
 msgstr "リリース"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Release group"
-msgstr "配布グループ"
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Release history"
 msgstr "リリース履歴"
@@ -41077,10 +41057,6 @@ msgstr "別のプラグインが必要としています"
 #: src/components/clio/managed-service-form.tsx
 msgid "Required for this service."
 msgstr "このサービスには必須です。"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Required release group"
-msgstr "必須の配布グループ"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Requires {agent} {required} (installed: {current})."
@@ -49687,6 +49663,7 @@ msgid "The agent did not register the copied file."
 msgstr "エージェントはコピーしたファイルを登録しませんでした。"
 
 #: src/lib/peer-card.ts
+#: src/lib/peers.ts
 msgid "The agent didn’t show its card: it needs a token, or it refused this one."
 msgstr "エージェントがカードを表示しませんでした。トークンが必要か、このトークンが拒否されました。"
 

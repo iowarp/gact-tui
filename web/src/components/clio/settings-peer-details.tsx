@@ -55,7 +55,7 @@ export function PeerDetailsDialog({
   const readsCard = peer.protocol === 'a2a' && peer.source !== 'script' && Boolean(peer.card);
   const read = () => {
     change.reset();
-    check.mutate({ id: peer.id });
+    check.mutate({ id: peer.name });
   };
   // The list says the card changed: what is new shows without being asked for.
   const readOnOpen = useRef(readsCard && peer.cardChanged);
@@ -179,7 +179,7 @@ export function PeerDetailsDialog({
                   pending: change.isPending,
                   onTake: () =>
                     change.mutate(
-                      { id: peer.id, changes: { refresh_card: true } },
+                      { name: peer.name, changes: { refresh_card: true } },
                       {
                         // What it now keeps is what the list says: the comparison is over.
                         onSuccess: () => check.reset(),
