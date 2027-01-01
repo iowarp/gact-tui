@@ -434,6 +434,12 @@ function ownAccess(line: Line<'own_access'>): string {
   return t`One part, ${name}, runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here.`;
 }
 
+/** A part that runs beside the agent's commands, where the plugin's others run apart. */
+function sharesSandbox(line: Line<'shares_sandbox'>): string {
+  const { name } = line;
+  return t`One part, ${name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out.`;
+}
+
 const POINTS: Record<CardPoint, string> = {
   session_start: t`when a conversation starts`,
   session_fork: t`before a conversation is branched or rewound`,
@@ -604,6 +610,8 @@ function phraseOf(line: PluginCardLine): Phrase | undefined {
       return ['adds', nameable(line)];
     case 'own_access':
       return ['access', ownAccess(line)];
+    case 'shares_sandbox':
+      return ['access', sharesSandbox(line)];
     case 'project':
       return ['project', t`the files of this project`];
     case 'other': {

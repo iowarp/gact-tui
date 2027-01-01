@@ -284,6 +284,12 @@ const knownLineSchemas = [
     part: z.string().nullable().default(null),
     name: z.string().default(''),
   }),
+  z.object({
+    /** It runs in the sandbox of the agent's commands, not in one of its own. */
+    kind: z.literal('shares_sandbox'),
+    part: word,
+    name: z.string().min(1),
+  }),
   z.object({ kind: z.literal('project') }),
 ] as const;
 
