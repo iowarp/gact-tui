@@ -167,3 +167,17 @@ export function useRecallAuthDelegation() {
     },
   });
 }
+
+/** Have a machine ask again before its runs get sign-ins. */
+export function useRevokeSiteApproval() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+
+  return useMutation({
+    mutationFn: (siteId: string) => repository.revokeSiteApproval(siteId),
+    onSuccess: () => {
+      invalidateDelegationQueries(queryClient, settings.endpoint);
+    },
+  });
+}

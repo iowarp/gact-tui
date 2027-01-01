@@ -7,13 +7,14 @@ import { Label } from '@clio/view-kit/react/label';
 import {
   useResetAuthVault,
   useSetupAuthVault,
+  useTurnOffAuthVault,
   useUnlockAuthVault,
 } from '@/hooks/use-auth-posture';
 import { vocab } from '@/lib/brand-vocabulary';
 import { DialogFrame } from '@clio/view-kit/react/dialog-frame';
 import { ph, t } from '@lingui/core/macro';
 
-export type EncryptedVaultDialogMode = 'setup' | 'unlock';
+export type EncryptedVaultDialogMode = 'setup' | 'unlock' | 'turn-off';
 
 export interface EncryptedVaultDialogProps {
   mode: EncryptedVaultDialogMode;
@@ -81,7 +82,7 @@ function resetErrorMessage(error: unknown): string {
 
 /**
  * Shared dialog (centered on desktop, bottom sheet below 600 px) for setting
- * up, unlocking, or resetting CLIO's passphrase-protected encrypted vault.
+ * up, unlocking, turning off, or resetting CLIO's passphrase-protected encrypted vault.
  * Mounted only while open so closed rows and notices carry zero dialog overhead.
  */
 export function EncryptedVaultDialog({
@@ -98,6 +99,7 @@ export function EncryptedVaultDialog({
   const setup = useSetupAuthVault();
   const unlock = useUnlockAuthVault();
   const reset = useResetAuthVault();
+  const turnOff = useTurnOffAuthVault();
 
   const handleClose = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -108,6 +110,7 @@ export function EncryptedVaultDialog({
       setup.reset();
       unlock.reset();
       reset.reset();
+      turnOff.reset();
     }
     onOpenChange(nextOpen);
   };
@@ -211,6 +214,52 @@ export function EncryptedVaultDialog({
           ) : null}
           <button aria-hidden="true" className="sr-only" tabIndex={-1} type="submit" />
         </form>
+      </DialogFrame>
+    );
+  }
+
+  if (mode === 'turn-off') {
+    const submitTurnOff = () => {
+      setErrorText(null);
+      turnOff.mutate(undefined, {
+        onSuccess: () => {
+          handleClose(false);
+          onComplete?.();
+        },
+        onError: (error) => {
+          setErrorText(readableErrorMessage(error) || t`Could not turn off the encrypted vault.`);
+        },
+      });
+    };
+
+    return (
+      <DialogFrame
+        alert
+        bodyInset="title"
+        cancelLabel={t`Cancel`}
+        confirm={{
+          label: t`Turn off vault`,
+          pendingLabel: t`Turning off…`,
+          pending: turnOff.isPending,
+          onConfirm: submitTurnOff,
+        }}
+        contentProps={{ 'data-vault-dialog-mode': 'turn-off' }}
+        description={t`Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed.`}
+        icon={<LockIcon aria-hidden="true" className="size-4 text-muted-foreground" />}
+        onOpenChange={handleClose}
+        open={open}
+        title={t`Turn off the encrypted vault?`}
+      >
+        <div className="grid gap-3">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t`They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read.`}
+          </p>
+          {errorText ? (
+            <p className="text-xs leading-relaxed text-destructive" role="alert">
+              {errorText}
+            </p>
+          ) : null}
+        </div>
       </DialogFrame>
     );
   }

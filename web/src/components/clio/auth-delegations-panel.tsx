@@ -41,6 +41,7 @@ import {
   usePendingDelegations,
   usePlanAuthDelegation,
   useRecallAuthDelegation,
+  useRevokeSiteApproval,
 } from '@/hooks/use-auth-delegations';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
@@ -864,6 +865,7 @@ export function AuthDelegationsSection({
   const sitesQuery = useDelegationSites({ probe: false });
   const credentialsQuery = useAuthCredentials(true);
   const recallMutation = useRecallAuthDelegation();
+  const revokeApproval = useRevokeSiteApproval();
   const effectivePolicy = useEffectivePolicy();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
@@ -976,6 +978,24 @@ export function AuthDelegationsSection({
       },
       onSettled: () => {
         setRecallingId((current) => (current === delegation.id ? null : current));
+      },
+    });
+  };
+
+  const approvedSites = Object.entries(credentialsQuery.data?.approved_sites ?? {});
+
+  const handleAskAgain = (siteId: string, machineName: string) => {
+    revokeApproval.mutate(siteId, {
+      onSuccess: () => {
+        toast.success(t`The next run on ${ph({ machine: machineName })} asks you first.`);
+      },
+      onError: (error) => {
+        toast.error(
+          extractErrorMessage(
+            error,
+            t`Could not change what ${ph({ machine: machineName })} may do without asking.`,
+          ),
+        );
       },
     });
   };
@@ -1161,6 +1181,29 @@ export function AuthDelegationsSection({
               />
             </div>
           )}
+
+          {approvedSites.map(([siteId, providerIds]) => {
+            const machineName = formatDelegationMachineName(undefined, siteId, siteNames);
+            const providersList = providerIds.map((id) => formatDelegationProviderName(id)).join(', ');
+            return (
+              <SettingsRow
+                description={t`Runs there get ${ph({ providers: providersList })} without asking you. Asking again leaves what is shared now in place.`}
+                key={siteId}
+                title={t`${ph({ machine: machineName })} does not ask`}
+              >
+                <Button
+                  data-slot="site-approval-revoke"
+                  disabled={revokeApproval.isPending}
+                  onClick={() => handleAskAgain(siteId, machineName)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  {t`Ask again`}
+                </Button>
+              </SettingsRow>
+            );
+          })}
 
           {endedDelegations.length > 0 ? (
             <div className="mt-2 grid gap-1">
