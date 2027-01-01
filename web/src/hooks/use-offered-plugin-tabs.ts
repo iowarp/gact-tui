@@ -17,12 +17,17 @@ export function useOfferedPluginTabs(
   sessionId: string,
   workspaceId: string,
   draftAgent: DraftTabsAgent | undefined,
-): { offered: PluginTab[] | undefined; tabOf: (offered: PluginTab) => WorkbenchTab } {
+): {
+  offered: PluginTab[] | undefined;
+  /** When the list was read last. */
+  readAt: number;
+  tabOf: (offered: PluginTab) => WorkbenchTab;
+} {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const draft = sessionId ? undefined : draftAgent;
-  const { data: offered } = useQuery({
+  const { data: offered, dataUpdatedAt: readAt } = useQuery({
     queryKey: [
       'plugin-tabs',
       scope,
@@ -48,5 +53,5 @@ export function useOfferedPluginTabs(
       page: row.content === 'page',
       ...(draft ? { draft: { workspaceId, waits: Boolean(row.needs_conversation) } } : {}),
     });
-  return { offered, tabOf };
+  return { offered, readAt, tabOf };
 }

@@ -6,6 +6,7 @@ import {
   type ViewOpening,
   type ViewPlacement,
 } from '@clio/core/v3';
+import type { ListedView } from '@/hooks/use-listed-view';
 import { fileWasShown } from './shown-files';
 import { onUnsaved, unsavedOf } from './unsaved';
 import { viewEngine } from './view-engine';
@@ -57,8 +58,17 @@ const RENEW_MS = 30_000;
  * are not saved, the old one is kept until they are, or until the person lets them go (`replace`).
  * When opening is refused (a plugin turned off, removed or not trusted), the reason is what shows,
  * until the plugins change again.
+ *
+ * That they changed is heard from the service's stream, and seen in the list that has the view's
+ * button (`useListedView`) each time it is read: an event can be missed, and one conversation can
+ * lose a plugin that stays installed. A view that was listed and is no more is not shown, whatever
+ * the last request for it said.
  */
-export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
+export function useViewOpening(
+  repository: ClioRepository,
+  target: ViewTarget,
+  { listed, readAt }: ListedView,
+) {
   const { workspaceId, view, placement, sessionId } = target;
   const file = JSON.stringify(target.file);
   const [state, setState] = useState<OpeningState>({ status: 'opening' });
@@ -67,8 +77,24 @@ export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
     setState({ status: 'opening' });
     setAttempt((count) => count + 1);
   }, []);
+  /** Whether the view left the list it was in. Retry asks the service, whatever the list says. */
+  const left = useRef({ was: false, now: false });
+  const checking = useRef<() => void>(() => undefined);
   const replacing = useRef<() => void>(() => undefined);
   const replace = useCallback(() => replacing.current(), []);
+
+  const shown = `${attempt} ${workspaceId} ${view} ${sessionId ?? ''} ${file}`;
+  const read = useRef({ shown: '', at: 0 });
+  useEffect(() => {
+    if (read.current.shown !== shown) left.current = { was: false, now: false };
+    if (listed === undefined) return;
+    const was = left.current.was || listed;
+    left.current = { was, now: was && !listed };
+    // The opening asked the service itself: the first reading adds nothing to it.
+    const again = read.current.shown === shown && read.current.at !== readAt;
+    read.current = { shown, at: readAt };
+    if (again) checking.current();
+  }, [listed, readAt, shown]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -100,12 +126,17 @@ export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
         message: error instanceof Error ? error.message : String(error),
       });
     };
+    const off = () => failed(new TransportError('', undefined, 'view_plugin_off'));
     const open = async (resumed?: 'updated' | 'reopened') => {
       const before = opened;
       try {
         const opening = await request();
         // Asked for by a mount that is gone: it is closed here, not left to its lease.
         if (signal.aborted) return close(opening);
+        if (left.current.now) {
+          close(opening);
+          return off();
+        }
         close(before);
         opened = opening;
         kept = undefined;
@@ -124,6 +155,10 @@ export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
     /** Another lease, or what the view is to show instead. */
     const look = async () => {
       const looked = opened;
+      if (left.current.now) {
+        if (looked && unsavedOf(looked.id) !== undefined) return keep('off');
+        return off();
+      }
       if (!looked) return open(); // It was refused before, and the plugins changed.
       let current: boolean | undefined;
       try {
@@ -166,6 +201,7 @@ export function useViewOpening(repository: ClioRepository, target: ViewTarget) {
     });
     replacing.current = () => void open(kept === 'updated' ? 'updated' : 'reopened');
     const forget = onPluginsChanged(check);
+    checking.current = check;
     const settled = onUnsaved(() => {
       if (kept && opened && unsavedOf(opened.id) === undefined) check();
     });

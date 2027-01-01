@@ -15,6 +15,7 @@ import {
   type ViewOpening,
 } from '@clio/core/v3';
 import { Button } from '@clio/view-kit/react/button';
+import { useListedView } from '@/hooks/use-listed-view';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useClientFileView, type ClientFileViewDeclaration } from '../client-file-view';
@@ -271,7 +272,7 @@ export function OpenView({
  */
 export function PluginView({ onElsewhere, target, title, ...view }: PluginViewProps): ReactNode {
   const repository = useRepository();
-  const { state, reopen, replace } = useViewOpening(repository, target);
+  const { state, reopen, replace } = useViewOpening(repository, target, useListedView(target));
   if (state.status === 'opening')
     return <StateView kind="loading" size="viewer" title={t`Opening ${ph({ title })}`} />;
   if (state.status === 'failed') {

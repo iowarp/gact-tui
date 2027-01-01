@@ -185,6 +185,32 @@ test('a viewer opens a file wherever it is, and the person picks which', async (
   await expect(canvas.getByText('No viewer for .track yet')).toBeVisible();
 });
 
+/** Keep the word that plugins changed from the app's global stream once `missPlugins` is set. */
+async function canMissPluginEvents(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const ask = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const answer = await ask(input, init);
+      const address = new URL(input instanceof Request ? input.url : input, location.href);
+      if (address.pathname !== '/v1/events' || !answer.body) return answer;
+      let held = '';
+      const frames = new TransformStream<string, string>({
+        transform(text, out) {
+          const parts = (held + text).split(/(?<=\r?\n\r?\n)/u);
+          held = /\r?\n\r?\n$/u.test(parts.at(-1)!) ? '' : parts.pop()!;
+          for (const frame of parts)
+            if (!('missPlugins' in window && frame.includes('plugins.updated'))) out.enqueue(frame);
+        },
+      });
+      const body = answer.body
+        .pipeThrough(new TextDecoderStream())
+        .pipeThrough(frames)
+        .pipeThrough(new TextEncoderStream());
+      return new Response(body, answer);
+    };
+  });
+}
+
 const TRACK_GUIDE = `\
 from clio import Capability, Plugin, Tab
 
@@ -212,6 +238,7 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
     viewer: 'field-lab/track',
   });
   await scriptModel(request, [], 'Ready to read tracks.');
+  await canMissPluginEvents(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
   await showWorkbenchList(page, 'Files');
@@ -304,7 +331,9 @@ test('an accepted plugin brings its tab, its page and its viewer, and takes them
   await shot(page, 'accepted-tab-390');
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Removed, its page and viewer go, also without a reload, and what is open of it says so.
+  // Removed, its page and viewer go, also without a reload, and what is open of it says so. They
+  // follow one list, so they do even when the app misses the word that plugins changed.
+  await page.evaluate(() => Object.assign(window, { missPlugins: true }));
   rmSync(mine, { recursive: true });
   rmSync(guide, { recursive: true });
   await apiJson<MyPlugins>(request, 'GET', '/v1/plugins/mine');
