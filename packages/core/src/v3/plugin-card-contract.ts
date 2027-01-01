@@ -285,7 +285,10 @@ const knownLineSchemas = [
     name: z.string().default(''),
   }),
   z.object({
-    /** It runs in the sandbox of the agent's commands, not in one of its own. */
+    /**
+     * It runs in the sandbox of the agent's commands, not in one of its own. While it runs, they
+     * can read what the plugin keeps in its data folder, sign-ins included.
+     */
     kind: z.literal('shares_sandbox'),
     part: word,
     name: z.string().min(1),
