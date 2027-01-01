@@ -1359,7 +1359,7 @@ msgstr "{0}: {streamError}"
 #. placeholder {0}: desktopFactText(desktop)
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{0}. {agent} cannot reach it from here."
-msgstr "{0}. {agent} δεν μπορεί να αποκτήσει πρόσβαση από εδώ."
+msgstr "{0}. {agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} δεν μπορεί να αποκτήσει πρόσβαση από εδώ."
 
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
@@ -1650,19 +1650,19 @@ msgstr "{agentNameType, select, common {Ο πράκτορας επιβεβαιώ
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
-msgstr "Ο πράκτορας {agent} αντιγράφει αυτή τη σύνδεση σε κάθε μηχάνημα μία φορά. Κάθε μηχάνημα τη διατηρεί ενεργή, ώστε αυτός ο υπολογιστής να μπορεί να είναι απενεργοποιημένος."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} αντιγράφει αυτή τη σύνδεση σε κάθε μηχάνημα μία φορά. Κάθε μηχάνημα τη διατηρεί ενεργή, ώστε αυτός ο υπολογιστής να μπορεί να είναι απενεργοποιημένος."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It keeps working there until you take it back."
-msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Συνεχίζει να λειτουργεί εκεί μέχρι να το ανακαλέσετε."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} το αντιγράφει σε κάθε μηχάνημα μία φορά. Συνεχίζει να λειτουργεί εκεί μέχρι να το ανακαλέσετε."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working in {duration}."
-msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί σε {duration}."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί σε {duration}."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working on {date}."
-msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί την ημερομηνία {date}."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί την ημερομηνία {date}."
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
@@ -1770,7 +1770,7 @@ msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πρά�
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} is not installed on that machine yet."
-msgstr "Ο πράκτορας {agent} δεν είναι ακόμη εγκατεστημένος σε εκείνο το μηχάνημα."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} δεν είναι ακόμη εγκατεστημένος σε εκείνο το μηχάνημα."
 
 #: src/components/clio/plugin-review-words.tsx
 msgid "{agent} is reading its code. You can decide without waiting."
@@ -1802,7 +1802,7 @@ msgstr "{agentNameType, select, common {Ο πράκτορας ξεκινά ακ�
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
-msgstr "Ενημερώνεται: {agent}, για τα επιλεγμένα πρόσθετα και τις συνδέσεις που δεν έχει μια συνομιλία, ώστε να προτείνει ένα όταν το χρειάζεται ένα αίτημα. Οι αλλαγές ισχύουν από την επόμενη σειρά του."
+msgstr "Ενημερώνεται {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} για τα επιλεγμένα πρόσθετα και τις συνδέσεις που δεν έχει μια συνομιλία, ώστε να προτείνει ένα όταν το χρειάζεται ένα αίτημα. Οι αλλαγές ισχύουν από την επόμενη σειρά του."
 
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
@@ -1922,11 +1922,11 @@ msgstr "{agentNameType, select, common {Ο πράκτορας σταμάτησε
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
-msgstr "Ο πράκτορας {agent} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο την επόμενη φορά που θα είναι προσβάσιμο."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο την επόμενη φορά που θα είναι προσβάσιμο."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
-msgstr "Ο πράκτορας {agent} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο όταν αυτό είναι προσβάσιμο. Αν δεν μπορείτε να περιμένετε, ανακαλέστε ή ανανεώστε την πρόσβαση στον πάροχο:"
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο όταν αυτό είναι προσβάσιμο. Αν δεν μπορείτε να περιμένετε, ανακαλέστε ή ανανεώστε την πρόσβαση στον πάροχο:"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -19829,11 +19829,11 @@ msgstr "Κάθε μηχάνημα λαμβάνει τη δική του σύνδ
 
 #: src/lib/credential-location.ts
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
-msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά έως {date}. Συνδεθείτε εδώ και ο πράκτορας {agent} θα τη μεταβιβάσει."
+msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά έως {date}. Συνδεθείτε εδώ και {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} θα τη μεταβιβάσει."
 
 #: src/lib/credential-location.ts
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
-msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά σε {duration}. Συνδεθείτε εδώ και ο πράκτορας {agent} θα τη μεταβιβάσει."
+msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά σε {duration}. Συνδεθείτε εδώ και {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} θα τη μεταβιβάσει."
 
 #: src/components/clio/settings-operations.tsx
 msgid "Each service the agent depends on. Open one for what to do next."
@@ -37998,7 +37998,7 @@ msgstr "Δημοσίευση στο αποθετήριό σας στο GitHub"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
-msgstr "Δημοσιεύστε τα ιδιωτικά σας πρόσθετα και πράκτορες σε αποθετήριο GitHub που ελέγχετε, χρησιμοποιώντας τη σύνδεση GitHub ({agent})."
+msgstr "Δημοσιεύστε τα ιδιωτικά σας πρόσθετα και πράκτορες σε αποθετήριο GitHub που ελέγχετε, χρησιμοποιώντας τη σύνδεση GitHub {agentNameType, select, common {του πράκτορα} other {({agent})}}."
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "Publish your saved agents, skills and plugins to a GitHub repository you control."
@@ -38014,7 +38014,7 @@ msgstr "Δημοσιευμένη πολιτική"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
-msgstr "Δημοσιεύτηκε στο αποθετήριο {repository}. Προσθέστε το URL του από την ενότητα Αγορές για φόρτωση σε άλλο περιβάλλον {agent}."
+msgstr "Δημοσιεύτηκε στο αποθετήριο {repository}. Προσθέστε το URL του από την ενότητα Αγορές για φόρτωση σε άλλο περιβάλλον {agentNameType, select, common {πράκτορα} other {{agent}}}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publishing isn’t available from this host."
@@ -38070,7 +38070,7 @@ msgstr "Πάτημα για ομιλία"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
-msgstr "Ανεβάστε την ιδιωτική σας αγορά σε αποθετήριο GitHub ώστε να εγκαταστήσετε και να φορτώσετε αυτό το πρόσθετο σε άλλη συνεδρία ή περιβάλλον {agent}."
+msgstr "Ανεβάστε την ιδιωτική σας αγορά σε αποθετήριο GitHub ώστε να εγκαταστήσετε και να φορτώσετε αυτό το πρόσθετο σε άλλη συνεδρία ή περιβάλλον {agentNameType, select, common {πράκτορα} other {{agent}}}."
 
 #. placeholder {0}: result.branch
 #. placeholder {1}: result.remote
@@ -43395,7 +43395,7 @@ msgstr "Αποθηκεύτηκε, δεν επαληθεύτηκε"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Saved. {agent} uses this list from its next turn."
-msgstr "Αποθηκεύτηκε. Αυτή τη λίστα τη χρησιμοποιεί από την επόμενη σειρά: {agent}."
+msgstr "Αποθηκεύτηκε. {agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} χρησιμοποιεί αυτή τη λίστα από την επόμενη σειρά του."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
@@ -46265,11 +46265,11 @@ msgstr "{agentNameType, select, common {Συνδεθείτε στο GitHub απ�
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
-msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις ({agent}) ώστε να δημιουργηθεί διακλάδωση για {repo} και να ανοίξει το αίτημα ενσωμάτωσης από τον λογαριασμό σας."
+msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις {agentNameType, select, common {του πράκτορα} other {({agent})}} ώστε να δημιουργηθεί διακλάδωση για {repo} και να ανοίξει το αίτημα ενσωμάτωσης από τον λογαριασμό σας."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
-msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις ({agent}) για να δημοσιεύετε πρόσθετα και πράκτορες σε αποθετήριο από τον λογαριασμό σας."
+msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις {agentNameType, select, common {του πράκτορα} other {({agent})}} για να δημοσιεύετε πρόσθετα και πράκτορες σε αποθετήριο από τον λογαριασμό σας."
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in to Globus to reach your collections."
@@ -53749,7 +53749,7 @@ msgstr "Αυτός ο οδηγός δύο λεπτών χρησιμοποιεί 
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This uses the cloud sign-in on this computer, which {agent} cannot copy."
-msgstr "Χρησιμοποιεί τη σύνδεση cloud σε αυτόν τον υπολογιστή, την οποία ο πράκτορας {agent} δεν μπορεί να αντιγράψει."
+msgstr "Χρησιμοποιεί τη σύνδεση cloud σε αυτόν τον υπολογιστή, την οποία {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} δεν μπορεί να αντιγράψει."
 
 #: src/lib/connector-presentation.ts
 msgid "This version can’t read the connector’s state"
@@ -54955,7 +54955,7 @@ msgstr "Απενεργοποιημένο για άλλα μηχανήματα σ
 
 #: src/lib/credential-location.ts
 msgid "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
-msgstr "Απενεργοποιημένο για άλλα μηχανήματα. Ενεργοποιήστε το για να επιτρέψετε στον πράκτορα {agent} να αντιγράφει αυτή τη σύνδεση σε άλλα μηχανήματα."
+msgstr "Απενεργοποιημένο για άλλα μηχανήματα. Ενεργοποιήστε το για να επιτρέψετε {agentNameType, select, common {στον πράκτορα} other {στον πράκτορα {agent}}} να αντιγράφει αυτή τη σύνδεση σε άλλα μηχανήματα."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
@@ -55678,7 +55678,7 @@ msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορ
 
 #: src/lib/auth-delegations.ts
 msgid "Update {agent} on that machine to share sign-ins."
-msgstr "Ενημερώστε τον πράκτορα {agent} σε εκείνο το μηχάνημα για κοινή χρήση συνδέσεων."
+msgstr "Ενημερώστε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}} σε εκείνο το μηχάνημα για κοινή χρήση συνδέσεων."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
