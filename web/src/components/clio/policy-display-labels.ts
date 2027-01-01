@@ -89,12 +89,6 @@ export function classificationLabel(level: string | undefined): string {
   return t`Restricted research`;
 }
 
-export function rolloutRingLabel(ring: string | null | undefined): string {
-  if (ring === 'canary') return t`Early test group`;
-  if (ring === 'pilot') return t`Pilot group`;
-  return t`Everyone`;
-}
-
 export function collectorSourceLabel(source: string | undefined): string {
   if (source === 'policy') return t`Organization policy`;
   if (source === 'environment') return t`System environment`;
@@ -183,8 +177,6 @@ export function policyKeyLabel(key: string): string {
     'privacy.redact_home_paths': t`Remove local folder paths`,
     'privacy.allow_case_bundle_upload': t`Allow opt-in support bundle uploads`,
     'academic.disclosure_footer': t`Academic disclosure footer`,
-    'rollout.ring': t`Release group`,
-    'rollout.ring_required': t`Required release group`,
     'agent_tasks.max_concurrent': t`Concurrent subagents`,
     'agent_tasks.max_depth': t`Maximum nesting depth`,
     'execution.max_iterations': t`Maximum iterations per turn`,
@@ -219,7 +211,6 @@ export function formatPolicyValue(key: string, value: unknown): string {
       return provenanceTierLabel(value);
     if (key === 'telemetry.identity_mode') return identityModeLabel(value);
     if (key === 'workspace.default_classification') return classificationLabel(value);
-    if (key === 'rollout.ring' || key === 'rollout.ring_required') return rolloutRingLabel(value);
     return value || t`Not set`;
   }
   if (typeof value === 'number') return String(value);

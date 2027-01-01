@@ -20,7 +20,6 @@ import {
   policyKeyLabel,
   policyKeyTechnicalHint,
   providerLabel,
-  rolloutRingLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
@@ -149,11 +148,11 @@ export function HubAdminSettings() {
               }
               tone={policy?.managed ? 'success' : 'idle'}
             />
-            <p className="text-xs text-muted-foreground">
-              {policy?.managed
-                ? t`${ph({ org: orgName })} policy (${ph({ ring: rolloutRingLabel(status?.rollout_ring ?? profile?.rollout?.ring_required) })})`
-                : t`Use the policy wizard to configure organization defaults, preview what gets sent, and export deployment files for managed computers.`}
-            </p>
+            {policy?.managed ? null : (
+              <p className="text-xs text-muted-foreground">
+                {t`Use the policy wizard to configure organization defaults, preview what gets sent, and export deployment files for managed computers.`}
+              </p>
+            )}
             {profile?.contact_email ? (
               <p className="text-xs text-muted-foreground">
                 {t`Administrator contact: ${ph({ email: profile.contact_email })}`}
