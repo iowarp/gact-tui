@@ -106,6 +106,8 @@ export interface PendingInteractionPayload {
   hook?: BehaviorQuestion;
   /** The plugin's tool that runs under the name of another. */
   replaced_by?: { plugin: string; tool: string };
+  /** How many other conversations show the same question; one answer is for all of them. */
+  also_asked?: number;
   /** The plugin's page the person used, when that made the call. */
   asked_by?: CallingPage;
   revision?: number;

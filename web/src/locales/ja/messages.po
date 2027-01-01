@@ -2490,6 +2490,10 @@ msgstr "{count, plural, one {#件の古い会話は、設定されていたモ�
 msgid "{count, plural, one {# organization} other {# organizations}}"
 msgstr "{count, plural, one {#件の組織} other {#件の組織}}"
 
+#: src/components/clio/permission-response.tsx
+msgid "{count, plural, one {# other conversation waits for the same answer. Answer in either, and both go on.} other {# other conversations wait for the same answer. Answer in one, and all go on.}}"
+msgstr "{count, plural, other {ほかに#件の会話が同じ回答を待っています。いずれかで回答すると、すべて続行します。}}"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, other {# 個のパッケージがステージ済みです: {list}}}"
@@ -9107,6 +9111,10 @@ msgstr "すでに {branch} を追従中です"
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "{conflictLabel} で既に使用されています。"
+
+#: src/components/clio/permission-response.tsx
+msgid "Also asked in"
+msgstr "同じ質問"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"

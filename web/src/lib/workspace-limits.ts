@@ -1,4 +1,4 @@
-import type { PendingInteraction } from '@clio/core/v3';
+import { TransportError, type PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
 import { z } from 'zod';
@@ -173,11 +173,22 @@ export function workspaceLimits(
   };
 }
 
+/** A refusal as a call's row says it in a few words, and as a notice says it in full. */
+export interface WorkspaceRefusal {
+  outcome: string;
+  headline: string;
+  text: string;
+}
+
+/** The refusal a request was answered with; `undefined` for any other failure. */
+export function refusedRequest(cause: unknown): WorkspaceRefusal | undefined {
+  if (!(cause instanceof TransportError) || !cause.code) return undefined;
+  const details = cause.details as { facts?: unknown } | undefined;
+  return workspaceRefusal(cause.code, details?.facts);
+}
+
 /** Why a program did not run in its workspace, with what to do; `undefined` for another reason. */
-export function workspaceRefusal(
-  kind: string,
-  facts: unknown,
-): { outcome: string; headline: string; text: string } | undefined {
+export function workspaceRefusal(kind: string, facts: unknown): WorkspaceRefusal | undefined {
   if (kind === NOT_ANSWERED)
     return {
       outcome: t({ message: 'not allowed here', context: 'tool outcome' }),

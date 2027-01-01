@@ -15,7 +15,7 @@ import { KeyValueGrid } from './primitives/key-value-grid';
 import { setFolderGrant, useFolderGrants } from './sandbox-boundary-grants';
 import { useWorkspaceFolders } from './workspace-folders';
 import { boundaryKey, type SandboxBoundary } from './sandbox-boundary';
-import { workspaceRefusal } from '@/lib/workspace-limits';
+import { workspaceRefusal, type WorkspaceRefusal } from '@/lib/workspace-limits';
 import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -91,11 +91,11 @@ export function SandboxBoundaryNotice({
 }
 
 /** No program runs in this workspace: why, and what to do, in full. */
-function WorkspaceRefusalNotice({
+export function WorkspaceRefusalNotice({
   refusal,
   placement,
 }: {
-  refusal: { headline: string; text: string };
+  refusal: WorkspaceRefusal;
   placement: 'call' | 'message';
 }) {
   return (

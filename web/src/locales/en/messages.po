@@ -2489,6 +2489,10 @@ msgstr "{count, plural, one {# older conversation is counted under the model it 
 msgid "{count, plural, one {# organization} other {# organizations}}"
 msgstr "{count, plural, one {# organization} other {# organizations}}"
 
+#: src/components/clio/permission-response.tsx
+msgid "{count, plural, one {# other conversation waits for the same answer. Answer in either, and both go on.} other {# other conversations wait for the same answer. Answer in one, and all go on.}}"
+msgstr "{count, plural, one {# other conversation waits for the same answer. Answer in either, and both go on.} other {# other conversations wait for the same answer. Answer in one, and all go on.}}"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
@@ -9106,6 +9110,10 @@ msgstr "Already following {branch}"
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "Already used by {conflictLabel}."
+
+#: src/components/clio/permission-response.tsx
+msgid "Also asked in"
+msgstr "Also asked in"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"

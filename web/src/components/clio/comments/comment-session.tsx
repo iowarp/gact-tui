@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import { refusedRequest, type WorkspaceRefusal } from '@/lib/workspace-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
   anchorMode,
@@ -69,6 +70,7 @@ export interface CommentSessionValue {
   send: (options?: { history?: boolean }) => Promise<void>;
   sending: boolean;
   error?: string;
+  refusal?: WorkspaceRefusal;
   /** The file has a newer version than the one the marks are on; set by a refused send. */
   stale?: StaleVersion;
   /** Move the marks to the newest version, so they are sent there. */
@@ -197,6 +199,7 @@ function CommentSessionProviderContent({
   const [editing, setEditing] = useState<string>();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
+  const [refusal, setRefusal] = useState<WorkspaceRefusal>();
   const [stale, setStale] = useState<StaleVersion>();
   const loadedDraftsFor = useRef<string | undefined>(undefined);
   const mountedRef = useRef(true);
@@ -320,6 +323,7 @@ function CommentSessionProviderContent({
       const originScope = scope;
       setSending(true);
       setError(undefined);
+      setRefusal(undefined);
       setStale(undefined);
       try {
         if (destination.kind === 'artifact') {
@@ -370,7 +374,9 @@ function CommentSessionProviderContent({
         if (!mountedRef.current) return;
         const newer =
           destination.kind === 'artifact' ? staleVersion(cause, destination.version) : undefined;
+        const refused = refusedRequest(cause);
         if (newer) setStale(newer);
+        else if (refused) setRefusal(refused);
         else setError(cause instanceof Error ? cause.message : String(cause));
       } finally {
         if (mountedRef.current) setSending(false);
@@ -395,6 +401,7 @@ function CommentSessionProviderContent({
     const originScope = scope;
     setSending(true);
     setError(undefined);
+    setRefusal(undefined);
     try {
       const { head } = await repository.commentThreads(
         destination.artifactId,
@@ -425,16 +432,7 @@ function CommentSessionProviderContent({
     } finally {
       if (mountedRef.current) setSending(false);
     }
-  }, [
-    destination,
-    marks,
-    onOpenVersion,
-    queryClient,
-    repository,
-    saveDrafts,
-    scope,
-    sending,
-  ]);
+  }, [destination, marks, onOpenVersion, queryClient, repository, saveDrafts, scope, sending]);
 
   const threadCount = threads.data?.threads.filter((row) => row.status !== 'draft').length ?? 0;
   // A transcript chip asked for these threads: show the controls and the thread list.
@@ -477,6 +475,7 @@ function CommentSessionProviderContent({
       send,
       sending,
       error,
+      refusal,
       stale,
       markAgain,
     }),
@@ -496,6 +495,7 @@ function CommentSessionProviderContent({
       send,
       sending,
       error,
+      refusal,
       stale,
       markAgain,
       restoreDrafts,
@@ -590,6 +590,7 @@ function CommentSessionControlsBody({
             : undefined
         }
         error={session.error}
+        refusal={session.refusal}
         hint={HINTS[session.mode]}
         marks={marks}
         mode={session.mode}

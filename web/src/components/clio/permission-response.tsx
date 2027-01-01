@@ -8,6 +8,7 @@ import {
   FolderCheckIcon,
   FolderLockIcon,
   KeyRoundIcon,
+  MessagesSquareIcon,
   ShieldAlertIcon,
   ShieldIcon,
   ShieldQuestionIcon,
@@ -40,6 +41,23 @@ import { unlistedOwnerName } from './workspace-route-state';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
+
+/** That the same question is open in other conversations, and one answer settles it. */
+function askedElsewhere(interaction: PendingInteraction): AskFact[] {
+  const count = interaction.payload?.also_asked ?? 0;
+  if (!count) return [];
+  return [
+    {
+      label: t`Also asked in`,
+      icon: <MessagesSquareIcon />,
+      value: plural(count, {
+        one: '# other conversation waits for the same answer. Answer in either, and both go on.',
+        other: '# other conversations wait for the same answer. Answer in one, and all go on.',
+      }),
+      wrap: true,
+    },
+  ];
+}
 
 const LIMIT_ICONS = {
   instead: <FolderCheckIcon />,
@@ -301,6 +319,7 @@ function OperationPermission({
                     },
                   ]
                 : []),
+              ...askedElsewhere(interaction),
               ...(workspace
                 ? [
                     { label: t`Why it asks`, icon: <ShieldAlertIcon />, text: workspace.why },

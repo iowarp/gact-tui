@@ -191,6 +191,8 @@ export const pendingInteractionSchema = z.object({
       /** What plugins' behaviors ask about the call, and what they changed of it. */
       hook: behaviorQuestionSchema.optional(),
       replaced_by: replacedBySchema.optional(),
+      /** How many other conversations show the same question; one answer is for all of them. */
+      also_asked: z.number().int().positive().optional(),
       asked_by: callingPageSchema.optional(),
       revision: z.number().int().nonnegative().optional(),
       server_id: z.string().optional(),

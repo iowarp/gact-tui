@@ -1,6 +1,6 @@
 import type { CommentMode } from '@clio/core/v3';
 import { GripVerticalIcon, ListIcon, SendIcon } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
 import {
   Select,
@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from '@clio/view-kit/react/select';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
+import type { WorkspaceRefusal } from '@/lib/workspace-limits';
+import { WorkspaceRefusalNotice } from '../sandbox-boundary-notice';
 import { MODE_LABELS } from './comment-model';
 import { t } from '@lingui/core/macro';
 
@@ -61,6 +63,7 @@ export function CommentControls({
   busyLabel = t`Capturing…`,
   onClose,
   error,
+  refusal,
   conflict,
   initialPosition,
   children,
@@ -86,6 +89,8 @@ export function CommentControls({
   busyLabel?: string;
   onClose: () => void;
   error?: string;
+  /** Why the sandbox kept the send from starting, in words with a remedy. */
+  refusal?: WorkspaceRefusal;
   /** A send that needs the person's choice, offered in place of the send control. */
   conflict?: { message: string; actions: readonly { label: string; onClick: () => void }[] };
   initialPosition?: { x: number; y: number };
@@ -99,6 +104,16 @@ export function CommentControls({
     x: Math.max(8, window.innerWidth - 272),
     y: Math.max(8, window.innerHeight - 220),
   };
+  // What it says can grow under it (a refusal with its remedies): it then moves up to fit.
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return undefined;
+    const observer = new ResizeObserver(() => setHeight(element.offsetHeight));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const top = Math.max(8, Math.min(placed.y, window.innerHeight - height - 8));
   // The drag moves the panel with a transform written once per frame; React only learns
   // the final place when the pointer lets go, so no render sits between pointer and panel.
   const endDrag = () => {
@@ -117,12 +132,12 @@ export function CommentControls({
   return (
     <div
       aria-label={t`Comments on ${title}`}
-      className="fixed z-[90] w-64 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
+      className="clio-scrollbar fixed z-[90] max-h-[calc(100dvh-16px)] w-64 overflow-y-auto rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
       data-capture-ui="true"
       data-slot="comment-controls"
       ref={panel}
       role="group"
-      style={{ left: placed.x, top: placed.y }}
+      style={{ left: placed.x, top }}
     >
       <div className="flex items-center gap-1">
         <button
@@ -138,8 +153,8 @@ export function CommentControls({
               x: event.clientX,
               y: event.clientY,
               left: placed.x,
-              top: placed.y,
-              next: placed,
+              top,
+              next: { x: placed.x, y: top },
               frame: 0,
             };
           }}
@@ -276,6 +291,7 @@ export function CommentControls({
         </Button>
       ) : null}
       {children}
+      {refusal ? <WorkspaceRefusalNotice placement="message" refusal={refusal} /> : null}
       {error ? (
         <p className="mt-2 text-xs text-destructive" role="alert">
           {error}
