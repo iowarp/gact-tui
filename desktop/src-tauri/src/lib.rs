@@ -47,6 +47,8 @@ mod net_util;
 mod notifications;
 mod package_stamp;
 mod package_version;
+#[cfg(windows)]
+mod process_access;
 mod quit_lifecycle;
 mod quit_preferences;
 mod relay_lifecycle;
@@ -194,6 +196,11 @@ pub use install_prepare::prepare_runtime_command;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     startup_window::record_launch_start();
+    // Before anything here knows the server's key, and before the web view starts.
+    #[cfg(windows)]
+    if let Err(error) = process_access::close_own_processes() {
+        eprintln!("[clio] the app's own memory stays open to the agent's commands: {error}");
+    }
     // Before any thread starts: children inherit the adopted PATH.
     #[cfg(target_os = "macos")]
     login_path::adopt_login_shell_path();
