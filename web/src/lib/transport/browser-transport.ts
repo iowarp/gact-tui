@@ -12,6 +12,7 @@ import {
   scheduleBackgroundRead,
   trackPrimaryBootRead,
 } from '../background-read-scheduler';
+import { ACCESS_KEY_NEEDED, readAccessKey } from './access-key-store';
 import { sameOriginUrl } from './endpoint-origin';
 import { retryAfterMs } from './retry-after';
 import { LOCALE_HEADER, requestLocale } from './request-locale';
@@ -125,6 +126,7 @@ export class BrowserClioTransport implements ClioTransport {
       }
       if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
         const error = await decodeErrorResponse(response);
+        this.noteRefusal(response.status, error.code);
         throw new TransportError(
           error.message || `Request failed with ${response.status} ${response.statusText}`,
           response.status,
@@ -215,6 +217,7 @@ export class BrowserClioTransport implements ClioTransport {
       unloadTarget?.removeEventListener('beforeunload', onPageUnload);
       unloadTarget?.removeEventListener('pagehide', onPageUnload);
       const error = await decodeErrorResponse(response);
+      this.noteRefusal(response.status, error.code);
       throw new TransportError(
         error.message || `Live connection failed with ${response.status} ${response.statusText}`,
         response.status,
@@ -294,6 +297,13 @@ export class BrowserClioTransport implements ClioTransport {
     }
   }
 
+  /** Let the app ask for the service's access key when that is why it refused. */
+  private noteRefusal(status: number, code: string | undefined): void {
+    if (status !== 401 || code !== 'authentication_required' || typeof window === 'undefined')
+      return;
+    window.dispatchEvent(new CustomEvent<string>(ACCESS_KEY_NEEDED, { detail: this.endpoint }));
+  }
+
   private headers(accept: string): Headers {
     const headers = new Headers({
       Accept: accept,
@@ -302,7 +312,8 @@ export class BrowserClioTransport implements ClioTransport {
       'X-A2UI-Version': A2UI_ACCEPT,
       [LOCALE_HEADER]: requestLocale(),
     });
-    if (this.token) headers.set('Authorization', `Bearer ${this.token}`);
+    const token = this.token ?? readAccessKey(this.endpoint);
+    if (token) headers.set('Authorization', `Bearer ${token}`);
     return headers;
   }
 }
@@ -319,16 +330,14 @@ async function decodeErrorResponse(
       detail?: unknown;
       retry_after_s?: unknown;
     };
-    const value = (await response.clone().json()) as
-      | {
-          detail?: string | Envelope | { error?: string | Envelope } | null;
-          error?: string | Envelope;
-          code?: unknown;
-          message?: unknown;
-          details?: unknown;
-          retry_after_s?: unknown;
-        }
-      | null;
+    const value = (await response.clone().json()) as {
+      detail?: string | Envelope | { error?: string | Envelope } | null;
+      error?: string | Envelope;
+      code?: unknown;
+      message?: unknown;
+      details?: unknown;
+      retry_after_s?: unknown;
+    } | null;
     if (!value || typeof value !== 'object') return {};
     // A plain HTTP error states its reason as a bare `detail` string.
     if (typeof value.detail === 'string' && !value.error) return { message: value.detail };

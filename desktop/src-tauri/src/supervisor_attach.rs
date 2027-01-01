@@ -11,8 +11,8 @@ const ATTACH_PROBE_TIMEOUT: Duration = Duration::from_millis(500);
 /// ~200 ms instead of waiting 2.0 s for Windows's default TCP SYN retry.
 const ATTACH_CONNECT_TIMEOUT: Duration = Duration::from_millis(200);
 
-/// One-shot probe of the brand's conventional attach port. When an answer
-/// comes back with a contract_version, returns a handle for it: `Ready` with
+/// One-shot probe of the brand's conventional attach port. When the service
+/// answers there (it asks for its access key, see `is_the_service`), returns a handle for it: `Ready` with
 /// the bearer token the server enforces, read from the owner-only credential
 /// record it publishes (`supervisor_attach_token`), or the typed
 /// `AuthUnavailable` status when this desktop cannot confirm the server is its
@@ -29,22 +29,35 @@ pub fn try_attach_existing() -> Option<BackendHandle> {
         .timeout_connect(ATTACH_CONNECT_TIMEOUT)
         .timeout(ATTACH_PROBE_TIMEOUT)
         .build();
-    let resp = agent.get(&endpoint).call().ok()?;
-    if resp.status() != 200 {
+    // Asked without a key: whose server this is, is settled only below.
+    let resp = match agent.get(&endpoint).call() {
+        Ok(resp) | Err(ureq::Error::Status(_, resp)) => resp,
+        Err(ureq::Error::Transport(_)) => return None,
+    };
+    let status = resp.status();
+    if !is_the_service(status, &resp.into_string().ok()?) {
         return None;
     }
-    let body = resp.into_string().ok()?;
-    // Cheap shape check — parse the contract_version field. We don't
-    // need the full envelope here; the SplashScreen will refetch and
-    // gate on it client-side.
-    let parsed: serde_json::Value = serde_json::from_str(&body).ok()?;
-    parsed.get("contract_version").and_then(|v| v.as_str())?;
     let state_dir = clio_core_registry::runtime_state_dir();
     Some(attached_handle(
         url,
         state_dir.as_deref(),
         listener_belongs_to_this_user,
     ))
+}
+
+/// Whether an answer to a keyless `GET /v1/capabilities` is the service's: it
+/// refuses a caller without its access key by a typed error, and one that asks
+/// for no key names its contract. The app reads the rest and gates on it.
+fn is_the_service(status: u16, body: &str) -> bool {
+    let Ok(answer) = serde_json::from_str::<serde_json::Value>(body) else {
+        return false;
+    };
+    match status {
+        200 => answer["contract_version"].is_string(),
+        401 => answer["error"]["error"] == "authentication_required",
+        _ => false,
+    }
 }
 
 /// Whether `url` names this computer's loopback interface.
@@ -165,6 +178,15 @@ mod tests {
         assert!(handle.bearer_token.is_empty());
         assert!(matches!(handle.status, BackendStatus::AuthUnavailable(_)));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_server_that_asks_for_its_access_key_is_the_service() {
+        let refusal = r#"{"error":{"error":"authentication_required","message":"m"}}"#;
+        assert!(is_the_service(401, refusal));
+        assert!(is_the_service(200, r#"{"contract_version":"0.2"}"#));
+        assert!(!is_the_service(401, r#"{"error":"login"}"#));
+        assert!(!is_the_service(200, "<html></html>"));
     }
 
     #[test]

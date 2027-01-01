@@ -166,6 +166,15 @@ export class InfrastructureRepository extends ProvenanceConnectionRepository {
     });
   }
 
+  /** The access key of the service this one manages on `targetId`; null when it asks for none. */
+  public agentSignIn(targetId: string): Promise<{ bearer_token: string | null }> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/infrastructure/targets/${encodeURIComponent(targetId)}/sign-in`,
+      decode: (value) => z.object({ bearer_token: z.string().nullable() }).parse(value),
+    });
+  }
+
   public setInfrastructureTransportState(
     targetId: string,
     state: InfrastructureTarget['transport_state'],

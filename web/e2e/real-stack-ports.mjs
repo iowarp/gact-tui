@@ -12,6 +12,8 @@ export const REAL_STACK = {
   modelPort,
   corePort,
   uiPort,
+  /** What the agent asks every caller for; the journeys' requests and pages carry it. */
+  agentKey: 'real-stack-access-key',
   agentUrl: `http://127.0.0.1:${agentPort}`,
   modelUrl: `http://127.0.0.1:${modelPort}`,
   readyUrl: `http://127.0.0.1:${readyPort}/ready`,

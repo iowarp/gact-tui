@@ -11,6 +11,7 @@ import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
 import { holdModalBodyPointerEvents } from '@clio/view-kit/react/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
+import { signInBrowser } from '@/lib/access-key';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { wrapOptionTabInModals } from '@clio/view-kit/react/modal-focus';
 import { installWindowChromeMetrics } from '@/tauri/window-chrome';
@@ -56,10 +57,11 @@ function mountApp() {
 
 // The desktop window is revealed on the first commit (#739 B2), so waiting for
 // the opening route avoids revealing a fallback frame. In a browser the window
-// is already visible: mount the app frame immediately while the route chunk
-// loads in parallel so opening a long session never stalls on a blank page.
+// is already visible: mount the app frame as soon as the tab has the access key it
+// can get, while the route chunk loads in parallel, so opening a long session never
+// stalls on a blank page.
 if (inTauri()) {
   void openingRouteLoaded.then(mountApp);
 } else {
-  mountApp();
+  void signInBrowser().finally(mountApp);
 }

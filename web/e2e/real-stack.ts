@@ -5,6 +5,8 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 import { REAL_STACK } from './real-stack-ports.mjs';
 
 export const agentUrl = REAL_STACK.agentUrl;
+/** The headers of a request a journey sends the agent itself. */
+export const agentHeaders = { Authorization: `Bearer ${REAL_STACK.agentKey}` };
 
 /** One scripted model reply rule (clio-agent scripts/scripted_model_server.py). */
 export interface ScriptRule {
@@ -78,7 +80,11 @@ export async function apiJson<T>(
   data?: unknown,
   headers?: Record<string, string>,
 ): Promise<T> {
-  const response = await request.fetch(`${agentUrl}${path}`, { method, data, headers });
+  const response = await request.fetch(`${agentUrl}${path}`, {
+    method,
+    data,
+    headers: { ...agentHeaders, ...headers },
+  });
   expect(response.ok(), `${method} ${path}: ${response.status()} ${await response.text()}`).toBe(
     true,
   );
@@ -177,6 +183,7 @@ export async function allowBasicCatalog(
     extensions: { 'ai.iowarp.clio': { title: 'A2UI basic', catalogs: ['basic'] } },
   };
   const created = await request.post(`${agentUrl}/v1/plugins/local`, {
+    headers: agentHeaders,
     data: { name: BASIC_CATALOG_PLUGIN, files: { 'plugin.json': JSON.stringify(manifest) } },
   });
   const text = await created.text();
@@ -207,7 +214,9 @@ async function removeOwnPlugin(
   const made = plugins.find(isIt);
   if (!made) return;
   const ref = encodeURIComponent(made.ref);
-  const removed = await request.delete(`${agentUrl}/v1/plugins/mine?ref=${ref}`);
+  const removed = await request.delete(`${agentUrl}/v1/plugins/mine?ref=${ref}`, {
+    headers: agentHeaders,
+  });
   expect(removed.ok(), await removed.text()).toBe(true);
 }
 
@@ -231,13 +240,17 @@ export function registerRealStack(): void {
     const seen: string[] = [];
     errors.set(page, seen);
     page.on('pageerror', (error) => seen.push(error.message));
-    await page.addInitScript((endpoint) => {
-      try {
-        localStorage.setItem('clio.recent-connections', JSON.stringify([endpoint]));
-      } catch {
-        // Opaque MCP App frames have no storage.
-      }
-    }, agentUrl);
+    await page.addInitScript(
+      ({ endpoint, key }) => {
+        try {
+          localStorage.setItem('clio.recent-connections', JSON.stringify([endpoint]));
+          sessionStorage.setItem(`clio.access-key:${endpoint}`, key);
+        } catch {
+          // Opaque MCP App frames have no storage.
+        }
+      },
+      { endpoint: agentUrl, key: REAL_STACK.agentKey },
+    );
   });
   test.afterEach(async ({ page }) => {
     try {

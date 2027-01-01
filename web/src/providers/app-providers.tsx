@@ -1,11 +1,9 @@
 import '@/lib/shortcuts/view-kit';
 import { SESSION_CACHE_POLICY } from '@/lib/session-cache-retention';
-import {
-  resetA2uiClientCapabilities,
-  setA2uiClientMetadataResolver,
-} from '@clio/core/v3';
+import { resetA2uiClientCapabilities, setA2uiClientMetadataResolver } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type PropsWithChildren } from 'react';
+import { AccessKeyDialog } from '@/components/clio/access-key-dialog';
 import { ClioMotionProvider } from '@/components/clio/motion';
 import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel';
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
@@ -75,6 +73,7 @@ export function AppProviders({ children }: PropsWithChildren) {
                     <ShortcutSheetLauncher />
                     <ProviderInstallMonitor />
                     <PendingDelegationGate />
+                    <AccessKeyDialog />
                   </TooltipProvider>
                 </ClioMotionProvider>
               </ConversationDisplayProvider>

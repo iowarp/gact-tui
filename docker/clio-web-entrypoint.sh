@@ -2,7 +2,7 @@
 # clio-web container entrypoint.
 #
 # Starts clio-agent-gact on loopback in the background, waits for it to answer
-# /v1/capabilities, then starts nginx in the foreground. SIGTERM/SIGINT tear
+# /v1/health, then starts nginx in the foreground. SIGTERM/SIGINT tear
 # both down so `docker stop` is clean.
 set -eu
 
@@ -40,7 +40,7 @@ while [ "$i" -lt 60 ]; do
         echo "[clio-web] FATAL: clio-agent-gact exited during startup" >&2
         exit 1
     fi
-    if curl -fsS "http://${CLIO_HOST}:${CLIO_PORT}/v1/capabilities" >/dev/null 2>&1; then
+    if curl -fsS "http://${CLIO_HOST}:${CLIO_PORT}/v1/health" >/dev/null 2>&1; then
         ready="yes"
         break
     fi
@@ -49,10 +49,14 @@ while [ "$i" -lt 60 ]; do
 done
 
 if [ -z "$ready" ]; then
-    echo "[clio-web] WARNING: clio did not answer /v1/capabilities in time;" \
+    echo "[clio-web] WARNING: clio did not answer /v1/health in time;" \
          "starting nginx anyway (the proxy will 502 until clio is up)." >&2
 else
     echo "[clio-web] clio is ready."
+    # clio answers only with its access key: a browser gets it by this link.
+    echo "[clio-web] open this once, in the next 5 minutes:" \
+         "$(setpriv --reuid clio --regid clio --init-groups env HOME=/home/clio \
+            clio-agent web-link --port "$CLIO_PORT" --ui "${CLIO_WEB_URL:-http://localhost:17800}")"
 fi
 
 echo "[clio-web] starting nginx on :80 ..."
