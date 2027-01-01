@@ -635,6 +635,11 @@ msgstr ""
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr ""
 
+#. placeholder {0}: savedRows.length + sentRows.length
+#: src/components/clio/composer-prompt-list.tsx
+msgid "{0, plural, one {# prompt} other {# prompts}}"
+msgstr ""
+
 #. placeholder {0}: parseIntCount(providerResults[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# provider result} other {# provider results}}"
@@ -4850,10 +4855,6 @@ msgstr ""
 msgid "{queued, plural, one {Message queued. # queued message} other {Message queued. # queued messages}}"
 msgstr ""
 
-#: src/components/clio/composer-queue.tsx
-msgid "{queuedLabel}, {savedLabel}"
-msgstr ""
-
 #: src/components/clio/session-settings-behaviors.tsx
 msgid "{quiet, plural, one {# of them is on Watch or Off} other {# of them are on Watch or Off}}"
 msgstr ""
@@ -4896,6 +4897,14 @@ msgstr ""
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "{reason} Send it again, edit it or delete it."
+msgstr ""
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box."
+msgstr ""
+
+#: src/hooks/use-edit-sent-message.ts
+msgid "{reason} The edited message is in the message box. What you were writing is in Your prompts."
 msgstr ""
 
 #: src/lib/mcp-preparation.ts
@@ -5078,10 +5087,6 @@ msgstr ""
 
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{same, plural, one {# other plugin stays as it is.} other {# other plugins stay as they are.}}"
-msgstr ""
-
-#: src/components/clio/composer-queue.tsx
-msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
 msgstr ""
 
 #: src/components/clio/session-work.tsx
@@ -10872,7 +10877,6 @@ msgstr ""
 msgid "Back to the agent list"
 msgstr ""
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Back to the composer"
 msgstr ""
@@ -11351,10 +11355,6 @@ msgstr ""
 
 #: src/tauri/native-copy.ts
 msgid "Bring All to Front"
-msgstr ""
-
-#: src/lib/shortcuts/catalog.ts
-msgid "Bring back the saved draft"
 msgstr ""
 
 #: src/components/clio/offer-list-dialog.tsx
@@ -11904,6 +11904,7 @@ msgstr ""
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/message-history-actions.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
@@ -18317,8 +18318,8 @@ msgstr ""
 msgid "Delete retained data"
 msgstr ""
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Delete saved draft"
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Delete saved prompt"
 msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
@@ -19858,6 +19859,10 @@ msgstr ""
 msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Earlier messages could not be read."
+msgstr ""
+
 #: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr ""
@@ -20022,6 +20027,10 @@ msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Edit MCP server"
+msgstr ""
+
+#: src/components/clio/message-edit.tsx
+msgid "Edit message"
 msgstr ""
 
 #: src/components/clio/settings-connection-runtime.ts
@@ -23210,6 +23219,10 @@ msgstr ""
 msgid "Go to the start"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Go to this message"
+msgstr ""
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Go to your message"
 msgstr ""
@@ -24329,7 +24342,7 @@ msgid "In all"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
-msgid "In an empty composer"
+msgid "In an empty composer, or on a message brought back"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -29641,6 +29654,7 @@ msgid "Message from {script}"
 msgstr ""
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message may have been sent"
 msgstr ""
 
@@ -29661,6 +29675,7 @@ msgid "Message was not accepted"
 msgstr ""
 
 #: src/components/clio/composer.tsx
+#: src/hooks/use-edit-sent-message.ts
 msgid "Message was not sent"
 msgstr ""
 
@@ -29676,6 +29691,10 @@ msgstr ""
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
+msgstr ""
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Messages you send here, and prompts you save, are listed here."
 msgstr ""
 
 #: src/lib/tool-domain-labels.ts
@@ -32714,6 +32733,10 @@ msgstr ""
 msgid "None of your plugins match."
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "None of your prompts has these words."
+msgstr ""
+
 #: src/components/clio/session-evidence-items.tsx
 msgid "none running"
 msgstr ""
@@ -33175,6 +33198,10 @@ msgstr ""
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/subagent-card.tsx
 msgid "Not sent"
+msgstr ""
+
+#: src/components/clio/message-edit.tsx
+msgid "Not sent again: {comments}."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
@@ -33923,6 +33950,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "On a file too large to show"
+msgstr ""
+
+#: src/lib/shortcuts/catalog.ts
+msgid "On a message brought back"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -38784,6 +38815,10 @@ msgstr ""
 msgid "Reading conversation"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Reading earlier messages…"
+msgstr ""
+
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Reading earlier output…"
 msgstr ""
@@ -39514,10 +39549,6 @@ msgstr ""
 msgid "Referenced in last request"
 msgstr ""
 
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "References only"
-msgstr ""
-
 #: src/components/clio/variant-pick-card.tsx
 msgid "Refine {label}"
 msgstr ""
@@ -40158,6 +40189,10 @@ msgstr ""
 
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
+msgstr ""
+
+#: src/components/clio/message-edit.tsx
+msgid "Remove and send"
 msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
@@ -42349,6 +42384,10 @@ msgstr ""
 msgid "Run in background"
 msgstr ""
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Run in terminal"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
@@ -43104,12 +43143,12 @@ msgstr ""
 msgid "Save service override"
 msgstr ""
 
-#: src/lib/shortcuts/catalog.ts
-msgid "Save the draft for later"
-msgstr ""
-
 #: src/lib/school/tutorials/relay.ts
 msgid "Save the practice relay"
+msgstr ""
+
+#: src/lib/shortcuts/catalog.ts
+msgid "Save the prompt for later"
 msgstr ""
 
 #: src/components/clio/settings-peer-kept-card.tsx
@@ -43136,11 +43175,14 @@ msgstr ""
 msgid "Save web source"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Save what you are writing for later"
+msgstr ""
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr ""
 
-#: src/components/clio/composer-saved-draft-row.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
@@ -43229,10 +43271,6 @@ msgstr ""
 msgid "Saved directly by you. No model call was used."
 msgstr ""
 
-#: src/components/clio/composer-queue.tsx
-msgid "Saved drafts"
-msgstr ""
-
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Saved endpoint data"
 msgstr ""
@@ -43243,10 +43281,6 @@ msgstr ""
 
 #: src/components/clio/referenced-artifact.tsx
 msgid "Saved file unavailable"
-msgstr ""
-
-#: src/components/clio/composer-saved-draft-row.tsx
-msgid "Saved for later, not sent"
 msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
@@ -43313,6 +43347,14 @@ msgstr ""
 msgid "Saved privately on this host. Nothing is published."
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompt deleted"
+msgstr ""
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Saved prompts"
+msgstr ""
+
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
 msgid "Saved securely and never shown again."
@@ -43360,12 +43402,20 @@ msgstr ""
 msgid "Saved without a model call"
 msgstr ""
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved without its attachments, which stay here. Find it in Your prompts ({listKeys})."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "Saved, not verified"
 msgstr ""
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Saved. {agent} uses this list from its next turn."
+msgstr ""
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "Saved. Find it in Your prompts ({listKeys})."
 msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
@@ -44033,6 +44083,14 @@ msgstr ""
 msgid "Search workspaces…"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts"
+msgstr ""
+
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Search your prompts…"
+msgstr ""
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Search..."
 msgstr ""
@@ -44514,6 +44572,7 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-step-list.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/question-choice-card.tsx
 #: src/hooks/use-composer-delivery.ts
@@ -44587,6 +44646,10 @@ msgstr ""
 msgid "Send run history to a shared organization server, with local buffering until storage is confirmed."
 msgstr ""
 
+#: src/components/clio/message-edit.tsx
+msgid "Send the edited message?"
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Send this request too."
 msgstr ""
@@ -44621,6 +44684,7 @@ msgstr ""
 #: src/components/clio/comments/comment-session.tsx
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
+#: src/components/clio/message-edit.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Sending…"
@@ -44694,6 +44758,10 @@ msgstr ""
 msgid "Sent in Plan mode"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "Sent in this conversation"
+msgstr ""
+
 #: src/components/clio/subagent-card.tsx
 msgid "Sent message to {recipient}"
 msgstr ""
@@ -44724,6 +44792,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Sent waiting telemetry batches: {exported} sent, {drained} cleared from disk."
+msgstr ""
+
+#: src/components/clio/message-edit.tsx
+msgid "Sent with it: {names}"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -45618,6 +45690,7 @@ msgstr ""
 msgid "Show earlier ({count})"
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
 #: src/lib/session-export/archive-conversation.tsx
 msgid "Show earlier messages"
 msgstr ""
@@ -50045,6 +50118,14 @@ msgstr ""
 msgid "The coding engine is currently unavailable."
 msgstr ""
 
+#: src/tauri/terminal-commands.ts
+msgid "The commands were copied, not typed"
+msgstr ""
+
+#: src/tauri/terminal-commands.ts
+msgid "The commands were not typed"
+msgstr ""
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "The comments could not be sent."
 msgstr ""
@@ -51210,6 +51291,10 @@ msgstr ""
 msgid "The prompt returned no text."
 msgstr ""
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "The prompt was not saved"
+msgstr ""
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The proposed values did not satisfy the schema supplied by the MCP server."
 msgstr ""
@@ -51557,6 +51642,10 @@ msgstr ""
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr ""
 
+#: src/components/clio/composer-prompt-list.tsx
+msgid "The saved prompt was not deleted"
+msgstr ""
+
 #: src/providers/connection-provider.tsx
 msgid "The saved sign-in could not be removed."
 msgstr ""
@@ -51803,6 +51892,7 @@ msgstr ""
 #: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
+#: src/hooks/use-edit-sent-message.ts
 #: src/hooks/use-more-details.ts
 msgid "The service rejected it."
 msgstr ""
@@ -52865,6 +52955,10 @@ msgstr ""
 msgid "This computer has no sandbox that can confine it now."
 msgstr ""
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "This computer refused to store it. Your text is still in the message box."
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
 msgstr ""
@@ -53219,6 +53313,10 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-mesh-viewport.tsx
 msgid "This mesh has no {first} or {second} result, so that part of the view is off."
+msgstr ""
+
+#: src/components/clio/message-edit.tsx
+msgid "This message and everything after it are removed from this conversation, and the edited one is sent in their place. Files and artifacts already created or edited are kept, and commands that ran are not undone."
 msgstr ""
 
 #: src/lib/model-filter-tokens.ts
@@ -53590,6 +53688,14 @@ msgstr ""
 
 #: src/components/clio/connector-setup-response.tsx
 msgid "This setup request can’t be read by this version."
+msgstr ""
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Copy them from the message."
+msgstr ""
+
+#: src/tauri/terminal-commands.ts
+msgid "This shell runs each line as soon as it is pasted. Paste them in the terminal to run them all."
 msgstr ""
 
 #: src/components/clio/a2ui-source-sign-in.tsx
@@ -54794,6 +54900,7 @@ msgstr ""
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/installed-plugin-card.tsx
 #: src/components/clio/installed-plugin-scope.tsx
@@ -55030,6 +55137,10 @@ msgstr ""
 msgid "Type, paste, or browse for a folder"
 msgstr ""
 
+#: src/components/clio/run-in-terminal.tsx
+msgid "Types the command in the terminal. Press Enter there to run it."
+msgstr ""
+
 #: src/lib/search-source-text.ts
 msgid "U.S. Department of Energy reports and papers."
 msgstr ""
@@ -55206,6 +55317,7 @@ msgid "Understands PDF files."
 msgstr ""
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/composer-prompt-list.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/settings-folders.tsx
@@ -57050,6 +57162,10 @@ msgstr ""
 msgid "Wait for the installation to finish, then try again; other work is unaffected."
 msgstr ""
 
+#: src/components/clio/workspace-transcript.tsx
+msgid "Wait for the reply, or stop it, to edit a message"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
 msgstr ""
@@ -57796,6 +57912,10 @@ msgstr ""
 
 #: src/components/clio/behavior-notice.tsx
 msgid "What you typed"
+msgstr ""
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "What you were writing was saved. Find it in Your prompts ({listKeys})."
 msgstr ""
 
 #: src/components/clio/settings-profile.tsx
@@ -59189,6 +59309,10 @@ msgstr ""
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr ""
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your next message"
+msgstr ""
+
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
 msgstr ""
@@ -59275,8 +59399,17 @@ msgstr ""
 msgid "Your plugins could not be read"
 msgstr ""
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Your previous message"
+msgstr ""
+
 #: src/components/clio/navigation-footer.tsx
 msgid "Your profile"
+msgstr ""
+
+#: src/components/clio/composer-prompt-list.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Your prompts"
 msgstr ""
 
 #: src/components/clio/question-choice-card.tsx
