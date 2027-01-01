@@ -93,6 +93,7 @@ import { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { WorkbenchTabListProvider } from './workbench-tab-list';
 import { useMcpAppTabSync } from './mcp-app-tab-sync';
 import { usePublishWorkbenchAppTabs } from './phone-app-dock';
+import { terminalForCommand, typeInTerminal } from '@/tauri/terminal-commands';
 import { t } from '@lingui/core/macro';
 
 const AgentWindow = lazy(() =>
@@ -473,10 +474,20 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               openTab(variantTryTab(request, item.tryIndex, sessionId, workspaceId));
             openTab(variantTryTab(request, request.tryIndex, sessionId, workspaceId));
             return;
-          // Every terminal request is a person opening one more terminal.
-          case 'terminal':
-            openInstance(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
+          // A terminal request is a person opening one more terminal, or running a command
+          // from the conversation, which goes to the terminal they used last.
+          case 'terminal': {
+            const open = latestTabs.current.tabs.filter(
+              (tab) => tab.kind === 'terminal' && tab.sessionId === sessionId,
+            );
+            const inUseId = request.command && terminalForCommand(sessionId, request.command, open);
+            if (inUseId) setActiveTabId(inUseId);
+            const tabId =
+              inUseId ||
+              openInstance(tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId));
+            if (request.command) typeInTerminal(tabId, request.command);
             return;
+          }
           // A new conversation's first page arrives after it starts: the New page
           // tab its address was typed in becomes the page, as pickTab does in a conversation.
           // A page that was opening takes the place of the tab that said so.
@@ -511,6 +522,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         openTab,
         replaceTab,
         sessionId,
+        setActiveTabId,
         showFolder,
         showList,
         workspaceId,

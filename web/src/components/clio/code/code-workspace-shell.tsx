@@ -60,6 +60,7 @@ import { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
+import { RunInTerminalContext } from '@/lib/run-in-terminal';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
@@ -985,30 +986,32 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
               />
             }
           >
-            <WorkspaceTranscript
-              key={sessionKey}
-              surfaceRef={showcaseSurfaceRef}
-              session={session}
-              sessionId={sessionId}
-              workspaceId={workspaceId}
-              state={state}
-              data={data}
-              mutations={mutations}
-              history={sessionHistory}
-              navigation={workbench}
-              attention={attention}
-              resources={workspaceResourceEntities}
-              repository={repository}
-              messageCount={messageCount}
-              damaged={transcriptDamaged}
-              navigationActions={navigationActions}
-              showWelcome={showConversationWelcome}
-              dockedComposerHeight={dockedComposerHeight}
-              composer={renderComposer}
-              onOpenReference={openReference}
-              onOpenTasks={openTasks}
-              onInteractionResponse={handleInteractionResponse}
-            />
+            <RunInTerminalContext.Provider value={terminalActions.onRunInTerminal}>
+              <WorkspaceTranscript
+                key={sessionKey}
+                surfaceRef={showcaseSurfaceRef}
+                session={session}
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+                state={state}
+                data={data}
+                mutations={mutations}
+                history={sessionHistory}
+                navigation={workbench}
+                attention={attention}
+                resources={workspaceResourceEntities}
+                repository={repository}
+                messageCount={messageCount}
+                damaged={transcriptDamaged}
+                navigationActions={navigationActions}
+                showWelcome={showConversationWelcome}
+                dockedComposerHeight={dockedComposerHeight}
+                composer={renderComposer}
+                onOpenReference={openReference}
+                onOpenTasks={openTasks}
+                onInteractionResponse={handleInteractionResponse}
+              />
+            </RunInTerminalContext.Provider>
           </ClioAppShell>
           {newThreadModal}
         </AttentionDraftContext.Provider>

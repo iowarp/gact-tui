@@ -24,13 +24,7 @@ import {
 } from './workbench-shared';
 import { ph, t } from '@lingui/core/macro';
 
-export type CanvasResourceKind =
-  | 'session'
-  | 'work'
-  | 'files'
-  | 'resources'
-  | 'artifacts'
-  | 'agent';
+export type CanvasResourceKind = 'session' | 'work' | 'files' | 'resources' | 'artifacts' | 'agent';
 
 export type ClioWorkbenchOpenRequest =
   | { kind: 'knowledge'; sourceId: string; label: string }
@@ -70,7 +64,8 @@ export type ClioWorkbenchOpenRequest =
     }
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
-  | { kind: 'terminal'; cwd: string }
+  /** One more terminal; with a `command`, the last used one where it can be typed there. */
+  | { kind: 'terminal'; cwd: string; command?: string }
   /** One page of the shared browser, labelled by its session (a subagent's by its task). */
   | {
       kind: 'browser';

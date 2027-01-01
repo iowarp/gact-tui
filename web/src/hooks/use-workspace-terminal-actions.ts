@@ -6,9 +6,9 @@ import { openWorkspaceTerminal } from '@/tauri/workspace-terminal';
 import { t } from '@lingui/core/macro';
 
 /**
- * The session-context-bar terminal actions: the primary embedded-tab reveal
- * and the secondary "open in the OS's own terminal app" escape hatch. Both
- * are desktop (Tauri) only and need a known workspace path.
+ * The session's terminal actions: the embedded-tab reveal, the same with a
+ * command from the conversation typed at its prompt, and the secondary "open in
+ * the OS's own terminal app" escape hatch. All are desktop (Tauri) only and need a known workspace path.
  */
 export function useWorkspaceTerminalActions(
   workspacePath: string | undefined,
@@ -33,8 +33,17 @@ export function useWorkspaceTerminalActions(
     revealWorkbench({ kind: 'terminal', cwd: workspacePath });
   }, [revealWorkbench, workspacePath]);
 
+  const onRunInTerminal = useCallback(
+    (command: string) => {
+      if (workspacePath) revealWorkbench({ kind: 'terminal', cwd: workspacePath, command });
+    },
+    [revealWorkbench, workspacePath],
+  );
+
   return {
     onOpenSystemTerminal: available ? onOpenSystemTerminal : undefined,
     onOpenTerminal: available ? onOpenTerminal : undefined,
+    /** Types a command at the prompt of this conversation's terminal; never enters it. */
+    onRunInTerminal: available ? onRunInTerminal : undefined,
   };
 }

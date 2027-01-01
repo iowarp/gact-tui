@@ -59,6 +59,7 @@ import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
 import { useContextTargetSelection } from '@/hooks/use-context-target-selection';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
+import { RunInTerminalContext } from '@/lib/run-in-terminal';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
@@ -544,30 +545,32 @@ export function WorkspacePage() {
               />
             }
           >
-            <WorkspaceTranscript
-              key={sessionKey}
-              surfaceRef={showcaseSurfaceRef}
-              session={session}
-              sessionId={sessionId}
-              workspaceId={workspaceId}
-              state={state}
-              data={data}
-              mutations={mutations}
-              history={sessionHistory}
-              navigation={workbench}
-              attention={attention}
-              resources={workspaceResourceEntities}
-              repository={repository}
-              messageCount={messageCount}
-              damaged={transcriptDamaged}
-              navigationActions={navigationActions}
-              showWelcome={showConversationWelcome}
-              dockedComposerHeight={dockedComposerHeight}
-              composer={renderComposer}
-              onOpenReference={openReference}
-              onOpenTasks={openTasks}
-              onInteractionResponse={handleInteractionResponse}
-            />
+            <RunInTerminalContext.Provider value={terminalActions.onRunInTerminal}>
+              <WorkspaceTranscript
+                key={sessionKey}
+                surfaceRef={showcaseSurfaceRef}
+                session={session}
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+                state={state}
+                data={data}
+                mutations={mutations}
+                history={sessionHistory}
+                navigation={workbench}
+                attention={attention}
+                resources={workspaceResourceEntities}
+                repository={repository}
+                messageCount={messageCount}
+                damaged={transcriptDamaged}
+                navigationActions={navigationActions}
+                showWelcome={showConversationWelcome}
+                dockedComposerHeight={dockedComposerHeight}
+                composer={renderComposer}
+                onOpenReference={openReference}
+                onOpenTasks={openTasks}
+                onInteractionResponse={handleInteractionResponse}
+              />
+            </RunInTerminalContext.Provider>
           </ClioAppShell>
         </AttentionDraftContext.Provider>
       </QuestionAnswerContext.Provider>
