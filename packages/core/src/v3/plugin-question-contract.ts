@@ -320,6 +320,22 @@ export type PluginSettings = z.infer<typeof pluginSettingsSchema>;
 export type PluginSetting = PluginSettings['settings'][number];
 export type PluginRole = PluginSettings['roles'][number];
 
+/** A plugin file that cannot be used as it is now: the first mistake in it, and where. */
+const pluginFileMistakeSchema = z.object({
+  ref: z.string().min(1),
+  title: z.string().default(''),
+  file: z.string().default(''),
+  line: z.number().default(0),
+  code: z.string().default(''),
+  message: z.string().default(''),
+  fix: z.string().default(''),
+  /** How many mistakes it has beside this one. */
+  more: z.number().default(0),
+  /** The version accepted last goes on meanwhile; else nothing of it is used. */
+  runs: z.boolean().default(false),
+});
+export type PluginFileMistake = z.infer<typeof pluginFileMistakeSchema>;
+
 /** `session.updated` with `reason: "plugin_updated"`: what became of the plugin files here. */
 export const pluginFilesUpdatedSchema = z.object({
   reason: z.literal('plugin_updated'),
@@ -340,5 +356,7 @@ export const pluginFilesUpdatedSchema = z.object({
       }),
     )
     .default([]),
+  /** Every plugin file with a mistake that would be used here; absent when it says nothing. */
+  mistakes: z.array(pluginFileMistakeSchema).optional(),
 });
 export type PluginFileUpdate = z.infer<typeof pluginFilesUpdatedSchema>['files'][number];

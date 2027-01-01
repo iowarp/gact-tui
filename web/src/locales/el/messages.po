@@ -3952,6 +3952,10 @@ msgstr "{modelCount, plural, one {# μοντέλο} other {# μοντέλα}}"
 msgid "{models, plural, one {# model} other {# models}}"
 msgstr "{models, plural, one {# μοντέλο} other {# μοντέλα}}"
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{more, plural, one {See it and # more problem in My plugins} other {See it and # more problems in My plugins}}"
+msgstr "{more, plural, one {Δείτε αυτό και # ακόμη πρόβλημα στο «Τα πρόσθετά μου»} other {Δείτε αυτό και # ακόμη προβλήματα στο «Τα πρόσθετά μου»}}"
+
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
 msgstr "{n, plural, one {# επιφάνεια {protocol}} other {# επιφάνειες {protocol}}}"
@@ -5659,6 +5663,10 @@ msgstr "Διαγράφηκε: {title}"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "Λεπτομέρειες {title}"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{title} has a problem"
+msgstr "Το πρόσθετο {title} έχει πρόβλημα"
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 #: src/components/clio/plugin-view/view-version.tsx
@@ -19011,6 +19019,7 @@ msgstr "Έλεγχος χώρου στον δίσκο"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
+#: src/components/clio/plugin-mistake-notice.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/plugin-view/page-silent.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -25517,6 +25526,10 @@ msgstr "Εκδόθηκε από: {issuer}"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Issued to: {subject}"
 msgstr "Εκδόθηκε για: {subject}"
+
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "Αυτή και μια άλλη συμπεριφορά άλλαζαν συνεχώς ό,τι είχε ελέγξει η άλλη."
 
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
@@ -33532,6 +33545,10 @@ msgstr "Δεν μπορεί να καταγραφεί τίποτα νέο"
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Nothing now"
 msgstr "Τώρα τίποτα"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "Nothing of it is in use until the file is fixed."
+msgstr "Τίποτα από αυτό δεν χρησιμοποιείται μέχρι να διορθωθεί το αρχείο."
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -44175,6 +44192,10 @@ msgstr "Δείτε κάθε βήμα"
 msgid "See how your agent, computers, and services fit together."
 msgstr "Δείτε πώς συνδέονται ο πράκτοράς σας, οι υπολογιστές και οι υπηρεσίες σας."
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "See it in My plugins"
+msgstr "Δείτε το στο «Τα πρόσθετά μου»"
+
 #: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "See its code"
@@ -47284,6 +47305,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του κεντρι
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH key"
 msgstr "Κλειδί SSH"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr "Κλειδιά SSH και ό,τι χρησιμοποιούν για σύνδεση το Git, τα εργαλεία cloud και πακέτων, οι αποθήκες κωδικών και τα προγράμματα περιήγησης"
 
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
@@ -51105,6 +51130,10 @@ msgstr "Οι αλλαγές πρόσθετων βρίσκονται πλέον �
 msgid "the plugin could not give these rows."
 msgstr "το πρόσθετο δεν μπόρεσε να δώσει αυτές τις γραμμές."
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The plugin file {place} has a problem"
+msgstr "Το αρχείο πρόσθετου {place} έχει πρόβλημα"
+
 #: src/routes/plugin-page.tsx
 msgid "The plugin that added this page may have been removed."
 msgstr "Το πρόσθετο που πρόσθεσε αυτή τη σελίδα μπορεί να έχει αφαιρεθεί."
@@ -52246,6 +52275,10 @@ msgstr "Η έκδοση σε χρήση"
 #: src/components/clio/plugin-update-notice.tsx
 msgid "The version that is used now, against the one before."
 msgstr "Η έκδοση που χρησιμοποιείται τώρα, σε σύγκριση με την προηγούμενη."
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The version you accepted before stays in use until the file is fixed."
+msgstr "Η έκδοση που αποδεχτήκατε πριν παραμένει σε χρήση μέχρι να διορθωθεί το αρχείο."
 
 #: src/hooks/use-open-view-runtime.ts
 msgid "The view could not be opened: {reason}"
@@ -59222,6 +59255,10 @@ msgstr "Η πολιτική ασφαλείας του οργανισμού σα�
 msgid "Your own access"
 msgstr "Η δική σας πρόσβαση"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr "Τα δικά σας κλειδιά και στοιχεία σύνδεσης"
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Το δικό σας μηνιαίο όριο και πιο εις βάθος λειτουργίες αναζήτησης."
@@ -59321,8 +59358,8 @@ msgid "Your SSH connection is authenticated separately."
 msgstr "Η σύνδεση SSH σας ελέγχεται ξεχωριστά."
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
-msgstr "Τα κλειδιά SSH σας, μέσω του SSH agent σας"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
+msgstr "Τα κλειδιά SSH σας, από τον SSH agent σας ή το ~/.ssh"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"

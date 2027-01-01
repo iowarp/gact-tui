@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -19,7 +19,7 @@ import {
  * Trusting a plugin is decided on its card, and nothing about trust is shown after. A person
  * asks for a tab, reads what the plugin can do, has the agent read its code, and accepts: the
  * tab is there. A change shows only what it changes, follows the plugin while the agent goes on
- * with it, and can be taken back.
+ * with it, and can be taken back. A file with a mistake is said where the person works.
  */
 
 registerRealStack();
@@ -327,6 +327,21 @@ test('a plugin is read, reviewed and accepted on its card, changed, and taken ba
   await shot(page, 'scope-390');
 });
 
+const TALLY = `\
+from clio import Plugin, tool
+
+
+@tool(read_only=True)
+def count_runs(text: str) -> str:
+    """Counts the runs in a text."""
+    return str(text.count('run'))
+
+
+class Tally(Plugin):
+    """Counts runs."""
+
+    tools = [count_runs]
+`;
 const SCAN = `\
 from clio import Plugin, Viewer
 
@@ -369,6 +384,29 @@ test('a viewer made for a type of file opens it, also where one is open already'
   writeFileSync(join(conversation.root, 'table.csv'), 'a,b\n1,2\n');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(conversation.url);
+
+  // A plugin file they save with a mistake: what it is and where, until the file is fixed.
+  const own = join(conversation.root, '.clio-agent/shared/plugins');
+  mkdirSync(own, { recursive: true });
+  writeFileSync(join(own, 'tally.py'), TALLY.replace('(Plugin):', '(Plugin:'));
+  const mistake = page.locator('[data-slot="plugin-mistake-notice"]');
+  await expect(mistake).toContainText('The plugin file tally.py, line 10 has a problem', TURN);
+  await expect(mistake).toContainText('Nothing of it is in use until the file is fixed.');
+  await shot(page, 'mistake-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(mistake).toBeInViewport();
+  await shot(page, 'mistake-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // It still stands for who opens the conversation again.
+  await page.reload();
+  await expect(mistake).toBeVisible(TURN);
+  writeFileSync(join(own, 'tally.py'), TALLY);
+  const asked = decisionCard(page, 'permission');
+  await expect(asked.getByRole('heading', { name: 'Use the plugin Tally?' })).toBeVisible(TURN);
+  await expect(mistake).toHaveCount(0);
+  await asked.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(asked).toHaveCount(0);
+
   await showWorkbenchList(page, 'Files');
   await page.getByRole('treeitem', { name: 'run-7.scan', exact: true }).click();
   const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });

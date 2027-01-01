@@ -134,6 +134,7 @@ const FAILURES: Record<string, string> = {
   hook_action_unsupported: t`What it wanted cannot be done there.`,
   hook_power_not_declared: t`It wanted to do something it does not say it does.`,
   hook_change_invalid: t`What it changed could not be used.`,
+  hook_changes_unsettled: t`It and another behavior kept changing what the other had checked.`,
   hook_change_unsupported: t`This call cannot be changed.`,
   hook_route_unavailable: t`The model it chose is not connected.`,
   hook_timed_out: t`It took too long.`,

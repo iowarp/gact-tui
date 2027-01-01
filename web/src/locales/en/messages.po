@@ -3951,6 +3951,10 @@ msgstr "{modelCount, plural, one {# model} other {# models}}"
 msgid "{models, plural, one {# model} other {# models}}"
 msgstr "{models, plural, one {# model} other {# models}}"
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{more, plural, one {See it and # more problem in My plugins} other {See it and # more problems in My plugins}}"
+msgstr "{more, plural, one {See it and # more problem in My plugins} other {See it and # more problems in My plugins}}"
+
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
 msgstr "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
@@ -5658,6 +5662,10 @@ msgstr "{title} deleted"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title} details"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "{title} has a problem"
+msgstr "{title} has a problem"
 
 #: src/components/clio/plugin-view/plugin-view.tsx
 #: src/components/clio/plugin-view/view-version.tsx
@@ -19010,6 +19018,7 @@ msgstr "Disk space check"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
+#: src/components/clio/plugin-mistake-notice.tsx
 #: src/components/clio/plugin-update-notice.tsx
 #: src/components/clio/plugin-view/page-silent.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -25516,6 +25525,10 @@ msgstr "Issued by: {issuer}"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Issued to: {subject}"
 msgstr "Issued to: {subject}"
+
+#: src/lib/behavior-activity.ts
+msgid "It and another behavior kept changing what the other had checked."
+msgstr "It and another behavior kept changing what the other had checked."
 
 #: src/components/clio/flow-run-view.tsx
 msgid "It appears once the flow starts."
@@ -33531,6 +33544,10 @@ msgstr "Nothing new can be recorded"
 #: src/components/clio/settings-peer-kept-card.tsx
 msgid "Nothing now"
 msgstr "Nothing now"
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "Nothing of it is in use until the file is fixed."
+msgstr "Nothing of it is in use until the file is fixed."
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -44174,6 +44191,10 @@ msgstr "See each step"
 msgid "See how your agent, computers, and services fit together."
 msgstr "See how your agent, computers, and services fit together."
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "See it in My plugins"
+msgstr "See it in My plugins"
+
 #: src/components/clio/my-plugin-pane.tsx
 #: src/components/clio/plugin-question-card.tsx
 msgid "See its code"
@@ -47283,6 +47304,10 @@ msgstr "SSH host could not be saved"
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH key"
 msgstr "SSH key"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
+msgstr "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
 
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH password"
@@ -51104,6 +51129,10 @@ msgstr "The plugin changes are in the agent’s system prompt now."
 msgid "the plugin could not give these rows."
 msgstr "the plugin could not give these rows."
 
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The plugin file {place} has a problem"
+msgstr "The plugin file {place} has a problem"
+
 #: src/routes/plugin-page.tsx
 msgid "The plugin that added this page may have been removed."
 msgstr "The plugin that added this page may have been removed."
@@ -52245,6 +52274,10 @@ msgstr "The version in use"
 #: src/components/clio/plugin-update-notice.tsx
 msgid "The version that is used now, against the one before."
 msgstr "The version that is used now, against the one before."
+
+#: src/components/clio/plugin-mistake-notice.tsx
+msgid "The version you accepted before stays in use until the file is fixed."
+msgstr "The version you accepted before stays in use until the file is fixed."
 
 #: src/hooks/use-open-view-runtime.ts
 msgid "The view could not be opened: {reason}"
@@ -59221,6 +59254,10 @@ msgstr "Your organization's security policy blocks storing credentials with the 
 msgid "Your own access"
 msgstr "Your own access"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Your own keys and sign-ins"
+msgstr "Your own keys and sign-ins"
+
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
 msgstr "Your own monthly allowance, and deeper search modes."
@@ -59320,8 +59357,8 @@ msgid "Your SSH connection is authenticated separately."
 msgstr "Your SSH connection is authenticated separately."
 
 #: src/lib/plugin-card-text.ts
-msgid "Your SSH keys, through your SSH agent"
-msgstr "Your SSH keys, through your SSH agent"
+msgid "Your SSH keys, from your SSH agent or ~/.ssh"
+msgstr "Your SSH keys, from your SSH agent or ~/.ssh"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
