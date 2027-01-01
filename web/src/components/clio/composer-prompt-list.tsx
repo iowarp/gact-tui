@@ -264,7 +264,7 @@ function attachmentNames(message: Message): string {
     .flatMap((block) =>
       block.type === 'resource'
         ? [block.name]
-        : block.type === 'context_reference'
+        : block.type === 'context_reference' || block.type === 'routing'
           ? [block.label]
           : [],
     )
