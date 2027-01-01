@@ -163,6 +163,8 @@ export function unconfinedReason(interaction: PendingInteraction): string | unde
   const { consent, reason } = interaction.payload ?? {};
   if (consent?.scope === 'plugin_own_access') {
     const plugin = String(consent.plugin ?? '');
+    if (consent.lacks === 'network')
+      return t`The sandbox on this computer keeps ${plugin} from your keys and ${ph({ agent: vocab.agent })}’s records, but not off the network: its code can go online anywhere, past ${ph({ agent: vocab.agent })}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can.`;
     return t`Nothing on this computer can hold ${plugin} to what its card says now. With a yes its code can read, change and send anything you can, your keys and ${ph({ agent: vocab.agent })}’s own files included.`;
   }
   return reason === 'plugin_unconfined'

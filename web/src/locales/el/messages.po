@@ -24098,6 +24098,10 @@ msgstr "Αν απαιτείται"
 msgid "If this is wrong"
 msgstr "Αν αυτό είναι λάθος"
 
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr "Αν το επιτρέψετε, ο κώδικάς του μπορεί να εκτελείται και χωρίς απομονωμένο περιβάλλον: τότε μπορεί να διαβάζει και να αλλάζει ό,τι μπορείτε κι εσείς, μαζί με τα κλειδιά σας και τα αρχεία {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}, και να συνδέεται οπουδήποτε στο διαδίκτυο."
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "Ενδεικτικό πεδίο φορτίου"
@@ -51525,6 +51529,14 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε το �
 msgid "The sandbox blocked a command from writing there."
 msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια εντολή να γράψει εκεί."
 
+#: src/lib/plugin-question.ts
+msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
+msgstr "Το απομονωμένο περιβάλλον αυτού του υπολογιστή κρατά το πρόσθετο {plugin} μακριά από τα κλειδιά σας και τα αρχεία {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}, όχι όμως και από το δίκτυο: ο κώδικάς του μπορεί να συνδέεται οπουδήποτε στο διαδίκτυο χωρίς να περνά από {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}. Με ένα «ναι» μπορεί να εκτελείται και όπου δεν υπάρχει απομονωμένο περιβάλλον, και τότε να διαβάζει, να αλλάζει και να στέλνει ό,τι μπορείτε κι εσείς."
+
+#: src/components/clio/plugin-view/view-asks.tsx
+msgid "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
+msgstr "Το απομονωμένο περιβάλλον αυτού του υπολογιστή το κρατά μακριά από τα κλειδιά σας και τα αρχεία {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}, όχι όμως και από το δίκτυο: ο κώδικάς του μπορεί να συνδέεται οπουδήποτε στο διαδίκτυο χωρίς να περνά από {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
+
 #: src/lib/behavior-activity.ts
 msgid "The sandbox stopped it from reading or writing a file."
 msgstr "Το απομονωμένο περιβάλλον την εμπόδισε να διαβάσει ή να γράψει ένα αρχείο."
@@ -52867,8 +52879,8 @@ msgid "This computer can't be removed"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
 
 #: src/components/clio/plugin-view/view-asks.tsx
-msgid "This computer has no sandbox that can confine it now. If you allow it, its code can read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
-msgstr "Αυτός ο υπολογιστής δεν έχει τώρα απομονωμένο περιβάλλον που να μπορεί να το περιορίσει. Αν το επιτρέψετε, ο κώδικάς του μπορεί να διαβάζει και να αλλάζει ό,τι μπορείτε κι εσείς, μαζί με τα κλειδιά σας και τα αρχεία {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}, και να συνδέεται οπουδήποτε στο διαδίκτυο."
+msgid "This computer has no sandbox that can confine it now."
+msgstr "Αυτός ο υπολογιστής δεν έχει τώρα απομονωμένο περιβάλλον που να μπορεί να το περιορίσει."
 
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
