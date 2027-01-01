@@ -1994,6 +1994,10 @@ msgstr "Base de datos de modelos {agentNameType, select, common {del agente} oth
 msgid "{agent}'s model notes"
 msgstr "Notas de modelos {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own settings and records"
+msgstr "los ajustes y registros propios {agentNameType, select, common {del agente} other {de {agent}}}"
+
 #: src/components/clio/plugin-review-words.tsx
 msgid "{agent}’s review of {plugin}"
 msgstr "Revisión de {plugin} por {agentNameType, select, common {el agente} other {{agent}}}"
@@ -4045,6 +4049,10 @@ msgstr "{n, plural, one {Refinar, hasta # intento} other {Refinar, hasta # inten
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "{name} ({count})"
 msgstr "{name} ({count})"
+
+#: src/lib/workspace-limits.ts
+msgid "{name} ({paths})"
+msgstr "{name} ({paths})"
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name} (fork of {forkOf})"
@@ -6533,6 +6541,10 @@ msgstr "una ramificación o un retroceso de la conversación"
 msgid "A branch or tag is resolved once to a commit. Retries keep that same commit even if the branch changes."
 msgstr "Una rama o etiqueta se resuelve una sola vez a un commit. Los reintentos mantienen ese mismo commit aunque la rama cambie."
 
+#: src/lib/workspace-limits.ts
+msgid "a browser profile"
+msgstr "un perfil de navegador"
+
 #: src/components/clio/settings-connection.tsx
 msgid "A browser talks to the agent over HTTP."
 msgstr "Un navegador se comunica con el agente por HTTP."
@@ -6574,6 +6586,10 @@ msgstr "Un cheurón"
 #: src/lib/peer-card.ts
 msgid "a client certificate"
 msgstr "un certificado de cliente"
+
+#: src/lib/workspace-limits.ts
+msgid "a cloud sign-in"
+msgstr "un inicio de sesión en la nube"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "A complete source is required to save a variation."
@@ -6635,6 +6651,14 @@ msgstr "Una API de modelos alojada o autogestionada."
 msgid "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
 msgstr "Un repositorio GGUF de Hugging Face y una cuantización opcional. Úsalo en lugar de una ruta de modelo local."
 
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that."
+msgstr "Una clave o un inicio de sesión que crees o vuelvas a guardar mientras se ejecuta un programa puede ser leído por ese programa hasta que termine, porque este kernel de Linux es anterior a la versión 5.19. Un kernel más reciente lo evita."
+
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
+msgstr "Una clave o un inicio de sesión que crees o vuelvas a guardar mientras se ejecuta un programa puede ser leído por ese programa, porque este espacio de trabajo contiene tu carpeta personal. Para evitarlo, usa como espacio de trabajo una carpeta dentro de tu carpeta personal."
+
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
 msgstr "Un entorno de ejecución conocido, u Otro para cualquier dirección compatible con OpenAI (vLLM o llama.cpp en un nodo de clúster u otra máquina)."
@@ -6690,6 +6714,10 @@ msgstr "Una mezcla de expertos: {active} parámetros activos por token, de {tota
 #: src/lib/model-capability-tags.ts
 msgid "A mixture of experts: {sizes} in all."
 msgstr "Una mezcla de expertos: {sizes} en total."
+
+#: src/lib/workspace-limits.ts
+msgid "A new conversation here asks you again. In a folder that holds no keys or sign-ins nothing is asked."
+msgstr "Una nueva conversación aquí te lo vuelve a preguntar. En una carpeta sin claves ni inicios de sesión no se pregunta nada."
 
 #: src/components/clio/plugin-view/view-save.tsx
 msgid "A new file of {size}."
@@ -6807,6 +6835,10 @@ msgstr "Un programa indicado junto a un secreto lo recibe y puede leerlo. Ningú
 msgid "A program on {agent}’s computer"
 msgstr "Un programa en el equipo {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "A program that runs while you renew your Kerberos ticket could read and use the new one, a file in a folder every program may write ({files})."
+msgstr "Un programa que se ejecute mientras renuevas tu ticket de Kerberos podría leer y usar el nuevo, un archivo en una carpeta en la que cualquier programa puede escribir ({files})."
+
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
 msgstr "Una pregunta se convierte en una respuesta explorable"
@@ -6889,8 +6921,21 @@ msgid "A short notice for a result, warning, or next step that deserves attentio
 msgstr "Un aviso breve sobre un resultado, una advertencia o un siguiente paso que merece atención."
 
 #: src/lib/connector-presentation.ts
+#: src/lib/workspace-limits.ts
 msgid "a sign-in"
 msgstr "un inicio de sesión"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for clusters or containers"
+msgstr "un inicio de sesión para clústeres o contenedores"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for data"
+msgstr "un inicio de sesión para datos"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for packages or models"
+msgstr "un inicio de sesión para paquetes o modelos"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A skill folder containing SKILL.md and its references."
@@ -12377,6 +12422,10 @@ msgstr "Valle Central"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Certificate details: {facts}"
 msgstr "Detalles del certificado: {facts}"
+
+#: src/lib/workspace-limits.ts
+msgid "certificates and their keys"
+msgstr "certificados y sus claves"
 
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -23041,6 +23090,10 @@ msgstr "git por SSH a GitHub mediante el puerto 443, cuando el puerto 22 está b
 msgid "Git repository or host folder"
 msgstr "Repositorio Git o carpeta del host"
 
+#: src/lib/workspace-limits.ts
+msgid "Git sign-ins"
+msgstr "inicios de sesión de Git"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Descargas de archivos de GitHub usadas para instalar complementos y habilidades"
@@ -23132,6 +23185,10 @@ msgstr "Almacenamiento receptor de Globus"
 #: src/components/clio/source-operation-status.tsx
 msgid "Globus task {native_job_id}"
 msgstr "Tarea de Globus {native_job_id}"
+
+#: src/lib/workspace-limits.ts
+msgid "GnuPG keys"
+msgstr "claves GnuPG"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
@@ -24094,6 +24151,10 @@ msgstr "Si esto es incorrecto"
 msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
 msgstr "Si lo permites, su código también puede ejecutarse sin entorno aislado: entonces puede leer y cambiar todo lo que tú puedes, incluidas tus claves y los archivos propios {agentNameType, select, common {del agente} other {de {agent}}}, y conectarse a cualquier sitio de internet."
 
+#: src/components/clio/permission-response.tsx
+msgid "If you decline"
+msgstr "Si lo rechazas"
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "Campo de carga ilustrativo"
@@ -24471,6 +24532,10 @@ msgstr "En esta conversación"
 #: src/components/clio/observability-activity.tsx
 msgid "In this turn"
 msgstr "En este turno"
+
+#: src/lib/workspace-limits.ts
+msgid "In this workspace the sandbox cannot keep everything of yours closed to what {agent} starts: commands, scripts, servers, hooks and plugins."
+msgstr "En este espacio de trabajo, el entorno aislado no puede mantener todo lo tuyo fuera del alcance de lo que inicia {agentNameType, select, common {el agente} other {{agent}}}: comandos, scripts, servidores, hooks y complementos."
 
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -26126,6 +26191,10 @@ msgstr "Su nombre"
 msgid "Its name or full path. It must speak the Agent Client Protocol (ACP)."
 msgstr "Su nombre o su ruta completa. Debe hablar el Agent Client Protocol (ACP)."
 
+#: src/lib/workspace-limits.ts
+msgid "its own access key"
+msgstr "su propia clave de acceso"
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Its own choice"
 msgstr "Su propia elección"
@@ -26668,6 +26737,10 @@ msgstr "Guardado en memoria para esta sesión"
 msgid "Kept value"
 msgstr "Valor conservado"
 
+#: src/lib/workspace-limits.ts
+msgid "Kerberos ticket"
+msgstr "Ticket de Kerberos"
+
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
 msgstr "Clave"
@@ -26717,6 +26790,10 @@ msgstr "Atajos de teclado"
 #: src/lib/settings-search-rows.ts
 msgid "Keys and sign-ins"
 msgstr "Claves e inicios de sesión"
+
+#: src/lib/workspace-limits.ts
+msgid "Keys you add later"
+msgstr "Claves que añadas después"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -32771,6 +32848,11 @@ msgstr "No es un archivo normal"
 msgid "Not a workspace file"
 msgstr "No es un archivo del espacio de trabajo"
 
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "not allowed here"
+msgstr "no permitido aquí"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
 msgstr "Todavía no permitidas"
@@ -33163,6 +33245,14 @@ msgstr "No se ejecutó porque la operación falló antes"
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation was cancelled"
 msgstr "No se ejecutó porque se canceló la operación"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: {agent}'s own secrets would be open here"
+msgstr "No ejecutado: los secretos propios {agentNameType, select, common {del agente} other {de {agent}}} quedarían expuestos aquí"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: you did not allow programs in this workspace"
+msgstr "No ejecutado: no permitiste programas en este espacio de trabajo"
 
 #: src/lib/local-servers.ts
 #: src/lib/provider-availability.ts
@@ -33578,6 +33668,11 @@ msgstr "Nada en ejecución"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Nothing running right now"
 msgstr "Nada en ejecución ahora mismo"
+
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "nothing runs here"
+msgstr "aquí no se ejecuta nada"
 
 #: src/components/clio/private-local-library.tsx
 msgid "Nothing saved here yet."
@@ -35033,6 +35128,10 @@ msgstr "Abre esta vista desde la pestaña de su estudio."
 #: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Open time picker"
 msgstr "Abrir selector de hora"
+
+#: src/lib/workspace-limits.ts
+msgid "Open to them"
+msgstr "A su alcance"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Open transcript"
@@ -37518,6 +37617,10 @@ msgstr "Programa que se ejecutará en el host del agente conectado. Si pegas un 
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Llamada programática a herramientas: quién llama a la herramienta"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Programs beside your keys and sign-ins"
+msgstr "Programas junto a tus claves e inicios de sesión"
 
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
@@ -42392,6 +42495,10 @@ msgstr "Ejecutar PowerShell"
 msgid "run programs"
 msgstr "ejecutar programas"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Run programs beside your sign-ins in this workspace"
+msgstr "Ejecutar programas junto a tus inicios de sesión en este espacio de trabajo"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
@@ -43322,6 +43429,10 @@ msgstr "Guardado en"
 msgid "Saved or new SSH host"
 msgstr "Host SSH guardado o nuevo"
 
+#: src/lib/workspace-limits.ts
+msgid "saved passwords"
+msgstr "contraseñas guardadas"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Saved PDF preview"
 msgstr "Vista previa del PDF guardada"
@@ -43338,6 +43449,10 @@ msgstr "Se guarda de forma segura y nunca vuelve a mostrarse."
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
 msgstr "Los inicios de sesión y las claves de API guardados salen del almacén y se quedan en este equipo. La frase de contraseña deja de ser necesaria."
+
+#: src/lib/workspace-limits.ts
+msgid "saved sign-ins for other hosts"
+msgstr "inicios de sesión guardados para otros equipos"
 
 #: src/components/clio/settings-security.tsx
 msgid "Saved sign-ins on this computer are protected with a passphrase."
@@ -47306,6 +47421,10 @@ msgstr "No se pudo guardar el host SSH"
 msgid "SSH key"
 msgstr "Clave SSH"
 
+#: src/lib/workspace-limits.ts
+msgid "SSH keys"
+msgstr "claves SSH"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
 msgstr "Claves SSH y lo que usan para iniciar sesión Git, las herramientas de nube y de paquetes, los almacenes de contraseñas y los navegadores"
@@ -50597,6 +50716,10 @@ msgstr "No se pudo leer el archivo de salida completo."
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "la API de GitHub usada por gh y el almacenamiento {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "the GitHub sign-in"
+msgstr "el inicio de sesión de GitHub"
+
 #: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "El archivo GLB no tiene un encabezado glTF válido."
@@ -51591,6 +51714,10 @@ msgstr "El script ya había adjuntado tantos archivos como admite un resultado, 
 msgid "The script sent no text."
 msgstr "El script no envió ningún texto."
 
+#: src/lib/workspace-limits.ts
+msgid "the secrets in its vault"
+msgstr "los secretos de su almacén"
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section could not be read"
 msgstr "No se pudo leer la sección"
@@ -52004,9 +52131,17 @@ msgstr "No se pudo guardar el inicio de sesión."
 msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
 msgstr "El inicio de sesión se añade al enviar cada solicitud. El código del complemento nunca lo ve y no va a ningún otro host."
 
+#: src/lib/workspace-limits.ts
+msgid "the sign-in of a coding agent"
+msgstr "el inicio de sesión de un agente de programación"
+
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
 msgstr "El servicio de inicio de sesión no devolvió un estado de inicio de sesión."
+
+#: src/lib/workspace-limits.ts
+msgid "the sign-ins it keeps for plugins and services"
+msgstr "los inicios de sesión que guarda para complementos y servicios"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "The skill couldn’t be read"
@@ -52435,6 +52570,10 @@ msgstr "Tema"
 msgid "Then"
 msgstr "Después"
 
+#: src/lib/workspace-limits.ts
+msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
+msgstr "Después elimina el archivo anterior con kdestroy y reinicia {agentNameType, select, common {el agente} other {{agent}}} con ese ajuste."
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr "No hay archivos modificados para confirmar."
@@ -52506,6 +52645,14 @@ msgstr "Estos puntos no tienen ningún valor de “{selectionField}” por el qu
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "Se aplican a esta conversación y a sus subagentes, y no cambian nada más."
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and copy {places}, because this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Podrían leer y copiar esto: {places}. El entorno aislado de este equipo no puede cerrar una carpeta dentro del espacio de trabajo."
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and use your Kerberos ticket, a file in a folder every program may write ({files})."
+msgstr "Podrían leer y usar tu ticket de Kerberos, un archivo en una carpeta en la que cualquier programa puede escribir ({files})."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
@@ -53848,6 +53995,14 @@ msgstr "Este espacio de trabajo"
 msgid "This workspace has no account owner to sign in."
 msgstr "Este espacio de trabajo no tiene un titular de cuenta para iniciar sesión."
 
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Este espacio de trabajo contiene archivos en los que {agentNameType, select, common {el agente} other {{agent}}} guarda {secrets}, y el entorno aislado de este equipo no puede cerrar una carpeta dentro del espacio de trabajo."
+
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Este espacio de trabajo contiene archivos en los que {agentNameType, select, common {el agente} other {{agent}}} guarda secretos, y el entorno aislado de este equipo no puede cerrar una carpeta dentro del espacio de trabajo."
+
 #: src/hooks/use-settings-workspace-name.ts
 msgid "This workspace is no longer available"
 msgstr "Este espacio de trabajo ya no está disponible"
@@ -54055,6 +54210,18 @@ msgstr "Conectarse a {host}"
 msgid "To date for {label}"
 msgstr "Fecha final de {label}"
 
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, run {command} before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "Para protegerlo, ejecuta {command} antes de kinit, o pide a tu administrador que configure la caché KCM o KEYRING en krb5.conf."
+
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "Para protegerlo, antes de kinit asigna a KRB5CCNAME el valor DIR: seguido de una carpeta tuya fuera de todos los espacios de trabajo, o pide a tu administrador que configure la caché KCM o KEYRING en krb5.conf."
+
+#: src/lib/workspace-limits.ts
+msgid "To keep these closed, use a folder inside your home folder as the workspace."
+msgstr "Para protegerlos, usa como espacio de trabajo una carpeta dentro de tu carpeta personal."
+
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "Abrir conexiones de audio y vídeo en directo con cualquier equipo"
@@ -54066,6 +54233,10 @@ msgstr "Leer las respuestas del agente en sus vistas mientras se escriben"
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "Leer el razonamiento visible del agente en sus vistas mientras se escribe"
+
+#: src/lib/workspace-limits.ts
+msgid "To run programs, use a folder inside your home folder as the workspace."
+msgstr "Para ejecutar programas, usa como espacio de trabajo una carpeta dentro de tu carpeta personal."
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
@@ -58206,6 +58377,10 @@ msgstr "Sin una regla, las escrituras se ejecutan sin preguntar. Las herramienta
 msgid "Without it"
 msgstr "Sin él"
 
+#: src/lib/workspace-limits.ts
+msgid "Without your approval, none of them runs in this workspace."
+msgstr "Sin tu aprobación, ninguno de ellos se ejecuta en este espacio de trabajo."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr "Documento de Word"
@@ -58891,6 +59066,18 @@ msgstr "Pediste añadir el plugin {target} para este mensaje"
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "Lo bloqueaste"
+
+#: src/lib/workspace-limits.ts
+msgid "You can also encrypt the vault in Settings."
+msgstr "También puedes cifrar el almacén en Ajustes."
+
+#: src/lib/workspace-limits.ts
+msgid "You can also install the stronger sandbox with {command} and restart {agent}."
+msgstr "También puedes instalar el entorno aislado más fuerte con {command} y reiniciar {agentNameType, select, common {el agente} other {{agent}}}."
+
+#: src/lib/workspace-limits.ts
+msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
+msgstr "También puedes permitir que los programas creen espacios de nombres de usuario en este equipo, que el entorno aislado más fuerte necesita ({command} y, en Ubuntu 23.10 o posterior, {ubuntu}), y reiniciar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."

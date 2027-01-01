@@ -1994,6 +1994,10 @@ msgstr "{agentNameType, select, common {Βάση δεδομένων μοντέλ
 msgid "{agent}'s model notes"
 msgstr "{agentNameType, select, common {Σημειώσεις μοντέλων του πράκτορα} other {Σημειώσεις μοντέλων του πράκτορα {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own settings and records"
+msgstr "οι ρυθμίσεις και οι εγγραφές {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}"
+
 #: src/components/clio/plugin-review-words.tsx
 msgid "{agent}’s review of {plugin}"
 msgstr "Έλεγχος του πρόσθετου {plugin} από {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}"
@@ -4045,6 +4049,10 @@ msgstr "{n, plural, one {Βελτίωση, έως # προσπάθεια} other 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "{name} ({count})"
 msgstr "{name} ({count})"
+
+#: src/lib/workspace-limits.ts
+msgid "{name} ({paths})"
+msgstr "{name} ({paths})"
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name} (fork of {forkOf})"
@@ -6533,6 +6541,10 @@ msgstr "μια διακλάδωση ή επαναφορά της συνομιλ�
 msgid "A branch or tag is resolved once to a commit. Retries keep that same commit even if the branch changes."
 msgstr "Ένας κλάδος ή μια ετικέτα επιλύεται μία φορά σε commit. Οι επαναλήψεις διατηρούν το ίδιο commit ακόμη κι αν αλλάξει ο κλάδος."
 
+#: src/lib/workspace-limits.ts
+msgid "a browser profile"
+msgstr "ένα προφίλ προγράμματος περιήγησης"
+
 #: src/components/clio/settings-connection.tsx
 msgid "A browser talks to the agent over HTTP."
 msgstr "Ένα πρόγραμμα περιήγησης επικοινωνεί με τον πράκτορα μέσω HTTP."
@@ -6574,6 +6586,10 @@ msgstr "Ένα σιρίτι"
 #: src/lib/peer-card.ts
 msgid "a client certificate"
 msgstr "πιστοποιητικό πελάτη"
+
+#: src/lib/workspace-limits.ts
+msgid "a cloud sign-in"
+msgstr "μια σύνδεση σε υπηρεσία νέφους"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "A complete source is required to save a variation."
@@ -6635,6 +6651,14 @@ msgstr "Ένα API μοντέλων που φιλοξενείται ή εκτε�
 msgid "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
 msgstr "Ένα αποθετήριο GGUF του Hugging Face και προαιρετική κβαντοποίηση. Χρησιμοποιήστε το αντί για τοπική διαδρομή μοντέλου."
 
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that."
+msgstr "Ένα κλειδί ή μια σύνδεση που δημιουργείτε ή αποθηκεύετε ξανά ενώ εκτελείται ένα πρόγραμμα μπορεί να διαβαστεί από αυτό μέχρι να τελειώσει, επειδή ο πυρήνας Linux είναι παλαιότερος από την έκδοση 5.19. Ένας νεότερος πυρήνας το αποτρέπει."
+
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
+msgstr "Ένα κλειδί ή μια σύνδεση που δημιουργείτε ή αποθηκεύετε ξανά ενώ εκτελείται ένα πρόγραμμα μπορεί να διαβαστεί από αυτό, επειδή αυτός ο χώρος εργασίας περιέχει τον προσωπικό σας φάκελο. Για να το αποφύγετε, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
+
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
 msgstr "Ένα γνωστό περιβάλλον εκτέλεσης ή Άλλο για οποιαδήποτε διεύθυνση συμβατή με OpenAI (vLLM ή llama.cpp σε κόμβο συστοιχίας ή άλλο μηχάνημα)."
@@ -6690,6 +6714,10 @@ msgstr "Μείγμα ειδικών: {active} ενεργές παράμετρο�
 #: src/lib/model-capability-tags.ts
 msgid "A mixture of experts: {sizes} in all."
 msgstr "Μείγμα ειδικών: {sizes} συνολικά."
+
+#: src/lib/workspace-limits.ts
+msgid "A new conversation here asks you again. In a folder that holds no keys or sign-ins nothing is asked."
+msgstr "Μια νέα συνομιλία εδώ σας ρωτά ξανά. Σε φάκελο χωρίς κλειδιά ή συνδέσεις δεν γίνεται καμία ερώτηση."
 
 #: src/components/clio/plugin-view/view-save.tsx
 msgid "A new file of {size}."
@@ -6807,6 +6835,10 @@ msgstr "Ένα πρόγραμμα που αναφέρεται δίπλα σε έ
 msgid "A program on {agent}’s computer"
 msgstr "Ένα πρόγραμμα στον υπολογιστή {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "A program that runs while you renew your Kerberos ticket could read and use the new one, a file in a folder every program may write ({files})."
+msgstr "Ένα πρόγραμμα που εκτελείται ενώ ανανεώνετε το εισιτήριο Kerberos θα μπορούσε να διαβάσει και να χρησιμοποιήσει το νέο, ένα αρχείο σε φάκελο όπου μπορεί να γράψει κάθε πρόγραμμα ({files})."
+
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
 msgstr "Μια ερώτηση γίνεται απάντηση προς εξερεύνηση"
@@ -6889,8 +6921,21 @@ msgid "A short notice for a result, warning, or next step that deserves attentio
 msgstr "Μια σύντομη ειδοποίηση για ένα αποτέλεσμα, μια προειδοποίηση ή ένα επόμενο βήμα που αξίζει προσοχή."
 
 #: src/lib/connector-presentation.ts
+#: src/lib/workspace-limits.ts
 msgid "a sign-in"
 msgstr "σύνδεση λογαριασμού"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for clusters or containers"
+msgstr "μια σύνδεση για συστάδες ή κοντέινερ"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for data"
+msgstr "μια σύνδεση για δεδομένα"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for packages or models"
+msgstr "μια σύνδεση για πακέτα ή μοντέλα"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A skill folder containing SKILL.md and its references."
@@ -12377,6 +12422,10 @@ msgstr "Κεντρική Κοιλάδα"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Certificate details: {facts}"
 msgstr "Λεπτομέρειες πιστοποιητικού: {facts}"
+
+#: src/lib/workspace-limits.ts
+msgid "certificates and their keys"
+msgstr "πιστοποιητικά και τα κλειδιά τους"
 
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -23041,6 +23090,10 @@ msgstr "git μέσω SSH προς GitHub από τη θύρα 443, όπου η �
 msgid "Git repository or host folder"
 msgstr "Αποθετήριο Git ή φάκελος κεντρικού υπολογιστή"
 
+#: src/lib/workspace-limits.ts
+msgid "Git sign-ins"
+msgstr "συνδέσεις Git"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση προσθέτων και δεξιοτήτων"
@@ -23132,6 +23185,10 @@ msgstr "Αποθήκευση λήψης Globus"
 #: src/components/clio/source-operation-status.tsx
 msgid "Globus task {native_job_id}"
 msgstr "Εργασία Globus {native_job_id}"
+
+#: src/lib/workspace-limits.ts
+msgid "GnuPG keys"
+msgstr "κλειδιά GnuPG"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
@@ -24094,6 +24151,10 @@ msgstr "Αν αυτό είναι λάθος"
 msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
 msgstr "Αν το επιτρέψετε, ο κώδικάς του μπορεί να εκτελείται και χωρίς απομονωμένο περιβάλλον: τότε μπορεί να διαβάζει και να αλλάζει ό,τι μπορείτε κι εσείς, μαζί με τα κλειδιά σας και τα αρχεία {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}, και να συνδέεται οπουδήποτε στο διαδίκτυο."
 
+#: src/components/clio/permission-response.tsx
+msgid "If you decline"
+msgstr "Αν αρνηθείτε"
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "Ενδεικτικό πεδίο φορτίου"
@@ -24471,6 +24532,10 @@ msgstr "Σε αυτή τη συνομιλία"
 #: src/components/clio/observability-activity.tsx
 msgid "In this turn"
 msgstr "Σε αυτόν τον γύρο"
+
+#: src/lib/workspace-limits.ts
+msgid "In this workspace the sandbox cannot keep everything of yours closed to what {agent} starts: commands, scripts, servers, hooks and plugins."
+msgstr "Σε αυτόν τον χώρο εργασίας το sandbox δεν μπορεί να κρατήσει όλα όσα σας ανήκουν κλειστά σε ό,τι ξεκινά {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}}: εντολές, σενάρια, διακομιστές, hooks και πρόσθετα."
 
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -26126,6 +26191,10 @@ msgstr "Το όνομά του"
 msgid "Its name or full path. It must speak the Agent Client Protocol (ACP)."
 msgstr "Το όνομα ή η πλήρης διαδρομή του. Πρέπει να υποστηρίζει το Agent Client Protocol (ACP)."
 
+#: src/lib/workspace-limits.ts
+msgid "its own access key"
+msgstr "το δικό του κλειδί πρόσβασης"
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Its own choice"
 msgstr "Δική του επιλογή"
@@ -26668,6 +26737,10 @@ msgstr "Διατηρείται στη μνήμη για αυτή τη συνεδ
 msgid "Kept value"
 msgstr "Τιμή που διατηρήθηκε"
 
+#: src/lib/workspace-limits.ts
+msgid "Kerberos ticket"
+msgstr "Εισιτήριο Kerberos"
+
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
 msgstr "Κλειδί"
@@ -26717,6 +26790,10 @@ msgstr "Συντομεύσεις πληκτρολογίου"
 #: src/lib/settings-search-rows.ts
 msgid "Keys and sign-ins"
 msgstr "Κλειδιά και συνδέσεις"
+
+#: src/lib/workspace-limits.ts
+msgid "Keys you add later"
+msgstr "Κλειδιά που θα προσθέσετε αργότερα"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -32771,6 +32848,11 @@ msgstr "Δεν είναι κανονικό αρχείο"
 msgid "Not a workspace file"
 msgstr "Δεν είναι αρχείο του χώρου εργασίας"
 
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "not allowed here"
+msgstr "δεν επιτρέπεται εδώ"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
 msgstr "Δεν επιτρέπεται ακόμη"
@@ -33163,6 +33245,14 @@ msgstr "Δεν εκτελέστηκε επειδή η λειτουργία απ�
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation was cancelled"
 msgstr "Δεν εκτελέστηκε επειδή η λειτουργία ακυρώθηκε"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: {agent}'s own secrets would be open here"
+msgstr "Δεν εκτελέστηκε: τα μυστικά {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}} θα ήταν εκτεθειμένα εδώ"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: you did not allow programs in this workspace"
+msgstr "Δεν εκτελέστηκε: δεν επιτρέψατε προγράμματα σε αυτόν τον χώρο εργασίας"
 
 #: src/lib/local-servers.ts
 #: src/lib/provider-availability.ts
@@ -33578,6 +33668,11 @@ msgstr "Τίποτα σε εκτέλεση"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Nothing running right now"
 msgstr "Τίποτα δεν εκτελείται αυτή τη στιγμή"
+
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "nothing runs here"
+msgstr "εδώ δεν εκτελείται τίποτα"
 
 #: src/components/clio/private-local-library.tsx
 msgid "Nothing saved here yet."
@@ -35033,6 +35128,10 @@ msgstr "Ανοίξτε αυτή την προβολή από την καρτέλ
 #: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Open time picker"
 msgstr "Άνοιγμα επιλογέα ώρας"
+
+#: src/lib/workspace-limits.ts
+msgid "Open to them"
+msgstr "Ανοιχτά σε αυτά"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Open transcript"
@@ -37518,6 +37617,10 @@ msgstr "Πρόγραμμα προς εκτέλεση στον συνδεδεμέ
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Προγραμματιστική κλήση εργαλείων: ποιος καλεί το εργαλείο"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Programs beside your keys and sign-ins"
+msgstr "Προγράμματα δίπλα στα κλειδιά και τις συνδέσεις σας"
 
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
@@ -42392,6 +42495,10 @@ msgstr "Εκτέλεση PowerShell"
 msgid "run programs"
 msgstr "να εκτελεί προγράμματα"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Run programs beside your sign-ins in this workspace"
+msgstr "Εκτέλεση προγραμμάτων δίπλα στις συνδέσεις σας σε αυτόν τον χώρο εργασίας"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
@@ -43322,6 +43429,10 @@ msgstr "Αποθηκεύτηκε σε"
 msgid "Saved or new SSH host"
 msgstr "Αποθηκευμένος ή νέος κεντρικός υπολογιστής SSH"
 
+#: src/lib/workspace-limits.ts
+msgid "saved passwords"
+msgstr "αποθηκευμένοι κωδικοί πρόσβασης"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Saved PDF preview"
 msgstr "Αποθηκευμένη προεπισκόπηση PDF"
@@ -43338,6 +43449,10 @@ msgstr "Αποθηκεύεται με ασφάλεια και δεν εμφαν�
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
 msgstr "Οι αποθηκευμένες συνδέσεις και τα κλειδιά API βγαίνουν από τη θυρίδα και παραμένουν σε αυτόν τον υπολογιστή. Η φράση πρόσβασης δεν χρειάζεται πλέον."
+
+#: src/lib/workspace-limits.ts
+msgid "saved sign-ins for other hosts"
+msgstr "αποθηκευμένες συνδέσεις για άλλους υπολογιστές"
 
 #: src/components/clio/settings-security.tsx
 msgid "Saved sign-ins on this computer are protected with a passphrase."
@@ -47306,6 +47421,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του κεντρι
 msgid "SSH key"
 msgstr "Κλειδί SSH"
 
+#: src/lib/workspace-limits.ts
+msgid "SSH keys"
+msgstr "κλειδιά SSH"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
 msgstr "Κλειδιά SSH και ό,τι χρησιμοποιούν για σύνδεση το Git, τα εργαλεία cloud και πακέτων, οι αποθήκες κωδικών και τα προγράμματα περιήγησης"
@@ -50597,6 +50716,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του πλήρους �
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "{agentNameType, select, common {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του πράκτορα} other {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του πράκτορα {agent}}}"
 
+#: src/lib/workspace-limits.ts
+msgid "the GitHub sign-in"
+msgstr "η σύνδεση στο GitHub"
+
 #: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "Το αρχείο GLB δεν έχει έγκυρη κεφαλίδα glTF."
@@ -51591,6 +51714,10 @@ msgstr "Το σενάριο είχε ήδη επισυνάψει όσα αρχε
 msgid "The script sent no text."
 msgstr "Το σενάριο δεν έστειλε κείμενο."
 
+#: src/lib/workspace-limits.ts
+msgid "the secrets in its vault"
+msgstr "τα μυστικά στο θησαυροφυλάκιό του"
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section could not be read"
 msgstr "Η τομή δεν μπόρεσε να διαβαστεί"
@@ -52004,9 +52131,17 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των στοιχε
 msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
 msgstr "Τα στοιχεία σύνδεσης προστίθενται όταν στέλνεται ένα αίτημα. Ο κώδικας του πρόσθετου δεν τα βλέπει ποτέ και δεν πηγαίνουν σε άλλον διακομιστή."
 
+#: src/lib/workspace-limits.ts
+msgid "the sign-in of a coding agent"
+msgstr "η σύνδεση ενός πράκτορα προγραμματισμού"
+
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
 msgstr "Η υπηρεσία σύνδεσης δεν επέστρεψε κατάσταση σύνδεσης."
+
+#: src/lib/workspace-limits.ts
+msgid "the sign-ins it keeps for plugins and services"
+msgstr "οι συνδέσεις που κρατά για πρόσθετα και υπηρεσίες"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "The skill couldn’t be read"
@@ -52435,6 +52570,10 @@ msgstr "Θέμα"
 msgid "Then"
 msgstr "Στη συνέχεια"
 
+#: src/lib/workspace-limits.ts
+msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
+msgstr "Έπειτα αφαιρέστε το παλιό αρχείο με kdestroy και επανεκκινήστε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}} με αυτή τη ρύθμιση."
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr "Δεν υπάρχουν τροποποιημένα αρχεία για commit."
@@ -52506,6 +52645,14 @@ msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "Ισχύουν για αυτή τη συνομιλία και τους υποπράκτορές της και δεν αλλάζουν τίποτε άλλο."
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and copy {places}, because this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Θα μπορούσαν να διαβάσουν και να αντιγράψουν τα εξής: {places}. Το sandbox αυτού του υπολογιστή δεν μπορεί να κλείσει έναν φάκελο μέσα στον χώρο εργασίας."
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and use your Kerberos ticket, a file in a folder every program may write ({files})."
+msgstr "Θα μπορούσαν να διαβάσουν και να χρησιμοποιήσουν το εισιτήριο Kerberos σας, ένα αρχείο σε φάκελο όπου μπορεί να γράψει κάθε πρόγραμμα ({files})."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
@@ -53848,6 +53995,14 @@ msgstr "Αυτός ο χώρος εργασίας"
 msgid "This workspace has no account owner to sign in."
 msgstr "Αυτός ο χώρος εργασίας δεν έχει κάτοχο λογαριασμού για σύνδεση."
 
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Αυτός ο χώρος εργασίας περιέχει αρχεία όπου {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} κρατά τα εξής: {secrets}. Το sandbox αυτού του υπολογιστή δεν μπορεί να κλείσει έναν φάκελο μέσα στον χώρο εργασίας."
+
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "Αυτός ο χώρος εργασίας περιέχει αρχεία όπου {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} κρατά μυστικά. Το sandbox αυτού του υπολογιστή δεν μπορεί να κλείσει έναν φάκελο μέσα στον χώρο εργασίας."
+
 #: src/hooks/use-settings-workspace-name.ts
 msgid "This workspace is no longer available"
 msgstr "Αυτός ο χώρος εργασίας δεν είναι πλέον διαθέσιμος"
@@ -54055,6 +54210,18 @@ msgstr "Σύνδεση στη διεύθυνση {host}"
 msgid "To date for {label}"
 msgstr "Ημερομηνία λήξης για {label}"
 
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, run {command} before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "Για να μείνει κλειστό, εκτελέστε πριν από το kinit την εντολή {command} ή ζητήστε από τον διαχειριστή σας να ορίσει την κρυφή μνήμη KCM ή KEYRING στο krb5.conf."
+
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "Για να μείνει κλειστό, ορίστε πριν από το kinit τη μεταβλητή KRB5CCNAME σε DIR: και έναν δικό σας φάκελο έξω από κάθε χώρο εργασίας ή ζητήστε από τον διαχειριστή σας να ορίσει την κρυφή μνήμη KCM ή KEYRING στο krb5.conf."
+
+#: src/lib/workspace-limits.ts
+msgid "To keep these closed, use a folder inside your home folder as the workspace."
+msgstr "Για να μείνουν κλειστά, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
+
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "Άνοιγμα ζωντανών συνδέσεων ήχου και βίντεο με οποιονδήποτε υπολογιστή"
@@ -54066,6 +54233,10 @@ msgstr "Ανάγνωση των απαντήσεων του πράκτορα σ�
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "Ανάγνωση της ορατής σκέψης του πράκτορα στις προβολές του καθώς γράφεται"
+
+#: src/lib/workspace-limits.ts
+msgid "To run programs, use a folder inside your home folder as the workspace."
+msgstr "Για να εκτελέσετε προγράμματα, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
@@ -58206,6 +58377,10 @@ msgstr "Χωρίς κανόνα, οι εγγραφές εκτελούνται χ
 msgid "Without it"
 msgstr "Χωρίς αυτό"
 
+#: src/lib/workspace-limits.ts
+msgid "Without your approval, none of them runs in this workspace."
+msgstr "Χωρίς την έγκρισή σας, κανένα από αυτά δεν εκτελείται σε αυτόν τον χώρο εργασίας."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr "Έγγραφο Word"
@@ -58891,6 +59066,18 @@ msgstr "Ζήτησες να προστεθεί το πρόσθετο {target} γ
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "Το αποκλείσατε"
+
+#: src/lib/workspace-limits.ts
+msgid "You can also encrypt the vault in Settings."
+msgstr "Μπορείτε επίσης να κρυπτογραφήσετε το θησαυροφυλάκιο στις Ρυθμίσεις."
+
+#: src/lib/workspace-limits.ts
+msgid "You can also install the stronger sandbox with {command} and restart {agent}."
+msgstr "Μπορείτε επίσης να εγκαταστήσετε το ισχυρότερο sandbox με την εντολή {command} και να επανεκκινήσετε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
+
+#: src/lib/workspace-limits.ts
+msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
+msgstr "Μπορείτε επίσης να επιτρέψετε στα προγράμματα να δημιουργούν user namespaces σε αυτόν τον υπολογιστή, που χρειάζεται το ισχυρότερο sandbox ({command} και, σε Ubuntu 23.10 ή νεότερο, {ubuntu}), και να επανεκκινήσετε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."

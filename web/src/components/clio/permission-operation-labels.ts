@@ -2,6 +2,7 @@ import { pageCapabilitySchema, type PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedPlugin, pluginQuestionTitle } from '@/lib/plugin-question';
+import { WORKSPACE_LIMITS } from '@/lib/workspace-limits';
 import { capabilityAskAction } from './plugin-view/capability-question';
 import { hostAskAction } from './plugin-view/host-question';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
@@ -61,6 +62,7 @@ export function permissionOperationLabel(
   if (name === 'network_egress') return egressTitle(input);
   if (name === 'plugin_own_access' && typeof input.plugin === 'string')
     return t`Run the plugin ${ph({ plugin: pluginNameOf(input) })} with your own access`;
+  if (name === WORKSPACE_LIMITS) return t`Run programs beside your sign-ins in this workspace`;
   if (name === 'plugin_shared_sign_in' && typeof input.plugin === 'string')
     return t`Let ${ph({ plugin: pluginNameOf(input) })} share a sign-in with the agent’s commands`;
   if (name === 'plugin_view_file' && typeof input.path === 'string')

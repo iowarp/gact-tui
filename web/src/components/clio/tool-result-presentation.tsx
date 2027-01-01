@@ -6,7 +6,7 @@ import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { BoundedResult } from './bounded-result';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { PresentationLink } from './presentation-link';
-import { toolSandboxBoundary } from './sandbox-boundary';
+import { toolSandboxBoundary, toolWorkspaceRefusal } from './sandbox-boundary';
 import { SandboxBoundaryNotice } from './sandbox-boundary-notice';
 import { languageForPath } from '@clio/view-kit/react/code-language';
 import { cn } from '@clio/view-kit/react/cn';
@@ -65,6 +65,9 @@ export function ToolResultPresentation(props: {
 }) {
   // A call that failed at the sandbox says so above its result (#1905).
   const boundary = toolSandboxBoundary(props.tool);
+  const refused = toolWorkspaceRefusal(props.tool) !== undefined;
+  // It started nothing, and its own text is for the agent: the notice says all of it.
+  if (boundary && refused) return <SandboxBoundaryNotice boundary={boundary} />;
   const body = <ToolResultBody {...props} />;
   if (!boundary) return body;
   return (

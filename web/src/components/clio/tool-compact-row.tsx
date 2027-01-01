@@ -18,6 +18,7 @@ import {
 } from './tool-presentation';
 import { PresentationLink } from './presentation-link';
 import { toolDecline } from './tool-declined';
+import { toolWorkspaceRefusal } from './sandbox-boundary';
 import { toolResultRecord } from './tool-result-shared';
 import type { ToolOperation } from './tool-operation';
 import { clioStatusLabel } from '@clio/view-kit/react/status';
@@ -224,7 +225,8 @@ export function ToolCompactRow({
         ) : null}
         {denied ? (
           <span data-slot="tool-outcome" className="text-warning">
-            {tool.presentation?.blocks.find((block) => block.id === 'permission-decision')?.text ||
+            {toolWorkspaceRefusal(tool)?.outcome ||
+              tool.presentation?.blocks.find((block) => block.id === 'permission-decision')?.text ||
               t`you denied it`}
           </span>
         ) : null}

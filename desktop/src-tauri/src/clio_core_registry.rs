@@ -57,6 +57,33 @@ pub(crate) fn runtime_state_dir() -> Option<PathBuf> {
     runtime_state_dir_for_user(None)
 }
 
+/// Where a CLIO on Linux publishes its access token: `/var/tmp/clio-agent-<uid>`, outside
+/// the home folder, since a sandbox there cannot close a folder inside a workspace. Mirrors
+/// `clio_agent.runtime.clear_secrets.protected_folder`, which makes it. `None` where the
+/// state folder is pinned, on other systems, and for a folder that is not this account's alone.
+#[cfg(target_os = "linux")]
+pub(crate) fn protected_state_dir() -> Option<PathBuf> {
+    if std::env::var_os("CLIO_RUNTIME_STATE_DIR").is_some_and(|dir| !dir.is_empty()) {
+        return None;
+    }
+    // SAFETY: getuid has no preconditions and cannot fail.
+    let uid = unsafe { libc::getuid() };
+    let dir = PathBuf::from(format!("/var/tmp/clio-agent-{uid}"));
+    own_alone(&dir, uid).then_some(dir)
+}
+
+#[cfg(target_os = "linux")]
+fn own_alone(dir: &Path, uid: u32) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    fs::symlink_metadata(dir)
+        .is_ok_and(|found| found.is_dir() && found.uid() == uid && found.mode() & 0o077 == 0)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn protected_state_dir() -> Option<PathBuf> {
+    None
+}
+
 /// Resolve this home's own clio-core daemon bookkeeping directory:
 /// `<user_dir>/data/core-runtime/<host>`. Mirrors
 /// `clio_agent.arc.home_runtime.home_runtime_dir` so Desktop's quit-time

@@ -129,6 +129,9 @@ export const CLIO_FOLDERS = ':clio_folders';
 /** The read-rule subject the service expands to the person's own keys and sign-ins. */
 export const SIGN_INS = ':sign_ins';
 
+/** The subject of the person's yes to programs that run where the sandbox cannot close these. */
+export const BESIDE_SIGN_INS = ':beside_sign_ins';
+
 /** Read-rule subjects the service names rather than matches as a path, in words. */
 export function getNamedReadSubjects(): Readonly<Record<string, string>> {
   return {
@@ -136,6 +139,11 @@ export function getNamedReadSubjects(): Readonly<Record<string, string>> {
     [CLIO_FOLDERS]: t`${ph({ product: vocab.product })}'s own settings, conversations and logs`,
     [SIGN_INS]: t`Your own keys and sign-ins`,
   };
+}
+
+/** Whether a rule is the person's yes to programs in one workspace: removed, never edited. */
+export function isBesideSignIns(policy: PermissionPolicy): boolean {
+  return inferredKind(policy) === 'fs_read' && policy.path_pattern === BESIDE_SIGN_INS;
 }
 
 /** The network-rule subject the service expands to the hosts of the person's relay sites. */
@@ -150,7 +158,10 @@ function getNamedHostSubjects(): Readonly<Record<string, string>> {
 
 /** A named subject's words (`kind` and `subject` of a rule or draft); `undefined` otherwise. */
 export function namedSubjectFor(kind: PolicyKind, subject: string): string | undefined {
-  if (kind === 'fs_read') return getNamedReadSubjects()[subject];
+  if (kind === 'fs_read')
+    return subject === BESIDE_SIGN_INS
+      ? t`Programs beside your keys and sign-ins`
+      : getNamedReadSubjects()[subject];
   if (kind === 'domain') return getNamedHostSubjects()[subject.trim().toLowerCase()];
   return undefined;
 }
@@ -249,6 +260,8 @@ export function ruleDetails(policy: PermissionPolicy): RuleDetail[] {
   ) {
     details.push({ text: t`in ${ph({ path: policy.path_pattern ?? '' })}`, long: true });
   }
+  const root = isBesideSignIns(policy) ? text(policy.metadata?.workspace_root) : undefined;
+  if (root) details.push({ text: t`in ${ph({ path: root })}`, long: true });
   if (kind === 'browser_certificate' && policy.fingerprint) {
     details.push({
       text: t`key sha256/${ph({ fingerprint: policy.fingerprint })}`,

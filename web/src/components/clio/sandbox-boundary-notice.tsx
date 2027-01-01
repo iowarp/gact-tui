@@ -10,6 +10,8 @@ import { KeyValueGrid } from './primitives/key-value-grid';
 import { setFolderGrant, useFolderGrants } from './sandbox-boundary-grants';
 import { useWorkspaceFolders } from './workspace-folders';
 import type { SandboxBoundary } from './sandbox-boundary';
+import { workspaceRefusal } from '@/lib/workspace-limits';
+import { sentenceGap } from '@clio/view-kit/react/locale-format';
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -18,14 +20,15 @@ const folderName = (path: string) => path.split(/[\\/]/u).filter(Boolean).at(-1)
 /** A call row's Blocked tag, in the row's fixed badge column; the explanation on hover. */
 export function SandboxBoundaryBadge({ boundary }: { boundary: SandboxBoundary }) {
   const folders = boundary.request_roots.map(folderName).join(', ');
-  const notStarted = boundary.kind === 'fence_start_failed';
+  const refusal = workspaceRefusal(boundary.kind, boundary.facts);
+  const notStarted = boundary.kind === 'fence_start_failed' || refusal !== undefined;
   const words =
     boundary.kind === 'elevation_required' ? t`Admin` : notStarted ? t`Not run` : t`Blocked`;
   const name =
     boundary.kind === 'elevation_required'
       ? t`Needs administrator rights`
       : notStarted
-        ? t`The sandbox did not start`
+        ? (refusal?.headline ?? t`The sandbox did not start`)
         : folders
           ? t`Sandbox: ${folders}`
           : t`Sandbox`;
@@ -45,7 +48,11 @@ export function SandboxBoundaryBadge({ boundary }: { boundary: SandboxBoundary }
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-sm text-sm">
-          <span className="[overflow-wrap:anywhere]">{`${name}. ${boundary.message}`}</span>
+          <span className="[overflow-wrap:anywhere]">
+            {refusal
+              ? `${refusal.headline}.${sentenceGap()}${refusal.text}`
+              : `${name}. ${boundary.message}`}
+          </span>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -72,6 +79,45 @@ export function SandboxBoundaryNotice({
   boundary: SandboxBoundary;
   /** `call`: inside the call's result; `message`: on the turn, where the person reads. */
   placement?: 'call' | 'message';
+}) {
+  const refusal = workspaceRefusal(boundary.kind, boundary.facts);
+  if (refusal) return <WorkspaceRefusalNotice placement={placement} refusal={refusal} />;
+  return <BlockedCallNotice boundary={boundary} placement={placement} />;
+}
+
+/** No program runs in this workspace: why, and what to do, in full. */
+function WorkspaceRefusalNotice({
+  refusal,
+  placement,
+}: {
+  refusal: { headline: string; text: string };
+  placement: 'call' | 'message';
+}) {
+  return (
+    <div
+      className={
+        placement === 'message'
+          ? 'flex min-w-0 items-start gap-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-sm'
+          : 'ml-[22px] flex min-w-0 items-start gap-2 py-1 text-menu text-muted-foreground'
+      }
+      data-placement={placement}
+      data-slot="workspace-refusal"
+    >
+      <ShieldAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <p className="text-foreground">{refusal.headline}</p>
+        <p className="text-muted-foreground">{refusal.text}</p>
+      </div>
+    </div>
+  );
+}
+
+function BlockedCallNotice({
+  boundary,
+  placement,
+}: {
+  boundary: SandboxBoundary;
+  placement: 'call' | 'message';
 }) {
   const navigation = useContext(PresentationNavigation);
   const repository = useRepository();

@@ -16,6 +16,7 @@ import { StatusIndicator } from '@clio/view-kit/react/status-indicator';
 import { RuleKindIcon } from './settings-access-rule-dialog';
 import {
   BROWSER_KINDS,
+  isBesideSignIns,
   inferredKind,
   kindLabel,
   namedSubject,
@@ -121,7 +122,7 @@ export function AccessRuleRow({
   ];
   // A shipped rule's source, traffic and reason get a line of their own, so no width hides them.
   const shippedParts = shipped.map((detail) => detail.text);
-  const editable = !BROWSER_KINDS.has(kind);
+  const editable = !BROWSER_KINDS.has(kind) && !isBesideSignIns(policy);
   const line = (items: string[]) =>
     items.map((part, index) => (
       <span

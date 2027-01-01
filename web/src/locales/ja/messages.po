@@ -1994,6 +1994,10 @@ msgstr "{agent}のモデルデータベース"
 msgid "{agent}'s model notes"
 msgstr "{agent}のモデルノート"
 
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own settings and records"
+msgstr "{agent}自身の設定と記録"
+
 #: src/components/clio/plugin-review-words.tsx
 msgid "{agent}’s review of {plugin}"
 msgstr "{agent}による{plugin}のレビュー"
@@ -4045,6 +4049,10 @@ msgstr "{n, plural, one {改良（最大#回試行）} other {改良（最大#�
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "{name} ({count})"
 msgstr "{name}（{count}）"
+
+#: src/lib/workspace-limits.ts
+msgid "{name} ({paths})"
+msgstr "{name}（{paths}）"
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name} (fork of {forkOf})"
@@ -6533,6 +6541,10 @@ msgstr "会話の分岐または巻き戻し"
 msgid "A branch or tag is resolved once to a commit. Retries keep that same commit even if the branch changes."
 msgstr "ブランチまたはタグは一度だけコミットに解決されます。ブランチが変更されても、再試行では同じコミットが使用されます。"
 
+#: src/lib/workspace-limits.ts
+msgid "a browser profile"
+msgstr "ブラウザーのプロファイル"
+
 #: src/components/clio/settings-connection.tsx
 msgid "A browser talks to the agent over HTTP."
 msgstr "ブラウザーはHTTPでエージェントと通信します。"
@@ -6574,6 +6586,10 @@ msgstr "山形矢印"
 #: src/lib/peer-card.ts
 msgid "a client certificate"
 msgstr "クライアント証明書"
+
+#: src/lib/workspace-limits.ts
+msgid "a cloud sign-in"
+msgstr "クラウドのサインイン情報"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "A complete source is required to save a variation."
@@ -6635,6 +6651,14 @@ msgstr "ホスト型またはセルフホストのモデルAPI。"
 msgid "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
 msgstr "Hugging FaceのGGUFリポジトリと任意の量子化。ローカルのモデルパスの代わりに使用します。"
 
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that."
+msgstr "このLinuxカーネルは5.19より古いため、プログラムの実行中に作成または再保存した鍵やサインイン情報は、そのプログラムが終了するまで読み取られる可能性があります。新しいカーネルではこれを防げます。"
+
+#: src/lib/workspace-limits.ts
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
+msgstr "このワークスペースにはホームフォルダーが含まれるため、プログラムの実行中に作成または再保存した鍵やサインイン情報は、そのプログラムに読み取られる可能性があります。避けるには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
+
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
 msgstr "既知のランタイム、またはOpenAI互換の任意のアドレスには「その他」(クラスターノードや別のマシン上のvLLMやllama.cpp)。"
@@ -6690,6 +6714,10 @@ msgstr "Mixture of Experts: トークンごとに{active}のパラメーター�
 #: src/lib/model-capability-tags.ts
 msgid "A mixture of experts: {sizes} in all."
 msgstr "Mixture of Experts: 全体で{sizes}。"
+
+#: src/lib/workspace-limits.ts
+msgid "A new conversation here asks you again. In a folder that holds no keys or sign-ins nothing is asked."
+msgstr "ここで新しい会話を始めると、もう一度確認します。鍵やサインイン情報を含まないフォルダーでは確認しません。"
 
 #: src/components/clio/plugin-view/view-save.tsx
 msgid "A new file of {size}."
@@ -6807,6 +6835,10 @@ msgstr "シークレットの横に記載されたプログラムは、それを
 msgid "A program on {agent}’s computer"
 msgstr "{agent}のコンピューター上のプログラム"
 
+#: src/lib/workspace-limits.ts
+msgid "A program that runs while you renew your Kerberos ticket could read and use the new one, a file in a folder every program may write ({files})."
+msgstr "Kerberosチケットの更新中に実行されているプログラムは、新しいチケットを読み取って使用できる可能性があります。これはすべてのプログラムが書き込めるフォルダー内のファイルです（{files}）。"
+
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
 msgstr "質問が探索できる回答になります"
@@ -6889,8 +6921,21 @@ msgid "A short notice for a result, warning, or next step that deserves attentio
 msgstr "注目すべき結果、警告、次のステップについての短いお知らせです。"
 
 #: src/lib/connector-presentation.ts
+#: src/lib/workspace-limits.ts
 msgid "a sign-in"
 msgstr "サインイン"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for clusters or containers"
+msgstr "クラスターまたはコンテナーのサインイン情報"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for data"
+msgstr "データのサインイン情報"
+
+#: src/lib/workspace-limits.ts
+msgid "a sign-in for packages or models"
+msgstr "パッケージまたはモデルのサインイン情報"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A skill folder containing SKILL.md and its references."
@@ -12377,6 +12422,10 @@ msgstr "Central Valley"
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Certificate details: {facts}"
 msgstr "証明書の詳細: {facts}"
+
+#: src/lib/workspace-limits.ts
+msgid "certificates and their keys"
+msgstr "証明書とその鍵"
 
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -23041,6 +23090,10 @@ msgstr "ポート 22 がブロックされている場合のポート 443 経由
 msgid "Git repository or host folder"
 msgstr "Gitリポジトリまたはホストのフォルダー"
 
+#: src/lib/workspace-limits.ts
+msgid "Git sign-ins"
+msgstr "Gitのサインイン情報"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
@@ -23132,6 +23185,10 @@ msgstr "Globus受信用ストレージ"
 #: src/components/clio/source-operation-status.tsx
 msgid "Globus task {native_job_id}"
 msgstr "Globusタスク{native_job_id}"
+
+#: src/lib/workspace-limits.ts
+msgid "GnuPG keys"
+msgstr "GnuPGの鍵"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
@@ -24094,6 +24151,10 @@ msgstr "これが誤っている場合"
 msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
 msgstr "許可すると、そのコードはサンドボックスなしで実行されることもあります。その場合、あなたのキーや{agent}自身のファイルも含め、あなたができる範囲のすべてを読み取り、変更し、任意の場所にオンライン接続できます。"
 
+#: src/components/clio/permission-response.tsx
+msgid "If you decline"
+msgstr "拒否した場合"
+
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
 msgstr "説明用の荷重分布"
@@ -24471,6 +24532,10 @@ msgstr "この会話内"
 #: src/components/clio/observability-activity.tsx
 msgid "In this turn"
 msgstr "このターン内"
+
+#: src/lib/workspace-limits.ts
+msgid "In this workspace the sandbox cannot keep everything of yours closed to what {agent} starts: commands, scripts, servers, hooks and plugins."
+msgstr "このワークスペースでは、{agent}が起動するもの（コマンド、スクリプト、サーバー、フック、プラグイン）から、サンドボックスであなたのすべてを保護することはできません。"
 
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -26126,6 +26191,10 @@ msgstr "名前"
 msgid "Its name or full path. It must speak the Agent Client Protocol (ACP)."
 msgstr "プログラム名またはフルパス。Agent Client Protocol（ACP）に対応している必要があります。"
 
+#: src/lib/workspace-limits.ts
+msgid "its own access key"
+msgstr "自身のアクセスキー"
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Its own choice"
 msgstr "サブエージェントの選択"
@@ -26668,6 +26737,10 @@ msgstr "このセッションのみメモリに保持"
 msgid "Kept value"
 msgstr "保持された値"
 
+#: src/lib/workspace-limits.ts
+msgid "Kerberos ticket"
+msgstr "Kerberosチケット"
+
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
 msgstr "キー"
@@ -26717,6 +26790,10 @@ msgstr "キーボードショートカット"
 #: src/lib/settings-search-rows.ts
 msgid "Keys and sign-ins"
 msgstr "キーとサインイン"
+
+#: src/lib/workspace-limits.ts
+msgid "Keys you add later"
+msgstr "後で追加する鍵"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -32771,6 +32848,11 @@ msgstr "通常のファイルではありません"
 msgid "Not a workspace file"
 msgstr "ワークスペースのファイルではありません"
 
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "not allowed here"
+msgstr "ここでは許可されていません"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Not allowed yet"
 msgstr "まだ許可されていません"
@@ -33163,6 +33245,14 @@ msgstr "先に操作が失敗したため実行されませんでした"
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation was cancelled"
 msgstr "操作がキャンセルされたため実行されませんでした"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: {agent}'s own secrets would be open here"
+msgstr "未実行：ここでは{agent}自身のシークレットが公開されてしまいます"
+
+#: src/lib/workspace-limits.ts
+msgid "Not run: you did not allow programs in this workspace"
+msgstr "未実行：このワークスペースでのプログラムの実行は許可されていません"
 
 #: src/lib/local-servers.ts
 #: src/lib/provider-availability.ts
@@ -33578,6 +33668,11 @@ msgstr "実行中のものはありません"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Nothing running right now"
 msgstr "現在実行中のものはありません"
+
+#: src/lib/workspace-limits.ts
+msgctxt "tool outcome"
+msgid "nothing runs here"
+msgstr "ここでは何も実行されません"
 
 #: src/components/clio/private-local-library.tsx
 msgid "Nothing saved here yet."
@@ -35033,6 +35128,10 @@ msgstr "このビューは、研究のタブから開いてください。"
 #: ../packages/view-kit/src/react/reui/time-picker.tsx
 msgid "Open time picker"
 msgstr "時刻ピッカーを開く"
+
+#: src/lib/workspace-limits.ts
+msgid "Open to them"
+msgstr "読み取れるもの"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Open transcript"
@@ -37518,6 +37617,10 @@ msgstr "接続中のエージェントホストで実行するプログラム。
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "プログラムによるツール呼び出し：ツールを呼び出す主体"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Programs beside your keys and sign-ins"
+msgstr "鍵やサインイン情報のある場所でのプログラム"
 
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
@@ -42392,6 +42495,10 @@ msgstr "PowerShell を実行"
 msgid "run programs"
 msgstr "プログラムの実行"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Run programs beside your sign-ins in this workspace"
+msgstr "サインイン情報のあるこのワークスペースでプログラムを実行"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
@@ -43322,6 +43429,10 @@ msgstr "保存場所"
 msgid "Saved or new SSH host"
 msgstr "保存済みまたは新しいSSHホスト"
 
+#: src/lib/workspace-limits.ts
+msgid "saved passwords"
+msgstr "保存済みのパスワード"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Saved PDF preview"
 msgstr "保存済みのPDFプレビュー"
@@ -43338,6 +43449,10 @@ msgstr "安全に保存され、再表示されることはありません。"
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Saved sign-ins and API keys move out of the vault and stay on this computer. The passphrase is no longer needed."
 msgstr "保存済みのサインイン情報と API キーはボールトから移され、このコンピューターに残ります。パスフレーズは不要になります。"
+
+#: src/lib/workspace-limits.ts
+msgid "saved sign-ins for other hosts"
+msgstr "他のホストの保存済みサインイン情報"
 
 #: src/components/clio/settings-security.tsx
 msgid "Saved sign-ins on this computer are protected with a passphrase."
@@ -47306,6 +47421,10 @@ msgstr "SSHホストを保存できませんでした"
 msgid "SSH key"
 msgstr "SSHキー"
 
+#: src/lib/workspace-limits.ts
+msgid "SSH keys"
+msgstr "SSH鍵"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "SSH keys, and what Git, cloud and package tools, password stores and browsers sign in with"
 msgstr "SSHキーと、Git、クラウドやパッケージのツール、パスワード保管庫、ブラウザーがサインインに使う情報"
@@ -50597,6 +50716,10 @@ msgstr "出力ファイル全体を読み取れませんでした。"
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "gh および {agent} ストレージが使用する GitHub API"
 
+#: src/lib/workspace-limits.ts
+msgid "the GitHub sign-in"
+msgstr "GitHubのサインイン情報"
+
 #: ../packages/view-kit/src/mesh/formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "GLBファイルに有効なglTFヘッダーがありません。"
@@ -51591,6 +51714,10 @@ msgstr "スクリプトは1つの結果に添付できる上限までファイ�
 msgid "The script sent no text."
 msgstr "スクリプトはテキストを送信しませんでした。"
 
+#: src/lib/workspace-limits.ts
+msgid "the secrets in its vault"
+msgstr "保管庫内のシークレット"
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 msgid "The section could not be read"
 msgstr "断面を読み込めませんでした"
@@ -52004,9 +52131,17 @@ msgstr "サインインを保存できませんでした。"
 msgid "The sign-in is added when a request is sent. The plugin's code never sees it, and it goes to no other host."
 msgstr "サインイン情報はリクエストの送信時に付けられます。プラグインのコードには見えず、ほかのホストには送られません。"
 
+#: src/lib/workspace-limits.ts
+msgid "the sign-in of a coding agent"
+msgstr "コーディングエージェントのサインイン情報"
+
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
 msgstr "サインインサービスからサインイン状態が返されませんでした。"
+
+#: src/lib/workspace-limits.ts
+msgid "the sign-ins it keeps for plugins and services"
+msgstr "プラグインとサービス用に保存しているサインイン情報"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "The skill couldn’t be read"
@@ -52435,6 +52570,10 @@ msgstr "テーマ"
 msgid "Then"
 msgstr "その後"
 
+#: src/lib/workspace-limits.ts
+msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
+msgstr "その後、kdestroyで古いファイルを削除し、その設定で{agent}を再起動してください。"
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr "コミット対象の変更ファイルがありません。"
@@ -52506,6 +52645,14 @@ msgstr "これらのポイントには選択に使う「{selectionField}」の�
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "この会話とそのサブエージェントにのみ適用され、ほかには影響しません。"
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and copy {places}, because this computer's sandbox cannot close a folder inside the workspace."
+msgstr "次のものが読み取られ、コピーされる可能性があります：{places}。このコンピューターのサンドボックスは、ワークスペース内のフォルダーを閉じることができません。"
+
+#: src/lib/workspace-limits.ts
+msgid "They could read and use your Kerberos ticket, a file in a folder every program may write ({files})."
+msgstr "Kerberosチケットが読み取られ、使用される可能性があります。これはすべてのプログラムが書き込めるフォルダー内のファイルです（{files}）。"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "They go to the system credential store. Where there is none, they go to an unencrypted file that other programs on your account could read."
@@ -53848,6 +53995,14 @@ msgstr "このワークスペース"
 msgid "This workspace has no account owner to sign in."
 msgstr "このワークスペースにはサインインするアカウント所有者がいません。"
 
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "このワークスペースには、{agent}が{secrets}を保存しているファイルが含まれています。このコンピューターのサンドボックスは、ワークスペース内のフォルダーを閉じることができません。"
+
+#: src/lib/workspace-limits.ts
+msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr "このワークスペースには、{agent}がシークレットを保存しているファイルが含まれています。このコンピューターのサンドボックスは、ワークスペース内のフォルダーを閉じることができません。"
+
 #: src/hooks/use-settings-workspace-name.ts
 msgid "This workspace is no longer available"
 msgstr "このワークスペースはもう利用できません"
@@ -54055,6 +54210,18 @@ msgstr "{host}への接続"
 msgid "To date for {label}"
 msgstr "{label}の終了日"
 
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, run {command} before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "保護するには、kinitの前に{command}を実行するか、管理者にkrb5.confでKCMまたはKEYRINGキャッシュを設定してもらってください。"
+
+#: src/lib/workspace-limits.ts
+msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
+msgstr "保護するには、kinitの前にKRB5CCNAMEをDIR:とどのワークスペースにも含まれない自分のフォルダーに設定するか、管理者にkrb5.confでKCMまたはKEYRINGキャッシュを設定してもらってください。"
+
+#: src/lib/workspace-limits.ts
+msgid "To keep these closed, use a folder inside your home folder as the workspace."
+msgstr "保護するには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
+
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "任意のコンピューターとのライブ音声・ビデオ接続の開始"
@@ -54066,6 +54233,10 @@ msgstr "ビューでの、書き込み中のエージェントの回答の読み
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "ビューでの、書き込み中のエージェントの表示された思考の読み取り"
+
+#: src/lib/workspace-limits.ts
+msgid "To run programs, use a folder inside your home folder as the workspace."
+msgstr "プログラムを実行するには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
@@ -58206,6 +58377,10 @@ msgstr "ルールがない場合、書き込みは確認なしで実行されま
 msgid "Without it"
 msgstr "削除した場合"
 
+#: src/lib/workspace-limits.ts
+msgid "Without your approval, none of them runs in this workspace."
+msgstr "承認しない場合、このワークスペースではいずれも実行されません。"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr "Word文書"
@@ -58891,6 +59066,18 @@ msgstr "このメッセージのためにプラグイン {target} の追加を�
 #: src/components/clio/permission-request-text.ts
 msgid "You blocked it"
 msgstr "あなたがブロックしました"
+
+#: src/lib/workspace-limits.ts
+msgid "You can also encrypt the vault in Settings."
+msgstr "設定で保管庫を暗号化することもできます。"
+
+#: src/lib/workspace-limits.ts
+msgid "You can also install the stronger sandbox with {command} and restart {agent}."
+msgstr "{command}でより強力なサンドボックスをインストールし、{agent}を再起動することもできます。"
+
+#: src/lib/workspace-limits.ts
+msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
+msgstr "より強力なサンドボックスに必要なユーザー名前空間の作成をこのコンピューターのプログラムに許可し（{command}、Ubuntu 23.10以降では{ubuntu}も）、{agent}を再起動することもできます。"
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
