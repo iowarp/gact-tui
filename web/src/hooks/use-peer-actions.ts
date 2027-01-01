@@ -4,6 +4,7 @@ import {
   type ConnectionActionOrigin,
 } from '@/hooks/use-connection-action-origin';
 import {
+  externalAgentKey,
   externalAgentQueryKeys,
   externalAgentRequest,
   type ExternalAgentEntry,
@@ -29,9 +30,9 @@ export function usePeerActions() {
     void invalidatePluginDependents(queryClient, connection, [], {
       includeEndpointReads: canInvalidateEndpointCache(origin),
     });
-  /** Put `row` in the list in place of the installed or own peer `id`; a script's stay. */
-  const adopt = (origin: ConnectionActionOrigin, id: string, row?: ExternalAgentEntry | null) => {
-    const matches = (item: ExternalAgentEntry) => item.id === id && item.source !== 'script';
+  /** Put `row` in the list in place of the installed or own peer `name`; a script's stay. */
+  const adopt = (origin: ConnectionActionOrigin, name: string, row?: ExternalAgentEntry | null) => {
+    const matches = (item: ExternalAgentEntry) => externalAgentKey(item) === name && item.source !== 'script';
     queryClient.setQueryData<ExternalAgentEntry[]>(
       externalAgentQueryKeys.list(origin.scope),
       (rows) => {
@@ -59,37 +60,37 @@ export function usePeerActions() {
       ),
     onMutate,
     onSuccess: ({ agent }, _body, { origin, connection }) => {
-      if (agent) adopt(origin, agent.id, agent);
+      if (agent) adopt(origin, externalAgentKey(agent), agent);
       refresh(origin, connection);
     },
     onError,
   });
   const change = useMutation({
-    mutationFn: ({ id, changes }: { id: string; changes: Record<string, unknown> }) =>
+    mutationFn: ({ name, changes }: { name: string; changes: Record<string, unknown> }) =>
       externalAgentRequest<{ agent: ExternalAgentEntry | null }>(
         settings.endpoint,
         settings.token,
-        `${PATH}/${encodeURIComponent(id)}`,
+        `${PATH}/${encodeURIComponent(name)}`,
         { method: 'PATCH', body: JSON.stringify(changes) },
       ),
     onMutate,
-    onSuccess: ({ agent }, { id }, { origin, connection }) => {
-      if (agent) adopt(origin, id, agent);
+    onSuccess: ({ agent }, { name }, { origin, connection }) => {
+      if (agent) adopt(origin, name, agent);
       refresh(origin, connection);
     },
     onError,
   });
   const remove = useMutation({
-    mutationFn: (id: string) =>
+    mutationFn: (name: string) =>
       externalAgentRequest<{ id: string; removed: boolean }>(
         settings.endpoint,
         settings.token,
-        `${PATH}/${encodeURIComponent(id)}`,
+        `${PATH}/${encodeURIComponent(name)}`,
         { method: 'DELETE' },
       ),
     onMutate,
-    onSuccess: (_answer, id, { origin, connection }) => {
-      adopt(origin, id);
+    onSuccess: (_answer, name, { origin, connection }) => {
+      adopt(origin, name);
       refresh(origin, connection);
     },
     onError,
@@ -97,7 +98,7 @@ export function usePeerActions() {
   return { add, change, remove };
 }
 
-/** Read an agent's card: `body` is an address and an optional token, or a peer's id. */
+/** Read an agent's card: `body` is an address and an optional token, or what a peer is called. */
 export function usePeerCardCheck() {
   const { settings } = useConnectionSettings();
   return useMutation({

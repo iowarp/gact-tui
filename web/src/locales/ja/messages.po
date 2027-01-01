@@ -49651,6 +49651,7 @@ msgid "The agent did not register the copied file."
 msgstr "エージェントはコピーしたファイルを登録しませんでした。"
 
 #: src/lib/peer-card.ts
+#: src/lib/peers.ts
 msgid "The agent didn’t show its card: it needs a token, or it refused this one."
 msgstr "エージェントがカードを表示しませんでした。トークンが必要か、このトークンが拒否されました。"
 

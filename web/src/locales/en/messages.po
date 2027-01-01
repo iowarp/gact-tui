@@ -1358,7 +1358,7 @@ msgstr "{0}: {streamError}"
 #. placeholder {0}: desktopFactText(desktop)
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{0}. {agent} cannot reach it from here."
-msgstr "{0}. {agent} cannot reach it from here."
+msgstr "{0}. {agentNameType, select, common {The agent} other {{agent}}} cannot reach it from here."
 
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
@@ -1463,7 +1463,7 @@ msgstr "{activeScheduleCount} active"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{activeWorkCount, plural, one {{agent} running with # active item} other {{agent} running with # active items}}"
-msgstr "{activeWorkCount, plural, one {{agent} running with # active item} other {{agent} running with # active items}}"
+msgstr "{activeWorkCount, plural, one {{agentNameType, select, common {Agent} other {{agent}}} running with # active item} other {{agentNameType, select, common {Agent} other {{agent}}} running with # active items}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{activeWorkCount, plural, one {# active item} other {# active items}}"
@@ -1649,19 +1649,19 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} confirms the
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
-msgstr "{agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It keeps working there until you take it back."
-msgstr "{agent} copies this to each machine once. It keeps working there until you take it back."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} copies this to each machine once. It keeps working there until you take it back."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working in {duration}."
-msgstr "{agent} copies this to each machine once. It stops working in {duration}."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} copies this to each machine once. It stops working in {duration}."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working on {date}."
-msgstr "{agent} copies this to each machine once. It stops working on {date}."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} copies this to each machine once. It stops working on {date}."
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
@@ -1681,7 +1681,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't con
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
-msgstr "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't connect to memory storage. Conversations may stop working until it recovers."
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{agent} couldn't start"
@@ -1769,7 +1769,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is listening
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} is not installed on that machine yet."
-msgstr "{agent} is not installed on that machine yet."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is not installed on that machine yet."
 
 #: src/components/clio/plugin-review-words.tsx
 msgid "{agent} is reading its code. You can decide without waiting."
@@ -1801,7 +1801,7 @@ msgstr "{agentNameType, select, common {The agent is still starting.} other {{ag
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
-msgstr "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
 
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
@@ -1893,11 +1893,11 @@ msgstr "{agent} Relay"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running"
-msgstr "{agent} running"
+msgstr "{agentNameType, select, common {Agent} other {{agent}}} running"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running; {inspectionLabel}"
-msgstr "{agent} running; {inspectionLabel}"
+msgstr "{agentNameType, select, common {Agent} other {{agent}}} running; {inspectionLabel}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
@@ -1921,11 +1921,11 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} stopped befo
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
-msgstr "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
-msgstr "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -11659,7 +11659,7 @@ msgstr "by {by}"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "by {name}"
-msgstr "by {name}"
+msgstr "{agentNameType, select, common {by the agent} other {by {name}}}"
 
 #: src/components/clio/settings-peer-card.tsx
 msgid "By {provider}"
@@ -19824,11 +19824,11 @@ msgstr "Each machine gets its own sign-in"
 
 #: src/lib/credential-location.ts
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
-msgstr "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
+msgstr "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agentNameType, select, common {the agent} other {{agent}}} passes it on."
 
 #: src/lib/credential-location.ts
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
-msgstr "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
+msgstr "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agentNameType, select, common {the agent} other {{agent}}} passes it on."
 
 #: src/components/clio/settings-operations.tsx
 msgid "Each service the agent depends on. Open one for what to do next."
@@ -24087,7 +24087,7 @@ msgstr "If this is wrong"
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
-msgstr "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agent}’s own files included, and go online anywhere."
+msgstr "If you allow it, its code may run without a sandbox too: it can then read and change anything you can, your keys and {agentNameType, select, common {the agent} other {{agent}}}’s own files included, and go online anywhere."
 
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
@@ -35116,7 +35116,7 @@ msgstr "Opened a desktop copy of the file."
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "opened by {name}"
-msgstr "opened by {name}"
+msgstr "{agentNameType, select, common {opened by the agent} other {opened by {name}}}"
 
 #: src/lib/open-link.ts
 msgid "Opened in your browser"
@@ -37981,7 +37981,7 @@ msgstr "Publish to your GitHub repository"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
-msgstr "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
+msgstr "Publish your private plugins and agents to a GitHub repository you control, using {agentNameType, select, common {the agent’s GitHub sign-in} other {your {agent} GitHub sign-in}}."
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "Publish your saved agents, skills and plugins to a GitHub repository you control."
@@ -37997,7 +37997,7 @@ msgstr "Published policy"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
-msgstr "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
+msgstr "Published to {repository}. Add its URL from Marketplaces to load it in another {agentNameType, select, common {agent} other {{agent}}} home."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publishing isn’t available from this host."
@@ -38053,7 +38053,7 @@ msgstr "Push to talk"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
-msgstr "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
+msgstr "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agentNameType, select, common {agent} other {{agent}}} home."
 
 #. placeholder {0}: result.branch
 #. placeholder {1}: result.remote
@@ -43370,7 +43370,7 @@ msgstr "Saved, not verified"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Saved. {agent} uses this list from its next turn."
-msgstr "Saved. {agent} uses this list from its next turn."
+msgstr "Saved. {agentNameType, select, common {The agent} other {{agent}}} uses this list from its next turn."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
@@ -46240,11 +46240,11 @@ msgstr "Sign in to GitHub in {agentNameType, select, common {the agent} other {{
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
-msgstr "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
+msgstr "Sign in to GitHub once {agentNameType, select, common {in the agent’s Settings} other {in {agent} Settings}} so it can fork {repo} and open the pull request from your account."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
-msgstr "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
+msgstr "Sign in to GitHub once {agentNameType, select, common {in the agent’s Settings} other {in {agent} Settings}} to publish your plugins and agents to a repository from your account."
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in to Globus to reach your collections."
@@ -49650,6 +49650,7 @@ msgid "The agent did not register the copied file."
 msgstr "The agent did not register the copied file."
 
 #: src/lib/peer-card.ts
+#: src/lib/peers.ts
 msgid "The agent didn’t show its card: it needs a token, or it refused this one."
 msgstr "The agent didn’t show its card: it needs a token, or it refused this one."
 
@@ -51518,11 +51519,11 @@ msgstr "The sandbox did not start"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
-msgstr "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
+msgstr "The sandbox on this computer keeps {plugin} from your keys and {agentNameType, select, common {the agent} other {{agent}}}’s records, but not off the network: its code can go online anywhere, past {agentNameType, select, common {the agent} other {{agent}}}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
-msgstr "The sandbox on this computer keeps it from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}."
+msgstr "The sandbox on this computer keeps it from your keys and {agentNameType, select, common {the agent} other {{agent}}}’s records, but not off the network: its code can go online anywhere, past {agentNameType, select, common {the agent} other {{agent}}}."
 
 #: src/lib/behavior-activity.ts
 msgid "The sandbox stopped it from reading or writing a file."
@@ -53724,7 +53725,7 @@ msgstr "This two-minute walkthrough uses a practice conversation, so nothing you
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This uses the cloud sign-in on this computer, which {agent} cannot copy."
-msgstr "This uses the cloud sign-in on this computer, which {agent} cannot copy."
+msgstr "This uses the cloud sign-in on this computer, which {agentNameType, select, common {the agent} other {{agent}}} cannot copy."
 
 #: src/lib/connector-presentation.ts
 msgid "This version can’t read the connector’s state"
@@ -54930,7 +54931,7 @@ msgstr "Turned off for other machines in your settings."
 
 #: src/lib/credential-location.ts
 msgid "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
-msgstr "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
+msgstr "Turned off for other machines. Turn this on to let {agentNameType, select, common {the agent} other {{agent}}} copy this sign-in to other machines."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
@@ -55653,7 +55654,7 @@ msgstr "Update {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/lib/auth-delegations.ts
 msgid "Update {agent} on that machine to share sign-ins."
-msgstr "Update {agent} on that machine to share sign-ins."
+msgstr "Update {agentNameType, select, common {the agent} other {{agent}}} on that machine to share sign-ins."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."

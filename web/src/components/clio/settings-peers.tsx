@@ -199,7 +199,7 @@ export function PeersSettings() {
           disabled: actions.remove.isPending,
           onConfirm: () => {
             if (!removing) return;
-            actions.remove.mutate(removing.id, {
+            actions.remove.mutate(removing.name, {
               onSuccess: () => {
                 close();
                 toast.success(t`${ph({ peer: removing.title })} was removed`);
