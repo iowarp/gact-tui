@@ -33156,6 +33156,10 @@ msgstr "応答がありません"
 msgid "Not restricted"
 msgstr "制限なし"
 
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "Not run"
+msgstr "実行されませんでした"
+
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation failed first"
 msgstr "先に操作が失敗したため実行されませんでした"
@@ -51528,6 +51532,10 @@ msgstr "サンドボックスにより、{program}はそこに書き込めませ
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked a command from writing there."
 msgstr "サンドボックスにより、コマンドはそこに書き込めませんでした。"
+
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "The sandbox did not start"
+msgstr "サンドボックスが起動しませんでした"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."

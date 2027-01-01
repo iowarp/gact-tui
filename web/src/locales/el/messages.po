@@ -33156,6 +33156,10 @@ msgstr "Δεν αποκρίνεται"
 msgid "Not restricted"
 msgstr "Χωρίς περιορισμούς"
 
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "Not run"
+msgstr "Δεν εκτελέστηκε"
+
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation failed first"
 msgstr "Δεν εκτελέστηκε επειδή η λειτουργία απέτυχε πρώτα"
@@ -51528,6 +51532,10 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε το �
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked a command from writing there."
 msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια εντολή να γράψει εκεί."
+
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "The sandbox did not start"
+msgstr "Το απομονωμένο περιβάλλον δεν ξεκίνησε"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."

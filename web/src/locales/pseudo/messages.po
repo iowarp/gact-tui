@@ -33139,6 +33139,10 @@ msgstr ""
 msgid "Not restricted"
 msgstr ""
 
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "Not run"
+msgstr ""
+
 #: src/components/clio/operation-progress-model.ts
 msgid "Not run because the operation failed first"
 msgstr ""
@@ -51509,6 +51513,10 @@ msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked a command from writing there."
+msgstr ""
+
+#: src/components/clio/sandbox-boundary-notice.tsx
+msgid "The sandbox did not start"
 msgstr ""
 
 #: src/lib/plugin-question.ts
