@@ -22,6 +22,7 @@ import {
   providerLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
+import { PolicyNotices } from './policy-notices';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { PolicyWizardDialog } from './policy-wizard-dialog';
 import { StateView } from '@clio/view-kit/react/state-view';
@@ -158,6 +159,7 @@ export function HubAdminSettings() {
                 {t`Administrator contact: ${ph({ email: profile.contact_email })}`}
               </p>
             ) : null}
+            <PolicyNotices notices={policy?.notices} />
           </div>
 
           <div className="flex flex-wrap gap-2">

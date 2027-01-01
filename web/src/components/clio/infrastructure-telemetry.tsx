@@ -33,6 +33,7 @@ import {
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
+import { PolicyNotices } from './policy-notices';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { InfoTip } from '@clio/view-kit/react/info-tip';
 import { StateView } from '@clio/view-kit/react/state-view';
@@ -205,6 +206,8 @@ export function InfrastructureTelemetry() {
           </p>
         </div>
       ) : null}
+
+      <PolicyNotices notices={policy?.notices} />
 
       {/* 1. This computer: On/off, Who set it, Where it is sent */}
       <InfraList

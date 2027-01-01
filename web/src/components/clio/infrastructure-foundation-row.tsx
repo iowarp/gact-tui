@@ -74,6 +74,7 @@ const FOUNDATION_ICONS: Record<string, LucideIcon> = {
   store_migrations: CircleArrowUpIcon,
   compaction_prompt: MessageSquareTextIcon,
   browser: GlobeIcon,
+  managed_policy: ShieldCheckIcon,
   ripgrep: SearchIcon,
   managed_packages: PackageIcon,
   sandbox_conformance: ShieldCheckIcon,

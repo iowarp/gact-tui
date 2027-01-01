@@ -6767,6 +6767,10 @@ msgstr ""
 msgid "A plugin's view was not shown"
 msgstr ""
 
+#: src/lib/health-messages.ts
+msgid "A policy could not be read, so nothing in it applies."
+msgstr ""
+
 #: src/lib/school/tutorials/providers.ts
 msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
 msgstr ""
@@ -6854,6 +6858,10 @@ msgstr ""
 
 #: src/components/clio/session-behavior-options.ts
 msgid "A second AI agent reviews tool calls."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "A second policy was ignored, because another one on this computer applies."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts
@@ -7263,6 +7271,10 @@ msgstr ""
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "About the locked sign-in vault"
+msgstr ""
+
+#: src/components/clio/policy-notices.tsx
+msgid "About the managed policy"
 msgstr ""
 
 #: src/components/clio/globus-receiving-storage.tsx
@@ -13871,6 +13883,10 @@ msgstr ""
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "CLIO_MANAGED_POLICY_PATH was ignored, because this computer has a managed policy."
 msgstr ""
 
 #: ../packages/view-kit/src/react/option-picker.tsx
@@ -28937,6 +28953,10 @@ msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Managed by your organization's secret-storage policy."
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Managed policy"
 msgstr ""
 
 #: src/offline-review.tsx
@@ -50830,6 +50850,10 @@ msgstr ""
 msgid "The managed {agent} service is unavailable."
 msgstr ""
 
+#: src/lib/health-messages.ts
+msgid "The managed policy of this computer needs attention."
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
 msgstr ""
@@ -51058,6 +51082,10 @@ msgstr ""
 
 #: src/lib/peers.ts
 msgid "The peers were set when {agent} was started, so they can’t be changed here."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "The person who runs {agent} can change the managed policy, so it does not hold them to anything."
 msgstr ""
 
 #: src/lib/variant-runs.ts
@@ -59215,6 +59243,10 @@ msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Your organization's policy applies on this computer."
 msgstr ""
 
 #: src/lib/credential-location.ts

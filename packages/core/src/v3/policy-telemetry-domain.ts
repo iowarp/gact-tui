@@ -29,6 +29,15 @@ export const effectivePolicyKeyEntrySchema = z.object({
   reason: z.string().nullable(),
 });
 
+/** What a person should know about this computer's managed policy. */
+export const policyNoticeSchema = z.object({
+  reason: z.string(),
+  message: z.string(),
+  path: z.string().default(''),
+});
+
+export type PolicyNotice = z.infer<typeof policyNoticeSchema>;
+
 export const effectivePolicyResponseSchema = z.object({
   managed: z.boolean(),
   source_path: z.string().nullable().default(null),
@@ -36,6 +45,7 @@ export const effectivePolicyResponseSchema = z.object({
   locked: z.record(z.string(), z.unknown()).default({}),
   defaults: z.record(z.string(), z.unknown()).default({}),
   effective: z.record(z.string(), effectivePolicyKeyEntrySchema).default({}),
+  notices: z.array(policyNoticeSchema).default([]),
 });
 
 export type EffectivePolicyResponse = z.infer<typeof effectivePolicyResponseSchema>;
