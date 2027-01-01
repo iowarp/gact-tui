@@ -115,13 +115,14 @@ export function dispatchPluginUpdateFrame(
   put(sessionId, rows);
 }
 
+/** The person goes back to the version before: the change that follows is not told them. */
+export function expectPluginUpdate(sessionId: string, ref: string, expected: boolean): void {
+  if (expected) goneBack.add(keyOf(sessionId, ref));
+  else goneBack.delete(keyOf(sessionId, ref));
+}
+
 /** The person went back to the version before, or has read what became of it. */
-export function settlePluginUpdate(
-  sessionId: string,
-  ref: string,
-  { wentBack = false }: { wentBack?: boolean } = {},
-): void {
-  if (wentBack) goneBack.add(keyOf(sessionId, ref));
+export function settlePluginUpdate(sessionId: string, ref: string): void {
   put(
     sessionId,
     (changed.get(sessionId) ?? NONE).filter((file) => file.ref !== ref),
