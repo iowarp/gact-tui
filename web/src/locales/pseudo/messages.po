@@ -7374,10 +7374,6 @@ msgstr ""
 msgid "Absolute path"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Academic disclosure footer"
-msgstr ""
-
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/my-plugin-pane.tsx
 msgid "Accept"
@@ -8943,15 +8939,7 @@ msgid "Allow changes to original files"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Allow custom history backends"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Allow external telemetry receivers"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow external web addresses"
 msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -8994,14 +8982,6 @@ msgstr ""
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow only organization-managed hooks"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow opt-in support bundle uploads"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Allow shell commands"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -10192,10 +10172,6 @@ msgstr ""
 
 #: src/components/clio/unattended-trust-options.ts
 msgid "Ask me"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Ask people to label each workspace's sensitivity before using a model."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-time-series-fallback.tsx
@@ -14869,10 +14845,6 @@ msgstr ""
 msgid "Concurrent subagents"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Confidential"
-msgstr ""
-
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
 msgstr ""
@@ -18160,10 +18132,6 @@ msgstr ""
 msgid "Default branch"
 msgstr ""
 
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Default data classification applied to new workspaces on managed computers."
-msgstr ""
-
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr ""
@@ -18188,10 +18156,6 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Default workspace classification"
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
@@ -28650,10 +28614,6 @@ msgstr ""
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Local-only data classifications"
-msgstr ""
-
 #: ../packages/view-kit/src/a2ui/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
 msgstr ""
@@ -29268,16 +29228,8 @@ msgid "Maximum duration allowed by policy: {duration}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Maximum iterations per turn"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Maximum parallel subagents"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -38078,7 +38030,6 @@ msgstr ""
 msgid "Pseudonymous cohort"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr ""
@@ -40429,10 +40380,6 @@ msgstr ""
 msgid "Remove later messages"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Remove local folder paths"
-msgstr ""
-
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Remove machine"
 msgstr ""
@@ -41166,19 +41113,11 @@ msgid "Require approved providers"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Require data classification"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Require sandbox"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Require sandbox execution"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Require workspace data classification"
 msgstr ""
 
 #: src/components/clio/tool-schema-section.tsx
@@ -41700,10 +41639,6 @@ msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Restricted research"
 msgstr ""
 
 #: src/components/clio/memory-source.tsx
@@ -42990,7 +42925,7 @@ msgid "Safely parsing XML inside Office documents will stop working."
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Safety and workspace rules"
+msgid "Safety rules"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -49473,14 +49408,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Telemetry data types"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail level"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Telemetry detail limit"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -58581,10 +58508,6 @@ msgid "Workflow"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Workflow history detail level"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Workflow history store"
 msgstr ""
 
@@ -58724,10 +58647,6 @@ msgstr ""
 
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
-msgstr ""
-
-#: src/components/clio/settings-hub-admin.tsx
-msgid "Workspace classification"
 msgstr ""
 
 #: src/components/clio/settings-runtime.tsx
@@ -59470,6 +59389,18 @@ msgstr ""
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and could not be moved. Sign in again."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use, and this computer has no credential store to move them to."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Your earlier sign-ins are in files the rules for secrets do not let {agent} use. Unlock the encrypted vault to move them into it."
 msgstr ""
 
 #: src/components/clio/document-working-copy.tsx
