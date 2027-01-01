@@ -597,7 +597,7 @@ export interface PermissionPolicy {
     | 'tool'
     | 'domain'
     | 'fs_root'
-    /** A read rule: ``path_pattern`` is a path, a glob, ``*``, ``:stored_secrets``, ``:clio_folders`` or ``:sign_ins``. Block wins. */
+    /** A read rule: ``path_pattern`` is a path, a glob, ``*``, ``:stored_secrets``, ``:clio_folders`` or ``:sign_ins``. Block wins. ``:beside_sign_ins`` is no read rule: programs may run in that workspace though the sandbox cannot close the person's sign-ins there. */
     | 'fs_read'
     | 'plan_acl'
     | 'hook'

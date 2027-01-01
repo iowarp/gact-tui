@@ -2,7 +2,7 @@ use std::{path::Path, time::Duration};
 
 use crate::clio_core_registry;
 use crate::supervisor_attach_owner::listener_belongs_to_this_user;
-use crate::supervisor_attach_token::{attach_credential, url_port, AttachCredential};
+use crate::supervisor_attach_token::{attach_credential, publishes, url_port, AttachCredential};
 use crate::supervisor_types::{BackendHandle, BackendStatus};
 
 /// Fast probe used during the attach-first check.
@@ -39,9 +39,11 @@ pub fn try_attach_existing() -> Option<BackendHandle> {
         return None;
     }
     let state_dir = clio_core_registry::runtime_state_dir();
+    let protected = clio_core_registry::protected_state_dir()
+        .filter(|dir| url_port(&url).is_some_and(|port| publishes(dir, port)));
     Some(attached_handle(
         url,
-        state_dir.as_deref(),
+        protected.as_deref().or(state_dir.as_deref()),
         listener_belongs_to_this_user,
     ))
 }

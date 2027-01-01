@@ -4,7 +4,8 @@
 //! A spawned sidecar gets its token from us. An already-running server on the
 //! conventional port does not; handing the UI an empty token worked for HTTP
 //! (loopback needs none) but made the SSH transport socket refuse every remote
-//! deploy. The server publishes `<runtime state dir>/gact-servers/<port>.json`
+//! deploy. The server publishes `<folder>/gact-servers/<port>.json`, where the folder is
+//! the runtime state dir or, on Linux, `clio_core_registry::protected_state_dir`
 //! (`clio_agent.gact.server_credentials`) with the token it enforces, or
 //! `null` when it enforces none. This module reads that record.
 //!
@@ -44,6 +45,16 @@ pub(crate) fn url_port(url: &str) -> Option<u16> {
     authority.rsplit_once(':')?.1.parse().ok()
 }
 
+fn record_path(state_dir: &Path, port: u16) -> std::path::PathBuf {
+    state_dir.join("gact-servers").join(format!("{port}.json"))
+}
+
+/// Whether a server on `port` has its record in `state_dir`. An earlier release's is in the
+/// runtime state folder alone.
+pub(crate) fn publishes(state_dir: &Path, port: u16) -> bool {
+    record_path(state_dir, port).is_file()
+}
+
 /// Read the credential the server on `port` published, or say why not.
 ///
 /// The error is the plain-language reason shown to the user.
@@ -54,7 +65,7 @@ pub(crate) fn attach_credential(
     let Some(state_dir) = state_dir else {
         return Err("the agent state folder on this computer could not be located".to_string());
     };
-    let path = state_dir.join("gact-servers").join(format!("{port}.json"));
+    let path = record_path(state_dir, port);
     let text = fs::read_to_string(&path).map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
             format!(

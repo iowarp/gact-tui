@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { KeyRoundIcon } from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
+import { WORKSPACE_LIMITS } from '@/lib/workspace-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { InfoTip } from '@clio/view-kit/react/info-tip';
 import {
@@ -80,7 +81,7 @@ export function PermissionRequests() {
           // says nothing beyond the operation, so it reads as the operation in every locale.
           const legacy = legacyToolCallName(summary);
           const title =
-            summary && legacy === undefined
+            summary && legacy === undefined && permission.tool_name !== WORKSPACE_LIMITS
               ? permissionSummaryText(summary)
               : (permissionOperationTitle(permission.tool_name || legacy || '', input) ??
                 (permission.tool_name || legacy || t`Protected action`));

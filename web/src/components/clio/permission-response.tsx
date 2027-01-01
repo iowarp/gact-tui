@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
 import {
+  BanIcon,
   BotIcon,
+  ClockIcon,
   FileCode2Icon,
+  FolderLockIcon,
+  KeyRoundIcon,
   ShieldAlertIcon,
   ShieldQuestionIcon,
   UserRoundIcon,
@@ -11,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@clio/view-kit
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedKey } from '@/lib/plugin-keys';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
+import { workspaceLimits } from '@/lib/workspace-limits';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
@@ -33,6 +38,12 @@ import { unlistedOwnerName } from './workspace-route-state';
 import { IconButton } from '@clio/view-kit/react/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
+
+const LIMIT_ICONS = {
+  open: <FolderLockIcon />,
+  tickets: <KeyRoundIcon />,
+  later: <ClockIcon />,
+};
 
 const SCOPES = [
   { action: 'allow', label: t`Approve once` },
@@ -210,6 +221,7 @@ function OperationPermission({
     }),
   );
   const unconfined = unconfinedReason(interaction);
+  const workspace = workspaceLimits(interaction);
   const owner = askedBy(interaction, ownerLabel, showOwner);
   const cwd = interaction.payload?.execution?.cwd;
   const args = toolCall?.input === undefined ? undefined : agentArguments(toolCall.input);
@@ -284,6 +296,17 @@ function OperationPermission({
                       wrap: true,
                     },
                   ]
+                : []),
+              ...(workspace
+                ? [
+                    { label: t`Why it asks`, icon: <ShieldAlertIcon />, text: workspace.why },
+                    ...workspace.limits.map(({ id, label, text }) => ({
+                      label,
+                      icon: LIMIT_ICONS[id],
+                      text,
+                    })),
+                    { label: t`If you decline`, icon: <BanIcon />, text: workspace.declined },
+                  ].map(({ text, ...fact }) => ({ ...fact, value: text, wrap: true }))
                 : []),
               ...(askedOnPage(interaction) ?? []),
               ...(replacedBy(interaction, humanizePluginId) ?? []),

@@ -1,4 +1,5 @@
 import type { ToolInvocation } from '@clio/core/v3';
+import { workspaceRefusal } from '@/lib/workspace-limits';
 import { operationInput } from './tool-operation-data';
 
 /**
@@ -13,6 +14,8 @@ export interface SandboxBoundary {
   paths: string[];
   request_roots: string[];
   message: string;
+  /** What a refusal of a whole workspace is about (`workspaceRefusal`). */
+  facts?: unknown;
   /** The script or program the blocked call ran, read from the call's command. */
   program?: string;
 }
@@ -30,6 +33,7 @@ function asBoundary(value: unknown): SandboxBoundary | undefined {
     paths: strings(row.paths),
     request_roots: strings(row.request_roots),
     message: row.message,
+    facts: row.facts,
   };
 }
 
@@ -71,6 +75,12 @@ export function blockedProgram(command: unknown): string | undefined {
     .filter((word) => word && !word.startsWith('-'));
   const script = words.find((word, index) => index > 0 && /\.[a-z0-9]{1,5}$/iu.test(word));
   return (script ?? words[0])?.split(/[\\/]/u).pop() || undefined;
+}
+
+/** Why a call did not run when its workspace runs no programs, for the person. */
+export function toolWorkspaceRefusal(tool: ToolInvocation) {
+  const boundary = sandboxBoundary(tool.output);
+  return boundary && workspaceRefusal(boundary.kind, boundary.facts);
 }
 
 /** A call's sandbox boundary, naming what the call ran. */
