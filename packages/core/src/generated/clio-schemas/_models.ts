@@ -1794,13 +1794,9 @@ export type RequireDataClassification = boolean;
  */
 export type SchemaId1 = 'clio.policy_profile.v1';
 /**
- * SHA-256 hex digest of the canonical policy payload for integrity checks.
+ * SHA-256 hex digest of the canonical policy payload. It finds an accidental change and does not say who wrote the policy.
  */
 export type Sha2562 = string;
-/**
- * Optional Ed25519 signature over the canonical policy payload.
- */
-export type Signature = string;
 /**
  * Delivery path that supplied this policy envelope.
  */
@@ -3777,7 +3773,7 @@ export interface PendingDelegationPrompt {
   session_id?: SessionId1;
 }
 /**
- * Verified policy envelope normalized from OS MDM, system file, or export.
+ * Policy envelope normalized from OS MDM, system file, or export.
  */
 export interface PolicyEnvelope {
   defaults?: Defaults;
@@ -3787,7 +3783,6 @@ export interface PolicyEnvelope {
   profile: PolicyProfile;
   schema_id?: SchemaId1;
   sha256?: Sha2562;
-  signature?: Signature;
   source?: Source7;
 }
 /**
