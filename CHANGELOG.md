@@ -29,6 +29,8 @@ UI aren't tracked.
 
 ### Fixed
 
+- On Windows, a command the agent runs can no longer read the memory of the desktop app, which
+  holds the server's access key, or end the app.
 - A plugin's page that names a property with no value in a call (`{ face: picked.face }` with
   nothing picked) is no longer refused with "must be a JSON value".
 - A question about a plugin calls it what its card does, not its id read as words.
