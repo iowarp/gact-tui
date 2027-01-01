@@ -438,8 +438,8 @@ function ownAccess(line: Line<'own_access'>): string {
 function sharesSandbox(line: Line<'shares_sandbox'>): string {
   const { name } = line;
   return line.signs_in
-    ? t`One part, ${name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what it signs in with. It can read what they can read, and looking up a computer’s name could carry something out.`
-    : t`One part, ${name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out.`;
+    ? t`One part, ${name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what it signs in with and what the plugin keeps in its data folder, sign-ins included. It can read what they can read, and looking up a computer’s name could carry something out.`
+    : t`One part, ${name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what the plugin keeps in its data folder, sign-ins included. It can read what they can read, and looking up a computer’s name could carry something out.`;
 }
 
 const POINTS: Record<CardPoint, string> = {
