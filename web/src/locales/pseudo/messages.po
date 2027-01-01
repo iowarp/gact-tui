@@ -4550,6 +4550,10 @@ msgstr ""
 msgid "{parentName} was not restored"
 msgstr ""
 
+#: src/lib/plugin-question.ts
+msgid "{part} does not run in a sandbox of its own on this computer. What it signs in with can be read by the agent’s commands, and by other plugins’ programs that run there, while it runs. You accepted this plugin before its card said so. With a no, {part} does not start."
+msgstr ""
+
 #: src/components/clio/session-export-menu.tsx
 msgid "{passages, plural, one {# passage} other {# passages}}"
 msgstr ""
@@ -27114,6 +27118,10 @@ msgstr ""
 msgid "Let {plugin} send what you say as your message?"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let {plugin} share a sign-in with the agent’s commands"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} use your {signIn} sign-in at {host}"
 msgstr ""
@@ -34053,6 +34061,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out."
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "One part, {name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what it signs in with. It can read what they can read, and looking up a computer’s name could carry something out."
 msgstr ""
 
 #: src/lib/plugin-card-text.ts

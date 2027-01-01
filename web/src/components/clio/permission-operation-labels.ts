@@ -61,6 +61,8 @@ export function permissionOperationLabel(
   if (name === 'network_egress') return egressTitle(input);
   if (name === 'plugin_own_access' && typeof input.plugin === 'string')
     return t`Run the plugin ${ph({ plugin: pluginNameOf(input) })} with your own access`;
+  if (name === 'plugin_shared_sign_in' && typeof input.plugin === 'string')
+    return t`Let ${ph({ plugin: pluginNameOf(input) })} share a sign-in with the agent’s commands`;
   if (name === 'plugin_view_file' && typeof input.path === 'string')
     return t`Let ${ph({ plugin: String(input.plugin ?? '') })} read a file outside this workspace`;
   const capability = pageCapabilitySchema.safeParse(input.capability);

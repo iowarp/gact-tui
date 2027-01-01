@@ -4557,6 +4557,10 @@ msgstr "{parentLabel}, επίπεδο {depth}, {items}"
 msgid "{parentName} was not restored"
 msgstr "Ο πράκτορας {parentName} δεν επαναφέρθηκε"
 
+#: src/lib/plugin-question.ts
+msgid "{part} does not run in a sandbox of its own on this computer. What it signs in with can be read by the agent’s commands, and by other plugins’ programs that run there, while it runs. You accepted this plugin before its card said so. With a no, {part} does not start."
+msgstr "Το μέρος {part} δεν εκτελείται σε δικό του sandbox σε αυτόν τον υπολογιστή. Όσο εκτελείται, οι εντολές του πράκτορα και τα προγράμματα άλλων πρόσθετων εκεί μπορούν να διαβάσουν τα στοιχεία σύνδεσής του. Αποδεχτήκατε αυτό το πρόσθετο πριν το πει η κάρτα του. Με «όχι», το μέρος {part} δεν ξεκινά."
+
 #: src/components/clio/session-export-menu.tsx
 msgid "{passages, plural, one {# passage} other {# passages}}"
 msgstr "{passages, plural, one {# απόσπασμα} other {# αποσπάσματα}}"
@@ -27131,6 +27135,10 @@ msgstr "Να επιτραπεί στο πρόσθετο {plugin} η αποστο
 msgid "Let {plugin} send what you say as your message?"
 msgstr "Να επιτραπεί στο πρόσθετο {plugin} να στέλνει ό,τι λέτε ως μήνυμά σας;"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let {plugin} share a sign-in with the agent’s commands"
+msgstr "Να επιτραπεί στο πρόσθετο {plugin} να μοιράζεται στοιχεία σύνδεσης με τις εντολές του πράκτορα"
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} use your {signIn} sign-in at {host}"
 msgstr "Να επιτραπεί στο πρόσθετο {plugin} η χρήση των στοιχείων σύνδεσής σας ({signIn}) στη διεύθυνση {host}"
@@ -34071,6 +34079,10 @@ msgstr "Ένα από τα πρώτα {cap}· συμπεριλαμβάνεται
 #: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out."
 msgstr "Ένα μέρος, {name}, εκτελείται στο ίδιο sandbox με τις εντολές του πράκτορα. Μπορεί να διαβάσει ό,τι διαβάζουν και εκείνες, και η αναζήτηση του ονόματος ενός υπολογιστή θα μπορούσε να διαρρεύσει κάτι."
+
+#: src/lib/plugin-card-text.ts
+msgid "One part, {name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what it signs in with. It can read what they can read, and looking up a computer’s name could carry something out."
+msgstr "Ένα μέρος, {name}, εκτελείται στο ίδιο sandbox με τις εντολές του πράκτορα. Όσο εκτελείται, οι εντολές του πράκτορα και τα προγράμματα άλλων πρόσθετων εκεί μπορούν να διαβάσουν τα στοιχεία σύνδεσής του. Μπορεί να διαβάσει ό,τι διαβάζουν και εκείνες, και η αναζήτηση του ονόματος ενός υπολογιστή θα μπορούσε να διαρρεύσει κάτι."
 
 #: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."

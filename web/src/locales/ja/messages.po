@@ -4557,6 +4557,10 @@ msgstr "{parentLabel}、レベル{depth}、{items}"
 msgid "{parentName} was not restored"
 msgstr "{parentName}は復元されませんでした"
 
+#: src/lib/plugin-question.ts
+msgid "{part} does not run in a sandbox of its own on this computer. What it signs in with can be read by the agent’s commands, and by other plugins’ programs that run there, while it runs. You accepted this plugin before its card said so. With a no, {part} does not start."
+msgstr "このコンピューターでは、{part} は専用のサンドボックスで実行されません。実行中は、エージェントのコマンドと、そこで動くほかのプラグインのプログラムが、そのサインイン情報を読むことができます。このプラグインは、カードにその説明が載る前に承認されました。「いいえ」の場合、{part} は起動しません。"
+
 #: src/components/clio/session-export-menu.tsx
 msgid "{passages, plural, one {# passage} other {# passages}}"
 msgstr "{passages, plural, one {#件の抜粋} other {#件の抜粋}}"
@@ -27131,6 +27135,10 @@ msgstr "{plugin}に{host}へのデータの送信を許可しますか？"
 msgid "Let {plugin} send what you say as your message?"
 msgstr "{plugin}に、話した内容をあなたのメッセージとして送信することを許可しますか？"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Let {plugin} share a sign-in with the agent’s commands"
+msgstr "{plugin} がサインイン情報をエージェントのコマンドと共有することを許可"
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} use your {signIn} sign-in at {host}"
 msgstr "{plugin}に{host}での{signIn}のサインインの使用を許可"
@@ -34071,6 +34079,10 @@ msgstr "最初の{cap}件の1つ。チェックを外さない限り含まれま
 #: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs in the same sandbox as the agent’s commands. It can read what they can read, and looking up a computer’s name could carry something out."
 msgstr "{name} という部分は、エージェントのコマンドと同じサンドボックスで実行されます。コマンドが読めるものを読むことができ、コンピューター名の検索によって情報が外部に出る可能性があります。"
+
+#: src/lib/plugin-card-text.ts
+msgid "One part, {name}, runs in the same sandbox as the agent’s commands. While it runs, the agent’s commands and other plugins’ programs there can read what it signs in with. It can read what they can read, and looking up a computer’s name could carry something out."
+msgstr "{name} という部分は、エージェントのコマンドと同じサンドボックスで実行されます。実行中は、エージェントのコマンドと、そこで動くほかのプラグインのプログラムが、この部分のサインイン情報を読むことができます。この部分もコマンドが読めるものを読むことができ、コンピューター名の検索によって情報が外部に出る可能性があります。"
 
 #: src/lib/plugin-card-text.ts
 msgid "One part, {name}, runs with your own access to this computer. It can read, change and send anything you can, beyond what is listed here."

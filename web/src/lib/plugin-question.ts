@@ -167,6 +167,10 @@ export function unconfinedReason(interaction: PendingInteraction): string | unde
       return t`The sandbox on this computer keeps ${plugin} from your keys and ${ph({ agent: vocab.agent })}’s records, but not off the network: its code can go online anywhere, past ${ph({ agent: vocab.agent })}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can.`;
     return t`Nothing on this computer can hold ${plugin} to what its card says now. With a yes its code can read, change and send anything you can, your keys and ${ph({ agent: vocab.agent })}’s own files included.`;
   }
+  if (consent?.scope === 'plugin_shared_sign_in') {
+    const part = String(consent.part ?? '');
+    return t`${part} does not run in a sandbox of its own on this computer. What it signs in with can be read by the agent’s commands, and by other plugins’ programs that run there, while it runs. You accepted this plugin before its card said so. With a no, ${part} does not start.`;
+  }
   return reason === 'plugin_unconfined'
     ? t`Nothing on this computer can hold this plugin’s code to what its card says, so each use of its tools asks you.`
     : undefined;
