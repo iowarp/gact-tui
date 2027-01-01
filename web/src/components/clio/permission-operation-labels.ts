@@ -26,6 +26,15 @@ const OPERATIONS: Record<string, string> = {
   'gact.schedule.delete': t`Delete automation`,
 };
 
+/**
+ * What a question calls the plugin: the title its card has, which the server sends with the
+ * question. An older server sends the id alone, read as words.
+ */
+function pluginNameOf(input: Record<string, unknown>): string {
+  const title = typeof input.plugin_title === 'string' ? input.plugin_title.trim() : '';
+  return title || humanizePluginId(String(input.plugin ?? ''));
+}
+
 /** Name a known operation without changing an unknown tool's supplied title. */
 export function permissionOperationLabel(
   name: string,
@@ -51,7 +60,7 @@ export function permissionOperationLabel(
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
   if (name === 'network_egress') return egressTitle(input);
   if (name === 'plugin_own_access' && typeof input.plugin === 'string')
-    return t`Run the plugin ${ph({ plugin: humanizePluginId(input.plugin) })} with your own access`;
+    return t`Run the plugin ${ph({ plugin: pluginNameOf(input) })} with your own access`;
   if (name === 'plugin_view_file' && typeof input.path === 'string')
     return t`Let ${ph({ plugin: String(input.plugin ?? '') })} read a file outside this workspace`;
   const capability = pageCapabilitySchema.safeParse(input.capability);
@@ -63,7 +72,7 @@ export function permissionOperationLabel(
           host: input.host,
           method: String(input.method ?? ''),
           signIn: String(input.sign_in ?? ''),
-          plugin: humanizePluginId(String(input.plugin ?? '')),
+          plugin: pluginNameOf(input),
         })
       : t`Let the ${ph({ view: String(input.view) })} view connect to ${ph({ host: input.host })}`;
   if (name === 'plugin_sign_in')
