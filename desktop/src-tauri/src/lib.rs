@@ -24,6 +24,8 @@ mod document_path;
 mod downloads;
 mod execution_install;
 mod file_reveal;
+#[cfg(any(windows, test))]
+mod folder_access;
 mod first_launch_setup;
 mod gact_http;
 mod gact_http_response;
@@ -796,13 +798,25 @@ pub fn purge_desktop_credentials_command() -> Result<(), String> {
 /// `include_user_data` also clears OS-keyring credentials for this install
 /// and removes the install-folder data directory, for the uninstaller's
 /// "Also delete my settings, saved credentials, and conversations".
+/// `release_folders` takes CLIO's access entries off the person's folders; an update, which
+/// removes the old version first, keeps them for the next.
 #[cfg(windows)]
-pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(), String> {
+pub fn remove_managed_storage_for_uninstall(
+    include_user_data: bool,
+    release_folders: bool,
+) -> Result<(), String> {
     let executable = std::env::current_exe()
         .map_err(|error| format!("resolve installed desktop executable: {error}"))?;
     let resource_dir = executable
         .parent()
         .ok_or_else(|| format!("installed desktop executable has no parent: {executable:?}"))?;
+    if release_folders {
+        // Before the settings that list them go.
+        let left = folder_access::release(resource_dir);
+        if left > 0 {
+            eprintln!("{left} of CLIO's access entries stay on your folders");
+        }
+    }
     if include_user_data {
         let agent_services = discover_managed_agent_keyring_services(resource_dir);
         if let Err(error) = credentials::purge_all_desktop_credentials_sync(&agent_services) {

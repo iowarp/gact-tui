@@ -41,9 +41,11 @@ fn main() {
     #[cfg(windows)]
     if std::env::args_os().any(|arg| arg == "--remove-managed-storage") {
         let include_user_data = std::env::args_os().any(|arg| arg == "--include-user-data");
-        if let Err(error) =
-            clio_desktop_lib::remove_managed_storage_for_uninstall(include_user_data)
-        {
+        let release_folders = std::env::args_os().any(|arg| arg == "--release-folders");
+        if let Err(error) = clio_desktop_lib::remove_managed_storage_for_uninstall(
+            include_user_data,
+            release_folders,
+        ) {
             eprintln!("CLIO runtime removal failed: {error}");
             std::process::exit(1);
         }

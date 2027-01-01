@@ -782,6 +782,10 @@ FunctionEnd
   ${AndIf} $UpdateMode <> 1
     StrCpy $ClioRemoveFlags " --include-user-data"
   ${EndIf}
+  ; The access entries on the person's folders stay for the next version in an update.
+  ${If} $UpdateMode <> 1
+    StrCpy $ClioRemoveFlags "$ClioRemoveFlags --release-folders"
+  ${EndIf}
   !insertmacro CLIO_REMOVE_MANAGED_STORAGE
 !macroend
 
