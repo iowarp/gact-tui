@@ -87,7 +87,12 @@ export function clampToBlock(range: Range, blockSelector: string): Range {
       ? (range.startContainer as Element)
       : range.startContainer.parentElement
   )?.closest(blockSelector);
-  if (!block || block.contains(range.endContainer)) return range;
+  return block ? clampTo(range, block) : range;
+}
+
+/** The same for a range that starts inside `block`. */
+export function clampTo(range: Range, block: Element): Range {
+  if (!block.contains(range.startContainer) || block.contains(range.endContainer)) return range;
   // Only a spill that selects no text is the click artifact; a drag into other
   // content (a tool card, the next message) stays a cross-block selection.
   const spill = range.cloneRange();

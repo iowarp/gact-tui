@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { TransportError } from '@clio/core/v3';
 import { useMemo, useState } from 'react';
 import { WorkspaceFileComments } from './comments/file-comments';
+import { DocumentPlaceContext } from './document-place';
 import { FileTextView } from './file-text-view';
 import { HtmlFileInBrowser } from './html-in-browser';
+import { useWorkspacePdfExport } from './use-workspace-pdf-export';
 import { LatexFileWorkspace } from './latex-workspace';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { ResourceLoading, ViewerReadError } from './resource-states';
@@ -70,15 +72,19 @@ function wholeBytes(bytes: number): string {
   return formatBytes(bytes).replace(/\.0 /u, ' ');
 }
 
-export function WorkspaceTextView({
-  workspaceId,
-  path,
-  size,
-  mediaType,
-  html,
-  plain = false,
-  startAtEnd = false,
-}: {
+/** A workspace file's text, which may name pictures beside it. */
+export function WorkspaceTextView(props: WorkspaceTextViewProps) {
+  const { path, workspaceId } = props;
+  const place = useMemo(() => ({ workspaceId, path }), [path, workspaceId]);
+  useWorkspacePdfExport(workspaceId, path);
+  return (
+    <DocumentPlaceContext.Provider value={place}>
+      <WorkspaceText {...props} />
+    </DocumentPlaceContext.Provider>
+  );
+}
+
+interface WorkspaceTextViewProps {
   workspaceId: string;
   path: string;
   size?: number;
@@ -89,7 +95,17 @@ export function WorkspaceTextView({
   plain?: boolean;
   /** A large file opens on its last window (the too-large state's Show the last). */
   startAtEnd?: boolean;
-}) {
+}
+
+function WorkspaceText({
+  workspaceId,
+  path,
+  size,
+  mediaType,
+  html,
+  plain = false,
+  startAtEnd = false,
+}: WorkspaceTextViewProps) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);

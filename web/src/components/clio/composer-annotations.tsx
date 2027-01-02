@@ -1,5 +1,12 @@
 import type { CommentAttachment } from '@clio/core/v3';
-import { BoxIcon, CameraIcon, ChartLineIcon, FileBoxIcon, QuoteIcon } from 'lucide-react';
+import {
+  BoxIcon,
+  CameraIcon,
+  ChartLineIcon,
+  FileBoxIcon,
+  FileTextIcon,
+  QuoteIcon,
+} from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { anchorPreview } from './comments/comment-model';
@@ -11,6 +18,7 @@ const ICONS = {
   'browser-page': CameraIcon,
   'mcp-app': BoxIcon,
   'file-view': FileBoxIcon,
+  'file-passage': FileTextIcon,
 } as const;
 
 const KIND_LABELS = {
@@ -19,6 +27,7 @@ const KIND_LABELS = {
   'browser-page': t`Comment on a page`,
   'mcp-app': t`Comment on an app view`,
   'file-view': t`Comment on a file view`,
+  'file-passage': t`Comment on a file`,
 } as const;
 
 const REMOVE_LABELS = {
@@ -27,6 +36,7 @@ const REMOVE_LABELS = {
   'browser-page': t`Remove comment on a page`,
   'mcp-app': t`Remove comment on an app view`,
   'file-view': t`Remove comment on a file view`,
+  'file-passage': t`Remove comment on a file`,
 } as const;
 
 /**
@@ -71,16 +81,16 @@ export function ClioComposerAnnotations({
             </div>
             <ul className="mt-1 space-y-1">
               {session.marks.map((mark) => (
-                <li className="flex min-w-0 items-center gap-2" key={mark.label}>
+                <li className="flex min-w-0 flex-wrap items-center gap-2" key={mark.label}>
                   <span className="rounded bg-primary px-1 text-[0.625rem] font-bold text-primary-foreground">
                     {mark.label}
                   </span>
-                  <span className="line-clamp-1 min-w-0 shrink text-xs">
+                  <span className="line-clamp-1 max-w-[calc(100%-2.25rem)] min-w-0 text-xs">
                     {anchorPreview(mark.anchor)}
                   </span>
                   <input
                     aria-label={t`Comment for ${ph({ label: mark.label })}`}
-                    className="min-w-0 flex-1 rounded border bg-background px-1.5 py-0.5 text-xs"
+                    className="min-w-40 flex-1 rounded border bg-background px-1.5 py-0.5 text-xs"
                     onChange={(event) =>
                       replace(index, {
                         ...session,

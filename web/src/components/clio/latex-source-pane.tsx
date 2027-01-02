@@ -95,6 +95,7 @@ export function LatexSourcePane({
           <div
             aria-label={t`Source of ${file}`}
             className="h-full overflow-auto font-mono text-menu leading-[1.1875rem]"
+            data-comment-text="source"
             ref={scroller}
             role="region"
           >

@@ -6,7 +6,7 @@ import type { LinguiConfigNormalized } from '@lingui/conf';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
 import type { Plugin } from 'vite';
 
-const SOURCES = ['react', 'mesh', 'a2ui', 'page'].map((name) =>
+const SOURCES = ['react', 'mesh', 'a2ui', 'markdown', 'page'].map((name) =>
   fileURLToPath(new URL(`../src/${name}`, import.meta.url)),
 );
 const LOCALES = fileURLToPath(new URL('../../../web/src/locales', import.meta.url));

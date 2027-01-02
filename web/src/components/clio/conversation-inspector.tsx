@@ -4,7 +4,7 @@ import type { Artifact, Message, Session } from '@clio/core/v3';
 import { ArrowUpRightIcon, FileBoxIcon, GitBranchIcon, HistoryIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@clio/view-kit/react/button';
-import { MarkdownText } from '@/components/ai-elements/markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import { useConversationPreview } from '@/hooks/use-conversation-preview';
 import { isManagedChildSession } from '@/lib/session-state';
 import { ConversationRoleIcon } from './conversation-family-label';

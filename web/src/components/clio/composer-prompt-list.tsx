@@ -1,5 +1,5 @@
-import type { Message } from '@clio/core/v3';
-import { ArrowUpRightIcon, HistoryIcon, LoaderCircleIcon } from 'lucide-react';
+import type { Message, WorkspaceResource } from '@clio/core/v3';
+import { ArrowUpRightIcon, HistoryIcon, LoaderCircleIcon, PaperclipIcon } from 'lucide-react';
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
@@ -15,9 +15,14 @@ import { DeleteIcon, SaveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { formatDateTime } from '@clio/view-kit/react/locale-format';
 import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import { useSentMessages } from '@/hooks/use-sent-messages';
+import { useRepository } from '@/hooks/use-repository';
+import { promptAttachments, sentAttachments } from '@/lib/attachment-summary';
 import { messageText } from '@/lib/composer-prompt';
-import { withReferenceMentions } from '@/lib/composer-reference-domain';
+import { isSourceAttachment, withReferenceMentions } from '@/lib/composer-reference-domain';
 import { deleteSavedPrompt, useSavedPrompts, type SavedPrompt } from '@/lib/composer-saved-prompts';
+import { connectionScope } from '@/lib/connection-scope';
+import { settleReleases } from '@/lib/kept-attachments';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { followTranscriptLink } from '@/lib/inline-question';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { plural, t } from '@lingui/core/macro';
@@ -27,6 +32,8 @@ const ENOUGH_MESSAGES = 10;
 
 interface ComposerPromptListProps {
   sessionId?: string;
+  /** The workspace's uploaded files and attached folders, to tell one from the other. */
+  resources: readonly WorkspaceResource[];
   /** Whether the composer holds something Ctrl+S would save; read as the list opens. */
   canSave: () => boolean;
   onSave: () => void;
@@ -89,6 +96,7 @@ function PromptRows({
   onSave,
   onTakeMessage,
   onTakeSaved,
+  resources,
   sessionId = '',
 }: ComposerPromptListProps & { close: (toMessage?: boolean) => void }) {
   const [query, setQuery] = useState('');
@@ -96,11 +104,20 @@ function PromptRows({
   const [savable] = useState(canSave);
   const saveKeys = useShortcutPresentation('save-draft')?.text;
   const saved = useSavedPrompts();
+  const repository = useRepository();
+  const connection = connectionScope(useConnectionSettings().settings);
   const { messages, pages } = useSentMessages(sessionId);
   const needle = query.trim().toLocaleLowerCase();
   const matches = (text: string) => !needle || text.toLocaleLowerCase().includes(needle);
   const savedRows = saved
-    .map((prompt) => ({ prompt, text: withReferenceMentions(prompt.text, prompt.references) }))
+    .map((prompt) => ({
+      prompt,
+      text:
+        withReferenceMentions(
+          prompt.text,
+          prompt.references.filter(({ reference }) => !isSourceAttachment(reference)),
+        ).trim() || savedAttachmentNames(prompt),
+    }))
     .filter(({ text }) => matches(text));
   const sentRows = messages
     .map((message) => ({ message, text: messageText(message) || attachmentNames(message) }))
@@ -115,12 +132,21 @@ function PromptRows({
   }, [fetchNextPage, readOn]);
 
   const remove = (prompt: SavedPrompt) => {
-    const putBack = deleteSavedPrompt(prompt.id);
-    if (!putBack) {
+    const deletion = deleteSavedPrompt(prompt.id);
+    if (!deletion) {
       toast.error(t`The saved prompt was not deleted`);
       return;
     }
-    toast.success(t`Saved prompt deleted`, { action: { label: t`Undo`, onClick: putBack } });
+    // Its uploads leave the workspace once the person can no longer put it back.
+    const release = () => {
+      deletion.settle();
+      void settleReleases(repository, connection);
+    };
+    toast.success(t`Saved prompt deleted`, {
+      action: { label: t`Undo`, onClick: deletion.putBack },
+      onAutoClose: release,
+      onDismiss: release,
+    });
   };
 
   const nothing = !savedRows.length && !sentRows.length;
@@ -166,6 +192,7 @@ function PromptRows({
                   />
                 }
                 at={prompt.saved_at}
+                attached={promptAttachments(prompt)}
                 key={prompt.id}
                 onSelect={() => {
                   onTakeSaved(prompt);
@@ -195,6 +222,7 @@ function PromptRows({
                   />
                 }
                 at={message.created_at}
+                attached={sentAttachments(message, resources)}
                 key={message.id}
                 onSelect={() => {
                   onTakeMessage(message);
@@ -258,6 +286,16 @@ function shownIn(message: Message): string {
   return delivery?.assistant_message_id ?? message.id;
 }
 
+/** What a saved prompt without words carries, by name. */
+const savedAttachmentNames = ({ comments, files, references }: SavedPrompt): string =>
+  [
+    ...references.map(({ reference }) => reference.label),
+    ...files.map(({ name }) => name),
+    ...comments.map(({ title }) => title),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
 /** What a message without words carried, by name. */
 function attachmentNames(message: Message): string {
   return message.blocks
@@ -275,12 +313,15 @@ function attachmentNames(message: Message): string {
 function PromptRow({
   action,
   at,
+  attached,
   onSelect,
   text,
   value,
 }: {
   action: ReactNode;
   at: string;
+  /** What comes with it, in words. */
+  attached: string;
   onSelect: () => void;
   text: string;
   value: string;
@@ -296,9 +337,15 @@ function PromptRow({
         <span className="line-clamp-2 whitespace-pre-line [overflow-wrap:anywhere]">
           {text.trim()}
         </span>
-        <time className="block text-label text-muted-foreground" dateTime={at}>
-          {formatDateTime(at)}
-        </time>
+        <span className="flex flex-wrap items-center gap-x-3 text-label text-muted-foreground">
+          <time dateTime={at}>{formatDateTime(at)}</time>
+          {attached ? (
+            <span className="flex min-w-0 items-center gap-1">
+              <PaperclipIcon aria-hidden="true" className="size-3 shrink-0" />
+              {attached}
+            </span>
+          ) : null}
+        </span>
       </span>
       {action}
     </CommandItem>

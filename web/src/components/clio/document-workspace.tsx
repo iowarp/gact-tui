@@ -53,6 +53,7 @@ import { DocumentLacksNotice } from './document-lacks-notice';
 import { RenditionLacksNotice } from './rendition-lacks-notice';
 import { documentPdfFileName, prepareDocumentPdf } from './document-pdf';
 import { DocumentSourceView } from './document-source-view';
+import { CopyLossesNotice, MakeCopyNotice } from './modern-copy-notice';
 import { WorkingCopyState } from './document-working-copy';
 import { type FileViewerAction, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
@@ -60,6 +61,7 @@ import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FileViewerInformation } from './file-viewer-information';
 import { FrameDownloadButton, FrameOpenButton } from './file-viewer-take';
 import { useOpenTake } from './file-viewer-take-hooks';
+import { DocumentPlaceContext } from './document-place';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
@@ -146,12 +148,13 @@ function ClioDocumentWorkspaceContent({
       !directProfiles.has(manifest.data.profile) &&
       (manifest.data.pdf_rendition_artifact_id || manifest.data.rendition_formats.includes('pdf')),
   );
-  // One immutable rendition is shared by preview, PDF export and native PDF opening.
+  // One immutable rendition is shared by preview, PDF export and native PDF opening. Only a
+  // document shown as its PDF keeps it: one that names other files is asked for at each export.
   // Do not abort conversion when a tab unmounts: reopening joins the same request.
   const pdfOptions = {
     queryKey: queryKeys.key('document-pdf', scope, artifact.id),
     queryFn: () => prepareDocumentPdf(repository, manifest.data, artifact.session_id),
-    staleTime: Infinity,
+    staleTime: needsPdfPreview ? Infinity : 0,
     retry: false as const,
   };
   const preparationRefetchInterval = usePreparationRefetchInterval();
@@ -529,6 +532,23 @@ function ClioDocumentWorkspaceContent({
                         runtimeMissing={runtimeMissing}
                         unavailable={unavailablePreview}
                         pdfName={documentPdfFileName(artifact.name)}
+                        notices={
+                          <>
+                            {manifest.data?.copy_source ? (
+                              <MakeCopyNotice
+                                path={manifest.data.copy_source}
+                                sessionId={artifact.session_id}
+                                workspaceId={manifest.data.workspace_id}
+                              />
+                            ) : null}
+                            {manifest.data ? (
+                              <CopyLossesNotice
+                                losses={manifest.data.not_carried_over}
+                                madeFrom={manifest.data.made_from}
+                              />
+                            ) : null}
+                          </>
+                        }
                         lacksNotice={
                           needsPdfPreview && pdfPreview.data ? (
                             <RenditionLacksNotice
@@ -652,6 +672,7 @@ function DocumentPreview({
   text,
   unavailable,
   pdfName,
+  notices,
   lacksNotice,
 }: {
   content?: Uint8Array;
@@ -672,6 +693,8 @@ function DocumentPreview({
   unavailable?: ReactNode;
   /** The PDF's name as people know it, not the rendition's registry key. */
   pdfName?: string;
+  /** What is said of the file itself above its pages. */
+  notices?: ReactNode;
   /** Of a PDF made from the document: what it lacks, and the offer to make it again. */
   lacksNotice?: ReactNode;
 }) {
@@ -695,6 +718,7 @@ function DocumentPreview({
       // The viewer owns its own scroll region so it can mount only the pages in
       // view, which needs a bounded box to scroll inside.
       <div className="flex h-full min-h-0 w-full flex-col">
+        {notices}
         {lacksNotice ?? <DocumentLacksNotice lacks={manifest} />}
         <div className="min-h-0 flex-1">
           <ClioPdfPreview bytes={content} fit={fit} name={pdfName ?? manifest.name} />
@@ -703,7 +727,13 @@ function DocumentPreview({
     );
   }
   if (manifest.profile === 'markdown' && text !== undefined) {
-    return <FileReadView name={manifest.name} content={text} format="markdown" />;
+    return (
+      <DocumentPlaceContext.Provider
+        value={manifest.path ? { workspaceId: manifest.workspace_id, path: manifest.path } : undefined}
+      >
+        <FileReadView name={manifest.name} content={text} format="markdown" />
+      </DocumentPlaceContext.Provider>
+    );
   }
   if (manifest.profile === 'html-static' && text !== undefined) {
     return (
@@ -717,7 +747,7 @@ function DocumentPreview({
   }
   if (manifest.profile === 'latex' && text !== undefined) {
     return (
-      <CodeBlock className="h-full overflow-auto" code={text} language="latex" showLineNumbers />
+      <CodeBlock className="h-full overflow-auto" code={text} data-comment-text="source" language="latex" showLineNumbers />
     );
   }
   if (!directProfiles.has(manifest.profile)) {
@@ -753,7 +783,11 @@ function profileLabel(manifest?: DocumentManifest) {
     'odf-text': t`OpenDocument text`,
     'odf-sheet': t`OpenDocument spreadsheet`,
     'odf-slides': t`OpenDocument presentation`,
+    'old-word': t`Older Word document`,
+    'old-sheet': t`Older Excel workbook`,
+    'old-slides': t`Older PowerPoint deck`,
   };
+  if (manifest.mime_type === 'application/rtf') return t`RTF document`;
   return labels[manifest.profile] ?? t`Document`;
 }
 

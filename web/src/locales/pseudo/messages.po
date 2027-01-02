@@ -1104,6 +1104,16 @@ msgstr ""
 msgid "{0, plural, one {Not now: {agent} works without it and can offer it later.} other {Not now: {agent} works without them and can offer them later.}}"
 msgstr ""
 
+#. placeholder {0}: places.length
+#: src/lib/modern-copy.ts
+msgid "{0, plural, one {on # sheet} other {on # sheets}}"
+msgstr ""
+
+#. placeholder {0}: places.length
+#: src/lib/modern-copy.ts
+msgid "{0, plural, one {on # slide} other {on # slides}}"
+msgstr ""
+
 #. placeholder {0}: dependents.length
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
@@ -1633,6 +1643,10 @@ msgstr ""
 msgid "{agent} can reach"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{agent} can read it, not change it."
+msgstr ""
+
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
 msgstr ""
@@ -1695,6 +1709,10 @@ msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't read one of your files, kept it beside the new one and started without it."
 msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
@@ -1829,6 +1847,10 @@ msgstr ""
 msgid "{agent} is watching its connection to memory storage."
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "{agent} keeps {kept} inside the temporary folder, which every program may write, and this computer's sandbox cannot close a folder there."
+msgstr ""
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
 msgstr ""
@@ -1895,6 +1917,10 @@ msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "{agent} proposes “{place}”; you choose."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "{agent} read all your files."
 msgstr ""
 
 #: src/components/clio/folder-attach-form.tsx
@@ -2013,6 +2039,14 @@ msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this command"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this program"
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -2252,6 +2286,10 @@ msgstr ""
 msgid "{command} was not run"
 msgstr ""
 
+#: src/lib/attachment-summary.ts
+msgid "{comments, plural, one {# comment} other {# comments}}"
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-list-row.tsx
 msgid "{completed} of {total}"
@@ -2346,6 +2384,10 @@ msgstr ""
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# button or other control} other {# buttons or other controls}}"
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr ""
@@ -2369,6 +2411,10 @@ msgstr ""
 
 #: src/components/clio/comment-review-chip.tsx
 msgid "{count, plural, one {# comment} other {# comments}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# conditional format} other {# conditional formats}}"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -2411,6 +2457,10 @@ msgstr ""
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# drop-down list} other {# drop-down lists}}"
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr ""
@@ -2429,9 +2479,21 @@ msgstr ""
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# filter} other {# filters}}"
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# flow} other {# flows}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# form field} other {# form fields}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# formula (its last value is kept)} other {# formulas (their last values are kept)}}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -2456,11 +2518,16 @@ msgstr ""
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# label over a chart} other {# labels over charts}}"
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr ""
 
 #: src/components/clio/knowledge-vault-stats.ts
+#: src/lib/modern-copy.ts
 msgid "{count, plural, one {# link} other {# links}}"
 msgstr ""
 
@@ -2489,8 +2556,20 @@ msgstr ""
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# named cell style} other {# named cell styles}}"
+msgstr ""
+
 #: src/components/clio/machines/use-machines.ts
 msgid "{count, plural, one {# needs you} other {# need you}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
 msgstr ""
 
 #: src/components/clio/settings-usage.tsx
@@ -2566,12 +2645,20 @@ msgstr ""
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# rule for what a cell accepts} other {# rules for what cells accept}}"
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# section} other {# sections}}"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# sheet without cells, such as a chart sheet} other {# sheets without cells, such as chart sheets}}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -2600,6 +2687,10 @@ msgstr ""
 msgid "{count, plural, one {# subagent} other {# subagents}}"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# table of contents that updates} other {# tables of contents that update}}"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# task} other {# tasks}}"
 msgstr ""
@@ -2619,6 +2710,14 @@ msgstr ""
 #: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# tracked change could not be accepted: deleted words may be ordinary text here.} other {# tracked changes could not be accepted: deleted words may be ordinary text here.}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# tracked change was accepted.} other {# tracked changes were accepted.}}"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -2675,6 +2774,10 @@ msgstr ""
 
 #: src/components/clio/injection-presentation.ts
 msgid "{count, plural, one {Loaded # tool from {server}} other {Loaded # tools from {server}}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {mixed formatting inside # cell} other {mixed formatting inside # cells}}"
 msgstr ""
 
 #: src/components/clio/comment-review-chip.tsx
@@ -2751,6 +2854,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "{count, plural, one {the tool server {list}} other {the tool servers {list}}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {the words of # text box} other {the words of # text boxes}}"
 msgstr ""
 
 #: src/components/clio/stop-children-dialog.tsx
@@ -3100,6 +3207,7 @@ msgid "{files, plural, one {# file, {size}} other {# files, {size}}}"
 msgstr ""
 
 #: src/components/clio/artifact-lineage-graph.tsx
+#: src/lib/attachment-summary.ts
 msgid "{files, plural, one {# file} other {# files}}"
 msgstr ""
 
@@ -3151,6 +3259,10 @@ msgstr ""
 #: src/components/clio/tool-invocation.tsx
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
+msgstr ""
+
+#: src/lib/attachment-summary.ts
+msgid "{folders, plural, one {# folder} other {# folders}}"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
@@ -3468,6 +3580,10 @@ msgstr ""
 msgid "{label} — refreshing"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "{label} ({places})"
+msgstr ""
+
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-options.ts
 msgid "{label} (default; choose a value to override it)"
@@ -3555,6 +3671,10 @@ msgstr ""
 msgid "{label} for {name}"
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "{label} has changed since you attached it. The agent reads it as it is now."
+msgstr ""
+
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "{label} has nothing to show yet"
@@ -3594,6 +3714,10 @@ msgstr ""
 
 #: src/lib/connection.ts
 msgid "{label} is not known on this computer. Remove it and deploy it again to reconnect."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{label} is not there any more. Only its name came with the text."
 msgstr ""
 
 #: src/lib/html-in-browser.ts
@@ -3685,6 +3809,10 @@ msgstr ""
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "{label} was added. {check}"
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{label} was deleted from the workspace."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
@@ -3823,6 +3951,10 @@ msgstr ""
 
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{marks, plural, one {The comment on {label} stays on the file. It is not sent again.} other {The # comments on {label} stay on the file. They are not sent again.}}"
 msgstr ""
 
 #: src/components/clio/model-picker-row-label.tsx
@@ -4117,6 +4249,10 @@ msgstr ""
 msgid "{name} apply configuration"
 msgstr ""
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} cannot be attached in this conversation."
+msgstr ""
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{name} changed outside {agent}, so the record breaks here. Opens the file."
 msgstr ""
@@ -4171,6 +4307,14 @@ msgstr ""
 msgid "{name} failed: {reason}"
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "{name} has changed since you marked it. Your comment on it stays as you made it."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} has changed since you sent this message, which did not record the version you marked. Your comment on it stays as you made it."
+msgstr ""
+
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{name} has no plugins with anything to read here."
 msgstr ""
@@ -4192,6 +4336,18 @@ msgstr ""
 msgid "{name} is already up to date"
 msgstr ""
 
+#: src/lib/kept-attachments.ts
+msgid "{name} is at another service. Attach it again here."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is attached in another workspace. Attach it again in this one."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is in another workspace. Only its name came with the text."
+msgstr ""
+
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr ""
@@ -4208,8 +4364,20 @@ msgstr ""
 msgid "{name} is no longer kept."
 msgstr ""
 
+#: src/lib/kept-attachments.ts
+msgid "{name} is not here any more: its upload had not finished, and it is too large to keep on this computer ({size}). Attach it again."
+msgstr ""
+
+#: src/lib/kept-attachments.ts
+msgid "{name} is not here any more: its upload had not finished, and this computer does not keep it now. Attach it again."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is not there any more. Your comment on it stays as you made it."
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx
@@ -4232,8 +4400,16 @@ msgid "{name} is running from its disk image, so it cannot update itself or keep
 "Move it to {dest} now? {name} will reopen from there."
 msgstr ""
 
+#: src/components/clio/modern-copy-notice.tsx
+msgid "{name} is saved beside it."
+msgstr ""
+
 #: src/components/clio/provider-actions.ts
 msgid "{name} is signed in but not ready yet. Check it again in a moment."
+msgstr ""
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} is still being prepared. Save the prompt once it is attached."
 msgstr ""
 
 #: src/components/clio/provider-setup-state.ts
@@ -4368,6 +4544,11 @@ msgstr ""
 msgid "{name} view logs"
 msgstr ""
 
+#: src/lib/kept-attachments.ts
+#: src/lib/returned-prompt.ts
+msgid "{name} was deleted from the workspace."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "{name} was not added"
 msgstr ""
@@ -4378,6 +4559,10 @@ msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "{name} was not removed"
+msgstr ""
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} was not uploaded yet and could not be stored. It comes back with the saved prompt only while this window stays open."
 msgstr ""
 
 #: src/components/clio/plugin-view/view-version.tsx
@@ -4657,6 +4842,10 @@ msgstr ""
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
+msgstr ""
+
+#: src/lib/attachment-summary.ts
+msgid "{pictures, plural, one {# picture} other {# pictures}}"
 msgstr ""
 
 #: src/components/clio/settings-schedules.tsx
@@ -5707,6 +5896,10 @@ msgstr ""
 msgid "{title} is not in this export as a view"
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "{title} is not open in this conversation. Your comment on it goes without a picture of the page."
+msgstr ""
+
 #. placeholder {0}: formatList(line.files)
 #: src/lib/plugin-card-text.ts
 msgid "{title} is under Open with… for {0} files."
@@ -5833,6 +6026,7 @@ msgid "{title}: Technical details"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/use-workspace-pdf-export.ts
 msgid "{title}. {detail}"
 msgstr ""
 
@@ -6761,6 +6955,10 @@ msgstr ""
 msgid "A newer live view replaced this one."
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "A newer version stored these rules. They stay as they are and apply once this version is updated. Until then, actions are decided as if they were not there."
+msgstr ""
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr ""
@@ -6771,6 +6969,10 @@ msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "A path or pattern"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "A permission rule closes this folder to writing."
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -7318,6 +7520,10 @@ msgstr ""
 
 #: src/components/clio/source-review-panel.tsx
 msgid "About reviewed updates"
+msgstr ""
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "About rules not applied"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -8957,6 +9163,11 @@ msgstr ""
 msgid "Allow"
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Allow"
+msgstr ""
+
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Allow"
@@ -9019,10 +9230,6 @@ msgstr ""
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow only organization-managed hooks"
-msgstr ""
-
-#: src/lib/health-messages.ts
-msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
 msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -9224,10 +9431,6 @@ msgstr ""
 msgid "An added step"
 msgstr ""
 
-#: src/lib/workspace-limits.ts
-msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
-msgstr ""
-
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
 msgstr ""
@@ -9330,6 +9533,10 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "and {more} more"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "animations"
 msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
@@ -10120,6 +10327,11 @@ msgstr ""
 msgid "Ask"
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Ask"
+msgstr ""
+
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
@@ -10273,6 +10485,7 @@ msgstr ""
 
 #: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/secrets-open-card.tsx
 msgid "Asked by {askedBy}"
 msgstr ""
 
@@ -11268,6 +11481,11 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Block"
+msgstr ""
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Block personal or workspace hook scripts and run only hooks deployed by IT."
 msgstr ""
@@ -11453,6 +11671,10 @@ msgstr ""
 
 #: src/components/clio/extension-discover.tsx
 msgid "Bring your own skills"
+msgstr ""
+
+#: src/components/clio/composer.tsx
+msgid "Bringing back what was attached…"
 msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
@@ -14481,6 +14703,10 @@ msgid "Comment on {optionLabel}"
 msgstr ""
 
 #: src/components/clio/composer-annotations.tsx
+msgid "Comment on a file"
+msgstr ""
+
+#: src/components/clio/composer-annotations.tsx
 msgid "Comment on a file view"
 msgstr ""
 
@@ -14514,6 +14740,7 @@ msgstr ""
 msgid "Comment threads"
 msgstr ""
 
+#: src/components/clio/comments/comments-elsewhere.tsx
 #: src/components/clio/comments/frame-comments.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -16381,6 +16608,7 @@ msgstr ""
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "Copy command"
 msgstr ""
 
@@ -17381,6 +17609,10 @@ msgstr ""
 
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
+msgstr ""
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Couldn’t remove the rule."
 msgstr ""
 
 #: src/components/clio/voice-copy.ts
@@ -18802,6 +19034,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18818,6 +19051,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr ""
 
@@ -20399,6 +20633,14 @@ msgstr ""
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Enabling needs a newer agent service"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "Encrypt the vault"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Encrypt the vault. {agent} then needs its passphrase after each start."
 msgstr ""
 
 #: src/components/clio/settings-security.tsx
@@ -22310,6 +22552,7 @@ msgstr ""
 #: src/components/clio/tool-call-details-model.ts
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
+#: src/lib/returned-prompt.ts
 msgid "Folder"
 msgstr ""
 
@@ -23096,6 +23339,14 @@ msgstr ""
 msgid "Getting the document tools ready…"
 msgstr ""
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr ""
@@ -23257,6 +23508,10 @@ msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Go forward"
+msgstr ""
+
+#: src/components/clio/secrets-open-card.tsx
+msgid "Go on without it"
 msgstr ""
 
 #: src/components/clio/plugin-view/unsaved-question.tsx
@@ -24381,6 +24636,10 @@ msgstr ""
 msgid "In {place}"
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr ""
@@ -24899,6 +25158,8 @@ msgid "Inspect"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr ""
@@ -25205,6 +25466,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Install the runtime without a model file. Choose a model when you are ready to start."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Install the stronger sandbox, which can close a folder inside a workspace."
 msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
@@ -25521,6 +25786,11 @@ msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr ""
 
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted"
+msgstr ""
+
 #: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/model-inventory-row.tsx
@@ -25760,6 +26030,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "It is kept as {files}. Correct it and put it back under its old name while {agent} is stopped, or delete it."
 msgstr ""
 
 #: src/lib/plugin-keys.ts
@@ -26246,6 +26520,10 @@ msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
 msgstr ""
 
 #: src/components/clio/plugin-card.tsx
@@ -27145,6 +27423,10 @@ msgstr ""
 msgid "Left because this plugin is no longer installed"
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
 msgstr ""
@@ -27259,6 +27541,14 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Let background memory keep facts about health, finances, beliefs and similar matters."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Let programs make user namespaces on this computer (run {command}), then restart {agent}."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Let programs make user namespaces, which the stronger sandbox needs. This takes an administrator of this computer."
 msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -27472,6 +27762,7 @@ msgstr ""
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/use-source-folder-reference.ts
+#: src/lib/returned-prompt.ts
 msgid "Linked folder"
 msgstr ""
 
@@ -28238,6 +28529,7 @@ msgstr ""
 msgid "Loading peers…"
 msgstr ""
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr ""
@@ -28255,6 +28547,7 @@ msgid "Loading preview"
 msgstr ""
 
 #: src/components/clio/composer-attachments.tsx
+#: src/hooks/use-service-file.ts
 msgid "Loading preview…"
 msgstr ""
 
@@ -28890,6 +29183,10 @@ msgstr ""
 msgid "macOS session"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "macros"
+msgstr ""
+
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Made by {agent} from its files"
 msgstr ""
@@ -28929,6 +29226,22 @@ msgstr ""
 msgid "Maintenance"
 msgstr ""
 
+#: src/components/clio/tool-presentation.ts
+msgid "Make a modern copy of"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make a PowerPoint copy to edit"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make a Word copy to edit"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make an Excel copy to edit"
+msgstr ""
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Make central"
 msgstr ""
@@ -28943,6 +29256,10 @@ msgstr ""
 
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Making a copy…"
+msgstr ""
+
+#: src/components/clio/modern-copy-notice.tsx
+msgid "Making the copy…"
 msgstr ""
 
 #: src/lib/document-rendition.ts
@@ -31021,6 +31338,7 @@ msgid "New work uses this server"
 msgstr ""
 
 #: src/components/clio/workspace-navigation.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "New workspace"
 msgstr ""
 
@@ -32896,6 +33214,10 @@ msgstr ""
 msgid "Not answered: {status}"
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Not applied"
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgid "Not approved yet"
 msgstr ""
@@ -32967,6 +33289,10 @@ msgstr ""
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Not carried over from {name}: {parts}."
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -33317,10 +33643,6 @@ msgstr ""
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/subagent-card.tsx
 msgid "Not sent"
-msgstr ""
-
-#: src/components/clio/message-edit.tsx
-msgid "Not sent again: {comments}."
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
@@ -34027,8 +34349,20 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
+#: src/components/clio/document-workspace.tsx
+msgid "Older Excel workbook"
+msgstr ""
+
 #: src/routes/activity-page.tsx
 msgid "Older finished and failed tasks are available."
+msgstr ""
+
+#: src/components/clio/document-workspace.tsx
+msgid "Older PowerPoint deck"
+msgstr ""
+
+#: src/components/clio/document-workspace.tsx
+msgid "Older Word document"
 msgstr ""
 
 #: src/components/clio/school/stages/conversation-stage.tsx
@@ -34350,6 +34684,10 @@ msgctxt "verb: tool action"
 msgid "Open"
 msgstr ""
 
+#: src/components/clio/comments/comment-thread-list.tsx
+msgid "Open “{title}”"
+msgstr ""
+
 #. placeholder {0}: file.path
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Open {0}"
@@ -34512,6 +34850,7 @@ msgid "Open a conversation to add it to a message"
 msgstr ""
 
 #: src/components/clio/client-file-view.tsx
+#: src/components/clio/comments/comments-elsewhere.tsx
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr ""
@@ -34848,6 +35187,10 @@ msgstr ""
 
 #: src/components/clio/attention-away.ts
 msgid "Open it to recover the run"
+msgstr ""
+
+#: src/components/clio/comments/comment-thread-list.tsx
+msgid "Open its conversation"
 msgstr ""
 
 #: src/components/clio/my-plugin-pane.tsx
@@ -36569,6 +36912,8 @@ msgstr ""
 msgid "Picked profile"
 msgstr ""
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr ""
@@ -37665,6 +38010,10 @@ msgstr ""
 msgid "Programs beside your keys and sign-ins"
 msgstr ""
 
+#: src/lib/health-messages.ts
+msgid "Programs here may not make user namespaces, and no setting of this system says so. In a container, whoever runs it has to allow them. Then restart {agent}."
+msgstr ""
+
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
 msgstr ""
@@ -38229,6 +38578,10 @@ msgstr ""
 
 #: ../packages/view-kit/src/page/a2ui-view.tsx
 msgid "Put in the message box"
+msgstr ""
+
+#: src/components/clio/composer-returned-notice.tsx
+msgid "Put this notice away"
 msgstr ""
 
 #: src/components/clio/settings-about.tsx
@@ -39277,6 +39630,15 @@ msgstr ""
 msgid "Rebuilds the prompt cache on the next call."
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgctxt "verb: tool action"
+msgid "Recalculate"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Recall"
@@ -40218,6 +40580,7 @@ msgstr ""
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-not-applied-rules.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-peers.tsx
@@ -40344,6 +40707,10 @@ msgstr ""
 
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Remove attachment {label}"
+msgstr ""
+
+#: src/components/clio/composer-annotations.tsx
+msgid "Remove comment on a file"
 msgstr ""
 
 #: src/components/clio/composer-annotations.tsx
@@ -40519,6 +40886,11 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-actions.tsx
 msgid "Remove this workspace’s saved API connection. Captured files stay in Sources. The remote service and its running streams are not stopped."
+msgstr ""
+
+#. placeholder {0}: index + 1
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Remove unapplied rule {0}"
 msgstr ""
 
 #: src/components/clio/environment-table.tsx
@@ -40731,6 +41103,7 @@ msgid "Render"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Render"
 msgstr ""
@@ -42388,8 +42761,16 @@ msgstr ""
 msgid "Rows to sample"
 msgstr ""
 
+#: src/components/clio/document-workspace.tsx
+msgid "RTF document"
+msgstr ""
+
 #: src/components/clio/settings-tools-editor.ts
 msgid "Rule not removed"
+msgstr ""
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Rule removed"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -42398,6 +42779,10 @@ msgstr ""
 
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Rules and reset"
+msgstr ""
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Rules not applied"
 msgstr ""
 
 #: src/components/clio/settings-permissions.tsx
@@ -42515,7 +42900,7 @@ msgstr ""
 msgid "Run in background"
 msgstr ""
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr ""
 
@@ -43226,6 +43611,10 @@ msgstr ""
 msgid "Save host"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "Save it without the password to make a copy."
+msgstr ""
+
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -43543,10 +43932,6 @@ msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved without a model call"
-msgstr ""
-
-#: src/components/clio/use-composer-prompts.ts
-msgid "Saved without its attachments, which stay here. Find it in Your prompts ({listKeys})."
 msgstr ""
 
 #: src/lib/provider-availability.ts
@@ -44335,6 +44720,10 @@ msgstr ""
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Secret access key"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "secrets"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
@@ -47036,6 +47425,10 @@ msgstr ""
 msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "slide transitions"
+msgstr ""
+
 #: src/lib/document-rendition.ts
 msgid "slides"
 msgstr ""
@@ -47058,6 +47451,14 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it, do one of these:"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it:"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -47405,7 +47806,9 @@ msgid "Space-separated arguments passed to the command. Use quotes for values wi
 msgstr ""
 
 #. Left out of a PDF made from slides
+#. Left out of a PowerPoint copy
 #: src/lib/document-rendition.ts
+#: src/lib/modern-copy.ts
 msgid "speaker notes"
 msgstr ""
 
@@ -49703,6 +50106,10 @@ msgstr ""
 msgid "The {agent} can't be reached."
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "The {agent} editor works on Word, Excel and PowerPoint files."
+msgstr ""
+
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} hasn't answered yet."
 msgstr ""
@@ -50277,6 +50684,10 @@ msgstr ""
 msgid "The comments could not be sent."
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "The comments sent with this message could not be read."
+msgstr ""
+
 #: src/hooks/use-plugin-change.ts
 msgid "The compaction failed"
 msgstr ""
@@ -50451,6 +50862,22 @@ msgstr ""
 msgid "The conversations that use it could not be read."
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "The copy could not be compared with the original, so more may be missing."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "The copy could not be made"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "The copy could not be saved here"
+msgstr ""
+
+#: src/components/clio/modern-copy-notice.tsx
+msgid "The copy is saved, but its history could not be recorded."
+msgstr ""
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "The copy keeps the skill names declared in its files. Duplicate skill names are rejected. Replacing an individual built-in skill, such as update-models, is not currently supported; adding this copy does not override it."
 msgstr ""
@@ -50623,6 +51050,10 @@ msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The file access rules have a problem, so file tools may not work."
+msgstr ""
+
+#: src/hooks/use-service-file.ts
+msgid "The file could not be read."
 msgstr ""
 
 #: src/lib/notebook.ts
@@ -51094,6 +51525,10 @@ msgstr ""
 msgid "The mesh source is not a registered artifact id."
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "The message was kept without the picture of your comment on {title}. What you marked and wrote is still here."
+msgstr ""
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "The messages after that reply are removed from this conversation, including the ones that failed. Files and artifacts already created or edited are kept."
 msgstr ""
@@ -51212,6 +51647,10 @@ msgstr ""
 msgid "The notes could not be listed"
 msgstr ""
 
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
+
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
 msgstr ""
@@ -51314,6 +51753,10 @@ msgstr ""
 
 #: src/lib/variant-runs.ts
 msgid "The pick was cancelled. {unused}"
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "The picture of your comment on {title} is not kept any more. What you marked and wrote is still here."
 msgstr ""
 
 #: src/components/clio/workbench-plan-tab.tsx
@@ -51460,6 +51903,10 @@ msgstr ""
 
 #: src/components/clio/use-composer-prompts.ts
 msgid "The prompt was not saved"
+msgstr ""
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "The prompt was not saved yet"
 msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
@@ -51672,12 +52119,20 @@ msgstr ""
 msgid "The reviewer raised open points on the final draft, which were included with the report."
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "the role of title boxes, which are plain text boxes now"
+msgstr ""
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "The router connects running model servers; it does not load downloaded files."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "the rule that only form fields can be filled in"
 msgstr ""
 
 #: src/components/clio/flow-run-card.tsx
@@ -52335,6 +52790,10 @@ msgstr ""
 msgid "The strip, by position"
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "The stronger sandbox needs user namespaces, and programs here may not make them. In a container, whoever runs it has to allow them."
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "The subagent’s own choice"
 msgstr ""
@@ -52443,6 +52902,10 @@ msgstr ""
 msgid "The times could not be read"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "the title and author in the file's properties"
+msgstr ""
+
 #: src/lib/peers.ts
 msgid "The token couldn’t be stored securely, so nothing was saved. Check Security in Settings, then try again."
 msgstr ""
@@ -52536,6 +52999,10 @@ msgstr ""
 msgid "The vault could not be read"
 msgstr ""
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "The vault is encrypted now."
+msgstr ""
+
 #: src/components/clio/my-plugin-pane.tsx
 msgid "The version from before is in use until you accept this one."
 msgstr ""
@@ -52554,6 +53021,10 @@ msgstr ""
 
 #: src/components/clio/plugin-mistake-notice.tsx
 msgid "The version you accepted before stays in use until the file is fixed."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "the view"
 msgstr ""
 
 #: src/hooks/use-open-view-runtime.ts
@@ -52702,6 +53173,10 @@ msgstr ""
 msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "Then restart {agent}."
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr ""
@@ -52772,6 +53247,10 @@ msgstr ""
 
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
+msgstr ""
+
+#: src/components/clio/secrets-open-card.tsx
+msgid "They are still open. Nothing was run."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -53154,6 +53633,10 @@ msgstr ""
 msgid "This computer can't be removed"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer does not have the stronger protected execution"
+msgstr ""
+
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
 msgstr ""
@@ -53163,7 +53646,7 @@ msgid "This computer has no stronger sandbox."
 msgstr ""
 
 #: src/components/clio/use-composer-prompts.ts
-msgid "This computer refused to store it. Your text is still in the message box."
+msgid "This computer refused to store it. It is still in the message box."
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -53303,6 +53786,10 @@ msgstr ""
 msgid "This device"
 msgstr ""
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr ""
@@ -53346,6 +53833,10 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/reference-failure.ts
 msgid "This file could not be loaded."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This file has a password"
 msgstr ""
 
 #: src/components/clio/plugin-code-view.tsx
@@ -53459,6 +53950,26 @@ msgstr ""
 
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an older Excel file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an older PowerPoint file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an older Word file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an OpenDocument file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an RTF file."
 msgstr ""
 
 #: src/components/clio/access-key-dialog.tsx
@@ -54144,11 +54655,7 @@ msgid "This workspace has no account owner to sign in."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
+msgid "This workspace holds files in which {agent} keeps {kept}, and this computer's sandbox cannot close a folder inside the workspace."
 msgstr ""
 
 #: src/hooks/use-settings-workspace-name.ts
@@ -54376,10 +54883,6 @@ msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "To run programs, use a folder inside your home folder as the workspace."
 msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
@@ -54942,6 +55445,18 @@ msgstr ""
 msgid "Track work in"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "tracked changes"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Tracked changes could not be applied: deleted words may be ordinary text here."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Tracked changes could not be checked: deleted words may be ordinary text here."
+msgstr ""
+
 #: src/components/clio/settings-voice.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Transcribe"
@@ -55123,6 +55638,10 @@ msgstr ""
 msgid "Try {number} selected"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Try a command again after closing the secrets"
+msgstr ""
+
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
@@ -55140,6 +55659,7 @@ msgstr ""
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/plugin-settings-form.tsx
+#: src/components/clio/secrets-open-card.tsx
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
@@ -55364,7 +55884,7 @@ msgstr ""
 msgid "Type, paste, or browse for a folder"
 msgstr ""
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr ""
 
@@ -55835,6 +56355,10 @@ msgstr ""
 
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Unreadable files"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -56473,6 +56997,10 @@ msgstr ""
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Use a focused reading column or give tables and diagrams more room."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -58347,6 +58875,10 @@ msgstr ""
 msgid "which tools the agent has"
 msgstr ""
 
+#: src/lib/modern-copy.ts
+msgid "which words each comment is about"
+msgstr ""
+
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
 msgstr ""
@@ -59058,6 +59590,10 @@ msgstr ""
 msgid "Written by {owner}"
 msgstr ""
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Written by a newer version; not applied here. Not known: {unknown}"
+msgstr ""
+
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by agent"
 msgstr ""
@@ -59225,20 +59761,16 @@ msgstr ""
 msgid "You blocked it"
 msgstr ""
 
-#: src/lib/workspace-limits.ts
-msgid "You can also encrypt the vault in Settings."
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "You can also install the stronger sandbox with {command} and restart {agent}."
-msgstr ""
-
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
 msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "You can run it yourself. It then runs as you, outside {agent}'s sandbox."
 msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts

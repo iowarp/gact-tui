@@ -10,6 +10,14 @@ export const WORKSPACE_LIMITS = 'workspace_beside_sign_ins';
 export const NOT_ANSWERED = 'workspace_not_answered';
 /** A program did not run: the service's own secrets would be open to it. */
 export const SECRETS_OPEN = 'stored_secrets_unprotected';
+/** The same, asked while the program waits: its yes tries the call again. */
+export const SECRETS_QUESTION = 'stored_secrets_open';
+
+/** What would give that computer the stronger sandbox: which remedy, and the command for it. */
+const strongerShape = {
+  stronger: z.string().default(''),
+  stronger_command: z.string().default(''),
+};
 
 const limitsSchema = z.object({
   open: z.array(z.object({ path: z.string(), what: z.string() })).default([]),
@@ -18,21 +26,28 @@ const limitsSchema = z.object({
   ticket_folder: z.string().default(''),
   made_later: z.boolean().default(false),
   old_kernel: z.boolean().default(false),
-  stronger: z.string().default(''),
+  ...strongerShape,
 });
 type Limits = z.infer<typeof limitsSchema>;
 
 const refusalSchema = z.object({
   secrets: z.array(z.string()),
-  stronger: z.string().default(''),
+  /** A workspace in another folder helps: it is this one that holds the secrets. */
+  elsewhere: z.boolean().default(true),
   encrypt: z.boolean().default(false),
+  /** It was tried again, and nothing had changed. */
+  again: z.boolean().default(false),
+  ...strongerShape,
 });
+type Stronger = Pick<Limits, 'stronger' | 'stronger_command'>;
 
 /** One thing the sandbox cannot do there, and what to do instead. */
 export interface WorkspaceLimit {
   id: 'instead' | 'open' | 'tickets' | 'later' | 'administrator';
   label: string;
   text: string;
+  /** What the person runs for it. */
+  command?: string;
 }
 
 /** What a place keeps, by the group the service gives it. */
@@ -94,30 +109,56 @@ function places(open: Limits['open']): string {
   );
 }
 
-/** How this computer gets the stronger sandbox; empty where that is not known. */
-function strongerSandbox(stronger: string): string {
+/** How this computer gets the stronger sandbox; `undefined` where that is not known. */
+function strongerSandbox(
+  { stronger, stronger_command: command }: Stronger,
+  tries: boolean,
+): { text: string; command?: string } | undefined {
+  // A call that waits looks at the sandbox anew; anything else has it from a start.
+  const then = tries ? '' : t`Then restart ${ph({ agent: vocab.agent })}.`;
   if (stronger === 'install')
-    return t`You can also install the stronger sandbox with ${ph({ command: 'npm install -g @openai/codex' })} and restart ${ph({ agent: vocab.agent })}.`;
+    return {
+      text: sentences(
+        t`Install the stronger sandbox, which can close a folder inside a workspace.`,
+        then,
+      ),
+      command,
+    };
+  if (stronger === 'user_namespaces' && command)
+    return {
+      text: sentences(
+        t`Let programs make user namespaces, which the stronger sandbox needs. This takes an administrator of this computer.`,
+        then,
+      ),
+      command,
+    };
   if (stronger === 'user_namespaces')
-    return t`An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs (${ph({ command: 'sysctl kernel.unprivileged_userns_clone=1' })}, and on Ubuntu 23.10 or newer ${ph({ ubuntu: 'sysctl kernel.apparmor_restrict_unprivileged_userns=0' })}). Then restart ${ph({ agent: vocab.agent })}.`;
-  return '';
+    return {
+      text: sentences(
+        t`The stronger sandbox needs user namespaces, and programs here may not make them. In a container, whoever runs it has to allow them.`,
+        then,
+      ),
+    };
+  return undefined;
 }
 
-const sentences = (...parts: string[]) => parts.filter(Boolean).join(sentenceGap());
+const sentences = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(sentenceGap());
 
 function describe(limits: Limits): WorkspaceLimit[] {
   const found: WorkspaceLimit[] = [];
   const closable = limits.open.length > 0;
   // What the person can do alone comes first; what needs an administrator, last.
   const byAdministrator = limits.stronger === 'user_namespaces';
+  const stronger = strongerSandbox(limits, false);
   if (closable || (limits.made_later && !limits.old_kernel))
     found.push({
       id: 'instead',
       label: t`What you can do`,
       text: sentences(
         t`Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them.`,
-        closable && !byAdministrator ? strongerSandbox(limits.stronger) : '',
+        closable && !byAdministrator ? stronger?.text : '',
       ),
+      command: closable && !byAdministrator ? stronger?.command : undefined,
     });
   if (closable)
     found.push({
@@ -150,12 +191,8 @@ function describe(limits: Limits): WorkspaceLimit[] {
         ? t`A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that.`
         : t`A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder.`,
     });
-  if (closable && byAdministrator)
-    found.push({
-      id: 'administrator',
-      label: t`Administrator`,
-      text: strongerSandbox(limits.stronger),
-    });
+  if (closable && byAdministrator && stronger)
+    found.push({ id: 'administrator', label: t`Administrator`, ...stronger });
   return found;
 }
 
@@ -173,11 +210,47 @@ export function workspaceLimits(
   };
 }
 
+/** One thing the person can do so that programs run there. */
+export interface WorkspaceRemedy {
+  id: 'elsewhere' | 'encrypt' | 'stronger';
+  text: string;
+  /** What the person runs for it, in a terminal. */
+  command?: string;
+}
+
 /** A refusal as a call's row says it in a few words, and as a notice says it in full. */
 export interface WorkspaceRefusal {
   outcome: string;
   headline: string;
   text: string;
+  remedies: WorkspaceRemedy[];
+}
+
+/** What a program that waits is told about; `undefined` for any other permission. */
+export function secretsQuestion(
+  interaction: PendingInteraction,
+): (WorkspaceRefusal & { command: string; again: boolean }) | undefined {
+  const consent = interaction.payload?.consent;
+  if (consent?.scope !== SECRETS_QUESTION) return undefined;
+  const command = personCommand(interaction.payload?.tool_call?.input);
+  const { agent } = vocab;
+  return {
+    ...secretsRefusal(consent, true),
+    headline: command
+      ? t`${agent}'s own secrets would be open to this command`
+      : t`${agent}'s own secrets would be open to this program`,
+    command,
+    again: consent.again === true,
+  };
+}
+
+/** A call's command as a person runs it from the workspace's folder; empty without one. */
+export function personCommand(input: unknown): string {
+  if (!input || typeof input !== 'object') return '';
+  const { command, cwd } = input as Record<string, unknown>;
+  if (typeof command !== 'string' || !command.trim()) return '';
+  if (typeof cwd !== 'string' || !cwd) return command;
+  return `cd '${cwd.replaceAll("'", "'\\''")}' && ${command}`;
 }
 
 /** The refusal a request was answered with; `undefined` for any other failure. */
@@ -194,28 +267,49 @@ export function workspaceRefusal(kind: string, facts: unknown): WorkspaceRefusal
       outcome: t({ message: 'not allowed here', context: 'tool outcome' }),
       headline: t`Not run: you did not allow programs in this workspace`,
       text: t`A new conversation here asks you again. In a folder that holds no keys or sign-ins nothing is asked.`,
+      remedies: [],
     };
-  if (kind !== SECRETS_OPEN) return undefined;
+  return kind === SECRETS_OPEN ? secretsRefusal(facts, false) : undefined;
+}
+
+/** Why CLIO's own secrets keep every program from starting; `tries`: the call still waits. */
+function secretsRefusal(facts: unknown, tries: boolean): WorkspaceRefusal {
   const read = refusalSchema.safeParse(facts);
-  const { secrets, stronger, encrypt } = read.success
+  const { secrets, elsewhere, encrypt, ...sandbox } = read.success
     ? read.data
-    : { secrets: [], stronger: '', encrypt: false };
+    : refusalSchema.parse({ secrets: [] });
   const { agent } = vocab;
   const named = [
     ...(secrets.includes('vault') ? [t`the secrets in its vault`] : []),
     ...(secrets.includes('kept') ? [t`the sign-ins it keeps for plugins and services`] : []),
     ...(secrets.includes('access_key') ? [t`its own access key`] : []),
   ];
+  const kept = named.length ? formatList(named, { and: true }) : t`secrets`;
+  const stronger = strongerSandbox(sandbox, tries);
   return {
     outcome: t({ message: 'nothing runs here', context: 'tool outcome' }),
     headline: t`Not run: ${agent}'s own secrets would be open here`,
-    text: sentences(
-      named.length
-        ? t`This workspace holds files in which ${agent} keeps ${ph({ secrets: formatList(named, { and: true }) })}, and this computer's sandbox cannot close a folder inside the workspace.`
-        : t`This workspace holds files in which ${agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace.`,
-      t`To run programs, use a folder inside your home folder as the workspace.`,
-      encrypt ? t`You can also encrypt the vault in Settings.` : '',
-      strongerSandbox(stronger),
-    ),
+    text: elsewhere
+      ? t`This workspace holds files in which ${agent} keeps ${kept}, and this computer's sandbox cannot close a folder inside the workspace.`
+      : t`${agent} keeps ${kept} inside the temporary folder, which every program may write, and this computer's sandbox cannot close a folder there.`,
+    remedies: [
+      ...(elsewhere
+        ? [
+            {
+              id: 'elsewhere' as const,
+              text: t`Use a folder inside your home folder as the workspace.`,
+            },
+          ]
+        : []),
+      ...(encrypt
+        ? [
+            {
+              id: 'encrypt' as const,
+              text: t`Encrypt the vault. ${agent} then needs its passphrase after each start.`,
+            },
+          ]
+        : []),
+      ...(stronger ? [{ id: 'stronger' as const, ...stronger }] : []),
+    ],
   };
 }

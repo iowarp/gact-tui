@@ -1,5 +1,5 @@
 import type { ToolInvocation } from '@clio/core/v3';
-import { workspaceRefusal } from '@/lib/workspace-limits';
+import { personCommand, workspaceRefusal } from '@/lib/workspace-limits';
 import { operationInput } from './tool-operation-data';
 
 /**
@@ -18,6 +18,8 @@ export interface SandboxBoundary {
   facts?: unknown;
   /** The script or program the blocked call ran, read from the call's command. */
   program?: string;
+  /** The whole command of a call that did not run, for the person to run themselves. */
+  command?: string;
 }
 
 function asBoundary(value: unknown): SandboxBoundary | undefined {
@@ -106,6 +108,7 @@ export function toolWorkspaceRefusal(tool: ToolInvocation) {
 export function toolSandboxBoundary(tool: ToolInvocation | undefined): SandboxBoundary | undefined {
   const boundary = sandboxBoundary(tool?.output);
   if (!boundary || !tool) return boundary;
-  const program = blockedProgram(operationInput(tool).command);
-  return program ? { ...boundary, program } : boundary;
+  const input = operationInput(tool);
+  const program = blockedProgram(input.command);
+  return program ? { ...boundary, program, command: personCommand(input) } : boundary;
 }

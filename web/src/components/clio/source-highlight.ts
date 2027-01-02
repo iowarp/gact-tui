@@ -6,7 +6,7 @@ import {
   tokenizeLines,
   type TokenizedChunk,
 } from '@clio/view-kit/react/code-block';
-import { isLargeSource } from '@/lib/source-window';
+import { isLargeSource } from '@clio/view-kit/markdown/large-source';
 
 /** A large file colours only its first lines; the rest read as plain text. */
 export const HIGHLIGHT_MAX_LINES = 20_000;

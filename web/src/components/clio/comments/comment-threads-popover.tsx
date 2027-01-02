@@ -22,12 +22,16 @@ export function CommentThreadsPopover({
   trigger,
   align,
   beside = false,
+  inBar = false,
   className,
   children,
 }: {
   trigger: ReactNode;
   align: 'start' | 'end';
   beside?: boolean;
+  /** The trigger is in a frame bar, and folds into its … menu when the bar is narrow: then the
+   * card hangs from the bar. */
+  inBar?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -48,7 +52,9 @@ export function CommentThreadsPopover({
         getBoundingClientRect: () => {
           const button = triggerRef.current;
           const panel = button?.closest('[data-slot="comment-controls"]') ?? button;
-          return panel?.getBoundingClientRect() ?? new DOMRect();
+          const rect = panel?.getBoundingClientRect() ?? new DOMRect();
+          const folded = !rect.width && button?.closest('[data-slot="frame-bar"]');
+          return folded ? folded.getBoundingClientRect() : rect;
         },
       },
     }),
@@ -74,7 +80,7 @@ export function CommentThreadsPopover({
   const above = beside && (narrow || !roomBeside);
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      {beside ? <PopoverAnchor virtualRef={palette} /> : null}
+      {beside || inBar ? <PopoverAnchor virtualRef={palette} /> : null}
       <PopoverTrigger asChild ref={triggerRef}>
         {trigger}
       </PopoverTrigger>

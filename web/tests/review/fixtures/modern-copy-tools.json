@@ -1,0 +1,482 @@
+[
+  {
+    "id": "copy-running",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Minutes of the steering group.doc",
+      "action": "modernize"
+    },
+    "output": null,
+    "state": "running"
+  },
+  {
+    "id": "copy-nothing-lost",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Budget 2004.xls",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "complete",
+        "action": "modernize",
+        "source": "/home/ana/projects/Annual reports 2004/Budget 2004.xls",
+        "path": "/home/ana/projects/Annual reports 2004/Budget 2004.xlsx",
+        "converter": "document-helper 1.0.0",
+        "not_carried_over": []
+      }
+    },
+    "state": "succeeded",
+    "presentation": {
+      "summary": "Budget 2004.xlsx",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "Budget 2004.xls",
+          "label": "Budget 2004.xls"
+        },
+        {
+          "id": "copy",
+          "type": "link",
+          "target": "file",
+          "uri": "/home/ana/projects/Annual reports 2004/Budget 2004.xlsx",
+          "label": "Budget 2004.xlsx"
+        },
+        {
+          "id": "not-carried-over",
+          "type": "text",
+          "label": "Not carried over",
+          "text": "Nothing is missing."
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document"
+    }
+  },
+  {
+    "id": "copy-small",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Kick-off talk.ppt",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "complete",
+        "action": "modernize",
+        "source": "/home/ana/projects/Annual reports 2004/Kick-off talk.ppt",
+        "path": "/home/ana/projects/Annual reports 2004/Kick-off talk (2).pptx",
+        "converter": "document-helper 1.0.0",
+        "not_carried_over": [
+          {
+            "kind": "speaker_notes",
+            "count": 3,
+            "message": "3 slides with speaker notes",
+            "unit": "slide",
+            "places": [
+              "1",
+              "4",
+              "7"
+            ]
+          }
+        ]
+      }
+    },
+    "state": "succeeded",
+    "presentation": {
+      "summary": "Kick-off talk (2).pptx",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "Kick-off talk.ppt",
+          "label": "Kick-off talk.ppt"
+        },
+        {
+          "id": "copy",
+          "type": "link",
+          "target": "file",
+          "uri": "/home/ana/projects/Annual reports 2004/Kick-off talk (2).pptx",
+          "label": "Kick-off talk (2).pptx"
+        },
+        {
+          "id": "not-carried-over",
+          "type": "text",
+          "label": "Not carried over",
+          "text": "3 slides with speaker notes (slides 1, 4, 7)"
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document"
+    }
+  },
+  {
+    "id": "copy-large",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "/home/ana/projects/Annual reports 2004/Station calibration workbook of all thirty field stations, final version for the annual report.xls",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "complete",
+        "action": "modernize",
+        "source": "/home/ana/projects/Annual reports 2004/Station calibration workbook of all thirty field stations, final version for the annual report.xls",
+        "path": "/home/ana/projects/Annual reports 2004/Station calibration workbook of all thirty field stations, final version for the annual report.xlsx",
+        "converter": "document-helper 1.0.0",
+        "not_carried_over": [
+          {
+            "kind": "chart_labels",
+            "count": 60,
+            "message": "60 labels drawn over charts",
+            "unit": "sheet",
+            "places": [
+              "Station 1 calibration and residuals",
+              "Station 2 calibration and residuals",
+              "Station 3 calibration and residuals",
+              "Station 4 calibration and residuals",
+              "Station 5 calibration and residuals",
+              "Station 6 calibration and residuals",
+              "Station 7 calibration and residuals",
+              "Station 8 calibration and residuals",
+              "Station 9 calibration and residuals",
+              "Station 10 calibration and residuals",
+              "Station 11 calibration and residuals",
+              "Station 12 calibration and residuals",
+              "Station 13 calibration and residuals",
+              "Station 14 calibration and residuals",
+              "Station 15 calibration and residuals",
+              "Station 16 calibration and residuals",
+              "Station 17 calibration and residuals",
+              "Station 18 calibration and residuals",
+              "Station 19 calibration and residuals",
+              "Station 20 calibration and residuals",
+              "Station 21 calibration and residuals",
+              "Station 22 calibration and residuals",
+              "Station 23 calibration and residuals",
+              "Station 24 calibration and residuals",
+              "Station 25 calibration and residuals",
+              "Station 26 calibration and residuals",
+              "Station 27 calibration and residuals",
+              "Station 28 calibration and residuals",
+              "Station 29 calibration and residuals",
+              "Station 30 calibration and residuals"
+            ]
+          },
+          {
+            "kind": "conditional_formats",
+            "count": 90,
+            "message": "90 conditional formats",
+            "unit": "sheet",
+            "places": [
+              "Station 1 calibration and residuals",
+              "Station 2 calibration and residuals",
+              "Station 3 calibration and residuals",
+              "Station 4 calibration and residuals",
+              "Station 5 calibration and residuals",
+              "Station 6 calibration and residuals",
+              "Station 7 calibration and residuals",
+              "Station 8 calibration and residuals",
+              "Station 9 calibration and residuals",
+              "Station 10 calibration and residuals",
+              "Station 11 calibration and residuals",
+              "Station 12 calibration and residuals",
+              "Station 13 calibration and residuals",
+              "Station 14 calibration and residuals",
+              "Station 15 calibration and residuals",
+              "Station 16 calibration and residuals",
+              "Station 17 calibration and residuals",
+              "Station 18 calibration and residuals",
+              "Station 19 calibration and residuals",
+              "Station 20 calibration and residuals",
+              "Station 21 calibration and residuals",
+              "Station 22 calibration and residuals",
+              "Station 23 calibration and residuals",
+              "Station 24 calibration and residuals",
+              "Station 25 calibration and residuals",
+              "Station 26 calibration and residuals",
+              "Station 27 calibration and residuals",
+              "Station 28 calibration and residuals",
+              "Station 29 calibration and residuals",
+              "Station 30 calibration and residuals"
+            ]
+          },
+          {
+            "kind": "drop_down_lists",
+            "count": 30,
+            "message": "30 drop-down lists",
+            "unit": "sheet",
+            "places": [
+              "Station 1 calibration and residuals",
+              "Station 2 calibration and residuals",
+              "Station 3 calibration and residuals",
+              "Station 4 calibration and residuals",
+              "Station 5 calibration and residuals",
+              "Station 6 calibration and residuals",
+              "Station 7 calibration and residuals",
+              "Station 8 calibration and residuals",
+              "Station 9 calibration and residuals",
+              "Station 10 calibration and residuals",
+              "Station 11 calibration and residuals",
+              "Station 12 calibration and residuals",
+              "Station 13 calibration and residuals",
+              "Station 14 calibration and residuals",
+              "Station 15 calibration and residuals",
+              "Station 16 calibration and residuals",
+              "Station 17 calibration and residuals",
+              "Station 18 calibration and residuals",
+              "Station 19 calibration and residuals",
+              "Station 20 calibration and residuals",
+              "Station 21 calibration and residuals",
+              "Station 22 calibration and residuals",
+              "Station 23 calibration and residuals",
+              "Station 24 calibration and residuals",
+              "Station 25 calibration and residuals",
+              "Station 26 calibration and residuals",
+              "Station 27 calibration and residuals",
+              "Station 28 calibration and residuals",
+              "Station 29 calibration and residuals",
+              "Station 30 calibration and residuals"
+            ]
+          },
+          {
+            "kind": "filters",
+            "count": 30,
+            "message": "30 filters",
+            "unit": "sheet",
+            "places": [
+              "Station 1 calibration and residuals",
+              "Station 2 calibration and residuals",
+              "Station 3 calibration and residuals",
+              "Station 4 calibration and residuals",
+              "Station 5 calibration and residuals",
+              "Station 6 calibration and residuals",
+              "Station 7 calibration and residuals",
+              "Station 8 calibration and residuals",
+              "Station 9 calibration and residuals",
+              "Station 10 calibration and residuals",
+              "Station 11 calibration and residuals",
+              "Station 12 calibration and residuals",
+              "Station 13 calibration and residuals",
+              "Station 14 calibration and residuals",
+              "Station 15 calibration and residuals",
+              "Station 16 calibration and residuals",
+              "Station 17 calibration and residuals",
+              "Station 18 calibration and residuals",
+              "Station 19 calibration and residuals",
+              "Station 20 calibration and residuals",
+              "Station 21 calibration and residuals",
+              "Station 22 calibration and residuals",
+              "Station 23 calibration and residuals",
+              "Station 24 calibration and residuals",
+              "Station 25 calibration and residuals",
+              "Station 26 calibration and residuals",
+              "Station 27 calibration and residuals",
+              "Station 28 calibration and residuals",
+              "Station 29 calibration and residuals",
+              "Station 30 calibration and residuals"
+            ]
+          },
+          {
+            "kind": "named_styles",
+            "count": 4,
+            "message": "4 named cell styles",
+            "unit": null,
+            "places": []
+          },
+          {
+            "kind": "macros",
+            "count": 1,
+            "message": "the macros",
+            "unit": null,
+            "places": []
+          }
+        ]
+      }
+    },
+    "state": "succeeded",
+    "presentation": {
+      "summary": "Station calibration workbook of all thirty field stations, final version for the annual report.xlsx",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "/home/ana/projects/Annual reports 2004/Station calibration workbook of all thirty field stations, final version for the annual report.xls",
+          "label": "Station calibration workbook of all thirty field stations, final version for the annual report.xls"
+        },
+        {
+          "id": "copy",
+          "type": "link",
+          "target": "file",
+          "uri": "/home/ana/projects/Annual reports 2004/Station calibration workbook of all thirty field stations, final version for the annual report.xlsx",
+          "label": "Station calibration workbook of all thirty field stations, final version for the annual report.xlsx"
+        },
+        {
+          "id": "not-carried-over",
+          "type": "text",
+          "label": "Not carried over",
+          "text": "60 labels drawn over charts (on 30 sheets)\n90 conditional formats (on 30 sheets)\n30 drop-down lists (on 30 sheets)\n30 filters (on 30 sheets)\n4 named cell styles\nThe macros"
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document"
+    }
+  },
+  {
+    "id": "copy-tracked",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Agreement draft.doc",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "complete",
+        "action": "modernize",
+        "source": "/home/ana/projects/Annual reports 2004/Agreement draft.doc",
+        "path": "/home/ana/projects/Annual reports 2004/Agreement draft.docx",
+        "converter": "document-helper 1.0.0",
+        "not_carried_over": [
+          {
+            "kind": "tracked_changes",
+            "count": 42,
+            "message": "42 tracked changes were accepted: deleted words are gone and inserted words are ordinary text",
+            "unit": null,
+            "places": []
+          },
+          {
+            "kind": "comment_ranges",
+            "count": 5,
+            "message": "where 5 comments start and end (the comments are kept)",
+            "unit": null,
+            "places": []
+          }
+        ]
+      }
+    },
+    "state": "succeeded",
+    "presentation": {
+      "summary": "Agreement draft.docx",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "Agreement draft.doc",
+          "label": "Agreement draft.doc"
+        },
+        {
+          "id": "copy",
+          "type": "link",
+          "target": "file",
+          "uri": "/home/ana/projects/Annual reports 2004/Agreement draft.docx",
+          "label": "Agreement draft.docx"
+        },
+        {
+          "id": "not-carried-over",
+          "type": "text",
+          "label": "Not carried over",
+          "text": "42 tracked changes were accepted: deleted words are gone and inserted words are ordinary text\nWhere 5 comments start and end (the comments are kept)"
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document"
+    }
+  },
+  {
+    "id": "copy-password",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Payroll.xls",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "failed",
+        "reason": "password_protected",
+        "error": "The file is protected with a password."
+      }
+    },
+    "state": "failed",
+    "presentation": {
+      "summary": "Operation unsuccessful",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "Payroll.xls",
+          "label": "Payroll.xls"
+        },
+        {
+          "id": "failure",
+          "type": "text",
+          "label": "Operation failed",
+          "text": "The file is protected with a password.",
+          "severity": "error"
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document",
+      "status": "failed"
+    },
+    "error": "The file is protected with a password."
+  },
+  {
+    "id": "copy-denied",
+    "session_id": "parent",
+    "name": "prepare_document",
+    "title": "Prepare document",
+    "input": {
+      "path": "Archive/Charter.doc",
+      "action": "modernize"
+    },
+    "output": {
+      "structuredContent": {
+        "status": "failed",
+        "reason": "policy_denied",
+        "error": "Plan mode writes nothing but the plan."
+      }
+    },
+    "state": "failed",
+    "presentation": {
+      "summary": "Operation unsuccessful",
+      "blocks": [
+        {
+          "id": "document",
+          "type": "link",
+          "target": "file",
+          "uri": "Archive/Charter.doc",
+          "label": "Charter.doc"
+        },
+        {
+          "id": "failure",
+          "type": "text",
+          "label": "Operation failed",
+          "text": "Plan mode writes nothing but the plan.",
+          "severity": "error"
+        }
+      ],
+      "action": "Make a modern copy",
+      "subject": "document",
+      "status": "failed"
+    },
+    "error": "Plan mode writes nothing but the plan."
+  }
+]

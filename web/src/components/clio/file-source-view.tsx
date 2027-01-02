@@ -11,7 +11,7 @@ import {
 import { cn } from '@clio/view-kit/react/cn';
 import { FileSourceOptions } from '@clio/view-kit/a2ui/file-viewer-context';
 import { useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
-import { isLargeSource } from '@/lib/source-window';
+import { isLargeSource } from '@clio/view-kit/markdown/large-source';
 import { VirtualSourceLines } from './virtual-source-lines';
 import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';
@@ -88,6 +88,7 @@ export function FileSourceView({
           role="region"
           aria-label={label || t`Source of ${name}`}
           className="h-full"
+          data-comment-text="source"
           content={content}
           headerRow={headerRow}
           language={language}
@@ -104,6 +105,7 @@ export function FileSourceView({
         code={content}
         language={language}
         showLineNumbers
+        data-comment-text="source"
         data-header-row={headerRow ? '' : undefined}
         className={cn(
           // Flush on the page, as the frame spec draws source: no filled panel.

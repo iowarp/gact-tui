@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { startConversationDraft } from '@/hooks/use-composer-draft';
+import { wordsPrompt } from '@/lib/composer-prompt';
 import { useMyPlugins } from '@/hooks/use-my-plugins';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -71,7 +72,7 @@ export function useMyPluginLibrary({
   const askAgent = (text: string) => {
     const scope = connectionScope(settings);
     const target = project || DEFAULT_WORKSPACE_ID;
-    startConversationDraft(scope, target, text);
+    startConversationDraft(scope, target, wordsPrompt(text));
     void navigate(newConversationRoute(target), { state: { movedDraft: { scope } } });
   };
   // i18n-ignore: text for the agent, which the person completes and sends

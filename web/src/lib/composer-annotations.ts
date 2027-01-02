@@ -5,7 +5,7 @@ import type {
   DocumentAnchor,
 } from '@clio/core/v3';
 import type { SelectionTarget } from './selection-actions';
-import {} from '@lingui/core/macro';
+import { readPictures } from './attachment-bytes';
 
 /**
  * What the person attaches to their next message: comment sessions on things that are not
@@ -70,8 +70,7 @@ export function markFromSelection(target: SelectionTarget): {
     };
   }
   if (target.kind === 'file-text') {
-    // A file passage, quoted with its path and lines; the wire has no file kind yet.
-    return { kind: 'a2ui-surface', title: target.path, anchor: target.anchor };
+    return { kind: 'file-passage', title: target.path, anchor: target.anchor };
   }
   const { messageId, sessionId } =
     target.kind === 'transcript-content'
@@ -89,11 +88,21 @@ export function markFromSelection(target: SelectionTarget): {
   };
 }
 
-/** The message parts that carry the attached sessions. */
+/** The message parts that carry the attached sessions, with the pictures kept of them. */
 export function commentSessionParts(
   sessions: readonly CommentAttachment[],
-): Extract<ComposerMessagePart, { type: 'comment_session' }>[] {
-  return sessions
-    .filter((session) => session.marks.length > 0)
-    .map((session) => ({ type: 'comment_session', metadata: { comment_session: session } }));
+): Promise<Extract<ComposerMessagePart, { type: 'comment_session' }>[]> {
+  return Promise.all(
+    sessions
+      .filter((session) => session.marks.length > 0)
+      .map(async ({ images, ...session }) => {
+        const pictures = await readPictures(images);
+        return {
+          type: 'comment_session' as const,
+          metadata: {
+            comment_session: pictures?.length ? { ...session, images: pictures } : session,
+          },
+        };
+      }),
+  );
 }

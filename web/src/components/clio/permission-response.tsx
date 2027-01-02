@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@clio/view-kit
 import { humanizePluginId } from '@/lib/plugin-presentation';
 import { askedKey } from '@/lib/plugin-keys';
 import { askedPlugin, unconfinedReason } from '@/lib/plugin-question';
-import { workspaceLimits } from '@/lib/workspace-limits';
+import { secretsQuestion, workspaceLimits } from '@/lib/workspace-limits';
 import { answerWord } from '@/lib/binary-answers';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { cn } from '@clio/view-kit/react/cn';
@@ -35,6 +35,8 @@ import {
   PermissionPaths,
   permissionSpokenSummary,
 } from './permission-operation-details';
+import { SecretsOpenCard } from './secrets-open-card';
+import { CommandBlock } from './workspace-refusal';
 import { PluginQuestionCard } from './plugin-question-card';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
@@ -203,6 +205,15 @@ export function PermissionResponse(props: PermissionResponseProps) {
   if (plugin) return <PluginQuestionCard {...shared} asked={plugin} />;
   const key = askedKey(interaction);
   if (key) return <KeyQuestionCard {...shared} asked={key} />;
+  const secrets = secretsQuestion(interaction);
+  if (secrets)
+    return (
+      <SecretsOpenCard
+        {...shared}
+        alsoAsked={askedElsewhere(interaction)[0]?.value}
+        asked={secrets}
+      />
+    );
   const behaviors = interaction.payload?.hook;
   if (behaviors?.questions.length) return <BehaviorQuestionCard {...shared} asked={behaviors} />;
   return <OperationPermission {...props} />;
@@ -323,10 +334,17 @@ function OperationPermission({
               ...(workspace
                 ? [
                     { label: t`Why it asks`, icon: <ShieldAlertIcon />, text: workspace.why },
-                    ...workspace.limits.map(({ id, label, text }) => ({
+                    ...workspace.limits.map(({ id, label, text, command }) => ({
                       label,
                       icon: LIMIT_ICONS[id],
-                      text,
+                      text: command ? (
+                        <div className="min-w-0">
+                          {text}
+                          <CommandBlock command={command} />
+                        </div>
+                      ) : (
+                        text
+                      ),
                     })),
                     { label: t`If you decline`, icon: <BanIcon />, text: workspace.declined },
                   ].map(({ text, ...fact }) => ({ ...fact, value: text, wrap: true }))

@@ -25,6 +25,7 @@ import {
   type PolicyDraft,
 } from './settings-access-rule-model';
 import { AccessRuleRow } from './settings-access-rule-row';
+import { NotAppliedRules } from './settings-not-applied-rules';
 import { GroupEmptyLine, GroupErrorLine } from './settings-permissions-lines';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { PermissionRequests } from './settings-permissions-requests';
@@ -66,7 +67,7 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
   const [draft, setDraft] = useState<PolicyDraft>(emptyDraft);
   const [saveError, setSaveError] = useState<string>();
 
-  const saved = policies.data ?? [];
+  const saved = policies.data?.policies ?? [];
   const rules: StagedRule[] =
     staged ?? saved.map((policy, index) => ({ id: `saved-${index}`, policy, origin: index }));
   const added = rules.filter((rule) => rule.origin === undefined).length;
@@ -204,6 +205,11 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
           editorIndex === -1 ? undefined : editorIndex,
         )}
         shipped={editorIndex === -1 ? undefined : shippedRule(rules[editorIndex]!.policy)}
+        workspaces={workspaces.data}
+      />
+      <NotAppliedRules
+        onRemoved={() => void queryClient.invalidateQueries({ queryKey: policiesKey })}
+        rules={policies.data?.notApplied ?? []}
         workspaces={workspaces.data}
       />
     </section>

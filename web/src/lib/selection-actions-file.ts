@@ -1,22 +1,17 @@
-import { textQuoteFromSelection } from '@/components/clio/comments/text-anchor';
+import { sourceLineOf, textQuoteFromSelection } from '@/components/clio/comments/text-anchor';
 import type { FileTextSelection } from './selection-actions';
+import { clampTo } from './transcript-content-selection';
 
 /**
  * File viewers offer the shared selection menu on their text. A viewer's body
  * names its file with `data-selection-surface="file"`, `data-file-path` (the
- * workspace-relative path) and, when it has one, `data-workspace-id`. Rows that
- * carry `data-line="n"` give the passage its line range.
+ * workspace-relative path) and, when it has one, `data-workspace-id`. A source view's
+ * rows (`data-line`) give the passage its line range.
  */
 export const FILE_SELECTION_SURFACE = '[data-selection-surface="file"]';
 
 function elementOf(node: Node): Element | null {
   return node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
-}
-
-function lineOf(node: Node): number | undefined {
-  const row = elementOf(node)?.closest<HTMLElement>('[data-line]');
-  const line = Number(row?.dataset.line);
-  return Number.isInteger(line) && line > 0 ? line : undefined;
 }
 
 /** "lines 12–18", "line 4", or nothing when the viewer has no numbered rows. */
@@ -33,9 +28,11 @@ export function lineRangeLabel(startLine?: number, endLine?: number): string {
  */
 export function fileTextSelection(selection: Selection | null): FileTextSelection | undefined {
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return undefined;
-  const range = selection.getRangeAt(0);
-  const start = elementOf(range.startContainer);
+  const picked = selection.getRangeAt(0);
+  const start = elementOf(picked.startContainer);
   const surface = start?.closest<HTMLElement>(FILE_SELECTION_SURFACE);
+  // Three clicks on the last paragraph end the selection after the viewer.
+  const range = surface ? clampTo(picked, surface) : picked;
   if (!surface || surface !== elementOf(range.endContainer)?.closest(FILE_SELECTION_SURFACE)) {
     return undefined;
   }
@@ -47,8 +44,8 @@ export function fileTextSelection(selection: Selection | null): FileTextSelectio
   if (!quote?.exact) return undefined;
   const name = surface.dataset.fileName || path.split('/').filter(Boolean).at(-1) || path;
   const workspaceId = surface.dataset.workspaceId || undefined;
-  const first = lineOf(range.startContainer);
-  const last = lineOf(range.endContainer);
+  const first = sourceLineOf(range.startContainer);
+  const last = sourceLineOf(range.endContainer);
   const startLine = first !== undefined && last !== undefined ? Math.min(first, last) : first;
   const endLine = first !== undefined && last !== undefined ? Math.max(first, last) : undefined;
   const lines = lineRangeLabel(startLine, endLine);

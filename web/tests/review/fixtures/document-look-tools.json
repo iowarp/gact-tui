@@ -1,0 +1,1953 @@
+{
+  "tools": [
+    {
+      "id": "document-html",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "river-report.html",
+        "action": "render"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/river-report.html",
+        "source_sha256": "aef790525e323d2ee172d60a4a97ed40757cc81ffecd9d8a15678b58637929f1",
+        "source_bytes": 59256,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/manifest.json",
+        "converter": "chromium",
+        "screen": {
+          "width": 1280,
+          "page_height": 15051,
+          "picture_height": 1500,
+          "overlap": 60
+        },
+        "omitted": [],
+        "notes": [
+          "div#readings scrolls inside the page: the pictures have 236 of its 4216 pixels."
+        ],
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/river-report.pdf",
+        "pdf_sha256": "2dfa634a9ccde9ff2c8e34470dc44cbfc114a0f2a453fda8b2321514a67c17a0",
+        "page_count": 11,
+        "selected_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0001.png",
+            "sha256": "3291e5a39870d90599641c1ef089a3341c8969597e5903fe7fc64f4332b805bf"
+          },
+          {
+            "page": 2,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0002.png",
+            "sha256": "7b0ccdcd33faf0ff29065eabc76df70c46d88a5d46849e8c6f7ed9e690f61449"
+          },
+          {
+            "page": 3,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0003.png",
+            "sha256": "50d9fbfc5f7c6ff59e7c1d8bdfae3d94aa5e9dfd029ab0bea609f2bedd3ab91f"
+          },
+          {
+            "page": 4,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0004.png",
+            "sha256": "25cbf9b75a66ca7c6f5f3ff526700ddce00a145e4ff5c2ebe9be9b47ba97749c"
+          },
+          {
+            "page": 5,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0005.png",
+            "sha256": "2ea23dbd19db87b46791eb1b221e941ca0d18803020e61395d3a0b962375c0d6"
+          },
+          {
+            "page": 6,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0006.png",
+            "sha256": "994701d2c3fc76835033c1788d51d37ab0ea48e9824fabbe5485bbd4c2d5cdec"
+          },
+          {
+            "page": 7,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0007.png",
+            "sha256": "30ace20f6257eb18907d09b6e3f3ed8721381022fa77c34c3bcddde5c126e8fa"
+          },
+          {
+            "page": 8,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0008.png",
+            "sha256": "2366a82168cc73f14c4a13181d084af0d936e8b6c1a0cf50ff1c436c12fab5ee"
+          },
+          {
+            "page": 9,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0009.png",
+            "sha256": "2ed820c3e9215a2637468417486bfacbdb2ecb89096fb8e2d13967b4117013a8"
+          },
+          {
+            "page": 10,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0010.png",
+            "sha256": "361b701a36d53be0506d96479c8081ef553bfebb1a1bd55fd07ded76e5a2381d"
+          },
+          {
+            "page": 11,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/screen-0011.png",
+            "sha256": "9767549d64a381f68baa9d76f69a8d4c0a18f95848c92166739f17b4cbe3a5f6"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/contact-sheet-0001.png",
+            "pages": [1, 2, 3, 4, 5, 6],
+            "sha256": "c858a930cac106abca1dad6abf2154e1aa83795b8e13a1b5646a97cf7a1dba1d"
+          },
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/contact-sheet-0002.png",
+            "pages": [7, 8, 9, 10, 11],
+            "sha256": "d5853feacbe4975013d7cca04da34652cf17520d3ba077104ed12a565ef072a5"
+          }
+        ]
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "11 pictures",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "river-report.html",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "river-report.html",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Parts 1 to 6",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-html/contact-sheet-0001.png",
+            "sha256": "c858a930cac106abca1dad6abf2154e1aa83795b8e13a1b5646a97cf7a1dba1d",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-1",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Parts 7 to 11",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-html/contact-sheet-0002.png",
+            "sha256": "d5853feacbe4975013d7cca04da34652cf17520d3ba077104ed12a565ef072a5",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "notes",
+            "type": "text",
+            "media_type": "",
+            "text": "div#readings scrolls inside the page: the pictures have 236 of its 4216 pixels.",
+            "label": "Notes",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html/river-report.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-html-phone",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "river-report.html",
+        "action": "render",
+        "width": 390,
+        "pages": "1-2"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/river-report.html",
+        "source_sha256": "aef790525e323d2ee172d60a4a97ed40757cc81ffecd9d8a15678b58637929f1",
+        "source_bytes": 59256,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/manifest.json",
+        "converter": "chromium",
+        "screen": {
+          "width": 390,
+          "page_height": 21406,
+          "picture_height": 1500,
+          "overlap": 60
+        },
+        "omitted": [],
+        "notes": [
+          "The page is 544 pixels wide in a window of 390: what is beyond the right edge is reached by scrolling sideways and is not in the pictures.",
+          "div#readings scrolls inside the page: the pictures have 236 of its 4216 pixels."
+        ],
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/river-report.pdf",
+        "pdf_sha256": "d88c6f961c638c0ed060ccc65a8fdacc74c4e3e9ad1d7b78885f0639726cfd94",
+        "page_count": 15,
+        "selected_pages": [1, 2],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/screen-0001.png",
+            "sha256": "fa648df0b4e6b216048cfa6af1d4d0bf4df50c7bb5815d20b96b7e6862ded782"
+          },
+          {
+            "page": 2,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/screen-0002.png",
+            "sha256": "beaf8005fc56a32324089afedc0222c50df0b9a7bac3ee99dd235db72cd8c29b"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/contact-sheet-0001.png",
+            "pages": [1, 2],
+            "sha256": "277af413d48a3465c7615d46e1217b517b5c1739d16c6298a6964f582b206279"
+          }
+        ]
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "2 of 15 pictures",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "river-report.html",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "river-report.html",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Part 1",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-html-phone/screen-0001.png",
+            "sha256": "fa648df0b4e6b216048cfa6af1d4d0bf4df50c7bb5815d20b96b7e6862ded782",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-1",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Part 2",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-html-phone/screen-0002.png",
+            "sha256": "beaf8005fc56a32324089afedc0222c50df0b9a7bac3ee99dd235db72cd8c29b",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "notes",
+            "type": "text",
+            "media_type": "",
+            "text": "The page is 544 pixels wide in a window of 390: what is beyond the right edge is reached by scrolling sideways and is not in the pictures.\ndiv#readings scrolls inside the page: the pictures have 236 of its 4216 pixels.",
+            "label": "Notes",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-html-phone/river-report.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-latex",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "paper/main.tex",
+        "action": "render"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/paper/main.tex",
+        "source_sha256": "d3872761f4255d1d88b5cf1ad5ccecd1fc8925ab194c414b1b875c48c3e48312",
+        "source_bytes": 529,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/manifest.json",
+        "converter": "tectonic",
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/main.pdf",
+        "pdf_sha256": "6e41ed6b202ff7bef4ba63c56a5a85eed380d2d6b16d11953428a9cf185d9855",
+        "page_count": 16,
+        "selected_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0001.png",
+            "sha256": "ec202431d4e40bf8d3c3cef59769fe3e1b9979c8f01fb8c9993e41db46ffd002"
+          },
+          {
+            "page": 2,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0002.png",
+            "sha256": "4b98e525cbb825ab529422d53a27b663b9f75678dffeb4c73006b3cc6e6e5798"
+          },
+          {
+            "page": 3,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0003.png",
+            "sha256": "4096d824ea93530edc82407cbab63e0c7b4e9e3afd0ca8c159d89ff7705c09ef"
+          },
+          {
+            "page": 4,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0004.png",
+            "sha256": "d9738d6462bdd58cc0015efab08c5c336f17d271cbed5e9007ef2bfdcbb0e736"
+          },
+          {
+            "page": 5,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0005.png",
+            "sha256": "4b016f8460ad814213af67e89dc70da11b905e1e04edea829196409c6902437e"
+          },
+          {
+            "page": 6,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0006.png",
+            "sha256": "512f7a2dfeffe214f67b91c981a085622ddafabb75d2f10798cd50c5a606e442"
+          },
+          {
+            "page": 7,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0007.png",
+            "sha256": "a8e9270fc984d4f0487e2f338ece6b8291e88402028a28fd3a7f45d654dd33a6"
+          },
+          {
+            "page": 8,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0008.png",
+            "sha256": "7ad3668751cd4c85082e56ecb641dff5fd4e786183657f4a2df6a9286ab9b4d1"
+          },
+          {
+            "page": 9,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0009.png",
+            "sha256": "a973d1f5298a5df826fdd0a6c8931e42ee79dbe4f2b40d959e17ec2e48725940"
+          },
+          {
+            "page": 10,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0010.png",
+            "sha256": "0aca850509231db11df63eaf69fb03b3452629cd6cabea29e38143cc81559c7f"
+          },
+          {
+            "page": 11,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0011.png",
+            "sha256": "c4dec2c987f8d51f41b4092aa995b202d70c73ef7ec1f2db71c35be4a661cf85"
+          },
+          {
+            "page": 12,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0012.png",
+            "sha256": "41bfb7aa9f4c00df4b72bdb93e26b2897197f520d00f2153f73ea18ed46e6208"
+          },
+          {
+            "page": 13,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0013.png",
+            "sha256": "aab2839dab7dff2108df464239d28ae967a64b89bce7c90ee0781ccec9f1fcb6"
+          },
+          {
+            "page": 14,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0014.png",
+            "sha256": "1a24a57441c72bd0cd80c648207d7807938823f45d31089390973d56af136222"
+          },
+          {
+            "page": 15,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0015.png",
+            "sha256": "2322e09a8d56efd45527542d7b62bade1294c459d81496066e89b326d85bdce4"
+          },
+          {
+            "page": 16,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/page-0016.png",
+            "sha256": "6aae4941f3453ed378cf5dc6fb2915a3677673d47e710df5f8da0e155d4a23d3"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/contact-sheet-0001.png",
+            "pages": [1, 2, 3, 4, 5, 6],
+            "sha256": "b2ae783058b51a7dab19ab6ffe49165de2787de5ca53ae3e331a08b2dd4c9a33"
+          },
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/contact-sheet-0002.png",
+            "pages": [7, 8, 9, 10, 11, 12],
+            "sha256": "2ba7a2271b24950db6eff5960681ee967a5d20d5cf03b1820c5671ae8c3a06db"
+          },
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/contact-sheet-0003.png",
+            "pages": [13, 14, 15, 16],
+            "sha256": "23c0417bd8bf2dd18c5788d2dff999a72650e544f67ddc4da3c915e52d2b36e9"
+          }
+        ],
+        "dpi": 120
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "16 pages",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "main.tex",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "paper/main.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Pages 1 to 6",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-latex/contact-sheet-0001.png",
+            "sha256": "b2ae783058b51a7dab19ab6ffe49165de2787de5ca53ae3e331a08b2dd4c9a33",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-1",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Pages 7 to 12",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-latex/contact-sheet-0002.png",
+            "sha256": "2ba7a2271b24950db6eff5960681ee967a5d20d5cf03b1820c5671ae8c3a06db",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-2",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Pages 13 to 16",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-latex/contact-sheet-0003.png",
+            "sha256": "23c0417bd8bf2dd18c5788d2dff999a72650e544f67ddc4da3c915e52d2b36e9",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex/main.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-latex-failed",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "failed",
+      "input": {
+        "path": "draft/main.tex",
+        "action": "render"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/draft/main.tex",
+        "source_sha256": "96869b2e3c7b90d67ea6f3ed22c2709f5c4772de4056e90773b89800a965f598",
+        "source_bytes": 127,
+        "status": "failed",
+        "visual_review": "not performed",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-failed",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-failed/manifest.json",
+        "problems": [
+          {
+            "kind": "error",
+            "message": "Undefined control sequence",
+            "file": "sections/results.tex",
+            "line": 4,
+            "log_entry": "! Undefined control sequence.\nl.4 The \\meanlevel\n                   was high."
+          },
+          {
+            "kind": "undefined_reference",
+            "message": "Reference fig:levels is undefined.",
+            "file": "sections/results.tex",
+            "line": 2,
+            "page": 1,
+            "detail": "fig:levels",
+            "log_entry": "LaTeX Warning: Reference `fig:levels' on page 1 undefined on input line 2."
+          },
+          {
+            "kind": "undefined_citation",
+            "message": "Citation smith2024 is undefined.",
+            "file": "sections/results.tex",
+            "line": 2,
+            "page": 1,
+            "detail": "smith2024",
+            "log_entry": "LaTeX Warning: Citation `smith2024' on page 1 undefined on input line 2."
+          }
+        ],
+        "error_type": "ConversionFailed",
+        "error": "LaTeX build produced no PDF: error: Undefined control sequence (sections/results.tex:4); undefined_reference: Reference fig:levels is undefined. (sections/results.tex:2); undefined_citation: Citation smith2024 is undefined. (sections/results.tex:2)",
+        "reason": "latex_build_failed"
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "status": "failed",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "main.tex",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "draft/main.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "problem-0",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Error at sections/results.tex:4: Undefined control sequence",
+            "language": "",
+            "line": 4,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "draft/sections/results.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "error"
+          },
+          {
+            "id": "problem-1",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Undefined reference at sections/results.tex:2: Reference fig:levels is undefined.",
+            "language": "",
+            "line": 2,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "draft/sections/results.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          },
+          {
+            "id": "problem-2",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Undefined citation at sections/results.tex:2: Citation smith2024 is undefined.",
+            "language": "",
+            "line": 2,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "draft/sections/results.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          },
+          {
+            "id": "failure",
+            "type": "text",
+            "media_type": "",
+            "text": "The build made no PDF.",
+            "label": "Operation failed",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "error"
+          }
+        ]
+      },
+      "error": "LaTeX build produced no PDF: error: Undefined control sequence (sections/results.tex:4); undefined_reference: Reference fig:levels is undefined. (sections/results.tex:2); undefined_citation: Citation smith2024 is undefined. (sections/results.tex:2)"
+    },
+    {
+      "id": "document-latex-problems",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "final/main.tex",
+        "action": "render"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/final/main.tex",
+        "source_sha256": "96869b2e3c7b90d67ea6f3ed22c2709f5c4772de4056e90773b89800a965f598",
+        "source_bytes": 127,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems/manifest.json",
+        "converter": "tectonic",
+        "problems": [
+          {
+            "kind": "overfull_box",
+            "message": "Overfull \\hbox (10.14001pt too wide) in paragraph at lines 4--6",
+            "file": "main.tex",
+            "line": 6,
+            "detail": "10.14001pt",
+            "log_entry": "Overfull \\hbox (10.14001pt too wide) in paragraph at lines 4--6"
+          },
+          {
+            "kind": "undefined_reference",
+            "message": "Reference fig:levels is undefined.",
+            "file": "sections/results.tex",
+            "line": 2,
+            "page": 1,
+            "detail": "fig:levels",
+            "log_entry": "LaTeX Warning: Reference `fig:levels' on page 1 undefined on input line 2."
+          },
+          {
+            "kind": "undefined_citation",
+            "message": "Citation smith2024 is undefined.",
+            "file": "sections/results.tex",
+            "line": 2,
+            "page": 1,
+            "detail": "smith2024",
+            "log_entry": "LaTeX Warning: Citation `smith2024' on page 1 undefined on input line 2."
+          }
+        ],
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems/main.pdf",
+        "pdf_sha256": "658e3d67589589b163098c8cf83a563b0dd68c1a035bd4d7f36ad19089d92b0e",
+        "page_count": 1,
+        "selected_pages": [1],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems/page-0001.png",
+            "sha256": "0c535b363b296f25647e39b2be8247334d3f47d8d5dfed358973ee4596a24252"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems/contact-sheet-0001.png",
+            "pages": [1],
+            "sha256": "0982d435ac57784853e7e4d1b70841687727bfb96b52583c8092b3f3635683b8"
+          }
+        ],
+        "dpi": 120
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "1 page",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "main.tex",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "final/main.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "problem-0",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Undefined reference at sections/results.tex:2: Reference fig:levels is undefined.",
+            "language": "",
+            "line": 2,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "final/sections/results.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          },
+          {
+            "id": "problem-1",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Undefined citation at sections/results.tex:2: Citation smith2024 is undefined.",
+            "language": "",
+            "line": 2,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "final/sections/results.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          },
+          {
+            "id": "problem-2",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "Overfull box at main.tex:6: Overfull \\hbox (10.14001pt too wide) in paragraph at lines 4--6",
+            "language": "",
+            "line": 6,
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "final/main.tex",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Page 1",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-latex-problems/page-0001.png",
+            "sha256": "0c535b363b296f25647e39b2be8247334d3f47d8d5dfed358973ee4596a24252",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-latex-problems/main.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-sheet",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "road-finance.xlsx",
+        "action": "render",
+        "sheet": "FE-9 pg2"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/road-finance.xlsx",
+        "source_sha256": "51bec52ba186cda1b7c3051d40138e25a64e7ff8a6849edddd8cd91a740c563c",
+        "source_bytes": 35883,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet/manifest.json",
+        "sheet": "FE-9 pg2",
+        "converter": "document-helper 1.0.0",
+        "sheets": [
+          {
+            "name": "FE-9 pg1",
+            "pages": "1"
+          },
+          {
+            "name": "FE-9 pg2",
+            "pages": "2"
+          }
+        ],
+        "replaced_fonts": [
+          {
+            "wanted": "Arial",
+            "used": "Liberation Sans"
+          }
+        ],
+        "omitted": [],
+        "missing_characters": [],
+        "missing_scripts": [],
+        "notes": ["FE-9 pg2: Fit to pages ignores manual page breaks."],
+        "sandbox": {
+          "mechanism": "codex",
+          "reads_limited": true,
+          "network_closed": true
+        },
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet/road-finance.pdf",
+        "pdf_sha256": "1d582600e900f4b48481bd8d1cd6dd2cbe32ffee7adcf44836c6f0bdf920c233",
+        "page_count": 2,
+        "selected_pages": [2],
+        "images": [
+          {
+            "page": 2,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet/page-0002.png",
+            "sha256": "ac3ae4cfa03c25779955ff3c9100f605d17341b69eee51eec65436280901fd06"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet/contact-sheet-0001.png",
+            "pages": [2],
+            "sha256": "f2d0c79e0fc7355581b6a329903d26c65e479eb517c603fb4908ac66a8947f10"
+          }
+        ],
+        "dpi": 120
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "1 page",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "road-finance.xlsx",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "road-finance.xlsx",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Page 2",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-sheet/page-0002.png",
+            "sha256": "ac3ae4cfa03c25779955ff3c9100f605d17341b69eee51eec65436280901fd06",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "notes",
+            "type": "text",
+            "media_type": "",
+            "text": "FE-9 pg2: Fit to pages ignores manual page breaks.",
+            "label": "Notes",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-sheet/road-finance.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-range",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "road-finance.xlsx",
+        "action": "render",
+        "sheet": "FE-9 pg1",
+        "cell_range": "A4:D20"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/road-finance.xlsx",
+        "source_sha256": "51bec52ba186cda1b7c3051d40138e25a64e7ff8a6849edddd8cd91a740c563c",
+        "source_bytes": 35883,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range/manifest.json",
+        "sheet": "FE-9 pg1",
+        "cell_range": "A4:D20",
+        "converter": "document-helper 1.0.0",
+        "sheets": [
+          {
+            "name": "FE-9 pg1",
+            "pages": "1"
+          },
+          {
+            "name": "FE-9 pg2",
+            "pages": "2"
+          }
+        ],
+        "replaced_fonts": [
+          {
+            "wanted": "Arial",
+            "used": "Liberation Sans"
+          }
+        ],
+        "omitted": [],
+        "missing_characters": [],
+        "missing_scripts": [],
+        "notes": [],
+        "sandbox": {
+          "mechanism": "codex",
+          "reads_limited": true,
+          "network_closed": true
+        },
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range/road-finance.pdf",
+        "pdf_sha256": "07bb36df41db4e39c6d5004398ef8a6a1428dfc549af821ed3a9e79661dd7bb8",
+        "page_count": 2,
+        "selected_pages": [1],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range/page-0001.png",
+            "sha256": "fd7ee5be5c5ff3e65809c2e3a6cc8fa44f9ad86bc16a985b5b2120702aa3da75"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range/contact-sheet-0001.png",
+            "pages": [1],
+            "sha256": "b69b676418a0ec0221359780f6235001ec933315df35c45450adba9c272fe72a"
+          }
+        ],
+        "dpi": 120
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "1 page",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "road-finance.xlsx",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "road-finance.xlsx",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Page 1",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-range/page-0001.png",
+            "sha256": "fd7ee5be5c5ff3e65809c2e3a6cc8fa44f9ad86bc16a985b5b2120702aa3da75",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-range/road-finance.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-range-refused",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "failed",
+      "input": {
+        "path": "old-counts.xls",
+        "action": "render",
+        "sheet": "data",
+        "cell_range": "A1:D20"
+      },
+      "output": {
+        "status": "failed",
+        "reason": "cell_range_unsupported",
+        "error": "A range of cells is drawn of .xlsx and .xlsm only, not of .xls. Leave cell_range out."
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "status": "failed",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "old-counts.xls",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "old-counts.xls",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "failure",
+            "type": "text",
+            "media_type": "",
+            "text": "A range of cells is drawn of .xlsx and .xlsm only, not of .xls. Leave cell_range out.",
+            "label": "Operation failed",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "error"
+          }
+        ]
+      },
+      "error": "A range of cells is drawn of .xlsx and .xlsm only, not of .xls. Leave cell_range out."
+    },
+    {
+      "id": "document-markdown",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "path": "notes.md",
+        "action": "render"
+      },
+      "output": {
+        "schema": "clio.document-preparation.v1",
+        "action": "render",
+        "source": "/home/dana/river-report/notes.md",
+        "source_sha256": "2ab64a703b9512df6860e31b0ffa02eda7f9af569f1f4eedffb3c5d709905042",
+        "source_bytes": 100,
+        "status": "complete",
+        "visual_review": "pending: inspect contact sheets, then choose individual pages for closer review where the overview leaves text or layout unclear; revise and render again after fixes",
+        "run_directory": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown",
+        "manifest": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown/manifest.json",
+        "converter": "chromium",
+        "omitted": [],
+        "pdf": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown/notes.pdf",
+        "pdf_sha256": "7ac1a57dc3f3c3abb2a627ce65ba8a3db6d919d76e946eb930084cbec2fd6744",
+        "page_count": 1,
+        "selected_pages": [1],
+        "images": [
+          {
+            "page": 1,
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown/page-0001.png",
+            "sha256": "803a1846804415602f11c233a6d8f63ae532f995c2c261fb0e453ec06f10ce9c"
+          }
+        ],
+        "contact_sheets": [
+          {
+            "path": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown/contact-sheet-0001.png",
+            "pages": [1],
+            "sha256": "9e64438eafc6a3afb6a687e5ce424300c70d7e35eda0a9b45253a003e4016e99"
+          }
+        ],
+        "dpi": 120
+      },
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "summary": "1 page",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "notes.md",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "notes.md",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "drawn-0",
+            "type": "workspace_file",
+            "media_type": "image/png",
+            "text": "",
+            "label": "Page 1",
+            "language": "",
+            "workspace_id": "ws_review",
+            "path": ".tmp/clio-documents/output/run-document-markdown/page-0001.png",
+            "sha256": "803a1846804415602f11c233a6d8f63ae532f995c2c261fb0e453ec06f10ce9c",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "pdf",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "PDF",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "/home/dana/river-report/.tmp/clio-documents/output/run-document-markdown/notes.pdf",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-running",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "running",
+      "input": {
+        "path": "river-report.html",
+        "action": "render"
+      },
+      "output": null,
+      "presentation": null,
+      "progress_message": "Getting the browser ready (4 s)"
+    },
+    {
+      "id": "document-stopped",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "cancelled",
+      "input": {
+        "path": "river-report.html",
+        "action": "render"
+      },
+      "output": null,
+      "presentation": {
+        "action": "Render document",
+        "subject": "document",
+        "status": "cancelled",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "document",
+            "type": "link",
+            "media_type": "",
+            "text": "",
+            "label": "river-report.html",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "file",
+            "uri": "river-report.html",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "execution-outcome",
+            "type": "text",
+            "label": "Stopped",
+            "severity": "warning",
+            "text": "Stopped before it finished; no result was returned."
+          }
+        ]
+      }
+    },
+    {
+      "id": "document-interrupted",
+      "name": "prepare_document",
+      "session_id": "parent",
+      "state": "interrupted",
+      "input": {
+        "path": "river-report.html",
+        "action": "render"
+      },
+      "output": null,
+      "presentation": null,
+      "error": "CLIO stopped while this call was running."
+    },
+    {
+      "id": "look-own-browser",
+      "name": "look_at_view",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "view": "data/week-12.scan"
+      },
+      "output": {
+        "type": "clio.workspace_image.v1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "artifact_id": "art_look_whole",
+        "view": {
+          "kind": "file",
+          "view_id": "look_x",
+          "title": "week-12.scan",
+          "path": "data/week-12.scan",
+          "workspace_id": "ws_review",
+          "renderer": "Sortable table (from the plugin Scan View)"
+        },
+        "pixels": [800, 600],
+        "context_lines": [
+          "Station 1: 103 cm, falling",
+          "Station 2: 106 cm, rising",
+          "Station 3: 109 cm, falling",
+          "Station 4: 112 cm, rising",
+          "Station 5: 115 cm, falling",
+          "Station 6: 118 cm, rising",
+          "Station 7: 121 cm, falling",
+          "Station 8: 124 cm, rising",
+          "Station 9: 127 cm, falling",
+          "Station 10: 130 cm, rising",
+          "Station 11: 133 cm, falling",
+          "Station 12: 136 cm, rising",
+          "Station 13: 139 cm, falling",
+          "Station 14: 142 cm, rising",
+          "Station 15: 145 cm, falling",
+          "Station 16: 148 cm, rising",
+          "Station 17: 151 cm, falling",
+          "Station 18: 154 cm, rising",
+          "Station 19: 157 cm, falling",
+          "Station 20: 160 cm, rising",
+          "Station 21: 163 cm, falling",
+          "Station 22: 166 cm, rising",
+          "Station 23: 169 cm, falling",
+          "Station 24: 172 cm, rising",
+          "Station 25: 175 cm, falling",
+          "Station 26: 178 cm, rising",
+          "Station 27: 181 cm, falling",
+          "Station 28: 184 cm, rising",
+          "Station 29: 187 cm, falling",
+          "Station 30: 190 cm, rising"
+        ],
+        "attached_to_model": true,
+        "errors": [],
+        "failed_requests": [],
+        "in_background": true,
+        "not_drawn_on_screen": "html_not_drawn"
+      },
+      "presentation": {
+        "action": "Look at view",
+        "subject": "week-12.scan",
+        "summary": "800×600 image, shown to the model",
+        "blocks": [
+          {
+            "id": "image",
+            "type": "link",
+            "media_type": "image/png",
+            "text": "",
+            "label": "What week-12.scan showed",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "artifact",
+            "uri": "art_look_whole",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "view",
+            "type": "text",
+            "media_type": "",
+            "text": "Sortable table (from the plugin Scan View) view of data/week-12.scan",
+            "label": "View",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "context",
+            "type": "code",
+            "media_type": "",
+            "text": "Station 1: 103 cm, falling\nStation 2: 106 cm, rising\nStation 3: 109 cm, falling\nStation 4: 112 cm, rising\nStation 5: 115 cm, falling\nStation 6: 118 cm, rising\nStation 7: 121 cm, falling\nStation 8: 124 cm, rising\nStation 9: 127 cm, falling\nStation 10: 130 cm, rising\nStation 11: 133 cm, falling\nStation 12: 136 cm, rising\nStation 13: 139 cm, falling\nStation 14: 142 cm, rising\nStation 15: 145 cm, falling\nStation 16: 148 cm, rising\nStation 17: 151 cm, falling\nStation 18: 154 cm, rising\nStation 19: 157 cm, falling\nStation 20: 160 cm, rising\nStation 21: 163 cm, falling\nStation 22: 166 cm, rising\nStation 23: 169 cm, falling\nStation 24: 172 cm, rising\nStation 25: 175 cm, falling\nStation 26: 178 cm, rising\nStation 27: 181 cm, falling\nStation 28: 184 cm, rising\nStation 29: 187 cm, falling\nStation 30: 190 cm, rising",
+            "label": "View state",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "source",
+            "type": "text",
+            "media_type": "",
+            "text": "Your window could not draw this view for the agent, so CLIO drew it in its own browser. What you picked or typed in yours is not in it.",
+            "label": "Picture",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-own-browser-failed",
+      "name": "look_at_view",
+      "session_id": "parent",
+      "state": "succeeded",
+      "input": {
+        "view": "data/week-12.scan"
+      },
+      "output": {
+        "type": "clio.workspace_image.v1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "artifact_id": "art_look_without_text",
+        "view": {
+          "kind": "file",
+          "view_id": "look_x",
+          "title": "week-12.scan",
+          "path": "data/week-12.scan",
+          "workspace_id": "ws_review",
+          "renderer": "Sortable table (from the plugin Scan View)"
+        },
+        "pixels": [800, 600],
+        "context_lines": [
+          "Station 1: 103 cm, falling",
+          "Station 2: 106 cm, rising",
+          "Station 3: 109 cm, falling",
+          "Station 4: 112 cm, rising",
+          "Station 5: 115 cm, falling",
+          "Station 6: 118 cm, rising",
+          "Station 7: 121 cm, falling",
+          "Station 8: 124 cm, rising",
+          "Station 9: 127 cm, falling",
+          "Station 10: 130 cm, rising",
+          "Station 11: 133 cm, falling",
+          "Station 12: 136 cm, rising",
+          "Station 13: 139 cm, falling",
+          "Station 14: 142 cm, rising",
+          "Station 15: 145 cm, falling",
+          "Station 16: 148 cm, rising",
+          "Station 17: 151 cm, falling",
+          "Station 18: 154 cm, rising",
+          "Station 19: 157 cm, falling",
+          "Station 20: 160 cm, rising",
+          "Station 21: 163 cm, falling",
+          "Station 22: 166 cm, rising",
+          "Station 23: 169 cm, falling",
+          "Station 24: 172 cm, rising",
+          "Station 25: 175 cm, falling",
+          "Station 26: 178 cm, rising",
+          "Station 27: 181 cm, falling",
+          "Station 28: 184 cm, rising",
+          "Station 29: 187 cm, falling",
+          "Station 30: 190 cm, rising"
+        ],
+        "attached_to_model": true,
+        "errors": [],
+        "failed_requests": [],
+        "coverage": {
+          "painted": {
+            "canvas": 2
+          },
+          "skipped": [
+            {
+              "what": "html",
+              "reason": "html_not_drawn",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "presentation": {
+        "action": "Look at view",
+        "subject": "week-12.scan",
+        "status": "degraded",
+        "summary": "800×600 image, its text is missing, shown to the model",
+        "blocks": [
+          {
+            "id": "image",
+            "type": "link",
+            "media_type": "image/png",
+            "text": "",
+            "label": "What week-12.scan showed",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "target": "artifact",
+            "uri": "art_look_without_text",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "view",
+            "type": "text",
+            "media_type": "",
+            "text": "Sortable table (from the plugin Scan View) view of data/week-12.scan",
+            "label": "View",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "context",
+            "type": "code",
+            "media_type": "",
+            "text": "Station 1: 103 cm, falling\nStation 2: 106 cm, rising\nStation 3: 109 cm, falling\nStation 4: 112 cm, rising\nStation 5: 115 cm, falling\nStation 6: 118 cm, rising\nStation 7: 121 cm, falling\nStation 8: 124 cm, rising\nStation 9: 127 cm, falling\nStation 10: 130 cm, rising\nStation 11: 133 cm, falling\nStation 12: 136 cm, rising\nStation 13: 139 cm, falling\nStation 14: 142 cm, rising\nStation 15: 145 cm, falling\nStation 16: 148 cm, rising\nStation 17: 151 cm, falling\nStation 18: 154 cm, rising\nStation 19: 157 cm, falling\nStation 20: 160 cm, rising\nStation 21: 163 cm, falling\nStation 22: 166 cm, rising\nStation 23: 169 cm, falling\nStation 24: 172 cm, rising\nStation 25: 175 cm, falling\nStation 26: 178 cm, rising\nStation 27: 181 cm, falling\nStation 28: 184 cm, rising\nStation 29: 187 cm, falling\nStation 30: 190 cm, rising",
+            "label": "View state",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "gaps",
+            "type": "text",
+            "media_type": "",
+            "text": "Not in the image: the labels and panels over the view (html_not_drawn).",
+            "label": "Snapshot gaps",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": "",
+            "severity": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "browser-file-missing",
+      "name": "browser_open",
+      "session_id": "parent",
+      "state": "failed",
+      "input": {
+        "url": "report.html"
+      },
+      "output": null,
+      "presentation": {
+        "subject": "subject",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "subject",
+            "type": "text",
+            "media_type": "",
+            "text": "report.html",
+            "label": "report.html",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "execution-error",
+            "type": "text",
+            "label": "Request failed",
+            "severity": "error",
+            "text": "browser_file_missing: there is no file 'report.html' in the workspace; a web address starts with https://"
+          }
+        ],
+        "status": "failed"
+      },
+      "error": "browser_file_missing: there is no file 'report.html' in the workspace; a web address starts with https://"
+    },
+    {
+      "id": "browser-file-folder",
+      "name": "browser_open",
+      "session_id": "parent",
+      "state": "failed",
+      "input": {
+        "url": "paper"
+      },
+      "output": null,
+      "presentation": {
+        "subject": "subject",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "subject",
+            "type": "text",
+            "media_type": "",
+            "text": "paper",
+            "label": "paper",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "execution-error",
+            "type": "text",
+            "label": "Request failed",
+            "severity": "error",
+            "text": "browser_file_not_readable: Path is not a regular file: /home/dana/river-report/paper"
+          }
+        ],
+        "status": "failed"
+      },
+      "error": "browser_file_not_readable: Path is not a regular file: /home/dana/river-report/paper"
+    },
+    {
+      "id": "browser-file-outside",
+      "name": "browser_open",
+      "session_id": "parent",
+      "state": "failed",
+      "input": {
+        "url": "/etc/hostname"
+      },
+      "output": null,
+      "presentation": {
+        "subject": "subject",
+        "summary": "",
+        "blocks": [
+          {
+            "id": "subject",
+            "type": "text",
+            "media_type": "",
+            "text": "/etc/hostname",
+            "label": "/etc/hostname",
+            "language": "",
+            "workspace_id": "",
+            "path": "",
+            "sha256": "",
+            "pages": [],
+            "uri": "",
+            "command": "",
+            "timed_out": false,
+            "status": "",
+            "detail": "",
+            "items": [],
+            "action_label": ""
+          },
+          {
+            "id": "execution-error",
+            "type": "text",
+            "label": "Request failed",
+            "severity": "error",
+            "text": "browser_file_outside_roots: /etc/hostname is outside the folders this conversation's browser opens files of; a copy in the workspace opens"
+          }
+        ],
+        "status": "failed"
+      },
+      "error": "browser_file_outside_roots: /etc/hostname is outside the folders this conversation's browser opens files of; a copy in the workspace opens"
+    }
+  ],
+  "files": {
+    ".tmp/clio-documents/output/run-document-html/contact-sheet-0001.png": "document-html-contact-sheet-0001.png",
+    ".tmp/clio-documents/output/run-document-html/contact-sheet-0002.png": "document-html-contact-sheet-0002.png",
+    ".tmp/clio-documents/output/run-document-html-phone/screen-0001.png": "document-html-phone-screen-0001.png",
+    ".tmp/clio-documents/output/run-document-html-phone/screen-0002.png": "document-html-phone-screen-0002.png",
+    ".tmp/clio-documents/output/run-document-latex/contact-sheet-0001.png": "document-latex-contact-sheet-0001.png",
+    ".tmp/clio-documents/output/run-document-latex/contact-sheet-0002.png": "document-latex-contact-sheet-0002.png",
+    ".tmp/clio-documents/output/run-document-latex/contact-sheet-0003.png": "document-latex-contact-sheet-0003.png",
+    ".tmp/clio-documents/output/run-document-latex-problems/page-0001.png": "document-latex-problems-page-0001.png",
+    ".tmp/clio-documents/output/run-document-sheet/page-0002.png": "document-sheet-page-0002.png",
+    ".tmp/clio-documents/output/run-document-range/page-0001.png": "document-range-page-0001.png",
+    ".tmp/clio-documents/output/run-document-markdown/page-0001.png": "document-markdown-page-0001.png"
+  }
+}

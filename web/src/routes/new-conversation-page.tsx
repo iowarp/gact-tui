@@ -50,11 +50,13 @@ import {
 } from '@/components/clio/workspace-route-state';
 import {
   newConversationDraftId,
+  moveConversationDraft,
   startConversationDraft,
   useComposerDraft,
   useComposerDraftValue,
   type ComposerDraft,
 } from '@/hooks/use-composer-draft';
+import { wordsPrompt } from '@/lib/composer-prompt';
 import { useSessionCommands } from '@/hooks/use-session-commands';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useRepository } from '@/hooks/use-repository';
@@ -113,6 +115,8 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
       {...props}
       value={value}
       onValueChange={draft.onValueChange}
+      annotations={draft.annotations}
+      onAnnotationsChange={draft.onAnnotationsChange}
       references={draft.references}
       onReferencesChange={draft.onReferencesChange}
       picks={draft.picks}
@@ -123,8 +127,8 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
 /**
  * What a draft takes with it when the "In" chip moves it to another workspace: the
  * route (and so the whole draft page) changes, so the person's model pick and agent
- * would otherwise be lost, and with no default model the next send is refused. The text
- * moves as the other workspace's draft (`startConversationDraft`).
+ * would otherwise be lost, and with no default model the next send is refused. What is
+ * written moves as the other workspace's draft (`moveConversationDraft`).
  */
 interface MovedDraft {
   scope: string;
@@ -173,7 +177,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const startupOwnership = { settings, managedConnection, managedConnectionReady };
   const [startup] = useState(() => {
     const message = hasMovedDraft ? undefined : readStartupMessage(startupOwnership);
-    if (message?.text.trim()) startConversationDraft(scope, workspaceId, message.text);
+    if (message?.text.trim()) startConversationDraft(scope, workspaceId, wordsPrompt(message.text));
     return message;
   });
   const draft = useComposerDraft(newConversationDraftId(workspaceId), scope);
@@ -500,11 +504,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                       ...pick,
                       agentRef: agentChoice,
                     };
-                    const text = draft.readValue();
-                    if (text.trim()) {
-                      draft.picks.draft?.clear?.();
-                      startConversationDraft(scope, id, text);
-                    }
+                    moveConversationDraft(scope, workspaceId, id);
                     void navigate(newConversationRoute(id), {
                       replace: true,
                       state: { movedDraft },

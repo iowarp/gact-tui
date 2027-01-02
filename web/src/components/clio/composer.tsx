@@ -3,6 +3,7 @@ import {
   type MessageDelivery,
   type UnattendedTrust,
   type WorkspaceReference,
+  type WorkspaceResource,
 } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { appendToDraft, withDraftAfter } from '@/hooks/use-composer-draft';
@@ -60,7 +61,7 @@ import { ClioComposerAttachments, type ResourceUploadFailure } from './composer-
 import { ClioComposerQueue } from './composer-queue';
 import { ComposerRunAnnouncer } from './composer-run-announcer';
 import { defaultReasoningLabel } from '@/lib/reasoning-levels';
-import type { ResourceUploadProgress } from '@/lib/upload-workspace-resources';
+import type { ResourceUploadProgress, UploadableFilePart } from '@/lib/upload-workspace-resources';
 import { ClioComposerCommandMenu } from './composer-command-menu';
 import { commandForName } from '@/lib/command-table';
 import { ClioComposerReferenceMenu } from './composer-references';
@@ -91,6 +92,10 @@ import { useComposerDraftInsertion } from './use-composer-draft-insertion';
 import { useComposerFocus } from './use-composer-focus';
 import { useComposerPrompts } from './use-composer-prompts';
 import { ComposerPromptList } from './composer-prompt-list';
+import { ComposerReturnedNotice } from './composer-returned-notice';
+import { useComposerFiles } from '@/hooks/use-composer-files';
+import { changeDraftAttachments, readDraftAttachments } from '@/lib/composer-attachments';
+import { neededElsewhere, uploadedFile } from '@/lib/kept-attachments';
 import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
 import { AddToVocabularyPopover } from './add-to-vocabulary';
 import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
@@ -225,7 +230,7 @@ export function ClioComposer({
   const [uploadProgress, setUploadProgress] = useState<ResourceUploadProgress>();
   const [fileUploadOpen, setFileUploadOpen] = useState(false);
   const [removingAttachment, setRemovingAttachment] = useState(false);
-  const [hasAttachedFiles, setHasAttachedFiles] = useState(false);
+  const [localFiles, setLocalFiles] = useState(false);
   const [internalReferences, setInternalReferences] = useState<readonly InlineReferenceSelection[]>(
     [],
   );
@@ -305,10 +310,12 @@ export function ClioComposer({
   const commandQuery = input.trimStart();
   const showCommands = commandQuery.startsWith('/') && !commandQuery.includes(' ');
   const commandPopoverId = `${useId()}-composer-commands`;
+  const storedDraftKey = picks?.draft?.storageKey;
   const sourceAttachments = useComposerSourceAttachments(
     selectedReferences,
     setSelectedReferences,
     workspaceId,
+    storedDraftKey,
   );
   const referenceWorkspaceId = fileWorkspaceId ?? workspaceId;
   const composerReferences = useComposerReferenceController({
@@ -331,6 +338,7 @@ export function ClioComposer({
         : composerReferences.select(reference),
     attachments ? () => setFileUploadOpen(true) : undefined,
     sessionId,
+    storedDraftKey,
   );
   const [commandMenuOpen, setCommandMenuOpen] = useState(true);
   const popoverOpen = (showCommands && commandMenuOpen) || showReferences;
@@ -346,6 +354,8 @@ export function ClioComposer({
     sessionId,
   );
   const catalogBlocking = catalogPreparing && state !== 'running';
+  const draftFiles = useComposerFiles(storedDraftKey, `${connection}:${workspaceId}`);
+  const hasAttachedFiles = draftFiles ? draftFiles.files.length > 0 : localFiles;
   const submitBlocked = Boolean(disabled || connectedSources.pending || removingAttachment);
   const submitOrVoiceBlocked = submitBlocked || voiceListening;
   const hasDraftContent = Boolean(input.trim() || selectedReferences.length || annotations.length);
@@ -455,22 +465,55 @@ export function ClioComposer({
   });
 
   const prompts = useComposerPrompts({
-    attached:
-      hasAttachedFiles ||
-      annotations.length > 0 ||
-      selectedReferences.some(({ reference }) => isSourceAttachment(reference)),
+    annotations,
+    connection,
     disabled,
+    filesOffered: attachments || capabilitiesPending,
     inputRef,
     latestInputRef,
     menuOpen: popoverOpen || voiceListening,
-    origin: `${connection}:${workspaceId}`,
-    references: sourceAttachments.inlineReferences,
+    draftKey: storedDraftKey,
+    ready: !awaitingService,
+    references: selectedReferences,
     rootRef,
     sessionId,
+    setAnnotations: onAnnotationsChange,
     setInput,
-    setReferences: sourceAttachments.setInlineReferences,
+    setReferences: setSelectedReferences,
+    workspaceId,
   });
-  const { canSave, saveAndClear, takeMessage, takeSaved } = prompts;
+  const { amend, bringing, canSave, releaseFile, returned, saveAndClear, takeMessage, takeSaved } =
+    prompts;
+  const filePrepared = useStableCallback((id: string, resource: WorkspaceResource) => {
+    if (storedDraftKey === undefined) return;
+    const moved = readDraftAttachments(storedDraftKey).files.find((file) => file.id === id)?.from;
+    changeDraftAttachments(storedDraftKey, (held) => ({
+      files: held.files.map((file) =>
+        file.id === id && !file.resource ? uploadedFile(file, resource) : file,
+      ),
+    }));
+    // It is uploaded here now: the workspace it came from need not keep the unsent copy.
+    if (moved)
+      releaseFile({
+        id: moved.resource_id,
+        media_type: '',
+        name: '',
+        origin: moved.origin,
+        resource: { id: moved.resource_id, revision: '' },
+        upload_id: moved.upload_id,
+      });
+  });
+  const fileLost = useStableCallback((id: string, reason: string) => {
+    amend((prompt) => ({ ...prompt, files: prompt.files.filter((file) => file.id !== id) }));
+    returned.say([reason]);
+  });
+  const discardFiles = useStableCallback(
+    async (files: readonly UploadableFilePart[]): Promise<void> =>
+      onDiscardFiles?.(
+        // A saved prompt or another draft still counts on an upload it shares.
+        files.filter(({ kept }) => !kept || !neededElsewhere(kept, storedDraftKey)),
+      ),
+  );
   const promptList = useMemo(
     () => (
       <ComposerPromptList
@@ -479,10 +522,11 @@ export function ClioComposer({
         onSave={saveAndClear}
         onTakeMessage={takeMessage}
         onTakeSaved={takeSaved}
+        resources={resources}
         sessionId={sessionId}
       />
     ),
-    [canSave, focusEditorSoon, saveAndClear, sessionId, takeMessage, takeSaved],
+    [canSave, focusEditorSoon, resources, saveAndClear, sessionId, takeMessage, takeSaved],
   );
 
   // Stable handlers for the memoized toolbar, so a keystroke doesn't re-render its menus.
@@ -629,6 +673,7 @@ export function ClioComposer({
       ) : null}
       {sessionId ? <BackgroundMcpStatus sessionId={sessionId} /> : null}
       <PromptInput
+        attachments={draftFiles}
         data-evidence-composer
         data-slot="clio-composer"
         data-tour="composer"
@@ -649,6 +694,7 @@ export function ClioComposer({
           arrivalSend.cancel();
           if (connectedSources.pending)
             throw new Error('Wait for the folder attachment or remove it before sending.');
+          if (bringing) throw new Error('Wait for what was attached to the message.');
           if (removingAttachment) throw new Error('Wait for the attachment to be removed.');
           const trimmed = text.trim();
           if (trimmed || files.length > 0 || selectedReferences.length > 0 || annotations.length) {
@@ -727,6 +773,7 @@ export function ClioComposer({
             setUploadFailure(undefined);
             uploadingFilenameRef.current = undefined;
             try {
+              const comments = await commentSessionParts(annotations);
               try {
                 await onSubmit({
                   behavior: messageBehavior,
@@ -744,7 +791,7 @@ export function ClioComposer({
                     // plugin adds, is one too.
                     ...typed,
                     ...typedPluginItems(text, listed, [...picked, ...typed]),
-                    ...commentSessionParts(annotations),
+                    ...comments,
                   ],
                   // Each typed reference stays where it was typed, as `@path` /
                   // `@label`; attached sources live in the tray, not the sentence.
@@ -801,6 +848,7 @@ export function ClioComposer({
               }
               nextDeliveryRef.current = undefined;
               setRefused(undefined);
+              returned.dismiss();
               await sourceAttachments.keep();
               if (draftSubmission) {
                 draftSubmission.clearIfUnchanged();
@@ -828,9 +876,14 @@ export function ClioComposer({
           onFolderFiles={connectedSources.drop}
         />
         <ClioComposerAttachments
-          onHasFilesChange={setHasAttachedFiles}
+          onHasFilesChange={setLocalFiles}
+          onLostFile={fileLost}
           onPrepareFiles={onPrepareFiles}
-          onDiscardFiles={onDiscardFiles}
+          onPreparedFile={filePrepared}
+          onDiscardFiles={discardFiles}
+          onForgetFile={({ kept }) => {
+            if (kept) releaseFile(kept);
+          }}
           onRemovingChange={setRemovingAttachment}
           resources={resources}
           uploadFailure={uploadFailure}
@@ -847,8 +900,9 @@ export function ClioComposer({
         ) : null}
         {/* Always mounted, so a screen reader hears the line that appears in it. */}
         <div className="w-full text-meta text-muted-foreground not-empty:pb-1.5" role="status">
-          {prompts.notice}
+          {bringing ? t`Bringing back what was attached…` : prompts.notice}
         </div>
+        <ComposerReturnedNotice onDismiss={returned.dismiss} problems={returned.problems} />
         <ComposerStoreRefusal message={refused} />
         {sessionId ? (
           <ModelFitNotice
@@ -1050,7 +1104,7 @@ export function ClioComposer({
               state={state}
               hasContent={hasDraftContent}
               referenced={selectedReferences.length > 0 || annotations.length > 0}
-              disabled={submitOrVoiceBlocked}
+              disabled={submitOrVoiceBlocked || bringing}
               onSubmit={(event) => {
                 const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
                 // Send while the service is starting, reconnecting, or settling keeps the

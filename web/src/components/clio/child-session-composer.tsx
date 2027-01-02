@@ -135,7 +135,8 @@ function ScopedChildComposer({
         const controller = lifetime.current;
         if (!controller || controller.signal.aborted) return;
         const text = submission.text.trim();
-        if (!text) return;
+        const comments = submission.references.filter(({ type }) => type === 'comment_session');
+        if (!text && !comments.length) return;
         const childDraftSubmission = draft.picks.draft?.captureSubmission?.(text);
         setSending(true);
         try {
@@ -151,7 +152,7 @@ function ScopedChildComposer({
           }
           const result = await repository.submitMessage(
             sessionId,
-            send.prepare(text, session),
+            send.prepare(text, session, comments),
             controller.signal,
           );
           if (controller.signal.aborted) return;

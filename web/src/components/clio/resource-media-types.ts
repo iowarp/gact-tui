@@ -91,6 +91,10 @@ export function isDocumentArtifact(mediaType: string, name: string): boolean {
       'application/vnd.oasis.opendocument.text',
       'application/vnd.oasis.opendocument.spreadsheet',
       'application/vnd.oasis.opendocument.presentation',
+      'application/msword',
+      'application/rtf',
+      'application/vnd.ms-excel',
+      'application/vnd.ms-powerpoint',
     ].includes(mediaType)
   ) {
     return true;
@@ -108,6 +112,14 @@ export function isDocumentArtifact(mediaType: string, name: string): boolean {
     'odt',
     'ods',
     'odp',
+    'doc',
+    'dot',
+    'rtf',
+    'xls',
+    'xlt',
+    'ppt',
+    'pot',
+    'pps',
   ].includes(name.split('.').at(-1)?.toLowerCase() ?? '');
 }
 

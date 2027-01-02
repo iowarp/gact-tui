@@ -167,6 +167,7 @@ function ReadQuestion({
                 onChanged={refresh}
                 packages={question.packages}
                 packagesBytes={question.packages_bytes}
+                npm={question.npm}
                 plugin={question.plugin}
                 signIns={question.sign_in_states}
               />

@@ -45,6 +45,7 @@ function knownTitles(): Record<string, string> {
     sandbox_conformance: t`Execution protection coverage`,
     secret_store: t`Credential storage`,
     store_migrations: t`Data upgrades`,
+    unreadable_files: t`Unreadable files`,
   };
 }
 

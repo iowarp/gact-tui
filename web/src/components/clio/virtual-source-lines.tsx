@@ -175,6 +175,7 @@ export function VirtualSourceLines({
   className?: string;
   role?: string;
   'aria-label'?: string;
+  'data-comment-text'?: 'source';
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   // The lines are sized in rem, so the estimate scales with Interface size.
@@ -252,6 +253,7 @@ export function VirtualSourceLines({
               <div
                 key={item.key}
                 data-index={item.index}
+                data-line={row.lineIndex + 1}
                 ref={wrap ? virtualizer.measureElement : undefined}
                 className={cn(
                   'flex',
@@ -261,6 +263,7 @@ export function VirtualSourceLines({
               >
                 <span
                   aria-hidden="true"
+                  data-comment-skip=""
                   className="mr-4 shrink-0 select-none text-right text-muted-foreground/50"
                   style={{ width: gutter }}
                 >

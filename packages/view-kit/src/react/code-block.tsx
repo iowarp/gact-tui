@@ -90,17 +90,19 @@ const LINE_NUMBER_CLASSES = cn(
 // so a wrapping view can hang continuation rows at the line's own indent.
 const LineSpan = ({
   keyedLine,
-  showLineNumbers,
+  lineNumber,
   diff,
 }: {
   keyedLine: KeyedLine;
-  showLineNumbers: boolean;
+  /** Shown beside the line, when the block numbers its lines. */
+  lineNumber?: number;
   diff: boolean;
 }) => {
   const { lead, columns, rest } = splitIndent(keyedLine.tokens.map(({ token }) => token));
   return (
     <span
-      className={showLineNumbers ? LINE_NUMBER_CLASSES : 'block'}
+      className={lineNumber === undefined ? 'block' : LINE_NUMBER_CLASSES}
+      data-line={lineNumber}
       style={columns ? ({ '--indent': `${columns}ch` } as CSSProperties) : undefined}
       data-diff-line={
         diff ? diffLineKind(keyedLine.tokens.map(({ token }) => token.content).join('')) : undefined
@@ -270,6 +272,9 @@ const createRawTokens = (code: string): TokenizedCode => ({
   ),
 });
 
+/** Whether code on the page still waits for its colours. */
+export const isHighlighting = (): boolean => subscribers.size > 0;
+
 // Synchronous highlight with callback for async results
 export const highlightCode = (
   code: string,
@@ -434,11 +439,11 @@ const CodeBlockBody = memo(
               : undefined
           }
         >
-          {keyedLines.map((keyedLine) => (
+          {keyedLines.map((keyedLine, index) => (
             <LineSpan
               key={keyedLine.key}
               keyedLine={keyedLine}
-              showLineNumbers={showLineNumbers}
+              lineNumber={showLineNumbers ? startLine + index : undefined}
               diff={diff}
             />
           ))}

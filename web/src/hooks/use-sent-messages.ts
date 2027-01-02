@@ -11,7 +11,12 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
-import { isPersonsMessage, messagePrompt, emptyPrompt } from '@/lib/composer-prompt';
+import {
+  emptyPrompt,
+  isPersonsMessage,
+  messageComments,
+  messagePrompt,
+} from '@/lib/composer-prompt';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
@@ -39,7 +44,7 @@ function sentMessages(
         !(
           sessionMessageCursorKey(sessionId, message.id) in (entities.deleted_message_cursors ?? {})
         ) &&
-        !emptyPrompt(messagePrompt(message)),
+        (!emptyPrompt(messagePrompt(message, '')) || messageComments(message).length > 0),
     )
     .sort((left, right) => right.created_at.localeCompare(left.created_at));
 }

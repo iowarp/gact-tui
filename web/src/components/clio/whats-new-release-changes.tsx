@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { MarkdownText } from '@/components/ai-elements/markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import {
   Accordion,
   AccordionContent,

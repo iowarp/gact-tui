@@ -12,6 +12,7 @@ import type { Rect } from './comment-region-layer';
 import { CommentSessionProvider, commentTargetKey } from './comment-session';
 import { CommentThreadList } from './comment-thread-list';
 import { CommentThreadsPopover } from './comment-threads-popover';
+import { CommentsElsewhere } from './comments-elsewhere';
 import { FrameCommentsIcon, FrameCommentsPortal, FrameCommentsUnavailable } from './frame-comments';
 import { useInFrameComments } from './frame-comments-slot';
 import { t } from '@lingui/core/macro';
@@ -290,6 +291,14 @@ const OFFICE_TYPES: Record<string, string> = {
   odt: 'application/vnd.oasis.opendocument.text',
   ods: 'application/vnd.oasis.opendocument.spreadsheet',
   odp: 'application/vnd.oasis.opendocument.presentation',
+  doc: 'application/msword',
+  dot: 'application/msword',
+  rtf: 'application/rtf',
+  xls: 'application/vnd.ms-excel',
+  xlt: 'application/vnd.ms-excel',
+  ppt: 'application/vnd.ms-powerpoint',
+  pot: 'application/vnd.ms-powerpoint',
+  pps: 'application/vnd.ms-powerpoint',
 };
 
 /** The Office or OpenDocument media type of a file name, if it is one. */
@@ -303,7 +312,7 @@ type WorkspaceDocumentViewProps = {
   path: string;
   mediaType: string;
   fallback: ReactNode;
-  /** Shown when no conversation is active and the file has no artifact yet: its preview. */
+  /** Shown when no conversation is active: its preview. */
   noSessionFallback?: ReactNode;
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;
@@ -315,8 +324,9 @@ type WorkspaceDocumentViewProps = {
  * comments belong to an artifact version, so in a conversation the file is registered as
  * one when it opens and shows straight away as its rendered preview, with its comments
  * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
- * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
+ * Outside a conversation a file shows as `noSessionFallback` (its sessionless preview), with the
+ * comments it has to read; when registering fails, it reads as `fallback`, and Preview and
+ * comment tries again.
  */
 export function WorkspaceDocumentView(props: WorkspaceDocumentViewProps) {
   const { sessionId = '' } = useParams();
@@ -369,8 +379,16 @@ function WorkspaceDocumentViewContent({
   }, [autoRegister, registerTarget]);
   if (!known && (target.isPending || (sessionId && (register.isPending || autoRegister))))
     return loading;
+  // Its PDF is made in a conversation: outside one a registered file shows as any other, with the
+  // comments it has.
+  if (!sessionId && noSessionFallback)
+    return (
+      <div className="relative h-full min-h-0 min-w-0" data-slot="workspace-document-view">
+        <CommentsElsewhere target={known} />
+        {noSessionFallback}
+      </div>
+    );
   if (!known) {
-    const emptyBody = !sessionId && noSessionFallback ? noSessionFallback : fallback;
     if (inFrame)
       return (
         <>
@@ -386,7 +404,7 @@ function WorkspaceDocumentViewContent({
               <FrameCommentsUnavailable reason={t`Open a conversation to comment`} />
             )}
           </FrameCommentsPortal>
-          {emptyBody}
+          {fallback}
         </>
       );
     return (
@@ -405,7 +423,7 @@ function WorkspaceDocumentViewContent({
             </Button>
           </div>
         ) : null}
-        {emptyBody}
+        {fallback}
       </div>
     );
   }

@@ -1,6 +1,12 @@
 import type { Artifact, SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
+import modernCopyTools from './fixtures/modern-copy-tools.json';
 import offerPluginTools from './fixtures/offer-plugin-tools.json';
 import { cadBuildTools } from './fixtures/cad-build-tools';
+import {
+  documentLookArtifacts,
+  documentLookArtifactUrls,
+  documentLookTools,
+} from './fixtures/document-look-tools';
 import { partialChangeTools } from './fixtures/partial-change-tools';
 
 // Labelled synthetic tool calls for the tool-operations review page.
@@ -173,6 +179,9 @@ const looks: ToolInvocation[] = [
 // produced by the agent's own presenter from synthetic candidates.
 const offerTools = offerPluginTools as unknown as ToolInvocation[];
 // Size and digest of tests/fixtures/gallery-sample.png, the page image the review recorded.
+// Recorded from the service's own presenter, on answers of real files.
+const modernCopies = modernCopyTools as unknown as ToolInvocation[];
+
 const pageBytes = 50870;
 const pageSha = '66dc0f645301503ee9296571bb966c04b0a1b97fdc5b7ba6742ff9d339ab578c';
 const pagePath = (i: number) => `tmp/pdfs/page-${i}.png`;
@@ -1060,8 +1069,8 @@ export const fixture: {
   artifacts: Record<string, Artifact>;
   artifactUrls: Record<string, string>;
 } = {
-  artifacts: browserAppArtifacts,
-  artifactUrls: browserAppArtifactUrls,
+  artifacts: { ...browserAppArtifacts, ...documentLookArtifacts },
+  artifactUrls: { ...browserAppArtifactUrls, ...documentLookArtifactUrls },
   subagents: {
     build: {
       id: 'build',
@@ -1150,6 +1159,7 @@ export const fixture: {
     },
     ...partialChangeTools,
     ...looks,
+    ...documentLookTools,
     ...scriptTools,
     ...ownTools,
     ...cadBuildTools,
@@ -1162,5 +1172,6 @@ export const fixture: {
     literatureSearch,
     literatureLookup,
     ...offerTools,
+    ...modernCopies,
   ],
 };

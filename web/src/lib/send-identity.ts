@@ -55,9 +55,8 @@ export class SendIdentities {
 
 /**
  * What makes two attempts the same send: the same text, delivered the same way,
- * carrying the same references and attachments. Attachment URLs are stable
- * object URLs for the life of a tray entry, so editing the draft or swapping a
- * file mints a new identity.
+ * carrying the same references and attachments. An attachment keeps its identity for as
+ * long as its draft holds it, so swapping a file mints a new identity.
  *
  * A reference is folded through `referenceIdentity`, which reads both shapes
  * the composer produces. Reading only the `context_ref` fields collapsed every
@@ -67,7 +66,7 @@ export class SendIdentities {
  */
 export function sendFingerprint(value: {
   delivery: string;
-  files?: readonly { url: string }[];
+  files?: readonly { kept?: { id: string }; url: string }[];
   references?: readonly ComposerMessagePart[];
   text: string;
 }): string {
@@ -81,6 +80,6 @@ export function sendFingerprint(value: {
           ? `comments:${JSON.stringify(reference.metadata.comment_session.marks)}`
           : referenceIdentity(reference),
     ),
-    (value.files ?? []).map((file) => file.url),
+    (value.files ?? []).map((file) => file.kept?.id ?? file.url),
   ]);
 }

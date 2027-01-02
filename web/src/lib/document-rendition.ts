@@ -107,9 +107,19 @@ function typedReason(error: TransportError): string | undefined {
   return typeof reason === 'string' ? reason : undefined;
 }
 
+/** Tracked changes of an old file that its pages show as if nobody had made them. */
+const DELETED_WORDS_SHOWN = new Set(['tracked_changes_kept', 'tracked_changes_unchecked']);
+
 /** What the PDF lacks as one short text, or undefined when it shows the whole document. */
 export function lacksSummary(lacks: DocumentLacks): string | undefined {
-  const parts = [fontsLine(lacks), omittedLine(lacks.omitted)].filter((part) => part !== undefined);
+  const parts = [
+    fontsLine(lacks),
+    omittedLine(lacks.omitted.filter(({ kind }) => !DELETED_WORDS_SHOWN.has(kind))),
+    // Here nothing is left out: words somebody deleted may be there.
+    lacks.omitted.some(({ kind }) => DELETED_WORDS_SHOWN.has(kind))
+      ? t`Tracked changes could not be applied: deleted words may be ordinary text here.`
+      : undefined,
+  ].filter((part) => part !== undefined);
   return parts.length ? parts.join(sentenceGap()) : undefined;
 }
 
@@ -223,6 +233,9 @@ export function omissionLabel(kind: string): string | undefined {
     script: t`scripts`,
     'video or sound': t`videos and sounds`,
     connection: t`content from the network`,
+    tracked_changes: t`tracked changes`,
+    tracked_changes_kept: t`tracked changes`,
+    tracked_changes_unchecked: t`tracked changes`,
   };
   return known[kind];
 }

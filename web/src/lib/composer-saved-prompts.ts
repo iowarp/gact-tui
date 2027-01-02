@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { readComments, readFiles, storedComments } from './composer-attachments';
 import { emptyPrompt, samePrompt, type ComposerPrompt } from './composer-prompt';
-import { withReferenceMentions } from './composer-reference-domain';
+import { forgetRelease, oweRelease, settleRelease, undoablePrompts } from './owed-releases';
 
 /**
  * A prompt the person put aside with Ctrl+S (⌘S on a Mac). It is theirs, not the
@@ -18,16 +19,31 @@ const STORAGE_KEY = 'clio.saved-prompts.v1';
 const listeners = new Set<() => void>();
 let held: { raw: string | null; prompts: readonly SavedPrompt[] } = { raw: null, prompts: [] };
 
-function isSavedPrompt(value: unknown): value is SavedPrompt {
-  if (!value || typeof value !== 'object') return false;
-  const { id, origin, references, saved_at, text } = value as Partial<SavedPrompt>;
-  return (
-    typeof id === 'string' &&
-    typeof text === 'string' &&
-    typeof saved_at === 'string' &&
-    typeof origin === 'string' &&
-    Array.isArray(references)
-  );
+function parsePrompt(value: unknown): SavedPrompt[] {
+  if (!value || typeof value !== 'object') return [];
+  const { comments, files, id, origin, references, saved_at, text } = value as Record<
+    keyof SavedPrompt,
+    unknown
+  >;
+  if (
+    typeof id !== 'string' ||
+    typeof text !== 'string' ||
+    typeof saved_at !== 'string' ||
+    typeof origin !== 'string' ||
+    !Array.isArray(references)
+  )
+    return [];
+  return [
+    {
+      comments: readComments(comments),
+      files: readFiles(files),
+      id,
+      origin,
+      references: references as SavedPrompt['references'],
+      saved_at,
+      text,
+    },
+  ];
 }
 
 /** Reads what is stored now, so two windows never write over each other's prompts. */
@@ -42,7 +58,7 @@ function read(): readonly SavedPrompt[] {
   let prompts: readonly SavedPrompt[] = [];
   try {
     const parsed: unknown = JSON.parse(raw ?? '[]');
-    if (Array.isArray(parsed)) prompts = parsed.filter(isSavedPrompt);
+    if (Array.isArray(parsed)) prompts = parsed.flatMap(parsePrompt);
   } catch {
     // Not written by CLIO: nothing of the person's is in it.
   }
@@ -53,7 +69,12 @@ function read(): readonly SavedPrompt[] {
 /** Whether it was stored; a full or closed storage keeps what was there. */
 function write(prompts: readonly SavedPrompt[]): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(
+        prompts.map((prompt) => ({ ...prompt, comments: storedComments(prompt.comments) })),
+      ),
+    );
   } catch {
     return false;
   }
@@ -65,6 +86,8 @@ function write(prompts: readonly SavedPrompt[]): boolean {
 export function savePrompt(prompt: ComposerPrompt, origin: string): boolean {
   if (emptyPrompt(prompt)) return false;
   const saved: SavedPrompt = {
+    comments: prompt.comments,
+    files: prompt.files,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     origin,
     references: prompt.references,
@@ -77,26 +100,34 @@ export function savePrompt(prompt: ComposerPrompt, origin: string): boolean {
   ]);
 }
 
-/** Deletes a saved prompt, and returns how to put it back where it was. */
-export function deleteSavedPrompt(id: string): (() => void) | undefined {
+/**
+ * Deletes a saved prompt, and returns how to put it back where it was and how to say that it
+ * will not be. What it had added to its workspace is owed from the start.
+ */
+export function deleteSavedPrompt(
+  id: string,
+): { putBack: () => void; settle: () => void } | undefined {
   const prompts = read();
   const at = prompts.findIndex((item) => item.id === id);
-  if (at < 0 || !write(prompts.filter((item) => item.id !== id))) return undefined;
-  const [removed] = prompts.slice(at, at + 1);
-  return () => {
-    const now = read().filter((item) => item.id !== id);
-    write([...now.slice(0, at), removed!, ...now.slice(at)]);
+  const removed = prompts[at];
+  if (!removed) return undefined;
+  const owed = oweRelease(removed, removed.origin, true);
+  if (!write(prompts.filter((item) => item.id !== id))) {
+    forgetRelease(owed);
+    return undefined;
+  }
+  return {
+    putBack: () => {
+      const now = read().filter((item) => item.id !== id);
+      write([...now.slice(0, at), removed, ...now.slice(at)]);
+      forgetRelease(owed);
+    },
+    settle: () => settleRelease(owed),
   };
 }
 
-/**
- * A saved prompt for the composer at `origin`. Its references are of the workspace it was
- * written in; anywhere else each stays in the text as its `@name`.
- */
-export function savedPromptAt(prompt: SavedPrompt, origin: string): ComposerPrompt {
-  if (prompt.origin === origin) return { text: prompt.text, references: prompt.references };
-  return { text: withReferenceMentions(prompt.text, prompt.references), references: [] };
-}
+/** The prompts whose attachments are still wanted. */
+export const wantedPrompts = (): readonly ComposerPrompt[] => [...read(), ...undoablePrompts()];
 
 function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => {

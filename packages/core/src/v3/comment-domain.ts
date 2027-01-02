@@ -51,7 +51,8 @@ export type CommentSurfaceKind =
   | 'a2ui-surface'
   | 'browser-page'
   | 'mcp-app'
-  | 'file-view';
+  | 'file-view'
+  | 'file-passage';
 
 /** The payload of a `comment_session` message part. */
 export interface CommentAttachment {

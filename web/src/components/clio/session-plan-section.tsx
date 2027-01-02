@@ -1,6 +1,6 @@
 import type { SessionWork } from '@clio/core/v3';
 import { FileTextIcon } from 'lucide-react';
-import { MarkdownText } from '@/components/ai-elements/markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import { planDocumentTitle, planOriginLabel } from '@/lib/plan-status';
 import { cn } from '@clio/view-kit/react/cn';
 import { plainInlineCode } from '@/lib/inline-code';

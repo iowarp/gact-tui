@@ -71,6 +71,33 @@ export function withReferenceMentions(
     }, input);
 }
 
+/**
+ * A draft whose references that `gone` names are only words any more: each `@name` stands in
+ * the text where its chip was. One in the attachment tray has no place there and leaves.
+ */
+export function referencesAsWords(
+  text: string,
+  selections: readonly InlineReferenceSelection[],
+  gone: (reference: WorkspaceReference) => boolean,
+): { text: string; references: InlineReferenceSelection[] } {
+  let shift = 0;
+  let words = text;
+  const references: InlineReferenceSelection[] = [];
+  for (const row of [...selections].sort((left, right) => left.offset - right.offset)) {
+    const tray = isSourceAttachment(row.reference);
+    if (!gone(row.reference)) {
+      references.push(tray ? row : { ...row, offset: row.offset + shift });
+      continue;
+    }
+    if (tray) continue;
+    const at = Math.min(row.offset + shift, words.length);
+    const mention = referenceMention(row.reference);
+    words = `${words.slice(0, at)}${mention}${words.slice(at)}`;
+    shift += mention.length;
+  }
+  return { references, text: words };
+}
+
 /** Source selections use the attachment tray while retaining ordinary resource message parts. */
 export function isSourceAttachment(reference: WorkspaceReference): boolean {
   return reference.kind === 'resource' && typeof reference.navigation.source_id === 'string';

@@ -24,6 +24,8 @@ export function sandboxReasonLabel(reason: string | null | undefined): string | 
       return t`Protected execution did not pass verification on this computer`;
     case 'codex_mxc_launch_failed':
       return t`Protected execution failed to start`;
+    case 'codex_mxc_not_on_this_computer':
+      return t`This computer does not have the stronger protected execution`;
     case 'codex_mxc_probe_timeout':
       return t`Protected execution verification timed out`;
     case 'codex_mxc_probe_failed':

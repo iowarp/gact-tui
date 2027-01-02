@@ -11,7 +11,6 @@
 @import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
-@import 'katex/dist/katex.min.css';
 /* Sonner injects this at runtime, which the desktop CSP nonce blocks. Kept
    unlayered, like the injected copy, so it wins over Tailwind's layers the same way. */
 @import 'sonner/dist/styles.css';
@@ -21,14 +20,13 @@
 @import '@clio/view-kit/react/tokens.css';
 @import '@clio/view-kit/react/parts.css';
 @import '@clio/view-kit/a2ui/a2ui.css';
+@import '@clio/view-kit/markdown/markdown.css';
 
 /* The parts the app shares with plugins' pages. */
 @source '../../packages/view-kit/src';
 
 /* Streamdown's utility classes live in the installed package, outside app source. */
 @source '../node_modules/streamdown/dist/*.js';
-@source '../node_modules/@streamdown/cjk/dist/*.js';
-@source '../node_modules/@streamdown/math/dist/*.js';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -511,12 +509,6 @@ html[data-clio-motion='reduced'] *::after {
   line-height: 1.25rem;
   font-weight: 600;
 }
-/* A long identifier in inline code (a task handle, a path) wraps instead of
-   running past a phone-width message; inside a table it stays whole and the
-   table scrolls in its frame. */
-[data-streamdown='inline-code'] {
-  overflow-wrap: break-word;
-}
 /* Transcript markdown follows the conversation spec's `.md`, `.cbk` and `.tbl`:
    one frame per block, a 30px header, compact rows and tight list rhythm. The
    final reply and the agent's interim prose between tool calls share it, so the
@@ -812,24 +804,6 @@ html[data-clio-motion='reduced'] *::after {
 :is([data-slot='message-text'], [data-slot='transcript-text-entry'], [data-slot='run-message'])
   [data-streamdown='table-header'] {
   background: transparent;
-}
-/* Shared table wrapping contract across chat messages, documents, and markdown panels. */
-[data-streamdown='table'] {
-  hyphens: none;
-  overflow-wrap: break-word;
-}
-[data-streamdown='table-header-cell'] {
-  white-space: normal;
-}
-[data-streamdown='table-cell'] {
-  vertical-align: top;
-}
-[data-streamdown='table-cell']:is([data-code-only], [data-compact-value]) {
-  min-width: 0;
-  white-space: nowrap;
-}
-[data-streamdown='table-cell'][data-prose-cell] {
-  min-width: 14rem;
 }
 /* Spec table.p: the table fills the column, prose cells wrap and code/compact
    value columns stay on one line (full-picture.html:36-40). */
