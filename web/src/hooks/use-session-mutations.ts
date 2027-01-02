@@ -38,11 +38,11 @@ import { useRepository } from './use-repository';
 import { useStableCallback } from './use-stable-callback';
 import { useActionCard } from './use-action-card';
 import {
-  uploadWorkspaceResources,
   type ResourceUploadProgress,
   type UploadableFilePart,
   type WorkspaceResourceUploadResult,
 } from '@/lib/upload-workspace-resources';
+import { uploadKeptFile, uploadKey } from '@/lib/kept-attachments';
 import { respondToLegacyInteraction } from '@/lib/pending-interaction-contract';
 import { rememberWorkspaceRoute } from '@/lib/workspace-route-memory';
 import { connectionScope } from '@/lib/connection-scope';
@@ -138,7 +138,6 @@ export function useSessionMutations({
   const draftSession = useRef<Promise<Session> | null>(null);
   const draftClaimed = useRef(false);
   const draftAgent = useRef('');
-  const draftUploads = useRef(new Map<string, string>());
   useEffect(() => {
     draftSession.current = null;
     draftClaimed.current = false;
@@ -210,7 +209,9 @@ export function useSessionMutations({
         origin.workspaceId,
       );
       const uploadsForFiles = files.map((file) => {
-        const cacheKey = `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${file.url}`;
+        const { kept } = file;
+        if (!kept) throw new Error('This file is not attached to a draft.');
+        const cacheKey = `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${uploadKey(kept)}`;
         let pending = preparedUploads.current.get(cacheKey);
         if (!pending) {
           const controller = uploadController.current;
@@ -220,17 +221,10 @@ export function useSessionMutations({
           const uploadSignal = signal
             ? AbortSignal.any([controller.signal, signal])
             : controller.signal;
-          let uploadId = draftUploads.current.get(cacheKey);
-          if (!uploadId) {
-            uploadId = `draft-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-            draftUploads.current.set(cacheKey, uploadId);
-          }
-          pending = uploadWorkspaceResources({
-            files: [{ ...file, clientUploadId: uploadId, pendingAttachment: true }],
+          pending = uploadKeptFile(repository, kept, {
+            connection: origin.scope,
             onProgress,
-            repository,
             signal: uploadSignal,
-            workspaceId: origin.workspaceId,
           })
             .then((result) => {
               queryClient.setQueryData<WorkspaceResource[]>(originKey, (current = []) => {
@@ -274,13 +268,13 @@ export function useSessionMutations({
         workspaceId,
       };
       let discarded = false;
-      for (const file of files) {
-        const key = `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${file.url}`;
-        const uploadId = draftUploads.current.get(key);
-        if (!uploadId) continue;
-        await repository.discardResourceUpload(origin.workspaceId, uploadId);
-        preparedUploads.current.delete(key);
-        draftUploads.current.delete(key);
+      for (const { kept } of files) {
+        // Only an upload this draft started is its own to take back.
+        if (!kept?.upload_id) continue;
+        await repository.discardResourceUpload(origin.workspaceId, kept.upload_id);
+        preparedUploads.current.delete(
+          `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${uploadKey(kept)}`,
+        );
         discarded = true;
       }
       if (!discarded) return;

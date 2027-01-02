@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { useSentWith } from '@/hooks/use-sent-with';
 import {
   isPersonsMessage,
   messageAttachments,
@@ -88,8 +89,12 @@ function MessageEditorForm({
   const [replacing, setReplacing] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const attachments = messageAttachments(message);
-  const comments = messageComments(message);
-  const sendable = Boolean(text.trim() || attachments.length) && !unavailable;
+  const sent = useSentWith(message);
+  const carried = [
+    ...attachments.map(({ label }) => label),
+    ...messageComments(message).map(({ label }) => label),
+  ];
+  const sendable = Boolean(text.trim() || carried.length) && !unavailable && !sent.isPending;
   useEffect(() => {
     const element = field.current;
     element?.focus();
@@ -130,14 +135,24 @@ function MessageEditorForm({
         ref={field}
         value={text}
       />
-      {attachments.length ? (
+      {carried.length ? (
         <p className="flex min-w-0 items-center gap-1.5 px-1 pt-1 text-label text-muted-foreground">
           <PaperclipIcon aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="[overflow-wrap:anywhere]">
-            {t`Sent with it: ${ph({ names: attachments.map(({ label }) => label).join(', ') })}`}
+            {t`Sent with it: ${ph({ names: carried.join(', ') })}`}
           </span>
         </p>
       ) : null}
+      <div role="status">
+        {sent.data?.problems.map((problem) => (
+          <p
+            className="px-1 pt-1 text-label text-muted-foreground [overflow-wrap:anywhere]"
+            key={problem}
+          >
+            {problem}
+          </p>
+        ))}
+      </div>
       <div className="flex items-center justify-end gap-2 pt-1.5">
         {unavailable ? (
           <span className="min-w-0 flex-1 px-1 text-label text-muted-foreground" role="status">
@@ -158,11 +173,6 @@ function MessageEditorForm({
             <AlertDialogTitle>{t`Send the edited message?`}</AlertDialogTitle>
             <AlertDialogDescription>
               {t`This message and everything after it are removed from this conversation, and the edited one is sent in their place. Files and artifacts already created or edited are kept, and commands that ran are not undone.`}
-              {comments.length ? (
-                <span className="mt-2 block">
-                  {t`Not sent again: ${ph({ comments: comments.join(', ') })}.`}
-                </span>
-              ) : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

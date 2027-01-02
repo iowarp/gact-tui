@@ -2,14 +2,27 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { useSentMessageReader } from '@/hooks/use-sent-messages';
 import { useStableCallback } from '@/hooks/use-stable-callback';
-import { emptyPrompt, messagePrompt, samePrompt, type ComposerPrompt } from '@/lib/composer-prompt';
+import { useRepository } from '@/hooks/use-repository';
+import { readDraftPrompt } from '@/hooks/use-composer-draft';
+import { willKeepFile } from '@/lib/attachment-bytes';
+import { changeDraftAttachments, readDraftAttachments } from '@/lib/composer-attachments';
+import {
+  emptyPrompt,
+  messagePrompt,
+  samePrompt,
+  wordsPrompt,
+  type ComposerPrompt,
+} from '@/lib/composer-prompt';
 import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
-import { savePrompt, savedPromptAt, type SavedPrompt } from '@/lib/composer-saved-prompts';
+import { savePrompt, type SavedPrompt } from '@/lib/composer-saved-prompts';
+import { releaseAttachments } from '@/lib/kept-attachments';
+import { promptAt, readSentWith, type PromptChange } from '@/lib/returned-prompt';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
-import type { Message } from '@clio/core/v3';
+import type { CommentAttachment, Message } from '@clio/core/v3';
 import { caretOnEdgeLine } from './composer-caret';
 import { focusEditorAtOffset } from './composer-editor-model';
-import { t } from '@lingui/core/macro';
+import { useReturnedPrompt } from './use-returned-prompt';
+import { ph, t } from '@lingui/core/macro';
 
 /** How long the line that says a prompt was saved stays in view. */
 const NOTICE_MS = 10_000;
@@ -21,41 +34,58 @@ interface Recalled {
   messages: readonly Message[];
   /** Its place among them; -1 for a saved prompt, before the newest. */
   at: number;
+  /** This taking of it, and not another of the same message. */
+  take: object;
 }
 
 /**
  * What the composer takes back from the person's earlier words: the messages they sent in
  * this conversation, with the arrow keys or from a list, and the prompts they saved with
- * Ctrl+S. Text they typed is never replaced: it is saved first.
+ * Ctrl+S, each with everything that was attached to it. What they were writing is never
+ * replaced: it is saved first.
  */
 export function useComposerPrompts({
-  attached,
+  annotations,
+  connection,
   disabled,
+  filesOffered,
   inputRef,
   latestInputRef,
+  draftKey,
   menuOpen,
-  origin,
+  ready,
   references,
   rootRef,
   sessionId = '',
+  setAnnotations,
   setInput,
   setReferences,
+  workspaceId,
 }: {
-  /** Files, folders or comments wait in the message box; they are not part of a prompt. */
-  attached: boolean;
+  annotations: readonly CommentAttachment[];
+  connection: string;
   disabled?: boolean;
+  /** Whether a message here can carry files. */
+  filesOffered: boolean;
   inputRef: RefObject<HTMLDivElement | null>;
   latestInputRef: RefObject<string>;
   /** A suggestion menu, or dictation, has the keys. */
   menuOpen: boolean;
-  /** The connection and workspace the composer writes to. */
-  origin: string;
+  /** The draft the message box keeps, when it keeps one. */
+  draftKey?: string;
+  /** The service can be asked what is still there. */
+  ready: boolean;
   references: readonly InlineReferenceSelection[];
   rootRef: RefObject<HTMLDivElement | null>;
   sessionId?: string;
+  setAnnotations?: (annotations: readonly CommentAttachment[]) => void;
   setInput: (value: string) => void;
   setReferences: (references: readonly InlineReferenceSelection[]) => void;
+  workspaceId: string;
 }) {
+  const repository = useRepository();
+  /** The connection and workspace the composer writes to. */
+  const origin = `${connection}:${workspaceId}`;
   const { missesNewest, read, readEarlier } = useSentMessageReader(sessionId);
   const recalled = useRef<Recalled | undefined>(undefined);
   const listKeys = useShortcutPresentation('prompt-list')?.text ?? '';
@@ -66,15 +96,54 @@ export function useComposerPrompts({
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  const held = (): ComposerPrompt => ({ text: latestInputRef.current, references });
+  /** Everything in the message box now, before the render that shows it. */
+  const held = (): ComposerPrompt =>
+    draftKey === undefined
+      ? { comments: annotations, files: [], references, text: latestInputRef.current }
+      : { ...readDraftPrompt(draftKey), text: latestInputRef.current };
+  const write = (prompt: ComposerPrompt) => {
+    const now = held();
+    if (prompt.text !== now.text) setInput(prompt.text);
+    setReferences(prompt.references);
+    if (draftKey === undefined) setAnnotations?.(prompt.comments);
+    else
+      changeDraftAttachments(draftKey, () => ({ comments: prompt.comments, files: prompt.files }));
+  };
+  /** Changes what the message box holds, which stays the earlier prompt it was. */
+  const amend = useStableCallback((change: PromptChange) => {
+    const now = held();
+    const next = change(now);
+    if (next === now) return;
+    if (recalled.current)
+      recalled.current = { ...recalled.current, prompt: change(recalled.current.prompt) };
+    write(next);
+  });
+  const returned = useReturnedPrompt({
+    amend,
+    connection,
+    draftKey,
+    ready,
+    sessionId: sessionId || undefined,
+    workspaceId,
+  });
+  /** Takes back from the workspace what only the replaced prompt had added to it. */
+  const release = (replaced: ComposerPrompt) => {
+    if (replaced.files.length || replaced.references.length)
+      void releaseAttachments(repository, { connection, except: draftKey, origin }, replaced);
+  };
   /** The composer shows an earlier prompt exactly as it was, so replacing it loses nothing. */
   const unchanged = () => {
     const prompt = recalled.current?.prompt;
     return Boolean(prompt && samePrompt(prompt, held()));
   };
   const put = (prompt: ComposerPrompt, caret: 'start' | 'end') => {
-    setInput(prompt.text);
-    setReferences(prompt.references);
+    const replaced = held();
+    write(prompt);
+    release({
+      ...replaced,
+      files: replaced.files.filter(({ id }) => !prompt.files.some((file) => file.id === id)),
+    });
+    returned.dismiss();
     window.requestAnimationFrame(() => {
       const editor = inputRef.current;
       focusEditorAtOffset(editor);
@@ -83,35 +152,73 @@ export function useComposerPrompts({
       editor?.scrollTo({ top: caret === 'start' ? 0 : editor.scrollHeight });
     });
   };
+  const [bringing, setBringing] = useState(false);
+  /** Brings back what only the service knows of a sent message, and says what is gone. */
+  const bringBack = async (message: Message, shown: Recalled) => {
+    if (message.blocks.every(({ type }) => type === 'text')) return;
+    setBringing(true);
+    try {
+      const sent = await readSentWith(repository, message, { connection, workspaceId });
+      // Another prompt was taken meanwhile, or the message box was cleared.
+      if (recalled.current?.take !== shown.take) return;
+      amend((prompt) =>
+        sent.change({ ...prompt, comments: [...prompt.comments, ...sent.comments] }),
+      );
+      returned.say(sent.problems);
+    } finally {
+      if (recalled.current?.take === shown.take) setBringing(false);
+    }
+  };
   const show = (messages: readonly Message[], at: number, caret: 'start' | 'end') => {
-    const prompt = messagePrompt(messages[at]!);
-    recalled.current = { at, messages, prompt };
+    const message = messages[at]!;
+    const prompt = messagePrompt(message, origin);
+    const next: Recalled = { at, messages, prompt, take: {} };
+    recalled.current = next;
+    setBringing(false);
     put(prompt, caret);
+    void bringBack(message, next);
+  };
+  const forget = () => {
+    recalled.current = undefined;
+    setBringing(false);
   };
 
   /** Saves what the composer holds and says so; `false` when it could not be stored. */
   const save = (said: string): boolean => {
     const prompt = held();
+    const [waiting] = draftKey === undefined ? [] : readDraftAttachments(draftKey).downloads;
+    if (waiting) {
+      const name = waiting.source.label;
+      toast.info(t`The prompt was not saved yet`, {
+        description: t`${name} is still being prepared. Save the prompt once it is attached.`,
+      });
+      return false;
+    }
     if (!savePrompt(prompt, origin)) {
       toast.error(t`The prompt was not saved`, {
-        description: t`This computer refused to store it. Your text is still in the message box.`,
+        description: t`This computer refused to store it. It is still in the message box.`,
       });
       return false;
     }
     setNotice({ text: said });
+    for (const file of prompt.files)
+      if (!file.resource && !file.from)
+        void willKeepFile(file.id).then((kept) => {
+          if (!kept)
+            returned.say([
+              t`${ph({ name: file.name })} was not uploaded yet and could not be stored. It comes back with the saved prompt only while this window stays open.`,
+            ]);
+        });
     return true;
   };
   const saveAndClear = () => {
     if (disabled || emptyPrompt(held())) return;
-    const said = attached
-      ? t`Saved without its attachments, which stay here. Find it in Your prompts (${listKeys}).`
-      : t`Saved. Find it in Your prompts (${listKeys}).`;
-    if (!save(said)) return;
-    recalled.current = undefined;
-    setInput('');
-    setReferences([]);
+    if (!save(t`Saved. Find it in Your prompts (${listKeys}).`)) return;
+    forget();
+    returned.dismiss();
+    write(wordsPrompt(''));
   };
-  /** Clears the way for another prompt; `false` when that would lose what was typed. */
+  /** Clears the way for another prompt; `false` when that would lose what was written. */
   const makeWay = () =>
     emptyPrompt(held()) ||
     unchanged() ||
@@ -138,8 +245,8 @@ export function useComposerPrompts({
       return;
     }
     // The steps began at an empty composer, or at text that was saved first.
-    recalled.current = undefined;
-    put({ references: [], text: '' }, 'end');
+    forget();
+    put(wordsPrompt(''), 'end');
   };
   const arrowsStep = (edge: 'first' | 'last') =>
     !disabled && !menuOpen && caretOnEdgeLine(inputRef.current, edge);
@@ -158,7 +265,11 @@ export function useComposerPrompts({
   });
 
   return {
+    amend,
+    /** What was attached to the message that was taken back is still on its way. */
+    bringing,
     notice: notice?.text,
+    returned,
     saveAndClear: useStableCallback(saveAndClear),
     canSave: useStableCallback(() => !disabled && !emptyPrompt(held())),
     takeMessage: useStableCallback((message: Message) => {
@@ -169,9 +280,21 @@ export function useComposerPrompts({
     }),
     takeSaved: useStableCallback((saved: SavedPrompt) => {
       if (!makeWay()) return;
-      const prompt = savedPromptAt(saved, origin);
-      recalled.current = { at: -1, messages: read(), prompt };
+      const { id: _id, origin: from, saved_at: _at, ...kept } = saved;
+      const here = promptAt(kept, from, origin);
+      const prompt = filesOffered ? here.prompt : { ...here.prompt, files: [] };
+      recalled.current = { at: -1, messages: read(), prompt, take: {} };
+      setBringing(false);
       put(prompt, 'end');
+      returned.say([
+        ...here.problems,
+        ...(filesOffered
+          ? []
+          : kept.files.map(
+              (file) => t`${ph({ name: file.name })} cannot be attached in this conversation.`,
+            )),
+      ]);
+      void returned.look(prompt);
     }),
   };
 }

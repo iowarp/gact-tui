@@ -5,6 +5,7 @@ import {
   workspaceReferenceIdentity,
   type InlineReferenceSelection,
 } from '@/lib/composer-reference-domain';
+import { namedElsewhere } from '@/lib/kept-attachments';
 import { SourceAttachmentCard } from './composer-source-attachments';
 import { useSourceDraftLifecycle } from './use-source-draft-lifecycle';
 import { toast } from 'sonner';
@@ -15,6 +16,8 @@ export function useComposerSourceAttachments(
   references: readonly InlineReferenceSelection[],
   setReferences: (next: readonly InlineReferenceSelection[]) => void,
   workspaceId = '',
+  /** The draft they are in, when it is kept. */
+  draftKey?: string,
 ) {
   const lifecycle = useSourceDraftLifecycle(workspaceId);
   const current = useRef({ references, setReferences });
@@ -84,7 +87,8 @@ export function useComposerSourceAttachments(
               }
               onRemove={async () => {
                 try {
-                  await lifecycle.discard(reference);
+                  // A saved prompt or another draft still needs it in the workspace.
+                  if (!namedElsewhere(reference, draftKey)) await lifecycle.discard(reference);
                   const draft = current.current;
                   draft.setReferences(
                     draft.references.filter(

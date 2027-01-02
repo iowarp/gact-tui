@@ -1,20 +1,32 @@
-import type { Message, WorkspaceReference } from '@clio/core/v3';
+import type { CommentAttachment, Message, WorkspaceReference } from '@clio/core/v3';
 import { isHarnessContinuationMessage } from '@/components/clio/conversation-message-projection';
+import { sameComments, type KeptFile } from './composer-attachments';
 import {
   referenceMention,
-  toMessagePart,
   workspaceReferenceIdentity,
   type InlineReferenceSelection,
-  type ReferencePart,
 } from './composer-reference-domain';
 
-/** What the composer holds as text: the words, and the references placed among them. */
+/**
+ * What the composer holds: the words, the references placed among them (attached folders and
+ * connected files too), and the files and comments attached beside them.
+ */
 export interface ComposerPrompt {
   text: string;
   references: readonly InlineReferenceSelection[];
+  files: readonly KeptFile[];
+  comments: readonly CommentAttachment[];
 }
 
-/** Whether two prompts read the same and name the same things in the same places. */
+/** A prompt of words alone. */
+export const wordsPrompt = (text: string): ComposerPrompt => ({
+  comments: [],
+  files: [],
+  references: [],
+  text,
+});
+
+/** Whether two prompts read the same and carry the same things in the same places. */
 export function samePrompt(left: ComposerPrompt, right: ComposerPrompt): boolean {
   return (
     left.text === right.text &&
@@ -24,12 +36,15 @@ export function samePrompt(left: ComposerPrompt, right: ComposerPrompt): boolean
         offset === right.references[index]!.offset &&
         workspaceReferenceIdentity(reference) ===
           workspaceReferenceIdentity(right.references[index]!.reference),
-    )
+    ) &&
+    left.files.length === right.files.length &&
+    left.files.every(({ id }, index) => id === right.files[index]!.id) &&
+    sameComments(left.comments, right.comments)
   );
 }
 
-export function emptyPrompt({ references, text }: ComposerPrompt): boolean {
-  return !text.trim() && references.length === 0;
+export function emptyPrompt({ comments, files, references, text }: ComposerPrompt): boolean {
+  return !text.trim() && references.length + files.length + comments.length === 0;
 }
 
 /** The words of a message, as they were sent. */
@@ -60,11 +75,33 @@ export function isPersonsMessage(message: Message): boolean {
 /** Comments on a file version are threads of their own; the message only points at them. */
 const commentsOn = (navigation: Record<string, unknown>) => 'comment_threads' in navigation;
 
-/** The comments a message was sent with, by name. They cannot be taken back into a prompt. */
-export function messageComments(message: Message): string[] {
+/** The comments a message carried, by name: `readSentComments` brings them back. */
+export function messageComments(message: Message): { label: string; marks: number }[] {
   return message.blocks.flatMap((block) =>
-    block.type === 'routing' || (block.type === 'context_reference' && commentsOn(block.navigation))
-      ? [block.label]
+    block.type === 'routing'
+      ? [
+          {
+            label: block.label,
+            // A line for each mark; with more than one, each starts with its label.
+            marks: Math.max(1, block.detail?.match(/^S\d+ /gmu)?.length ?? 1),
+          },
+        ]
+      : [],
+  );
+}
+
+/** The files whose comment threads a message pointed at. The comments stay on the files. */
+export function commentedFiles(message: Message): { label: string; marks: number }[] {
+  return message.blocks.flatMap((block) =>
+    block.type === 'context_reference' && commentsOn(block.navigation)
+      ? [
+          {
+            label: block.label,
+            marks: Array.isArray(block.navigation.comment_threads)
+              ? block.navigation.comment_threads.length
+              : 1,
+          },
+        ]
       : [],
   );
 }
@@ -112,18 +149,32 @@ function mentionAt(text: string, mention: string): number {
 
 /**
  * Sent text as the composer holds it: each thing it names goes back to where its `@name`
- * stands. What was attached without being named (a file) follows the text. This is the
- * reverse of `withReferenceMentions`.
+ * stands, and a file it does not name goes back to the attachments. Anything else that was
+ * attached without being named follows the text. This is the reverse of
+ * `withReferenceMentions`.
  */
-function placeReferences(sent: string, references: readonly WorkspaceReference[]): ComposerPrompt {
+function placeReferences(
+  sent: string,
+  references: readonly WorkspaceReference[],
+  origin: string,
+): ComposerPrompt {
   let text = sent;
   const placed: InlineReferenceSelection[] = [];
   const attached: WorkspaceReference[] = [];
+  const files: KeptFile[] = [];
   for (const reference of references) {
     const mention = referenceMention(reference);
     const at = mentionAt(text, mention);
     if (at < 0) {
-      attached.push(reference);
+      if (reference.kind === 'resource')
+        files.push({
+          id: reference.id,
+          media_type: reference.media_type,
+          name: reference.label,
+          origin,
+          resource: { id: reference.id, revision: reference.revision },
+        });
+      else attached.push(reference);
       continue;
     }
     text = `${text.slice(0, at)}${text.slice(at + mention.length)}`;
@@ -131,6 +182,8 @@ function placeReferences(sent: string, references: readonly WorkspaceReference[]
     placed.push({ offset: at, reference });
   }
   return {
+    comments: [],
+    files,
     text,
     references: [
       ...placed.sort((left, right) => left.offset - right.offset),
@@ -139,8 +192,12 @@ function placeReferences(sent: string, references: readonly WorkspaceReference[]
   };
 }
 
-export function messagePrompt(message: Message): ComposerPrompt {
-  return placeReferences(messageText(message), messageReferences(message));
+/**
+ * A sent message as the composer holds it, without its comments, which are read from the
+ * service. `origin` is the connection and workspace of its conversation, which holds its files.
+ */
+export function messagePrompt(message: Message, origin: string): ComposerPrompt {
+  return placeReferences(messageText(message), messageReferences(message), origin);
 }
 
 /** What a message was sent with that its text does not name, as files are. */
@@ -152,18 +209,14 @@ export function messageAttachments(message: Message): WorkspaceReference[] {
 }
 
 /**
- * A sent message with its text edited, ready to send and as the composer holds it. It still
- * carries everything it was sent with, except what the person took out by deleting its
- * `@name` from the text.
+ * A sent message with its text edited, as the composer holds it. It still carries everything
+ * it was sent with, except what the person took out by deleting its `@name` from the text.
  */
-export function editedMessage(
-  message: Message,
-  edited: string,
-): { parts: ReferencePart[]; prompt: ComposerPrompt } {
+export function editedMessage(message: Message, edited: string, origin: string): ComposerPrompt {
   const sent = messageText(message);
   const kept = messageReferences(message).filter((reference) => {
     const mention = referenceMention(reference);
     return mentionAt(sent, mention) < 0 || mentionAt(edited, mention) >= 0;
   });
-  return { parts: kept.map(toMessagePart), prompt: placeReferences(edited, kept) };
+  return placeReferences(edited, kept, origin);
 }

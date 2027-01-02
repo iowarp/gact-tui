@@ -1,5 +1,6 @@
 import type { ComposerMessagePart, ComposerRepository, WorkspaceResource } from '@clio/core/v3';
 import type { FileUIPart } from 'ai';
+import type { KeptFile } from './composer-attachments';
 import { sha256 } from '@noble/hashes/sha2.js';
 import {
   RESOURCE_READY_POLL_ATTEMPTS,
@@ -28,7 +29,13 @@ export interface ResourceUploadProgress {
  * memory (gact-tui root cause B). Carrying `file` through removes that
  * dependency entirely instead of only patching the CSP.
  */
-export type UploadableFilePart = FileUIPart & { file?: File | Blob; clientUploadId?: string; pendingAttachment?: boolean };
+export type UploadableFilePart = FileUIPart & {
+  file?: File | Blob;
+  clientUploadId?: string;
+  pendingAttachment?: boolean;
+  /** The attachment of a draft this is; its bytes may be elsewhere (`uploadKeptFile`). */
+  kept?: KeptFile;
+};
 
 export interface WorkspaceResourceUploadResult {
   parts: ComposerMessagePart[];
@@ -77,7 +84,13 @@ export async function uploadWorkspaceResources({
     const clientUploadId = file.clientUploadId ?? (await uploadFingerprint(name, mediaType, blob));
     const created = await repository.createResource(
       workspaceId,
-      { clientUploadId, mediaType, name, size: blob.size, ...(file.pendingAttachment ? { pendingAttachment: true } : {}) },
+      {
+        clientUploadId,
+        mediaType,
+        name,
+        size: blob.size,
+        ...(file.pendingAttachment ? { pendingAttachment: true } : {}),
+      },
       signal,
     );
     resources.push(created);
