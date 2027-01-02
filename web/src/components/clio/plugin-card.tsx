@@ -1,4 +1,5 @@
 import type {
+  PluginNpm,
   PluginApprovals as PluginApprovalLists,
   PluginCard as PluginCardData,
   PluginCardDifference,
@@ -40,6 +41,7 @@ import {
   containmentSentence,
   isEmptyDifference,
   LISTED,
+  npmSentence,
   packagesSentence,
   wholeCardRows,
   type CardRow,
@@ -225,6 +227,7 @@ export interface PluginCardProps {
   containmentUnknown?: boolean;
   packages?: readonly { name: string; version: string }[];
   packagesBytes?: number | null;
+  npm?: PluginNpm | null;
   /** A secret was given or an approval taken back: read its state again. */
   onChanged: () => void;
   /** On a question whether to use it: its answer saves the keys typed here. */
@@ -250,6 +253,7 @@ export function PluginCard({
   containmentUnknown = false,
   packages = [],
   packagesBytes = null,
+  npm = null,
   onChanged,
   asks,
   className,
@@ -273,11 +277,18 @@ export function PluginCard({
         onChanged={onChanged}
         reference={`${marketplace}/${plugin}`}
       />
-      {packages.length ? (
+      {packages.length || npm?.packages.length ? (
         <CardFact heading={t`Its packages`} icon={PackageIcon}>
-          <TechnicalDetails title={packagesSentence(packages, packagesBytes)}>
-            <p>{formatList(packages.map(({ name, version }) => `${name} ${version}`))}</p>
-          </TechnicalDetails>
+          {packages.length ? (
+            <TechnicalDetails title={packagesSentence(packages, packagesBytes)}>
+              <p>{formatList(packages.map(({ name, version }) => `${name} ${version}`))}</p>
+            </TechnicalDetails>
+          ) : null}
+          {npm?.packages.length ? (
+            <TechnicalDetails title={npmSentence(npm)}>
+              <p>{formatList(npm.packages.map(({ name, version }) => `${name} ${version}`))}</p>
+            </TechnicalDetails>
+          ) : null}
         </CardFact>
       ) : null}
       {containment || containmentUnknown ? (

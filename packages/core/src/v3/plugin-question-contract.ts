@@ -59,6 +59,17 @@ export type PluginOpens = z.infer<typeof pluginOpensSchema>;
 
 export const pluginTrustKinds = ['add_plugin', 'run_flow'] as const;
 
+/** The npm packages a version installs, those its own bring along included; null where there are
+ * none, or they are not known. */
+export const pluginNpmSchema = z.object({
+  packages: z.array(z.object({ name: z.string(), version: z.string() })),
+  /** The registries they come from. */
+  hosts: z.array(z.string()).default([]),
+  /** About what they take on this computer; null: not known. */
+  size_bytes: z.number().nonnegative().nullable().default(null),
+});
+export type PluginNpm = z.infer<typeof pluginNpmSchema>;
+
 export const pluginQuestionSchema = z.object({
   trust_kind: z.enum(pluginTrustKinds),
   question_id: z.string().min(1),
@@ -97,6 +108,7 @@ export const pluginQuestionSchema = z.object({
   packages: z.array(z.object({ name: z.string(), version: z.string() })).default([]),
   /** What this computer downloads for them; null: not known. */
   packages_bytes: z.number().nonnegative().nullable().default(null),
+  npm: pluginNpmSchema.nullable().default(null),
   ...pluginApprovalsSchema.shape,
   /** Its sign-ins, and what each lacks now. */
   sign_in_states: z.array(pluginSignInSchema).default([]),
@@ -180,6 +192,7 @@ export const pluginFileSchema = z.object({
       difference: pluginCardDifferenceSchema.nullable().default(null),
       code_changed: z.boolean().default(true),
       packages: z.array(z.object({ name: z.string(), version: z.string() })).default([]),
+      npm: pluginNpmSchema.nullable().default(null),
       /** "Accept future edits too" can be chosen with it. */
       can_keep_applying: z.boolean().default(false),
       /** The person said no to it, or went back from it: they are not asked again. */
