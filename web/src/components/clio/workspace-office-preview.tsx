@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { TransportError } from '@clio/core/v3';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileTextIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { t } from '@lingui/core/macro';
 import {
   useDocumentPreparation,
@@ -10,7 +11,7 @@ import {
 } from '@/hooks/use-document-preparation';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { converterMissing } from '@/lib/document-rendition';
+import { converterMissing, renditionFailure } from '@/lib/document-rendition';
 import { preparationExportNote } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -54,23 +55,39 @@ export function WorkspaceOfficePreview({
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const refetchInterval = usePreparationRefetchInterval();
+  const queryClient = useQueryClient();
+  const previewKey = queryKeys.key('workspace-file-preview', scope, workspaceId, path, size);
   const preview = useQuery({
-    queryKey: queryKeys.key('workspace-file-preview', scope, workspaceId, path, size),
-    queryFn: ({ signal }) => repository.createWorkspaceFilePreview(workspaceId, path, signal),
+    queryKey: previewKey,
+    queryFn: ({ signal }) => repository.createWorkspaceFilePreview(workspaceId, path, { signal }),
     retry: false,
+    // The person is back from installing a font: the answer says whether it helps.
+    refetchOnWindowFocus: (query) => (query.state.data?.missing_characters.length ? 'always' : false),
     refetchOnReconnect: false,
     refetchInterval,
   });
   const preparation = useDocumentPreparation(preview);
   const contentUrl = preview.data?.content_url;
   const pdf = useQuery({
-    // The URL names the source bytes, so its PDF never changes.
-    queryKey: queryKeys.key('workspace-file-preview-pdf', scope, workspaceId, path, contentUrl),
+    // The URL names the source bytes, which have another PDF once it was made again.
+    queryKey: queryKeys.key(
+      'workspace-file-preview-pdf',
+      scope,
+      workspaceId,
+      path,
+      contentUrl,
+      preview.data?.pdf_sha256,
+    ),
     queryFn: ({ signal }) =>
       repository.workspaceFilePreviewContent({ content_url: contentUrl! }, signal),
     enabled: Boolean(contentUrl),
     staleTime: Infinity,
     gcTime: VIEWER_BYTES_GC_TIME_MS,
+  });
+  const renderAgain = useMutation({
+    mutationFn: () => repository.createWorkspaceFilePreview(workspaceId, path, { again: true }),
+    onSuccess: (made) => queryClient.setQueryData(previewKey, made),
+    onError: (error: Error) => toast.error(renditionFailure(error).title),
   });
   const code = preview.error instanceof TransportError ? preview.error.code : undefined;
   const unsupported = code === 'rendition_unsupported';
@@ -127,7 +144,13 @@ export function WorkspaceOfficePreview({
   if (!pdf.data) return loading;
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      {preview.data ? <DocumentLacksNotice lacks={preview.data} /> : null}
+      {preview.data ? (
+        <DocumentLacksNotice
+          lacks={preview.data}
+          onRenderAgain={() => renderAgain.mutate()}
+          rendering={renderAgain.isPending}
+        />
+      ) : null}
       <div className="min-h-0 flex-1">
         <ClioPdfPreview bytes={pdf.data} fit={fit} name={documentPdfFileName(path)} />
       </div>

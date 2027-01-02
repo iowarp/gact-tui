@@ -73,6 +73,8 @@ export interface CommentSessionValue {
   stale?: StaleVersion;
   /** Move the marks to the newest version, so they are sent there. */
   markAgain: () => Promise<void>;
+  /** Run `work`, which lays the same version out on other pages, and move the marks along. */
+  carryMarks: (work: () => Promise<void>) => Promise<void>;
 }
 
 /** A send the server refused because the marked version is no longer the newest. */
@@ -436,6 +438,38 @@ function CommentSessionProviderContent({
     sending,
   ]);
 
+  const carryMarks = useCallback(
+    async (work: () => Promise<void>) => {
+      if (destination.kind !== 'artifact') return work();
+      // The service moves the drafts it has together with the sent comments.
+      if (marks.length) await saveDrafts(marks);
+      await work();
+      await queryClient.invalidateQueries({
+        queryKey: commentThreadsPrefixKey(scope, destination.artifactId),
+      });
+      if (!marks.length) return;
+      const { threads: rows } = await repository.commentThreads(
+        destination.artifactId,
+        destination.sessionId,
+      );
+      if (!mountedRef.current) return;
+      const drafts = new Map(
+        rows
+          .filter(
+            (row) => row.status === 'draft' && row.session_id === destination.sessionId,
+          )
+          .map((row) => [row.label, row.anchor]),
+      );
+      setMarks((current) =>
+        current.map((mark) => {
+          const anchor = drafts.get(mark.label);
+          return anchor ? { ...mark, anchor, preview: anchorPreview(anchor) } : mark;
+        }),
+      );
+    },
+    [destination, marks, queryClient, repository, saveDrafts, scope],
+  );
+
   const threadCount = threads.data?.threads.filter((row) => row.status !== 'draft').length ?? 0;
   // A transcript chip asked for these threads: show the controls and the thread list.
   const threadIds = threads.data?.threads;
@@ -479,6 +513,7 @@ function CommentSessionProviderContent({
       error,
       stale,
       markAgain,
+      carryMarks,
     }),
     [
       surface,
@@ -498,6 +533,7 @@ function CommentSessionProviderContent({
       error,
       stale,
       markAgain,
+      carryMarks,
       restoreDrafts,
     ],
   );

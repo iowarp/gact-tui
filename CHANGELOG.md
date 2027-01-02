@@ -8,6 +8,9 @@ UI aren't tracked.
 
 ### Added
 
+- A document in a script the computer has no font for says so above its PDF: which script, how many
+  characters show as question marks, and a free font to install. Once the font is there, Render
+  again makes the PDF anew and keeps the comments on their words.
 - In CLIO Desktop a shell command in a reply has Run in terminal beside Copy: it opens the
   conversation's terminal and puts the command at the prompt. Enter stays yours. While that
   terminal runs something, in PowerShell and cmd too, the command goes to a new one.
@@ -38,6 +41,8 @@ UI aren't tracked.
 
 ### Fixed
 
+- Download stays in a file's toolbar whatever the length of its title: the title shortens first,
+  then Open, Copy and the other controls move into File actions.
 - A selection sent with a message shows in the message as the composer showed it, "11 selected
   points of 30", with your comment after it when you wrote one. Editing the message or bringing it
   back to the composer has only your own words.

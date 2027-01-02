@@ -2197,6 +2197,10 @@ msgstr "{changes, plural, one {# cambio} other {# cambios}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Se publicó # cambio en {repository}.} other {Se publicaron # cambios en {repository}.}}"
 
+#: src/lib/document-rendition.ts
+msgid "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+msgstr "{characters, plural, one {Falta una fuente para {name}: # carácter aparece como signo de interrogación.} other {Falta una fuente para {name}: # caracteres aparecen como signos de interrogación.}}"
+
 #: src/offline-review.tsx
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr "{childMsgLabel}, {childToolLabel}"
@@ -6632,6 +6636,10 @@ msgstr "Una copia descargada nunca modifica los originales"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
 msgstr "Una expresión de programación de cinco partes: minuto, hora, día del mes, mes y día de la semana. Úsala solo cuando los valores predefinidos no describan el horario que necesitas."
+
+#: src/lib/document-rendition.ts
+msgid "A font for the missing characters is installed now."
+msgstr "Ya hay instalada una fuente para los caracteres que faltan."
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "A fork"
@@ -25058,6 +25066,10 @@ msgstr "Instalar {agentNameType, select, common {el agente} other {{agent}}} {ve
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Instala {agentNameType, select, common {el agente} other {{agent}}} por SSH y conéctate a través de un túnel privado"
 
+#: src/lib/document-rendition.ts
+msgid "Install {font} on the computer {agent} runs on."
+msgstr "Instala {font} en el equipo donde se ejecuta {agent}."
+
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
@@ -40700,6 +40712,10 @@ msgstr "Renderizar"
 msgid "Render (PDF)"
 msgstr "Renderizado (PDF)"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Render again"
+msgstr "Renderizar de nuevo"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Render effective prompt"
 msgstr "Generar la instrucción efectiva"
@@ -40727,6 +40743,10 @@ msgstr "Generando la vista previa del PDF…"
 #: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Representando..."
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Rendering…"
+msgstr "Renderizando…"
 
 #: src/lib/credential-location.ts
 msgid "Renews through this computer"
@@ -49073,6 +49093,10 @@ msgstr "Cambia esta conversación a {name}."
 msgid "Switching…"
 msgstr "Cambiando…"
 
+#: src/lib/document-rendition.ts
+msgid "symbols"
+msgstr "símbolos"
+
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/source-fields.tsx
 msgid "Sync changes both ways"
@@ -50486,6 +50510,10 @@ msgstr "No se pudo convertir el documento"
 #: src/lib/document-rendition.ts
 msgid "The document could not be printed"
 msgstr "No se pudo imprimir el documento"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "The document itself is unchanged."
+msgstr "El documento no ha cambiado."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "The document tools could not be downloaded or set up. Other work is unaffected."

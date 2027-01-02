@@ -50,6 +50,7 @@ import { useDocumentOpenActions, type DocumentOpenTarget } from './document-open
 import { openDocumentTarget } from './document-launch';
 import { isDocumentSourceProfile } from './document-open-policy';
 import { DocumentLacksNotice } from './document-lacks-notice';
+import { RenditionLacksNotice } from './rendition-lacks-notice';
 import { documentPdfFileName, prepareDocumentPdf } from './document-pdf';
 import { DocumentSourceView } from './document-source-view';
 import { WorkingCopyState } from './document-working-copy';
@@ -528,6 +529,19 @@ function ClioDocumentWorkspaceContent({
                         runtimeMissing={runtimeMissing}
                         unavailable={unavailablePreview}
                         pdfName={documentPdfFileName(artifact.name)}
+                        lacksNotice={
+                          needsPdfPreview && pdfPreview.data ? (
+                            <RenditionLacksNotice
+                              onRendered={(pdf) =>
+                                queryClient.setQueryData(pdfOptions.queryKey, pdf)
+                              }
+                              pdf={pdfPreview.data}
+                              scope={scope}
+                              sessionId={artifact.session_id}
+                              sourceId={artifact.id}
+                            />
+                          ) : undefined
+                        }
                         previewPending={
                           needsPdfPreview && (pdfPreview.isPending || pdfPreview.isFetching)
                         }
@@ -638,6 +652,7 @@ function DocumentPreview({
   text,
   unavailable,
   pdfName,
+  lacksNotice,
 }: {
   content?: Uint8Array;
   fallback: ReactNode;
@@ -657,6 +672,8 @@ function DocumentPreview({
   unavailable?: ReactNode;
   /** The PDF's name as people know it, not the rendition's registry key. */
   pdfName?: string;
+  /** Of a PDF made from the document: what it lacks, and the offer to make it again. */
+  lacksNotice?: ReactNode;
 }) {
   const loading = (label: string) => (
     <>
@@ -678,7 +695,7 @@ function DocumentPreview({
       // The viewer owns its own scroll region so it can mount only the pages in
       // view, which needs a bounded box to scroll inside.
       <div className="flex h-full min-h-0 w-full flex-col">
-        <DocumentLacksNotice lacks={manifest} />
+        {lacksNotice ?? <DocumentLacksNotice lacks={manifest} />}
         <div className="min-h-0 flex-1">
           <ClioPdfPreview bytes={content} fit={fit} name={pdfName ?? manifest.name} />
         </div>

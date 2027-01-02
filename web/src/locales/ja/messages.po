@@ -2197,6 +2197,10 @@ msgstr "{changes, plural, one {#件の変更} other {#件の変更}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, other {{repository} に # 件の変更を公開しました。}}"
 
+#: src/lib/document-rendition.ts
+msgid "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+msgstr "{characters, plural, other {{name}のフォントがないため、#文字が疑問符で表示されています。}}"
+
 #: src/offline-review.tsx
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr "{childMsgLabel}、{childToolLabel}"
@@ -6632,6 +6636,10 @@ msgstr "ダウンロードしたコピーで元のファイルが変更される
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
 msgstr "分、時、日、月、曜日の5つの部分からなるスケジュール式です。プリセットで必要なタイミングを表せない場合にのみ使用してください。"
+
+#: src/lib/document-rendition.ts
+msgid "A font for the missing characters is installed now."
+msgstr "表示できなかった文字のフォントがインストールされました。"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "A fork"
@@ -25058,6 +25066,10 @@ msgstr "{agent} {version} をインストール"
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "SSH経由で{agent}をインストールし、プライベートトンネルで接続"
 
+#: src/lib/document-rendition.ts
+msgid "Install {font} on the computer {agent} runs on."
+msgstr "{agent}が動作しているコンピューターに{font}をインストールしてください。"
+
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
@@ -40700,6 +40712,10 @@ msgstr "レンダリング"
 msgid "Render (PDF)"
 msgstr "レンダリング（PDF）"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Render again"
+msgstr "もう一度レンダリング"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Render effective prompt"
 msgstr "有効なプロンプトをレンダリング"
@@ -40727,6 +40743,10 @@ msgstr "PDFプレビューをレンダリング中…"
 #: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "描画中..."
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Rendering…"
+msgstr "レンダリング中…"
 
 #: src/lib/credential-location.ts
 msgid "Renews through this computer"
@@ -49073,6 +49093,10 @@ msgstr "この会話を{name}に切り替えます。"
 msgid "Switching…"
 msgstr "切り替え中…"
 
+#: src/lib/document-rendition.ts
+msgid "symbols"
+msgstr "記号"
+
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/source-fields.tsx
 msgid "Sync changes both ways"
@@ -50486,6 +50510,10 @@ msgstr "ドキュメントを変換できませんでした"
 #: src/lib/document-rendition.ts
 msgid "The document could not be printed"
 msgstr "ドキュメントを印刷できませんでした"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "The document itself is unchanged."
+msgstr "ドキュメント自体は変わっていません。"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "The document tools could not be downloaded or set up. Other work is unaffected."

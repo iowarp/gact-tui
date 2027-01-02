@@ -2197,6 +2197,10 @@ msgstr "{changes, plural, one {# αλλαγή} other {# αλλαγές}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Δημοσιεύτηκε # αλλαγή στο αποθετήριο {repository}.} other {Δημοσιεύτηκαν # αλλαγές στο αποθετήριο {repository}.}}"
 
+#: src/lib/document-rendition.ts
+msgid "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+msgstr "{characters, plural, one {Λείπει γραμματοσειρά για: {name}. # χαρακτήρας εμφανίζεται ως ερωτηματικό.} other {Λείπει γραμματοσειρά για: {name}. # χαρακτήρες εμφανίζονται ως ερωτηματικά.}}"
+
 #: src/offline-review.tsx
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr "{childMsgLabel}, {childToolLabel}"
@@ -6632,6 +6636,10 @@ msgstr "Ένα αντίγραφο που έχει ληφθεί δεν αλλάζ
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
 msgstr "Μια έκφραση χρονοπρογραμματισμού πέντε μερών: λεπτό, ώρα, ημέρα του μήνα, μήνας και ημέρα της εβδομάδας. Χρησιμοποιήστε τη μόνο όταν οι προκαθορισμένες επιλογές δεν περιγράφουν τον χρονισμό που χρειάζεστε."
+
+#: src/lib/document-rendition.ts
+msgid "A font for the missing characters is installed now."
+msgstr "Υπάρχει πλέον εγκατεστημένη γραμματοσειρά για τους χαρακτήρες που λείπουν."
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "A fork"
@@ -25058,6 +25066,10 @@ msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτ
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτορα μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας} other {Εγκατάσταση του πράκτορα {agent} μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας}}"
 
+#: src/lib/document-rendition.ts
+msgid "Install {font} on the computer {agent} runs on."
+msgstr "Εγκαταστήστε {font} στον υπολογιστή όπου εκτελείται: {agent}."
+
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
@@ -40700,6 +40712,10 @@ msgstr "Απόδοση"
 msgid "Render (PDF)"
 msgstr "Απόδοση (PDF)"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Render again"
+msgstr "Νέα απόδοση"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Render effective prompt"
 msgstr "Απόδοση ενεργής προτροπής"
@@ -40727,6 +40743,10 @@ msgstr "Απόδοση προεπισκόπησης PDF…"
 #: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Απόδοση..."
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Rendering…"
+msgstr "Απόδοση…"
 
 #: src/lib/credential-location.ts
 msgid "Renews through this computer"
@@ -49073,6 +49093,10 @@ msgstr "Αλλάζει αυτή τη συνομιλία σε {name}."
 msgid "Switching…"
 msgstr "Εναλλαγή…"
 
+#: src/lib/document-rendition.ts
+msgid "symbols"
+msgstr "σύμβολα"
+
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/source-fields.tsx
 msgid "Sync changes both ways"
@@ -50486,6 +50510,10 @@ msgstr "Δεν ήταν δυνατή η μετατροπή του εγγράφο
 #: src/lib/document-rendition.ts
 msgid "The document could not be printed"
 msgstr "Δεν ήταν δυνατή η εκτύπωση του εγγράφου"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "The document itself is unchanged."
+msgstr "Το ίδιο το έγγραφο δεν άλλαξε."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "The document tools could not be downloaded or set up. Other work is unaffected."

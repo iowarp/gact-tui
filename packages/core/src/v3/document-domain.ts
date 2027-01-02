@@ -65,10 +65,24 @@ export interface DocumentOmission {
   places: string[];
 }
 
-/** What a PDF made from a document lacks. Both lists are empty for any other file. */
+/** A script of a document that no font of the service's computer has. */
+export interface DocumentMissingScript {
+  /** Its name in English, such as `Chinese`; `symbol`, or `other` for what is in none. */
+  script: string;
+  /** How many different characters of it the PDF shows as question marks. */
+  characters: number;
+  /** A free font that has it; empty for `other`. */
+  font: string;
+}
+
+/** What a PDF made from a document lacks. The lists are empty for any other file. */
 export interface DocumentLacks {
   /** Characters no font of the service's computer has; the PDF shows a question mark for each. */
   missing_characters: string[];
+  /** The scripts they are of, the one with the most of them first. */
+  missing_scripts: DocumentMissingScript[];
+  /** A font for one of them was installed since: a PDF made again has what this one lacks. */
+  can_render_again: boolean;
   omitted: DocumentOmission[];
 }
 
