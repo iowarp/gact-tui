@@ -1712,6 +1712,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo conf
 msgid "{agent} couldn't connect to memory storage. Conversations may stop working until it recovers."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo conectarse al almacenamiento de memoria. Es posible que las conversaciones dejen de funcionar hasta que se recupere."
 
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't read one of your files, kept it beside the new one and started without it."
+msgstr ""
+
 #: src/components/clio/local-setup-status.tsx
 msgid "{agent} couldn't start"
 msgstr "{agentNameType, select, common {El agente no pudo iniciarse} other {{agent} no pudo iniciarse}}"
@@ -1915,6 +1919,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} prepara su e
 #: src/lib/plugin-question.ts
 msgid "{agent} proposes “{place}”; you choose."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} propone «{place}»; tú eliges."
+
+#: src/lib/health-messages.ts
+msgid "{agent} read all your files."
+msgstr ""
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -6955,6 +6963,10 @@ msgstr "Hay una versión nueva esperando. Abajo se muestra lo que puede hacer; c
 msgid "A newer live view replaced this one."
 msgstr "Una vista en vivo más reciente reemplazó a esta."
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "A newer version stored these rules. They stay as they are and apply once this version is updated. Until then, actions are decided as if they were not there."
+msgstr ""
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "Una nota para el agente. Al rechazar, se envía como motivo."
@@ -7517,6 +7529,10 @@ msgstr "Acerca de las solicitudes"
 #: src/components/clio/source-review-panel.tsx
 msgid "About reviewed updates"
 msgstr "Acerca de las actualizaciones revisadas"
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "About rules not applied"
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "About run tracking"
@@ -9155,6 +9171,11 @@ msgstr "Todas tus conversaciones"
 msgid "Allow"
 msgstr "Permitir"
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Allow"
+msgstr ""
+
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Allow"
@@ -10314,6 +10335,11 @@ msgstr "Asc"
 msgid "Ask"
 msgstr "Preguntar"
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Ask"
+msgstr ""
+
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
@@ -11462,6 +11488,11 @@ msgstr "Página en blanco"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Block"
 msgstr "Bloquear"
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgctxt "access rule action"
+msgid "Block"
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Block personal or workspace hook scripts and run only hooks deployed by IT."
@@ -17587,6 +17618,10 @@ msgstr "No se pudo quitar {where}"
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
 msgstr "No se pudo eliminar la clave API de ElevenLabs ahora."
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Couldn’t remove the rule."
+msgstr ""
 
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the voice model."
@@ -26014,6 +26049,10 @@ msgstr "Está vacío de forma predeterminada."
 msgid "It is installed while its environment is prepared."
 msgstr "Se instala mientras se prepara su entorno."
 
+#: src/lib/health-messages.ts
+msgid "It is kept as {files}. Correct it and put it back under its old name while {agent} is stopped, or delete it."
+msgstr ""
+
 #: src/lib/plugin-keys.ts
 msgid "It is kept in {agent}’s vault and given to {programs}, which can read it."
 msgstr "Se guarda en la bóveda {agentNameType, select, common {del agente} other {de {agent}}} y se entrega a {programs}, con posibilidad de leerlo."
@@ -33191,6 +33230,10 @@ msgstr "Todavía no permitidas"
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Not answered: {status}"
 msgstr "Sin responder: {status}"
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Not applied"
+msgstr ""
 
 #: src/lib/search-source-status.ts
 msgid "Not approved yet"
@@ -40554,6 +40597,7 @@ msgstr "Falló la eliminación"
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-not-applied-rules.tsx
 #: src/components/clio/settings-peer-dialog.tsx
 #: src/components/clio/settings-peer-row.tsx
 #: src/components/clio/settings-peers.tsx
@@ -40860,6 +40904,11 @@ msgstr "¿Quitar esta regla?"
 #: src/components/clio/ndp-endpoint-actions.tsx
 msgid "Remove this workspace’s saved API connection. Captured files stay in Sources. The remote service and its running streams are not stopped."
 msgstr "Quita la conexión de API guardada de este espacio de trabajo. Los archivos capturados permanecen en las fuentes. El servicio remoto y sus flujos de datos en ejecución no se detienen."
+
+#. placeholder {0}: index + 1
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Remove unapplied rule {0}"
+msgstr ""
 
 #: src/components/clio/environment-table.tsx
 msgid "Remove variable {number}"
@@ -42737,6 +42786,10 @@ msgstr ""
 msgid "Rule not removed"
 msgstr "La regla no se quitó"
 
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Rule removed"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Rule: {lowered}"
 msgstr "Regla: {lowered}"
@@ -42744,6 +42797,10 @@ msgstr "Regla: {lowered}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Rules and reset"
 msgstr "Reglas y restablecimiento"
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Rules not applied"
+msgstr ""
 
 #: src/components/clio/settings-permissions.tsx
 msgid "rules save together"
@@ -56318,6 +56375,10 @@ msgstr "Sin precio (no se indica precio)"
 msgid "Unreachable"
 msgstr "Inaccesible"
 
+#: src/lib/health-integration-title.ts
+msgid "Unreadable files"
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Unregistered {workspace}"
 msgstr "{workspace} no registrado"
@@ -59546,6 +59607,10 @@ msgstr "Escrito por {agentNameType, select, common {el agente} other {{agent}}},
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by {owner}"
 msgstr "Escrito por {owner}"
+
+#: src/components/clio/settings-not-applied-rules.tsx
+msgid "Written by a newer version; not applied here. Not known: {unknown}"
+msgstr ""
 
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by agent"
