@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { writeFonts } from './fonts.mjs';
 import { writePageApi } from './page-api.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -28,6 +29,7 @@ try {
       logLevel: 'error',
       build: { outDir: made },
     });
+  writeFonts(made);
   writePageApi(made);
   if (read(made) !== read(join(root, 'served'))) {
     console.error(

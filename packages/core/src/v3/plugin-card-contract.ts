@@ -93,6 +93,7 @@ export const cardCapabilities = [
   'answer',
   'thinking',
   'send_messages',
+  'save_changes',
 ] as const;
 export type CardCapability = (typeof cardCapabilities)[number];
 

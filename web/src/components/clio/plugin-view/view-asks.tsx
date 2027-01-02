@@ -12,6 +12,7 @@ import {
   SendIcon,
   ShieldAlertIcon,
 } from 'lucide-react';
+import { SaveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type {
   PageCapability,
   ViewAccessRequested,
@@ -211,6 +212,7 @@ const CAPABILITY_ICONS = {
   answer: MessageSquareTextIcon,
   thinking: MessageSquareTextIcon,
   send_messages: SendIcon,
+  save_changes: SaveIcon,
 };
 
 /** The view's page wants to use something its plugin does not list. */

@@ -114,6 +114,8 @@ export interface PageSurroundings {
   onUnsupported?: (message: string) => void;
   /** The person saved files from the page; `opened` is what the open file is now. */
   onSaved: (names: string[], message: string, opened?: OpenedViewFile) => void;
+  /** The page saved this by itself. A message is what the person should know all the same. */
+  onPageSaved: (file: OpenedViewFile, message: string) => void;
   /** The keyboard comes back from the page. */
   onLeave: () => void;
   /** The page is a saved copy in an exported conversation, which had these settings. */
@@ -193,6 +195,7 @@ export class PageSession {
       (save) => this.set({ save }),
       (outcome) => this.bridge.notify('clio/file/proposal', outcome),
       (...saved) => this.around.onSaved(...saved),
+      (...written) => this.around.onPageSaved(...written),
     );
     this.use = new PageAccess(
       repository,
@@ -413,6 +416,15 @@ export class PageSession {
         this.proposals.wasRead(target, version),
       ),
       'clio/file/propose': this.proposals.answer,
+      'clio/file/save': async (asked, call) => {
+        if (!this.use.allowed.includes('save_changes'))
+          throw new ViewProtocolError(
+            'refused',
+            // i18n-ignore: an error for the page's author, in English like the protocol
+            `The person has not let this view save by itself. Ask with clio/allow, or propose the file.`,
+          );
+        return this.proposals.saveNow(asked, call);
+      },
       'tools/call': toolCall(repository, opening, (at) =>
         this.bridge.notify('notifications/progress', at),
       ),

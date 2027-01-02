@@ -114,8 +114,8 @@ export function PageFrame({
         {({ theme }) => (
           <>
             <iframe
-              // Sound, video and its own video on the whole screen: every page may.
-              allow="autoplay *; fullscreen *; picture-in-picture *"
+              // Sound, video on the whole screen, and copying on the person's click: every page may.
+              allow="autoplay *; fullscreen *; picture-in-picture *; clipboard-write *"
               aria-label={title}
               className={EMBED_IFRAME_FILL_CLASS}
               key={page.loads}

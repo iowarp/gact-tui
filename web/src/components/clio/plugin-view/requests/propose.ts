@@ -58,6 +58,8 @@ export class ViewProposals {
      * should know all the same.
      */
     private readonly saved: (names: string[], message: string, opened?: OpenedViewFile) => void,
+    /** The page saved this by itself. */
+    private readonly written: (file: OpenedViewFile, message: string) => void,
   ) {
     if (opening.file) this.wasRead({ kind: 'open' }, opening.file.version);
     for (const { name, version } of opening.companions)
@@ -112,6 +114,22 @@ export class ViewProposals {
     if (isConflict(review)) window.setTimeout(() => this.tellConflict(review), 0);
     return { proposal: review.proposal };
   }
+
+  /**
+   * `clio/file/save`: the page writes the person's edits itself, on the version it read. What it
+   * offered of the file before is in them.
+   */
+  readonly saveNow: PageRequests['clio/file/save'] = async (asked, { signal }) => {
+    try {
+      const { file, message } = await this.repository.saveViewFile(this.opening, asked, signal);
+      this.wasRead(asked.target, file.version);
+      this.written(file, message);
+      const { media_type: mimeType, name, size, version } = file;
+      return { file: { name, mimeType, size, version } };
+    } catch (error) {
+      throw asViewFailure(error);
+    }
+  };
 
   /** The page withdraws what it offered. It knows, so it is not told. */
   withdraw(request: ViewRequestId): void {

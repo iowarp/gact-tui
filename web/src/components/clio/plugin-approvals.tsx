@@ -37,6 +37,8 @@ function capabilitySentence(capability: string): string {
   if (capability === 'thinking')
     return t`To read the agent’s visible thinking in its views as it is written`;
   if (capability === 'send_messages') return t`To send what you say in its views as your message`;
+  if (capability === 'save_changes')
+    return t`To save what you change in its views without you pressing Save`;
   return capability;
 }
 

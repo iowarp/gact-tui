@@ -1,9 +1,11 @@
 import {
+  pageSavedSchema,
   pluginViewerListSchema,
   proposalReviewSchema,
   viewOpeningSchema,
   viewRenewalSchema,
   viewSaveOutcomeSchema,
+  type PageSaved,
   type PluginViewerList,
   type ProposalReview,
   type ViewAccessAnswer,
@@ -181,6 +183,30 @@ export class ViewRepository extends WorkspaceFileRepository {
           mimeType: meta?.header('X-Clio-Media-Type') ?? 'application/octet-stream',
         };
       },
+      signal,
+    });
+  }
+
+  /**
+   * A page saves the person's edits by itself, while the file is still `version`. Fails with
+   * `file_changed` when it is another by now.
+   */
+  public saveViewFile(
+    view: ViewAddress,
+    { target, version, bytes, summary }: ViewParams<'clio/file/save'>,
+    signal?: AbortSignal,
+  ): Promise<PageSaved> {
+    const query = new URLSearchParams({ ...target, summary, size: String(bytes.byteLength) });
+    return this.transport.request({
+      method: 'PUT',
+      path: `${openingPath(view)}/file?${query}`,
+      rawBody: new Uint8Array(bytes),
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        ...(version ? { 'If-Match': `"${version}"` } : {}),
+      },
+      timeoutMs: PROPOSED_FILE_TIMEOUT_MS,
+      decode: (value) => pageSavedSchema.parse(value),
       signal,
     });
   }

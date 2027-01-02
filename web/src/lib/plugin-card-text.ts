@@ -338,6 +338,7 @@ const CAPABILITIES: Record<CardCapability, string> = {
   answer: t`read the agent’s answers as they are written`,
   thinking: t`read the agent’s visible thinking as it is written`,
   send_messages: t`send what you say as your message`,
+  save_changes: t`save what you change in its views without you pressing Save`,
 };
 
 /** A view's title for the person. */

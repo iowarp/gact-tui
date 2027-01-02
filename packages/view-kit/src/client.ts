@@ -73,6 +73,11 @@ export interface EditedFile {
   version?: string;
 }
 
+/** An edited file the page saves itself. It says which version was edited. */
+export interface SavedFile extends EditedFile {
+  version: string;
+}
+
 /**
  * CLIO refused a request or could not answer it. `reason` is for code, the message for a person,
  * and `detail`, when there is one, for you: what in the plugin led to it, and what to do there.
@@ -160,7 +165,7 @@ export interface View {
   readonly companions: readonly ViewFileFacts[];
   /**
    * Whether it works in this opening, so that its control can be left out if not: `'tools/call'`,
-   * `'clio/file/propose'`, `'clio/draft'` and `'clio/listen'` can be off.
+   * `'clio/file/propose'`, `'clio/file/save'`, `'clio/draft'` and `'clio/listen'` can be off.
    */
   offers(request: ViewMethodFrom<'page'>): boolean;
   /** The page has drawn: CLIO takes its loading state away. */
@@ -201,6 +206,19 @@ export interface View {
    * with why). Check `offers('clio/file/propose')` first: it is off for a file that is read-only.
    */
   propose(files: EditedFile[], summary: string, options?: CallOptions): Promise<ProposalOutcome>;
+
+  /**
+   * Saves one edited file now, for an editor that saves as the person works. Answers what the file
+   * is from then on: its `version` is the one you edit next. The person is the author, and the
+   * version before stays.
+   *
+   * It is written only while the file is still `version`. When somebody else wrote it, this throws
+   * `file_changed` and wrote nothing: read the newer file, put the edits into it and save again.
+   * Use it when `context.allowed` has `save_changes`, or after `allow('save_changes')`; the person
+   * can turn it off, and then `propose` is what is left. Check `offers('clio/file/save')` first: a
+   * version that was kept can only be proposed. `bytes` is handed over: keep a copy if you need it.
+   */
+  save(file: SavedFile, summary: string, options?: CallOptions): Promise<ViewFileFacts>;
 
   /**
    * Runs a tool of the plugin, when the person uses the page. `isError` is the tool's own failure,
@@ -600,6 +618,17 @@ export async function connect(handlers: ViewHandlers = {}): Promise<View> {
           resolve(outcome);
         });
       });
+    },
+
+    save: async ({ target = { kind: 'open' }, bytes, version }, summary, options) => {
+      const params = { target, bytes, version, summary };
+      const { file: saved } = await send<ViewResult<'clio/file/save'>>(
+        'clio/file/save',
+        params,
+        options,
+      ).answer;
+      if (target.kind === 'open') file = saved;
+      return saved;
     },
 
     callTool: (name, args = {}, options = {}) =>
