@@ -6408,6 +6408,10 @@ msgid "{view} wants to open a live audio and video connection, and {plugin} does
 msgstr "{view} quiere abrir una conexión de audio y vídeo en directo, y {plugin} no lo declara. {agentNameType, select, common {El agente} other {{agent}}} no puede limitar a dónde va, así que lo que la vista muestra y oye puede enviarse a cualquier equipo."
 
 #: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to save what you change in it as you work, and {plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
 msgstr "{view} quiere ver tu cámara, y {plugin} no lo declara. {agentNameType, select, common {El agente} other {{agent}}} la abre, lo indica encima de la vista mientras está activa y ofrece ahí un interruptor para apagarla."
 
@@ -27544,6 +27548,10 @@ msgstr "¿Permitir que {plugin} lea las respuestas del agente mientras se escrib
 msgid "Let {plugin} read the agent’s visible thinking as it is written?"
 msgstr "¿Permitir que {plugin} lea el razonamiento visible del agente mientras se escribe?"
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} save what you change without you pressing Save?"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} send {method} requests to {host}"
 msgstr "Permitir que {plugin} envíe solicitudes {method} a {host}"
@@ -27619,6 +27627,10 @@ msgstr "Permitir que la vista {view} lea las respuestas del agente mientras se e
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view read the agent’s visible thinking as it is written"
 msgstr "Permitir que la vista {view} lea el razonamiento visible del agente mientras se escribe"
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view save what you change without you pressing Save"
+msgstr ""
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view send what you say as your message"
@@ -43752,6 +43764,10 @@ msgstr "Guardar fuente web"
 msgid "Save what you are writing for later"
 msgstr "Guardar para más tarde lo que estás escribiendo"
 
+#: src/lib/plugin-card-text.ts
+msgid "save what you change in its views without you pressing Save"
+msgstr ""
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "Guardar sustitución del espacio de trabajo"
@@ -54944,6 +54960,10 @@ msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "Leer el razonamiento visible del agente en sus vistas mientras se escribe"
 
 #: src/components/clio/plugin-approvals.tsx
+msgid "To save what you change in its views without you pressing Save"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
 msgstr "Enviar solicitudes {about} a {host}"
 
@@ -58714,6 +58734,14 @@ msgstr "Qué le puedes pedir"
 #: src/lib/workspace-limits.ts
 msgid "What you can do"
 msgstr "Qué puedes hacer"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here is saved as you work"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here waits for you to save it"
+msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"

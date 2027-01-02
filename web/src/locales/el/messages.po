@@ -6408,6 +6408,10 @@ msgid "{view} wants to open a live audio and video connection, and {plugin} does
 msgstr "Η προβολή «{view}» θέλει να ανοίξει ζωντανή σύνδεση ήχου και βίντεο και το πρόσθετο {plugin} δεν το αναφέρει. {agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} δεν μπορεί να περιορίσει πού πηγαίνει, οπότε ό,τι δείχνει και ακούει η προβολή μπορεί να σταλεί σε οποιονδήποτε υπολογιστή."
 
 #: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to save what you change in it as you work, and {plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
 msgstr "Η προβολή «{view}» θέλει να βλέπει την κάμερά σας και το πρόσθετο {plugin} δεν το αναφέρει. {agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} την ανοίγει, δείχνει πάνω από την προβολή πότε είναι ενεργή και έχει εκεί διακόπτη για να την κλείσετε."
 
@@ -27544,6 +27548,10 @@ msgstr "Να επιτραπεί στο πρόσθετο {plugin} να διαβά
 msgid "Let {plugin} read the agent’s visible thinking as it is written?"
 msgstr "Να επιτραπεί στο πρόσθετο {plugin} να διαβάζει την ορατή σκέψη του πράκτορα καθώς γράφεται;"
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} save what you change without you pressing Save?"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} send {method} requests to {host}"
 msgstr "Να επιτραπεί στο πρόσθετο {plugin} η αποστολή αιτημάτων {method} στη διεύθυνση {host}"
@@ -27619,6 +27627,10 @@ msgstr "Να επιτραπεί στην προβολή «{view}» να διαβ
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view read the agent’s visible thinking as it is written"
 msgstr "Να επιτραπεί στην προβολή «{view}» να διαβάζει την ορατή σκέψη του πράκτορα καθώς γράφεται"
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view save what you change without you pressing Save"
+msgstr ""
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view send what you say as your message"
@@ -43752,6 +43764,10 @@ msgstr "Αποθήκευση πηγής ιστού"
 msgid "Save what you are writing for later"
 msgstr "Αποθήκευση όσων γράφετε για αργότερα"
 
+#: src/lib/plugin-card-text.ts
+msgid "save what you change in its views without you pressing Save"
+msgstr ""
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "Αποθήκευση παράκαμψης χώρου εργασίας"
@@ -54944,6 +54960,10 @@ msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "Ανάγνωση της ορατής σκέψης του πράκτορα στις προβολές του καθώς γράφεται"
 
 #: src/components/clio/plugin-approvals.tsx
+msgid "To save what you change in its views without you pressing Save"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
 msgstr "Αποστολή αιτημάτων {about} στη διεύθυνση {host}"
 
@@ -58714,6 +58734,14 @@ msgstr "Τι μπορείτε να του ζητήσετε"
 #: src/lib/workspace-limits.ts
 msgid "What you can do"
 msgstr "Τι μπορείτε να κάνετε"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here is saved as you work"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here waits for you to save it"
+msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"

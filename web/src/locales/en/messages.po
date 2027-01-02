@@ -6407,6 +6407,10 @@ msgid "{view} wants to open a live audio and video connection, and {plugin} does
 msgstr "{view} wants to open a live audio and video connection, and {plugin} does not list it. {agentNameType, select, common {The agent} other {{agent}}} cannot limit where it goes, so what the view shows and hears can be sent to any computer."
 
 #: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to save what you change in it as you work, and {plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself."
+msgstr "{view} wants to save what you change in it as you work, and {plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself."
+
+#: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
 msgstr "{view} wants to see your camera, and {plugin} does not list it. {agentNameType, select, common {The agent} other {{agent}}} opens it, says above the view while it is on, and has a switch there to turn it off."
 
@@ -27543,6 +27547,10 @@ msgstr "Let {plugin} read the agent’s answers as they are written?"
 msgid "Let {plugin} read the agent’s visible thinking as it is written?"
 msgstr "Let {plugin} read the agent’s visible thinking as it is written?"
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} save what you change without you pressing Save?"
+msgstr "Let {plugin} save what you change without you pressing Save?"
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} send {method} requests to {host}"
 msgstr "Let {plugin} send {method} requests to {host}"
@@ -27618,6 +27626,10 @@ msgstr "Let the {view} view read the agent’s answers as they are written"
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view read the agent’s visible thinking as it is written"
 msgstr "Let the {view} view read the agent’s visible thinking as it is written"
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view save what you change without you pressing Save"
+msgstr "Let the {view} view save what you change without you pressing Save"
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view send what you say as your message"
@@ -43751,6 +43763,10 @@ msgstr "Save web source"
 msgid "Save what you are writing for later"
 msgstr "Save what you are writing for later"
 
+#: src/lib/plugin-card-text.ts
+msgid "save what you change in its views without you pressing Save"
+msgstr "save what you change in its views without you pressing Save"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "Save workspace override"
@@ -54943,6 +54959,10 @@ msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "To read the agent’s visible thinking in its views as it is written"
 
 #: src/components/clio/plugin-approvals.tsx
+msgid "To save what you change in its views without you pressing Save"
+msgstr "To save what you change in its views without you pressing Save"
+
+#: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
 msgstr "To send {about} requests to {host}"
 
@@ -58713,6 +58733,14 @@ msgstr "What you can ask it"
 #: src/lib/workspace-limits.ts
 msgid "What you can do"
 msgstr "What you can do"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here is saved as you work"
+msgstr "What you change here is saved as you work"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here waits for you to save it"
+msgstr "What you change here waits for you to save it"
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"

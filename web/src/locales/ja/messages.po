@@ -6408,6 +6408,10 @@ msgid "{view} wants to open a live audio and video connection, and {plugin} does
 msgstr "{view}がライブ音声・ビデオ接続を開こうとしていますが、{plugin}には記載されていません。{agent}は接続先を制限できないため、ビューに表示されるものと聞こえるものが任意のコンピューターに送信される可能性があります。"
 
 #: src/components/clio/plugin-view/capability-question.ts
+msgid "{view} wants to save what you change in it as you work, and {plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself."
+msgstr ""
+
+#: src/components/clio/plugin-view/capability-question.ts
 msgid "{view} wants to see your camera, and {plugin} does not list it. {agent} opens it, says above the view while it is on, and has a switch there to turn it off."
 msgstr "{view}がカメラの映像を見ようとしていますが、{plugin}には記載されていません。カメラは{agent}がオンにし、オンの間はビューの上に表示します。そこにあるスイッチでオフにできます。"
 
@@ -27544,6 +27548,10 @@ msgstr "{plugin}に、書き込み中のエージェントの回答の読み取�
 msgid "Let {plugin} read the agent’s visible thinking as it is written?"
 msgstr "{plugin}に、書き込み中のエージェントの表示された思考の読み取りを許可しますか？"
 
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let {plugin} save what you change without you pressing Save?"
+msgstr ""
+
 #: src/components/clio/plugin-view/host-question.ts
 msgid "Let {plugin} send {method} requests to {host}"
 msgstr "{plugin}に{host}への{method}リクエストの送信を許可"
@@ -27619,6 +27627,10 @@ msgstr "ビュー「{view}」に、書き込み中のエージェントの回答
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view read the agent’s visible thinking as it is written"
 msgstr "ビュー「{view}」に、書き込み中のエージェントの表示された思考の読み取りを許可"
+
+#: src/components/clio/plugin-view/capability-question.ts
+msgid "Let the {view} view save what you change without you pressing Save"
+msgstr ""
 
 #: src/components/clio/plugin-view/capability-question.ts
 msgid "Let the {view} view send what you say as your message"
@@ -43752,6 +43764,10 @@ msgstr "ウェブソースを保存"
 msgid "Save what you are writing for later"
 msgstr "書いている内容を後で使うために保存"
 
+#: src/lib/plugin-card-text.ts
+msgid "save what you change in its views without you pressing Save"
+msgstr ""
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save workspace override"
 msgstr "ワークスペースの上書きを保存"
@@ -54944,6 +54960,10 @@ msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "ビューでの、書き込み中のエージェントの表示された思考の読み取り"
 
 #: src/components/clio/plugin-approvals.tsx
+msgid "To save what you change in its views without you pressing Save"
+msgstr ""
+
+#: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
 msgstr "{host}への{about}リクエストの送信"
 
@@ -58714,6 +58734,14 @@ msgstr "依頼できること"
 #: src/lib/workspace-limits.ts
 msgid "What you can do"
 msgstr "できること"
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here is saved as you work"
+msgstr ""
+
+#: src/components/clio/plugin-view/page-uses.tsx
+msgid "What you change here waits for you to save it"
+msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"
