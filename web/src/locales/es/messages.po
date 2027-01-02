@@ -1105,6 +1105,16 @@ msgstr "{0, plural, one {Se movió # credencial guardada al almacén activo.} ot
 msgid "{0, plural, one {Not now: {agent} works without it and can offer it later.} other {Not now: {agent} works without them and can offer them later.}}"
 msgstr "{0, plural, one {Ahora no: {agent} funciona sin él y puede ofrecerlo más tarde.} other {Ahora no: {agent} funciona sin ellos y puede ofrecerlos más tarde.}}"
 
+#. placeholder {0}: places.length
+#: src/lib/modern-copy.ts
+msgid "{0, plural, one {on # sheet} other {on # sheets}}"
+msgstr ""
+
+#. placeholder {0}: places.length
+#: src/lib/modern-copy.ts
+msgid "{0, plural, one {on # slide} other {on # slides}}"
+msgstr ""
+
 #. placeholder {0}: dependents.length
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
@@ -1633,6 +1643,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede compro
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
 msgstr "{agent} puede usar"
+
+#: src/lib/modern-copy.ts
+msgid "{agent} can read it, not change it."
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can read this, not change it. You can remove the rule in Settings."
@@ -2363,6 +2377,10 @@ msgstr "{count, plural, one {# disponible para sugerir} other {# disponibles par
 msgid "{count, plural, one {# behavior} other {# behaviors}}"
 msgstr "{count, plural, one {# comportamiento} other {# comportamientos}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# button or other control} other {# buttons or other controls}}"
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {# catálogo} other {# catálogos}}"
@@ -2387,6 +2405,10 @@ msgstr "{count, plural, one {# comando} other {# comandos}}"
 #: src/components/clio/comment-review-chip.tsx
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# comentario} other {# comentarios}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# conditional format} other {# conditional formats}}"
+msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count, plural, one {# conversation already running memory creation} other {# conversations already running memory creation}}"
@@ -2428,6 +2450,10 @@ msgstr "{count, plural, one {# día} other {# días}}"
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr "{count, plural, one {# documento} other {# documentos}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# drop-down list} other {# drop-down lists}}"
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# email address} other {# email addresses}}"
 msgstr "{count, plural, one {# dirección de correo} other {# direcciones de correo}}"
@@ -2446,10 +2472,22 @@ msgstr "{count, plural, one {# dato} other {# datos}}"
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# archivo} other {# archivos}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# filter} other {# filters}}"
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr "{count, plural, one {# flujo} other {# flujos}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# form field} other {# form fields}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# formula (its last value is kept)} other {# formulas (their last values are kept)}}"
+msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# government ID} other {# government IDs}}"
@@ -2473,11 +2511,16 @@ msgstr "{count, plural, one {# dirección IP} other {# direcciones IP}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# elemento} other {# elementos}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# label over a chart} other {# labels over charts}}"
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, one {# línea} other {# líneas}}"
 
 #: src/components/clio/knowledge-vault-stats.ts
+#: src/lib/modern-copy.ts
 msgid "{count, plural, one {# link} other {# links}}"
 msgstr "{count, plural, one {# enlace} other {# enlaces}}"
 
@@ -2505,6 +2548,10 @@ msgstr "{count, plural, one {# mensaje} other {# mensajes}}"
 #: src/components/clio/settings-schema-copy.ts
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minuto} other {# minutos}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# named cell style} other {# named cell styles}}"
+msgstr ""
 
 #: src/components/clio/machines/use-machines.ts
 msgid "{count, plural, one {# needs you} other {# need you}}"
@@ -2591,6 +2638,10 @@ msgstr "{count, plural, one {# resultado} other {# resultados}}"
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# fila} other {# filas}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# rule for what a cell accepts} other {# rules for what cells accept}}"
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# section} other {# sections}}"
 msgstr "{count, plural, one {# sección} other {# secciones}}"
@@ -2598,6 +2649,10 @@ msgstr "{count, plural, one {# sección} other {# secciones}}"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
 msgstr "{count, plural, one {# servicio} other {# servicios}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# sheet without cells, such as a chart sheet} other {# sheets without cells, such as chart sheets}}"
+msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
@@ -2625,6 +2680,10 @@ msgstr "{count, plural, one {# flujo de datos} other {# flujos de datos}}"
 msgid "{count, plural, one {# subagent} other {# subagents}}"
 msgstr "{count, plural, one {# subagente} other {# subagentes}}"
 
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# table of contents that updates} other {# tables of contents that update}}"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# task} other {# tasks}}"
 msgstr "{count, plural, one {# tarea} other {# tareas}}"
@@ -2645,6 +2704,14 @@ msgstr "{count, plural, one {# servidor de herramientas} other {# servidores de 
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {# herramienta} other {# herramientas}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# tracked change could not be accepted: deleted words may be ordinary text here.} other {# tracked changes could not be accepted: deleted words may be ordinary text here.}}"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {# tracked change was accepted.} other {# tracked changes were accepted.}}"
+msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# version} other {# versions}}"
@@ -2701,6 +2768,10 @@ msgstr "{count, plural, one {Línea {start}–{end}} other {Líneas {start}–{e
 #: src/components/clio/injection-presentation.ts
 msgid "{count, plural, one {Loaded # tool from {server}} other {Loaded # tools from {server}}}"
 msgstr "{count, plural, one {Se cargó # herramienta de {server}} other {Se cargaron # herramientas de {server}}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {mixed formatting inside # cell} other {mixed formatting inside # cells}}"
+msgstr ""
 
 #: src/components/clio/comment-review-chip.tsx
 msgid "{count, plural, one {Open {label} version {version} with # comment} other {Open {label} version {version} with # comments}}"
@@ -2777,6 +2848,10 @@ msgstr "{count, plural, one {la herramienta {list}} other {las herramientas {lis
 #: src/lib/plugin-card-text.ts
 msgid "{count, plural, one {the tool server {list}} other {the tool servers {list}}}"
 msgstr "{count, plural, one {el servidor de herramientas {list}} other {los servidores de herramientas {list}}}"
+
+#: src/lib/modern-copy.ts
+msgid "{count, plural, one {the words of # text box} other {the words of # text boxes}}"
+msgstr ""
 
 #: src/components/clio/stop-children-dialog.tsx
 msgid "{count, plural, one {This conversation started # task that is still open. Stopping everything cancels it and anything it started; finished results are kept, and you can restart it later.} other {This conversation started # tasks that are still open. Stopping everything cancels them and anything they started; finished results are kept, and you can restart them later.}}"
@@ -3497,6 +3572,10 @@ msgstr "{km} km, {level}: {value}"
 #: src/components/clio/refresh-button.tsx
 msgid "{label} — refreshing"
 msgstr "{label} — actualizando"
+
+#: src/lib/modern-copy.ts
+msgid "{label} ({places})"
+msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/settings-tools-options.ts
@@ -4319,6 +4398,10 @@ msgid "{name} is running from its disk image, so it cannot update itself or keep
 msgstr "{name} se está ejecutando desde su imagen de disco, por lo que no puede actualizarse ni conservar su lugar en el Dock.\n"
 "\n"
 "¿Moverlo a {dest} ahora? {name} se volverá a abrir desde allí."
+
+#: src/components/clio/modern-copy-notice.tsx
+msgid "{name} is saved beside it."
+msgstr ""
 
 #: src/components/clio/provider-actions.ts
 msgid "{name} is signed in but not ready yet. Check it again in a moment."
@@ -6884,6 +6967,10 @@ msgstr "Una ejecución única usa la zona horaria de este dispositivo."
 msgid "A path or pattern"
 msgstr "Una ruta o un patrón"
 
+#: src/lib/modern-copy.ts
+msgid "A permission rule closes this folder to writing."
+msgstr ""
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "Una carpeta de complemento que contenga plugin.json o .claude-plugin/plugin.json."
@@ -9434,6 +9521,10 @@ msgstr "Análisis"
 #: ../packages/view-kit/src/a2ui/a2ui-profile-stack.tsx
 msgid "and {more} more"
 msgstr "y {more} más"
+
+#: src/lib/modern-copy.ts
+msgid "animations"
+msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Announced to the agent"
@@ -14626,6 +14717,7 @@ msgstr "Comentar la selección"
 msgid "Comment threads"
 msgstr "Hilos de comentarios"
 
+#: src/components/clio/comments/comments-elsewhere.tsx
 #: src/components/clio/comments/frame-comments.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -25049,6 +25141,7 @@ msgstr "Revisar"
 
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-operation.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr "Inspeccionar"
@@ -29068,6 +29161,10 @@ msgstr "Perfil de configuración MDM de macOS"
 msgid "macOS session"
 msgstr "Sesión de macOS"
 
+#: src/lib/modern-copy.ts
+msgid "macros"
+msgstr ""
+
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Made by {agent} from its files"
 msgstr "Creado por {agentNameType, select, common {el agente} other {{agent}}} a partir de sus archivos"
@@ -29107,6 +29204,22 @@ msgstr "Procedimiento principal"
 msgid "Maintenance"
 msgstr "Mantenimiento"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Make a modern copy of"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make a PowerPoint copy to edit"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make a Word copy to edit"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Make an Excel copy to edit"
+msgstr ""
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Make central"
 msgstr "Poner en el centro"
@@ -29122,6 +29235,10 @@ msgstr "Genera {modality}"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Making a copy…"
 msgstr "Creando una copia…"
+
+#: src/components/clio/modern-copy-notice.tsx
+msgid "Making the copy…"
+msgstr ""
 
 #: src/lib/document-rendition.ts
 msgid "Making the PDF was stopped at its time limit. Retry, or open the document in another app."
@@ -33148,6 +33265,10 @@ msgstr "sin compilar"
 msgid "Not built yet"
 msgstr "Aún no compilado"
 
+#: src/lib/modern-copy.ts
+msgid "Not carried over from {name}: {parts}."
+msgstr ""
+
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-services-section.tsx
@@ -34202,9 +34323,21 @@ msgstr "Aceptar"
 msgid "Older"
 msgstr "Anteriores"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Older Excel workbook"
+msgstr ""
+
 #: src/routes/activity-page.tsx
 msgid "Older finished and failed tasks are available."
 msgstr "Hay tareas finalizadas y fallidas anteriores disponibles."
+
+#: src/components/clio/document-workspace.tsx
+msgid "Older PowerPoint deck"
+msgstr ""
+
+#: src/components/clio/document-workspace.tsx
+msgid "Older Word document"
+msgstr ""
 
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
@@ -34525,6 +34658,10 @@ msgctxt "verb: tool action"
 msgid "Open"
 msgstr "Abrir"
 
+#: src/components/clio/comments/comment-thread-list.tsx
+msgid "Open “{title}”"
+msgstr ""
+
 #. placeholder {0}: file.path
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "Open {0}"
@@ -34687,6 +34824,7 @@ msgid "Open a conversation to add it to a message"
 msgstr "Abre una conversación para añadirlo a un mensaje"
 
 #: src/components/clio/client-file-view.tsx
+#: src/components/clio/comments/comments-elsewhere.tsx
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Abre una conversación para comentar"
@@ -35024,6 +35162,10 @@ msgstr "Ábrelo en otra aplicación."
 #: src/components/clio/attention-away.ts
 msgid "Open it to recover the run"
 msgstr "Ábrela para recuperar la ejecución"
+
+#: src/components/clio/comments/comment-thread-list.tsx
+msgid "Open its conversation"
+msgstr ""
 
 #: src/components/clio/my-plugin-pane.tsx
 msgid "Open its folder"
@@ -39466,6 +39608,11 @@ msgstr "Reconstruye la caché de instrucciones en la próxima llamada."
 msgid "Recalculate"
 msgstr ""
 
+#: src/components/clio/tool-presentation.ts
+msgctxt "verb: tool action"
+msgid "Recalculate"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Recall"
@@ -40924,6 +41071,7 @@ msgid "Render"
 msgstr "Renderizado"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Render"
 msgstr "Renderizar"
@@ -42581,6 +42729,10 @@ msgstr "Filas por página"
 msgid "Rows to sample"
 msgstr "Filas que muestrear"
 
+#: src/components/clio/document-workspace.tsx
+msgid "RTF document"
+msgstr ""
+
 #: src/components/clio/settings-tools-editor.ts
 msgid "Rule not removed"
 msgstr "La regla no se quitó"
@@ -43418,6 +43570,10 @@ msgstr "Guardar para"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Save host"
 msgstr "Guardar host"
+
+#: src/lib/modern-copy.ts
+msgid "Save it without the password to make a copy."
+msgstr ""
 
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/settings-voice.tsx
@@ -47229,6 +47385,10 @@ msgstr "Deslizar un filtro"
 msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
 msgstr "Desliza ambas costillas triangulares en la esquina interior para reforzar la unión."
 
+#: src/lib/modern-copy.ts
+msgid "slide transitions"
+msgstr ""
+
 #: src/lib/document-rendition.ts
 msgid "slides"
 msgstr "diapositivas"
@@ -47606,7 +47766,9 @@ msgid "Space-separated arguments passed to the command. Use quotes for values wi
 msgstr "Argumentos separados por espacios que se pasan al comando. Usa comillas para valores con espacios."
 
 #. Left out of a PDF made from slides
+#. Left out of a PowerPoint copy
 #: src/lib/document-rendition.ts
+#: src/lib/modern-copy.ts
 msgid "speaker notes"
 msgstr "notas del orador"
 
@@ -49905,6 +50067,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} respondió c
 msgid "The {agent} can't be reached."
 msgstr "No se puede conectar con {agentNameType, select, common {el agente} other {{agent}}}."
 
+#: src/lib/modern-copy.ts
+msgid "The {agent} editor works on Word, Excel and PowerPoint files."
+msgstr ""
+
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} hasn't answered yet."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} aún no ha respondido."
@@ -50656,6 +50822,22 @@ msgstr "Las conversaciones de un espacio de trabajo"
 #: src/components/clio/installed-plugin-scope.tsx
 msgid "The conversations that use it could not be read."
 msgstr "No se pudieron leer las conversaciones que lo usan."
+
+#: src/lib/modern-copy.ts
+msgid "The copy could not be compared with the original, so more may be missing."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "The copy could not be made"
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "The copy could not be saved here"
+msgstr ""
+
+#: src/components/clio/modern-copy-notice.tsx
+msgid "The copy is saved, but its history could not be recorded."
+msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "The copy keeps the skill names declared in its files. Duplicate skill names are rejected. Replacing an individual built-in skill, such as update-models, is not currently supported; adding this copy does not override it."
@@ -51898,6 +52080,10 @@ msgstr "El revisor señaló puntos pendientes en el borrador final, que se inclu
 msgid "The reviewer raised open points on the final draft, which were included with the report."
 msgstr "El revisor señaló puntos pendientes en el borrador final, que se incluyeron en el informe."
 
+#: src/lib/modern-copy.ts
+msgid "the role of title boxes, which are plain text boxes now"
+msgstr ""
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr "No se pudo guardar la ruta"
@@ -51905,6 +52091,10 @@ msgstr "No se pudo guardar la ruta"
 #: src/components/clio/managed-service-inventory.tsx
 msgid "The router connects running model servers; it does not load downloaded files."
 msgstr "El enrutador conecta servidores de modelos en ejecución; no carga archivos descargados."
+
+#: src/lib/modern-copy.ts
+msgid "the rule that only form fields can be filled in"
+msgstr ""
 
 #: src/components/clio/flow-run-card.tsx
 msgid "The run could not be loaded"
@@ -52672,6 +52862,10 @@ msgstr "Se agotó el tiempo para elegir. {unused}"
 #: src/components/clio/turn-timeline.tsx
 msgid "The times could not be read"
 msgstr "No se pudieron leer los tiempos"
+
+#: src/lib/modern-copy.ts
+msgid "the title and author in the file's properties"
+msgstr ""
 
 #: src/lib/peers.ts
 msgid "The token couldn’t be stored securely, so nothing was saved. Check Security in Settings, then try again."
@@ -53602,6 +53796,10 @@ msgstr "Este archivo pertenece a un espacio de trabajo al que esta conversación
 msgid "This file could not be loaded."
 msgstr "No se pudo cargar este archivo."
 
+#: src/lib/modern-copy.ts
+msgid "This file has a password"
+msgstr ""
+
 #: src/components/clio/plugin-code-view.tsx
 msgid "This file is gone in this version."
 msgstr "Este archivo ya no está en esta versión."
@@ -53714,6 +53912,26 @@ msgstr "Esta vista interactiva ya no está en ejecución"
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "Esta invocación se completó sin iniciar otro flujo. El intento anterior es independiente."
+
+#: src/lib/modern-copy.ts
+msgid "This is an older Excel file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an older PowerPoint file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an older Word file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an OpenDocument file."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "This is an RTF file."
+msgstr ""
 
 #: src/components/clio/access-key-dialog.tsx
 msgid "This is not the access key of this {product}."
@@ -55187,6 +55405,18 @@ msgstr "Sigue el linaje de los artefactos."
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Track work in"
 msgstr "Registrar el trabajo en"
+
+#: src/lib/document-rendition.ts
+msgid "tracked changes"
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "Tracked changes could not be applied: deleted words may be ordinary text here."
+msgstr ""
+
+#: src/lib/modern-copy.ts
+msgid "Tracked changes could not be checked: deleted words may be ordinary text here."
+msgstr ""
 
 #: src/components/clio/settings-voice.tsx
 #: src/lib/settings-search-rows.ts
@@ -58601,6 +58831,10 @@ msgstr "¿Qué proveedores de modelos están aprobados para tu organización?"
 #: src/lib/plugin-card-text.ts
 msgid "which tools the agent has"
 msgstr "qué herramientas tiene el agente"
+
+#: src/lib/modern-copy.ts
+msgid "which words each comment is about"
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
