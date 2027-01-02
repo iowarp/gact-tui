@@ -8,6 +8,16 @@ UI aren't tracked.
 
 ### Added
 
+- Export to PDF is in the Download menu of a workspace's Markdown and HTML files too.
+- An HTML file's own tab can be gone back to: it opened the browser again each time.
+- An amount of money or code after a dollar sign is no longer shown as a formula in Markdown.
+- A Markdown file is read with its Mermaid diagrams drawn and the pictures beside it in the
+  workspace shown, where the one was source and the other "Image blocked". Ticked tasks are easy to
+  tell from open ones. Its PDF is the same rendering: formulas, diagrams, tasks and footnotes are
+  drawn and the front matter is left out.
+- A plugin's page is given to the agent as the person has it: an empty or missing picture, a video
+  or an odd character no longer makes it blank, scrolled parts show what is on screen, and fonts
+  of the page's stylesheets are kept. What is left out is said.
 - A document in a script the computer has no font for says so above its PDF: which script, how many
   characters show as question marks, and a free font to install. Once the font is there, Render
   again makes the PDF anew and keeps the comments on their words.

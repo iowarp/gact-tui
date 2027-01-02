@@ -61,6 +61,7 @@ import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FileViewerInformation } from './file-viewer-information';
 import { FrameDownloadButton, FrameOpenButton } from './file-viewer-take';
 import { useOpenTake } from './file-viewer-take-hooks';
+import { DocumentPlaceContext } from './document-place';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
@@ -147,12 +148,13 @@ function ClioDocumentWorkspaceContent({
       !directProfiles.has(manifest.data.profile) &&
       (manifest.data.pdf_rendition_artifact_id || manifest.data.rendition_formats.includes('pdf')),
   );
-  // One immutable rendition is shared by preview, PDF export and native PDF opening.
+  // One immutable rendition is shared by preview, PDF export and native PDF opening. Only a
+  // document shown as its PDF keeps it: one that names other files is asked for at each export.
   // Do not abort conversion when a tab unmounts: reopening joins the same request.
   const pdfOptions = {
     queryKey: queryKeys.key('document-pdf', scope, artifact.id),
     queryFn: () => prepareDocumentPdf(repository, manifest.data, artifact.session_id),
-    staleTime: Infinity,
+    staleTime: needsPdfPreview ? Infinity : 0,
     retry: false as const,
   };
   const preparationRefetchInterval = usePreparationRefetchInterval();
@@ -725,7 +727,13 @@ function DocumentPreview({
     );
   }
   if (manifest.profile === 'markdown' && text !== undefined) {
-    return <FileReadView name={manifest.name} content={text} format="markdown" />;
+    return (
+      <DocumentPlaceContext.Provider
+        value={manifest.path ? { workspaceId: manifest.workspace_id, path: manifest.path } : undefined}
+      >
+        <FileReadView name={manifest.name} content={text} format="markdown" />
+      </DocumentPlaceContext.Provider>
+    );
   }
   if (manifest.profile === 'html-static' && text !== undefined) {
     return (

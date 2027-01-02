@@ -11,6 +11,9 @@ export function documentPdfFileName(sourceName: string): string {
   return `${stem}.pdf`;
 }
 
+/** What is printed with the files it names: only the service can say whether its PDF still holds. */
+const namesFiles = (profile: string) => profile === 'markdown' || profile === 'html-static';
+
 /** Reuse an immutable PDF rendition or convert the original once before opening/exporting. */
 export async function prepareDocumentPdf(
   repository: Pick<ClioRepository, 'documentManifest' | 'createDocumentRendition'>,
@@ -21,7 +24,7 @@ export async function prepareDocumentPdf(
   const pdf =
     source.profile === 'pdf'
       ? source
-      : source.pdf_rendition_artifact_id
+      : source.pdf_rendition_artifact_id && !namesFiles(source.profile)
         ? await repository.documentManifest(source.pdf_rendition_artifact_id)
         : (await repository.createDocumentRendition(source.artifact_id, sessionId)).artifact;
   if (pdf.profile !== 'pdf') throw new Error('The conversion did not produce a PDF.');

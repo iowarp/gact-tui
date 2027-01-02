@@ -306,6 +306,7 @@ function Waiting({
         difference={waiting.difference}
         marketplace={splitReference(file.ref)[0]}
         onChanged={() => undefined}
+        npm={waiting.npm}
         packages={waiting.packages}
         plugin={file.plugin}
         signIns={[]}

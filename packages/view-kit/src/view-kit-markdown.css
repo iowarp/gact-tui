@@ -1,0 +1,12 @@
+/*
+ * What a page with Markdown documents links instead of view-kit-react.css, which it contains:
+ * the same look and tokens, with what the documents need, and how one is printed.
+ */
+@import './view-kit-parts.css';
+@import './markdown/markdown.css';
+@import './markdown/print.css';
+
+@source './react';
+@source './a2ui/document-markdown.ts';
+@source './markdown';
+@source '../node_modules/streamdown/dist/*.js';

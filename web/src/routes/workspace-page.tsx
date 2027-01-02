@@ -60,7 +60,7 @@ import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
 import { useRequestedFlow } from '@/hooks/use-requested-flow';
 import { useContextTargetSelection } from '@/hooks/use-context-target-selection';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
-import { RunInTerminalContext } from '@/lib/run-in-terminal';
+import { RunInTerminalContext } from '@clio/view-kit/markdown/run-in-terminal-context';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';

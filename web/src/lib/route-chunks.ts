@@ -1,4 +1,4 @@
-import { prefetchDeferredChunks } from './deferred-chunk';
+import { prefetchDeferredChunks } from '@clio/view-kit/markdown/deferred-chunk';
 
 /** Lazily loaded route modules, shared by the router and its prefetcher so each loads once. */
 const routeModules = {

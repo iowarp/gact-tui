@@ -1,4 +1,5 @@
 import {
+  type PluginNpm,
   type CardCapability,
   type CardPartKind,
   type CardPoint,
@@ -594,6 +595,11 @@ function phraseOf(line: PluginCardLine): Phrase | undefined {
         'installs',
         t`the Python package ${ph({ package: line.requirement || line.package })}`,
       ];
+    case 'installs_npm':
+      return [
+        'installs',
+        t`the npm package ${ph({ package: `${line.package} ${line.version}` })} and those it needs`,
+      ];
     case 'downloads':
       return ['downloads', downloads(line)];
     case 'requires':
@@ -774,4 +780,19 @@ export function packagesSentence(
         other: `# Python packages, about ${ph({ size: megabytes(bytes) })} to download`,
       })
     : plural(count, { one: '# Python package', other: '# Python packages' });
+}
+
+/** The npm packages a version installs, with where they come from and how much they take. */
+export function npmSentence({ packages, hosts, size_bytes: bytes }: PluginNpm): string {
+  const count = packages.length;
+  const registry = formatList(hosts);
+  return bytes
+    ? plural(count, {
+        one: `# npm package from ${ph({ registry })}, about ${ph({ size: megabytes(bytes) })} on this computer`,
+        other: `# npm packages from ${ph({ registry })}, about ${ph({ size: megabytes(bytes) })} on this computer`,
+      })
+    : plural(count, {
+        one: `# npm package from ${ph({ registry })}`,
+        other: `# npm packages from ${ph({ registry })}`,
+      });
 }

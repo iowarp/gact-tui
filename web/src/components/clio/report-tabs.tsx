@@ -1,5 +1,5 @@
 import type { ToolPresentationBlock } from '@clio/core/v3';
-import { MarkdownText } from '@/components/ai-elements/markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@clio/view-kit/react/tabs';
 import { clioStatusLabel, type ClioStatusValue } from '@clio/view-kit/react/status';
 import { t, ph } from '@lingui/core/macro';

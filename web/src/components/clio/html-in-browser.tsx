@@ -4,6 +4,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { useOpenFileInBrowser } from '@/hooks/use-open-file-in-browser';
 import type { BrowserFileTarget } from '@clio/view-kit/a2ui/browser-page-events';
 import { FileTextView } from './file-text-view';
+import { useRememberedView } from './remembered-view';
 import { t } from '@lingui/core/macro';
 
 /**
@@ -28,7 +29,9 @@ export function HtmlFileInBrowser({
   const open = useOpenFileInBrowser();
   const [opening, setOpening] = useState(false);
   const [failure, setFailure] = useState<string>();
-  const opened = useRef(false);
+  // Once for as long as the tab is open: coming back to it is asking for what it shows.
+  const [opened, setOpened] = useRememberedView(`html-opened:${artifactId ?? path ?? name}`, '');
+  const began = useRef(false);
   const show = useCallback(() => {
     const target: BrowserFileTarget | undefined = artifactId
       ? { artifact_id: artifactId }
@@ -42,10 +45,11 @@ export function HtmlFileInBrowser({
     void open(target, name, setFailure).finally(() => setOpening(false));
   }, [artifactId, name, open, path]);
   useEffect(() => {
-    if (!openOnShow || opened.current) return;
-    opened.current = true;
+    if (!openOnShow || opened || began.current) return;
+    began.current = true;
+    setOpened('yes');
     show();
-  }, [openOnShow, show]);
+  }, [openOnShow, opened, setOpened, show]);
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="html-file-in-browser">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 text-sm">

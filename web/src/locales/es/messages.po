@@ -2510,6 +2510,14 @@ msgstr "{count, plural, one {# minuto} other {# minutos}}"
 msgid "{count, plural, one {# needs you} other {# need you}}"
 msgstr "{count, plural, one {# te necesita} other {# te necesitan}}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
 msgstr "{count, plural, one {# conversación antigua se contabiliza en el modelo que tenía configurado: es anterior al uso por modelo.} other {# conversaciones antiguas se contabilizan en el modelo que tenían configurado: son anteriores al uso por modelo.}}"
@@ -5935,6 +5943,7 @@ msgid "{title}: Technical details"
 msgstr "{title}: Detalles técnicos"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/use-workspace-pdf-export.ts
 msgid "{title}. {detail}"
 msgstr "{title}. {detail}"
 
@@ -18906,6 +18915,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr "Notas de diagnóstico o extracto de error"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18922,6 +18932,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "El diagrama contiene una directiva ejecutable o HTML no compatible"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "No se pudo representar el diagrama"
 
@@ -23209,6 +23220,14 @@ msgstr "Preparándose"
 msgid "Getting the document tools ready…"
 msgstr "Preparando las herramientas de documentos…"
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr "git y gh por HTTPS a repositorios de GitHub"
@@ -24507,6 +24526,10 @@ msgstr "en {path}"
 msgid "In {place}"
 msgstr "En {place}"
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr "En 1 día"
@@ -25025,6 +25048,7 @@ msgid "Inspect"
 msgstr "Revisar"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr "Inspeccionar"
@@ -25650,6 +25674,11 @@ msgstr "interrumpido"
 msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr "interrumpido"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted"
+msgstr ""
 
 #: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -26377,6 +26406,10 @@ msgstr "Su propio índice web; filtra por fecha, sitio y tipo (artículos, notic
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
 msgstr "Sus paquetes"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
+msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its page"
@@ -27274,6 +27307,10 @@ msgstr "Salió porque este agente externo se quitó en Ajustes"
 #: src/lib/plugin-presentation.ts
 msgid "Left because this plugin is no longer installed"
 msgstr "Salió porque este plugin ya no está instalado"
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
 
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
@@ -28377,6 +28414,7 @@ msgstr "Cargando la vista previa del PDF…"
 msgid "Loading peers…"
 msgstr "Cargando agentes externos…"
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr "Cargando la imagen…"
@@ -36706,6 +36744,8 @@ msgstr "eligió la entrada {winner}"
 msgid "Picked profile"
 msgstr "Perfil elegido"
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "Imagen no disponible: {alt}"
@@ -39421,6 +39461,10 @@ msgstr "Recompilar"
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Rebuilds the prompt cache on the next call."
 msgstr "Reconstruye la caché de instrucciones en la próxima llamada."
+
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
+msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
@@ -42664,7 +42708,7 @@ msgstr "No se pudo cargar el historial de ejecuciones"
 msgid "Run in background"
 msgstr "Ejecutar en segundo plano"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr "Ejecutar en el terminal"
 
@@ -51382,6 +51426,10 @@ msgstr "El Markdown de la nota"
 msgid "The notes could not be listed"
 msgstr "No se pudieron listar las notas"
 
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
+
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
 msgstr "El archivo abierto lo menciona, y {plugin} lo necesita para mostrarte lo que hay ahí. Tu respuesta vale para este archivo mientras {agentNameType, select, common {el agente} other {{agent}}} se ejecute."
@@ -53505,6 +53553,10 @@ msgstr "Este derivado se conserva y está disponible para herramientas acotadas,
 msgid "This device"
 msgstr "Este dispositivo"
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr "Esto descarta todos los cambios sin confirmar en este árbol de trabajo aislado. Esta acción no se puede deshacer."
@@ -55563,7 +55615,7 @@ msgstr "Escribe tu respuesta en el cuadro de mensaje de abajo"
 msgid "Type, paste, or browse for a folder"
 msgstr "Escribe, pega o busca una carpeta"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr "Escribe el comando en el terminal. Pulsa Intro allí para ejecutarlo."
 

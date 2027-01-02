@@ -516,6 +516,12 @@ function failureDetail(tool: ToolInvocation): string | undefined {
   if (terminalExit !== undefined && terminalExit !== null && terminalExit !== 0)
     return t`Exited with status ${ph({ code: terminalExit })}`;
   if (getToolStatus(tool) === 'denied') return tool.presentation?.summary?.trim() || undefined;
+  // A partial result says what is missing where it shows the rest.
+  if (
+    getToolStatus(tool) === 'degraded' &&
+    blocks.some((block) => block.severity === 'warning' && block.text?.trim())
+  )
+    return undefined;
   return tool.presentation?.summary?.trim() || t`No failure diagnostic was recorded.`;
 }
 

@@ -2509,6 +2509,14 @@ msgstr ""
 msgid "{count, plural, one {# needs you} other {# need you}}"
 msgstr ""
 
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
 msgstr ""
@@ -5927,6 +5935,7 @@ msgid "{title}: Technical details"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/use-workspace-pdf-export.ts
 msgid "{title}. {detail}"
 msgstr ""
 
@@ -18898,6 +18907,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18914,6 +18924,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr ""
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr ""
 
@@ -23201,6 +23212,14 @@ msgstr ""
 msgid "Getting the document tools ready…"
 msgstr ""
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr ""
@@ -24490,6 +24509,10 @@ msgstr ""
 msgid "In {place}"
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr ""
@@ -25008,6 +25031,7 @@ msgid "Inspect"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr ""
@@ -25631,6 +25655,11 @@ msgstr ""
 
 #: src/components/clio/subagent-card.tsx
 msgctxt "delegate outcome"
+msgid "interrupted"
+msgstr ""
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
 msgid "interrupted"
 msgstr ""
 
@@ -26359,6 +26388,10 @@ msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
 msgstr ""
 
 #: src/components/clio/plugin-card.tsx
@@ -27256,6 +27289,10 @@ msgstr ""
 
 #: src/lib/plugin-presentation.ts
 msgid "Left because this plugin is no longer installed"
+msgstr ""
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
 msgstr ""
 
 #: src/components/clio/behavior-question-card.tsx
@@ -28360,6 +28397,7 @@ msgstr ""
 msgid "Loading peers…"
 msgstr ""
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr ""
@@ -36689,6 +36727,8 @@ msgstr ""
 msgid "Picked profile"
 msgstr ""
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr ""
@@ -39403,6 +39443,10 @@ msgstr ""
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Rebuilds the prompt cache on the next call."
+msgstr ""
+
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -42647,7 +42691,7 @@ msgstr ""
 msgid "Run in background"
 msgstr ""
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr ""
 
@@ -51364,6 +51408,10 @@ msgstr ""
 msgid "The notes could not be listed"
 msgstr ""
 
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
+
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
 msgstr ""
@@ -53487,6 +53535,10 @@ msgstr ""
 msgid "This device"
 msgstr ""
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr ""
@@ -55545,7 +55597,7 @@ msgstr ""
 msgid "Type, paste, or browse for a folder"
 msgstr ""
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr ""
 

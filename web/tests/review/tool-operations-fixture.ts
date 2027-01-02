@@ -2,6 +2,11 @@ import type { Artifact, SubagentRun, ToolInvocation, ToolPresentationBlock } fro
 import modernCopyTools from './fixtures/modern-copy-tools.json';
 import offerPluginTools from './fixtures/offer-plugin-tools.json';
 import { cadBuildTools } from './fixtures/cad-build-tools';
+import {
+  documentLookArtifacts,
+  documentLookArtifactUrls,
+  documentLookTools,
+} from './fixtures/document-look-tools';
 import { partialChangeTools } from './fixtures/partial-change-tools';
 
 // Labelled synthetic tool calls for the tool-operations review page.
@@ -1064,8 +1069,8 @@ export const fixture: {
   artifacts: Record<string, Artifact>;
   artifactUrls: Record<string, string>;
 } = {
-  artifacts: browserAppArtifacts,
-  artifactUrls: browserAppArtifactUrls,
+  artifacts: { ...browserAppArtifacts, ...documentLookArtifacts },
+  artifactUrls: { ...browserAppArtifactUrls, ...documentLookArtifactUrls },
   subagents: {
     build: {
       id: 'build',
@@ -1154,6 +1159,7 @@ export const fixture: {
     },
     ...partialChangeTools,
     ...looks,
+    ...documentLookTools,
     ...scriptTools,
     ...ownTools,
     ...cadBuildTools,

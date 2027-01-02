@@ -30,7 +30,12 @@ import { usePageSession } from './use-page-session';
 import { useOnSaved } from './use-on-saved';
 import { useUnsaved } from './unsaved';
 import { ViewKept, ViewOff, ViewUpdated } from './view-version';
-import { useViewOpening, type OpeningState, type ViewTarget } from './use-view-opening';
+import {
+  useViewOpening,
+  type OpeningState,
+  type PackagesSoFar,
+  type ViewTarget,
+} from './use-view-opening';
 import { ph, t } from '@lingui/core/macro';
 
 export interface PluginViewProps {
@@ -70,11 +75,20 @@ function failureOf(
       return t`It works in a conversation. Open it there once you have sent a message.`;
     case 'view_page_missing':
       return t`The page is missing from the installed plugin. Update the plugin, or install it again.`;
+    case 'view_packages_failed':
+      return t`Its packages could not be installed. ${ph({ why: message })}`;
     case 'view_file_not_found':
       return t`The file is no longer there.`;
     default:
       return message;
   }
+}
+
+/** What a page waits for, in the person's words. */
+function gettingPackages(packages: PackagesSoFar | null): string {
+  return packages
+    ? t`Getting the packages it needs, for the first use on this computer: ${ph({ done: packages.done })} of ${ph({ total: packages.total })}.`
+    : t`Getting the packages it needs, for the first use on this computer.`;
 }
 
 /** Focus what surrounds the page, so that the app's own keys work again. */
@@ -274,7 +288,13 @@ export function PluginView({ onElsewhere, target, title, ...view }: PluginViewPr
   const repository = useRepository();
   const { state, reopen, replace } = useViewOpening(repository, target, useListedView(target));
   if (state.status === 'opening')
-    return <StateView kind="loading" size="viewer" title={t`Opening ${ph({ title })}`} />;
+    return (
+      <StateView kind="loading" size="viewer" title={t`Opening ${ph({ title })}`}>
+        {state.packages === undefined ? null : (
+          <p className="text-menu text-muted-foreground">{gettingPackages(state.packages)}</p>
+        )}
+      </StateView>
+    );
   if (state.status === 'failed') {
     const gone = state.code === 'view_plugin_off' || state.code === 'view_not_found';
     return (
@@ -326,7 +346,9 @@ export function PluginView({ onElsewhere, target, title, ...view }: PluginViewPr
       {kept === 'off' ? (
         <ViewOff detail={offOf(target)} onElsewhere={onElsewhere} opening={opening} />
       ) : null}
-      {resumed === 'updated' ? <ViewUpdated key={`updated ${opening.id}`} opening={opening} /> : null}
+      {resumed === 'updated' ? (
+        <ViewUpdated key={`updated ${opening.id}`} opening={opening} />
+      ) : null}
     </div>
   );
 }

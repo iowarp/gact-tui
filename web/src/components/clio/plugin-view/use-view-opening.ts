@@ -24,8 +24,15 @@ export interface ViewTarget {
   file: ViewFileSource | null;
 }
 
+/** How many of the npm packages a plugin's page needs are there. */
+export interface PackagesSoFar {
+  done: number;
+  total: number;
+}
+
 export type OpeningState =
-  | { status: 'opening' }
+  /** With `packages`, its plugin's npm packages are being installed, for the first use. */
+  | { status: 'opening'; packages?: PackagesSoFar | null }
   | {
       status: 'open';
       opening: ViewOpening;
@@ -48,6 +55,14 @@ export type ViewKeptWhy = 'updated' | 'ended' | 'off';
 
 /** Well within the lease, also where a browser slows a hidden window's timers to one a minute. */
 const RENEW_MS = 30_000;
+/** How often a page whose packages are still being installed is asked for again. */
+const PACKAGES_MS = 1_000;
+
+/** The counts of a refusal; `null` when it has none. */
+function soFar(details: unknown): PackagesSoFar | null {
+  const { done, total } = (details ?? {}) as Partial<PackagesSoFar>;
+  return typeof done === 'number' && typeof total === 'number' ? { done, total } : null;
+}
 
 /**
  * One opening for as long as the view is mounted: opened, renewed, and closed when it goes.
@@ -117,6 +132,25 @@ export function useViewOpening(
         session_id: sessionId,
         file: source,
       });
+    /** Asks again while the packages of its plugin are on their way. What is open stays so. */
+    const requestUntilReady = async () => {
+      let renewed = Date.now();
+      for (;;) {
+        try {
+          return await request();
+        } catch (error) {
+          const waits = error instanceof TransportError && error.code === 'view_packages_preparing';
+          if (!waits || signal.aborted) throw error;
+          if (!opened) setState({ status: 'opening', packages: soFar(error.details) });
+          else if (Date.now() - renewed > RENEW_MS) {
+            renewed = Date.now();
+            await repository.renewView(opened).catch(() => undefined);
+          }
+        }
+        await new Promise((again) => window.setTimeout(again, PACKAGES_MS));
+        signal.throwIfAborted();
+      }
+    };
     const failed = (error: unknown) => {
       close(opened);
       kept = undefined;
@@ -130,7 +164,7 @@ export function useViewOpening(
     const open = async (resumed?: 'updated' | 'reopened') => {
       const before = opened;
       try {
-        const opening = await request();
+        const opening = await requestUntilReady();
         // Asked for by a mount that is gone: it is closed here, not left to its lease.
         if (signal.aborted) return close(opening);
         if (left.current.now) {

@@ -12,12 +12,7 @@ import { MoreIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { renderedFileText, textFileFormat, type TextFileFormat } from '@/lib/file-presentation';
 import { fileFormatLabel } from '@/lib/media-types';
 import { readNotebook } from '@/lib/notebook';
-import { cn } from '@clio/view-kit/react/cn';
-import {
-  DOCUMENT_MARKDOWN_CLASS_NAME,
-  READ_TYPE_SCALE,
-  normalizeConvertedMarkdown,
-} from '@clio/view-kit/a2ui/document-markdown';
+import { DOCUMENT_TEXT_CLASS_NAME, documentParts } from '@clio/view-kit/markdown/document-markdown';
 import { TABLE_SCROLL_CUE_CLASS_NAME, useTableScrollCue } from '@/lib/use-table-scroll-cue';
 import { CodeBlock } from '@clio/view-kit/react/code-block';
 import { Tabs, TabsContent } from '@clio/view-kit/react/tabs';
@@ -314,8 +309,7 @@ export function FileReadView({
   format: 'markdown';
   readingRef?: Ref<HTMLDivElement>;
 }) {
-  const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)(?:\r?\n|$)/.exec(content);
-  const body = frontmatter ? content.slice(frontmatter[0].length) : content;
+  const { metadata, body } = documentParts(content);
   const tables = useRef<HTMLDivElement>(null);
   useTableScrollCue(tables);
   return (
@@ -324,16 +318,16 @@ export function FileReadView({
       viewportProps={{ className: '[&>div]:!block [&>div]:min-w-0 [&>div]:w-full' }}
     >
       <article className="mx-auto min-w-0 w-full max-w-[80ch] px-5 py-4">
-        {frontmatter ? (
+        {metadata === undefined ? null : (
           <details className="mb-3 text-sm">
             <summary className="cursor-pointer text-muted-foreground">{t`Document metadata`}</summary>
-            <CodeBlock code={frontmatter[1]} language="yaml" />
+            <CodeBlock code={metadata} language="yaml" />
           </details>
-        ) : null}
+        )}
         <div ref={readingRef}>
           <div ref={tables} className={TABLE_SCROLL_CUE_CLASS_NAME}>
-            <ContentMarkdown className={cn(DOCUMENT_MARKDOWN_CLASS_NAME, READ_TYPE_SCALE)}>
-              {normalizeConvertedMarkdown(body)}
+            <ContentMarkdown asDocument className={DOCUMENT_TEXT_CLASS_NAME}>
+              {body}
             </ContentMarkdown>
           </div>
         </div>

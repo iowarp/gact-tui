@@ -16,7 +16,7 @@ import {
   useState,
 } from 'react';
 
-import { MarkdownText } from './markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import { Shimmer } from './shimmer';
 import { plural, t } from '@lingui/core/macro';
 

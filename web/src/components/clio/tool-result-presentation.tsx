@@ -30,6 +30,7 @@ import { isProvenanceBlock, shellOutputText } from './tool-result-shared';
 import { linkedMatchRuns } from './tool-result-linked-matches';
 import { ToolOperationSearch } from './tool-operation-search';
 import { WorkspaceFilePresentationBlock } from './tool-result-workspace-file';
+import { WorkspaceImageStrip } from './workspace-image-thumbnail';
 import { ToolTerminalResult } from './tool-terminal-result';
 import { TodoList } from './todo-list';
 import { SkillToolResult } from './skill-tool-result';
@@ -53,6 +54,11 @@ import { t } from '@lingui/core/macro';
 /** The agent's fixed English block labels, said in the reader's language. */
 function blockLabel(label: string): string {
   return label === 'Request failed' ? t`Request failed` : label;
+}
+
+/** A picture of the workspace that a result shows. */
+function isPicture(block: ToolPresentationBlock | undefined): boolean {
+  return block?.type === 'workspace_file' && Boolean(block.media_type?.startsWith('image/'));
 }
 
 /** Render only the declared presentation contract. Raw results stay technical. */
@@ -382,6 +388,26 @@ function ToolResultBody({
             );
           }
           return <PresentationLink key={block.id} block={block} />;
+        }
+        if (isPicture(block) && (isPicture(blocks[index - 1]) || isPicture(blocks[index + 1]))) {
+          if (isPicture(blocks[index - 1])) return null;
+          // Several pages of one document are read side by side, each opening large.
+          const after = blocks.slice(index).findIndex((item) => !isPicture(item));
+          const pictures = blocks.slice(index, after < 0 ? undefined : index + after);
+          return (
+            <div key={block.id} className="min-w-0 px-2 py-1" data-slot="tool-result-pictures">
+              <WorkspaceImageStrip
+                tall
+                workspaceId={block.workspace_id}
+                images={pictures.map((item) => ({
+                  path: item.path ?? '',
+                  mediaType: item.media_type ?? 'image/png',
+                  sha256: item.sha256,
+                  label: item.label,
+                }))}
+              />
+            </div>
+          );
         }
         if (block.type === 'workspace_file') {
           return <WorkspaceFilePresentationBlock block={block} key={block.id} />;

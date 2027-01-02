@@ -254,6 +254,12 @@ const knownLineSchemas = [
     package: z.string().min(1),
     requirement: z.string().default(''),
   }),
+  /** An npm package, for its pages and its Node.js programs; those it needs come along. */
+  z.object({
+    kind: z.literal('installs_npm'),
+    package: z.string().min(1),
+    version: z.string().default(''),
+  }),
   z.object({
     kind: z.literal('downloads'),
     runtime: word,

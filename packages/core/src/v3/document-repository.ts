@@ -151,6 +151,7 @@ const documentManifestSchema = z.object({
   old_file: z.string().default(''),
   made_from: z.string().default(''),
   not_carried_over: z.array(documentLossSchema).default([]),
+  path: optionalString,
   provenance: z.record(z.string(), z.unknown()).default({}),
 });
 export const artifactReviewSchema = z.object({

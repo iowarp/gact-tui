@@ -1,0 +1,52 @@
+/* What Markdown needs beside its own classes, in the app and in a plugin's page. */
+@import 'katex/dist/katex.min.css';
+
+/* A long identifier in inline code (a task handle, a path) wraps instead of
+   running past a phone-width message; inside a table it stays whole and the
+   table scrolls in its frame. */
+[data-streamdown='inline-code'] {
+  overflow-wrap: break-word;
+}
+/* Shared table wrapping contract across chat messages, documents, and markdown panels. */
+[data-streamdown='table'] {
+  hyphens: none;
+  overflow-wrap: break-word;
+}
+[data-streamdown='table-header-cell'] {
+  white-space: normal;
+}
+[data-streamdown='table-cell'] {
+  vertical-align: top;
+}
+[data-streamdown='table-cell']:is([data-code-only], [data-compact-value]) {
+  min-width: 0;
+  white-space: nowrap;
+}
+[data-streamdown='table-cell'][data-prose-cell] {
+  min-width: 14rem;
+}
+/* A task list's boxes: the engine's own disabled box is too faint to tell a tick by. */
+.task-list-item > input[type='checkbox'],
+.task-list-item > p > input[type='checkbox'] {
+  position: relative;
+  appearance: none;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  opacity: 1;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 0.2em;
+  vertical-align: -0.15em;
+}
+.task-list-item input[type='checkbox']:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.task-list-item input[type='checkbox']:checked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary-foreground);
+  clip-path: polygon(18% 52%, 28% 41%, 42% 56%, 72% 21%, 83% 31%, 43% 78%);
+}

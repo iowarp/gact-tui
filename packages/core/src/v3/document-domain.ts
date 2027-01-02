@@ -168,6 +168,8 @@ export interface DocumentManifest extends DocumentLacks {
   /** Of a modern copy: the name of the old file, and what of it is not here. */
   made_from: string;
   not_carried_over: DocumentLoss[];
+  /** Its file in the workspace, which the pictures it names lie beside. */
+  path?: string;
   provenance: Record<string, unknown>;
 }
 

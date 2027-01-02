@@ -2510,6 +2510,14 @@ msgstr "{count, plural, other {#分}}"
 msgid "{count, plural, one {# needs you} other {# need you}}"
 msgstr "{count, plural, other {# 件が対応待ち}}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
 msgstr "{count, plural, one {#件の古い会話は、設定されていたモデルで集計されています。モデル別の使用量が導入される前の会話です。} other {#件の古い会話は、設定されていたモデルで集計されています。モデル別の使用量が導入される前の会話です。}}"
@@ -5935,6 +5943,7 @@ msgid "{title}: Technical details"
 msgstr "{title}: 技術詳細"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/use-workspace-pdf-export.ts
 msgid "{title}. {detail}"
 msgstr "{title}。{detail}"
 
@@ -18906,6 +18915,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr "診断メモまたはエラー抜粋"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18922,6 +18932,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "図にサポートされていない実行可能ディレクティブまたはHTMLディレクティブが含まれています"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "図を描画できませんでした"
 
@@ -23209,6 +23220,14 @@ msgstr "準備中"
 msgid "Getting the document tools ready…"
 msgstr "ドキュメントツールを準備しています…"
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr "GitHub リポジトリへの HTTPS 経由の git および gh"
@@ -24507,6 +24526,10 @@ msgstr "{path}内"
 msgid "In {place}"
 msgstr "{place}内"
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr "1日後"
@@ -25025,6 +25048,7 @@ msgid "Inspect"
 msgstr "確認"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr "調査"
@@ -25650,6 +25674,11 @@ msgstr "中断"
 msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr "中断"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted"
+msgstr ""
 
 #: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -26377,6 +26406,10 @@ msgstr "独自のウェブインデックス。日付、サイト、種類 (論�
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
 msgstr "パッケージ"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
+msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its page"
@@ -27274,6 +27307,10 @@ msgstr "この外部エージェントが設定で削除されたため外れま
 #: src/lib/plugin-presentation.ts
 msgid "Left because this plugin is no longer installed"
 msgstr "このプラグインはインストールされていないため外れました"
+
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
 
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
@@ -28377,6 +28414,7 @@ msgstr "PDFプレビューを読み込み中…"
 msgid "Loading peers…"
 msgstr "外部エージェントを読み込み中…"
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr "画像を読み込んでいます…"
@@ -36706,6 +36744,8 @@ msgstr "エントリー{winner}を選択"
 msgid "Picked profile"
 msgstr "選択したプロファイル"
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "画像を表示できません: {alt}"
@@ -39421,6 +39461,10 @@ msgstr "再ビルド"
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Rebuilds the prompt cache on the next call."
 msgstr "次回の呼び出しでプロンプトキャッシュを再構築します。"
+
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
+msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
@@ -42664,7 +42708,7 @@ msgstr "実行履歴を読み込めませんでした"
 msgid "Run in background"
 msgstr "バックグラウンドで実行"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr "ターミナルで実行"
 
@@ -51382,6 +51426,10 @@ msgstr "ノートのMarkdown"
 msgid "The notes could not be listed"
 msgstr "ノートを一覧表示できませんでした"
 
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
+
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
 msgstr "開いているファイルに記載があり、{plugin}が内容を表示するために必要としています。回答は、{agent}の実行中、このファイルに適用されます。"
@@ -53505,6 +53553,10 @@ msgstr "この派生物は保持されており、範囲が限定されたツー
 msgid "This device"
 msgstr "このデバイス"
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr "この分離ワークツリー内の未コミットの変更をすべて破棄します。この操作は取り消せません。"
@@ -55563,7 +55615,7 @@ msgstr "下の入力欄に回答を入力してください"
 msgid "Type, paste, or browse for a folder"
 msgstr "フォルダーを入力、貼り付け、または参照"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr "ターミナルにコマンドを入力します。実行するにはターミナルでEnterキーを押してください。"
 
