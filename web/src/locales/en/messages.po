@@ -14575,6 +14575,10 @@ msgid "Comment on {optionLabel}"
 msgstr "Comment on {optionLabel}"
 
 #: src/components/clio/composer-annotations.tsx
+msgid "Comment on a file"
+msgstr "Comment on a file"
+
+#: src/components/clio/composer-annotations.tsx
 msgid "Comment on a file view"
 msgstr "Comment on a file view"
 
@@ -40481,6 +40485,10 @@ msgstr "Remove attachment"
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Remove attachment {label}"
 msgstr "Remove attachment {label}"
+
+#: src/components/clio/composer-annotations.tsx
+msgid "Remove comment on a file"
+msgstr "Remove comment on a file"
 
 #: src/components/clio/composer-annotations.tsx
 msgid "Remove comment on a file view"

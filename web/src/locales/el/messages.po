@@ -14576,6 +14576,10 @@ msgid "Comment on {optionLabel}"
 msgstr "Σχόλιο για {optionLabel}"
 
 #: src/components/clio/composer-annotations.tsx
+msgid "Comment on a file"
+msgstr ""
+
+#: src/components/clio/composer-annotations.tsx
 msgid "Comment on a file view"
 msgstr "Σχόλιο σε προβολή αρχείου"
 
@@ -40482,6 +40486,10 @@ msgstr "Αφαίρεση συνημμένου"
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Remove attachment {label}"
 msgstr "Αφαίρεση συνημμένου {label}"
+
+#: src/components/clio/composer-annotations.tsx
+msgid "Remove comment on a file"
+msgstr ""
 
 #: src/components/clio/composer-annotations.tsx
 msgid "Remove comment on a file view"
