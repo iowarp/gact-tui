@@ -2253,6 +2253,10 @@ msgstr "{command} στον υπολογιστή {computer}"
 msgid "{command} was not run"
 msgstr "Η εντολή {command} δεν εκτελέστηκε"
 
+#: src/lib/attachment-summary.ts
+msgid "{comments, plural, one {# comment} other {# comments}}"
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-list-row.tsx
 msgid "{completed} of {total}"
@@ -3101,6 +3105,7 @@ msgid "{files, plural, one {# file, {size}} other {# files, {size}}}"
 msgstr "{files, plural, one {# αρχείο, {size}} other {# αρχεία, {size}}}"
 
 #: src/components/clio/artifact-lineage-graph.tsx
+#: src/lib/attachment-summary.ts
 msgid "{files, plural, one {# file} other {# files}}"
 msgstr "{files, plural, one {# αρχείο} other {# αρχεία}}"
 
@@ -3153,6 +3158,10 @@ msgstr "Συνέχεια ροής {flow}"
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
 msgstr "Εκτέλεση {flow}"
+
+#: src/lib/attachment-summary.ts
+msgid "{folders, plural, one {# folder} other {# folders}}"
+msgstr ""
 
 #: ../packages/view-kit/src/a2ui/a2ui-data-table.tsx
 msgid "{format} (current view)"
@@ -3556,6 +3565,10 @@ msgstr "{label} για το πρόχειρο {draft}"
 msgid "{label} for {name}"
 msgstr "{label} για {name}"
 
+#: src/lib/returned-prompt.ts
+msgid "{label} has changed since you attached it. The agent reads it as it is now."
+msgstr ""
+
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "{label} has nothing to show yet"
@@ -3596,6 +3609,10 @@ msgstr "{label}: δεν διατίθεται"
 #: src/lib/connection.ts
 msgid "{label} is not known on this computer. Remove it and deploy it again to reconnect."
 msgstr "Το μηχάνημα {label} δεν είναι γνωστό σε αυτόν τον υπολογιστή. Αφαιρέστε το και αναπτύξτε το ξανά για επανασύνδεση."
+
+#: src/lib/returned-prompt.ts
+msgid "{label} is not there any more. Only its name came with the text."
+msgstr ""
 
 #: src/lib/html-in-browser.ts
 msgid "{label} is outside the folders this conversation may read, so the browser can't open it."
@@ -3687,6 +3704,10 @@ msgstr "URL {label}"
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "{label} was added. {check}"
 msgstr "Προστέθηκε ο διακομιστής {label}. {check}"
+
+#: src/lib/returned-prompt.ts
+msgid "{label} was deleted from the workspace."
+msgstr ""
 
 #: ../packages/view-kit/src/a2ui/data-filter-popover.tsx
 msgid "{label}, {activeCount} active"
@@ -3825,6 +3846,10 @@ msgstr "Το μηχάνημα «{machine}» διατηρεί τη δική το�
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
 msgstr "μέγεθος {magnitude}"
+
+#: src/lib/returned-prompt.ts
+msgid "{marks, plural, one {The comment on {label} stays on the file. It is not sent again.} other {The # comments on {label} stay on the file. They are not sent again.}}"
+msgstr ""
 
 #: src/components/clio/model-picker-row-label.tsx
 msgid "{matches} models"
@@ -4118,6 +4143,10 @@ msgstr "Ενέργειες {name}"
 msgid "{name} apply configuration"
 msgstr "{name}: εφαρμογή διαμόρφωσης"
 
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} cannot be attached in this conversation."
+msgstr ""
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{name} changed outside {agent}, so the record breaks here. Opens the file."
 msgstr "{agentNameType, select, common {Το αρχείο «{name}» άλλαξε εκτός του πράκτορα, οπότε η καταγραφή διακόπτεται εδώ. Ανοίγει το αρχείο.} other {Το αρχείο «{name}» άλλαξε εκτός {agent}, οπότε η καταγραφή διακόπτεται εδώ. Ανοίγει το αρχείο.}}"
@@ -4174,6 +4203,10 @@ msgstr "Η ενέργεια {name} απέτυχε"
 msgid "{name} failed: {reason}"
 msgstr "Η ενέργεια {name} απέτυχε: {reason}"
 
+#: src/lib/returned-prompt.ts
+msgid "{name} has changed since you marked it. Your comment on it stays as you made it."
+msgstr ""
+
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{name} has no plugins with anything to read here."
 msgstr "Η αγορά πρόσθετων {name} δεν έχει πρόσθετα με κάτι για ανάγνωση εδώ."
@@ -4195,6 +4228,18 @@ msgstr "Εγκατάσταση {name}"
 msgid "{name} is already up to date"
 msgstr "Ήδη ενημερωμένο: {name}"
 
+#: src/lib/kept-attachments.ts
+msgid "{name} is at another service. Attach it again here."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is attached in another workspace. Attach it again in this one."
+msgstr ""
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is in another workspace. Only its name came with the text."
+msgstr ""
+
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr "Ο πόρος «{name}» βρίσκεται στις πηγές αυτού του χώρου εργασίας."
@@ -4211,9 +4256,21 @@ msgstr "Το αρχείο «{name}» δεν είναι πλέον διαθέσι
 msgid "{name} is no longer kept."
 msgstr "Δεν διατηρείται πλέον: {name}."
 
+#: src/lib/kept-attachments.ts
+msgid "{name} is not here any more: its upload had not finished, and it is too large to keep on this computer ({size}). Attach it again."
+msgstr ""
+
+#: src/lib/kept-attachments.ts
+msgid "{name} is not here any more: its upload had not finished, and this computer does not keep it now. Attach it again."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "{name} is not installed on the connected agent."
 msgstr "Ο πάροχος {name} δεν είναι εγκατεστημένος στον συνδεδεμένο πράκτορα."
+
+#: src/lib/returned-prompt.ts
+msgid "{name} is not there any more. Your comment on it stays as you made it."
+msgstr ""
 
 #: src/components/clio/settings-connection.tsx
 msgid "{name} is offline"
@@ -4242,6 +4299,10 @@ msgstr "Η εφαρμογή {name} εκτελείται από την εικόν
 #: src/components/clio/provider-actions.ts
 msgid "{name} is signed in but not ready yet. Check it again in a moment."
 msgstr "Ο πάροχος {name} είναι συνδεδεμένος αλλά δεν είναι ακόμη έτοιμος. Ελέγξτε ξανά σε λίγο."
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} is still being prepared. Save the prompt once it is attached."
+msgstr ""
 
 #: src/components/clio/provider-setup-state.ts
 msgid "{name} isn't installed yet."
@@ -4375,6 +4436,11 @@ msgstr "Επαλήθευση ρύθμισης {name}"
 msgid "{name} view logs"
 msgstr "Προβολή αρχείων καταγραφής {name}"
 
+#: src/lib/kept-attachments.ts
+#: src/lib/returned-prompt.ts
+msgid "{name} was deleted from the workspace."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "{name} was not added"
 msgstr "Δεν προστέθηκε: {name}"
@@ -4386,6 +4452,10 @@ msgstr "Το πρόσθετο {name} δεν προστέθηκε ξανά"
 #: src/components/clio/agent-composition-view.tsx
 msgid "{name} was not removed"
 msgstr "Δεν αφαιρέθηκε: {name}"
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "{name} was not uploaded yet and could not be stored. It comes back with the saved prompt only while this window stays open."
+msgstr ""
 
 #: src/components/clio/plugin-view/view-version.tsx
 msgid "{name} was updated"
@@ -4666,6 +4736,10 @@ msgstr "{percent}% σε χρήση"
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {Έγκριση} other {# εγκρίσεις}}"
+
+#: src/lib/attachment-summary.ts
+msgid "{pictures, plural, one {# picture} other {# pictures}}"
+msgstr ""
 
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
@@ -5714,6 +5788,10 @@ msgstr "Μη διαθέσιμο: {title}"
 #: src/lib/session-export/archive-plugin-view.tsx
 msgid "{title} is not in this export as a view"
 msgstr "Δεν περιλαμβάνεται ως προβολή σε αυτή την εξαγωγή: {title}"
+
+#: src/lib/returned-prompt.ts
+msgid "{title} is not open in this conversation. Your comment on it goes without a picture of the page."
+msgstr ""
 
 #. placeholder {0}: formatList(line.files)
 #: src/lib/plugin-card-text.ts
@@ -11462,6 +11540,10 @@ msgstr "Φέρτε το δικό σας πρόσθετο"
 #: src/components/clio/extension-discover.tsx
 msgid "Bring your own skills"
 msgstr "Φέρτε τις δικές σας δεξιότητες"
+
+#: src/components/clio/composer.tsx
+msgid "Bringing back what was attached…"
+msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
 msgid "Brings {kinds} to this conversation"
@@ -22318,6 +22400,7 @@ msgstr "Εστιασμένο"
 #: src/components/clio/tool-call-details-model.ts
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
+#: src/lib/returned-prompt.ts
 msgid "Folder"
 msgstr "Φάκελος"
 
@@ -27489,6 +27572,7 @@ msgstr "Παραδείγματα συνδεδεμένων δεδομένων"
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/use-source-folder-reference.ts
+#: src/lib/returned-prompt.ts
 msgid "Linked folder"
 msgstr "Συνδεδεμένος φάκελος"
 
@@ -28272,6 +28356,7 @@ msgid "Loading preview"
 msgstr "Φόρτωση προεπισκόπησης"
 
 #: src/components/clio/composer-attachments.tsx
+#: src/hooks/use-service-file.ts
 msgid "Loading preview…"
 msgstr "Φόρτωση προεπισκόπησης…"
 
@@ -33336,10 +33421,6 @@ msgstr "δεν στάλθηκε"
 msgid "Not sent"
 msgstr "Δεν στάλθηκε"
 
-#: src/components/clio/message-edit.tsx
-msgid "Not sent again: {comments}."
-msgstr "Δεν αποστέλλονται ξανά: {comments}."
-
 #: ../packages/view-kit/src/a2ui/a2ui-choice-table.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
@@ -38247,6 +38328,10 @@ msgstr "Ο κλάδος {0} στάλθηκε στο απομακρυσμένο {
 #: ../packages/view-kit/src/page/a2ui-view.tsx
 msgid "Put in the message box"
 msgstr "Προσθήκη στο πεδίο σύνταξης"
+
+#: src/components/clio/composer-returned-notice.tsx
+msgid "Put this notice away"
+msgstr ""
 
 #: src/components/clio/settings-about.tsx
 msgid "Python"
@@ -43561,10 +43646,6 @@ msgstr "Αποθηκευμένη προβολή της υπηρεσίας {servi
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved without a model call"
 msgstr "Αποθηκεύτηκε χωρίς κλήση μοντέλου"
-
-#: src/components/clio/use-composer-prompts.ts
-msgid "Saved without its attachments, which stay here. Find it in Your prompts ({listKeys})."
-msgstr "Αποθηκεύτηκε χωρίς τα συνημμένα της, που παραμένουν εδώ. Θα τη βρείτε στην ενότητα «Οι προτροπές σας» ({listKeys})."
 
 #: src/lib/provider-availability.ts
 msgid "Saved, not verified"
@@ -50295,6 +50376,10 @@ msgstr "Οι εντολές δεν πληκτρολογήθηκαν"
 msgid "The comments could not be sent."
 msgstr "Δεν ήταν δυνατή η αποστολή των σχολίων."
 
+#: src/lib/returned-prompt.ts
+msgid "The comments sent with this message could not be read."
+msgstr ""
+
 #: src/hooks/use-plugin-change.ts
 msgid "The compaction failed"
 msgstr "Η σύμπτυξη απέτυχε"
@@ -50642,6 +50727,10 @@ msgstr "Τα γεγονότα δεν διατηρήθηκαν με αυτό το
 #: src/lib/health-messages.ts
 msgid "The file access rules have a problem, so file tools may not work."
 msgstr "Οι κανόνες πρόσβασης αρχείων έχουν πρόβλημα, οπότε τα εργαλεία αρχείων μπορεί να μη λειτουργούν."
+
+#: src/hooks/use-service-file.ts
+msgid "The file could not be read."
+msgstr ""
 
 #: src/lib/notebook.ts
 msgid "The file has no cells."
@@ -51112,6 +51201,10 @@ msgstr "Δεν ήταν δυνατός ο προσδιορισμός της μο
 msgid "The mesh source is not a registered artifact id."
 msgstr "Η πηγή του πλέγματος δεν είναι καταχωρισμένο αναγνωριστικό τεχνουργήματος."
 
+#: src/lib/returned-prompt.ts
+msgid "The message was kept without the picture of your comment on {title}. What you marked and wrote is still here."
+msgstr ""
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "The messages after that reply are removed from this conversation, including the ones that failed. Files and artifacts already created or edited are kept."
 msgstr "Τα μηνύματα μετά από εκείνη την απάντηση αφαιρούνται από αυτή τη συνομιλία, μαζί με όσα απέτυχαν. Τα αρχεία και τα τεχνουργήματα που έχουν ήδη δημιουργηθεί ή επεξεργαστεί διατηρούνται."
@@ -51334,6 +51427,10 @@ msgstr "Η επιλογή έκλεισε. {unused}"
 msgid "The pick was cancelled. {unused}"
 msgstr "Η επιλογή ακυρώθηκε. {unused}"
 
+#: src/lib/returned-prompt.ts
+msgid "The picture of your comment on {title} is not kept any more. What you marked and wrote is still here."
+msgstr ""
+
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "The plan could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση του σχεδίου."
@@ -51479,6 +51576,10 @@ msgstr "Η προτροπή δεν επέστρεψε κείμενο."
 #: src/components/clio/use-composer-prompts.ts
 msgid "The prompt was not saved"
 msgstr "Η προτροπή δεν αποθηκεύτηκε"
+
+#: src/components/clio/use-composer-prompts.ts
+msgid "The prompt was not saved yet"
+msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The proposed values did not satisfy the schema supplied by the MCP server."
@@ -52574,6 +52675,10 @@ msgstr "Η έκδοση που χρησιμοποιείται τώρα, σε σ�
 msgid "The version you accepted before stays in use until the file is fixed."
 msgstr "Η έκδοση που αποδεχτήκατε πριν παραμένει σε χρήση μέχρι να διορθωθεί το αρχείο."
 
+#: src/lib/returned-prompt.ts
+msgid "the view"
+msgstr ""
+
 #: src/hooks/use-open-view-runtime.ts
 msgid "The view could not be opened: {reason}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της προβολής: {reason}"
@@ -53181,8 +53286,8 @@ msgid "This computer has no stronger sandbox."
 msgstr "Αυτός ο υπολογιστής δεν έχει ισχυρότερο sandbox."
 
 #: src/components/clio/use-composer-prompts.ts
-msgid "This computer refused to store it. Your text is still in the message box."
-msgstr "Αυτός ο υπολογιστής δεν επέτρεψε την αποθήκευσή της. Το κείμενό σας παραμένει στο πεδίο σύνταξης."
+msgid "This computer refused to store it. It is still in the message box."
+msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "this computer's clock"
