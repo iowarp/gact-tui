@@ -22,11 +22,19 @@ export type DocumentAnchorProfile =
   | 'source-map'
   | 'region';
 
+/**
+ * Which text of a file a quote was selected in: the file as it is written, its markup
+ * included, or as a page shows it.
+ */
+export type QuotedText = 'source' | 'rendered';
+
 export interface DocumentAnchor {
   profile: DocumentAnchorProfile;
   exact?: string;
   prefix?: string;
   suffix?: string;
+  /** The text `exact`, `prefix`, `suffix`, `start` and `end` are of. */
+  quoted_from?: QuotedText;
   source_path?: string;
   start?: number;
   end?: number;
