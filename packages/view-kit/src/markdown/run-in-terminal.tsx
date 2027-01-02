@@ -6,10 +6,10 @@ import {
   CodeBlockDownloadButton,
   type CustomRendererProps,
 } from 'streamdown';
-import { NamedTooltip } from '@clio/view-kit/react/icon-button';
-import { TooltipProvider } from '@clio/view-kit/react/tooltip';
-import { RunInTerminalContext } from '@/lib/run-in-terminal';
-import { terminalCommand } from '@/lib/terminal-command';
+import { NamedTooltip } from '../react/icon-button.js';
+import { TooltipProvider } from '../react/tooltip.js';
+import { RunInTerminalContext } from './run-in-terminal-context.js';
+import { terminalCommand } from './terminal-command.js';
 import { t } from '@lingui/core/macro';
 
 /** Puts a block's command at the terminal's prompt; the person presses Enter there. */

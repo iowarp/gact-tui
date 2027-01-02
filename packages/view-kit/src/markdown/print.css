@@ -1,0 +1,56 @@
+/*
+ * A document on paper (`printMarkdown`). It is the reading view's own rendering; here is only
+ * what paper does differently: it is white, it does not scroll, nothing on it can be pressed, and
+ * it ends in pages.
+ */
+@page {
+  margin: 20mm 18mm;
+}
+
+.clio-print {
+  height: auto;
+  background: #fff;
+  overflow: visible;
+
+  /* What a person presses, and the bar that only held it. */
+  button,
+  [data-streamdown='code-block-actions'],
+  [data-streamdown='table-wrapper'] > div:first-child:not(:last-child) {
+    display: none;
+  }
+
+  /* Long lines and wide tables wrap: paper has no other side to scroll to. */
+  [data-streamdown='code-block-body'],
+  [data-streamdown='table-wrapper'] > div {
+    overflow: visible;
+  }
+  [data-streamdown='code-block-body'] :is(pre, code) {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  [data-streamdown='table-cell'] {
+    min-width: 0;
+    white-space: normal;
+  }
+  .katex-display {
+    overflow: visible;
+  }
+
+  /* A code block outside the window keeps its real height (`content-visibility` estimates it). */
+  [data-streamdown='code-block'] {
+    content-visibility: visible !important;
+  }
+
+  /* Where a page ends. */
+  :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  :is(figure, img, tr, .katex-display) {
+    break-inside: avoid;
+  }
+  :is(p, li, blockquote) {
+    orphans: 2;
+    widows: 2;
+  }
+}

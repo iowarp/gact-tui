@@ -2,7 +2,7 @@
 
 import { cn } from '@clio/view-kit/react/cn';
 import type { UIMessage } from 'ai';
-import { MarkdownText } from './markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { memo } from 'react';
 

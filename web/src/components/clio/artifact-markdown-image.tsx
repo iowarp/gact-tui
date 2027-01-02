@@ -2,6 +2,7 @@ import type { Artifact } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useContext, type ComponentProps } from 'react';
 import type { ExtraProps } from 'streamdown';
+import { documentPictureAddress } from '@clio/view-kit/markdown/document-addresses';
 import { useObjectUrl } from '@clio/view-kit/react/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -11,6 +12,9 @@ import { INLINE_PREVIEW_MAX_BYTES } from '@/lib/runtime-limits';
 import { IMMUTABLE_QUERY } from '@clio/view-kit/a2ui/limits';
 import { PresentationNavigation } from './presentation-navigation';
 import { PluginAssetMarkdownImage } from './plugin-asset-markdown-image';
+import { besideDocument, DocumentPlaceContext } from './document-place';
+import { imageMediaType } from './resource-media-types';
+import { useWorkspaceFileIntegrity } from './use-workspace-file-integrity';
 import { ARTIFACT_IMAGE_PATH } from '@/lib/remark-artifact-images';
 import { t, ph } from '@lingui/core/macro';
 
@@ -22,6 +26,8 @@ export function ArtifactMarkdownImage({
   ...props
 }: ComponentProps<'img'> & ExtraProps) {
   const navigation = useContext(PresentationNavigation);
+  const beside = documentPictureAddress(src);
+  if (beside !== undefined) return <DocumentPicture {...props} address={beside} alt={alt} />;
   if (typeof src !== 'string' || !src.startsWith(ARTIFACT_IMAGE_PATH)) {
     return <img {...props} src={src} alt={alt} />;
   }
@@ -39,6 +45,31 @@ export function ArtifactMarkdownImage({
     return <span>{t`Saved image reference unavailable: ${ph({ alt: alt ?? '' })}`}</span>;
   }
   return <RegisteredImage artifact={artifact} alt={alt || artifact.name} />;
+}
+
+/** A picture a document has beside it in the workspace, or in itself (`data:`). */
+function DocumentPicture({
+  address,
+  alt,
+  ...props
+}: Omit<ComponentProps<'img'>, 'src'> & { address: string }) {
+  const place = useContext(DocumentPlaceContext);
+  const inline = address.startsWith('data:image/');
+  const path = place && !inline ? besideDocument(place.path, address) : undefined;
+  const { status, bytes } = useWorkspaceFileIntegrity({
+    workspaceId: place?.workspaceId ?? '',
+    path: path ?? '',
+  });
+  const url = useObjectUrl(bytes, path ? imageMediaType(path) : '');
+  const src = inline ? address : url;
+  if (src) return <img {...props} alt={alt} src={src} />;
+  return (
+    <span className="text-xs text-muted-foreground" role="note">
+      {path && status === 'loading'
+        ? t`Loading picture…`
+        : t`Picture unavailable: ${ph({ alt: alt || address })}`}
+    </span>
+  );
 }
 
 function RegisteredImage({ artifact, alt }: { artifact: Artifact; alt: string }) {

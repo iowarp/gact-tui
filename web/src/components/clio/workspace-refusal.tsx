@@ -4,11 +4,11 @@ import { Button } from '@clio/view-kit/react/button';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { vocab } from '@/lib/brand-vocabulary';
 import { NEW_WORKSPACE_EVENT } from '@/lib/clio-menu-request';
-import { terminalCommand } from '@/lib/terminal-command';
+import { terminalCommand } from '@clio/view-kit/markdown/terminal-command';
 import type { WorkspaceRefusal, WorkspaceRemedy } from '@/lib/workspace-limits';
 import { AskCopyButton } from './ask-code';
 import { EncryptedVaultDialog } from './encrypted-vault-dialog';
-import { RunInTerminalButton } from './run-in-terminal';
+import { RunInTerminalButton } from '@clio/view-kit/markdown/run-in-terminal';
 import { ph, t } from '@lingui/core/macro';
 
 /** A command for the person: Run in terminal on Desktop, as a conversation's blocks, and Copy. */

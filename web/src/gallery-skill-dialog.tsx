@@ -15,7 +15,7 @@ import {
 import { t, ph } from '@lingui/core/macro';
 
 const MarkdownText = lazy(async () => ({
-  default: (await import('@/components/ai-elements/markdown')).MarkdownText,
+  default: (await import('@clio/view-kit/markdown/markdown-text')).MarkdownText,
 }));
 
 type CatalogComponent = {

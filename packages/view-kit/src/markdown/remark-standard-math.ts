@@ -7,7 +7,7 @@ import type {} from 'mdast-util-math';
 import type { Construct, Extension, State, Tokenizer } from 'micromark-util-types';
 import { parseMarkdownIntoBlocks } from 'streamdown';
 import type { Processor } from 'unified';
-import { inlineDollarMath } from './micromark-inline-dollar-math';
+import { inlineDollarMath } from './micromark-inline-dollar-math.js';
 
 declare module 'unified' {
   interface Data {

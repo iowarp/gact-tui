@@ -12,26 +12,28 @@ import {
   useState,
 } from 'react';
 import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
-import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
-import { deferredModule } from '@/lib/deferred-chunk';
-import { TERMINAL_FENCES } from '@/lib/terminal-command';
+import { ExternalLink } from '../a2ui/external-link.js';
+import { deferredModule } from './deferred-chunk.js';
+import { TERMINAL_FENCES } from './terminal-command.js';
 import {
   isCodeOnlyCell,
   isCompactValueCell,
   isProseCell,
   splitHyphenatedTokens,
-} from '@/lib/markdown-cells';
-import { normalizeLiteralStarsInStrong } from '@/lib/markdown-literal-stars';
-import { pendingMathPlugin } from '@/lib/pending-math';
+} from './markdown-cells.js';
+import { normalizeLiteralStarsInStrong } from './markdown-literal-stars.js';
+import { pendingMathPlugin } from './pending-math.js';
 import {
   normalizeMathMarkdown,
   parseMathMarkdownBlocks,
   remarkStandardMath,
-} from '@/lib/remark-standard-math';
-import { hintProps } from '@clio/view-kit/react/hover-hint';
-import { cn } from '@clio/view-kit/react/cn';
-import { ShellCodeBlock } from '@/components/clio/run-in-terminal';
-import { markdownCode } from './markdown-code';
+} from './remark-standard-math.js';
+import { hintProps } from '../react/hover-hint.js';
+import { cn } from '../react/cn.js';
+import { documentRehypePlugins } from './document-addresses.js';
+import { DocumentDiagram } from './document-diagram.js';
+import { ShellCodeBlock } from './run-in-terminal.js';
+import { markdownCode } from './markdown-code.js';
 
 type MathPlugin = typeof import('@streamdown/math').math;
 
@@ -45,10 +47,20 @@ const basePlugins = {
   code: markdownCode,
   renderers: [{ component: ShellCodeBlock, language: [...TERMINAL_FENCES] }],
 };
+/** A document has its diagrams in the text; a message's are shown as what the agent wrote. */
+const documentPlugins = {
+  ...basePlugins,
+  renderers: [...basePlugins.renderers, { component: DocumentDiagram, language: ['mermaid'] }],
+};
 const pendingPlugins = { ...basePlugins, math: pendingMathPlugin };
-let mathPlugins: (typeof basePlugins & { math: MathPlugin }) | undefined;
+const pendingDocumentPlugins = { ...documentPlugins, math: pendingMathPlugin };
+type MathPlugins = typeof basePlugins & { math: MathPlugin };
+let mathPlugins: { text: MathPlugins; document: MathPlugins } | undefined;
 
-function useMathPlugins(needed: boolean) {
+/** Load what draws formulas, for a page that is finished only once they are drawn. */
+export const loadMath = (): Promise<MathPlugin> => mathChunk.load();
+
+function useMathPlugins(needed: boolean, asDocument: boolean) {
   const [math, setMath] = useState(() => mathChunk.loaded());
   useEffect(() => {
     if (!needed || math) return;
@@ -63,9 +75,9 @@ function useMathPlugins(needed: boolean) {
       current = false;
     };
   }, [needed, math]);
-  if (!math) return pendingPlugins;
-  mathPlugins ??= { ...basePlugins, math };
-  return mathPlugins;
+  if (!math) return asDocument ? pendingDocumentPlugins : pendingPlugins;
+  mathPlugins ??= { text: { ...basePlugins, math }, document: { ...documentPlugins, math } };
+  return asDocument ? mathPlugins.document : mathPlugins.text;
 }
 
 /**
@@ -241,18 +253,26 @@ function MarkdownOrderedList({
   );
 }
 
+/**
+ * CLIO's Markdown, in messages, documents and prints. `asDocument` draws it as a file a person
+ * reads: with its diagrams, and with the pictures beside it (see `documentPictureAddress`).
+ */
 export function MarkdownText({
+  asDocument = false,
   components,
   isAnimating = false,
   parseIncompleteMarkdown,
   remarkPlugins,
   ...props
-}: ComponentProps<typeof Streamdown>) {
+}: ComponentProps<typeof Streamdown> & { asDocument?: boolean }) {
   const markdown =
     typeof props.children === 'string'
       ? normalizeLiteralStarsInStrong(normalizeMathMarkdown(props.children))
       : props.children;
-  const plugins = useMathPlugins(typeof markdown !== 'string' || MATH_SYNTAX.test(markdown));
+  const plugins = useMathPlugins(
+    typeof markdown !== 'string' || MATH_SYNTAX.test(markdown),
+    asDocument,
+  );
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -284,7 +304,7 @@ export function MarkdownText({
     <div className="contents" ref={rootRef}>
       <Streamdown
         // Streamdown memoises blocks by content, so math arriving needs one remount.
-        key={plugins === pendingPlugins ? 'pending' : 'math'}
+        key={plugins.math === pendingMathPlugin ? 'pending' : 'math'}
         components={{ ...streamdownComponents, ...components }}
         isAnimating={isAnimating}
         // Only run Streamdown's incomplete-markdown repair (remend) while a
@@ -298,6 +318,7 @@ export function MarkdownText({
           ...(remarkPlugins ?? Object.values(defaultRemarkPlugins)),
           remarkStandardMath,
         ]}
+        {...(asDocument ? { rehypePlugins: documentRehypePlugins } : {})}
         {...props}
       >
         {markdown}

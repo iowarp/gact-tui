@@ -270,6 +270,9 @@ const createRawTokens = (code: string): TokenizedCode => ({
   ),
 });
 
+/** Whether code on the page still waits for its colours. */
+export const isHighlighting = (): boolean => subscribers.size > 0;
+
 // Synchronous highlight with callback for async results
 export const highlightCode = (
   code: string,

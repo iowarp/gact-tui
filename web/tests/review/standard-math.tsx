@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import '../../src/index.css';
 import '../../src/lib/shortcuts/view-kit';
-import { MarkdownText } from '../../src/components/ai-elements/markdown';
+import { MarkdownText } from '@clio/view-kit/markdown/markdown-text';
 import { ContentMarkdown } from '../../src/components/clio/content-markdown';
 
 const savedResponse = String.raw`For an incompressible Newtonian fluid, the Navier–Stokes momentum equation is
