@@ -24508,6 +24508,10 @@ msgstr "in {path}"
 msgid "In {place}"
 msgstr "In {place}"
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr "in {product}’s own browser"
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr "In 1 day"
@@ -25026,6 +25030,7 @@ msgid "Inspect"
 msgstr "Inspect"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr "Inspect"
@@ -25649,6 +25654,11 @@ msgstr "interrupted"
 
 #: src/components/clio/subagent-card.tsx
 msgctxt "delegate outcome"
+msgid "interrupted"
+msgstr "interrupted"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
 msgid "interrupted"
 msgstr "interrupted"
 
@@ -39425,6 +39435,10 @@ msgstr "Rebuild"
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Rebuilds the prompt cache on the next call."
 msgstr "Rebuilds the prompt cache on the next call."
+
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
+msgstr "Recalculate"
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"

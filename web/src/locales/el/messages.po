@@ -24509,6 +24509,10 @@ msgstr "σε {path}"
 msgid "In {place}"
 msgstr "Σε {place}"
 
+#: src/components/clio/tool-operation.ts
+msgid "in {product}’s own browser"
+msgstr ""
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "In 1 day"
 msgstr "Σε 1 ημέρα"
@@ -25027,6 +25031,7 @@ msgid "Inspect"
 msgstr "Έλεγχος"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-operation.ts
 msgctxt "verb: tool action"
 msgid "Inspect"
 msgstr "Εξέταση"
@@ -25652,6 +25657,11 @@ msgstr "διακόπηκε"
 msgctxt "delegate outcome"
 msgid "interrupted"
 msgstr "διακόπηκε"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted"
+msgstr ""
 
 #: ../packages/view-kit/src/react/status.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -39426,6 +39436,10 @@ msgstr "Νέα μεταγλώττιση"
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Rebuilds the prompt cache on the next call."
 msgstr "Αναδημιουργεί την κρυφή μνήμη προτροπών στην επόμενη κλήση."
+
+#: src/components/clio/tool-operation.ts
+msgid "Recalculate"
+msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
