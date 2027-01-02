@@ -60,6 +60,7 @@ import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FileViewerInformation } from './file-viewer-information';
 import { FrameDownloadButton, FrameOpenButton } from './file-viewer-take';
 import { useOpenTake } from './file-viewer-take-hooks';
+import { DocumentPlaceContext } from './document-place';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
@@ -703,7 +704,13 @@ function DocumentPreview({
     );
   }
   if (manifest.profile === 'markdown' && text !== undefined) {
-    return <FileReadView name={manifest.name} content={text} format="markdown" />;
+    return (
+      <DocumentPlaceContext.Provider
+        value={manifest.path ? { workspaceId: manifest.workspace_id, path: manifest.path } : undefined}
+      >
+        <FileReadView name={manifest.name} content={text} format="markdown" />
+      </DocumentPlaceContext.Provider>
+    );
   }
   if (manifest.profile === 'html-static' && text !== undefined) {
     return (

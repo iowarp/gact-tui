@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MermaidConfig } from './mermaid.js';
+import type { MermaidConfig } from '../diagram-drawing.js';
 import { Mermaid } from './mermaid.js';
 import { ZoomPan } from './zoom-pan.js';
 import { sanitizeMermaidSvg } from '../mermaid-security.js';

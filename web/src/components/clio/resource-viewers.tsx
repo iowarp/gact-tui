@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { connectionScope } from '@/lib/connection-scope';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 
+import { artifactPlace, DocumentPlaceContext } from './document-place';
 import { FileTextView } from './file-text-view';
 import {
   fileName,
@@ -350,12 +351,14 @@ function ArtifactFileView({
           openOnShow
         />
       ) : isMarkdownArtifact(resolvedMediaType, artifact.name) ? (
-        <FileTextView
-          name={artifact.name}
-          content={textData.content}
-          mediaType={resolvedMediaType}
-          format="markdown"
-        />
+        <DocumentPlaceContext.Provider value={artifactPlace(artifact)}>
+          <FileTextView
+            name={artifact.name}
+            content={textData.content}
+            mediaType={resolvedMediaType}
+            format="markdown"
+          />
+        </DocumentPlaceContext.Provider>
       ) : (
         <ArtifactVersionComments artifact={effectiveArtifact} onOpenVersion={openVersion} text>
           <FileTextView

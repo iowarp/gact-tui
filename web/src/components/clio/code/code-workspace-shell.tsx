@@ -61,7 +61,7 @@ import { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
-import { RunInTerminalContext } from '@/lib/run-in-terminal';
+import { RunInTerminalContext } from '@clio/view-kit/markdown/run-in-terminal-context';
 import { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';

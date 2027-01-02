@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { terminalCommand } from './terminal-command';
+import { terminalCommand } from '@clio/view-kit/markdown/terminal-command';
 
 /** What reaches a person's own shell: a wrong character here is a command they did not read. */
 describe('the text a fence types into a terminal', () => {

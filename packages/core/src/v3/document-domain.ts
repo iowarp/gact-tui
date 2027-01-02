@@ -107,6 +107,8 @@ export interface DocumentManifest extends DocumentLacks {
   native_open: boolean;
   rendition_formats: string[];
   pdf_rendition_artifact_id?: string;
+  /** Its file in the workspace, which the pictures it names lie beside. */
+  path?: string;
   provenance: Record<string, unknown>;
 }
 

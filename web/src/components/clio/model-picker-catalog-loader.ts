@@ -1,4 +1,4 @@
-import { deferredModule } from '@/lib/deferred-chunk';
+import { deferredModule } from '@clio/view-kit/markdown/deferred-chunk';
 
 /**
  * The cascader (and Base UI under it) stays out of the initial bundle: it loads

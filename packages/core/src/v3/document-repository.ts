@@ -133,6 +133,7 @@ const documentManifestSchema = z.object({
   native_open: z.boolean(),
   rendition_formats: z.array(z.string()).default([]),
   pdf_rendition_artifact_id: optionalString,
+  path: optionalString,
   provenance: z.record(z.string(), z.unknown()).default({}),
 });
 export const artifactReviewSchema = z.object({

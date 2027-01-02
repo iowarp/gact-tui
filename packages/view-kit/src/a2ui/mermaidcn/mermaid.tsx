@@ -2,41 +2,12 @@
 
 import * as React from 'react';
 import { cn } from '../../react/cn.js';
-import { renderPeleDiagram } from '../diagram-renderer.js';
-import { sanitizeMermaidSvg } from '../mermaid-security.js';
+import { drawDiagram, type MermaidConfig } from '../diagram-drawing.js';
 import { t } from '@lingui/core/macro';
 
 /* -------------------------------------------------------------------------------------------------
  * Types
  * -----------------------------------------------------------------------------------------------*/
-
-export type MermaidTheme = 'default' | 'dark' | 'forest' | 'neutral' | 'base';
-
-export interface MermaidConfig {
-  maxWidth?: number;
-  theme?: MermaidTheme;
-  darkMode?: boolean;
-  htmlLabels?: boolean;
-  look?: 'classic' | 'handdrawn';
-  themeVariables?: Record<string, string>;
-  flowchart?: {
-    curve?: 'linear' | 'cardinal';
-    padding?: number;
-    htmlLabels?: boolean;
-  };
-  sequence?: {
-    diagramMarginX?: number;
-    diagramMarginY?: number;
-    actorMargin?: number;
-    width?: number;
-    height?: number;
-    boxMargin?: number;
-    useMaxWidth?: boolean;
-  };
-  fontFamily?: string;
-  fontSize?: number;
-  logLevel?: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
-}
 
 export interface MermaidProps {
   chart: string;
@@ -94,97 +65,19 @@ function useMermaid({
       setError(null);
 
       try {
-        const parsedConfig: MermaidConfig = JSON.parse(configString);
-        const peleSvg = await renderPeleDiagram(
+        // Mermaid needs a place in the page to measure text in; its output goes through the
+        // sanitizer before it is shown.
+        const safeSvg = await drawDiagram(
           debouncedChart.trim(),
-          `diagram-${id}`,
-          parsedConfig.maxWidth,
+          id,
+          JSON.parse(configString) as MermaidConfig,
+          () => (isCancelled ? null : renderRef.current),
         );
-        if (isCancelled) return;
-        if (peleSvg) {
-          setSvg(peleSvg);
-          setStatus('success');
-          return;
-        }
-        // Dynamic import to keep bundle size small
-        const mermaid = (await import('mermaid')).default;
-
-        if (isCancelled) return;
-
-        // The caller passes the app theme's colors as themeVariables on `base`.
-        const explicitTheme = parsedConfig.theme;
-        const resolvedMermaidTheme =
-          (!explicitTheme || explicitTheme === 'default') && parsedConfig.darkMode
-            ? 'dark'
-            : (explicitTheme ?? 'default');
-
-        // Initialize Mermaid
-        // Note: startOnLoad must be false so we can manually render
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: resolvedMermaidTheme,
-          themeVariables: parsedConfig.themeVariables,
-          look: parsedConfig.look === 'handdrawn' ? 'handDrawn' : 'classic',
-          // Mermaid 12 lays out flowchart, state, class and ER diagrams with ELK by
-          // default; keep the Dagre layout the diagram regions and exports expect.
-          layout: 'dagre',
-          // Mermaid 11 gives this root-level setting precedence over the
-          // deprecated flowchart option. SVG text labels also rasterize
-          // reliably in the shared zoom/pan canvas.
-          htmlLabels: parsedConfig.htmlLabels ?? parsedConfig.flowchart?.htmlLabels ?? false,
-          flowchart: {
-            htmlLabels: parsedConfig.flowchart?.htmlLabels ?? false,
-            ...(parsedConfig.flowchart?.padding != null
-              ? { padding: parsedConfig.flowchart.padding }
-              : {}),
-          },
-          sequence: parsedConfig.sequence,
-          // i18n-ignore: CSS font stack
-          fontFamily: parsedConfig.fontFamily ?? 'Inter, sans-serif',
-          fontSize: parsedConfig.fontSize ?? 14,
-          logLevel: parsedConfig.logLevel ?? 'error',
-          securityLevel: 'strict',
-          // Diagram front matter and directives may not change these. themeCSS and the font
-          // settings are written into the drawing's stylesheet, the rest widen what reaches it.
-          secure: [
-            'secure',
-            'securityLevel',
-            'startOnLoad',
-            'maxTextSize',
-            'suppressErrorRendering',
-            'maxEdges',
-            'themeCSS',
-            'fontFamily',
-            'altFontFamily',
-            'htmlLabels',
-            'dompurifyConfig',
-          ],
-        });
-
-        // Ensure we have a DOM node for calculation
-        if (!renderRef.current) return;
-        renderRef.current.innerHTML = '';
-
-        // Generate unique ID for this specific render cycle
-        const uniqueId = `mermaid-${id}-${Date.now()}`;
-
-        // Render
-        // We pass the ref as the container so Mermaid can calculate dimensions accurately
-        const { svg: svgOutput } = await mermaid.render(
-          uniqueId,
-          debouncedChart.trim(),
-          renderRef.current,
-        );
-
-        // Mermaid's output goes into this document: only the sanitized drawing may.
-        // Invalid SVG (markup that escapes the <svg>) throws and shows as a render error.
-        const safeSvg = new XMLSerializer().serializeToString(sanitizeMermaidSvg(svgOutput));
+        if (safeSvg === undefined) return;
 
         if (!isCancelled) {
           setSvg(safeSvg);
           setStatus('success');
-          // Clean up the calculation node to free memory
-          renderRef.current.innerHTML = '';
         }
       } catch (err) {
         if (!isCancelled) {

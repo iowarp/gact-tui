@@ -18906,6 +18906,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr "Σημειώσεις διάγνωσης ή απόσπασμα σφάλματος"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18922,6 +18923,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "Το διάγραμμα περιέχει μη υποστηριζόμενη εκτελέσιμη οδηγία ή οδηγία HTML"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "Δεν ήταν δυνατή η απόδοση του διαγράμματος"
 
@@ -28377,6 +28379,7 @@ msgstr "Φόρτωση προεπισκόπησης PDF…"
 msgid "Loading peers…"
 msgstr "Φόρτωση εξωτερικών πρακτόρων…"
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr "Φόρτωση εικόνας…"
@@ -36706,6 +36709,8 @@ msgstr "επέλεξε την καταχώριση {winner}"
 msgid "Picked profile"
 msgstr "Επιλεγμένο προφίλ"
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "Η εικόνα δεν είναι διαθέσιμη: {alt}"
@@ -42664,7 +42669,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού
 msgid "Run in background"
 msgstr "Εκτέλεση στο παρασκήνιο"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr "Εκτέλεση στο τερματικό"
 
@@ -53505,6 +53510,10 @@ msgstr "Αυτό το παράγωγο διατηρείται και είναι 
 msgid "This device"
 msgstr "Αυτή η συσκευή"
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr "Αυτό θα απορρίψει όλες τις μη καταχωρισμένες αλλαγές σε αυτό το απομονωμένο δέντρο εργασίας. Η ενέργεια δεν μπορεί να αναιρεθεί."
@@ -55563,7 +55572,7 @@ msgstr "Πληκτρολογήστε την απάντησή σας στο πε�
 msgid "Type, paste, or browse for a folder"
 msgstr "Πληκτρολογήστε, επικολλήστε ή αναζητήστε έναν φάκελο"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr "Πληκτρολογεί την εντολή στο τερματικό. Πατήστε Enter εκεί για να εκτελεστεί."
 

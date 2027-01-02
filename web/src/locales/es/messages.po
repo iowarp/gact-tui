@@ -18906,6 +18906,7 @@ msgid "Diagnostic notes or error excerpt"
 msgstr "Notas de diagnóstico o extracto de error"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/viewer-registry.ts
@@ -18922,6 +18923,7 @@ msgid "Diagram contains an unsupported executable or HTML directive"
 msgstr "El diagrama contiene una directiva ejecutable o HTML no compatible"
 
 #: ../packages/view-kit/src/a2ui/mermaid-diagram.tsx
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
 msgid "Diagram could not be rendered"
 msgstr "No se pudo representar el diagrama"
 
@@ -28377,6 +28379,7 @@ msgstr "Cargando la vista previa del PDF…"
 msgid "Loading peers…"
 msgstr "Cargando agentes externos…"
 
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Loading picture…"
 msgstr "Cargando la imagen…"
@@ -36706,6 +36709,8 @@ msgstr "eligió la entrada {winner}"
 msgid "Picked profile"
 msgstr "Perfil elegido"
 
+#: ../packages/view-kit/src/markdown/document-markdown.tsx
+#: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "Imagen no disponible: {alt}"
@@ -42664,7 +42669,7 @@ msgstr "No se pudo cargar el historial de ejecuciones"
 msgid "Run in background"
 msgstr "Ejecutar en segundo plano"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Run in terminal"
 msgstr "Ejecutar en el terminal"
 
@@ -53505,6 +53510,10 @@ msgstr "Este derivado se conserva y está disponible para herramientas acotadas,
 msgid "This device"
 msgstr "Este dispositivo"
 
+#: ../packages/view-kit/src/markdown/document-diagram.tsx
+msgid "This diagram could not be drawn: {reason}"
+msgstr ""
+
 #: src/components/clio/code/code-diff-inspector.tsx
 msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
 msgstr "Esto descarta todos los cambios sin confirmar en este árbol de trabajo aislado. Esta acción no se puede deshacer."
@@ -55563,7 +55572,7 @@ msgstr "Escribe tu respuesta en el cuadro de mensaje de abajo"
 msgid "Type, paste, or browse for a folder"
 msgstr "Escribe, pega o busca una carpeta"
 
-#: src/components/clio/run-in-terminal.tsx
+#: ../packages/view-kit/src/markdown/run-in-terminal.tsx
 msgid "Types the command in the terminal. Press Enter there to run it."
 msgstr "Escribe el comando en el terminal. Pulsa Intro allí para ejecutarlo."
 

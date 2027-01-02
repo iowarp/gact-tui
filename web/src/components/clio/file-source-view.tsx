@@ -11,7 +11,7 @@ import {
 import { cn } from '@clio/view-kit/react/cn';
 import { FileSourceOptions } from '@clio/view-kit/a2ui/file-viewer-context';
 import { useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
-import { isLargeSource } from '@/lib/source-window';
+import { isLargeSource } from '@clio/view-kit/markdown/large-source';
 import { VirtualSourceLines } from './virtual-source-lines';
 import { ToolbarAction, ViewerToolbarContent } from '@clio/view-kit/react/viewer-toolbar';
 import { ViewerToolbarHost } from '@clio/view-kit/react/viewer-toolbar-context';

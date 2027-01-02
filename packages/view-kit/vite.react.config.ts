@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { dracoDecoder } from './scripts/draco.ts';
+import { katexFonts } from './scripts/katex-fonts.ts';
 import { pageLanguages } from './scripts/languages.ts';
 import { mapWorker } from './scripts/map-worker.ts';
 import { pageTranslations } from './scripts/translations.ts';
@@ -11,7 +12,7 @@ import { pageTranslations } from './scripts/translations.ts';
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const configPath = here('../../web/lingui.config.ts');
 
-// The parts, the 3D viewport and the A2UI renderer, in the folder of the kit's core. What two of
+// The parts, the 3D viewport, the A2UI renderer and the Markdown documents, in the folder of the kit's core. What two of
 // them share, React first, is in `chunks/`, so a page has each of them once. So is what a surface
 // loads only when it has such a component: a map, a chart, a diagram.
 export default defineConfig({
@@ -21,6 +22,7 @@ export default defineConfig({
     lingui({ configPath, macroTransform: { macro: { descriptorFields: 'message' } } }),
     // Vite minifies the styles, for `cssTarget`.
     tailwindcss({ optimize: false }),
+    katexFonts(),
     pageTranslations(getConfig({ configPath })),
     dracoDecoder(),
     pageLanguages(),
@@ -50,6 +52,7 @@ export default defineConfig({
         'view-kit-react': 'src/served-react.ts',
         'view-kit-mesh': 'src/served-mesh.ts',
         'view-kit-a2ui': 'src/served-a2ui.ts',
+        'view-kit-markdown': 'src/served-markdown.ts',
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,

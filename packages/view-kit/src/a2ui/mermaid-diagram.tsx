@@ -9,14 +9,7 @@ import {
   ZoomOutIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import {
-  interfaceScale,
-  isDarkTheme,
-  readThemeColor,
-  readThemeFont,
-  useInterfaceScale,
-  useThemeKey,
-} from '../react/theme-values.js';
+import { useInterfaceScale, useThemeKey } from '../react/theme-values.js';
 import { Button } from '../react/button.js';
 import { toast } from 'sonner';
 import { RetryIcon } from '../react/icon-vocabulary.js';
@@ -26,7 +19,7 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from '../react/code-block.js';
-import type { MermaidConfig } from './mermaidcn/mermaid.js';
+import { themedMermaidConfig } from './diagram-drawing.js';
 import { MermaidPreview } from './mermaidcn/mermaid-preview.js';
 import { artifactIdFromDataUri } from './table-query-rows.js';
 import { buildZoneReference, type DataZoneReference } from './data-zone-reference.js';
@@ -58,28 +51,6 @@ type MermaidView = 'render' | 'source';
 
 const actionReveal =
   'opacity-60 transition-opacity duration-150 [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:pointer-events-auto [@media(hover:hover)]:group-focus-within:opacity-100';
-
-/** Mermaid parses colors itself, so it gets the active theme's tokens resolved to sRGB. */
-function themedMermaidConfig(): MermaidConfig {
-  return {
-    theme: 'base',
-    darkMode: isDarkTheme(),
-    htmlLabels: false,
-    fontFamily: readThemeFont('typeface-ui'),
-    fontSize: 16 * interfaceScale(),
-    flowchart: { curve: 'linear', htmlLabels: false, padding: 14 },
-    themeVariables: {
-      background: 'transparent',
-      primaryColor: readThemeColor('accent'),
-      primaryBorderColor: readThemeColor('primary'),
-      primaryTextColor: readThemeColor('foreground'),
-      lineColor: readThemeColor('muted-foreground'),
-      secondaryColor: readThemeColor('muted'),
-      tertiaryColor: readThemeColor('card'),
-      textColor: readThemeColor('foreground'),
-    },
-  };
-}
 
 /** SVG, PNG and the source; the images wait for the diagram to render. */
 function mermaidExports(svg: string, source: string, stem: string): SurfaceExportFormat[] {
