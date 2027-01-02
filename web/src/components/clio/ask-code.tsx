@@ -12,7 +12,7 @@ import { plural, t } from '@lingui/core/macro';
 
 const PREVIEW_LINES = 8;
 
-function AskCopyButton({ code, label }: { code: string; label: string }) {
+export function AskCopyButton({ code, label }: { code: string; label: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;

@@ -11,7 +11,7 @@ import {
 } from '@clio/view-kit/react/select';
 import { CloseIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type { WorkspaceRefusal } from '@/lib/workspace-limits';
-import { WorkspaceRefusalNotice } from '../sandbox-boundary-notice';
+import { WorkspaceRefusalNotice } from '../workspace-refusal';
 import { MODE_LABELS } from './comment-model';
 import { t } from '@lingui/core/macro';
 

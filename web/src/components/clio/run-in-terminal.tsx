@@ -13,7 +13,7 @@ import { terminalCommand } from '@/lib/terminal-command';
 import { t } from '@lingui/core/macro';
 
 /** Puts a block's command at the terminal's prompt; the person presses Enter there. */
-function RunInTerminalButton({ command }: { command: string }) {
+export function RunInTerminalButton({ command }: { command: string }) {
   const run = useContext(RunInTerminalContext);
   if (!run || !command) return null;
   const label = t`Run in terminal`;

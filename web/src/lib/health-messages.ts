@@ -361,7 +361,12 @@ function nextSteps(): Record<
     'health.next.sandbox_allow_userns': {
       needs: ['command'],
       text: (params) =>
-        t`Allow unprivileged user namespaces on this computer (run ${ph({ command: params.command })}), then restart ${agent}.`,
+        t`Let programs make user namespaces on this computer (run ${ph({ command: params.command })}), then restart ${agent}.`,
+    },
+    'health.next.sandbox_userns_by_host': {
+      needs: [],
+      text: () =>
+        t`Programs here may not make user namespaces, and no setting of this system says so. In a container, whoever runs it has to allow them. Then restart ${agent}.`,
     },
     'health.next.sandbox_enable': {
       needs: ['setting'],
