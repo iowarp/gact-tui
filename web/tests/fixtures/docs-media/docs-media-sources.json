@@ -13,8 +13,9 @@
   },
   {
     "source_repo": "iowarp/clio-agent",
-    "source_path": "site/public/media/docs-session-export.mp4",
-    "source_revision": "a0be514ba4f6069a8a2355a1c2388fd2a11cf1a8",
-    "sha256": "e460eb51009efec721240c1e1ef5458261e4c71215fa02cafa042873b6277acc"
+    "source_path": "site/video/storyboards/session-export.mjs",
+    "source_revision": "dad23ced096150915395b7240db871e6dcb3367b",
+    "sha256": "7779b1f7087aa3f95db8a565c4008a68a7539b72cc53c44585b076752c0d56b9",
+    "note": "A film recorded with this storyboard on 2 January 2027; the file itself is kept only here."
   }
 ]

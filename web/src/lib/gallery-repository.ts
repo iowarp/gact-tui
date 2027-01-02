@@ -47,7 +47,7 @@ const guideMedia: Record<
   artifact_guide_export: {
     name: 'docs-session-export.mp4',
     media_type: 'video/mp4',
-    size_bytes: 719141,
+    size_bytes: 889970,
     url: guideExportUrl,
   },
   artifact_compare_before: {
