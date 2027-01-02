@@ -613,6 +613,23 @@ export interface PermissionPolicy {
   metadata: Record<string, unknown>;
 }
 
+/** A stored rule that is not in force: a newer version wrote it with something this one does not know. */
+export interface NotAppliedPolicy {
+  id: string;
+  scope: string;
+  scope_id?: string;
+  action: string;
+  kind?: string;
+  /** The names of its fields that are not known here; the rule has their values. */
+  unknown: string[];
+  [field: string]: unknown;
+}
+
+export interface PermissionPolicies {
+  policies: PermissionPolicy[];
+  notApplied: NotAppliedPolicy[];
+}
+
 export interface HookInspection {
   backend: string;
   enabled: boolean;

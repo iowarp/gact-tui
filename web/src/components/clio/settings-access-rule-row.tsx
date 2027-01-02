@@ -33,7 +33,7 @@ import { t, ph } from '@lingui/core/macro';
 const CONFIRM_BUTTON = 'h-[1.625rem] px-2.5 text-xs';
 
 /** The ItemRow `confirm` cell: the question, then Keep and Remove. */
-function RemoveConfirm({ onKeep, onRemove }: { onKeep: () => void; onRemove: () => void }) {
+export function RemoveConfirm({ onKeep, onRemove }: { onKeep: () => void; onRemove: () => void }) {
   const keep = useRef<HTMLButtonElement>(null);
   useEffect(() => keep.current?.focus(), []);
   return (

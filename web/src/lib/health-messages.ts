@@ -148,6 +148,8 @@ function summaries(): Record<string, string> {
     'health.store_migrations.ready': t`Your data is up to date.`,
     'health.store_migrations.degraded': t`Your data was upgraded when ${agent} started, because installation skipped it.`,
     'health.store_migrations.unavailable': t`Your data couldn't be upgraded.`,
+    'health.unreadable_files.ready': t`${agent} read all your files.`,
+    'health.unreadable_files.degraded': t`${agent} couldn't read one of your files, kept it beside the new one and started without it.`,
     'health.arc_store_format.ready': t`Your conversation data can be read.`,
     'health.arc_store_format.degraded': t`Some of your conversation data needs attention.`,
     'health.arc_store_format.unavailable': t`This ${agent} can't read your conversation data.`,
@@ -391,6 +393,11 @@ function nextSteps(): Record<
       needs: ['command'],
       text: (params) =>
         t`Open Infrastructure > ${agent} hosts > Protected execution and select Set up protected execution, or run ${ph({ command: params.command })}.`,
+    },
+    'health.next.put_file_back': {
+      needs: ['files'],
+      text: (params) =>
+        t`It is kept as ${ph({ files: params.files })}. Correct it and put it back under its old name while ${agent} is stopped, or delete it.`,
     },
     'health.next.see_other_rows': {
       needs: [],
