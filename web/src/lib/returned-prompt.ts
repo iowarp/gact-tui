@@ -336,10 +336,14 @@ async function checkComment(
       );
     }
   }
-  const page = (anchor?.source as { page?: { id?: string } } | undefined)?.page;
+  const page = (anchor?.source as { page?: { id?: string; url?: string } } | undefined)?.page;
+  const address = (url = '') => url.split('#')[0];
   if (comment.kind === 'browser-page' && page?.id) {
     const pages = sessionId ? await unlessGone(repository.browserPages(sessionId)) : [];
-    if (pages && (pages === 'gone' || !pages.some(({ id, closed }) => id === page.id && !closed)))
+    // A page's id is used again after the service restarts, so its address tells it too.
+    const shown = (row: { closed: boolean; id: string; url: string }) =>
+      !row.closed && row.id === page.id && address(row.url) === address(page.url);
+    if (pages && (pages === 'gone' || !pages.some(shown)))
       problems.push(
         t`${title} is not open in this conversation. Your comment on it goes without a picture of the page.`,
       );

@@ -59,6 +59,7 @@ export interface ResourceUploadFailure {
 
 /** Adaptive AI Elements attachment tray backed by PromptInput file state. */
 export function ClioComposerAttachments({
+  onForgetFile,
   onHasFilesChange,
   onLostFile,
   onPrepareFiles,
@@ -70,6 +71,8 @@ export function ClioComposerAttachments({
   uploadProgress,
 }: {
   onDiscardFiles?: (files: readonly UploadableFilePart[]) => Promise<void>;
+  /** A file left the draft before the service had all of it. */
+  onForgetFile?: (file: UploadableFilePart) => void;
   /** True while one or more files are attached to the draft. */
   onHasFilesChange?: (hasFiles: boolean) => void;
   /** A file that came back with its prompt and is nowhere to be read any more. */
@@ -248,7 +251,7 @@ export function ClioComposerAttachments({
       // leaves now, so its upload can't restart, and the service discards whatever
       // part of it arrived.
       forget();
-      void onDiscardFiles?.([file]).catch(() => undefined);
+      onForgetFile?.(file);
       return;
     }
     const setRemovingId = (on: boolean) => {

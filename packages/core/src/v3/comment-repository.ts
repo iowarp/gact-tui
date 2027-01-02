@@ -36,7 +36,14 @@ const sentSessionSchema = z.object({
 });
 
 const commentAttachmentSchema = z.object({
-  kind: z.enum(['agent-answer', 'a2ui-surface', 'browser-page', 'mcp-app', 'file-view']),
+  kind: z.enum([
+    'agent-answer',
+    'a2ui-surface',
+    'browser-page',
+    'mcp-app',
+    'file-view',
+    'file-passage',
+  ]),
   title: z.string().optional(),
   marks: z.array(
     z.object({

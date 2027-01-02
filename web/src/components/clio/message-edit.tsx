@@ -18,6 +18,7 @@ import {
   isPersonsMessage,
   messageAttachments,
   messageComments,
+  messagePrompt,
   messageText,
 } from '@/lib/composer-prompt';
 import { Button } from '@clio/view-kit/react/button';
@@ -90,8 +91,13 @@ function MessageEditorForm({
   const field = useRef<HTMLTextAreaElement>(null);
   const attachments = messageAttachments(message);
   const sent = useSentWith(message);
+  const named = sent.data?.change(messagePrompt(message, '')).references;
   const carried = [
-    ...attachments.map(({ label }) => label),
+    // A folder is stored as its index file, and known by its own name.
+    ...attachments.map(
+      ({ id, label }) =>
+        named?.find(({ reference }) => reference.id === id)?.reference.label ?? label,
+    ),
     ...messageComments(message).map(({ label }) => label),
   ];
   const sendable = Boolean(text.trim() || carried.length) && !unavailable && !sent.isPending;

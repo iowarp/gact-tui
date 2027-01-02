@@ -5,6 +5,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { changeDraftAttachments, useDraftAttachments } from '@/lib/composer-attachments';
 import type { ComposerPrompt } from '@/lib/composer-prompt';
+import { settleReleases } from '@/lib/kept-attachments';
 import { checkPrompt, pinMarks, unpinnedMarks, type PromptChange } from '@/lib/returned-prompt';
 
 /**
@@ -44,6 +45,11 @@ export function useReturnedPrompt({
     amend(found.change);
     say(found.problems);
   });
+
+  // What a window that closed too early still owed a workspace.
+  useEffect(() => {
+    if (ready) void settleReleases(repository, connection);
+  }, [connection, ready, repository]);
 
   const looked = useRef<string | undefined>(undefined);
   useEffect(() => {

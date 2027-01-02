@@ -272,17 +272,9 @@ export function useComposerPrompts({
     amend,
     /** What was attached to the message that was taken back is still on its way. */
     bringing,
-    releaseMoved: useStableCallback((from: NonNullable<KeptFile['from']>) => {
-      const copy: KeptFile = {
-        id: from.resource_id,
-        media_type: '',
-        name: '',
-        origin: from.origin,
-        resource: { id: from.resource_id, revision: '' },
-        upload_id: from.upload_id,
-      };
-      release({ ...wordsPrompt(''), files: [copy] });
-    }),
+    releaseFile: useStableCallback((file: KeptFile) =>
+      release({ ...wordsPrompt(''), files: [file] }),
+    ),
     notice: notice?.text,
     returned,
     saveAndClear: useStableCallback(saveAndClear),
