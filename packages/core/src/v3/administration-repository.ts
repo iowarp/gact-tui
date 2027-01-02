@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { HookInspection, PermissionPolicy, RuntimeMetrics } from './domain.js';
+import type {
+  HookInspection,
+  PermissionPolicies,
+  PermissionPolicy,
+  RuntimeMetrics,
+} from './domain.js';
 import type { ServiceHealth } from './service-health-domain.js';
 import type { SandboxSetupResult, SandboxStatus } from './sandbox-domain.js';
 import type { MemoryEvent, MemoryStatistics } from './memory-domain.js';
@@ -51,6 +56,28 @@ const policySchema = z
   })
   .passthrough()
   .transform((policy) => ({ ...policy, metadata: policy.metadata ?? {} }));
+/** A rule a newer version stored: any of its words may be one this app does not know. */
+const notAppliedPolicySchema = z
+  .object({
+    id: z.string(),
+    scope: z.string().catch(''),
+    scope_id: z.string().optional().catch(undefined),
+    action: z.string().catch(''),
+    kind: z.string().optional().catch(undefined),
+    unknown: z.array(z.string()).default([]),
+  })
+  .passthrough();
+const policyListSchema = z
+  .object({
+    policies: z.array(policySchema),
+    not_applied: z.array(notAppliedPolicySchema).default([]),
+  })
+  .transform(
+    (list): PermissionPolicies => ({
+      policies: list.policies as PermissionPolicy[],
+      notApplied: list.not_applied,
+    }),
+  );
 const hookInspectionSchema = z.object({
   backend: z.string().default('unknown'),
   enabled: z.boolean().default(false),
@@ -294,17 +321,21 @@ const runtimeMetricsSchema = z.object({
 
 /** Administrative catalogs and diagnostics owned by the connected service. */
 export class AdministrationRepository extends AttentionRepository {
-  public policies(signal?: AbortSignal): Promise<PermissionPolicy[]> {
+  /** The access rules: those in force, and those stored that the service does not apply. */
+  public policies(signal?: AbortSignal): Promise<PermissionPolicies> {
     return this.transport.request({
       method: 'GET',
       path: '/v1/policies',
-      decode: (input) =>
-        z.object({ policies: z.array(policySchema) }).parse(input).policies as PermissionPolicy[],
+      decode: (input) => policyListSchema.parse(input),
       signal,
     });
   }
 
-  public updatePolicies(policies: readonly PermissionPolicy[], signal?: AbortSignal) {
+  /** Replace the rules in force. Those that are not applied are never sent: the service keeps them. */
+  public updatePolicies(
+    policies: readonly PermissionPolicy[],
+    signal?: AbortSignal,
+  ): Promise<PermissionPolicies> {
     return this.transport.request({
       method: 'PUT',
       path: '/v1/policies',
@@ -314,8 +345,17 @@ export class AdministrationRepository extends AttentionRepository {
           Object.keys(metadata).length ? { ...policy, metadata } : policy,
         ),
       },
-      decode: (input) =>
-        z.object({ policies: z.array(policySchema) }).parse(input).policies as PermissionPolicy[],
+      decode: (input) => policyListSchema.parse(input),
+      signal,
+    });
+  }
+
+  /** Remove one rule by its id. */
+  public removePolicy(id: string, signal?: AbortSignal): Promise<void> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: `/v1/policies/${encodeURIComponent(id)}`,
+      decode: () => undefined,
       signal,
     });
   }

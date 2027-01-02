@@ -79,6 +79,10 @@ const ALL_POLICY_KINDS: readonly PolicyKind[] = [
   'browser_certificate',
 ];
 
+/** Whether the service's word for what a rule is about is one this app knows. */
+export const isPolicyKind = (kind: string | undefined): kind is PolicyKind =>
+  (ALL_POLICY_KINDS as readonly (string | undefined)[]).includes(kind);
+
 export function kindLabel(kind: PolicyKind): string {
   switch (kind) {
     case 'tool':
@@ -281,7 +285,10 @@ const text = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
 /** Localized descriptions for every built-in rule seeded by clio-agent (`metadata.default_id`). */
-function shippedRuleReason(defaultId: string | undefined, fallback: string | undefined): string | undefined {
+function shippedRuleReason(
+  defaultId: string | undefined,
+  fallback: string | undefined,
+): string | undefined {
   switch (defaultId) {
     case 'github-ssh':
       return t`git and gh over SSH to GitHub repositories`;
