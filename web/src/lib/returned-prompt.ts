@@ -242,7 +242,8 @@ export const unpinnedMarks = (comments: readonly CommentAttachment[]): DocumentA
     .map(({ anchor }) => anchor)
     .filter((anchor) => {
       const file = markedFile(anchor);
-      return file && !file.revision;
+      // What the file is now is not what an old mark was made on.
+      return file && !file.revision && !anchor.source?.file_revision_unknown;
     });
 
 /** Notes on each of `marks` how its file is now, so that a later change to it is known. */
@@ -310,6 +311,7 @@ async function checkComment(
   workspaceId: string,
   sessionId: string | undefined,
   comment: CommentAttachment,
+  sentAt: string | undefined,
 ): Promise<Returned> {
   const problems: string[] = [];
   let change = unchanged;
@@ -322,12 +324,19 @@ async function checkComment(
   }
   const anchor = comment.marks[0]?.anchor;
   const file = anchor && markedFile(anchor);
-  if (file?.revision) {
+  // An old message did not record the revision; only that the file changed since can be told.
+  const since = anchor?.source?.file_revision_unknown ? sentAt : undefined;
+  if (file && (file.revision || since)) {
     const now = await workspaceFile(repository, file.workspace_id ?? workspaceId, file.path);
     const name = file.path.split('/').at(-1) ?? file.path;
     if (now === 'gone')
       problems.push(t`${name} is not there any more. Your comment on it stays as you made it.`);
-    else if (now && now.revision !== file.revision) {
+    else if (now && since) {
+      if (changedSince(now.revision, since))
+        problems.push(
+          t`${name} has changed since you sent this message, which did not record the version you marked. Your comment on it stays as you made it.`,
+        );
+    } else if (now && now.revision !== file.revision) {
       const before = change;
       const noted = withRevision(file.path, now.revision);
       change = (prompt) => noted(before(prompt));
@@ -372,7 +381,7 @@ export async function checkPrompt(
     ),
     Promise.all(
       prompt.comments.map((comment) =>
-        checkComment(repository, at.workspaceId, at.sessionId, comment),
+        checkComment(repository, at.workspaceId, at.sessionId, comment, at.sentAt),
       ),
     ),
   ]);
