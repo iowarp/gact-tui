@@ -38,6 +38,9 @@ UI aren't tracked.
 
 ### Fixed
 
+- A selection sent with a message shows in the message as the composer showed it, "11 selected
+  points of 30", with your comment after it when you wrote one. Editing the message or bringing it
+  back to the composer has only your own words.
 - A CSV that begins with comment lines (`#`, `%`, `//`) opens as its table: the comments are counted
   below it and can be read there. Semicolons, tabs and bars are found as separators, and `.tsv`
   files open as tables too. Cells show their digits as the file has them, without thousands
