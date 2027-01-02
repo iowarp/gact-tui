@@ -4605,6 +4605,18 @@ msgstr ""
 msgid "{name}, changed in this conversation"
 msgstr ""
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm"
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm, used in {files}"
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from Python’s package index"
+msgstr ""
+
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "{name}, page {currentPage} of {pageCount}"
 msgstr ""
@@ -7195,6 +7207,10 @@ msgstr ""
 
 #: src/components/clio/my-plugin-start-dialog.tsx
 msgid "A tab"
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A tab with a library"
 msgstr ""
 
 #: src/lib/peer-card.ts
@@ -24677,6 +24693,18 @@ msgstr ""
 msgid "In a pack"
 msgstr ""
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists."
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package can do what you can: this computer cannot confine the plugin’s code."
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder."
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, each call asks you, one at a time."
 msgstr ""
@@ -26540,6 +26568,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "Its page can reach only what this card lists and the sites you approve. This app stops it from reaching anything else."
+msgstr ""
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Its page imports a package from npm: here it sets formulas."
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
@@ -50668,6 +50700,10 @@ msgstr ""
 msgid "The code of {title}"
 msgstr ""
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "The code of these packages was not read:"
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "The coding engine is currently unavailable."
 msgstr ""
@@ -51649,6 +51685,10 @@ msgstr ""
 
 #: src/lib/plugin-card-text.ts
 msgid "the npm package {package} and those it needs"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "The npm packages it needs could not be installed."
 msgstr ""
 
 #: src/lib/plugin-question.ts

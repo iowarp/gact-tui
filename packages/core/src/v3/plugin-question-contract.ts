@@ -15,6 +15,17 @@ import { viewContainmentSchema } from './plugin-view-contract.js';
  */
 
 /** What the model says of the plugin's code. It is no answer: the person gives that. */
+export const pluginUnreadPackageSchema = z.object({
+  /** `npm` or `python`. */
+  kind: z.string().min(1),
+  /** As the plugin states it, such as `katex@0.16.11`. */
+  package: z.string().min(1),
+  /** The plugin's files that import an npm package: those of its pages, and the others. */
+  pages: z.array(z.string()).default([]),
+  programs: z.array(z.string()).default([]),
+});
+export type PluginUnreadPackage = z.infer<typeof pluginUnreadPackageSchema>;
+
 export const pluginQuestionReviewSchema = z.object({
   state: z.enum(['running', 'done', 'failed']),
   /** `provider/model`. */
@@ -24,6 +35,8 @@ export const pluginQuestionReviewSchema = z.object({
   /** The model's words, in Markdown, as far as they have arrived. */
   text: z.string().default(''),
   error: z.string().default(''),
+  /** The packages the plugin installs: their code was not read. */
+  unread: z.array(pluginUnreadPackageSchema).default([]),
 });
 export type PluginQuestionReview = z.infer<typeof pluginQuestionReviewSchema>;
 

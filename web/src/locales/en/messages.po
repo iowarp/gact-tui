@@ -4611,6 +4611,18 @@ msgstr "{name}, applies to every conversation in this workspace"
 msgid "{name}, changed in this conversation"
 msgstr "{name}, changed in this conversation"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm"
+msgstr "{name}, from npm"
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm, used in {files}"
+msgstr "{name}, from npm, used in {files}"
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from Python’s package index"
+msgstr "{name}, from Python’s package index"
+
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "{name}, page {currentPage} of {pageCount}"
 msgstr "{name}, page {currentPage} of {pageCount}"
@@ -7203,6 +7215,10 @@ msgstr "A system notice and sound when a conversation needs your answer or appro
 #: src/components/clio/my-plugin-start-dialog.tsx
 msgid "A tab"
 msgstr "A tab"
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A tab with a library"
+msgstr "A tab with a library"
 
 #: src/lib/peer-card.ts
 msgid "a token"
@@ -24693,6 +24709,18 @@ msgstr "In a conversation"
 msgid "In a pack"
 msgstr "In a pack"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists."
+msgstr "In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists."
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package can do what you can: this computer cannot confine the plugin’s code."
+msgstr "In a program or a tool, a package can do what you can: this computer cannot confine the plugin’s code."
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder."
+msgstr "In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder."
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, each call asks you, one at a time."
 msgstr "In a Python script, each call asks you, one at a time."
@@ -26557,6 +26585,10 @@ msgstr "Its page can load only from what this card lists and the sites you appro
 #: src/lib/plugin-card-text.ts
 msgid "Its page can reach only what this card lists and the sites you approve. This app stops it from reaching anything else."
 msgstr "Its page can reach only what this card lists and the sites you approve. This app stops it from reaching anything else."
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Its page imports a package from npm: here it sets formulas."
+msgstr "Its page imports a package from npm: here it sets formulas."
 
 #: src/components/clio/extension-library-list.tsx
 msgid "Its page is currently unavailable."
@@ -50685,6 +50717,10 @@ msgstr "The code of {plugin}"
 msgid "The code of {title}"
 msgstr "The code of {title}"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "The code of these packages was not read:"
+msgstr "The code of these packages was not read:"
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "The coding engine is currently unavailable."
 msgstr "The coding engine is currently unavailable."
@@ -51667,6 +51703,10 @@ msgstr "The notes could not be listed"
 #: src/lib/plugin-card-text.ts
 msgid "the npm package {package} and those it needs"
 msgstr "the npm package {package} and those it needs"
+
+#: src/lib/behavior-activity.ts
+msgid "The npm packages it needs could not be installed."
+msgstr "The npm packages it needs could not be installed."
 
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
