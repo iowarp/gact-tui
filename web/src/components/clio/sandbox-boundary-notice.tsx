@@ -15,8 +15,8 @@ import { KeyValueGrid } from './primitives/key-value-grid';
 import { setFolderGrant, useFolderGrants } from './sandbox-boundary-grants';
 import { useWorkspaceFolders } from './workspace-folders';
 import { boundaryKey, type SandboxBoundary } from './sandbox-boundary';
-import { workspaceRefusal, type WorkspaceRefusal } from '@/lib/workspace-limits';
-import { sentenceGap } from '@clio/view-kit/react/locale-format';
+import { workspaceRefusal } from '@/lib/workspace-limits';
+import { WorkspaceRefusalNotice } from './workspace-refusal';
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -54,9 +54,7 @@ export function SandboxBoundaryBadge({ boundary }: { boundary: SandboxBoundary }
         </TooltipTrigger>
         <TooltipContent className="max-w-sm text-sm">
           <span className="[overflow-wrap:anywhere]">
-            {refusal
-              ? `${refusal.headline}.${sentenceGap()}${refusal.text}`
-              : `${name}. ${boundary.message}`}
+            {refusal ? refusal.headline : `${name}. ${boundary.message}`}
           </span>
         </TooltipContent>
       </Tooltip>
@@ -86,35 +84,11 @@ export function SandboxBoundaryNotice({
   placement?: 'call' | 'message';
 }) {
   const refusal = workspaceRefusal(boundary.kind, boundary.facts);
-  if (refusal) return <WorkspaceRefusalNotice placement={placement} refusal={refusal} />;
+  if (refusal)
+    return (
+      <WorkspaceRefusalNotice command={boundary.command} placement={placement} refusal={refusal} />
+    );
   return <BlockedCallNotice boundary={boundary} placement={placement} />;
-}
-
-/** No program runs in this workspace: why, and what to do, in full. */
-export function WorkspaceRefusalNotice({
-  refusal,
-  placement,
-}: {
-  refusal: WorkspaceRefusal;
-  placement: 'call' | 'message';
-}) {
-  return (
-    <div
-      className={
-        placement === 'message'
-          ? 'flex min-w-0 items-start gap-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-sm'
-          : 'ml-[22px] flex min-w-0 items-start gap-2 py-1 text-menu text-muted-foreground'
-      }
-      data-placement={placement}
-      data-slot="workspace-refusal"
-    >
-      <ShieldAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
-      <div className="min-w-0 [overflow-wrap:anywhere]">
-        <p className="text-foreground">{refusal.headline}</p>
-        <p className="text-muted-foreground">{refusal.text}</p>
-      </div>
-    </div>
-  );
 }
 
 function BlockedCallNotice({
