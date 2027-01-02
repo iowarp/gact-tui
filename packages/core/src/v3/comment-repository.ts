@@ -1,13 +1,18 @@
 import { z } from 'zod';
 import { readBytesPath } from './artifact-custody.js';
 import type {
+  CommentAttachment,
   CommentMarkInput,
   CommentTarget,
   CommentThreadList,
   SentCommentSession,
 } from './comment-domain.js';
 import type { ArtifactReview } from './document-domain.js';
-import { artifactReviewSchema, DocumentRepository } from './document-repository.js';
+import {
+  artifactReviewSchema,
+  documentAnchorSchema,
+  DocumentRepository,
+} from './document-repository.js';
 
 const commentTargetSchema = z.object({
   artifact_id: z.string(),
@@ -30,6 +35,29 @@ const sentSessionSchema = z.object({
   threads: z.array(artifactReviewSchema),
 });
 
+const commentAttachmentSchema = z.object({
+  kind: z.enum(['agent-answer', 'a2ui-surface', 'browser-page', 'mcp-app', 'file-view']),
+  title: z.string().optional(),
+  marks: z.array(
+    z.object({
+      label: z.string(),
+      anchor: documentAnchorSchema,
+      comment: z.string().default(''),
+    }),
+  ),
+  images: z.unknown(),
+});
+/** A message as the service stores it: what it was sent with, before it is shown. */
+const sentPartsSchema = z.object({
+  parts: z.array(
+    z.object({
+      type: z.string(),
+      data: z.string().nullish(),
+      metadata: z.record(z.string(), z.unknown()).default({}),
+    }),
+  ),
+});
+
 /** Comment sessions, drafts, threads and workspace-file comment targets (comments plan). */
 export class CommentRepository extends DocumentRepository {
   /** The artifact version a workspace file is, or `undefined` when it is not one yet. */
@@ -46,6 +74,46 @@ export class CommentRepository extends DocumentRepository {
     });
     // null, not undefined, for a file with no artifact yet: query caches refuse undefined.
     return result.artifact;
+  }
+
+  /** The comment sessions a sent message carried, with the pictures the service kept of them. */
+  public sentComments(
+    sessionId: string,
+    messageId: string,
+    signal?: AbortSignal,
+  ): Promise<CommentAttachment[]> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}`,
+      decode: (value) => {
+        const { parts } = sentPartsSchema.parse(value);
+        return parts.flatMap((part, at): CommentAttachment[] => {
+          const session = part.type === 'comment_session' && part.metadata.comment_session;
+          if (!session || typeof session !== 'object') return [];
+          const { images: _images, ...comment } = commentAttachmentSchema.parse(session);
+          // The service takes a page's picture itself, each time the comment is sent.
+          // Its pictures stand after it, before the next session's.
+          const next = parts.findIndex(
+            ({ type }, index) => index > at && type === 'comment_session',
+          );
+          const images =
+            comment.kind === 'browser-page'
+              ? []
+              : parts
+                  .slice(at + 1, next < 0 ? undefined : next)
+                  .filter(
+                    ({ data, metadata, type }) =>
+                      type === 'image' && data && 'comment_session' in metadata,
+                  )
+                  .map(({ data, metadata }) => {
+                    const label = /^(S\d+) at /u.exec(String(metadata.caption ?? ''))?.[1];
+                    return { ...(label ? { label } : {}), data: data! };
+                  });
+          return [images.length ? { ...comment, images } : comment];
+        });
+      },
+      signal,
+    });
   }
 
   /** Register a workspace file as an artifact version so it can hold comment threads. */

@@ -26,6 +26,8 @@ import { ScrollArea, ScrollBar } from '@clio/view-kit/react/scroll-area';
 import { cn } from '@clio/view-kit/react/cn';
 import { Button } from '@clio/view-kit/react/button';
 import { RetryIcon } from '@clio/view-kit/react/icon-vocabulary';
+import { LostFileError } from '@/lib/kept-attachments';
+import { useServiceFile } from '@/hooks/use-service-file';
 import { ComposerAttachmentChip } from './composer-attachment-chip';
 import { focusEditorAtOffset } from './composer-editor-model';
 import {
@@ -58,7 +60,9 @@ export interface ResourceUploadFailure {
 /** Adaptive AI Elements attachment tray backed by PromptInput file state. */
 export function ClioComposerAttachments({
   onHasFilesChange,
+  onLostFile,
   onPrepareFiles,
+  onPreparedFile,
   onDiscardFiles,
   onRemovingChange,
   resources = [],
@@ -68,6 +72,10 @@ export function ClioComposerAttachments({
   onDiscardFiles?: (files: readonly UploadableFilePart[]) => Promise<void>;
   /** True while one or more files are attached to the draft. */
   onHasFilesChange?: (hasFiles: boolean) => void;
+  /** A file that came back with its prompt and is nowhere to be read any more. */
+  onLostFile?: (id: string, reason: string) => void;
+  /** The service holds the file now. */
+  onPreparedFile?: (id: string, resource: WorkspaceResource) => void;
   /** True while an uploaded attachment's discard is in flight. */
   onRemovingChange?: (removing: boolean) => void;
   onPrepareFiles?: (
@@ -169,10 +177,15 @@ export function ClioComposerAttachments({
           const resource = result.resources[0];
           if (resource && !controller.signal.aborted) {
             setPreparedResources((current) => ({ ...current, [file.id]: resource }));
+            onPreparedFile?.(file.id, resource);
           }
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
+          if (error instanceof LostFileError && onLostFile) {
+            onLostFile(file.id, error.message);
+            return;
+          }
           setAttachmentFailures((current) => ({
             ...current,
             [file.id]: {
@@ -188,7 +201,14 @@ export function ClioComposerAttachments({
           }
         });
     }
-  }, [attachments.files, onPrepareFiles, preparedResources, attachmentFailures]);
+  }, [
+    attachments.files,
+    onLostFile,
+    onPrepareFiles,
+    onPreparedFile,
+    preparedResources,
+    attachmentFailures,
+  ]);
 
   const retryFile = (file: { id: string }) => {
     setAttachmentFailures((current) => {
@@ -306,7 +326,7 @@ export function ClioComposerAttachments({
                     <ComposerAttachmentChip
                       name={filename}
                       mediaType={file.mediaType || ''}
-                      size={(file as UploadableFilePart).file?.size ?? resource?.declared_size}
+                      size={file.file?.size ?? file.kept?.size ?? resource?.declared_size}
                       progress={progress}
                       removing={removing.has(file.id)}
                       stages={stages}
@@ -337,6 +357,7 @@ export function ClioComposerAttachments({
                         onClick={() => setPreviewId(file.id)}
                         type="button"
                       >
+                        <ServiceFileThumbnail file={file} />
                         <AttachmentPreview />
                         <AttachmentInfo className="text-xs" showMediaType />
                         <span className="absolute right-2 bottom-2 shrink-0">
@@ -441,7 +462,15 @@ function localAttachmentStages(
   return summarizeResourcePipelineStages(upload, conversion);
 }
 
+/** Reads a picture the service holds, which its chip then shows. */
+function ServiceFileThumbnail({ file }: { file: UploadableFilePart }) {
+  useServiceFile(file);
+  return null;
+}
+
 function LocalAttachmentPreview({ file }: { file: UploadableFilePart }) {
+  const reading = useServiceFile(file);
+  if (reading) return <p className="p-4 text-sm text-muted-foreground">{reading}</p>;
   if (file.mediaType?.startsWith('image/')) {
     return (
       <img

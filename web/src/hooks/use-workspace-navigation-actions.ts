@@ -7,6 +7,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ResourceActions } from '@/components/clio/resource-dialogs';
 import { forgetComposerDraft } from '@/hooks/use-composer-draft';
+import { releaseAttachments } from '@/lib/kept-attachments';
 import { useAvailableSessionNavigation } from '@/hooks/use-available-session-navigation';
 import {
   useConnectionActionOrigin,
@@ -655,7 +656,13 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           }
           throw error;
         }
-        forgetComposerDraft(origin.scope, targetSessionId);
+        const draft = forgetComposerDraft(origin.scope, targetSessionId);
+        // Uploads that waited in its message box go with it, unless another prompt has them.
+        void releaseAttachments(
+          repository,
+          { connection: origin.scope, origin: `${origin.scope}:${origin.workspaceId}` },
+          draft,
+        );
         if (canApplyLiveUi(origin) && targetSessionId === route().sessionId) {
           await route().navigateToAvailableSession();
           return;

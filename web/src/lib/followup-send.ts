@@ -1,13 +1,20 @@
-import { messageBehaviorSchema, type MessageSubmissionInput, type Session } from '@clio/core/v3';
+import {
+  messageBehaviorSchema,
+  type ComposerMessagePart,
+  type MessageSubmissionInput,
+  type Session,
+} from '@clio/core/v3';
 import { z } from 'zod';
-import { SendIdentities } from './send-identity';
+import { sendFingerprint, SendIdentities } from './send-identity';
 
 const pendingSchema = z
   .object({
     fingerprint: z.string(),
     input: z
       .object({
-        parts: z.tuple([z.object({ type: z.literal('text'), text: z.string() })]),
+        parts: z.array(
+          z.custom<ComposerMessagePart>((part) => Boolean(part && typeof part === 'object')),
+        ),
         client_message_id: z.string().min(1),
         idempotency_key: z.string().min(1),
         delivery: z.literal('auto'),
@@ -27,7 +34,12 @@ export class FollowupSend {
     this.key = `clio:followup-send:${scope}`;
   }
 
-  public prepare(text: string, session: Session): MessageSubmissionInput {
+  /** `comments` are the marks attached to the follow-up, sent beside its words. */
+  public prepare(
+    text: string,
+    session: Session,
+    comments: readonly ComposerMessagePart[] = [],
+  ): MessageSubmissionInput {
     let pending = held.get(this.key);
     let saved: string | null = null;
     try {
@@ -43,7 +55,9 @@ export class FollowupSend {
         );
       pending = parsed.data;
     }
-    const fingerprint = text.trim();
+    const fingerprint = comments.length
+      ? sendFingerprint({ delivery: 'auto', references: comments, text })
+      : text.trim();
     if (pending?.fingerprint === fingerprint) return pending.input;
     const executionMode = { edit: 'execute', plan: 'plan', architect: 'deep_research' };
     const behavior = messageBehaviorSchema.safeParse({
@@ -59,7 +73,10 @@ export class FollowupSend {
     pending = {
       fingerprint,
       input: {
-        parts: [{ type: 'text', text: fingerprint }],
+        parts: [
+          ...(text.trim() ? [{ type: 'text' as const, text: text.trim() }] : []),
+          ...comments,
+        ],
         client_message_id: identity.clientMessageId,
         idempotency_key: identity.idempotencyKey,
         delivery: 'auto',

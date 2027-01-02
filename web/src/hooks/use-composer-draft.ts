@@ -7,11 +7,22 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { CommentAttachment } from '@clio/core/v3';
+import {
+  changeDraftAttachments,
+  DRAFT_PREFIX,
+  readDraftAttachments,
+  useDraftAttachments,
+} from '@/lib/composer-attachments';
+import { emptyPrompt, wordsPrompt, type ComposerPrompt } from '@/lib/composer-prompt';
+import { promptAt } from '@/lib/returned-prompt';
 import { savePrompt } from '@/lib/composer-saved-prompts';
-import { isSourceAttachment, type InlineReferenceSelection } from '@/lib/composer-reference-domain';
+import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
 
 export interface ComposerDraftSubmission {
-  /** Clears the originating draft (text, references, annotations, and storage) only if untouched since capture. */
+  /**
+   * Clears the originating draft (text, references, annotations, and storage) only if untouched
+   * since capture. Its files leave by themselves: a completed send removes the ones it carried.
+   */
   clearIfUnchanged: () => boolean;
   /** Whether the originating draft scope is currently the active live scope. */
   isOriginActive: () => boolean;
@@ -25,6 +36,8 @@ export interface ComposerDraftSubmission {
  * draft across layout remounts without leaking across workspaces.
  */
 export interface ComposerDraftTargetBridge {
+  /** Where the draft is kept, and what is attached to it (`readDraftAttachments`). */
+  storageKey: string;
   read: () => { text: string; references: readonly InlineReferenceSelection[] } | null;
   write: (text: string, references: readonly InlineReferenceSelection[]) => void;
   /** Clears this live scope's text, references, annotations, and persisted storage. */
@@ -94,7 +107,6 @@ export function useDraftHeldState<T>(slot: ComposerDraftSlot<T> | undefined, ini
 }
 
 const EMPTY_REFERENCES: readonly InlineReferenceSelection[] = [];
-const EMPTY_ANNOTATIONS: readonly CommentAttachment[] = [];
 
 interface LateDraftEntry {
   text: string;
@@ -153,7 +165,7 @@ const liveScopeRegistry = new Map<string, ComposerDraftTargetBridge>();
 const pendingSubmissions = createSubmissionTracker();
 
 export function composerDraftStorageKey(connectionScope: string, sessionId: string): string {
-  return `clio:composer-draft:${JSON.stringify([connectionScope, sessionId])}`;
+  return `${DRAFT_PREFIX}${JSON.stringify([connectionScope, sessionId])}`;
 }
 
 /** `text` after what the person has in the message box, replacing none of it. */
@@ -212,7 +224,6 @@ export function writeComposerDraftForStorageKey(
 }
 
 interface HeldDraft {
-  annotations: readonly CommentAttachment[];
   references: readonly InlineReferenceSelection[];
   scope: string;
 }
@@ -221,8 +232,8 @@ const EMPTY_STORED: LateDraftEntry = { text: '', references: EMPTY_REFERENCES };
 
 /**
  * A conversation's draft as this computer keeps it: the text and the references in it, until
- * it is sent, cleared or its conversation is deleted. Attached files, folders and comments
- * are not in it: they are bytes and selections of the running window.
+ * it is sent, cleared or its conversation is deleted. Attached files and comments are kept
+ * beside it (`composer-attachments`).
  */
 function storedDraft(storageKey: string): LateDraftEntry {
   if (typeof window === 'undefined') return EMPTY_STORED;
@@ -243,7 +254,6 @@ function storedDraft(storageKey: string): LateDraftEntry {
 /** The draft of a scope not held in memory: what this computer kept of it. */
 function restoredDraft(scope: string, storageKey: string): HeldDraft {
   return {
-    annotations: EMPTY_ANNOTATIONS,
     references: storedDraft(storageKey).references,
     scope,
   };
@@ -252,29 +262,60 @@ function restoredDraft(scope: string, storageKey: string): HeldDraft {
 /** The draft of a conversation that does not exist yet: one for each workspace. */
 export const newConversationDraftId = (workspaceId: string) => `new:${workspaceId}`;
 
+/** Everything a draft holds, whether or not its conversation is open. */
+export function readDraftPrompt(storageKey: string): ComposerPrompt {
+  const { comments, files } = readDraftAttachments(storageKey);
+  return { ...readComposerDraftForStorageKey(storageKey), comments, files };
+}
+
+/** Puts a whole prompt in a draft in place of what it holds. */
+export function writeDraftPrompt(storageKey: string, prompt: ComposerPrompt): void {
+  writeComposerDraftForStorageKey(storageKey, prompt.text, prompt.references);
+  changeDraftAttachments(storageKey, () => ({ comments: prompt.comments, files: prompt.files }));
+}
+
 /**
- * Puts text that arrives with a page (typed while the service started, carried over from
+ * Puts a prompt that arrives with a page (typed while the service started, carried over from
  * another workspace, written by a button) into the workspace's next conversation. What the
  * person had been writing there goes to their saved prompts first.
  */
 export function startConversationDraft(
   connectionScope: string,
   workspaceId: string,
-  text: string,
+  prompt: ComposerPrompt,
 ): void {
   const storageKey = composerDraftStorageKey(connectionScope, newConversationDraftId(workspaceId));
-  const held = readComposerDraftForStorageKey(storageKey);
-  if (held.text === text) return;
+  const held = readDraftPrompt(storageKey);
+  const adds = prompt.references.length + prompt.files.length + prompt.comments.length > 0;
+  if (held.text === prompt.text && !adds) return;
   savePrompt(held, `${connectionScope}:${workspaceId}`);
-  writeComposerDraftForStorageKey(storageKey, text, []);
+  writeDraftPrompt(storageKey, prompt);
 }
 
-/** Forgets the draft of a conversation that was deleted. */
-export function forgetComposerDraft(connectionScope: string, sessionId: string): void {
+/**
+ * Takes what is written in one workspace's next conversation to another's. What cannot go
+ * along is said there, in the message box.
+ */
+export function moveConversationDraft(connectionScope: string, from: string, to: string): void {
+  const storageKey = composerDraftStorageKey(connectionScope, newConversationDraftId(from));
+  const held = readDraftPrompt(storageKey);
+  if (from === to || emptyPrompt(held)) return;
+  const moved = promptAt(held, `${connectionScope}:${from}`, `${connectionScope}:${to}`);
+  writeDraftPrompt(storageKey, wordsPrompt(''));
+  startConversationDraft(connectionScope, to, moved.prompt);
+  const target = composerDraftStorageKey(connectionScope, newConversationDraftId(to));
+  changeDraftAttachments(target, () => ({ notes: moved.problems }));
+}
+
+/** Forgets the draft of a conversation that was deleted, and returns what it held. */
+export function forgetComposerDraft(connectionScope: string, sessionId: string): ComposerPrompt {
   const storageKey = composerDraftStorageKey(connectionScope, sessionId);
+  const held = readDraftPrompt(storageKey);
   pendingSubmissions.invalidate(storageKey);
   clearLateDraftUpdate(storageKey);
   storeDraft(storageKey, EMPTY_STORED);
+  changeDraftAttachments(storageKey, () => ({ comments: [], downloads: [], files: [], notes: [] }));
+  return held;
 }
 
 /** The draft text for one scope at a time, with change listeners. */
@@ -307,13 +348,10 @@ const DRAFT_SAVE_DELAY_MS = 400;
 const isEmptyDraft = ({ references, text }: LateDraftEntry) => !text && references.length === 0;
 
 function storeDraft(storageKey: string, draft: LateDraftEntry) {
-  const kept = {
-    text: draft.text,
-    references: draft.references.filter(({ reference }) => !isSourceAttachment(reference)),
-  };
+  const { references, text } = draft;
   try {
-    if (isEmptyDraft(kept)) window.localStorage.removeItem(storageKey);
-    else window.localStorage.setItem(storageKey, JSON.stringify(kept));
+    if (isEmptyDraft(draft)) window.localStorage.removeItem(storageKey);
+    else window.localStorage.setItem(storageKey, JSON.stringify({ references, text }));
   } catch {
     // The current tab retains the draft even if browser storage is unavailable.
   }
@@ -415,9 +453,9 @@ function createLiveScopeState(
  * session to store them on, and resizing the window across a layout breakpoint
  * remounts the composer.
  *
- * The unsent text and its references are kept on this computer, scoped to both the
- * connection and the session ID (a new conversation's is `newConversationDraftId`), so they
- * are there after a switch and after a restart.
+ * The unsent text, its references and what is attached to it are kept on this computer,
+ * scoped to both the connection and the session ID (a new conversation's is
+ * `newConversationDraftId`), so they are there after a switch and after a restart.
  */
 export function useComposerDraft(sessionId: string, connectionScope: string): ComposerDraft {
   const scope = JSON.stringify([connectionScope, sessionId]);
@@ -474,11 +512,12 @@ export function useComposerDraft(sessionId: string, connectionScope: string): Co
       text.write(scope, storageKey, '');
       setDraft((held) => ({
         ...(held.scope === scope ? held : restoredDraft(scope, storageKey)),
-        annotations: EMPTY_ANNOTATIONS,
         references: EMPTY_REFERENCES,
       }));
+      changeDraftAttachments(storageKey, () => ({ comments: [] }));
     };
     return {
+      storageKey,
       read: () => {
         if (liveState.isActive(scope)) {
           return {
@@ -541,6 +580,7 @@ export function useComposerDraft(sessionId: string, connectionScope: string): Co
             release();
             clearLateDraftUpdate(storageKey);
             saver.clearInactive(storageKey);
+            changeDraftAttachments(storageKey, () => ({ comments: [] }));
             return true;
           },
         };
@@ -559,6 +599,7 @@ export function useComposerDraft(sessionId: string, connectionScope: string): Co
   }, [draftBridge, saver, storageKey]);
 
   const picks = useMemo(() => createDraftPicks(draftBridge), [draftBridge]);
+  const { comments: annotations } = useDraftAttachments(storageKey);
 
   // Sync any late text arrival into the text store so useComposerDraftValue notifies subscribers.
   useEffect(() => {
@@ -629,14 +670,14 @@ export function useComposerDraft(sessionId: string, connectionScope: string): Co
     (annotations: readonly CommentAttachment[]) => {
       if (!liveState.isActive(scope)) return;
       pendingSubmissions.invalidate(storageKey);
-      patch({ annotations });
+      changeDraftAttachments(storageKey, () => ({ comments: annotations }));
     },
-    [liveState, patch, scope, storageKey],
+    [liveState, scope, storageKey],
   );
 
   return useMemo(
     () => ({
-      annotations: current.annotations,
+      annotations,
       onAnnotationsChange,
       onReferencesChange,
       onValueChange,
@@ -646,7 +687,7 @@ export function useComposerDraft(sessionId: string, connectionScope: string): Co
       subscribeValue: text.subscribe,
     }),
     [
-      current.annotations,
+      annotations,
       effectiveReferences,
       onAnnotationsChange,
       onReferencesChange,

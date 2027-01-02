@@ -1,9 +1,13 @@
-import { TransportError, type ConnectedSourceState, type WorkspaceReference } from '@clio/core/v3';
+import { TransportError, type WorkspaceReference } from '@clio/core/v3';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ConnectedSourcePicker } from './connected-source-picker';
 import { SourceDownloadAttachment } from './source-download-attachment';
-import type { SourceDownloadSelection } from './source-download-selection';
+import {
+  changeDraftAttachments,
+  useDraftAttachments,
+  type PendingDownload,
+} from '@/lib/composer-attachments';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
@@ -17,6 +21,8 @@ export function useComposerSources(
   onSelect: (reference: WorkspaceReference) => void,
   onUploadFiles?: () => void,
   sessionId?: string,
+  /** The draft that keeps the folders still being prepared. */
+  draftKey?: string,
 ) {
   const { settings } = useConnectionSettings();
   const repository = useRepository();
@@ -55,20 +61,17 @@ export function useComposerSources(
   }, [scope, onSelect]);
   const [open, setOpen] = useState(false);
   const [droppedFolder, setDroppedFolder] = useState<File[]>([]);
-  const [downloads, setDownloads] = useState<
-    Array<{
-      scope: string;
-      source: ConnectedSourceState;
-      operationId: string;
-      selection?: SourceDownloadSelection;
-    }>
-  >([]);
-  const pendingIds = useRef(new Set<string>());
-  const pending = downloads.filter((row) => row.scope === scope);
-  const removeDownload = (operationId: string) => {
-    pendingIds.current.delete(operationId);
-    setDownloads((rows) => rows.filter((row) => row.operationId !== operationId));
+  const [unkept, setUnkept] = useState<readonly PendingDownload[]>([]);
+  const held = useDraftAttachments(draftKey).downloads;
+  const pending = draftKey === undefined ? unkept : held;
+  const changeDownloads = (
+    change: (rows: readonly PendingDownload[]) => readonly PendingDownload[],
+  ) => {
+    if (draftKey === undefined) setUnkept(change);
+    else changeDraftAttachments(draftKey, ({ downloads }) => ({ downloads: change(downloads) }));
   };
+  const removeDownload = (operationId: string) =>
+    changeDownloads((rows) => rows.filter((row) => row.operationId !== operationId));
   const close = () => {
     setOpen(false);
     setLocation(undefined);
@@ -100,8 +103,7 @@ export function useComposerSources(
               }
             }}
             onSelect={(reference) => {
-              if (pendingIds.current.has(row.operationId) && current.current.scope === row.scope)
-                current.current.onSelect(reference);
+              if (current.current.scope === scope) current.current.onSelect(reference);
               removeDownload(row.operationId);
             }}
           />
@@ -147,10 +149,9 @@ export function useComposerSources(
         initialDownloaded={location?.downloaded}
         onDownloadStarted={(source, operationId, selection) => {
           if (current.current.scope !== scope) return;
-          pendingIds.current.add(operationId);
-          setDownloads((rows) => [
+          changeDownloads((rows) => [
             ...rows.filter((row) => row.operationId !== operationId),
-            { scope, source, operationId, selection },
+            { source, operationId, selection },
           ]);
           close();
         }}

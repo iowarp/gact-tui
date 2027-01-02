@@ -88,8 +88,7 @@ export function routeResetKey(location: Pick<Location, 'pathname' | 'search'>): 
 }
 
 /**
- * Pure effective background-route resolver shared by RouteErrorBoundary, App,
- * and ComposerDraftSessionBoundary.
+ * Pure effective background-route resolver shared by RouteErrorBoundary and App.
  */
 export function resolveEffectiveBackgroundRoute(
   location: Location,
