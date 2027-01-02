@@ -7,7 +7,7 @@ import { BoundedResult } from './bounded-result';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { PresentationLink } from './presentation-link';
 import { toolSandboxBoundary, toolWorkspaceRefusal } from './sandbox-boundary';
-import { SandboxBoundaryNotice } from './sandbox-boundary-notice';
+import { SandboxBoundaryNotice, useSaidByTurn } from './sandbox-boundary-notice';
 import { languageForPath } from '@clio/view-kit/react/code-language';
 import { cn } from '@clio/view-kit/react/cn';
 import {
@@ -67,12 +67,14 @@ export function ToolResultPresentation(props: {
   const boundary = toolSandboxBoundary(props.tool);
   const refused = toolWorkspaceRefusal(props.tool) !== undefined;
   // It started nothing, and its own text is for the agent: the notice says all of it.
-  if (boundary && refused) return <SandboxBoundaryNotice boundary={boundary} />;
+  const said = useSaidByTurn(boundary);
+  const notice = boundary && !said ? <SandboxBoundaryNotice boundary={boundary} /> : null;
+  if (refused) return notice;
   const body = <ToolResultBody {...props} />;
-  if (!boundary) return body;
+  if (!notice) return body;
   return (
     <>
-      <SandboxBoundaryNotice boundary={boundary} />
+      {notice}
       {body}
     </>
   );
@@ -135,11 +137,7 @@ function ToolResultBody({
         const reading = structuredResultReading(tool, block);
         return reading ? { ...block, text: reading } : block;
       }
-      if (
-        fileReadTool &&
-        !block.severity &&
-        ['text', 'markdown', 'code'].includes(block.type)
-      ) {
+      if (fileReadTool && !block.severity && ['text', 'markdown', 'code'].includes(block.type)) {
         return {
           ...block,
           type: 'code' as const,

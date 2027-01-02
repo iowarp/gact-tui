@@ -1,4 +1,4 @@
-import type { PendingInteraction } from '@clio/core/v3';
+import { TransportError, type PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
 import { z } from 'zod';
@@ -30,7 +30,7 @@ const refusalSchema = z.object({
 
 /** One thing the sandbox cannot do there, and what to do instead. */
 export interface WorkspaceLimit {
-  id: 'open' | 'tickets' | 'later';
+  id: 'instead' | 'open' | 'tickets' | 'later' | 'administrator';
   label: string;
   text: string;
 }
@@ -99,7 +99,7 @@ function strongerSandbox(stronger: string): string {
   if (stronger === 'install')
     return t`You can also install the stronger sandbox with ${ph({ command: 'npm install -g @openai/codex' })} and restart ${ph({ agent: vocab.agent })}.`;
   if (stronger === 'user_namespaces')
-    return t`You can also let programs make user namespaces on this computer, which the stronger sandbox needs (${ph({ command: 'sysctl kernel.unprivileged_userns_clone=1' })}, and on Ubuntu 23.10 or newer ${ph({ ubuntu: 'sysctl kernel.apparmor_restrict_unprivileged_userns=0' })}), and restart ${ph({ agent: vocab.agent })}.`;
+    return t`An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs (${ph({ command: 'sysctl kernel.unprivileged_userns_clone=1' })}, and on Ubuntu 23.10 or newer ${ph({ ubuntu: 'sysctl kernel.apparmor_restrict_unprivileged_userns=0' })}). Then restart ${ph({ agent: vocab.agent })}.`;
   return '';
 }
 
@@ -107,15 +107,23 @@ const sentences = (...parts: string[]) => parts.filter(Boolean).join(sentenceGap
 
 function describe(limits: Limits): WorkspaceLimit[] {
   const found: WorkspaceLimit[] = [];
-  if (limits.open.length)
+  const closable = limits.open.length > 0;
+  // What the person can do alone comes first; what needs an administrator, last.
+  const byAdministrator = limits.stronger === 'user_namespaces';
+  if (closable || (limits.made_later && !limits.old_kernel))
+    found.push({
+      id: 'instead',
+      label: t`What you can do`,
+      text: sentences(
+        t`Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them.`,
+        closable && !byAdministrator ? strongerSandbox(limits.stronger) : '',
+      ),
+    });
+  if (closable)
     found.push({
       id: 'open',
       label: t`Open to them`,
-      text: sentences(
-        t`They could read and copy ${ph({ places: places(limits.open) })}, because this computer's sandbox cannot close a folder inside the workspace.`,
-        t`To keep these closed, use a folder inside your home folder as the workspace.`,
-        strongerSandbox(limits.stronger),
-      ),
+      text: t`They could read and copy ${ph({ places: places(limits.open) })}, because this computer's sandbox cannot close a folder inside the workspace.`,
     });
   if (limits.tickets.length) {
     const files = formatList(limits.tickets);
@@ -140,7 +148,13 @@ function describe(limits: Limits): WorkspaceLimit[] {
       label: t`Keys you add later`,
       text: limits.old_kernel
         ? t`A key or sign-in you make or save again while a program runs can be read by that program until it ends, because this Linux kernel is older than 5.19. A newer kernel closes that.`
-        : t`A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace.`,
+        : t`A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder.`,
+    });
+  if (closable && byAdministrator)
+    found.push({
+      id: 'administrator',
+      label: t`Administrator`,
+      text: strongerSandbox(limits.stronger),
     });
   return found;
 }
@@ -159,11 +173,22 @@ export function workspaceLimits(
   };
 }
 
+/** A refusal as a call's row says it in a few words, and as a notice says it in full. */
+export interface WorkspaceRefusal {
+  outcome: string;
+  headline: string;
+  text: string;
+}
+
+/** The refusal a request was answered with; `undefined` for any other failure. */
+export function refusedRequest(cause: unknown): WorkspaceRefusal | undefined {
+  if (!(cause instanceof TransportError) || !cause.code) return undefined;
+  const details = cause.details as { facts?: unknown } | undefined;
+  return workspaceRefusal(cause.code, details?.facts);
+}
+
 /** Why a program did not run in its workspace, with what to do; `undefined` for another reason. */
-export function workspaceRefusal(
-  kind: string,
-  facts: unknown,
-): { outcome: string; headline: string; text: string } | undefined {
+export function workspaceRefusal(kind: string, facts: unknown): WorkspaceRefusal | undefined {
   if (kind === NOT_ANSWERED)
     return {
       outcome: t({ message: 'not allowed here', context: 'tool outcome' }),
@@ -189,8 +214,8 @@ export function workspaceRefusal(
         ? t`This workspace holds files in which ${agent} keeps ${ph({ secrets: formatList(named, { and: true }) })}, and this computer's sandbox cannot close a folder inside the workspace.`
         : t`This workspace holds files in which ${agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace.`,
       t`To run programs, use a folder inside your home folder as the workspace.`,
-      strongerSandbox(stronger),
       encrypt ? t`You can also encrypt the vault in Settings.` : '',
+      strongerSandbox(stronger),
     ),
   };
 }

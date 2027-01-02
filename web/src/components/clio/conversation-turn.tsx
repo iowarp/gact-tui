@@ -28,8 +28,8 @@ import { useSessionJobRows } from '@/hooks/use-job-snapshots';
 import type { JobSnapshot } from '@/lib/job-snapshot';
 import { startedFlowsForTool, type OwnedFlowStart } from './flow-tool-presentation';
 import { PresentationNavigation } from './presentation-navigation';
-import { toolSandboxBoundary } from './sandbox-boundary';
-import { TurnSandboxNotices } from './sandbox-boundary-notice';
+import { newBoundaries } from './sandbox-boundary';
+import { TurnSandboxNotices, TurnSaysBoundaries } from './sandbox-boundary-notice';
 import { useShownMcpAppIds } from './mcp-app-live-set';
 import { ActivityLane, type TurnEnd } from './conversation-activity-lane';
 import {
@@ -200,7 +200,9 @@ export const ConversationTurn = memo(function ConversationTurn({
   // Apps whose card shows something live stand apart from the folded activity.
   const shownMcpApps = useShownMcpAppIds();
   // A job the person waits on stands apart too, so a folded group never hides it.
-  const jobRows = useSessionJobRows(mode === 'chain' && flowCards ? effectiveSessionId || undefined : undefined);
+  const jobRows = useSessionJobRows(
+    mode === 'chain' && flowCards ? effectiveSessionId || undefined : undefined,
+  );
   const iterations = useMemo(
     () =>
       withWaitingCalls(
@@ -441,90 +443,86 @@ export const ConversationTurn = memo(function ConversationTurn({
         streaming: lead.thinking.some((thought) => thought.streaming),
       });
   });
+  const blocked = newBoundaries(blocks.map(({ steps }) => steps.flatMap((step) => step.tools)));
   return (
-    <div
-      // A row run that opens the reply starts 6px down, where reply text starts
-      // (the lane's own first row adds 4px of its 6). Following an earlier block
-      // (such as a plugin-change row), MessageContent's gap-1 already provides 4px.
-      className={cn(
-        'flex min-w-0 flex-col gap-1 [&>[data-row-run]+[data-row-run]]:-mt-1',
-        opensReply &&
-          '[&>[data-slot=transcript-activity-timeline]:first-child]:mt-0.5 [&>[data-slot=transcript-thought-run]:first-child]:mt-1.5',
-      )}
-      data-slot="transcript-entry-sequence"
-    >
-      {blocks.map(({ text: iteration, steps: group }, index) => {
-        const summary = transcriptActivitySummary(group, interactions);
-        const hasActivity = group.some((item) => item.activity.length || item.interrupted);
-        const laneLive = (turnLive || followLiveActivity) && index === groups.length - 1;
-        return (
-          <Fragment key={iteration.id}>
-            <TranscriptIterationText iteration={iteration} />
-            {hasActivity ? (
-              <ActivityLane
-                id={iteration.id}
-                group={group}
-                label={summary.label}
-                live={followLiveActivity && index === groups.length - 1}
-                turnLive={(turnRunning && index === blocks.length - 1) || laneLive}
-                turnEnd={index === blocks.length - 1 ? turnEnd : undefined}
-                subagents={subagents}
-                interactions={interactions}
-                rowInputs={[
-                  flowCards,
-                  onOpenSubagent,
-                  shownMcpApps,
-                  mcpAppRepository,
-                  effectiveSessionId,
-                  allTools,
-                  artifacts,
-                  onInteractionResponse,
-                  onOpenArtifact,
-                  onOpenFile,
-                  messageAttentionIndex,
-                ]}
-              >
-                {(item) => (
-                  <Fragment key={item.id}>
-                    <IterationReasoningText iteration={item} />
-                    <IterationDetail
-                      compact
-                      openFileChanges={!laneLive}
-                      flowCards={flowCards}
-                      showText={false}
-                      iteration={item}
-                      onOpenSubagent={onOpenSubagent}
-                      subagents={subagents}
-                      tools={allTools}
-                      interactions={interactions}
-                      mcpAppRepository={mcpAppRepository}
-                      messageSessionId={effectiveSessionId || undefined}
-                      artifacts={artifacts}
-                      onInteractionResponse={onInteractionResponse}
-                      onOpenArtifact={onOpenArtifact}
-                      onOpenFile={onOpenFile}
-                      messageAttentionIndex={messageAttentionIndex}
-                    />
-                  </Fragment>
-                )}
-              </ActivityLane>
-            ) : (
-              group.map((item) => <IterationReasoningText key={item.id} iteration={item} />)
-            )}
-            {/* A call the sandbox blocked is said where the person reads, with its Allow
-                control, not only inside the folded activity. */}
-            <TurnSandboxNotices
-              boundaries={group.flatMap((item) =>
-                item.tools.flatMap((tool) => {
-                  const boundary = toolSandboxBoundary(tool);
-                  return boundary ? [boundary] : [];
-                }),
+    <TurnSaysBoundaries boundaries={blocked.flat()}>
+      <div
+        // A row run that opens the reply starts 6px down, where reply text starts
+        // (the lane's own first row adds 4px of its 6). Following an earlier block
+        // (such as a plugin-change row), MessageContent's gap-1 already provides 4px.
+        className={cn(
+          'flex min-w-0 flex-col gap-1 [&>[data-row-run]+[data-row-run]]:-mt-1',
+          opensReply &&
+            '[&>[data-slot=transcript-activity-timeline]:first-child]:mt-0.5 [&>[data-slot=transcript-thought-run]:first-child]:mt-1.5',
+        )}
+        data-slot="transcript-entry-sequence"
+      >
+        {blocks.map(({ text: iteration, steps: group }, index) => {
+          const summary = transcriptActivitySummary(group, interactions);
+          const hasActivity = group.some((item) => item.activity.length || item.interrupted);
+          const laneLive = (turnLive || followLiveActivity) && index === groups.length - 1;
+          return (
+            <Fragment key={iteration.id}>
+              <TranscriptIterationText iteration={iteration} />
+              {hasActivity ? (
+                <ActivityLane
+                  id={iteration.id}
+                  group={group}
+                  label={summary.label}
+                  live={followLiveActivity && index === groups.length - 1}
+                  turnLive={(turnRunning && index === blocks.length - 1) || laneLive}
+                  turnEnd={index === blocks.length - 1 ? turnEnd : undefined}
+                  subagents={subagents}
+                  interactions={interactions}
+                  rowInputs={[
+                    flowCards,
+                    onOpenSubagent,
+                    shownMcpApps,
+                    mcpAppRepository,
+                    effectiveSessionId,
+                    allTools,
+                    artifacts,
+                    onInteractionResponse,
+                    onOpenArtifact,
+                    onOpenFile,
+                    messageAttentionIndex,
+                  ]}
+                >
+                  {(item) => (
+                    <Fragment key={item.id}>
+                      <IterationReasoningText iteration={item} />
+                      <IterationDetail
+                        compact
+                        openFileChanges={!laneLive}
+                        flowCards={flowCards}
+                        showText={false}
+                        iteration={item}
+                        onOpenSubagent={onOpenSubagent}
+                        subagents={subagents}
+                        tools={allTools}
+                        interactions={interactions}
+                        mcpAppRepository={mcpAppRepository}
+                        messageSessionId={effectiveSessionId || undefined}
+                        artifacts={artifacts}
+                        onInteractionResponse={onInteractionResponse}
+                        onOpenArtifact={onOpenArtifact}
+                        onOpenFile={onOpenFile}
+                        messageAttentionIndex={messageAttentionIndex}
+                      />
+                    </Fragment>
+                  )}
+                </ActivityLane>
+              ) : (
+                group.map((item) => <IterationReasoningText key={item.id} iteration={item} />)
               )}
-            />
-          </Fragment>
-        );
-      })}
-    </div>
+              {/* A call the sandbox blocked is said where the person reads, with its Allow
+                control, not only inside the folded activity. */}
+              <TurnSandboxNotices boundaries={blocked[index]} />
+            </Fragment>
+          );
+        })}
+      </div>
+    </TurnSaysBoundaries>
   );
 });
 

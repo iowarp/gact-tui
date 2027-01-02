@@ -2494,6 +2494,10 @@ msgstr "{count, plural, one {# παλαιότερη συνομιλία κατα�
 msgid "{count, plural, one {# organization} other {# organizations}}"
 msgstr "{count, plural, one {# οργανισμός} other {# οργανισμοί}}"
 
+#: src/components/clio/permission-response.tsx
+msgid "{count, plural, one {# other conversation waits for the same answer. Answer in either, and both go on.} other {# other conversations wait for the same answer. Answer in one, and all go on.}}"
+msgstr "{count, plural, one {# ακόμη συνομιλία περιμένει την ίδια απάντηση. Απαντήστε σε μία από τις δύο και συνεχίζουν και οι δύο.} other {# ακόμη συνομιλίες περιμένουν την ίδια απάντηση. Απαντήστε σε μία και συνεχίζουν όλες.}}"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, one {# πακέτο είναι προετοιμασμένο: {list}} other {# πακέτα είναι προετοιμασμένα: {list}}}"
@@ -6678,8 +6682,8 @@ msgid "A key or sign-in you make or save again while a program runs can be read 
 msgstr "Ένα κλειδί ή μια σύνδεση που δημιουργείτε ή αποθηκεύετε ξανά ενώ εκτελείται ένα πρόγραμμα μπορεί να διαβαστεί από αυτό μέχρι να τελειώσει, επειδή ο πυρήνας Linux είναι παλαιότερος από την έκδοση 5.19. Ένας νεότερος πυρήνας το αποτρέπει."
 
 #: src/lib/workspace-limits.ts
-msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder. To avoid that, use a folder inside your home folder as the workspace."
-msgstr "Ένα κλειδί ή μια σύνδεση που δημιουργείτε ή αποθηκεύετε ξανά ενώ εκτελείται ένα πρόγραμμα μπορεί να διαβαστεί από αυτό, επειδή αυτός ο χώρος εργασίας περιέχει τον προσωπικό σας φάκελο. Για να το αποφύγετε, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
+msgid "A key or sign-in you make or save again while a program runs can be read by that program, because this workspace holds your home folder."
+msgstr "Ένα κλειδί ή μια σύνδεση που δημιουργείτε ή αποθηκεύετε ξανά ενώ εκτελείται ένα πρόγραμμα μπορεί να διαβαστεί από αυτό, επειδή αυτός ο χώρος εργασίας περιέχει τον προσωπικό σας φάκελο."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
@@ -8353,6 +8357,10 @@ msgstr "Προσαρμογή περιοχής"
 msgid "Admin"
 msgstr "Διαχειριστής"
 
+#: src/lib/workspace-limits.ts
+msgid "Administrator"
+msgstr "Διαχειριστής"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Administrator contact email"
 msgstr "Email επικοινωνίας διαχειριστή"
@@ -9112,6 +9120,10 @@ msgstr "Ακολουθεί ήδη τον κλάδο {branch}"
 msgid "Already used by {conflictLabel}."
 msgstr "Χρησιμοποιείται ήδη από {conflictLabel}."
 
+#: src/components/clio/permission-response.tsx
+msgid "Also asked in"
+msgstr "Ερώτηση και σε"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
 msgstr "Διαθέσιμο επίσης ως"
@@ -9203,6 +9215,10 @@ msgstr "Μια ενεργή ανάθεση ακυρώνεται και διευ�
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
 msgstr "Ένα βήμα που προστέθηκε"
+
+#: src/lib/workspace-limits.ts
+msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
+msgstr "Ένας διαχειριστής αυτού του υπολογιστή μπορεί να επιτρέψει στα προγράμματα να δημιουργούν user namespaces, που χρειάζεται το ισχυρότερο sandbox ({command} και, σε Ubuntu 23.10 ή νεότερο, {ubuntu}). Έπειτα επανεκκινήστε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
 
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
@@ -54320,10 +54336,6 @@ msgstr "Για να μείνει κλειστό, εκτελέστε πριν α�
 msgid "To keep it closed, set KRB5CCNAME to DIR: and a folder of yours outside every workspace before kinit, or have your administrator set the KCM or KEYRING cache in krb5.conf."
 msgstr "Για να μείνει κλειστό, ορίστε πριν από το kinit τη μεταβλητή KRB5CCNAME σε DIR: και έναν δικό σας φάκελο έξω από κάθε χώρο εργασίας ή ζητήστε από τον διαχειριστή σας να ορίσει την κρυφή μνήμη KCM ή KEYRING στο krb5.conf."
 
-#: src/lib/workspace-limits.ts
-msgid "To keep these closed, use a folder inside your home folder as the workspace."
-msgstr "Για να μείνουν κλειστά, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
-
 #: src/components/clio/plugin-approvals.tsx
 msgid "To open live audio and video connections to any computer"
 msgstr "Άνοιγμα ζωντανών συνδέσεων ήχου και βίντεο με οποιονδήποτε υπολογιστή"
@@ -56433,6 +56445,10 @@ msgstr "Χρησιμοποιήστε το * ως μπαλαντέρ. Προσθ�
 msgid "Use a focused reading column or give tables and diagrams more room."
 msgstr "Χρησιμοποιήστε μια εστιασμένη στήλη ανάγνωσης ή δώστε περισσότερο χώρο σε πίνακες και διαγράμματα."
 
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
+msgstr "Χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο. Έτσι τα κλειδιά και οι συνδέσεις σας μένουν κλειστά σε αυτά."
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on {agent}'s computer"
 msgstr "{agentNameType, select, common {Χρήση φακέλου στον υπολογιστή του πράκτορα} other {Χρήση φακέλου στον υπολογιστή του πράκτορα {agent}}}"
@@ -58079,6 +58095,10 @@ msgstr "Τι επιτρέπετε"
 msgid "What you can ask it"
 msgstr "Τι μπορείτε να του ζητήσετε"
 
+#: src/lib/workspace-limits.ts
+msgid "What you can do"
+msgstr "Τι μπορείτε να κάνετε"
+
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What you did, what you expected and what you saw"
 msgstr "Τι κάνατε, τι περιμένατε και τι είδατε"
@@ -59182,10 +59202,6 @@ msgstr "Μπορείτε επίσης να κρυπτογραφήσετε το �
 #: src/lib/workspace-limits.ts
 msgid "You can also install the stronger sandbox with {command} and restart {agent}."
 msgstr "Μπορείτε επίσης να εγκαταστήσετε το ισχυρότερο sandbox με την εντολή {command} και να επανεκκινήσετε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
-
-#: src/lib/workspace-limits.ts
-msgid "You can also let programs make user namespaces on this computer, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}), and restart {agent}."
-msgstr "Μπορείτε επίσης να επιτρέψετε στα προγράμματα να δημιουργούν user namespaces σε αυτόν τον υπολογιστή, που χρειάζεται το ισχυρότερο sandbox ({command} και, σε Ubuntu 23.10 ή νεότερο, {ubuntu}), και να επανεκκινήσετε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
 
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
