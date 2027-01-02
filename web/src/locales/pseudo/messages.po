@@ -1829,6 +1829,10 @@ msgstr ""
 msgid "{agent} is watching its connection to memory storage."
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "{agent} keeps {kept} inside the temporary folder, which every program may write, and this computer's sandbox cannot close a folder there."
+msgstr ""
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
 msgstr ""
@@ -2013,6 +2017,14 @@ msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this command"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this program"
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -9099,10 +9111,6 @@ msgstr ""
 msgid "Allow only organization-managed hooks"
 msgstr ""
 
-#: src/lib/health-messages.ts
-msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr ""
-
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allow writing to {folder}?"
@@ -9300,10 +9308,6 @@ msgstr ""
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
 msgstr ""
 
 #: src/components/clio/subagent-card.tsx
@@ -10351,6 +10355,7 @@ msgstr ""
 
 #: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/secrets-open-card.tsx
 msgid "Asked by {askedBy}"
 msgstr ""
 
@@ -16463,6 +16468,7 @@ msgstr ""
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "Copy command"
 msgstr ""
 
@@ -20483,6 +20489,14 @@ msgstr ""
 msgid "Enabling needs a newer agent service"
 msgstr ""
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "Encrypt the vault"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Encrypt the vault. {agent} then needs its passphrase after each start."
+msgstr ""
+
 #: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
@@ -23342,6 +23356,10 @@ msgstr ""
 msgid "Go forward"
 msgstr ""
 
+#: src/components/clio/secrets-open-card.tsx
+msgid "Go on without it"
+msgstr ""
+
 #: src/components/clio/plugin-view/unsaved-question.tsx
 msgid "Go on without saving"
 msgstr ""
@@ -25288,6 +25306,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Install the runtime without a model file. Choose a model when you are ready to start."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Install the stronger sandbox, which can close a folder inside a workspace."
 msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
@@ -27342,6 +27364,14 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Let background memory keep facts about health, finances, beliefs and similar matters."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Let programs make user namespaces on this computer (run {command}), then restart {agent}."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Let programs make user namespaces, which the stronger sandbox needs. This takes an administrator of this computer."
 msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -31106,6 +31136,7 @@ msgid "New work uses this server"
 msgstr ""
 
 #: src/components/clio/workspace-navigation.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "New workspace"
 msgstr ""
 
@@ -37744,6 +37775,10 @@ msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Programs beside your keys and sign-ins"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Programs here may not make user namespaces, and no setting of this system says so. In a container, whoever runs it has to allow them. Then restart {agent}."
 msgstr ""
 
 #: src/lib/config-source-label.ts
@@ -44418,6 +44453,10 @@ msgstr ""
 msgid "Secret access key"
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "secrets"
+msgstr ""
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -47139,6 +47178,14 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it, do one of these:"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it:"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -52436,6 +52483,10 @@ msgstr ""
 msgid "The strip, by position"
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "The stronger sandbox needs user namespaces, and programs here may not make them. In a container, whoever runs it has to allow them."
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "The subagent’s own choice"
 msgstr ""
@@ -52637,6 +52688,10 @@ msgstr ""
 msgid "The vault could not be read"
 msgstr ""
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "The vault is encrypted now."
+msgstr ""
+
 #: src/components/clio/my-plugin-pane.tsx
 msgid "The version from before is in use until you accept this one."
 msgstr ""
@@ -52807,6 +52862,10 @@ msgstr ""
 msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
 msgstr ""
 
+#: src/lib/workspace-limits.ts
+msgid "Then restart {agent}."
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr ""
@@ -52877,6 +52936,10 @@ msgstr ""
 
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
+msgstr ""
+
+#: src/components/clio/secrets-open-card.tsx
+msgid "They are still open. Nothing was run."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -53257,6 +53320,10 @@ msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer does not have the stronger protected execution"
 msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
@@ -54249,11 +54316,7 @@ msgid "This workspace has no account owner to sign in."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
+msgid "This workspace holds files in which {agent} keeps {kept}, and this computer's sandbox cannot close a folder inside the workspace."
 msgstr ""
 
 #: src/hooks/use-settings-workspace-name.ts
@@ -54481,10 +54544,6 @@ msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "To run programs, use a folder inside your home folder as the workspace."
 msgstr ""
 
 #: src/components/clio/plugin-approvals.tsx
@@ -55228,6 +55287,10 @@ msgstr ""
 msgid "Try {number} selected"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Try a command again after closing the secrets"
+msgstr ""
+
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
@@ -55245,6 +55308,7 @@ msgstr ""
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/plugin-settings-form.tsx
+#: src/components/clio/secrets-open-card.tsx
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
@@ -56578,6 +56642,10 @@ msgstr ""
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Use a focused reading column or give tables and diagrams more room."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace."
 msgstr ""
 
 #: src/lib/workspace-limits.ts
@@ -59330,20 +59398,16 @@ msgstr ""
 msgid "You blocked it"
 msgstr ""
 
-#: src/lib/workspace-limits.ts
-msgid "You can also encrypt the vault in Settings."
-msgstr ""
-
-#: src/lib/workspace-limits.ts
-msgid "You can also install the stronger sandbox with {command} and restart {agent}."
-msgstr ""
-
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
 msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "You can run it yourself. It then runs as you, outside {agent}'s sandbox."
 msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts

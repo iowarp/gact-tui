@@ -1830,6 +1830,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας είναι ενη�
 msgid "{agent} is watching its connection to memory storage."
 msgstr "{agentNameType, select, common {Ο πράκτορας παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης.} other {Ο πράκτορας {agent} παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης.}}"
 
+#: src/lib/workspace-limits.ts
+msgid "{agent} keeps {kept} inside the temporary folder, which every program may write, and this computer's sandbox cannot close a folder there."
+msgstr ""
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
 msgstr "{agentNameType, select, common {Ο πράκτορας διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.} other {Ο πράκτορας {agent} διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.}}"
@@ -2015,6 +2019,14 @@ msgstr "{agentNameType, select, common {Βάση δεδομένων μοντέλ
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
 msgstr "{agentNameType, select, common {Σημειώσεις μοντέλων του πράκτορα} other {Σημειώσεις μοντέλων του πράκτορα {agent}}}"
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this command"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this program"
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "{agent}'s own settings and records"
@@ -9107,10 +9119,6 @@ msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτόν τ�
 msgid "Allow only organization-managed hooks"
 msgstr "Επιτρέπονται μόνο hooks που διαχειρίζεται ο οργανισμός"
 
-#: src/lib/health-messages.ts
-msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr "{agentNameType, select, common {Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε τον πράκτορα.} other {Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε τον πράκτορα {agent}.}}"
-
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allow writing to {folder}?"
@@ -9309,10 +9317,6 @@ msgstr "Μια ενεργή ανάθεση ακυρώνεται και διευ�
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
 msgstr "Ένα βήμα που προστέθηκε"
-
-#: src/lib/workspace-limits.ts
-msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
-msgstr "Ένας διαχειριστής αυτού του υπολογιστή μπορεί να επιτρέψει στα προγράμματα να δημιουργούν user namespaces, που χρειάζεται το ισχυρότερο sandbox ({command} και, σε Ubuntu 23.10 ή νεότερο, {ubuntu}). Έπειτα επανεκκινήστε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
 
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
@@ -10359,6 +10363,7 @@ msgstr "Ζητήθηκε από"
 
 #: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/secrets-open-card.tsx
 msgid "Asked by {askedBy}"
 msgstr "Ζητήθηκε από {askedBy}"
 
@@ -16471,6 +16476,7 @@ msgstr "Αντιγραφή κωδικού"
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "Copy command"
 msgstr "Αντιγραφή εντολής"
 
@@ -20491,6 +20497,14 @@ msgstr "Ενεργοποίηση: {names}…"
 msgid "Enabling needs a newer agent service"
 msgstr "Η ενεργοποίηση χρειάζεται νεότερη υπηρεσία πράκτορα"
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "Encrypt the vault"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Encrypt the vault. {agent} then needs its passphrase after each start."
+msgstr ""
+
 #: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
@@ -23350,6 +23364,10 @@ msgstr "Επιστροφή στην προηγούμενη έκδοση"
 msgid "Go forward"
 msgstr "Μπροστά"
 
+#: src/components/clio/secrets-open-card.tsx
+msgid "Go on without it"
+msgstr ""
+
 #: src/components/clio/plugin-view/unsaved-question.tsx
 msgid "Go on without saving"
 msgstr "Συνέχεια χωρίς αποθήκευση"
@@ -25306,6 +25324,10 @@ msgstr "Εγκατάσταση προγράμματος-πελάτη Sync"
 #: src/components/clio/managed-service-form.tsx
 msgid "Install the runtime without a model file. Choose a model when you are ready to start."
 msgstr "Εγκαταστήστε το περιβάλλον εκτέλεσης χωρίς αρχείο μοντέλου. Επιλέξτε μοντέλο όταν είστε έτοιμοι για εκκίνηση."
+
+#: src/lib/workspace-limits.ts
+msgid "Install the stronger sandbox, which can close a folder inside a workspace."
+msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Installable services appear once the computer answers."
@@ -27360,6 +27382,14 @@ msgstr "Αφήστε την ΤΝ να ελέγχει κάθε ενέργεια."
 #: src/components/clio/settings-schema-copy.ts
 msgid "Let background memory keep facts about health, finances, beliefs and similar matters."
 msgstr "Επιτρέπει στη μνήμη παρασκηνίου να κρατά γεγονότα για υγεία, οικονομικά, πεποιθήσεις και παρόμοια θέματα."
+
+#: src/lib/health-messages.ts
+msgid "Let programs make user namespaces on this computer (run {command}), then restart {agent}."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Let programs make user namespaces, which the stronger sandbox needs. This takes an administrator of this computer."
+msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Let running conversations finish"
@@ -31123,6 +31153,7 @@ msgid "New work uses this server"
 msgstr "Η νέα εργασία χρησιμοποιεί αυτόν τον διακομιστή"
 
 #: src/components/clio/workspace-navigation.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "New workspace"
 msgstr "Νέος χώρος εργασίας"
 
@@ -37762,6 +37793,10 @@ msgstr "Προγραμματιστική κλήση εργαλείων: ποιο
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Programs beside your keys and sign-ins"
 msgstr "Προγράμματα δίπλα στα κλειδιά και τις συνδέσεις σας"
+
+#: src/lib/health-messages.ts
+msgid "Programs here may not make user namespaces, and no setting of this system says so. In a container, whoever runs it has to allow them. Then restart {agent}."
+msgstr ""
 
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
@@ -44435,6 +44470,10 @@ msgstr "Δευτερόλεπτα μεταξύ εγγραφών"
 msgid "Secret access key"
 msgstr "Μυστικό κλειδί πρόσβασης"
 
+#: src/lib/workspace-limits.ts
+msgid "secrets"
+msgstr ""
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -47157,6 +47196,14 @@ msgstr "Οι μικρές ομάδες παραμένουν ορατές. Οι �
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
 msgstr "Ελάχιστη μεγέθυνση"
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it, do one of these:"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it:"
+msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "Software install"
@@ -52454,6 +52501,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση της ροής δεδ�
 msgid "The strip, by position"
 msgstr "Η λωρίδα, κατά θέση"
 
+#: src/lib/workspace-limits.ts
+msgid "The stronger sandbox needs user namespaces, and programs here may not make them. In a container, whoever runs it has to allow them."
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "The subagent’s own choice"
 msgstr "Επιλογή του ίδιου του υποπράκτορα"
@@ -52655,6 +52706,10 @@ msgstr "Οι τιμές δεν αποθηκεύτηκαν"
 msgid "The vault could not be read"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του θησαυροφυλακίου"
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "The vault is encrypted now."
+msgstr ""
+
 #: src/components/clio/my-plugin-pane.tsx
 msgid "The version from before is in use until you accept this one."
 msgstr "Η προηγούμενη έκδοση χρησιμοποιείται μέχρι να αποδεχτείτε αυτήν."
@@ -52825,6 +52880,10 @@ msgstr "Στη συνέχεια"
 msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
 msgstr "Έπειτα αφαιρέστε το παλιό αρχείο με kdestroy και επανεκκινήστε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}} με αυτή τη ρύθμιση."
 
+#: src/lib/workspace-limits.ts
+msgid "Then restart {agent}."
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr "Δεν υπάρχουν τροποποιημένα αρχεία για commit."
@@ -52896,6 +52955,10 @@ msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "Ισχύουν για αυτή τη συνομιλία και τους υποπράκτορές της και δεν αλλάζουν τίποτε άλλο."
+
+#: src/components/clio/secrets-open-card.tsx
+msgid "They are still open. Nothing was run."
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "They could read and copy {places}, because this computer's sandbox cannot close a folder inside the workspace."
@@ -53276,6 +53339,10 @@ msgstr "Αυτός ο υπολογιστής"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer does not have the stronger protected execution"
+msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
@@ -54267,12 +54334,8 @@ msgid "This workspace has no account owner to sign in."
 msgstr "Αυτός ο χώρος εργασίας δεν έχει κάτοχο λογαριασμού για σύνδεση."
 
 #: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr "Αυτός ο χώρος εργασίας περιέχει αρχεία όπου {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} κρατά τα εξής: {secrets}. Το sandbox αυτού του υπολογιστή δεν μπορεί να κλείσει έναν φάκελο μέσα στον χώρο εργασίας."
-
-#: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr "Αυτός ο χώρος εργασίας περιέχει αρχεία όπου {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} κρατά μυστικά. Το sandbox αυτού του υπολογιστή δεν μπορεί να κλείσει έναν φάκελο μέσα στον χώρο εργασίας."
+msgid "This workspace holds files in which {agent} keeps {kept}, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr ""
 
 #: src/hooks/use-settings-workspace-name.ts
 msgid "This workspace is no longer available"
@@ -54500,10 +54563,6 @@ msgstr "Ανάγνωση των απαντήσεων του πράκτορα σ�
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "Ανάγνωση της ορατής σκέψης του πράκτορα στις προβολές του καθώς γράφεται"
-
-#: src/lib/workspace-limits.ts
-msgid "To run programs, use a folder inside your home folder as the workspace."
-msgstr "Για να εκτελέσετε προγράμματα, χρησιμοποιήστε ως χώρο εργασίας έναν φάκελο μέσα στον προσωπικό σας φάκελο."
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
@@ -55246,6 +55305,10 @@ msgstr "Προσπάθεια {number}"
 msgid "Try {number} selected"
 msgstr "Επιλέχθηκε η προσπάθεια {number}"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Try a command again after closing the secrets"
+msgstr ""
+
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
@@ -55263,6 +55326,7 @@ msgstr "Επιλέχθηκε η προσπάθεια {number}"
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/plugin-settings-form.tsx
+#: src/components/clio/secrets-open-card.tsx
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
@@ -56597,6 +56661,10 @@ msgstr "Χρησιμοποιήστε το * ως μπαλαντέρ. Προσθ�
 #: src/components/clio/settings-appearance.tsx
 msgid "Use a focused reading column or give tables and diagrams more room."
 msgstr "Χρησιμοποιήστε μια εστιασμένη στήλη ανάγνωσης ή δώστε περισσότερο χώρο σε πίνακες και διαγράμματα."
+
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace."
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
@@ -59348,14 +59416,6 @@ msgstr "Ζήτησες να προστεθεί το πρόσθετο {target} γ
 msgid "You blocked it"
 msgstr "Το αποκλείσατε"
 
-#: src/lib/workspace-limits.ts
-msgid "You can also encrypt the vault in Settings."
-msgstr "Μπορείτε επίσης να κρυπτογραφήσετε το θησαυροφυλάκιο στις Ρυθμίσεις."
-
-#: src/lib/workspace-limits.ts
-msgid "You can also install the stronger sandbox with {command} and restart {agent}."
-msgstr "Μπορείτε επίσης να εγκαταστήσετε το ισχυρότερο sandbox με την εντολή {command} και να επανεκκινήσετε {agentNameType, select, common {τον πράκτορα} other {τον πράκτορα {agent}}}."
-
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
 msgstr "Μπορείτε να το αφήσετε κενό. Ο διακομιστής εργαλείων του δεν ξεκινά μέχρι να το δώσετε στη σελίδα του πρόσθετου."
@@ -59363,6 +59423,10 @@ msgstr "Μπορείτε να το αφήσετε κενό. Ο διακομισ�
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr "Μπορείτε να φύγετε από αυτήν τη σελίδα. Η πρόοδος συνεχίζεται."
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "You can run it yourself. It then runs as you, outside {agent}'s sandbox."
+msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "You can start the bundled local agent or deploy onto a remote machine reached over SSH."

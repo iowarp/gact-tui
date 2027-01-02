@@ -1830,6 +1830,10 @@ msgstr "{agent}は最新です"
 msgid "{agent} is watching its connection to memory storage."
 msgstr "{agent}はメモリーのストレージへの接続を監視しています。"
 
+#: src/lib/workspace-limits.ts
+msgid "{agent} keeps {kept} inside the temporary folder, which every program may write, and this computer's sandbox cannot close a folder there."
+msgstr ""
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
 msgstr "{agent}は{hostLabel}に専用のコピーを保持します。同期の方向は編集とは別に設定します。"
@@ -2015,6 +2019,14 @@ msgstr "{agent}のモデルデータベース"
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
 msgstr "{agent}のモデルノート"
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this command"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "{agent}'s own secrets would be open to this program"
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "{agent}'s own settings and records"
@@ -9107,10 +9119,6 @@ msgstr "ブラウザーの設定で、このサイトの通知を許可してく
 msgid "Allow only organization-managed hooks"
 msgstr "組織が管理するフックのみを許可"
 
-#: src/lib/health-messages.ts
-msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr "このコンピューターで非特権ユーザー名前空間を許可し（{command} を実行）、{agent}を再起動してください。"
-
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allow writing to {folder}?"
@@ -9309,10 +9317,6 @@ msgstr "実行中の割り当ては、先にキャンセルされて確定され
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "An added step"
 msgstr "追加されたステップ"
-
-#: src/lib/workspace-limits.ts
-msgid "An administrator of this computer can let programs make user namespaces, which the stronger sandbox needs ({command}, and on Ubuntu 23.10 or newer {ubuntu}). Then restart {agent}."
-msgstr "このコンピューターの管理者は、より強力なサンドボックスに必要なユーザー名前空間の作成をプログラムに許可できます（{command}、Ubuntu 23.10以降では{ubuntu}も）。その後、{agent}を再起動してください。"
 
 #: src/components/clio/subagent-card.tsx
 msgid "an agent"
@@ -10359,6 +10363,7 @@ msgstr "リクエスト元"
 
 #: src/components/clio/key-question-card.tsx
 #: src/components/clio/plugin-question-card.tsx
+#: src/components/clio/secrets-open-card.tsx
 msgid "Asked by {askedBy}"
 msgstr "{askedBy}からの依頼"
 
@@ -16471,6 +16476,7 @@ msgstr "コードをコピー"
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "Copy command"
 msgstr "コマンドをコピー"
 
@@ -20491,6 +20497,14 @@ msgstr "{names} を有効にしています…"
 msgid "Enabling needs a newer agent service"
 msgstr "有効にするには新しいエージェントサービスが必要です"
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "Encrypt the vault"
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Encrypt the vault. {agent} then needs its passphrase after each start."
+msgstr ""
+
 #: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
@@ -23350,6 +23364,10 @@ msgstr "前のバージョンに戻す"
 msgid "Go forward"
 msgstr "進む"
 
+#: src/components/clio/secrets-open-card.tsx
+msgid "Go on without it"
+msgstr ""
+
 #: src/components/clio/plugin-view/unsaved-question.tsx
 msgid "Go on without saving"
 msgstr "保存せずに続行"
@@ -25306,6 +25324,10 @@ msgstr "Syncクライアントをインストール"
 #: src/components/clio/managed-service-form.tsx
 msgid "Install the runtime without a model file. Choose a model when you are ready to start."
 msgstr "モデルファイルなしでランタイムをインストールします。起動する準備ができたらモデルを選択してください。"
+
+#: src/lib/workspace-limits.ts
+msgid "Install the stronger sandbox, which can close a folder inside a workspace."
+msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Installable services appear once the computer answers."
@@ -27360,6 +27382,14 @@ msgstr "各アクションをAIにレビューさせます。"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Let background memory keep facts about health, finances, beliefs and similar matters."
 msgstr "健康、お金、信条などに関する事実をバックグラウンドのメモリーに保持させます。"
+
+#: src/lib/health-messages.ts
+msgid "Let programs make user namespaces on this computer (run {command}), then restart {agent}."
+msgstr ""
+
+#: src/lib/workspace-limits.ts
+msgid "Let programs make user namespaces, which the stronger sandbox needs. This takes an administrator of this computer."
+msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Let running conversations finish"
@@ -31123,6 +31153,7 @@ msgid "New work uses this server"
 msgstr "新しい作業ではこのサーバーを使用"
 
 #: src/components/clio/workspace-navigation.tsx
+#: src/components/clio/workspace-refusal.tsx
 msgid "New workspace"
 msgstr "新しいワークスペース"
 
@@ -37762,6 +37793,10 @@ msgstr "プログラムによるツール呼び出し：ツールを呼び出す
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Programs beside your keys and sign-ins"
 msgstr "鍵やサインイン情報のある場所でのプログラム"
+
+#: src/lib/health-messages.ts
+msgid "Programs here may not make user namespaces, and no setting of this system says so. In a container, whoever runs it has to allow them. Then restart {agent}."
+msgstr ""
 
 #: src/lib/config-source-label.ts
 msgid "Programs installed on this computer"
@@ -44435,6 +44470,10 @@ msgstr "レコード間の秒数"
 msgid "Secret access key"
 msgstr "シークレットアクセスキー"
 
+#: src/lib/workspace-limits.ts
+msgid "secrets"
+msgstr ""
+
 #: ../packages/view-kit/src/a2ui/a2ui-section.tsx
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -47157,6 +47196,14 @@ msgstr "小さなグループは常に表示されます。長いリストは検
 #: ../packages/view-kit/src/a2ui/viewer-zoom-controls.tsx
 msgid "Smallest zoom"
 msgstr "最小ズーム"
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it, do one of these:"
+msgstr ""
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "So that {agent} can run it:"
+msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "Software install"
@@ -52454,6 +52501,10 @@ msgstr "ストリームを読み取れませんでした：{error}"
 msgid "The strip, by position"
 msgstr "ストリップ（位置で選択）"
 
+#: src/lib/workspace-limits.ts
+msgid "The stronger sandbox needs user namespaces, and programs here may not make them. In a container, whoever runs it has to allow them."
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "The subagent’s own choice"
 msgstr "サブエージェント自身の選択"
@@ -52655,6 +52706,10 @@ msgstr "値は保存されませんでした"
 msgid "The vault could not be read"
 msgstr "保管庫を読み取れませんでした"
 
+#: src/components/clio/workspace-refusal.tsx
+msgid "The vault is encrypted now."
+msgstr ""
+
 #: src/components/clio/my-plugin-pane.tsx
 msgid "The version from before is in use until you accept this one."
 msgstr "このバージョンを承認するまで、前のバージョンが使用されます。"
@@ -52825,6 +52880,10 @@ msgstr "その後"
 msgid "Then remove the old file with kdestroy and restart {agent} with that setting."
 msgstr "その後、kdestroyで古いファイルを削除し、その設定で{agent}を再起動してください。"
 
+#: src/lib/workspace-limits.ts
+msgid "Then restart {agent}."
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "There are no modified files to commit."
 msgstr "コミット対象の変更ファイルがありません。"
@@ -52896,6 +52955,10 @@ msgstr "これらのポイントには選択に使う「{selectionField}」の�
 #: src/components/clio/session-settings-view.tsx
 msgid "They apply to this conversation and its subagents, and change nothing else."
 msgstr "この会話とそのサブエージェントにのみ適用され、ほかには影響しません。"
+
+#: src/components/clio/secrets-open-card.tsx
+msgid "They are still open. Nothing was run."
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "They could read and copy {places}, because this computer's sandbox cannot close a folder inside the workspace."
@@ -53276,6 +53339,10 @@ msgstr "このコンピューター"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "このコンピューターは削除できません"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer does not have the stronger protected execution"
+msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
@@ -54267,12 +54334,8 @@ msgid "This workspace has no account owner to sign in."
 msgstr "このワークスペースにはサインインするアカウント所有者がいません。"
 
 #: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps {secrets}, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr "このワークスペースには、{agent}が{secrets}を保存しているファイルが含まれています。このコンピューターのサンドボックスは、ワークスペース内のフォルダーを閉じることができません。"
-
-#: src/lib/workspace-limits.ts
-msgid "This workspace holds files in which {agent} keeps secrets, and this computer's sandbox cannot close a folder inside the workspace."
-msgstr "このワークスペースには、{agent}がシークレットを保存しているファイルが含まれています。このコンピューターのサンドボックスは、ワークスペース内のフォルダーを閉じることができません。"
+msgid "This workspace holds files in which {agent} keeps {kept}, and this computer's sandbox cannot close a folder inside the workspace."
+msgstr ""
 
 #: src/hooks/use-settings-workspace-name.ts
 msgid "This workspace is no longer available"
@@ -54500,10 +54563,6 @@ msgstr "ビューでの、書き込み中のエージェントの回答の読み
 #: src/components/clio/plugin-approvals.tsx
 msgid "To read the agent’s visible thinking in its views as it is written"
 msgstr "ビューでの、書き込み中のエージェントの表示された思考の読み取り"
-
-#: src/lib/workspace-limits.ts
-msgid "To run programs, use a folder inside your home folder as the workspace."
-msgstr "プログラムを実行するには、ホームフォルダー内のフォルダーをワークスペースとして使ってください。"
 
 #: src/components/clio/plugin-approvals.tsx
 msgid "To send {about} requests to {host}"
@@ -55246,6 +55305,10 @@ msgstr "試行{number}"
 msgid "Try {number} selected"
 msgstr "試行{number}を選択済み"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Try a command again after closing the secrets"
+msgstr ""
+
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/behavior-modes.tsx
 #: src/components/clio/browser-opening-state.tsx
@@ -55263,6 +55326,7 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/plugin-review-words.tsx
 #: src/components/clio/plugin-settings-form.tsx
+#: src/components/clio/secrets-open-card.tsx
 #: src/components/clio/turn-timeline.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
@@ -56597,6 +56661,10 @@ msgstr "* はワイルドカードとして使えます。1つのポートだけ
 #: src/components/clio/settings-appearance.tsx
 msgid "Use a focused reading column or give tables and diagrams more room."
 msgstr "読みやすい列幅にするか、表や図により広いスペースを使います。"
+
+#: src/lib/workspace-limits.ts
+msgid "Use a folder inside your home folder as the workspace."
+msgstr ""
 
 #: src/lib/workspace-limits.ts
 msgid "Use a folder inside your home folder as the workspace. Your keys and sign-ins then stay closed to them."
@@ -59348,14 +59416,6 @@ msgstr "このメッセージのためにプラグイン {target} の追加を�
 msgid "You blocked it"
 msgstr "あなたがブロックしました"
 
-#: src/lib/workspace-limits.ts
-msgid "You can also encrypt the vault in Settings."
-msgstr "設定で保管庫を暗号化することもできます。"
-
-#: src/lib/workspace-limits.ts
-msgid "You can also install the stronger sandbox with {command} and restart {agent}."
-msgstr "{command}でより強力なサンドボックスをインストールし、{agent}を再起動することもできます。"
-
 #: src/components/clio/plugin-key-field.tsx
 msgid "You can leave it empty. Its tool server does not start until you give it on the plugin's page."
 msgstr "空のままでもかまいません。プラグインのページで入力するまで、ツールサーバーは起動しません。"
@@ -59363,6 +59423,10 @@ msgstr "空のままでもかまいません。プラグインのページで入
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr "このページを離れても進行は続きます。"
+
+#: src/components/clio/workspace-refusal.tsx
+msgid "You can run it yourself. It then runs as you, outside {agent}'s sandbox."
+msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "You can start the bundled local agent or deploy onto a remote machine reached over SSH."
