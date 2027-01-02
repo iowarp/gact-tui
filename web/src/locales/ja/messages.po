@@ -2510,6 +2510,14 @@ msgstr "{count, plural, other {#分}}"
 msgid "{count, plural, one {# needs you} other {# need you}}"
 msgstr "{count, plural, other {# 件が対応待ち}}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
 msgstr "{count, plural, one {#件の古い会話は、設定されていたモデルで集計されています。モデル別の使用量が導入される前の会話です。} other {#件の古い会話は、設定されていたモデルで集計されています。モデル別の使用量が導入される前の会話です。}}"
@@ -23212,6 +23220,14 @@ msgstr "準備中"
 msgid "Getting the document tools ready…"
 msgstr "ドキュメントツールを準備しています…"
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr "GitHub リポジトリへの HTTPS 経由の git および gh"
@@ -26390,6 +26406,10 @@ msgstr "独自のウェブインデックス。日付、サイト、種類 (論�
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
 msgstr "パッケージ"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
+msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its page"
@@ -51405,6 +51425,10 @@ msgstr "ノートのMarkdown"
 #: src/components/clio/knowledge-vault-files.tsx
 msgid "The notes could not be listed"
 msgstr "ノートを一覧表示できませんでした"
+
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."

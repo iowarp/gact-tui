@@ -2510,6 +2510,14 @@ msgstr "{count, plural, one {# minuto} other {# minutos}}"
 msgid "{count, plural, one {# needs you} other {# need you}}"
 msgstr "{count, plural, one {# te necesita} other {# te necesitan}}"
 
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}, about {size} on this computer} other {# npm packages from {registry}, about {size} on this computer}}"
+msgstr ""
+
+#: src/lib/plugin-card-text.ts
+msgid "{count, plural, one {# npm package from {registry}} other {# npm packages from {registry}}}"
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
 msgstr "{count, plural, one {# conversación antigua se contabiliza en el modelo que tenía configurado: es anterior al uso por modelo.} other {# conversaciones antiguas se contabilizan en el modelo que tenían configurado: son anteriores al uso por modelo.}}"
@@ -23212,6 +23220,14 @@ msgstr "Preparándose"
 msgid "Getting the document tools ready…"
 msgstr "Preparando las herramientas de documentos…"
 
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer: {done} of {total}."
+msgstr ""
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Getting the packages it needs, for the first use on this computer."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git and gh over HTTPS to GitHub repositories"
 msgstr "git y gh por HTTPS a repositorios de GitHub"
@@ -26390,6 +26406,10 @@ msgstr "Su propio índice web; filtra por fecha, sitio y tipo (artículos, notic
 #: src/components/clio/plugin-card.tsx
 msgid "Its packages"
 msgstr "Sus paquetes"
+
+#: src/components/clio/plugin-view/plugin-view.tsx
+msgid "Its packages could not be installed. {why}"
+msgstr ""
 
 #: src/components/clio/plugin-card.tsx
 msgid "Its page"
@@ -51405,6 +51425,10 @@ msgstr "El Markdown de la nota"
 #: src/components/clio/knowledge-vault-files.tsx
 msgid "The notes could not be listed"
 msgstr "No se pudieron listar las notas"
+
+#: src/lib/plugin-card-text.ts
+msgid "the npm package {package} and those it needs"
+msgstr ""
 
 #: src/lib/plugin-question.ts
 msgid "The open file names it, and {plugin} needs it to show you what is there. Your answer holds for this file while {agent} runs."
