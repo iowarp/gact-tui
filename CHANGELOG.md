@@ -8,6 +8,9 @@ UI aren't tracked.
 
 ### Added
 
+- Export to PDF is in the Download menu of a workspace's Markdown and HTML files too.
+- An HTML file's own tab can be gone back to: it opened the browser again each time.
+- An amount of money or code after a dollar sign is no longer shown as a formula in Markdown.
 - A Markdown file is read with its Mermaid diagrams drawn and the pictures beside it in the
   workspace shown, where the one was source and the other "Image blocked". Ticked tasks are easy to
   tell from open ones. Its PDF is the same rendering: formulas, diagrams, tasks and footnotes are

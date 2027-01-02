@@ -147,12 +147,13 @@ function ClioDocumentWorkspaceContent({
       !directProfiles.has(manifest.data.profile) &&
       (manifest.data.pdf_rendition_artifact_id || manifest.data.rendition_formats.includes('pdf')),
   );
-  // One immutable rendition is shared by preview, PDF export and native PDF opening.
+  // One immutable rendition is shared by preview, PDF export and native PDF opening. Only a
+  // document shown as its PDF keeps it: one that names other files is asked for at each export.
   // Do not abort conversion when a tab unmounts: reopening joins the same request.
   const pdfOptions = {
     queryKey: queryKeys.key('document-pdf', scope, artifact.id),
     queryFn: () => prepareDocumentPdf(repository, manifest.data, artifact.session_id),
-    staleTime: Infinity,
+    staleTime: needsPdfPreview ? Infinity : 0,
     retry: false as const,
   };
   const preparationRefetchInterval = usePreparationRefetchInterval();
