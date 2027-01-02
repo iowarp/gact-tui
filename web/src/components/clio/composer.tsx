@@ -482,7 +482,7 @@ export function ClioComposer({
     setReferences: setSelectedReferences,
     workspaceId,
   });
-  const { amend, bringing, canSave, releaseMoved, returned, saveAndClear, takeMessage, takeSaved } =
+  const { amend, bringing, canSave, releaseFile, returned, saveAndClear, takeMessage, takeSaved } =
     prompts;
   const filePrepared = useStableCallback((id: string, resource: WorkspaceResource) => {
     if (storedDraftKey === undefined) return;
@@ -493,7 +493,15 @@ export function ClioComposer({
       ),
     }));
     // It is uploaded here now: the workspace it came from need not keep the unsent copy.
-    if (moved) releaseMoved(moved);
+    if (moved)
+      releaseFile({
+        id: moved.resource_id,
+        media_type: '',
+        name: '',
+        origin: moved.origin,
+        resource: { id: moved.resource_id, revision: '' },
+        upload_id: moved.upload_id,
+      });
   });
   const fileLost = useStableCallback((id: string, reason: string) => {
     amend((prompt) => ({ ...prompt, files: prompt.files.filter((file) => file.id !== id) }));
@@ -873,6 +881,9 @@ export function ClioComposer({
           onPrepareFiles={onPrepareFiles}
           onPreparedFile={filePrepared}
           onDiscardFiles={discardFiles}
+          onForgetFile={({ kept }) => {
+            if (kept) releaseFile(kept);
+          }}
           onRemovingChange={setRemovingAttachment}
           resources={resources}
           uploadFailure={uploadFailure}

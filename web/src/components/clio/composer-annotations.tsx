@@ -1,5 +1,12 @@
 import type { CommentAttachment } from '@clio/core/v3';
-import { BoxIcon, CameraIcon, ChartLineIcon, FileBoxIcon, QuoteIcon } from 'lucide-react';
+import {
+  BoxIcon,
+  CameraIcon,
+  ChartLineIcon,
+  FileBoxIcon,
+  FileTextIcon,
+  QuoteIcon,
+} from 'lucide-react';
 import { Button } from '@clio/view-kit/react/button';
 import { RemoveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { anchorPreview } from './comments/comment-model';
@@ -11,6 +18,7 @@ const ICONS = {
   'browser-page': CameraIcon,
   'mcp-app': BoxIcon,
   'file-view': FileBoxIcon,
+  'file-passage': FileTextIcon,
 } as const;
 
 const KIND_LABELS = {
@@ -19,6 +27,7 @@ const KIND_LABELS = {
   'browser-page': t`Comment on a page`,
   'mcp-app': t`Comment on an app view`,
   'file-view': t`Comment on a file view`,
+  'file-passage': t`Comment on a file`,
 } as const;
 
 const REMOVE_LABELS = {
@@ -27,6 +36,7 @@ const REMOVE_LABELS = {
   'browser-page': t`Remove comment on a page`,
   'mcp-app': t`Remove comment on an app view`,
   'file-view': t`Remove comment on a file view`,
+  'file-passage': t`Remove comment on a file`,
 } as const;
 
 /**

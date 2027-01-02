@@ -1,7 +1,11 @@
 import type { DocumentAnchor } from '@clio/core/v3';
+import { clampTo } from '@/lib/transcript-content-selection';
 
 /** Characters of context kept before and after a selection (comments.context_chars). */
 export const CONTEXT_CHARS = 64;
+
+/** Text in the page that is not the document's: a view's own marks, and its styles. */
+const NOT_READ = '[data-comment-skip], style, script';
 
 const collapse = (text: string) => text.replace(/\s+/gu, ' ');
 
@@ -15,7 +19,8 @@ export function textQuoteFromSelection(
   selection: Selection | null = window.getSelection(),
 ): DocumentAnchor | undefined {
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return undefined;
-  const range = selection.getRangeAt(0);
+  // A whole last paragraph, picked with three clicks, ends after the container.
+  const range = clampTo(selection.getRangeAt(0), container);
   if (!container.contains(range.commonAncestorContainer)) return undefined;
   const exact = collapse(rangeText(range)).trim();
   if (!exact) return undefined;
@@ -46,7 +51,7 @@ export function textQuoteFromSelection(
 function rangeText(range: Range): string {
   const common = range.commonAncestorContainer;
   if (common.nodeType === Node.TEXT_NODE) {
-    if (common.parentElement?.closest('[data-comment-skip]')) return '';
+    if (common.parentElement?.closest(NOT_READ)) return '';
     return range.toString();
   }
   const walker = document.createTreeWalker(common, NodeFilter.SHOW_TEXT);
@@ -55,7 +60,7 @@ function rangeText(range: Range): string {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!range.intersectsNode(node)) continue;
     const parent = node.parentElement;
-    if (parent?.closest('[data-comment-skip]')) continue;
+    if (parent?.closest(NOT_READ)) continue;
     const here = parent?.closest('[data-line]') ?? null;
     if (row !== undefined && here !== row) text += '\n';
     row = here;
@@ -90,7 +95,7 @@ function containerText(container: HTMLElement): { text: string; points: TextPoin
   };
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const parent = node.parentElement;
-    if (parent?.closest('[data-comment-skip]')) continue;
+    if (parent?.closest(NOT_READ)) continue;
     const here = parent?.closest('[data-line]') ?? null;
     if (row !== undefined && here !== row) push('\n', { node, offset: 0 });
     row = here;
@@ -130,7 +135,7 @@ export function textRangeRects(range: Range): DOMRect[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const rects: DOMRect[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!range.intersectsNode(node) || node.parentElement?.closest('[data-comment-skip]')) continue;
+    if (!range.intersectsNode(node) || node.parentElement?.closest(NOT_READ)) continue;
     const part = document.createRange();
     part.selectNodeContents(node);
     if (node === range.startContainer) part.setStart(node, range.startOffset);

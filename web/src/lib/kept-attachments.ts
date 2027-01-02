@@ -1,4 +1,9 @@
-import type { ClioRepository, WorkspaceReference, WorkspaceResource } from '@clio/core/v3';
+import {
+  TransportError,
+  type ClioRepository,
+  type WorkspaceReference,
+  type WorkspaceResource,
+} from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { formatBytes } from '@clio/view-kit/react/format';
 import {
@@ -17,8 +22,9 @@ import {
   type DraftAttachments,
   type KeptFile,
 } from './composer-attachments';
-import type { ComposerPrompt } from './composer-prompt';
-import { savedPrompts } from './composer-saved-prompts';
+import { wordsPrompt, type ComposerPrompt } from './composer-prompt';
+import { wantedPrompts } from './composer-saved-prompts';
+import { forgetRelease, oweRelease, owedReleases, type OwedRelease } from './owed-releases';
 import {
   uploadWorkspaceResources,
   type ResourceUploadProgress,
@@ -52,7 +58,7 @@ type Carried = Pick<DraftAttachments, 'comments' | 'files'>;
 /** What the prompts on this computer carry, except the draft stored under `except`. */
 const carried = (except?: string): Carried[] => [
   ...everyDraftAttachments(except),
-  ...savedPrompts(),
+  ...wantedPrompts(),
 ];
 
 const bytesOf = (prompts: readonly Carried[], unsentOnly: boolean) =>
@@ -65,7 +71,7 @@ const bytesOf = (prompts: readonly Carried[], unsentOnly: boolean) =>
 
 function neededBytes(): NeededBytes {
   const drafts = everyDraftAttachments();
-  const saved = savedPrompts();
+  const saved = wantedPrompts();
   return {
     all: bytesOf([...drafts, ...saved], false),
     drafts: bytesOf(drafts, true),
@@ -177,37 +183,72 @@ export function neededElsewhere(file: KeptFile, except?: string): boolean {
  * `except` is the draft it is in.
  */
 export function namedElsewhere(reference: WorkspaceReference, except?: string): boolean {
-  return [...everyDraftReferences(except), ...savedPrompts().map((saved) => saved.references)].some(
-    (references) =>
-      references.some(
-        (row) => row.reference.kind === 'resource' && row.reference.id === reference.id,
-      ),
+  return [
+    ...everyDraftReferences(except),
+    ...wantedPrompts().map((saved) => saved.references),
+  ].some((references) =>
+    references.some(
+      (row) => row.reference.kind === 'resource' && row.reference.id === reference.id,
+    ),
   );
 }
 
-/**
- * Takes back what a prompt that is no longer kept had added to its workspace: uploads and
- * attached folders that no message was sent with and no other prompt needs.
- */
-export async function releaseAttachments(
+/** Refusals that will not change: the upload or folder is not there, or is not ours to take. */
+const isFinal = (error: unknown): boolean =>
+  error instanceof TransportError && (error.status ?? 0) >= 400 && (error.status ?? 0) < 500;
+
+/** Does one release; `false` when the service could not be asked. */
+async function release(
   repository: ClioRepository,
-  { connection, origin, except }: { connection: string; origin: string; except?: string },
-  { files, references }: Pick<ComposerPrompt, 'files' | 'references'>,
-): Promise<void> {
-  const uploads = files.flatMap((file) => {
+  connection: string,
+  { origin, prompt }: OwedRelease,
+  except?: string,
+): Promise<boolean> {
+  const uploads = prompt.files.flatMap((file) => {
     const workspaceId = workspaceOf(file.origin, connection);
     if (!file.upload_id || !workspaceId || neededElsewhere(file, except)) return [];
     // The service keeps what a message was sent with.
     return [repository.discardResourceUpload(workspaceId, file.upload_id)];
   });
   const workspaceId = workspaceOf(origin, connection);
-  const sources = references.flatMap(({ reference }) => {
+  const sources = prompt.references.flatMap(({ reference }) => {
     const { source_draft_id: lease, source_id: source } = reference.navigation;
     if (!workspaceId || typeof lease !== 'string' || typeof source !== 'string') return [];
     if (namedElsewhere(reference, except)) return [];
     return [repository.finishSourceDraft(workspaceId, source, lease, false)];
   });
-  // What the service could not take back now stays in the workspace, where it is listed.
-  await Promise.allSettled([...uploads, ...sources]);
+  const done = await Promise.allSettled([...uploads, ...sources]);
+  return done.every((result) => result.status === 'fulfilled' || isFinal(result.reason));
+}
+
+/** Does every release that is due on this connection, and keeps the ones it could not do. */
+export async function settleReleases(
+  repository: ClioRepository,
+  connection: string,
+  /** The release of a draft's own things, which that draft does not hold back. */
+  own?: { id: string; draft?: string },
+): Promise<void> {
+  for (const owed of owedReleases()) {
+    if (owed.due_at > Date.now() || workspaceOf(owed.origin, connection) === undefined) continue;
+    if (await release(repository, connection, owed, owed.id === own?.id ? own.draft : undefined))
+      forgetRelease(owed.id);
+  }
   await sweepAttachments();
+}
+
+/**
+ * Takes back what a prompt that is no longer kept had added to its workspace: uploads and
+ * attached folders that no message was sent with and no other prompt needs. `except` is the
+ * draft it just left.
+ */
+export function releaseAttachments(
+  repository: ClioRepository,
+  { connection, origin, except }: { connection: string; origin: string; except?: string },
+  { files, references }: Pick<ComposerPrompt, 'files' | 'references'>,
+): Promise<void> {
+  const own =
+    files.length || references.length
+      ? { draft: except, id: oweRelease({ ...wordsPrompt(''), files, references }, origin) }
+      : undefined;
+  return settleReleases(repository, connection, own);
 }

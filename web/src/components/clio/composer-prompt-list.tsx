@@ -18,10 +18,10 @@ import { useSentMessages } from '@/hooks/use-sent-messages';
 import { useRepository } from '@/hooks/use-repository';
 import { promptAttachments, sentAttachments } from '@/lib/attachment-summary';
 import { messageText } from '@/lib/composer-prompt';
-import { withReferenceMentions } from '@/lib/composer-reference-domain';
+import { isSourceAttachment, withReferenceMentions } from '@/lib/composer-reference-domain';
 import { deleteSavedPrompt, useSavedPrompts, type SavedPrompt } from '@/lib/composer-saved-prompts';
 import { connectionScope } from '@/lib/connection-scope';
-import { releaseAttachments } from '@/lib/kept-attachments';
+import { settleReleases } from '@/lib/kept-attachments';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { followTranscriptLink } from '@/lib/inline-question';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
@@ -113,8 +113,10 @@ function PromptRows({
     .map((prompt) => ({
       prompt,
       text:
-        withReferenceMentions(prompt.text, prompt.references).trim() ||
-        savedAttachmentNames(prompt),
+        withReferenceMentions(
+          prompt.text,
+          prompt.references.filter(({ reference }) => !isSourceAttachment(reference)),
+        ).trim() || savedAttachmentNames(prompt),
     }))
     .filter(({ text }) => matches(text));
   const sentRows = messages
@@ -138,7 +140,7 @@ function PromptRows({
     // Its uploads leave the workspace once the person can no longer put it back.
     const release = () => {
       deletion.settle();
-      void releaseAttachments(repository, { connection, origin: prompt.origin }, prompt);
+      void settleReleases(repository, connection);
     };
     toast.success(t`Saved prompt deleted`, {
       action: { label: t`Undo`, onClick: deletion.putBack },
@@ -285,8 +287,12 @@ function shownIn(message: Message): string {
 }
 
 /** What a saved prompt without words carries, by name. */
-const savedAttachmentNames = ({ comments, files }: SavedPrompt): string =>
-  [...files.map(({ name }) => name), ...comments.map(({ title }) => title)]
+const savedAttachmentNames = ({ comments, files, references }: SavedPrompt): string =>
+  [
+    ...references.map(({ reference }) => reference.label),
+    ...files.map(({ name }) => name),
+    ...comments.map(({ title }) => title),
+  ]
     .filter(Boolean)
     .join(', ');
 

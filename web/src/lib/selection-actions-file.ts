@@ -1,5 +1,6 @@
 import { textQuoteFromSelection } from '@/components/clio/comments/text-anchor';
 import type { FileTextSelection } from './selection-actions';
+import { clampTo } from './transcript-content-selection';
 
 /**
  * File viewers offer the shared selection menu on their text. A viewer's body
@@ -33,9 +34,11 @@ export function lineRangeLabel(startLine?: number, endLine?: number): string {
  */
 export function fileTextSelection(selection: Selection | null): FileTextSelection | undefined {
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return undefined;
-  const range = selection.getRangeAt(0);
-  const start = elementOf(range.startContainer);
+  const picked = selection.getRangeAt(0);
+  const start = elementOf(picked.startContainer);
   const surface = start?.closest<HTMLElement>(FILE_SELECTION_SURFACE);
+  // Three clicks on the last paragraph end the selection after the viewer.
+  const range = surface ? clampTo(picked, surface) : picked;
   if (!surface || surface !== elementOf(range.endContainer)?.closest(FILE_SELECTION_SURFACE)) {
     return undefined;
   }

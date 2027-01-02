@@ -8,8 +8,13 @@ import {
   useDraftAttachments,
   type PendingDownload,
 } from '@/lib/composer-attachments';
+import {
+  readComposerDraftForStorageKey,
+  writeComposerDraftForStorageKey,
+} from '@/hooks/use-composer-draft';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { isSourceAttachment } from '@/lib/composer-reference-domain';
 import { connectionScope } from '@/lib/connection-scope';
 import { useSourceDraftLifecycle } from './use-source-draft-lifecycle';
 import { toast } from 'sonner';
@@ -70,6 +75,23 @@ export function useComposerSources(
     if (draftKey === undefined) setUnkept(change);
     else changeDraftAttachments(draftKey, ({ downloads }) => ({ downloads: change(downloads) }));
   };
+  /**
+   * Attaches what was picked or prepared to the draft it was for, which keeps it when this
+   * message box was put away meanwhile: another conversation, or another layout of this one.
+   */
+  const attach = (reference: WorkspaceReference) => {
+    if (current.current.scope === scope) {
+      current.current.onSelect(reference);
+      return;
+    }
+    if (draftKey === undefined) return;
+    const draft = readComposerDraftForStorageKey(draftKey);
+    if (draft.references.some((row) => row.reference.id === reference.id)) return;
+    writeComposerDraftForStorageKey(draftKey, draft.text, [
+      ...draft.references,
+      { offset: isSourceAttachment(reference) ? 0 : draft.text.length, reference },
+    ]);
+  };
   const removeDownload = (operationId: string) =>
     changeDownloads((rows) => rows.filter((row) => row.operationId !== operationId));
   const close = () => {
@@ -103,7 +125,7 @@ export function useComposerSources(
               }
             }}
             onSelect={(reference) => {
-              if (current.current.scope === scope) current.current.onSelect(reference);
+              attach(reference);
               removeDownload(row.operationId);
             }}
           />
@@ -148,7 +170,7 @@ export function useComposerSources(
         initialFolderName={location?.folderName}
         initialDownloaded={location?.downloaded}
         onDownloadStarted={(source, operationId, selection) => {
-          if (current.current.scope !== scope) return;
+          if (draftKey === undefined && current.current.scope !== scope) return;
           changeDownloads((rows) => [
             ...rows.filter((row) => row.operationId !== operationId),
             { source, operationId, selection },
@@ -164,7 +186,7 @@ export function useComposerSources(
             : undefined
         }
         onSelect={(reference) => {
-          if (current.current.scope === scope) current.current.onSelect(reference);
+          attach(reference);
           close();
         }}
       />

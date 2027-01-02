@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { readComments, readFiles, storedComments } from './composer-attachments';
 import { emptyPrompt, samePrompt, type ComposerPrompt } from './composer-prompt';
+import { forgetRelease, oweRelease, settleRelease, undoablePrompts } from './owed-releases';
 
 /**
  * A prompt the person put aside with Ctrl+S (⌘S on a Mac). It is theirs, not the
@@ -99,33 +100,34 @@ export function savePrompt(prompt: ComposerPrompt, origin: string): boolean {
   ]);
 }
 
-/** Deleted ones that can still be put back: what they carry is not taken away yet. */
-const deleted = new Map<string, SavedPrompt>();
-
 /**
  * Deletes a saved prompt, and returns how to put it back where it was and how to say that it
- * will not be.
+ * will not be. What it had added to its workspace is owed from the start.
  */
 export function deleteSavedPrompt(
   id: string,
 ): { putBack: () => void; settle: () => void } | undefined {
   const prompts = read();
   const at = prompts.findIndex((item) => item.id === id);
-  if (at < 0 || !write(prompts.filter((item) => item.id !== id))) return undefined;
-  const removed = prompts[at]!;
-  deleted.set(id, removed);
+  const removed = prompts[at];
+  if (!removed) return undefined;
+  const owed = oweRelease(removed, removed.origin, true);
+  if (!write(prompts.filter((item) => item.id !== id))) {
+    forgetRelease(owed);
+    return undefined;
+  }
   return {
     putBack: () => {
       const now = read().filter((item) => item.id !== id);
       write([...now.slice(0, at), removed, ...now.slice(at)]);
-      deleted.delete(id);
+      forgetRelease(owed);
     },
-    settle: () => void deleted.delete(id),
+    settle: () => settleRelease(owed),
   };
 }
 
 /** The prompts whose attachments are still wanted. */
-export const savedPrompts = (): readonly SavedPrompt[] => [...read(), ...deleted.values()];
+export const wantedPrompts = (): readonly ComposerPrompt[] => [...read(), ...undoablePrompts()];
 
 function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
