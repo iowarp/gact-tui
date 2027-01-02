@@ -1,7 +1,8 @@
-import type { DocumentLacks, DocumentOmission } from '@clio/core/v3';
+import type { DocumentLacks, DocumentMissingScript, DocumentOmission } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
-import { formatList, sentenceGap } from '@clio/view-kit/react/locale-format';
+import { formatList, formatLocale, sentenceGap } from '@clio/view-kit/react/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
+import { vocab } from './brand-vocabulary';
 
 /** Why a document has no PDF, for a person. */
 export interface RenditionFailure {
@@ -108,10 +109,67 @@ function typedReason(error: TransportError): string | undefined {
 
 /** What the PDF lacks as one short text, or undefined when it shows the whole document. */
 export function lacksSummary(lacks: DocumentLacks): string | undefined {
-  const parts = [charactersLine(lacks.missing_characters), omittedLine(lacks.omitted)].filter(
-    (part) => part !== undefined,
-  );
+  const parts = [fontsLine(lacks), omittedLine(lacks.omitted)].filter((part) => part !== undefined);
   return parts.length ? parts.join(sentenceGap()) : undefined;
+}
+
+function fontsLine(lacks: DocumentLacks): string | undefined {
+  return fontsAdvice(lacks) ?? charactersLine(lacks.missing_characters);
+}
+
+/**
+ * What a person can do about the characters without a font: which font to install for which
+ * script, or that one is there now. Undefined when none of them is of a script with a name.
+ */
+export function fontsAdvice(lacks: DocumentLacks): string | undefined {
+  if (lacks.can_render_again) return t`A font for the missing characters is installed now.`;
+  const known = lacks.missing_scripts.filter(({ font }) => font);
+  return known.length ? known.map(missingScriptLine).join(sentenceGap()) : undefined;
+}
+
+function missingScriptLine({ characters, font, script }: DocumentMissingScript): string {
+  const name = scriptName(script);
+  const shown = plural(characters, {
+    one: `No font for ${name}: # character shows as a question mark.`,
+    other: `No font for ${name}: # characters show as question marks.`,
+  });
+  return `${shown}${sentenceGap()}${t`Install ${font} on the computer ${ph({ agent: vocab.agent })} runs on.`}`;
+}
+
+/** The scripts the service names, by what the browser calls them: a language or ISO 15924. */
+const SCRIPT_CODES: Record<string, readonly ['language' | 'script', string]> = {
+  Chinese: ['language', 'zh'],
+  Japanese: ['language', 'ja'],
+  Korean: ['language', 'ko'],
+  Arabic: ['script', 'Arab'],
+  Armenian: ['script', 'Armn'],
+  Bengali: ['script', 'Beng'],
+  Devanagari: ['script', 'Deva'],
+  Ethiopic: ['script', 'Ethi'],
+  Georgian: ['script', 'Geor'],
+  Gujarati: ['script', 'Gujr'],
+  Gurmukhi: ['script', 'Guru'],
+  Hebrew: ['script', 'Hebr'],
+  Kannada: ['script', 'Knda'],
+  Khmer: ['script', 'Khmr'],
+  Lao: ['script', 'Laoo'],
+  Malayalam: ['script', 'Mlym'],
+  Mongolian: ['script', 'Mong'],
+  Myanmar: ['script', 'Mymr'],
+  Oriya: ['script', 'Orya'],
+  Sinhala: ['script', 'Sinh'],
+  Syriac: ['script', 'Syrc'],
+  Tamil: ['script', 'Taml'],
+  Telugu: ['script', 'Telu'],
+  Thai: ['script', 'Thai'],
+  Tibetan: ['script', 'Tibt'],
+};
+
+function scriptName(script: string): string {
+  if (script === 'symbol') return t`symbols`;
+  const [type, code] = SCRIPT_CODES[script] ?? [];
+  if (!type || !code) return script;
+  return new Intl.DisplayNames([formatLocale()], { type }).of(code) ?? script;
 }
 
 function charactersLine(characters: readonly string[]): string | undefined {

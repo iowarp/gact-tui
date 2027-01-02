@@ -84,9 +84,13 @@ export const documentAnchorSchema = z.object({
     .transform((value) => value ?? undefined),
   source: z.record(z.string(), z.unknown()).default({}),
 });
-/** A service that predates these lists sends neither. */
+/** A service that predates these sends none of them. */
 const documentLacksShape = {
   missing_characters: z.array(z.string()).default([]),
+  missing_scripts: z
+    .array(z.object({ script: z.string(), characters: z.number(), font: z.string() }))
+    .default([]),
+  can_render_again: z.boolean().default(false),
   omitted: z
     .array(
       z.object({
@@ -202,12 +206,13 @@ export class DocumentRepository extends PluginFilesRepository {
   public createDocumentRendition(
     artifactId: string,
     sessionId: string,
-    signal?: AbortSignal,
+    { again = false, signal }: { again?: boolean; signal?: AbortSignal } = {},
   ): Promise<DocumentRendition> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/artifacts/${encodeURIComponent(artifactId)}/renditions?session_id=${encodeURIComponent(sessionId)}`,
-      body: { format: 'pdf' },
+      // An older service refuses a field it does not know, so it is sent only when asked for.
+      body: { format: 'pdf', ...(again ? { again } : {}) },
       decode: (value) =>
         z
           .object({
@@ -224,12 +229,12 @@ export class DocumentRepository extends PluginFilesRepository {
   public createWorkspaceFilePreview(
     workspaceId: string,
     path: string,
-    signal?: AbortSignal,
+    { again = false, signal }: { again?: boolean; signal?: AbortSignal } = {},
   ): Promise<WorkspaceFilePreview> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/file-previews`,
-      body: { path, format: 'pdf' },
+      body: { path, format: 'pdf', ...(again ? { again } : {}) },
       decode: (value) =>
         z
           .object({

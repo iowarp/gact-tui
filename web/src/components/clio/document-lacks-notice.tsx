@@ -4,6 +4,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@clio/view-kit/react/popover';
 import {
   characterCode,
+  fontsAdvice,
   lacksSummary,
   omissionLabel,
   omissionPlaces,
@@ -13,10 +14,23 @@ import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 
 /**
  * One line above a PDF about what the document has and the PDF does not, with the full list
- * behind it. Nothing when the PDF shows the whole document.
+ * behind it. Nothing when the PDF shows the whole document. Once the service has a font the
+ * PDF was made without, it offers to make the PDF again: never by itself, since comments point
+ * at these pages.
  */
-export function DocumentLacksNotice({ lacks }: { lacks: DocumentLacks }) {
-  const summary = lacksSummary(lacks);
+export function DocumentLacksNotice({
+  lacks,
+  onRenderAgain,
+  rendering = false,
+}: {
+  lacks: DocumentLacks;
+  /** Absent for a PDF opened on its own, whose document is not at hand. */
+  onRenderAgain?: () => void;
+  rendering?: boolean;
+}) {
+  const offered = lacks.can_render_again && onRenderAgain !== undefined;
+  const shown = { ...lacks, can_render_again: offered };
+  const summary = lacksSummary(shown);
   if (!summary) return null;
   return (
     <div
@@ -28,6 +42,18 @@ export function DocumentLacksNotice({ lacks }: { lacks: DocumentLacks }) {
       <p className="m-0 line-clamp-3 min-w-0 flex-1 text-foreground/90 [overflow-wrap:anywhere]">
         {summary}
       </p>
+      {offered ? (
+        <Button
+          aria-busy={rendering}
+          className="shrink-0"
+          disabled={rendering}
+          onClick={onRenderAgain}
+          size="xs"
+          variant="outline"
+        >
+          {rendering ? t`Rendering…` : t`Render again`}
+        </Button>
+      ) : null}
       <Popover>
         <PopoverTrigger asChild>
           <Button className="shrink-0" size="xs" variant="ghost">
@@ -40,7 +66,7 @@ export function DocumentLacksNotice({ lacks }: { lacks: DocumentLacks }) {
           className="max-h-[min(60dvh,28rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-1rem))] gap-4 overflow-auto text-meta"
           collisionPadding={8}
         >
-          <MissingCharacters characters={lacks.missing_characters} />
+          <MissingCharacters lacks={shown} />
           <OmittedParts omitted={lacks.omitted} />
         </PopoverContent>
       </Popover>
@@ -48,14 +74,23 @@ export function DocumentLacksNotice({ lacks }: { lacks: DocumentLacks }) {
   );
 }
 
-function MissingCharacters({ characters }: { characters: DocumentLacks['missing_characters'] }) {
+function MissingCharacters({ lacks }: { lacks: DocumentLacks }) {
+  const characters = lacks.missing_characters;
   if (!characters.length) return null;
+  const advice = fontsAdvice(lacks);
   return (
     <section className="grid gap-1.5">
       <h3 className="font-medium">{t`Characters without a font`}</h3>
-      <p className="text-muted-foreground">
-        {t`No font on this computer has them, so the PDF shows a question mark for each. The document itself is unchanged.`}
-      </p>
+      {advice ? (
+        <>
+          <p>{advice}</p>
+          <p className="text-muted-foreground">{t`The document itself is unchanged.`}</p>
+        </>
+      ) : (
+        <p className="text-muted-foreground">
+          {t`No font on this computer has them, so the PDF shows a question mark for each. The document itself is unchanged.`}
+        </p>
+      )}
       <ul className="flex flex-wrap gap-1">
         {characters.map((character) => (
           <li

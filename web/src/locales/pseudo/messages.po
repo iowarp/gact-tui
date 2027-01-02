@@ -2196,6 +2196,10 @@ msgstr ""
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+msgstr ""
+
 #: src/offline-review.tsx
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr ""
@@ -6623,6 +6627,10 @@ msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
+msgstr ""
+
+#: src/lib/document-rendition.ts
+msgid "A font for the missing characters is installed now."
 msgstr ""
 
 #: src/components/clio/flow-run-edit-list.tsx
@@ -25041,6 +25049,10 @@ msgstr ""
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "Install {font} on the computer {agent} runs on."
+msgstr ""
+
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
@@ -40683,6 +40695,10 @@ msgstr ""
 msgid "Render (PDF)"
 msgstr ""
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Render again"
+msgstr ""
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Render effective prompt"
 msgstr ""
@@ -40709,6 +40725,10 @@ msgstr ""
 
 #: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
+msgstr ""
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Rendering…"
 msgstr ""
 
 #: src/lib/credential-location.ts
@@ -49055,6 +49075,10 @@ msgstr ""
 msgid "Switching…"
 msgstr ""
 
+#: src/lib/document-rendition.ts
+msgid "symbols"
+msgstr ""
+
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/source-fields.tsx
 msgid "Sync changes both ways"
@@ -50467,6 +50491,10 @@ msgstr ""
 
 #: src/lib/document-rendition.ts
 msgid "The document could not be printed"
+msgstr ""
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "The document itself is unchanged."
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts

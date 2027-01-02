@@ -2196,6 +2196,10 @@ msgstr "{changes, plural, one {# change} other {# changes}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 
+#: src/lib/document-rendition.ts
+msgid "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+msgstr "{characters, plural, one {No font for {name}: # character shows as a question mark.} other {No font for {name}: # characters show as question marks.}}"
+
 #: src/offline-review.tsx
 msgid "{childMsgLabel}, {childToolLabel}"
 msgstr "{childMsgLabel}, {childToolLabel}"
@@ -6631,6 +6635,10 @@ msgstr "A downloaded copy never changes the originals"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
 msgstr "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
+
+#: src/lib/document-rendition.ts
+msgid "A font for the missing characters is installed now."
+msgstr "A font for the missing characters is installed now."
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "A fork"
@@ -25057,6 +25065,10 @@ msgstr "Install {agentNameType, select, common {the agent} other {{agent}}} {ver
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Install {agentNameType, select, common {the agent} other {{agent}}} over SSH and connect through a private tunnel"
 
+#: src/lib/document-rendition.ts
+msgid "Install {font} on the computer {agent} runs on."
+msgstr "Install {font} on the computer {agent} runs on."
+
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
@@ -40699,6 +40711,10 @@ msgstr "Render"
 msgid "Render (PDF)"
 msgstr "Render (PDF)"
 
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Render again"
+msgstr "Render again"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Render effective prompt"
 msgstr "Render effective prompt"
@@ -40726,6 +40742,10 @@ msgstr "Rendering PDF preview…"
 #: ../packages/view-kit/src/a2ui/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Rendering..."
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "Rendering…"
+msgstr "Rendering…"
 
 #: src/lib/credential-location.ts
 msgid "Renews through this computer"
@@ -49072,6 +49092,10 @@ msgstr "Switches this conversation to {name}."
 msgid "Switching…"
 msgstr "Switching…"
 
+#: src/lib/document-rendition.ts
+msgid "symbols"
+msgstr "symbols"
+
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/source-fields.tsx
 msgid "Sync changes both ways"
@@ -50485,6 +50509,10 @@ msgstr "The document could not be converted"
 #: src/lib/document-rendition.ts
 msgid "The document could not be printed"
 msgstr "The document could not be printed"
+
+#: src/components/clio/document-lacks-notice.tsx
+msgid "The document itself is unchanged."
+msgstr "The document itself is unchanged."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "The document tools could not be downloaded or set up. Other work is unaffected."

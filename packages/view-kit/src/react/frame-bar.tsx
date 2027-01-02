@@ -27,47 +27,40 @@ import { IconButton, NamedTooltip } from './icon-button.js';
 import { t, ph } from '@lingui/core/macro';
 
 /**
- * How far the frame bar has folded, one group per step: the secondary facts,
- * then the position fact (a page, a row count; marked `data-frame-position`),
- * so every fact has gone to the hover name before anything else moves
- * (workbench-lineage step 2), then folders, then the renderer's Format icons
- * (`tools`: zoom out and in, wrap, a tree toggle; see `useFrameTool`) move into
- * the … menu, so every viewer keeps one order: modes outlast @, which outlasts
- * Copy and Open, which outlast the icons. Then Open, Copy, @, then the modes
- * folding to one icon, then only the
- * name, Download, comments and the … menu. Narrowest (workbench-lineage step 6),
- * the modes move into the … menu as a checked list (`modes-menu`; see
- * `useFrameModes`), and the
- * group rules go: only the name, comments and the … menu remain (Download stays
- * so the original bytes are one click away). Modes and icons leave only a bar
- * whose … menu lists them (`data-frame-modes-menu`). Then the gaps tighten, and
- * on a bar without a … menu a renderer's zoom icons go (`zoom`, `data-slot="viewer-zoom-controls"`; Ctrl
- * or ⌘ with the wheel still zooms, and the … menu lists them), keeping the
- * position readout between them ("200 / 250"). Then the readout's zoom % goes
- * (`zoom-fact`, `data-readout-zoom`), so the page never folds before it. The name is
- * never cut while any of those still shows. A name cut short of `FRAME_NAME_MIN`
- * first drops the name's type icon (`icon`, `group-data-[fold-icon]/frame:hidden`) so a page readout
- * can stay beside a name cut to `FRAME_NAME_BESIDE_READOUT`; one cut shorter
- * then takes the readout's room (`readout`), and last, one still that short goes
- * too (`where`): the tab names it, and "o…" says nothing,
- * so Download and … are never cut. Children hide on the
- * bar's `data-fold-*` flags (`group-data-[fold-open]/frame:hidden`).
- * A plugin page's own button (`view`, `data-frame-tool="view"`) goes before Copy and
- * Download: a file's bar keeps reading, copying and downloading in reach.
+ * How far the frame bar has folded, one group per step. The name gives way before any
+ * step does: it shortens to `FRAME_NAME_COMFORT` (the full path is its hover name). Then
+ * the folders become one …, and the secondary controls go into the … menu one at a time:
+ * Open, a plugin page's own button (`view`, `data-frame-tool="view"`), Copy, @, Comments,
+ * and the renderer's Format icons (`tools`: zoom out and in, wrap, a tree toggle; see
+ * `useFrameTool`). Then the facts go to the hover name, except the position (a page, a row
+ * count; marked `data-frame-position`); the rules; the readout's zoom % (`zoom-fact`,
+ * `data-readout-zoom`), so the page never folds before it; and the modes fold to one icon.
+ * Modes and icons leave only a bar whose … menu lists them (`data-frame-modes-menu`).
+ *
+ * From `name` on, the name may shorten to `FRAME_NAME_MIN`. On a bar without a … menu a
+ * renderer's zoom icons go (`zoom`, `data-slot="viewer-zoom-controls"`; Ctrl or ⌘ with the
+ * wheel still zooms), keeping the position readout between them ("200 / 250"). The modes
+ * move into the … menu as a checked list (`modes-menu`; see `useFrameModes`). The name's
+ * type icon goes (`icon`, `group-data-[fold-icon]/frame:hidden`) so a page readout can stay
+ * beside a name cut to `FRAME_NAME_BESIDE_READOUT`; then the readout (`readout`), then the
+ * name itself (`where`): the tab names it, and "o…" says nothing; then the position.
+ *
+ * Download, with its Export to… menu, goes last: the original bytes are one click away
+ * while the bar has room for Download and … alone. Children hide on the bar's
+ * `data-fold-*` flags (`group-data-[fold-open]/frame:hidden`).
  */
 const FRAME_FOLDS = [
+  'folders',
   'open',
   'view',
   'copy',
   'talk',
   'comments',
-  'download',
   'tools',
   'facts',
   'rules',
   'zoom-fact',
   'modes',
-  'folders',
   'name',
   'zoom',
   'modes-menu',
@@ -75,9 +68,13 @@ const FRAME_FOLDS = [
   'readout',
   'where',
   'position',
+  'download',
 ] as const;
 
-/** How narrow the name may truncate (its full path is the hover name) before a group folds. */
+/** How narrow the name may shorten before any control folds: some twenty characters. */
+const FRAME_NAME_COMFORT = 160;
+
+/** How narrow the name may shorten once the secondary controls have folded. */
 const FRAME_NAME_MIN = 56;
 
 /**
@@ -86,13 +83,15 @@ const FRAME_NAME_MIN = 56;
  */
 const FRAME_NAME_BESIDE_READOUT = 56;
 const FRAME_ICON_FOLDED = FRAME_FOLDS.indexOf('icon') + 1;
+const FRAME_NAME_FOLDED = FRAME_FOLDS.indexOf('name') + 1;
 
-/**
- * The name keeps its full width until secondary actions, facts, status, compact modes, and
- * parent folders have folded. Only then may it truncate (down to `FRAME_NAME_MIN`), keeping
- * zoom and the compact mode switcher visible instead of folding them into `…`.
- */
-const FRAME_NAME_KEEPS_UNTIL = FRAME_FOLDS.indexOf('name') + 1;
+/** The width the name must keep at a fold step; narrower, and the next group folds. */
+function nameRoom(bar: HTMLElement, fold: number): number {
+  if (fold < FRAME_NAME_FOLDED) return FRAME_NAME_COMFORT;
+  return fold === FRAME_ICON_FOLDED && readoutShown(bar)
+    ? FRAME_NAME_BESIDE_READOUT
+    : FRAME_NAME_MIN;
+}
 
 /**
  * Where the modes went at a width holds while the bar's content changes at
@@ -106,9 +105,8 @@ const FRAME_MODES_HOLD = FRAME_FOLDS.indexOf('modes-menu') + 1;
 const FrameFactsContext = createContext('');
 
 /**
- * Whether a part of the bar is cut off: the bar scrolls, a marked text
- * truncates, or the name has truncated while a fact still shows or below
- * `FRAME_NAME_MIN`.
+ * Whether a part of the bar is cut off: the bar scrolls, a marked text truncates, or the
+ * name is shorter than it may be at this step (`nameRoom`).
  */
 function frameOverflows(bar: HTMLElement, fold: number) {
   if (bar.scrollWidth > bar.clientWidth + 1) return true;
@@ -123,15 +121,7 @@ function frameOverflows(bar: HTMLElement, fold: number) {
     range.selectNodeContents(part);
     const width = partRect.width;
     if (range.getBoundingClientRect().width <= width + 0.01) continue;
-    if (
-      part.dataset.frameFit === 'name' &&
-      fold >= FRAME_NAME_KEEPS_UNTIL &&
-      width >=
-        (fold === FRAME_ICON_FOLDED && readoutShown(bar)
-          ? FRAME_NAME_BESIDE_READOUT
-          : FRAME_NAME_MIN)
-    )
-      continue;
+    if (part.dataset.frameFit === 'name' && width >= nameRoom(bar, fold)) continue;
     return true;
   }
   return false;
