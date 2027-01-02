@@ -53,7 +53,7 @@ import { DocumentLacksNotice } from './document-lacks-notice';
 import { RenditionLacksNotice } from './rendition-lacks-notice';
 import { documentPdfFileName, prepareDocumentPdf } from './document-pdf';
 import { DocumentSourceView } from './document-source-view';
-import { CopyLossesNotice, OldFileNotice } from './old-file-notice';
+import { CopyLossesNotice, MakeCopyNotice } from './modern-copy-notice';
 import { WorkingCopyState } from './document-working-copy';
 import { type FileViewerAction, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
@@ -534,9 +534,9 @@ function ClioDocumentWorkspaceContent({
                         pdfName={documentPdfFileName(artifact.name)}
                         notices={
                           <>
-                            {manifest.data?.old_file ? (
-                              <OldFileNotice
-                                path={manifest.data.old_file}
+                            {manifest.data?.copy_source ? (
+                              <MakeCopyNotice
+                                path={manifest.data.copy_source}
                                 sessionId={artifact.session_id}
                                 workspaceId={manifest.data.workspace_id}
                               />
@@ -787,6 +787,7 @@ function profileLabel(manifest?: DocumentManifest) {
     'old-sheet': t`Older Excel workbook`,
     'old-slides': t`Older PowerPoint deck`,
   };
+  if (manifest.mime_type === 'application/rtf') return t`RTF document`;
   return labels[manifest.profile] ?? t`Document`;
 }
 

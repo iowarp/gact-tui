@@ -6,8 +6,8 @@ import { vocab } from './brand-vocabulary';
 import { omissionPlaces } from './document-rendition';
 
 /**
- * Files of the formats CLIO reads and does not write: what is said above their pages, and what
- * is said of the modern copy made of one.
+ * Files a modern Office copy can be made of (older Office, OpenDocument and RTF): what is said above
+ * their pages, and what is said of the copy.
  */
 
 /** The app a copy is for. */
@@ -30,15 +30,19 @@ const KINDS: Record<string, CopyKind> = {
 const extensionOf = (path: string) => path.split('.').at(-1)?.toLowerCase() ?? '';
 const copyKind = (path: string): CopyKind => KINDS[extensionOf(path)] ?? 'word';
 
-/** What the file is, and that it is only read. */
-export function oldFileLine(path: string): string {
-  return `${oldFileName(path)}${sentenceGap()}${t`${ph({ agent: vocab.agent })} can read it, not change it.`}`;
+/** What the file is, and why one would make a copy of it. */
+export function copySourceLine(path: string): string {
+  const agent = vocab.agent;
+  const extension = extensionOf(path);
+  // The agent writes these two; only the editor does not open them.
+  const inEditor = t`The ${agent} editor works on Word, Excel and PowerPoint files.`;
+  if (extension === 'rtf') return `${t`This is an RTF file.`}${sentenceGap()}${inEditor}`;
+  if (extension.startsWith('od'))
+    return `${t`This is an OpenDocument file.`}${sentenceGap()}${inEditor}`;
+  return `${oldFileName(path)}${sentenceGap()}${t`${agent} can read it, not change it.`}`;
 }
 
 function oldFileName(path: string): string {
-  const extension = extensionOf(path);
-  if (extension === 'rtf') return t`This is an RTF file.`;
-  if (extension.startsWith('od')) return t`This is an OpenDocument file.`;
   switch (copyKind(path)) {
     case 'word':
       return t`This is an older Word file.`;
@@ -97,7 +101,7 @@ const SENTENCES: Partial<Record<DocumentLossKind, (loss: DocumentLoss) => string
     }),
   tracked_changes_unchecked: () =>
     t`Tracked changes could not be checked: deleted words may be ordinary text here.`,
-  unchecked: () => t`The copy could not be compared with the old file, so more may be missing.`,
+  unchecked: () => t`The copy could not be compared with the original, so more may be missing.`,
 };
 
 /** What a copy lacks of the file it was made from; undefined when nothing was lost. */

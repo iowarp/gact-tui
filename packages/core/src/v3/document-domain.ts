@@ -163,8 +163,8 @@ export interface DocumentManifest extends DocumentLacks {
   native_open: boolean;
   rendition_formats: string[];
   pdf_rendition_artifact_id?: string;
-  /** The workspace path of a file of a format that is only read; empty for any other. */
-  old_file: string;
+  /** The workspace path of a file a modern copy can be made of; empty for any other. */
+  copy_source: string;
   /** Of a modern copy: the name of the old file, and what of it is not here. */
   made_from: string;
   not_carried_over: DocumentLoss[];
@@ -248,8 +248,8 @@ export interface WorkspaceFilePreview extends DocumentLacks {
   content_url: string;
   /** An earlier preview or agent render of the same bytes was reused. */
   reused: boolean;
-  /** The file's path when its format is only read; empty for any other. */
-  old_file: string;
+  /** The file's path when a modern copy can be made of it; empty for any other. */
+  copy_source: string;
   /** As in a `DocumentManifest`. */
   made_from: string;
   not_carried_over: DocumentLoss[];

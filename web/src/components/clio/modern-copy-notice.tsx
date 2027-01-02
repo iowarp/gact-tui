@@ -7,7 +7,7 @@ import { Button } from '@clio/view-kit/react/button';
 import { InfoIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
-import { copyFailure, lossSummary, makeCopyLabel, oldFileLine } from '@/lib/modern-copy';
+import { copyFailure, lossSummary, makeCopyLabel, copySourceLine } from '@/lib/modern-copy';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
@@ -16,16 +16,16 @@ const ROW =
   'flex shrink-0 gap-x-2 gap-y-1 border-b bg-muted/40 px-3 py-1 text-meta text-foreground/90';
 
 /**
- * Above the pages of a file of a format that is only read: what it is, and the one way to change
- * it. The copy opens at once; the old file stays as it is.
+ * Above the pages of a file a modern copy can be made of: what it is, and the action. The copy opens
+ * at once; the file stays as it is.
  */
-export function OldFileNotice({
+export function MakeCopyNotice({
   workspaceId,
   path,
   sessionId,
 }: {
   workspaceId: string;
-  /** The old file, in the workspace. */
+  /** The file, in the workspace. */
   path: string;
   /** The conversation it is open in; none outside any. */
   sessionId?: string;
@@ -43,7 +43,7 @@ export function OldFileNotice({
       if (made.unrecorded)
         toast.warning(t`The copy is saved, but its history could not be recorded.`);
       if (open) open(made.path);
-      else toast.success(t`${ph({ name: made.name })} is saved beside the old file.`);
+      else toast.success(t`${ph({ name: made.name })} is saved beside it.`);
     },
     onError: (error: Error) => {
       const { title, detail } = copyFailure(error);
@@ -51,9 +51,9 @@ export function OldFileNotice({
     },
   });
   return (
-    <div className={`${ROW} flex-wrap items-center`} data-slot="old-file" role="note">
+    <div className={`${ROW} flex-wrap items-center`} data-slot="make-copy" role="note">
       <InfoIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-      <p className="m-0 min-w-[12rem] flex-1 [overflow-wrap:anywhere]">{oldFileLine(path)}</p>
+      <p className="m-0 min-w-[12rem] flex-1 [overflow-wrap:anywhere]">{copySourceLine(path)}</p>
       <Button
         aria-busy={copy.isPending}
         className="shrink-0"
@@ -68,7 +68,7 @@ export function OldFileNotice({
   );
 }
 
-/** Above a copy just made of an old file: what of that file is not in it. Nothing when all is. */
+/** Above a copy just made: what of that file is not in it. Nothing when all is. */
 export function CopyLossesNotice({
   madeFrom,
   losses,

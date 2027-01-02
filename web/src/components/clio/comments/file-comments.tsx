@@ -12,6 +12,7 @@ import type { Rect } from './comment-region-layer';
 import { CommentSessionProvider, commentTargetKey } from './comment-session';
 import { CommentThreadList } from './comment-thread-list';
 import { CommentThreadsPopover } from './comment-threads-popover';
+import { CommentsElsewhere } from './comments-elsewhere';
 import { FrameCommentsIcon, FrameCommentsPortal, FrameCommentsUnavailable } from './frame-comments';
 import { useInFrameComments } from './frame-comments-slot';
 import { t } from '@lingui/core/macro';
@@ -323,7 +324,9 @@ type WorkspaceDocumentViewProps = {
  * comments belong to an artifact version, so in a conversation the file is registered as
  * one when it opens and shows straight away as its rendered preview, with its comments
  * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation a file shows as `noSessionFallback` (its sessionless preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
+ * Outside a conversation a file shows as `noSessionFallback` (its sessionless preview), with the
+ * comments it has to read; when registering fails, it reads as `fallback`, and Preview and
+ * comment tries again.
  */
 export function WorkspaceDocumentView(props: WorkspaceDocumentViewProps) {
   const { sessionId = '' } = useParams();
@@ -367,9 +370,7 @@ function WorkspaceDocumentViewContent({
       );
     },
   });
-  // Its PDF is made in a conversation: outside one a registered file shows as any other.
-  const known =
-    sessionId || !noSessionFallback ? newest(register.data, target.data) : undefined;
+  const known = newest(register.data, target.data);
   const { mutate: registerTarget } = register;
   // Open means preview: an unregistered file is registered once, as Preview and comment would.
   const autoRegister = Boolean(sessionId) && target.data === null && register.isIdle;
@@ -378,8 +379,16 @@ function WorkspaceDocumentViewContent({
   }, [autoRegister, registerTarget]);
   if (!known && (target.isPending || (sessionId && (register.isPending || autoRegister))))
     return loading;
+  // Its PDF is made in a conversation: outside one a registered file shows as any other, with the
+  // comments it has.
+  if (!sessionId && noSessionFallback)
+    return (
+      <div className="relative h-full min-h-0 min-w-0" data-slot="workspace-document-view">
+        <CommentsElsewhere target={known} />
+        {noSessionFallback}
+      </div>
+    );
   if (!known) {
-    const emptyBody = !sessionId && noSessionFallback ? noSessionFallback : fallback;
     if (inFrame)
       return (
         <>
@@ -395,7 +404,7 @@ function WorkspaceDocumentViewContent({
               <FrameCommentsUnavailable reason={t`Open a conversation to comment`} />
             )}
           </FrameCommentsPortal>
-          {emptyBody}
+          {fallback}
         </>
       );
     return (
@@ -414,7 +423,7 @@ function WorkspaceDocumentViewContent({
             </Button>
           </div>
         ) : null}
-        {emptyBody}
+        {fallback}
       </div>
     );
   }
