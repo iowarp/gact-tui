@@ -4219,6 +4219,10 @@ msgstr "Η ενέργεια {name} απέτυχε: {reason}"
 msgid "{name} has changed since you marked it. Your comment on it stays as you made it."
 msgstr ""
 
+#: src/lib/returned-prompt.ts
+msgid "{name} has changed since you sent this message, which did not record the version you marked. Your comment on it stays as you made it."
+msgstr ""
+
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{name} has no plugins with anything to read here."
 msgstr "Η αγορά πρόσθετων {name} δεν έχει πρόσθετα με κάτι για ανάγνωση εδώ."

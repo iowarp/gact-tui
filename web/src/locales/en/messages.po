@@ -4218,6 +4218,10 @@ msgstr "{name} failed: {reason}"
 msgid "{name} has changed since you marked it. Your comment on it stays as you made it."
 msgstr "{name} has changed since you marked it. Your comment on it stays as you made it."
 
+#: src/lib/returned-prompt.ts
+msgid "{name} has changed since you sent this message, which did not record the version you marked. Your comment on it stays as you made it."
+msgstr "{name} has changed since you sent this message, which did not record the version you marked. Your comment on it stays as you made it."
+
 #: src/components/clio/installed-plugin-card.tsx
 msgid "{name} has no plugins with anything to read here."
 msgstr "{name} has no plugins with anything to read here."
