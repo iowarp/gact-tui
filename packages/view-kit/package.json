@@ -302,7 +302,7 @@
     "./react/viewer-toolbar-context": "./src/react/viewer-toolbar-context.ts"
   },
   "scripts": {
-    "build": "vite build && vite build --config vite.react.config.ts && node scripts/page-api.mjs",
+    "build": "vite build && vite build --config vite.react.config.ts && node scripts/fonts.mjs && node scripts/page-api.mjs",
     "lint": "oxlint src/react/reui src/a2ui/mermaidcn src/react/code-block.tsx src/react/modal-focus.ts --quiet && oxlint src scripts --deny-warnings --ignore-pattern src/react/reui --ignore-pattern src/a2ui/mermaidcn --ignore-pattern src/react/code-block.tsx --ignore-pattern src/react/modal-focus.ts && node scripts/check-served.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
