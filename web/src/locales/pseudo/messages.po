@@ -1682,6 +1682,10 @@ msgid "{agent} could not be reached."
 msgstr ""
 
 #: src/lib/health-messages.ts
+msgid "{agent} could not open the proxy that holds the programs it starts to its network rules."
+msgstr ""
+
+#: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr ""
 
@@ -1911,6 +1915,10 @@ msgstr ""
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running; {inspectionLabel}"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} runs programs in a weaker sandbox than this computer can have."
 msgstr ""
 
 #: src/components/clio/search-assistant.tsx
@@ -8537,6 +8545,14 @@ msgid "Agent card (read-only)"
 msgstr ""
 
 #: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than {agent} used here before."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than this computer can give, because a check of it failed."
+msgstr ""
+
+#: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr ""
 
@@ -14420,6 +14436,10 @@ msgstr ""
 
 #: src/components/clio/composer.tsx
 msgid "Commands are unavailable for this session"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Commands can read the memory of the running {agent}, with the keys it holds."
 msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
@@ -37649,6 +37669,14 @@ msgstr ""
 msgid "Programs installed on this computer"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs of plugins run outside the containers that separate them from your files."
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs that {agent} starts have no network, or {agent} cannot hold them to its rules."
+msgstr ""
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -50197,6 +50225,10 @@ msgstr ""
 msgid "The change wasn’t saved. Try again."
 msgstr ""
 
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The check said: {check}"
+msgstr ""
+
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr ""
@@ -51720,6 +51752,10 @@ msgstr ""
 msgid "The sample catalog did not load."
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox {agent} used before could not be started."
+msgstr ""
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked {program} from writing there."
 msgstr ""
@@ -51730,6 +51766,14 @@ msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox did not start"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox does not stop a program that goes around the network rules of {agent}."
+msgstr ""
+
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The sandbox is weaker than it could be"
 msgstr ""
 
 #: src/lib/plugin-question.ts
@@ -53112,6 +53156,10 @@ msgstr ""
 
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer has no stronger sandbox."
 msgstr ""
 
 #: src/components/clio/use-composer-prompts.ts

@@ -27,11 +27,30 @@ export interface ServiceIntegrationHealth {
   warning?: string;
   /** Stable key of `warning` (`health.sandbox.warning.<id>`), for translation. */
   warning_key?: string;
+  /** `sandbox` row only: the parts of the sandbox that are weaker than they could be. */
+  weaker?: SandboxWeaker[];
   /**
    * A long setup's progress while it runs; only `managed_packages` while it prepares:
    * phase, completed_count, total_count, components and started_at (epoch seconds).
    */
   progress?: Record<string, unknown>;
+}
+
+/** A part of the sandbox that is weaker than it could be on this computer. */
+export interface SandboxWeaker {
+  /** `sandbox_check_failed`, `sandbox_weaker_than_before`, `sandbox_proxy_failed` or, with nothing stronger to have, `sandbox_stronger_unavailable`. */
+  reason: string;
+  /** `fence`, `network`, `plugins`, `own_memory` or `proxy`. */
+  part: string;
+  /** The typed reason of the check that settled it, and what that check said. */
+  check: string;
+  detail: string;
+  /** What an earlier start used, when that was stronger; empty otherwise. */
+  before: string;
+  /** Whether the person is told; the others are for the details. */
+  warns: boolean;
+  /** The service's own sentence. */
+  text: string;
 }
 
 export interface ServiceHealth {

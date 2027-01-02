@@ -1683,6 +1683,10 @@ msgid "{agent} could not be reached."
 msgstr "{agent}に接続できませんでした。"
 
 #: src/lib/health-messages.ts
+msgid "{agent} could not open the proxy that holds the programs it starts to its network rules."
+msgstr "{agent}は、起動するプログラムにネットワークのルールを守らせるプロキシを開けませんでした。"
+
+#: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agent}はサービスを確認できませんでした。"
 
@@ -1913,6 +1917,10 @@ msgstr "{agent}が実行中"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running; {inspectionLabel}"
 msgstr "{agent}が実行中、{inspectionLabel}"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} runs programs in a weaker sandbox than this computer can have."
+msgstr "{agent}は、このコンピューターで使えるものより弱いサンドボックスでプログラムを実行しています。"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
@@ -8545,6 +8553,14 @@ msgid "Agent card (read-only)"
 msgstr "エージェントカード（読み取り専用）"
 
 #: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than {agent} used here before."
+msgstr "エージェントのコマンドは、{agent}が以前ここで使っていたものより弱い OS の保護で実行されています。"
+
+#: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than this computer can give, because a check of it failed."
+msgstr "保護の確認に失敗したため、エージェントのコマンドは、このコンピューターで可能なものより弱い OS の保護で実行されています。"
+
+#: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr "エージェントのコマンドは OS の保護下で実行されます。"
 
@@ -14429,6 +14445,10 @@ msgstr "ここでのすべての会話のコマンドとスクリプト"
 #: src/components/clio/composer.tsx
 msgid "Commands are unavailable for this session"
 msgstr "このセッションではコマンドを利用できません"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Commands can read the memory of the running {agent}, with the keys it holds."
+msgstr "コマンドは、実行中の{agent}のメモリと、そこにあるキーを読み取れます。"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Commands couldn’t be loaded."
@@ -37666,6 +37686,14 @@ msgstr "鍵やサインイン情報のある場所でのプログラム"
 msgid "Programs installed on this computer"
 msgstr "このコンピューターにインストールされたプログラム"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs of plugins run outside the containers that separate them from your files."
+msgstr "プラグインのプログラムは、ファイルから隔離するコンテナーの外で実行されています。"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs that {agent} starts have no network, or {agent} cannot hold them to its rules."
+msgstr "{agent}が起動するプログラムはネットワークを使えないか、{agent}がルールを守らせることができません。"
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -50215,6 +50243,10 @@ msgstr "変更は保存されませんでした。接続を確認して、もう
 msgid "The change wasn’t saved. Try again."
 msgstr "変更は保存されませんでした。もう一度お試しください。"
 
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The check said: {check}"
+msgstr "確認の結果：{check}"
+
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "確認済みの結果はチームで利用できるようになります。"
@@ -51738,6 +51770,10 @@ msgstr "同じシードを使うと、モデルに同じ選択を再度求めま
 msgid "The sample catalog did not load."
 msgstr "サンプルカタログを読み込めませんでした。"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox {agent} used before could not be started."
+msgstr "{agent}が以前使っていたサンドボックスを起動できませんでした。"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked {program} from writing there."
 msgstr "サンドボックスにより、{program}はそこに書き込めませんでした。"
@@ -51749,6 +51785,14 @@ msgstr "サンドボックスにより、コマンドはそこに書き込めま
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox did not start"
 msgstr "サンドボックスが起動しませんでした"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox does not stop a program that goes around the network rules of {agent}."
+msgstr "サンドボックスは、{agent}のネットワークのルールを回避するプログラムを止めません。"
+
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The sandbox is weaker than it could be"
+msgstr "サンドボックスは可能なものより弱くなっています"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
@@ -53131,6 +53175,10 @@ msgstr "このコンピューターは削除できません"
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
 msgstr "現在、このコンピューターには隔離できるサンドボックスがありません。"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer has no stronger sandbox."
+msgstr "このコンピューターには、より強力なサンドボックスがありません。"
 
 #: src/components/clio/use-composer-prompts.ts
 msgid "This computer refused to store it. Your text is still in the message box."

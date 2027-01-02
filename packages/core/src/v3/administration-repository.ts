@@ -123,6 +123,20 @@ const sandboxVerdictFields = {
   acknowledgement_required: optionalFlag,
   warning: optionalText,
   warning_key: optionalText,
+  weaker: z
+    .array(
+      z.object({
+        reason: z.string(),
+        part: z.string(),
+        check: z.string().default(''),
+        detail: z.string().default(''),
+        before: z.string().default(''),
+        warns: z.boolean(),
+        text: z.string().default(''),
+      }),
+    )
+    .nullish()
+    .transform((value) => value ?? undefined),
 };
 /** Stable message keys a client translates instead of matching the English sentences. */
 const healthMessageKeyFields = {

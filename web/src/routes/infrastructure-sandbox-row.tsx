@@ -18,6 +18,8 @@ import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
 import { TechnicalDetails } from '@clio/view-kit/react/technical-details';
 import {
   sandboxReasonLabel,
+  sandboxWeakerCheck,
+  sandboxWeakerLabel,
   useSyncExternalAgentsWithSandbox,
 } from '@/components/clio/sandbox-acknowledgement';
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
@@ -190,7 +192,10 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
   const description =
     status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary);
-  const setupOffered = (status !== 'healthy' || working) && !setupUnsupported;
+  // A weaker sandbox that is active has a setup only where the service says so (Windows).
+  const weaker = row?.active ? (row.weaker ?? []) : [];
+  const setupHelps = !weaker.length || row?.next_action_key === 'health.next.sandbox_setup';
+  const setupOffered = (status !== 'healthy' || working) && !setupUnsupported && setupHelps;
   const rowStatus: InfraStatus = working
     ? { tone: 'running', label: t`Setting up` }
     : status === 'healthy'
@@ -254,6 +259,12 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
             {nextAction ? (
               <p className="text-meta whitespace-normal text-muted-foreground">{nextAction}</p>
             ) : null}
+            {weaker.map((one) => (
+              <div className="text-meta whitespace-normal" key={one.part}>
+                <p className="text-foreground">{sandboxWeakerLabel(one)}</p>
+                <p className="break-words text-muted-foreground">{sandboxWeakerCheck(one)}</p>
+              </div>
+            ))}
             <KeyValueGrid actionColumn className={INFRA_FACTS_GRID} items={facts} />
             {setupOutcome ? (
               <p className="text-meta whitespace-normal text-foreground" role="status">
