@@ -401,9 +401,10 @@ function folded(element: HTMLElement | null) {
 
 /**
  * Talk and Take, the end of every frame bar: @ Add to message, Comments,
- * Copy ▾, Download, Open ▾ and the … menu. As the frame narrows, the
- * renderer's Format icons, then Open, Copy and @ fold into the … menu in that order; Download, the comments and the …
- * menu never leave, so the original bytes are always one click away.
+ * Copy ▾, Download, Open ▾ and the … menu. As the frame narrows, its
+ * name shortens first, then Open, Copy, @, Comments and the renderer's Format icons fold into
+ * the … menu in that order (see `FRAME_FOLDS`). Download goes last, when the bar has room for
+ * nothing beside … alone, so the original bytes are one click away at every usable width.
  * Without menu rows of its own the … menu shows only while something is folded.
  */
 export function FrameTalkTake({
