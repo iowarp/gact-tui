@@ -76,7 +76,7 @@ function failureOf(
     case 'view_page_missing':
       return t`The page is missing from the installed plugin. Update the plugin, or install it again.`;
     case 'view_packages_failed':
-      return t`The packages it needs could not be installed. ${ph({ why: message })}`;
+      return t`Its packages could not be installed. ${ph({ why: message })}`;
     case 'view_file_not_found':
       return t`The file is no longer there.`;
     default:
