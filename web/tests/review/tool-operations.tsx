@@ -1,6 +1,6 @@
 import { isNestedToolInvocation } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import '../../src/index.css';
@@ -11,6 +11,9 @@ import { PresentationNavigation } from '../../src/components/clio/presentation-n
 import { ClioToolInvocation } from '../../src/components/clio/tool-invocation';
 import { Button } from '@clio/view-kit/react/button';
 import { TooltipProvider } from '@clio/view-kit/react/tooltip';
+import { createRepository } from '../../src/lib/connection';
+import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
+import { documentLookPicture } from './fixtures/document-look-tools';
 import { fixture } from './tool-operations-fixture';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -18,9 +21,28 @@ const tools = Object.fromEntries(fixture.tools.map((tool) => [tool.id, tool]));
 // A script's calls show nested under its row, not again at the top level.
 const topLevel = fixture.tools.filter((tool) => !isNestedToolInvocation(tool, tools));
 
+// The pictures the recorded results show are read from the fixtures, as the app reads a workspace's.
+const repository = Object.assign(createRepository({ endpoint: 'https://archive.invalid' }), {
+  readWorkspaceFileBytes: async (_workspace: string, path: string) => {
+    const url = documentLookPicture(path);
+    if (!url) throw new Error(`No fixture for ${path}`);
+    return new Uint8Array(await (await fetch(url)).arrayBuffer());
+  },
+});
+
+function Files({ children }: { children: ReactNode }) {
+  return (
+    <RepositoryOverrideProvider repository={repository}>{children}</RepositoryOverrideProvider>
+  );
+}
+
 export function Review() {
   const [all, setAll] = useState(false);
   const [opened, setOpened] = useState('');
+  // `?only=document` shows the calls whose id starts so; `&surface=evidence` shows Evidence's rows.
+  const asked = new URLSearchParams(window.location.search);
+  const surface = asked.get('surface') === 'evidence' ? 'evidence' : 'transcript';
+  const shown = topLevel.filter((tool) => tool.id.startsWith(asked.get('only') ?? ''));
   return (
     <PresentationNavigation.Provider
       value={{
@@ -31,6 +53,7 @@ export function Review() {
         workspaceId: 'ws_review',
         onOpenArtifact: (artifact) => setOpened(artifact.id),
         onOpenFile: setOpened,
+        onOpenFileReference: (path, place) => setOpened(`${path}:${place.line ?? place.page}`),
         onOpenFlow: (handle) => setOpened(handle),
         onOpenSubagent: (child) => setOpened(child.child_session_id || child.id),
       }}
@@ -44,13 +67,17 @@ export function Review() {
           <Button variant="outline" onClick={() => setAll(!all)}>
             {all ? 'Collapse all' : 'Expand all'}
           </Button>
-          <span className="self-center text-sm text-muted-foreground">
-            {topLevel.length} tools
-          </span>
+          <span className="self-center text-sm text-muted-foreground">{shown.length} tools</span>
         </div>
         <div className="border-l pl-3">
-          {topLevel.map((tool) => (
-            <ClioToolInvocation key={`${tool.id}-${all}`} tool={tool} compact defaultOpen={all} />
+          {shown.map((tool) => (
+            <ClioToolInvocation
+              key={`${tool.id}-${all}`}
+              tool={tool}
+              compact
+              defaultOpen={all}
+              surface={surface}
+            />
           ))}
         </div>
         {opened ? (
@@ -69,7 +96,9 @@ createRoot(document.getElementById('root')!).render(
       <ConnectionProvider>
         <AppearanceProvider>
           <TooltipProvider>
-            <Review />
+            <Files>
+              <Review />
+            </Files>
           </TooltipProvider>
         </AppearanceProvider>
       </ConnectionProvider>

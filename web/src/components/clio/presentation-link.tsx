@@ -5,7 +5,12 @@ import type { ToolPresentationBlock } from '@clio/core/v3';
 import { PresentationNavigation } from './presentation-navigation';
 import { Button } from '@clio/view-kit/react/button';
 import { ExternalLink } from '@clio/view-kit/a2ui/external-link';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@clio/view-kit/react/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@clio/view-kit/react/tooltip';
 import { cn } from '@clio/view-kit/react/cn';
 import { humanizePlanFilename } from '@/lib/dashboard-presentation';
 import { a2uiSurfaceDomId } from './a2ui-presentation';
@@ -161,7 +166,8 @@ export function PresentationLink({
     (run) => run.child_session_id === uri,
   );
   let open: ((event: { shiftKey: boolean }) => void) | undefined;
-  if (!isFailed) {
+  // A problem at a line of a file is opened to be mended; a failed thing has nothing to open.
+  if (!isFailed || (block.target === 'file' && block.line !== undefined)) {
     if (block.target === 'artifact' && artifact && navigation?.onOpenArtifact)
       open = () => navigation.onOpenArtifact?.(artifact);
     else if (block.target === 'resource' && resource && navigation?.onOpenResource)
@@ -217,6 +223,24 @@ export function PresentationLink({
         />
         <span className={className}>{label}</span>
       </span>
+    );
+  if (open && !compact && !iconOnly && block.severity === 'error')
+    return wrapWithExcerpt(
+      <div
+        className="flex min-w-0 items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/5 px-2.5 py-1.5 text-sm text-destructive"
+        data-slot="presentation-link-status"
+        role="alert"
+      >
+        <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <Button
+          variant="link"
+          className="h-auto min-w-0 shrink justify-start whitespace-normal p-0 text-left text-destructive [overflow-wrap:anywhere]"
+          onClick={open}
+          data-hint={uri}
+        >
+          {label}
+        </Button>
+      </div>,
     );
   if (open) {
     if (actionLabel && !compact && !iconOnly) {

@@ -20,14 +20,17 @@ import type { WorkspaceImage } from './image-reach';
  */
 export function WorkspaceImageThumbnail({
   image,
+  tall = false,
   workspaceId: providedWorkspaceId,
 }: {
   image: WorkspaceImage;
+  /** Give a page's picture the height its text needs to be made out. */
+  tall?: boolean;
   workspaceId?: string;
 }) {
   const navigation = useContext(PresentationNavigation);
   const workspaceId = providedWorkspaceId || navigation?.workspaceId || '';
-  const name = fileName(image.path);
+  const name = image.label || fileName(image.path);
   const [large, setLarge] = useState(false);
   const inWorkspace = useWorkspaceFileIntegrity({
     workspaceId: image.uri ? '' : workspaceId,
@@ -57,7 +60,8 @@ Open in the workbench`
           open?.(image.path);
         }}
         className={cn(
-          'grid h-24 min-w-24 max-w-[200px] place-items-center overflow-hidden rounded-md border border-border bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:cursor-zoom-in enabled:hover:border-foreground/30',
+          'grid min-w-24 max-w-[200px] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-md border border-border bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:cursor-zoom-in enabled:hover:border-foreground/30',
+          tall ? 'h-64' : 'h-24',
           !url && 'w-24',
         )}
       >
@@ -67,7 +71,7 @@ Open in the workbench`
             {missing && !image.uri ? t`No longer in the workspace` : t`No preview`}
           </span>
         ) : url ? (
-          <img alt={name} src={url} className="h-full w-auto max-w-[200px] object-contain" />
+          <img alt={name} src={url} className="max-h-full w-auto max-w-[200px] object-contain" />
         ) : (
           <span
             aria-label={t`Loading ${name}`}
@@ -109,9 +113,11 @@ Open in the workbench`
 /** Several viewed images side by side, wrapping onto more lines when narrow. */
 export function WorkspaceImageStrip({
   images,
+  tall,
   workspaceId,
 }: {
   images: readonly WorkspaceImage[];
+  tall?: boolean;
   workspaceId?: string;
 }) {
   return (
@@ -121,7 +127,7 @@ export function WorkspaceImageStrip({
     >
       {images.map((image, index) => (
         <li key={`${image.path}-${index}`} className="min-w-0">
-          <WorkspaceImageThumbnail image={image} workspaceId={workspaceId} />
+          <WorkspaceImageThumbnail image={image} tall={tall} workspaceId={workspaceId} />
         </li>
       ))}
     </ul>
