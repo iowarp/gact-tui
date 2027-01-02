@@ -53,6 +53,7 @@ import { DocumentLacksNotice } from './document-lacks-notice';
 import { RenditionLacksNotice } from './rendition-lacks-notice';
 import { documentPdfFileName, prepareDocumentPdf } from './document-pdf';
 import { DocumentSourceView } from './document-source-view';
+import { CopyLossesNotice, OldFileNotice } from './old-file-notice';
 import { WorkingCopyState } from './document-working-copy';
 import { type FileViewerAction, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { FileViewerInformationHost } from '@clio/view-kit/a2ui/file-viewer-context';
@@ -529,6 +530,23 @@ function ClioDocumentWorkspaceContent({
                         runtimeMissing={runtimeMissing}
                         unavailable={unavailablePreview}
                         pdfName={documentPdfFileName(artifact.name)}
+                        notices={
+                          <>
+                            {manifest.data?.old_file ? (
+                              <OldFileNotice
+                                path={manifest.data.old_file}
+                                sessionId={artifact.session_id}
+                                workspaceId={manifest.data.workspace_id}
+                              />
+                            ) : null}
+                            {manifest.data ? (
+                              <CopyLossesNotice
+                                losses={manifest.data.not_carried_over}
+                                madeFrom={manifest.data.made_from}
+                              />
+                            ) : null}
+                          </>
+                        }
                         lacksNotice={
                           needsPdfPreview && pdfPreview.data ? (
                             <RenditionLacksNotice
@@ -652,6 +670,7 @@ function DocumentPreview({
   text,
   unavailable,
   pdfName,
+  notices,
   lacksNotice,
 }: {
   content?: Uint8Array;
@@ -672,6 +691,8 @@ function DocumentPreview({
   unavailable?: ReactNode;
   /** The PDF's name as people know it, not the rendition's registry key. */
   pdfName?: string;
+  /** What is said of the file itself above its pages. */
+  notices?: ReactNode;
   /** Of a PDF made from the document: what it lacks, and the offer to make it again. */
   lacksNotice?: ReactNode;
 }) {
@@ -695,6 +716,7 @@ function DocumentPreview({
       // The viewer owns its own scroll region so it can mount only the pages in
       // view, which needs a bounded box to scroll inside.
       <div className="flex h-full min-h-0 w-full flex-col">
+        {notices}
         {lacksNotice ?? <DocumentLacksNotice lacks={manifest} />}
         <div className="min-h-0 flex-1">
           <ClioPdfPreview bytes={content} fit={fit} name={pdfName ?? manifest.name} />
@@ -753,6 +775,9 @@ function profileLabel(manifest?: DocumentManifest) {
     'odf-text': t`OpenDocument text`,
     'odf-sheet': t`OpenDocument spreadsheet`,
     'odf-slides': t`OpenDocument presentation`,
+    'old-word': t`Older Word document`,
+    'old-sheet': t`Older Excel workbook`,
+    'old-slides': t`Older PowerPoint deck`,
   };
   return labels[manifest.profile] ?? t`Document`;
 }

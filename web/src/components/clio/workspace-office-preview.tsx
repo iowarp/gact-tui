@@ -21,6 +21,7 @@ import { documentPdfFileName } from './document-pdf';
 import { PREPARING_PDF_EXPORT } from './document-open-menu';
 import { type FileViewerAction, useFileViewerActions } from '@clio/view-kit/a2ui/file-viewer-action-context';
 import { DocumentPreparationState } from './managed-packages-progress';
+import { CopyLossesNotice, OldFileNotice } from './old-file-notice';
 import { ClioPdfPreview } from './pdf-preview';
 import { RenditionFailureState } from './rendition-failure-state';
 import { downloadBytes } from '@clio/view-kit/a2ui/surface-export';
@@ -144,6 +145,15 @@ export function WorkspaceOfficePreview({
   if (!pdf.data) return loading;
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
+      {preview.data?.old_file ? (
+        <OldFileNotice path={preview.data.old_file} workspaceId={workspaceId} />
+      ) : null}
+      {preview.data ? (
+        <CopyLossesNotice
+          losses={preview.data.not_carried_over}
+          madeFrom={preview.data.made_from}
+        />
+      ) : null}
       {preview.data ? (
         <DocumentLacksNotice
           lacks={preview.data}

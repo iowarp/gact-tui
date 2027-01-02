@@ -290,6 +290,14 @@ const OFFICE_TYPES: Record<string, string> = {
   odt: 'application/vnd.oasis.opendocument.text',
   ods: 'application/vnd.oasis.opendocument.spreadsheet',
   odp: 'application/vnd.oasis.opendocument.presentation',
+  doc: 'application/msword',
+  dot: 'application/msword',
+  rtf: 'application/rtf',
+  xls: 'application/vnd.ms-excel',
+  xlt: 'application/vnd.ms-excel',
+  ppt: 'application/vnd.ms-powerpoint',
+  pot: 'application/vnd.ms-powerpoint',
+  pps: 'application/vnd.ms-powerpoint',
 };
 
 /** The Office or OpenDocument media type of a file name, if it is one. */
@@ -303,7 +311,7 @@ type WorkspaceDocumentViewProps = {
   path: string;
   mediaType: string;
   fallback: ReactNode;
-  /** Shown when no conversation is active and the file has no artifact yet: its preview. */
+  /** Shown when no conversation is active: its preview. */
   noSessionFallback?: ReactNode;
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;
@@ -315,8 +323,7 @@ type WorkspaceDocumentViewProps = {
  * comments belong to an artifact version, so in a conversation the file is registered as
  * one when it opens and shows straight away as its rendered preview, with its comments
  * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
- * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
+ * Outside a conversation a file shows as `noSessionFallback` (its sessionless preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
  */
 export function WorkspaceDocumentView(props: WorkspaceDocumentViewProps) {
   const { sessionId = '' } = useParams();
@@ -360,7 +367,9 @@ function WorkspaceDocumentViewContent({
       );
     },
   });
-  const known = newest(register.data, target.data);
+  // Its PDF is made in a conversation: outside one a registered file shows as any other.
+  const known =
+    sessionId || !noSessionFallback ? newest(register.data, target.data) : undefined;
   const { mutate: registerTarget } = register;
   // Open means preview: an unregistered file is registered once, as Preview and comment would.
   const autoRegister = Boolean(sessionId) && target.data === null && register.isIdle;

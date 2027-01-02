@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import type {
+  DocumentLossKind,
   DocumentManifest,
   DocumentRendition,
   DocumentWorkingCopy,
+  ModernCopy,
   WorkspaceFilePreview,
 } from './document-domain.js';
 import { readBytesPath } from './artifact-custody.js';
@@ -106,6 +108,16 @@ const documentLacksShape = {
     )
     .default([]),
 };
+const documentLossSchema = z.object({
+  kind: z.string().transform((kind) => kind as DocumentLossKind),
+  count: z.number(),
+  message: z.string(),
+  unit: z
+    .enum(['page', 'sheet', 'slide'])
+    .nullish()
+    .transform((unit) => unit ?? undefined),
+  places: z.array(z.string()),
+});
 const documentManifestSchema = z.object({
   ...documentLacksShape,
   artifact_id: z.string(),
@@ -125,6 +137,9 @@ const documentManifestSchema = z.object({
     'odf-text',
     'odf-sheet',
     'odf-slides',
+    'old-word',
+    'old-sheet',
+    'old-slides',
     'image',
     'binary',
   ]),
@@ -133,6 +148,9 @@ const documentManifestSchema = z.object({
   native_open: z.boolean(),
   rendition_formats: z.array(z.string()).default([]),
   pdf_rendition_artifact_id: optionalString,
+  old_file: z.string().default(''),
+  made_from: z.string().default(''),
+  not_carried_over: z.array(documentLossSchema).default([]),
   provenance: z.record(z.string(), z.unknown()).default({}),
 });
 export const artifactReviewSchema = z.object({
@@ -250,10 +268,38 @@ export class DocumentRepository extends PluginFilesRepository {
             pdf_bytes: z.number(),
             content_url: z.string().startsWith('/v1/'),
             reused: z.boolean().default(false),
+            old_file: z.string().default(''),
+            made_from: z.string().default(''),
+            not_carried_over: z.array(documentLossSchema).default([]),
             ...documentLacksShape,
           })
           .parse(value),
       signal,
+      timeoutMs: DOCUMENT_RENDITION_TIMEOUT_MS,
+    });
+  }
+
+  /** Makes a modern copy beside an old file, which stays as it is. */
+  public createModernCopy(
+    workspaceId: string,
+    path: string,
+    sessionId = '',
+  ): Promise<ModernCopy> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/modern-copies`,
+      body: { path, session_id: sessionId },
+      decode: (value) =>
+        z
+          .object({
+            workspace_id: z.string(),
+            path: z.string(),
+            name: z.string(),
+            source: z.string(),
+            not_carried_over: z.array(documentLossSchema),
+            unrecorded: optionalString,
+          })
+          .parse(value),
       timeoutMs: DOCUMENT_RENDITION_TIMEOUT_MS,
     });
   }

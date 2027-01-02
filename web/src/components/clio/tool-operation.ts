@@ -716,7 +716,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   const presentedAction = getToolActionLabel(tool);
   const operation: ToolOperation = {
     action: definition
-      ? definition.presentedAction && presentedAction !== tool.name
+      ? (definition.presentedAction || tool.name === 'prepare_document') && presentedAction !== tool.name
         ? presentedAction
         : definition.action
       : presentedAction,
