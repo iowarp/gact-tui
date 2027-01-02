@@ -303,7 +303,9 @@ async function edit(browser) {
         {
           when: { user: 'say it first', step: 0 },
           reply: {
-            calls: [{ name: 'search_tools', arguments: { query: 'select:shell_bash,fs_write_file' } }],
+            calls: [
+              { name: 'search_tools', arguments: { query: 'select:shell_bash,fs_write_file' } },
+            ],
           },
         },
         {
@@ -314,7 +316,9 @@ async function edit(browser) {
         },
         {
           when: { user: 'say it first', step: 2 },
-          reply: { calls: [{ name: 'shell_bash', arguments: { command: '"$CLIO_PYTHON" edit.py' } }] },
+          reply: {
+            calls: [{ name: 'shell_bash', arguments: { command: '"$CLIO_PYTHON" edit.py' } }],
+          },
         },
         {
           when: {
@@ -440,7 +444,8 @@ async function edit(browser) {
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   const told = await until(
     'the agent answers',
-    async () => /You saved it\.|Nobody told me\./u.exec(await page.getByRole('log').innerText())?.[0],
+    async () =>
+      /You saved it\.|Nobody told me\./u.exec(await page.getByRole('log').innerText())?.[0],
     60,
   );
   check('the agent was told that the person saved the file', told.found === 'You saved it.');
@@ -466,7 +471,11 @@ async function frameMemory(browser, view) {
     used: Math.round(performance.memory.usedJSHeapSize / 1e6),
     nodes: document.querySelector('docx-editor').shadowRoot.querySelectorAll('*').length,
   }));
-  return { heap_mb: heap.used, elements: heap.nodes, processes_mb: [...now].map(([id, { type, mb }]) => [type, view.before.get(id)?.mb ?? 0, mb]) };
+  return {
+    heap_mb: heap.used,
+    elements: heap.nodes,
+    processes_mb: [...now].map(([id, { type, mb }]) => [type, view.before.get(id)?.mb ?? 0, mb]),
+  };
 }
 
 /** What a serious editor asks of the frame it is in: pictures, clipboard, drop, pages, the switch. */
@@ -484,11 +493,14 @@ async function frame(browser) {
       .split('\n')
       .filter((name) => name.startsWith('word/media/')).length;
   const pictures = await inside.evaluate(() =>
-    [...document.querySelector('docx-editor').shadowRoot.querySelectorAll('.ProseMirror img[src]')].map(
-      (image) => [image.src.slice(0, 12), image.complete && image.naturalWidth > 0],
-    ),
+    [
+      ...document.querySelector('docx-editor').shadowRoot.querySelectorAll('.ProseMirror img[src]'),
+    ].map((image) => [image.src.slice(0, 12), image.complete && image.naturalWidth > 0]),
   );
-  check('the pictures of the document are drawn', pictures.length > 0 && pictures.every(([, shown]) => shown));
+  check(
+    'the pictures of the document are drawn',
+    pictures.length > 0 && pictures.every(([, shown]) => shown),
+  );
   measured.pictures = pictures;
 
   // Copy and paste within the document, and plain text from elsewhere.
@@ -544,16 +556,20 @@ async function frame(browser) {
     [long[1].slice(0, 30)],
   );
   measured.dropped_at = { at, box };
-  const dropped = await until('the dropped picture is in the file', () => media() > before, 15).catch(
-    () => undefined,
-  );
+  const dropped = await until(
+    'the dropped picture is in the file',
+    () => media() > before,
+    15,
+  ).catch(() => undefined);
   check('a dropped picture is in the saved file', dropped !== undefined);
 
   // The pages, in the file's own look.
   await page.getByRole('button', { name: 'Print', exact: true }).click();
   await sleep(2500);
   await shot(page, '7-print-docked');
-  measured.pages = await inside.evaluate(() => document.querySelector('docx-editor').getPageCount());
+  measured.pages = await inside.evaluate(() =>
+    document.querySelector('docx-editor').getPageCount(),
+  );
   await page.getByRole('button', { name: 'Text', exact: true }).click();
   await sleep(800);
 

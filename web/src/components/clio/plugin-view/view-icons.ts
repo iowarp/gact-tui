@@ -35,7 +35,6 @@ import {
   RedoIcon,
   Rotate3dIcon,
   RulerIcon,
-  SaveIcon,
   ScanIcon,
   ScissorsIcon,
   SearchIcon,
@@ -57,6 +56,7 @@ import {
   InfoIcon,
   RefreshIcon,
   RetryIcon,
+  SaveIcon,
   SettingsIcon,
 } from '@clio/view-kit/react/icon-vocabulary';
 

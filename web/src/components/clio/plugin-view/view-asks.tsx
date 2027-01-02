@@ -9,10 +9,10 @@ import {
   MicIcon,
   NetworkIcon,
   RadioTowerIcon,
-  SaveIcon,
   SendIcon,
   ShieldAlertIcon,
 } from 'lucide-react';
+import { SaveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import type {
   PageCapability,
   ViewAccessRequested,

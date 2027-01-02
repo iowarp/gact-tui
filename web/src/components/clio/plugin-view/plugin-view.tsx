@@ -331,7 +331,9 @@ export function PluginView({ onElsewhere, target, title, ...view }: PluginViewPr
       {kept === 'off' ? (
         <ViewOff detail={offOf(target)} onElsewhere={onElsewhere} opening={opening} />
       ) : null}
-      {resumed === 'updated' ? <ViewUpdated key={`updated ${opening.id}`} opening={opening} /> : null}
+      {resumed === 'updated' ? (
+        <ViewUpdated key={`updated ${opening.id}`} opening={opening} />
+      ) : null}
     </div>
   );
 }

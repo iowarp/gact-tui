@@ -1,5 +1,6 @@
-import { CameraIcon, MicIcon, SaveIcon, SendIcon, type LucideIcon } from 'lucide-react';
+import { CameraIcon, MicIcon, SendIcon, type LucideIcon } from 'lucide-react';
 import type { PageCapability } from '@clio/core/v3';
+import { SaveIcon } from '@clio/view-kit/react/icon-vocabulary';
 import { Switch } from '@/components/ui/switch';
 import type { PageUse } from './requests/access';
 import { t } from '@lingui/core/macro';
