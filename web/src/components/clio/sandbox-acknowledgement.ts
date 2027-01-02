@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { SandboxStatus, ServiceIntegrationHealth } from '@clio/core/v3';
+import type { SandboxStatus, SandboxWeaker, ServiceIntegrationHealth } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
@@ -126,7 +126,34 @@ export type SandboxVerdictRow = Pick<
   | 'acknowledgement_required'
   | 'warning'
   | 'warning_key'
+  | 'weaker'
 > & { resolved?: boolean; mechanism?: string };
+
+/** What a part of the sandbox that is weaker than it could be means, in one sentence. */
+export function sandboxWeakerLabel(weaker: SandboxWeaker): string {
+  switch (weaker.part) {
+    case 'fence':
+      if (weaker.before) return t`The sandbox ${agent} used before could not be started.`;
+      return weaker.warns
+        ? t`${agent} runs programs in a weaker sandbox than this computer can have.`
+        : t`This computer has no stronger sandbox.`;
+    case 'network':
+      return t`The sandbox does not stop a program that goes around the network rules of ${agent}.`;
+    case 'plugins':
+      return t`Programs of plugins run outside the containers that separate them from your files.`;
+    case 'own_memory':
+      return t`Commands can read the memory of the running ${agent}, with the keys it holds.`;
+    case 'proxy':
+      return t`Programs that ${agent} starts have no network, or ${agent} cannot hold them to its rules.`;
+    default:
+      return weaker.text;
+  }
+}
+
+/** The check that settled it and what it said, as it said it. */
+export function sandboxWeakerCheck({ check, detail }: SandboxWeaker): string {
+  return detail ? `${check}: ${detail}` : check;
+}
 
 export interface SandboxInactive {
   /** Changes when the verdict changes, so a new verdict asks again. */

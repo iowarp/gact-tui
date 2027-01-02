@@ -1683,6 +1683,10 @@ msgid "{agent} could not be reached."
 msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η σύνδεση με τον πράκτορα.} other {Δεν ήταν δυνατή η σύνδεση με: {agent}.}}"
 
 #: src/lib/health-messages.ts
+msgid "{agent} could not open the proxy that holds the programs it starts to its network rules."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} δεν μπόρεσε να ανοίξει το proxy που επιβάλλει τους κανόνες δικτύου στα προγράμματα που ξεκινά."
+
+#: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να ελέγξει τις υπηρεσίες του.} other {Ο πράκτορας {agent} δεν μπόρεσε να ελέγξει τις υπηρεσίες του.}}"
 
@@ -1913,6 +1917,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείτα
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running; {inspectionLabel}"
 msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται· {inspectionLabel}} other {Ο πράκτορας {agent} εκτελείται· {inspectionLabel}}}"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} runs programs in a weaker sandbox than this computer can have."
+msgstr "{agentNameType, select, common {Ο πράκτορας} other {Ο πράκτορας {agent}}} εκτελεί τα προγράμματα σε ασθενέστερο sandbox από αυτό που μπορεί να έχει ο υπολογιστής."
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
@@ -8545,6 +8553,14 @@ msgid "Agent card (read-only)"
 msgstr "Κάρτα πράκτορα (μόνο για ανάγνωση)"
 
 #: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than {agent} used here before."
+msgstr "Οι εντολές του πράκτορα εκτελούνται με λιγότερη προστασία του λειτουργικού συστήματος από όση χρησιμοποιούσε εδώ πριν {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}}."
+
+#: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than this computer can give, because a check of it failed."
+msgstr "Οι εντολές του πράκτορα εκτελούνται με λιγότερη προστασία του λειτουργικού συστήματος από όση μπορεί να δώσει ο υπολογιστής, επειδή ένας έλεγχός της απέτυχε."
+
+#: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr "Οι εντολές του πράκτορα εκτελούνται με την προστασία του λειτουργικού συστήματος."
 
@@ -14429,6 +14445,10 @@ msgstr "Εντολές και σενάρια σε κάθε συνομιλία ε
 #: src/components/clio/composer.tsx
 msgid "Commands are unavailable for this session"
 msgstr "Οι εντολές δεν είναι διαθέσιμες για αυτή τη συνεδρία"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Commands can read the memory of the running {agent}, with the keys it holds."
+msgstr "Οι εντολές μπορούν να διαβάσουν τη μνήμη {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}} που εκτελείται, με τα κλειδιά που κρατά."
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Commands couldn’t be loaded."
@@ -37666,6 +37686,14 @@ msgstr "Προγράμματα δίπλα στα κλειδιά και τις σ
 msgid "Programs installed on this computer"
 msgstr "Προγράμματα εγκατεστημένα σε αυτόν τον υπολογιστή"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs of plugins run outside the containers that separate them from your files."
+msgstr "Τα προγράμματα των plugins εκτελούνται έξω από τα κοντέινερ που τα χωρίζουν από τα αρχεία σας."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs that {agent} starts have no network, or {agent} cannot hold them to its rules."
+msgstr "Τα προγράμματα που ξεκινά {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}} δεν έχουν δίκτυο, ή δεν μπορούν να τους επιβληθούν οι κανόνες του."
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -50215,6 +50243,10 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε. Ελέγξτε τη σ�
 msgid "The change wasn’t saved. Try again."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε. Δοκιμάστε ξανά."
 
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The check said: {check}"
+msgstr "Ο έλεγχος ανέφερε: {check}"
+
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Τα ελεγμένα αποτελέσματα θα είναι διαθέσιμα στην ομάδα."
@@ -51738,6 +51770,10 @@ msgstr "Ο ίδιος σπόρος ζητά από το μοντέλο τις ί
 msgid "The sample catalog did not load."
 msgstr "Ο κατάλογος παραδειγμάτων δεν φορτώθηκε."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox {agent} used before could not be started."
+msgstr "Δεν ήταν δυνατή η εκκίνηση του sandbox που χρησιμοποιούσε πριν {agentNameType, select, common {ο πράκτορας} other {ο πράκτορας {agent}}}."
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked {program} from writing there."
 msgstr "Το απομονωμένο περιβάλλον εμπόδισε το πρόγραμμα {program} να γράψει εκεί."
@@ -51749,6 +51785,14 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox did not start"
 msgstr "Το απομονωμένο περιβάλλον δεν ξεκίνησε"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox does not stop a program that goes around the network rules of {agent}."
+msgstr "Το sandbox δεν σταματά ένα πρόγραμμα που παρακάμπτει τους κανόνες δικτύου {agentNameType, select, common {του πράκτορα} other {του πράκτορα {agent}}}."
+
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The sandbox is weaker than it could be"
+msgstr "Το sandbox είναι ασθενέστερο από όσο θα μπορούσε"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
@@ -53131,6 +53175,10 @@ msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρ
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
 msgstr "Αυτός ο υπολογιστής δεν έχει τώρα απομονωμένο περιβάλλον που να μπορεί να το περιορίσει."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer has no stronger sandbox."
+msgstr "Αυτός ο υπολογιστής δεν έχει ισχυρότερο sandbox."
 
 #: src/components/clio/use-composer-prompts.ts
 msgid "This computer refused to store it. Your text is still in the message box."

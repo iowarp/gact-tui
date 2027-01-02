@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
+import { healthNextAction } from '@/lib/health-messages';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { SANDBOX_INACTIVE_POLL_MS, SANDBOX_RESOLVING_POLL_MS } from '@/lib/runtime-limits';
@@ -12,8 +13,11 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { NoticeStrip } from './notice-strip';
 import {
   sandboxVerdict,
+  sandboxWeakerCheck,
+  sandboxWeakerLabel,
   useSyncExternalAgentsWithSandbox,
   type SandboxInactive,
+  type SandboxVerdictRow,
 } from './sandbox-acknowledgement';
 import { ph, t } from '@lingui/core/macro';
 
@@ -69,8 +73,82 @@ export function SandboxInactiveBanner() {
   ) {
     setAcknowledged(null);
   }
+  const warnings = active && verdict === 'active' ? (sandboxRow?.weaker ?? []) : [];
+  if (warnings.some((one) => one.warns))
+    return <SandboxWeakerStrip endpoint={endpoint} row={sandboxRow!} />;
   if (!active || typeof verdict !== 'object' || current === acknowledged) return null;
   return <SandboxInactiveStrip verdict={verdict} onAcknowledge={() => setAcknowledged(current)} />;
+}
+
+const WEAKER_DISMISSED = 'clio.sandboxWeaker.v1';
+
+function readDismissed(): string | null {
+  try {
+    return window.localStorage.getItem(WEAKER_DISMISSED);
+  } catch {
+    return null; // a browser that keeps nothing: the notice then comes back with each visit
+  }
+}
+
+function keepDismissed(verdict: string): void {
+  try {
+    window.localStorage.setItem(WEAKER_DISMISSED, verdict);
+  } catch {
+    // As above.
+  }
+}
+
+/**
+ * Commands are protected, by less than they could be: what is weaker, which check said so, and
+ * the next step. Dismissed for good until something else is weaker on that service.
+ */
+export function SandboxWeakerStrip({
+  endpoint,
+  row,
+}: {
+  endpoint: string;
+  row: SandboxVerdictRow;
+}) {
+  const navigate = useNavigate();
+  const warnings = (row.weaker ?? []).filter((one) => one.warns);
+  const current = [
+    endpoint,
+    ...warnings.map((one) => `${one.part} ${one.check} ${one.before}`),
+  ].join('\n');
+  const [dismissed, setDismissed] = useState(() => readDismissed());
+  if (dismissed === current) return null;
+  const nextAction = healthNextAction(row);
+  return (
+    <NoticeStrip
+      actions={
+        <Button onClick={() => navigate('/infrastructure/agent')} type="button" variant="ghost">
+          {t`Details`}
+        </Button>
+      }
+      detail={
+        <>
+          {warnings.slice(1).map((one) => (
+            <span className="block" key={one.part}>
+              {sandboxWeakerLabel(one)}
+            </span>
+          ))}
+          <span className="line-clamp-2">
+            {t`The check said: ${ph({ check: warnings.map(sandboxWeakerCheck).join('; ') })}`}
+          </span>
+          {nextAction ? t`Next step: ${ph({ step: sentence(nextAction) })}` : null}
+        </>
+      }
+      icon={ShieldAlertIcon}
+      label={t`The sandbox is weaker than it could be`}
+      onDismiss={() => {
+        keepDismissed(current);
+        setDismissed(current);
+      }}
+      slot="sandbox-weaker-banner"
+      title={sandboxWeakerLabel(warnings[0]!)}
+      wrapTitle
+    />
+  );
 }
 
 /** The strip itself: what is off, why, the next step, and the explicit acknowledgement. */

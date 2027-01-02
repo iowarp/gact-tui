@@ -1683,6 +1683,10 @@ msgid "{agent} could not be reached."
 msgstr "No se pudo contactar con {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
+msgid "{agent} could not open the proxy that holds the programs it starts to its network rules."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo abrir el proxy que somete los programas que inicia a sus reglas de red."
+
+#: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo comprobar sus servicios."
 
@@ -1913,6 +1917,10 @@ msgstr "{agentNameType, select, common {Agente} other {{agent}}} en ejecución"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} running; {inspectionLabel}"
 msgstr "{agentNameType, select, common {Agente} other {{agent}}} en ejecución; {inspectionLabel}"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} runs programs in a weaker sandbox than this computer can have."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ejecuta los programas en un entorno aislado más débil que el que este equipo puede tener."
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
@@ -8545,6 +8553,14 @@ msgid "Agent card (read-only)"
 msgstr "Tarjeta del agente (solo lectura)"
 
 #: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than {agent} used here before."
+msgstr "Los comandos del agente se ejecutan con menos protección del sistema operativo que la que {agentNameType, select, common {el agente} other {{agent}}} usaba antes aquí."
+
+#: src/lib/health-messages.ts
+msgid "Agent commands run with less operating-system protection than this computer can give, because a check of it failed."
+msgstr "Los comandos del agente se ejecutan con menos protección del sistema operativo que la que este equipo puede dar, porque falló una comprobación."
+
+#: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr "Los comandos del agente se ejecutan con la protección del sistema operativo."
 
@@ -14429,6 +14445,10 @@ msgstr "Comandos y scripts en todas las conversaciones de aquí"
 #: src/components/clio/composer.tsx
 msgid "Commands are unavailable for this session"
 msgstr "Los comandos no están disponibles en esta sesión"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Commands can read the memory of the running {agent}, with the keys it holds."
+msgstr "Los comandos pueden leer la memoria {agentNameType, select, common {del agente} other {de {agent}}} en ejecución, con las claves que contiene."
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Commands couldn’t be loaded."
@@ -37666,6 +37686,14 @@ msgstr "Programas junto a tus claves e inicios de sesión"
 msgid "Programs installed on this computer"
 msgstr "Programas instalados en este equipo"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs of plugins run outside the containers that separate them from your files."
+msgstr "Los programas de los plugins se ejecutan fuera de los contenedores que los separan de tus archivos."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Programs that {agent} starts have no network, or {agent} cannot hold them to its rules."
+msgstr "Los programas que inicia {agentNameType, select, common {el agente} other {{agent}}} no tienen red, o {agentNameType, select, common {el agente} other {{agent}}} no puede someterlos a sus reglas."
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -50215,6 +50243,10 @@ msgstr "El cambio no se guardó. Comprueba la conexión y vuelve a intentarlo."
 msgid "The change wasn’t saved. Try again."
 msgstr "El cambio no se guardó. Vuelve a intentarlo."
 
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The check said: {check}"
+msgstr "La comprobación indicó: {check}"
+
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Los resultados revisados estarán disponibles para el equipo."
@@ -51738,6 +51770,10 @@ msgstr "La misma semilla pide al modelo que repita las mismas elecciones."
 msgid "The sample catalog did not load."
 msgstr "No se cargó el catálogo de ejemplo."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox {agent} used before could not be started."
+msgstr "No se pudo iniciar el entorno aislado que {agentNameType, select, common {el agente} other {{agent}}} usaba antes."
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox blocked {program} from writing there."
 msgstr "El entorno aislado impidió que {program} escribiera ahí."
@@ -51749,6 +51785,14 @@ msgstr "El entorno aislado impidió que un comando escribiera ahí."
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The sandbox did not start"
 msgstr "El entorno aislado no se inició"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The sandbox does not stop a program that goes around the network rules of {agent}."
+msgstr "El entorno aislado no detiene a un programa que elude las reglas de red {agentNameType, select, common {del agente} other {de {agent}}}."
+
+#: src/components/clio/sandbox-inactive-banner.tsx
+msgid "The sandbox is weaker than it could be"
+msgstr "El entorno aislado es más débil de lo que podría ser"
 
 #: src/lib/plugin-question.ts
 msgid "The sandbox on this computer keeps {plugin} from your keys and {agent}’s records, but not off the network: its code can go online anywhere, past {agent}. With a yes it may also run where there is no sandbox, and can then read, change and send anything you can."
@@ -53131,6 +53175,10 @@ msgstr "Este equipo no se puede quitar"
 #: src/components/clio/plugin-view/view-asks.tsx
 msgid "This computer has no sandbox that can confine it now."
 msgstr "Este equipo no tiene ahora ningún entorno aislado que pueda confinarlo."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "This computer has no stronger sandbox."
+msgstr "Este equipo no tiene un entorno aislado más fuerte."
 
 #: src/components/clio/use-composer-prompts.ts
 msgid "This computer refused to store it. Your text is still in the message box."
