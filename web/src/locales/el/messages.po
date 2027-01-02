@@ -27288,6 +27288,10 @@ msgstr "Έφυγε επειδή αυτός ο εξωτερικός πράκτο�
 msgid "Left because this plugin is no longer installed"
 msgstr "Έφυγε επειδή αυτό το πρόσθετο δεν είναι πλέον εγκατεστημένο"
 
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
 msgstr "Παραλείφθηκε"

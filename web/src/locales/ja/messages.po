@@ -27288,6 +27288,10 @@ msgstr "この外部エージェントが設定で削除されたため外れま
 msgid "Left because this plugin is no longer installed"
 msgstr "このプラグインはインストールされていないため外れました"
 
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
 msgstr "省略"

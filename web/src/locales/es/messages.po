@@ -27288,6 +27288,10 @@ msgstr "Salió porque este agente externo se quitó en Ajustes"
 msgid "Left because this plugin is no longer installed"
 msgstr "Salió porque este plugin ya no está instalado"
 
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr ""
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
 msgstr "Omitido"

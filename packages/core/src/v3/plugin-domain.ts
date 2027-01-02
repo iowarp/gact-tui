@@ -496,6 +496,8 @@ export const removedPluginSchema = z.object({
   id: z.string(),
   reason: z.string().default(''),
   because: z.string().default(''),
+  /** The service's sentence for a plugin this CLIO cannot read, with what to do. */
+  message: z.string().default(''),
 });
 
 export type RemovedPlugin = z.infer<typeof removedPluginSchema>;

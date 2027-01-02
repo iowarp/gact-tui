@@ -27287,6 +27287,10 @@ msgstr "Left because this peer was removed in Settings"
 msgid "Left because this plugin is no longer installed"
 msgstr "Left because this plugin is no longer installed"
 
+#: src/lib/plugin-presentation.ts
+msgid "Left because this version cannot read it"
+msgstr "Left because this version cannot read it"
+
 #: src/components/clio/behavior-question-card.tsx
 msgid "Left out"
 msgstr "Left out"
