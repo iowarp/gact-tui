@@ -71,16 +71,16 @@ export function ClioComposerAnnotations({
             </div>
             <ul className="mt-1 space-y-1">
               {session.marks.map((mark) => (
-                <li className="flex min-w-0 items-center gap-2" key={mark.label}>
+                <li className="flex min-w-0 flex-wrap items-center gap-2" key={mark.label}>
                   <span className="rounded bg-primary px-1 text-[0.625rem] font-bold text-primary-foreground">
                     {mark.label}
                   </span>
-                  <span className="line-clamp-1 min-w-0 shrink text-xs">
+                  <span className="line-clamp-1 max-w-[calc(100%-2.25rem)] min-w-0 text-xs">
                     {anchorPreview(mark.anchor)}
                   </span>
                   <input
                     aria-label={t`Comment for ${ph({ label: mark.label })}`}
-                    className="min-w-0 flex-1 rounded border bg-background px-1.5 py-0.5 text-xs"
+                    className="min-w-40 flex-1 rounded border bg-background px-1.5 py-0.5 text-xs"
                     onChange={(event) =>
                       replace(index, {
                         ...session,

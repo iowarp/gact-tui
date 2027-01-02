@@ -274,18 +274,52 @@ export async function pinMarks(
   });
 }
 
+/** Notes on the marks made on `path` how the file is now. */
+const withRevision =
+  (path: string, revision: string): PromptChange =>
+  (prompt) => ({
+    ...prompt,
+    comments: prompt.comments.map((comment) => ({
+      ...comment,
+      marks: comment.marks.map((mark) =>
+        markedFile(mark.anchor)?.path === path
+          ? {
+              ...mark,
+              anchor: {
+                ...mark.anchor,
+                source: { ...mark.anchor.source, file_revision: revision },
+              },
+            }
+          : mark,
+      ),
+    })),
+  });
+
+const withoutPictures =
+  (images: CommentAttachment['images']): PromptChange =>
+  (prompt) => ({
+    ...prompt,
+    comments: prompt.comments.map((comment) =>
+      comment.images === images ? { ...comment, images: undefined } : comment,
+    ),
+  });
+
+/** What is said of a comment once is taken into it, so it is not said again. */
 async function checkComment(
   repository: ClioRepository,
   workspaceId: string,
   sessionId: string | undefined,
   comment: CommentAttachment,
-): Promise<string[]> {
+): Promise<Returned> {
   const problems: string[] = [];
+  let change = unchanged;
   const title = comment.title || t`the view`;
-  if (!(await readPictures(comment.images)))
+  if (comment.images && !(await readPictures(comment.images))) {
+    change = withoutPictures(comment.images);
     problems.push(
       t`The picture of your comment on ${title} is not kept any more. What you marked and wrote is still here.`,
     );
+  }
   const anchor = comment.marks[0]?.anchor;
   const file = anchor && markedFile(anchor);
   if (file?.revision) {
@@ -293,10 +327,14 @@ async function checkComment(
     const name = file.path.split('/').at(-1) ?? file.path;
     if (now === 'gone')
       problems.push(t`${name} is not there any more. Your comment on it stays as you made it.`);
-    else if (now && now.revision !== file.revision)
+    else if (now && now.revision !== file.revision) {
+      const before = change;
+      const noted = withRevision(file.path, now.revision);
+      change = (prompt) => noted(before(prompt));
       problems.push(
         t`${name} has changed since you marked it. Your comment on it stays as you made it.`,
       );
+    }
   }
   const page = (anchor?.source as { page?: { id?: string } } | undefined)?.page;
   if (comment.kind === 'browser-page' && page?.id) {
@@ -306,7 +344,7 @@ async function checkComment(
         t`${title} is not open in this conversation. Your comment on it goes without a picture of the page.`,
       );
   }
-  return problems;
+  return { change, problems };
 }
 
 /** Looks up what a prompt that came back points to, and says what is not as it was. */
@@ -334,7 +372,7 @@ export async function checkPrompt(
       ),
     ),
   ]);
-  const found = [...files, ...references].filter((item) => item !== undefined);
+  const found = [...files, ...references, ...comments].filter((item) => item !== undefined);
   return {
     change: found.reduce<PromptChange>(
       (before, { change }) =>
@@ -342,7 +380,7 @@ export async function checkPrompt(
           change(before(held)),
       unchanged,
     ),
-    problems: [...found.flatMap((item) => item.problems), ...comments.flat()],
+    problems: found.flatMap((item) => item.problems),
   };
 }
 

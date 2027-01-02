@@ -18,7 +18,7 @@ export function ComposerReturnedNotice({
           className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2"
           data-slot="returned-prompt-notice"
         >
-          <ul className="min-w-0 flex-1 space-y-1 text-meta text-muted-foreground">
+          <ul className="min-w-0 flex-1 space-y-1 py-0.5 text-meta text-muted-foreground">
             {problems.map((problem) => (
               <li className="[overflow-wrap:anywhere]" key={problem}>
                 {problem}

@@ -51,7 +51,6 @@ const commentAttachmentSchema = z.object({
 const sentPartsSchema = z.object({
   parts: z.array(
     z.object({
-      id: z.string().default(''),
       type: z.string(),
       data: z.string().nullish(),
       metadata: z.record(z.string(), z.unknown()).default({}),
@@ -88,18 +87,23 @@ export class CommentRepository extends DocumentRepository {
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}`,
       decode: (value) => {
         const { parts } = sentPartsSchema.parse(value);
-        return parts.flatMap((part): CommentAttachment[] => {
+        return parts.flatMap((part, at): CommentAttachment[] => {
           const session = part.type === 'comment_session' && part.metadata.comment_session;
           if (!session || typeof session !== 'object') return [];
           const { images: _images, ...comment } = commentAttachmentSchema.parse(session);
           // The service takes a page's picture itself, each time the comment is sent.
+          // Its pictures stand after it, before the next session's.
+          const next = parts.findIndex(
+            ({ type }, index) => index > at && type === 'comment_session',
+          );
           const images =
             comment.kind === 'browser-page'
               ? []
               : parts
+                  .slice(at + 1, next < 0 ? undefined : next)
                   .filter(
                     ({ data, metadata, type }) =>
-                      type === 'image' && data && metadata.comment_session === part.id,
+                      type === 'image' && data && 'comment_session' in metadata,
                   )
                   .map(({ data, metadata }) => {
                     const label = /^(S\d+) at /u.exec(String(metadata.caption ?? ''))?.[1];

@@ -94,7 +94,7 @@ import { useComposerPrompts } from './use-composer-prompts';
 import { ComposerPromptList } from './composer-prompt-list';
 import { ComposerReturnedNotice } from './composer-returned-notice';
 import { useComposerFiles } from '@/hooks/use-composer-files';
-import { changeDraftAttachments } from '@/lib/composer-attachments';
+import { changeDraftAttachments, readDraftAttachments } from '@/lib/composer-attachments';
 import { neededElsewhere, uploadedFile } from '@/lib/kept-attachments';
 import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
 import { AddToVocabularyPopover } from './add-to-vocabulary';
@@ -482,14 +482,18 @@ export function ClioComposer({
     setReferences: setSelectedReferences,
     workspaceId,
   });
-  const { amend, bringing, canSave, returned, saveAndClear, takeMessage, takeSaved } = prompts;
+  const { amend, bringing, canSave, releaseMoved, returned, saveAndClear, takeMessage, takeSaved } =
+    prompts;
   const filePrepared = useStableCallback((id: string, resource: WorkspaceResource) => {
     if (storedDraftKey === undefined) return;
+    const moved = readDraftAttachments(storedDraftKey).files.find((file) => file.id === id)?.from;
     changeDraftAttachments(storedDraftKey, (held) => ({
       files: held.files.map((file) =>
         file.id === id && !file.resource ? uploadedFile(file, resource) : file,
       ),
     }));
+    // It is uploaded here now: the workspace it came from need not keep the unsent copy.
+    if (moved) releaseMoved(moved);
   });
   const fileLost = useStableCallback((id: string, reason: string) => {
     amend((prompt) => ({ ...prompt, files: prompt.files.filter((file) => file.id !== id) }));

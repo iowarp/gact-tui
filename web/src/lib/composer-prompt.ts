@@ -75,15 +75,18 @@ export function isPersonsMessage(message: Message): boolean {
 /** Comments on a file version are threads of their own; the message only points at them. */
 const commentsOn = (navigation: Record<string, unknown>) => 'comment_threads' in navigation;
 
-/** The comments a message carried, by name: `readSentComments` brings them back. */
+/**
+ * The comments a message carried, by name: `readSentWith` brings them back. Each of their
+ * pictures is a row of its own, which has no lines under its name.
+ */
 export function messageComments(message: Message): { label: string; marks: number }[] {
   return message.blocks.flatMap((block) =>
-    block.type === 'routing'
+    block.type === 'routing' && block.detail
       ? [
           {
             label: block.label,
             // A line for each mark; with more than one, each starts with its label.
-            marks: Math.max(1, block.detail?.match(/^S\d+ /gmu)?.length ?? 1),
+            marks: Math.max(1, block.detail.match(/^S\d+ /gmu)?.length ?? 1),
           },
         ]
       : [],

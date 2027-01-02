@@ -5,7 +5,11 @@ import { useStableCallback } from '@/hooks/use-stable-callback';
 import { useRepository } from '@/hooks/use-repository';
 import { readDraftPrompt } from '@/hooks/use-composer-draft';
 import { willKeepFile } from '@/lib/attachment-bytes';
-import { changeDraftAttachments, readDraftAttachments } from '@/lib/composer-attachments';
+import {
+  changeDraftAttachments,
+  readDraftAttachments,
+  type KeptFile,
+} from '@/lib/composer-attachments';
 import {
   emptyPrompt,
   messagePrompt,
@@ -268,6 +272,17 @@ export function useComposerPrompts({
     amend,
     /** What was attached to the message that was taken back is still on its way. */
     bringing,
+    releaseMoved: useStableCallback((from: NonNullable<KeptFile['from']>) => {
+      const copy: KeptFile = {
+        id: from.resource_id,
+        media_type: '',
+        name: '',
+        origin: from.origin,
+        resource: { id: from.resource_id, revision: '' },
+        upload_id: from.upload_id,
+      };
+      release({ ...wordsPrompt(''), files: [copy] });
+    }),
     notice: notice?.text,
     returned,
     saveAndClear: useStableCallback(saveAndClear),

@@ -26,7 +26,7 @@ import type {
   AgentDelta,
 } from '@clio/core/v3';
 import { MutationObserver, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   SESSION_MODE_PATCHES,
@@ -143,7 +143,8 @@ export function useSessionMutations({
     draftClaimed.current = false;
     draftAgent.current = '';
   }, [scope]);
-  useEffect(() => {
+  // Before the message box below it, which opens with files that wait for their upload.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     uploadController.current = controller;
     const cache = preparedUploads.current;
