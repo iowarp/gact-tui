@@ -1,4 +1,4 @@
-import type { PluginQuestion, PluginQuestionReview } from '@clio/core/v3';
+import type { PluginQuestion, PluginQuestionReview, PluginUnreadPackage } from '@clio/core/v3';
 import { BotIcon, Maximize2Icon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@clio/view-kit/react/button';
@@ -6,10 +6,11 @@ import { Spinner } from '@clio/view-kit/react/spinner';
 import { useNow } from '@/hooks/use-now';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@clio/view-kit/react/format';
+import { formatList } from '@clio/view-kit/react/locale-format';
 import { pluginOrigin, pluginTitle } from '@/lib/plugin-question';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { PluginWindow } from './plugin-window';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
 
@@ -53,8 +54,15 @@ export function PluginReviewWords({
     );
   }
   const text = starting ? '' : (review?.text ?? '');
+  const unread = <Unread packages={review?.unread ?? []} />;
   const reading = running ? <Reading since={starting ? '' : (review?.started_at ?? '')} /> : null;
-  if (!review || !text) return reading;
+  if (!review || !text)
+    return (
+      <>
+        {reading}
+        {unread}
+      </>
+    );
   const plugin = pluginTitle(question);
   const words = <Words review={review} />;
   return (
@@ -64,6 +72,7 @@ export function PluginReviewWords({
       data-slot="plugin-review-words"
     >
       {reading}
+      {unread}
       {words}
       <Button
         className="justify-self-start"
@@ -83,10 +92,47 @@ export function PluginReviewWords({
         title={t`${agent}’s review of ${plugin}`}
       >
         {reading}
+        {unread}
         {words}
       </PluginWindow>
     </section>
   );
+}
+
+/** The packages nobody read, and what their code can do: CLIO's own words, beside the model's. */
+function Unread({ packages }: { packages: readonly PluginUnreadPackage[] }) {
+  if (!packages.length) return null;
+  const npm = packages.filter(({ kind }) => kind === 'npm');
+  // One that no file names is there for something CLIO cannot see: either place is possible.
+  const nowhere = npm.some(({ pages, programs }) => !pages.length && !programs.length);
+  const inPages = nowhere || npm.some(({ pages }) => pages.length);
+  const inPrograms = nowhere || npm.some(({ programs }) => programs.length);
+  return (
+    <div className="grid gap-1" data-slot="plugin-review-unread">
+      <p className="font-medium">{t`The code of these packages was not read:`}</p>
+      <ul className="grid gap-0.5">
+        {packages.map((row) => (
+          <li className="[overflow-wrap:anywhere]" key={`${row.kind} ${row.package}`}>
+            {unreadSentence(row)}
+          </li>
+        ))}
+      </ul>
+      {inPages ? (
+        <p>{t`In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists.`}</p>
+      ) : null}
+      {inPrograms || npm.length < packages.length ? (
+        <p>{t`In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder.`}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function unreadSentence({ kind, package: name, pages, programs }: PluginUnreadPackage): string {
+  const files = formatList([...pages, ...programs]);
+  if (kind !== 'npm') return t`${ph({ name })}, from Python’s package index`;
+  return files
+    ? t`${ph({ name })}, from npm, used in ${ph({ files })}`
+    : t`${ph({ name })}, from npm`;
 }
 
 /** It is read now, and for how long; the time is not read out each second. */

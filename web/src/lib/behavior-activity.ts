@@ -142,6 +142,7 @@ const FAILURES: Record<string, string> = {
   hook_worker_unavailable: t`The program it runs in did not start.`,
   hook_crashed: t`Its program ended with an error.`,
   hook_missing_binary: t`Its program is not on the computer.`,
+  hook_packages_missing: t`The npm packages it needs could not be installed.`,
   hook_spawn_failed: t`Its program could not be started.`,
   hook_fence_failed: t`Its sandbox could not be set up, so it did not run.`,
   hook_sandbox_denied: t`The sandbox stopped it from reading or writing a file.`,

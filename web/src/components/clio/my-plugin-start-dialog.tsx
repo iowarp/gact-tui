@@ -5,6 +5,7 @@ import {
   FileSearchIcon,
   HandIcon,
   LayersIcon,
+  PackageIcon,
   WrenchIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,6 +36,11 @@ const EXAMPLES: Record<string, { icon: LucideIcon; title: string; description: s
     icon: AppWindowIcon,
     title: t`A tab`,
     description: t`Keeps notes of a conversation and shows them in a tab beside it.`,
+  },
+  npm: {
+    icon: PackageIcon,
+    title: t`A tab with a library`,
+    description: t`Its page imports a package from npm: here it sets formulas.`,
   },
   viewer: {
     icon: FileSearchIcon,
