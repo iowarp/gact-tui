@@ -4612,6 +4612,18 @@ msgstr "{name}, ισχύει για κάθε συνομιλία σε αυτόν 
 msgid "{name}, changed in this conversation"
 msgstr "{name}, άλλαξε σε αυτήν τη συνομιλία"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm"
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from npm, used in {files}"
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "{name}, from Python’s package index"
+msgstr ""
+
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "{name}, page {currentPage} of {pageCount}"
 msgstr "{name}, σελίδα {currentPage} από {pageCount}"
@@ -7204,6 +7216,10 @@ msgstr "Μια ειδοποίηση συστήματος και ένας ήχο�
 #: src/components/clio/my-plugin-start-dialog.tsx
 msgid "A tab"
 msgstr "Μια καρτέλα"
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "A tab with a library"
+msgstr ""
 
 #: src/lib/peer-card.ts
 msgid "a token"
@@ -24694,6 +24710,18 @@ msgstr "Σε συνομιλία"
 msgid "In a pack"
 msgstr "Σε πακέτο"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists."
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package can do what you can: this computer cannot confine the plugin’s code."
+msgstr ""
+
+#: src/components/clio/plugin-review-words.tsx
+msgid "In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder."
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, each call asks you, one at a time."
 msgstr "Σε ένα script Python, κάθε κλήση σας ρωτάει ξεχωριστά."
@@ -26558,6 +26586,10 @@ msgstr "Η σελίδα του μπορεί να φορτώνει μόνο απ�
 #: src/lib/plugin-card-text.ts
 msgid "Its page can reach only what this card lists and the sites you approve. This app stops it from reaching anything else."
 msgstr "Η σελίδα του μπορεί να φτάσει μόνο όσα αναφέρει αυτή η κάρτα και τους ιστότοπους που εγκρίνετε. Αυτή η εφαρμογή την εμποδίζει να φτάσει οτιδήποτε άλλο."
+
+#: src/components/clio/my-plugin-start-dialog.tsx
+msgid "Its page imports a package from npm: here it sets formulas."
+msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
 msgid "Its page is currently unavailable."
@@ -50686,6 +50718,10 @@ msgstr "Ο κώδικας του πρόσθετου {plugin}"
 msgid "The code of {title}"
 msgstr "Ο κώδικας του πρόσθετου {title}"
 
+#: src/components/clio/plugin-review-words.tsx
+msgid "The code of these packages was not read:"
+msgstr ""
+
 #: src/components/clio/code/code-git-error.tsx
 msgid "The coding engine is currently unavailable."
 msgstr "Η μηχανή προγραμματισμού δεν είναι διαθέσιμη αυτή τη στιγμή."
@@ -51667,6 +51703,10 @@ msgstr "Δεν ήταν δυνατή η παράθεση των σημειώσε
 
 #: src/lib/plugin-card-text.ts
 msgid "the npm package {package} and those it needs"
+msgstr ""
+
+#: src/lib/behavior-activity.ts
+msgid "The npm packages it needs could not be installed."
 msgstr ""
 
 #: src/lib/plugin-question.ts
