@@ -103,26 +103,26 @@ export function ToolCompactRow({
     ? t`Waiting for you`
     : tool.writing?.state === 'writing' && active
       ? t({ message: 'Writing', context: 'the agent types what it gives a tool' })
-    : denied
-      ? t`Denied`
-      : declined
-        ? t`You declined`
-        : interrupted
-          ? failure || clioStatusLabel(status)
-          : cancelled
-            ? t`Stopped`
-            : status === 'unknown'
-              ? hasCapturedToolOutput(tool)
-                ? t`Interrupted by restart; output was captured`
-                : t`Interrupted by restart; no result`
-              : nestedFailed
-                ? plural(nestedFailedCount, {
-                    one: '# nested call failed',
-                    other: '# nested calls failed',
-                  })
-                : failureText
-                  ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
-                  : clioStatusLabel(status);
+      : denied
+        ? t`Denied`
+        : declined
+          ? t`You declined`
+          : interrupted
+            ? failure || clioStatusLabel(status)
+            : cancelled
+              ? t`Stopped`
+              : status === 'unknown'
+                ? hasCapturedToolOutput(tool)
+                  ? t`Interrupted by restart; output was captured`
+                  : t`Interrupted by restart; no result`
+                : nestedFailed
+                  ? plural(nestedFailedCount, {
+                      one: '# nested call failed',
+                      other: '# nested calls failed',
+                    })
+                  : failureText
+                    ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
+                    : clioStatusLabel(status);
   const tone: StatusTone = waiting
     ? 'running'
     : interrupted || cancelled || denied || declined
@@ -205,16 +205,20 @@ export function ToolCompactRow({
     !declined &&
     !active &&
     !success &&
-    !interrupted &&
     !(status === 'degraded' && operation.metadata)
       ? nestedFailed
         ? plural(nestedFailedCount, { one: '# call failed', other: '# calls failed' })
         : cancelled
           ? t({ message: 'stopped', context: 'tool outcome' })
-          : (exitCodeOf(tool) ?? outcomeWord(status, tool))
+          : interrupted
+            ? t({ message: 'interrupted', context: 'tool outcome' })
+            : (exitCodeOf(tool) ?? outcomeWord(status, tool))
       : undefined;
+  // A narrow row drops the metadata, and its mark alone would be left to say it.
+  const narrowWord =
+    !waiting && status === 'degraded' && operation.metadata ? outcomeWord(status, tool) : undefined;
   const outcome =
-    waiting || failureWord || denied || declined || control ? (
+    waiting || failureWord || narrowWord || denied || declined || control ? (
       <>
         {waiting}
         {control}
@@ -230,11 +234,19 @@ export function ToolCompactRow({
               t`you denied it`}
           </span>
         ) : null}
+        {narrowWord ? (
+          <span
+            data-slot="tool-outcome"
+            className="hidden text-warning @max-[480px]/activity:inline"
+          >
+            {narrowWord}
+          </span>
+        ) : null}
         {failureWord ? (
           <span
             data-slot="tool-outcome"
             className={
-              cancelled
+              cancelled || interrupted
                 ? 'text-muted-foreground'
                 : status === 'unknown' || status === 'degraded'
                   ? 'text-warning'

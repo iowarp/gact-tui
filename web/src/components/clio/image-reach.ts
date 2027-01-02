@@ -10,6 +10,8 @@ export interface WorkspaceImage {
   sizeBytes?: number;
   /** Where a picture that is no workspace file is read, as the block that showed it says. */
   uri?: string;
+  /** What it shows, when its file's name does not say. */
+  label?: string;
 }
 
 function workspaceImage(value: unknown): WorkspaceImage | undefined {
