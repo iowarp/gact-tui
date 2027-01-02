@@ -9,6 +9,9 @@ export type DocumentProfile =
   | 'odf-text'
   | 'odf-sheet'
   | 'odf-slides'
+  | 'old-word'
+  | 'old-sheet'
+  | 'old-slides'
   | 'image'
   | 'binary';
 
@@ -94,6 +97,59 @@ export interface DocumentLacks {
   omitted: DocumentOmission[];
 }
 
+/** What an old file has and the modern copy of it has not. */
+export type DocumentLossKind =
+  | 'tracked_changes'
+  | 'tracked_changes_kept'
+  | 'tracked_changes_unchecked'
+  | 'comment_ranges'
+  | 'form_fields'
+  | 'contents_lists'
+  | 'protection'
+  | 'text_boxes'
+  | 'chart_labels'
+  | 'conditional_formats'
+  | 'drop_down_lists'
+  | 'input_rules'
+  | 'filters'
+  | 'mixed_cell_text'
+  | 'named_styles'
+  | 'controls'
+  | 'skipped_sheets'
+  | 'formulas'
+  | 'speaker_notes'
+  | 'transitions'
+  | 'animations'
+  | 'links'
+  | 'title_boxes'
+  | 'macros'
+  | 'document_properties'
+  | 'unchecked';
+
+export interface DocumentLoss {
+  /** A newer service may name one this list has not. */
+  kind: DocumentLossKind;
+  count: number;
+  /** The service's own words, in English. */
+  message: string;
+  /** What `places` names; absent for what has no place. */
+  unit?: DocumentOmission['unit'];
+  places: string[];
+}
+
+/** A modern copy of an old workspace file. */
+export interface ModernCopy {
+  workspace_id: string;
+  /** The copy, in the workspace. */
+  path: string;
+  name: string;
+  /** The old file, which stays as it is. */
+  source: string;
+  not_carried_over: DocumentLoss[];
+  /** Why its history could not be recorded; absent when it was. */
+  unrecorded?: string;
+}
+
 export interface DocumentManifest extends DocumentLacks {
   artifact_id: string;
   workspace_id: string;
@@ -107,6 +163,11 @@ export interface DocumentManifest extends DocumentLacks {
   native_open: boolean;
   rendition_formats: string[];
   pdf_rendition_artifact_id?: string;
+  /** The workspace path of a file a modern copy can be made of; empty for any other. */
+  copy_source: string;
+  /** Of a modern copy: the name of the old file, and what of it is not here. */
+  made_from: string;
+  not_carried_over: DocumentLoss[];
   /** Its file in the workspace, which the pictures it names lie beside. */
   path?: string;
   provenance: Record<string, unknown>;
@@ -187,4 +248,9 @@ export interface WorkspaceFilePreview extends DocumentLacks {
   content_url: string;
   /** An earlier preview or agent render of the same bytes was reused. */
   reused: boolean;
+  /** The file's path when a modern copy can be made of it; empty for any other. */
+  copy_source: string;
+  /** As in a `DocumentManifest`. */
+  made_from: string;
+  not_carried_over: DocumentLoss[];
 }

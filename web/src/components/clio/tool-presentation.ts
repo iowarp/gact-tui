@@ -8,6 +8,7 @@ import type { ClioStatusValue } from '@clio/view-kit/react/status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
+import { operationInput } from './tool-operation-data';
 import { humanizeToolName } from '@/lib/tool-names';
 import { jobsFromToolOutput } from '@/lib/job-snapshot';
 import { t, ph } from '@lingui/core/macro';
@@ -125,12 +126,27 @@ export function localizedBuiltinToolTitle(
   return builtins[name];
 }
 
+/** The one tool that reads, draws, calculates and copies documents, by what it was asked for. */
+function documentAction(tool: ToolInvocation): string {
+  switch (operationInput(tool).action) {
+    case 'modernize':
+      return t`Make a modern copy of`;
+    case 'recalculate':
+      return t({ message: 'Recalculate', context: 'verb: tool action' });
+    case 'render':
+      return t({ message: 'Render', context: 'verb: tool action' });
+    default:
+      return t({ message: 'Inspect', context: 'verb: tool action' });
+  }
+}
+
 /** Keep protocol identifiers in details and use each tool's declared title with a humanized fallback. */
 export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'ask_user')
     return tool.presentation?.action === 'Answered'
       ? t`Answered`
       : t({ message: 'Ask', context: 'verb: tool action' });
+  if (tool.name === 'prepare_document') return documentAction(tool);
   if (TASK_OPERATIONS[tool.name]) return TASK_OPERATIONS[tool.name]!;
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;

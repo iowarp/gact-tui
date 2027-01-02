@@ -1,6 +1,7 @@
 import type { ArtifactReview } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Button } from '@clio/view-kit/react/button';
 import { useRepository } from '@/hooks/use-repository';
@@ -8,6 +9,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@clio/view-kit/react/cn';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import { ClioStatus } from '@clio/view-kit/react/status';
 import { anchorPreview } from './comment-model';
 import { commentThreadsKey } from './comment-session';
@@ -112,6 +114,7 @@ function groupBySend(rows: readonly ArtifactReview[]): ThreadGroup[] {
  */
 type CommentThreadListProps = {
   artifactId: string;
+  /** The open conversation; empty outside any, where each thread leads to its own. */
   sessionId: string;
   /** The version on screen; threads on other versions wait behind a button. */
   version?: number;
@@ -154,7 +157,8 @@ function CommentThreadListContent({
       </p>
     );
   const head = threads.data.head;
-  const sent = threads.data.threads.filter((row) => row.status !== 'draft');
+  // In its conversation a draft is a mark on the document, and not in this list.
+  const sent = threads.data.threads.filter((row) => !sessionId || row.status !== 'draft');
   const onScreen = version ? sent.filter((row) => row.artifact_version === version) : sent;
   const others = sent.length - onScreen.length;
   const rows = showOthers ? sent : onScreen;
@@ -202,11 +206,25 @@ function CommentThreadListContent({
             {group.reply?.reply_version_artifact_id ? (
               <p className="text-xs">{t`The agent made a new version.`}</p>
             ) : null}
+            {sessionId ? null : <ToConversation thread={group.threads[0]!} />}
           </li>
         ))}
       </ol>
       {otherVersions}
     </div>
+  );
+}
+
+/** Opens the conversation a thread belongs to, by its name when that is known here. */
+function ToConversation({ thread }: { thread: ArtifactReview }) {
+  const title = useLiveStore((state) => state.entities.sessions[thread.session_id]?.title);
+  const workspace = encodeURIComponent(thread.workspace_id);
+  return (
+    <Button asChild className="h-auto max-w-full px-0 py-0.5" size="sm" variant="link">
+      <Link to={`/workspaces/${workspace}/sessions/${encodeURIComponent(thread.session_id)}`}>
+        <span className="truncate">{title ? t`Open “${title}”` : t`Open its conversation`}</span>
+      </Link>
+    </Button>
   );
 }
 
