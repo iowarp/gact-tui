@@ -5,6 +5,7 @@ import { WorkspaceFileComments } from './comments/file-comments';
 import { DocumentPlaceContext } from './document-place';
 import { FileTextView } from './file-text-view';
 import { HtmlFileInBrowser } from './html-in-browser';
+import { useWorkspacePdfExport } from './use-workspace-pdf-export';
 import { LatexFileWorkspace } from './latex-workspace';
 import { StateView } from '@clio/view-kit/react/state-view';
 import { ResourceLoading, ViewerReadError } from './resource-states';
@@ -75,6 +76,7 @@ function wholeBytes(bytes: number): string {
 export function WorkspaceTextView(props: WorkspaceTextViewProps) {
   const { path, workspaceId } = props;
   const place = useMemo(() => ({ workspaceId, path }), [path, workspaceId]);
+  useWorkspacePdfExport(workspaceId, path);
   return (
     <DocumentPlaceContext.Provider value={place}>
       <WorkspaceText {...props} />
