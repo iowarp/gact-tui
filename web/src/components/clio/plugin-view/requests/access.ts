@@ -33,7 +33,12 @@ export interface AccessTold {
 }
 
 /** What has a switch above the page. A live connection has none: it is in the page's policy. */
-const SWITCHED: readonly PageCapability[] = ['microphone', 'camera', 'send_messages'];
+const SWITCHED: readonly PageCapability[] = [
+  'microphone',
+  'camera',
+  'send_messages',
+  'save_changes',
+];
 
 /**
  * What a page may use beyond sound and video: `clio/allow` and `clio/media`. The plugin states

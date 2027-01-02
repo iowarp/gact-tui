@@ -241,12 +241,17 @@ export function OpenView({
     },
     [onSavedAs, saySaved],
   );
+  const onPageSaved = useCallback(
+    ({ name }: OpenedViewFile, message: string) => saySaved([name], message, true),
+    [saySaved],
+  );
   const { session, page } = usePageSession(repository, opening, {
     file: target.file,
     locator,
     locatorAt,
     resumed,
     onSaved,
+    onPageSaved,
     onUnsupported,
     onLeave,
   });

@@ -242,6 +242,8 @@ export const pageCapabilityValues = [
   'thinking',
   /** Send what the person said to CLIO as their message, when they stop talking. */
   'send_messages',
+  /** Save what the person changes in the page without them pressing Save. */
+  'save_changes',
 ] as const;
 export const pageCapabilitySchema = z.enum(pageCapabilityValues);
 export type PageCapability = z.infer<typeof pageCapabilitySchema>;
@@ -262,6 +264,8 @@ export const viewOffReasonValues = [
   'edits_not_declared',
   /** An earlier version, or a file CLIO may not write. */
   'file_read_only',
+  /** A version that was kept, or an attached file: a save makes another of it. */
+  'fixed_version',
   /** The page is shown in an exported conversation, or for one: it is a saved copy. */
   'saved_copy',
 ] as const;
@@ -525,6 +529,24 @@ export const VIEW_METHODS = {
         ctx.addIssue({ code: 'custom', message: 'a file may be proposed once' });
     }),
     result: fromClio({ proposal: z.string().min(1) }),
+  },
+  /**
+   * The person's edits of one file, saved by the page itself (`save_changes`). It is written only
+   * while the file is still `version`: for another, `file_changed` says so, and the page puts the
+   * edits into the newer one and saves again.
+   */
+  'clio/file/save': {
+    from: 'page',
+    params: fromPage({
+      target: viewFileTargetSchema,
+      /** The version that was edited; empty for a companion the page found none of. */
+      version: z.string().max(200),
+      bytes: bytes(MAX_PROPOSAL_BYTES),
+      /** One sentence for the agent: what changed. */
+      summary: viewSummarySchema,
+    }),
+    /** The file as it is now: what the page edits next is this version. */
+    result: fromClio({ file: viewFileFactsSchema }),
   },
   /** One of the plugin's own tools. `isError` is the tool's own failure, not a refusal. */
   'tools/call': {

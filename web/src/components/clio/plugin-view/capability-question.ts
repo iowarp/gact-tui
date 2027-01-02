@@ -30,6 +30,8 @@ export function capabilityAskTitle({
       return t`Let ${plugin} read the agent’s visible thinking as it is written?`;
     case 'send_messages':
       return t`Let ${plugin} send what you say as your message?`;
+    case 'save_changes':
+      return t`Let ${plugin} save what you change without you pressing Save?`;
   }
 }
 
@@ -54,6 +56,8 @@ export function capabilityAskAction({
       return t`Let the ${view} view read the agent’s visible thinking as it is written`;
     case 'send_messages':
       return t`Let the ${view} view send what you say as your message`;
+    case 'save_changes':
+      return t`Let the ${view} view save what you change without you pressing Save`;
   }
 }
 
@@ -80,5 +84,7 @@ export function capabilityAskReason({
       return t`${view} wants to follow what the agent thinks in this conversation, and ${plugin} does not list it. It can pass that on to the hosts ${plugin} may reach.`;
     case 'send_messages':
       return t`${view} wants what you say to ${agent} sent when you stop talking, and ${plugin} does not list it. Without it, the words wait in the message box until you send them.`;
+    case 'save_changes':
+      return t`${view} wants to save what you change in it as you work, and ${plugin} does not list it. Each save keeps the version before it. Without it, you press Save yourself.`;
   }
 }

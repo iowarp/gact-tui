@@ -9,6 +9,7 @@ import {
   MicIcon,
   NetworkIcon,
   RadioTowerIcon,
+  SaveIcon,
   SendIcon,
   ShieldAlertIcon,
 } from 'lucide-react';
@@ -211,6 +212,7 @@ const CAPABILITY_ICONS = {
   answer: MessageSquareTextIcon,
   thinking: MessageSquareTextIcon,
   send_messages: SendIcon,
+  save_changes: SaveIcon,
 };
 
 /** The view's page wants to use something its plugin does not list. */

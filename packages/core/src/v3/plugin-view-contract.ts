@@ -475,6 +475,14 @@ export const viewSaveOutcomeSchema = z.discriminatedUnion('state', [
 ]);
 export type ViewSaveOutcome = z.infer<typeof viewSaveOutcomeSchema>;
 
+/** What a page's own save wrote (`clio/file/save`). */
+export const pageSavedSchema = z.object({
+  file: openedFileSchema,
+  /** What the person should know although it was saved. */
+  message: saveMessage,
+});
+export type PageSaved = z.infer<typeof pageSavedSchema>;
+
 /** `view.reload`: load the frame of this opening again, because its policy has changed. */
 export const viewReloadSchema = z.object({
   opening: openingId,
