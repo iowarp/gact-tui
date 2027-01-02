@@ -30,8 +30,37 @@ export interface SavedPageStart {
 const relative = (specifier: string) => /^\.{0,2}\//u.test(specifier);
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
-/** A module whose relative imports are whole addresses, for the import map to find. */
-function placed(source: string, at: string): string {
+/** What the page's own import map says a name stands for, asked for from the module at `at`. */
+type Named = (name: string, at: string) => string | undefined;
+
+/** The names of the npm packages of the page's plugin. CLIO writes the map into the page; here it
+ * gives way to the one of whole addresses. */
+function namesOf(html: Document, page: string): Named {
+  const script = html.querySelector('script[type="importmap"]');
+  const stated = JSON.parse(script?.textContent || '{}') as {
+    imports?: Record<string, string>;
+    scopes?: Record<string, Record<string, string>>;
+  };
+  script?.remove();
+  const scopes = Object.entries(stated.scopes ?? {})
+    .map(([scope, names]) => [new URL(scope, page).href, names] as const)
+    .sort(([one], [other]) => other.length - one.length);
+  return (name, at) => {
+    const within = scopes.filter(([scope]) => at.startsWith(scope)).map(([, names]) => names);
+    for (const names of [...within, stated.imports ?? {}]) {
+      const exact = names[name];
+      if (exact) return new URL(exact, page).href;
+      const folder = Object.keys(names)
+        .filter((key) => key.endsWith('/') && name.startsWith(key))
+        .sort((one, other) => other.length - one.length)[0];
+      if (folder) return new URL(names[folder] + name.slice(folder.length), page).href;
+    }
+    return undefined;
+  };
+}
+
+/** A module whose imports are whole addresses, for the import map to find. */
+function placed(source: string, at: string, named: Named): string {
   let out = '';
   let done = 0;
   const put = (start: number, end: number, value: string) => {
@@ -44,8 +73,8 @@ function placed(source: string, at: string): string {
     if (dynamic === -2) {
       if (source.startsWith('.url', end)) put(start, end + 4, JSON.stringify(at));
     } else if (name !== undefined) {
-      if (!relative(name)) continue;
-      const whole = new URL(name, at).href;
+      const whole = relative(name) ? new URL(name, at).href : named(name, at);
+      if (whole === undefined) continue;
       put(start, end, dynamic > -1 ? JSON.stringify(whole) : whole);
     } else {
       // An address made while it runs.
@@ -90,6 +119,7 @@ export async function savedPageStart(
     );
     link.replaceWith(style);
   }
+  const named = namesOf(html, pageAddress);
   const map: string[] = [];
   const sent = files
     .filter(({ type }) => type !== 'text/html' && type !== 'text/css')
@@ -98,7 +128,7 @@ export async function savedPageStart(
       if (type !== 'text/javascript') return { path, type, bytes: bytes.slice() };
       const source = text(bytes);
       map.push(address);
-      return { path, type, bytes: new TextEncoder().encode(moduleOr(source, address)) };
+      return { path, type, bytes: new TextEncoder().encode(moduleOr(source, address, named)) };
     });
   return {
     message: {
@@ -115,9 +145,9 @@ export async function savedPageStart(
 }
 
 /** A classic script, such as one a worker loads, is no module and stays as it is. */
-function moduleOr(source: string, address: string): string {
+function moduleOr(source: string, address: string, named: Named): string {
   try {
-    return placed(source, address);
+    return placed(source, address, named);
   } catch {
     return source;
   }
