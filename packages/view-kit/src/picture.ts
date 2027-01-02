@@ -51,6 +51,15 @@ function readable(source: HTMLCanvasElement | HTMLVideoElement): boolean {
   }
 }
 
+/** Whether the page has nothing on it, as before its first data: then a blank picture is right. */
+const isEmpty = (root: HTMLElement) =>
+  !root.innerText.trim() &&
+  ![...elementsOf(root)].some(
+    (element) =>
+      (element.shadowRoot || element.matches(`${MEDIA}, input, textarea, select, button`)) &&
+      element.getBoundingClientRect().width > 0,
+  );
+
 const hasFrame = (video: HTMLVideoElement) =>
   video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
   video.clientWidth > 0 &&
@@ -139,6 +148,8 @@ export async function drawView(
   paint.fillStyle = ground(root);
   paint.fillRect(0, 0, canvas.width, canvas.height);
   paint.scale(fit, fit);
+
+  skip('page', 'page_empty', Number(isEmpty(root)));
 
   const unreadable = new Set<Element>();
   let shown = 0;
