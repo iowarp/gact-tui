@@ -54,7 +54,7 @@ export function PluginReviewWords({
     );
   }
   const text = starting ? '' : (review?.text ?? '');
-  const unread = <Unread packages={review?.unread ?? []} />;
+  const unread = <Unread confined={question.can_confine} packages={review?.unread ?? []} />;
   const reading = running ? <Reading since={starting ? '' : (review?.started_at ?? '')} /> : null;
   if (!review || !text)
     return (
@@ -100,7 +100,14 @@ export function PluginReviewWords({
 }
 
 /** The packages nobody read, and what their code can do: CLIO's own words, beside the model's. */
-function Unread({ packages }: { packages: readonly PluginUnreadPackage[] }) {
+function Unread({
+  confined,
+  packages,
+}: {
+  /** Without a sandbox, the plugin's code runs with the person's own access. */
+  confined: boolean;
+  packages: readonly PluginUnreadPackage[];
+}) {
   if (!packages.length) return null;
   const npm = packages.filter(({ kind }) => kind === 'npm');
   // One that no file names is there for something CLIO cannot see: either place is possible.
@@ -121,7 +128,11 @@ function Unread({ packages }: { packages: readonly PluginUnreadPackage[] }) {
         <p>{t`In a page, a package reads what the page shows and the data the page asks for, and reaches the sites this card lists.`}</p>
       ) : null}
       {inPrograms || npm.length < packages.length ? (
-        <p>{t`In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder.`}</p>
+        <p>
+          {confined
+            ? t`In a program or a tool, a package does what the plugin’s sandbox allows: it reads most of your files but not your keys, and writes in the conversation’s folder.`
+            : t`In a program or a tool, a package can do what you can: this computer cannot confine the plugin’s code.`}
+        </p>
       ) : null}
     </div>
   );
