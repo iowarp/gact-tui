@@ -60,7 +60,7 @@ import { useFileViewerFacts } from '@clio/view-kit/a2ui/file-viewer-facts';
 import { FileViewerInformation } from './file-viewer-information';
 import { FrameDownloadButton, FrameOpenButton } from './file-viewer-take';
 import { useOpenTake } from './file-viewer-take-hooks';
-import { artifactPlace, DocumentPlaceContext, type DocumentPlace } from './document-place';
+import { DocumentPlaceContext } from './document-place';
 import { FileReadView } from './file-text-view';
 import { ClioPdfPreview } from './pdf-preview';
 import { FrameBar, FrameCrumbs } from '@clio/view-kit/react/frame-bar';
@@ -555,7 +555,6 @@ function ClioDocumentWorkspaceContent({
                           if (pdfPreview.isError) void pdfPreview.refetch();
                           else void content.refetch();
                         }}
-                        place={artifactPlace(artifact)}
                         text={textContent}
                       />
                     </CommentCapture>
@@ -650,7 +649,6 @@ function DocumentPreview({
   previewPending,
   previewLabel,
   onRetryPreview,
-  place,
   runtimeMissing,
   text,
   unavailable,
@@ -671,8 +669,6 @@ function DocumentPreview({
   previewLabel: string;
   onRetryPreview: () => void;
   runtimeMissing: boolean;
-  /** Where the document lies, when it is a file of the workspace. */
-  place?: DocumentPlace;
   text?: string;
   unavailable?: ReactNode;
   /** The PDF's name as people know it, not the rendition's registry key. */
@@ -709,7 +705,9 @@ function DocumentPreview({
   }
   if (manifest.profile === 'markdown' && text !== undefined) {
     return (
-      <DocumentPlaceContext.Provider value={place}>
+      <DocumentPlaceContext.Provider
+        value={manifest.path ? { workspaceId: manifest.workspace_id, path: manifest.path } : undefined}
+      >
         <FileReadView name={manifest.name} content={text} format="markdown" />
       </DocumentPlaceContext.Provider>
     );

@@ -47,8 +47,18 @@ export async function printMarkdown(
   followPageLanguage();
   await loadMath();
   root.classList.add('clio-print');
-  createRoot(root).render(<DocumentMarkdown>{content}</DocumentMarkdown>);
+  createRoot(root).render(
+    <div data-slot="printed-document">
+      <DocumentMarkdown>{content}</DocumentMarkdown>
+    </div>,
+  );
   await finished(root);
+  // Nobody can open what is closed on paper.
+  for (const closed of root.querySelectorAll('details')) closed.open = true;
+  await finished(root);
+  for (const table of root.querySelectorAll('table'))
+    if (table.parentElement && table.offsetWidth > table.parentElement.clientWidth + 1)
+      table.dataset['tooWide'] = '';
   return [
     ...[...root.querySelectorAll<HTMLElement>('[data-diagram="failed"]')].map(
       ({ dataset }): PrintGap => ({ kind: 'diagram', reason: dataset['diagramError'] ?? '' }),

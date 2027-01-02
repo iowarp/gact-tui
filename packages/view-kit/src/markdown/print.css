@@ -4,19 +4,47 @@
  * it ends in pages.
  */
 @page {
+  size: letter;
   margin: 20mm 18mm;
 }
 
 .clio-print {
+  /* As wide as the page's text, so that what does not fit shows before it is printed. */
+  width: calc(8.5in - 2 * 18mm);
   height: auto;
+  margin: 0;
   background: #fff;
   overflow: visible;
+
+  > [data-slot='printed-document'] {
+    /* The page's edge cuts a frame that ends on it. */
+    padding-inline: 1px;
+    /* The reading view sets its text for a screen; on paper it is larger. */
+    zoom: 1.1;
+  }
 
   /* What a person presses, and the bar that only held it. */
   button,
   [data-streamdown='code-block-actions'],
   [data-streamdown='table-wrapper'] > div:first-child:not(:last-child) {
     display: none;
+  }
+
+  /* The frame that held the bar, too. */
+  [data-streamdown='table-wrapper'] {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  [data-streamdown='code-block'] {
+    background: none;
+  }
+
+  /* A font's figures of one width are glyphs of their own, which a PDF keeps without the digit
+     they are: a number drawn with them cannot be searched for or copied. */
+  *,
+  *::marker {
+    font-variant-numeric: normal !important;
   }
 
   /* Long lines and wide tables wrap: paper has no other side to scroll to. */
@@ -28,9 +56,24 @@
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
+  /* The next lines of a long one start under its text, not under its number. */
+  [data-streamdown='code-block-body'] code[class*='counter-reset'] > span {
+    padding-left: 2.5rem;
+  }
+  [data-streamdown='code-block-body'] code[class*='counter-reset'] > span::before {
+    margin-left: -2.5rem;
+  }
   [data-streamdown='table-cell'] {
     min-width: 0;
+  }
+  /* Only a table that is wider than the page breaks its names and numbers, and is set smaller. */
+  table[data-too-wide] :is(th, td, td *) {
+    overflow-wrap: anywhere;
     white-space: normal;
+  }
+  table[data-too-wide] :is(th, td) {
+    padding-inline: 0.3rem;
+    font-size: 0.65rem;
   }
   .katex-display {
     overflow: visible;

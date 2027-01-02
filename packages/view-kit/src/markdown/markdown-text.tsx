@@ -56,6 +56,9 @@ const pendingPlugins = { ...basePlugins, math: pendingMathPlugin };
 const pendingDocumentPlugins = { ...documentPlugins, math: pendingMathPlugin };
 type MathPlugins = typeof basePlugins & { math: MathPlugin };
 let mathPlugins: { text: MathPlugins; document: MathPlugins } | undefined;
+/** The same objects each time: Streamdown renders again for others. */
+const pluginsWith = (math: MathPlugin) =>
+  (mathPlugins ??= { text: { ...basePlugins, math }, document: { ...documentPlugins, math } });
 
 /** Load what draws formulas, for a page that is finished only once they are drawn. */
 export const loadMath = (): Promise<MathPlugin> => mathChunk.load();
@@ -76,8 +79,8 @@ function useMathPlugins(needed: boolean, asDocument: boolean) {
     };
   }, [needed, math]);
   if (!math) return asDocument ? pendingDocumentPlugins : pendingPlugins;
-  mathPlugins ??= { text: { ...basePlugins, math }, document: { ...documentPlugins, math } };
-  return asDocument ? mathPlugins.document : mathPlugins.text;
+  const plugins = pluginsWith(math);
+  return asDocument ? plugins.document : plugins.text;
 }
 
 /**

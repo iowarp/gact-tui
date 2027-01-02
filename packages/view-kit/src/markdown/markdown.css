@@ -25,3 +25,28 @@
 [data-streamdown='table-cell'][data-prose-cell] {
   min-width: 14rem;
 }
+/* A task list's boxes: the engine's own disabled box is too faint to tell a tick by. */
+.task-list-item > input[type='checkbox'],
+.task-list-item > p > input[type='checkbox'] {
+  position: relative;
+  appearance: none;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  opacity: 1;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 0.2em;
+  vertical-align: -0.15em;
+}
+.task-list-item input[type='checkbox']:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.task-list-item input[type='checkbox']:checked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary-foreground);
+  clip-path: polygon(18% 52%, 28% 41%, 42% 56%, 72% 21%, 83% 31%, 43% 78%);
+}

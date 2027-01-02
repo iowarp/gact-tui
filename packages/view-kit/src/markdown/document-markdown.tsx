@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { ExtraProps } from 'streamdown';
 import {
   DOCUMENT_MARKDOWN_CLASS_NAME,
@@ -8,6 +8,7 @@ import {
 import { cn } from '../react/cn.js';
 import { documentPictureAddress } from './document-addresses.js';
 import { MarkdownText } from './markdown-text.js';
+import { ph, t } from '@lingui/core/macro';
 
 const FRONT_MATTER = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)(?:\r?\n|$)/u;
 
@@ -34,7 +35,15 @@ function DocumentLink({ href, children, node: _node }: ComponentProps<'a'> & Ext
 }
 
 function DocumentPicture({ src, alt, node: _node, ...props }: ComponentProps<'img'> & ExtraProps) {
-  return <img {...props} alt={alt} src={documentPictureAddress(src) ?? src} />;
+  const [missing, setMissing] = useState(false);
+  const address = documentPictureAddress(src) ?? src;
+  if (missing)
+    return (
+      <span className="text-xs text-muted-foreground" role="note">
+        {t`Picture unavailable: ${ph({ alt: alt || String(address) })}`}
+      </span>
+    );
+  return <img {...props} alt={alt} onError={() => setMissing(true)} src={address} />;
 }
 
 /**

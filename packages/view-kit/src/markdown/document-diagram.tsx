@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CodeBlock, type CustomRendererProps } from 'streamdown';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { useInterfaceScale, useThemeKey } from '../react/theme-values.js';
 import { drawDiagram, themedMermaidConfig } from '../a2ui/diagram-drawing.js';
 import { parseDiagramSource } from '../a2ui/mermaid-security.js';
@@ -68,7 +68,7 @@ export function DocumentDiagram({ code, language }: CustomRendererProps) {
         <>
           <CodeBlock code={code} language={language} />
           <figcaption className="text-meta text-muted-foreground">
-            {t`This diagram could not be drawn: ${drawing?.error ?? ''}`}
+            {t`This diagram could not be drawn: ${ph({ reason: drawing?.error ?? '' })}`}
           </figcaption>
         </>
       ) : (
