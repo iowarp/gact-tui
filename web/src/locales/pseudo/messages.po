@@ -5927,6 +5927,7 @@ msgid "{title}: Technical details"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/use-workspace-pdf-export.ts
 msgid "{title}. {detail}"
 msgstr ""
 
