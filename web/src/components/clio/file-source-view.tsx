@@ -88,6 +88,7 @@ export function FileSourceView({
           role="region"
           aria-label={label || t`Source of ${name}`}
           className="h-full"
+          data-comment-text="source"
           content={content}
           headerRow={headerRow}
           language={language}
@@ -104,6 +105,7 @@ export function FileSourceView({
         code={content}
         language={language}
         showLineNumbers
+        data-comment-text="source"
         data-header-row={headerRow ? '' : undefined}
         className={cn(
           // Flush on the page, as the frame spec draws source: no filled panel.

@@ -37,6 +37,10 @@ export const documentAnchorSchema = z.object({
   exact: optionalString,
   prefix: optionalString,
   suffix: optionalString,
+  quoted_from: z
+    .enum(['source', 'rendered'])
+    .nullish()
+    .transform((value) => value ?? undefined),
   source_path: optionalString,
   start: z
     .number()

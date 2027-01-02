@@ -717,7 +717,7 @@ function DocumentPreview({
   }
   if (manifest.profile === 'latex' && text !== undefined) {
     return (
-      <CodeBlock className="h-full overflow-auto" code={text} language="latex" showLineNumbers />
+      <CodeBlock className="h-full overflow-auto" code={text} data-comment-text="source" language="latex" showLineNumbers />
     );
   }
   if (!directProfiles.has(manifest.profile)) {
